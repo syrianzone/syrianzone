@@ -18,3 +18,18 @@ describe('promises response readers', () => {
         expect(uploadedUrlOf(undefined)).toBe('');
     });
 });
+
+describe('promises visitor response readers', () => {
+    it('reads a vote tally from the envelope, then the old key', async () => {
+        const { votesOf } = await import('./api');
+        expect(votesOf({ data: { yes: 2, no: 1 } })).toEqual({ yes: 2, no: 1 });
+        expect(votesOf({ votes: { yes: 1, no: 0 } } as never)).toEqual({ yes: 1, no: 0 });
+    });
+
+    it('reads a submission message from meta, then the old key', async () => {
+        const { messageOf } = await import('./api');
+        expect(messageOf({ data: null, meta: { message: 'شكراً' } })).toBe('شكراً');
+        expect(messageOf({ message: 'قديم' } as never)).toBe('قديم');
+        expect(messageOf(undefined)).toBeUndefined();
+    });
+});

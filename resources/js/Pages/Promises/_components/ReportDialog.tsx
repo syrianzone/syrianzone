@@ -1,4 +1,4 @@
-import { promisesApi } from '@/Domain/promises/api';
+import { promisesApi, messageOf } from '@/Domain/promises/api';
 import { useState } from 'react';
 import { Button } from '@/Components/ui/button';
 import { Input } from '@/Components/ui/input';
@@ -47,7 +47,7 @@ export default function ReportDialog({ number, kind, open, onOpenChange }: {
         setErrors({});
         try {
             const res = await promisesApi.report(number, { kind, body, source_url: sourceUrl || null });
-            notify.success(res.message ?? 'شكراً لك');
+            notify.success(messageOf(res) ?? 'شكراً لك');
             setBody('');
             setSourceUrl('');
             onOpenChange(false);

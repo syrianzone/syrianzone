@@ -22,26 +22,39 @@ export function promiseOf<T>(res: ApiEnvelope<T> | undefined): T | undefined {
   return res?.data ?? (res as PreEnvelope<T> | undefined)?.promise;
 }
 
+/** A vote's new tally. */
+export function votesOf(res: ApiEnvelope<PromiseVoteCounts> | undefined): PromiseVoteCounts | undefined {
+  return res?.data ?? (res as { votes?: PromiseVoteCounts } | undefined)?.votes;
+}
+
+/** The thank-you message a visitor submission returned. */
+export function messageOf(res: ApiEnvelope<null, Record<string, never>, { message?: string }> | undefined): string | undefined {
+  return res?.meta?.message ?? (res as { message?: string } | undefined)?.message;
+}
+
 /** The URL an image upload returned. */
 export function uploadedUrlOf(res: ApiEnvelope<{ url: string }> | undefined): string {
   return res?.data?.url ?? (res as PreEnvelope<unknown> | undefined)?.url ?? '';
 }
 
-interface PromiseVoteCounts {
+export interface PromiseVoteCounts {
   yes: number;
   no: number;
 }
 
 export const promisesApi = {
-  vote(number: number, believes: boolean, deviceId: string | null): Promise<{ votes: PromiseVoteCounts }> {
+  vote(number: number, believes: boolean, deviceId: string | null): Promise<ApiEnvelope<PromiseVoteCounts>> {
     return client.post(`${PUBLIC}/${number}/vote`, { believes, device_id: deviceId });
   },
 
-  report(number: number, input: { kind: string; body: string; source_url: string | null }): Promise<{ message?: string }> {
+  report(
+    number: number,
+    input: { kind: string; body: string; source_url: string | null },
+  ): Promise<ApiEnvelope<null, Record<string, never>, { message?: string }>> {
     return client.post(`${PUBLIC}/${number}/reports`, input);
   },
 
-  suggest(input: unknown): Promise<unknown> {
+  suggest(input: unknown): Promise<ApiEnvelope<null, Record<string, never>, { message?: string }>> {
     return client.post(PUBLIC, input);
   },
 

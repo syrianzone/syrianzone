@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Responses\Envelope;
 use App\Models\Promise;
 use App\Models\PromiseReport;
 use App\Services\Promises\PromisePresenter;
@@ -57,7 +58,9 @@ class PromiseController extends Controller
     {
         $q = mb_substr((string) $request->query('q', ''), 0, 80);
 
-        return response()->json(['speakers' => $this->speakers->search($q)]);
+        $speakers = $this->speakers->search($q);
+
+        return Envelope::make($speakers, legacy: ['speakers' => $speakers]);
     }
 
     public function storeSuggestion(Request $request): JsonResponse
@@ -104,9 +107,9 @@ class PromiseController extends Controller
 
         $this->submissions->suggest($request->user(), $data);
 
-        return response()->json([
-            'message' => 'شكراً لك، وصل اقتراحك وسيُراجَع قبل نشره',
-        ], 201);
+        $message = 'شكراً لك، وصل اقتراحك وسيُراجَع قبل نشره';
+
+        return Envelope::make(null, 201, meta: ['message' => $message], legacy: ['message' => $message]);
     }
 
     public function storeReport(Request $request, int $number): JsonResponse
@@ -133,9 +136,9 @@ class PromiseController extends Controller
 
         $this->submissions->report($request->user(), $promise, $data);
 
-        return response()->json([
-            'message' => 'شكراً لك، سيراجع المحررون ما أرسلته',
-        ], 201);
+        $message = 'شكراً لك، سيراجع المحررون ما أرسلته';
+
+        return Envelope::make(null, 201, meta: ['message' => $message], legacy: ['message' => $message]);
     }
 
     public function vote(Request $request, int $number): JsonResponse
@@ -160,7 +163,7 @@ class PromiseController extends Controller
             $request->ip(),
         );
 
-        return response()->json(['votes' => $tally]);
+        return Envelope::make($tally, legacy: ['votes' => $tally]);
     }
 
     private function findPublished(int $number): Promise

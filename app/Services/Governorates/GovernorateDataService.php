@@ -14,6 +14,7 @@ use App\Services\Places\PlaceUrls;
 use App\Services\Wildlife\WildlifeData;
 use App\Support\ArabicSearch;
 use App\Support\Facts;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 
 /**
@@ -80,6 +81,160 @@ final class GovernorateDataService
     ];
 
     public const PLACES_CACHE_KEY = 'governorates:places-by-governorate:v1';
+
+    /**
+     * Verified official Syrian national 3-digit emergency shortcodes, used as a
+     * fallback when the phonebook table has no active national emergency rows.
+     *
+     * @var list<array{id: string, name_ar: string, category_ar: string, number: string, is_whatsapp: bool, source_url: ?string}>
+     */
+    private const DEFAULT_NATIONAL_EMERGENCY = [
+        [
+            'id' => 'national-ambulance-110',
+            'name_ar' => 'الإسعاف السريع والطوارئ الصحية',
+            'category_ar' => 'أرقام الطوارئ والشكاوى الموحّدة',
+            'number' => '110',
+            'is_whatsapp' => false,
+            'source_url' => 'https://t.me/SyrMOfH/15042',
+        ],
+        [
+            'id' => 'national-police-112',
+            'name_ar' => 'شرطة النجدة',
+            'category_ar' => 'أرقام الطوارئ والشكاوى الموحّدة',
+            'number' => '112',
+            'is_whatsapp' => false,
+            'source_url' => 'https://t.me/DamascusGov1/13843',
+        ],
+        [
+            'id' => 'national-fire-113',
+            'name_ar' => 'الإطفاء والدفاع المدني',
+            'category_ar' => 'أرقام الطوارئ والشكاوى الموحّدة',
+            'number' => '113',
+            'is_whatsapp' => false,
+            'source_url' => 'https://t.me/DamascusGov1/13843',
+        ],
+        [
+            'id' => 'national-traffic-115',
+            'name_ar' => 'شرطة المرور وحوادث السير',
+            'category_ar' => 'أرقام الطوارئ والشكاوى الموحّدة',
+            'number' => '115',
+            'is_whatsapp' => false,
+            'source_url' => 'https://t.me/DamascusGov1/13843',
+        ],
+        [
+            'id' => 'national-security-130',
+            'name_ar' => 'عمليات الأمن الداخلي للبلاغات الأمنية',
+            'category_ar' => 'أرقام الطوارئ والشكاوى الموحّدة',
+            'number' => '130',
+            'is_whatsapp' => false,
+            'source_url' => 'https://t.me/TartusGov1/24702',
+        ],
+        [
+            'id' => 'national-red-crescent-133',
+            'name_ar' => 'الهلال الأحمر العربي السوري',
+            'category_ar' => 'أرقام الطوارئ والشكاوى الموحّدة',
+            'number' => '133',
+            'is_whatsapp' => false,
+            'source_url' => 'https://t.me/HomsGov1/5459',
+        ],
+        [
+            'id' => 'national-wildfire-188',
+            'name_ar' => 'الإبلاغ عن حرائق الغابات والأحراج (مجاني)',
+            'category_ar' => 'أرقام الطوارئ والشكاوى الموحّدة',
+            'number' => '188',
+            'is_whatsapp' => false,
+            'source_url' => 'https://t.me/SyrMOfA/4966',
+        ],
+        [
+            'id' => 'national-consumer-119',
+            'name_ar' => 'شكاوى التموين وحماية المستهلك (مجاني)',
+            'category_ar' => 'أرقام الطوارئ والشكاوى الموحّدة',
+            'number' => '119',
+            'is_whatsapp' => false,
+            'source_url' => 'https://t.me/SyMOEAI/7362',
+        ],
+    ];
+
+    /**
+     * Major district cities and towns per governorate for matching localized
+     * phonebook entries (e.g. security operations or civil defense branches)
+     * without blurring دمشق and ريف دمشق.
+     *
+     * @var array<string, list<string>>
+     */
+    private const GOVERNORATE_DISTRICTS = [
+        'damascus' => [],
+        'rural-damascus' => [
+            'دوما', 'جرمانا', 'داريا', 'التل', 'قطنا', 'النبك', 'يبرود', 'الزبداني', 'قدسيا',
+            'حرستا', 'عربين', 'سقبا', 'صحنايا', 'الكسوة', 'معضمية الشام',
+            'douma', 'jaramana', 'darayya', 'qatana', 'nabk', 'yabroud', 'zabadani', 'qudsaya',
+        ],
+        'aleppo' => [
+            'منبج', 'عفرين', 'أعزاز', 'اعزاز', 'الباب', 'جرابلس', 'عين العرب', 'السفيرة', 'الأتارب',
+            'manbij', 'afrin', 'azaz', 'al bab', 'jarablus', 'kobani',
+        ],
+        'homs' => [
+            'تدمر', 'القصير', 'تلكلخ', 'الرستن', 'تلبيسة', 'المخرم',
+            'palmyra', 'tadmur', 'qusayr', 'talkalakh', 'rastan',
+        ],
+        'hama' => [
+            'سلمية', 'السلمية', 'مصياف', 'محردة', 'السقيلبية',
+            'salamiyah', 'masyaf', 'mhardeh', 'suqaylabiyah',
+        ],
+        'latakia' => [
+            'جبلة', 'القرداحة', 'الحفة',
+            'jableh', 'qardaha', 'haffa',
+        ],
+        'tartus' => [
+            'بانياس', 'صافيتا', 'الدريكيش', 'الشيخ بدر',
+            'baniyas', 'safita', 'dreikish',
+        ],
+        'idlib' => [
+            'معرة النعمان', 'جسر الشغور', 'أريحا', 'حارم', 'سرمدا', 'سراقب', 'خان شيخون', 'الدانا',
+            'maarat al numan', 'jisr al shughur', 'ariha', 'harem', 'sarmada',
+        ],
+        'deir-ez-zor' => [
+            'الميادين', 'البوكمال', 'بوكمال',
+            'mayadin', 'albukamal', 'abu kamal',
+        ],
+        'raqqa' => [
+            'الطبقة', 'تل أبيض',
+            'tabqa', 'tal abyad',
+        ],
+        'hasakah' => [
+            'القامشلي', 'رأس العين', 'المالكية', 'عامودا', 'الشدادي',
+            'qamishli', 'ras al ain', 'malikiyah', 'amuda',
+        ],
+        'daraa' => [
+            'نوى', 'إزرع', 'الصنمين', 'بصرى', 'بصرى الشام', 'جاسم', 'طفس',
+            'nawa', 'izra', 'sanamayn', 'bosra',
+        ],
+        'sweida' => [
+            'شهبا', 'صلخد', 'القريا',
+            'shahba', 'salkhad',
+        ],
+        'quneitra' => [
+            'خان أرنبة', 'مدينة السلام', 'الجولان',
+            'khan arnabah', 'golan',
+        ],
+    ];
+
+    /**
+     * Multi-governorate regional descriptors used in official directories.
+     * Matched to every member governorate when no subset of members is named explicitly.
+     *
+     * @var list<array{terms: list<string>, governorates: list<string>}>
+     */
+    private const REGIONAL_GROUPS = [
+        [
+            'terms' => ['المنطقة الجنوبية', 'جنوب سوريا'],
+            'governorates' => ['daraa', 'quneitra', 'sweida'],
+        ],
+        [
+            'terms' => ['الساحل', 'المنطقة الساحلية', 'الساحل السوري'],
+            'governorates' => ['latakia', 'tartus'],
+        ],
+    ];
 
     public function __construct(
         private readonly GovernorateGeometry $geometry,
@@ -164,6 +319,7 @@ final class GovernorateDataService
                 'name_ar' => (string) $gov['name_ar'],
                 'name_en' => (string) $gov['name_en'],
                 'pcode' => (string) $gov['pcode'],
+                'national_id_prefix' => (string) ($gov['national_id_prefix'] ?? preg_replace('/^SY/i', '', (string) $gov['pcode'])),
                 'centre_ar' => self::centreAr($id),
                 'area_sqkm' => $this->geometry->areaSqKm($id),
                 'icon_path' => self::iconPath($id, true),
@@ -220,12 +376,15 @@ final class GovernorateDataService
             ];
         }
 
+        $phonebookEntries = $this->activePhonebookEntries();
+
         return [
             'governorate' => [
                 'id' => $canonicalId,
                 'name_ar' => (string) $gov['name_ar'],
                 'name_en' => (string) $gov['name_en'],
                 'pcode' => (string) $gov['pcode'],
+                'national_id_prefix' => (string) ($gov['national_id_prefix'] ?? preg_replace('/^SY/i', '', (string) $gov['pcode'])),
                 'lat' => (float) $gov['lat'],
                 'lng' => (float) $gov['lng'],
                 'centre_ar' => self::centreAr($canonicalId),
@@ -240,7 +399,8 @@ final class GovernorateDataService
             'crossings' => $this->crossingsFor($canonicalId),
             'places' => $this->placesFor($canonicalId),
             'wildlife' => $this->wildlife->forGovernorate($canonicalId),
-            'phonebook' => $this->phonebookFor($canonicalId, (string) $gov['name_ar']),
+            'nationalEmergency' => $this->nationalEmergencyFor($phonebookEntries),
+            'phonebook' => $this->phonebookFor($canonicalId, (string) $gov['name_ar'], $phonebookEntries),
             'otherGovernorates' => $otherGovernorates,
             'iconCredit' => self::ICON_CREDIT,
         ];
@@ -275,6 +435,57 @@ final class GovernorateDataService
             'slug' => $governor['slug'],
             'portrait_url' => $governor['portrait_url'],
             'source_url' => $governor['source_url'],
+        ];
+    }
+
+    /**
+     * Lightweight verified context for SEO metadata, ContactPoint, and FAQPage JSON-LD
+     * without triggering external prayer HTTP lookups or polygon scans.
+     *
+     * @return array{
+     *     governor: ?array{name_ar: string, title_ar: string, slug: ?string, portrait_url: ?string, source_url: ?string},
+     *     population: ?array{value: int, year: ?string, source_url: ?string, note: ?string},
+     *     area_sqkm: ?int,
+     *     national_emergency: list<array{id: string, name_ar: string, category_ar: string, number: string, is_whatsapp: bool, source_url: ?string}>,
+     *     phonebook: list<array{id: string, name_ar: string, category_ar: string, number: string, is_whatsapp: bool, source_url: ?string}>,
+     *     has_imsakiya: bool
+     * }
+     */
+    public function seoContextFor(string $id): array
+    {
+        $gov = Facts::governorate($id);
+        if ($gov === null) {
+            return [
+                'governor' => null,
+                'population' => null,
+                'area_sqkm' => null,
+                'national_emergency' => self::DEFAULT_NATIONAL_EMERGENCY,
+                'phonebook' => [],
+                'has_imsakiya' => false,
+            ];
+        }
+
+        $canonicalId = (string) $gov['id'];
+        $nameAr = (string) $gov['name_ar'];
+        $populations = $this->populationMap();
+        $entries = $this->activePhonebookEntries();
+
+        $hasImsakiya = false;
+        try {
+            $imsakiya = Facts::imsakiya(1448);
+            $hasImsakiya = is_array($imsakiya['governorates'][$canonicalId] ?? null)
+                && $imsakiya['governorates'][$canonicalId] !== [];
+        } catch (\Throwable) {
+            $hasImsakiya = false;
+        }
+
+        return [
+            'governor' => $this->governorForSeo($canonicalId),
+            'population' => $populations[$canonicalId] ?? null,
+            'area_sqkm' => $this->geometry->areaSqKm($canonicalId),
+            'national_emergency' => $this->nationalEmergencyFor($entries),
+            'phonebook' => $this->phonebookFor($canonicalId, $nameAr, $entries),
+            'has_imsakiya' => $hasImsakiya,
         ];
     }
 
@@ -731,14 +942,14 @@ final class GovernorateDataService
     }
 
     /**
-     * Active phonebook entries belonging to this governorate (by category id or entry title).
+     * Fetch all active phonebook entries joined with their active categories once per request.
      *
-     * @return list<array{id: string, name_ar: string, category_ar: string, number: string, is_whatsapp: bool, source_url: ?string}>
+     * @return Collection<int, PhonebookEntry>
      */
-    private function phonebookFor(string $governorateId, string $governorateNameAr): array
+    private function activePhonebookEntries(): Collection
     {
         try {
-            $entries = PhonebookEntry::query()
+            return PhonebookEntry::query()
                 ->where('phonebook_entries.is_active', true)
                 ->join('phonebook_categories', 'phonebook_categories.id', '=', 'phonebook_entries.category_id')
                 ->where('phonebook_categories.is_active', true)
@@ -755,16 +966,56 @@ final class GovernorateDataService
                     'phonebook_categories.label_ar as category_ar',
                 ]);
         } catch (\Throwable) {
-            return [];
+            return collect();
         }
+    }
+
+    /**
+     * National 3-digit emergency hotlines from active phonebook rows, falling back to
+     * Syria's verified official shortcodes when none are seeded in the database.
+     *
+     * @param  Collection<int, PhonebookEntry>|null  $entries
+     * @return list<array{id: string, name_ar: string, category_ar: string, number: string, is_whatsapp: bool, source_url: ?string}>
+     */
+    public function nationalEmergencyFor(?Collection $entries = null): array
+    {
+        $entries ??= $this->activePhonebookEntries();
 
         $matched = [];
         foreach ($entries as $entry) {
+            if (! $this->isNationalEmergencyEntry($entry)) {
+                continue;
+            }
+
+            $matched[] = $this->formatPhonebookEntry($entry);
+        }
+
+        return $matched !== [] ? $matched : self::DEFAULT_NATIONAL_EMERGENCY;
+    }
+
+    /**
+     * Active phonebook entries belonging to this governorate (by category id, governorate name,
+     * district town, or regional group).
+     *
+     * @param  Collection<int, PhonebookEntry>|null  $entries
+     * @return list<array{id: string, name_ar: string, category_ar: string, number: string, is_whatsapp: bool, source_url: ?string}>
+     */
+    private function phonebookFor(string $governorateId, string $governorateNameAr, ?Collection $entries = null): array
+    {
+        $entries ??= $this->activePhonebookEntries();
+
+        $matched = [];
+        foreach ($entries as $entry) {
+            if ($this->isNationalEmergencyEntry($entry)) {
+                continue;
+            }
+
             $catId = (string) $entry->category_id;
             $directGovMatch = false;
 
             if (str_ends_with($catId, '_governorate')) {
-                $catGov = Facts::governorateByAnyName(str_replace('_governorate', '', $catId));
+                $catSlug = str_replace('_', '-', substr($catId, 0, -strlen('_governorate')));
+                $catGov = Facts::governorateByAnyName($catSlug);
                 if ($catGov !== null) {
                     if ((string) $catGov['id'] !== $governorateId) {
                         continue;
@@ -775,38 +1026,144 @@ final class GovernorateDataService
 
             if (! $directGovMatch) {
                 $haystack = trim((string) $entry->name_ar.' '.(string) $entry->name_en);
-                if (! $this->matchesGovernorateText($haystack, $governorateId, $governorateNameAr)) {
+                if (! $this->matchesGovernorateText($haystack, $governorateId, $governorateNameAr, includeDistricts: true)) {
                     continue;
                 }
             }
 
-            $matched[] = [
-                'id' => (string) $entry->id,
-                'name_ar' => (string) $entry->name_ar,
-                'category_ar' => (string) $entry->category_ar,
-                'number' => (string) $entry->number,
-                'is_whatsapp' => (bool) $entry->is_whatsapp,
-                'source_url' => filled($entry->source_url) ? (string) $entry->source_url : null,
-            ];
+            $matched[] = $this->formatPhonebookEntry($entry);
         }
 
         return $matched;
     }
 
     /**
+     * @return array{id: string, name_ar: string, category_ar: string, number: string, is_whatsapp: bool, source_url: ?string}
+     */
+    private function formatPhonebookEntry(PhonebookEntry $entry): array
+    {
+        return [
+            'id' => (string) $entry->id,
+            'name_ar' => (string) $entry->name_ar,
+            'category_ar' => (string) $entry->category_ar,
+            'number' => (string) $entry->number,
+            'is_whatsapp' => (bool) $entry->is_whatsapp,
+            'source_url' => filled($entry->source_url) ? (string) $entry->source_url : null,
+        ];
+    }
+
+    private function isNationalEmergencyEntry(PhonebookEntry $entry): bool
+    {
+        $catId = (string) $entry->category_id;
+        if (str_ends_with($catId, '_governorate')) {
+            return false;
+        }
+
+        $digits = (string) preg_replace('/\D+/', '', (string) $entry->number);
+        $isThreeDigit = strlen($digits) === 3;
+        $isEmergencyCategory = $catId === 'three_digit_emergency' || $catId === 'emergency';
+
+        if (! $isThreeDigit && ! $isEmergencyCategory) {
+            return false;
+        }
+
+        $haystack = trim((string) $entry->name_ar.' '.(string) $entry->name_en);
+
+        return ! $this->matchesAnyGovernorate($haystack);
+    }
+
+    private function matchesAnyGovernorate(string $text): bool
+    {
+        foreach (Facts::governorates() as $gov) {
+            if ($this->matchesGovernorateText($text, (string) $gov['id'], (string) $gov['name_ar'], includeDistricts: true)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
      * Match Arabic/English text to a governorate without confusing دمشق and ريف دمشق.
      */
-    private function matchesGovernorateText(string $text, string $governorateId, string $governorateNameAr): bool
-    {
+    private function matchesGovernorateText(
+        string $text,
+        string $governorateId,
+        string $governorateNameAr,
+        bool $includeDistricts = false,
+    ): bool {
         $folded = ArabicSearch::fold($text);
+        if ($folded === '') {
+            return false;
+        }
+
+        if ($this->matchesGovernorateDirectly($folded, $governorateId, $governorateNameAr, $includeDistricts)) {
+            return true;
+        }
+
+        if (! $includeDistricts) {
+            return false;
+        }
+
+        foreach (self::REGIONAL_GROUPS as $group) {
+            if (! in_array($governorateId, $group['governorates'], true)) {
+                continue;
+            }
+
+            $regionMatched = false;
+            foreach ($group['terms'] as $term) {
+                if ($this->containsWholeTerm($folded, ArabicSearch::fold($term))) {
+                    $regionMatched = true;
+                    break;
+                }
+            }
+
+            if (! $regionMatched) {
+                continue;
+            }
+
+            // If another governorate in this region is explicitly named (e.g.
+            // "المنطقة الجنوبية - درعا والقنيطرة"), only those named governorates match.
+            $anotherMemberExplicit = false;
+            foreach ($group['governorates'] as $memberId) {
+                if ($memberId === $governorateId) {
+                    continue;
+                }
+                $member = Facts::governorate($memberId);
+                if ($member !== null && $this->matchesGovernorateDirectly($folded, $memberId, (string) $member['name_ar'], true)) {
+                    $anotherMemberExplicit = true;
+                    break;
+                }
+            }
+
+            if (! $anotherMemberExplicit) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private function matchesGovernorateDirectly(
+        string $folded,
+        string $governorateId,
+        string $governorateNameAr,
+        bool $includeDistricts,
+    ): bool {
         $rifFolded = ArabicSearch::fold('ريف دمشق');
         $damascusAndRifFolded = ArabicSearch::fold('دمشق وريفها');
 
         if ($governorateId === 'rural-damascus') {
-            return str_contains($folded, $rifFolded)
+            if (
+                str_contains($folded, $rifFolded)
                 || str_contains($folded, $damascusAndRifFolded)
                 || str_contains($folded, 'rif dimashq')
-                || str_contains($folded, 'rural damascus');
+                || str_contains($folded, 'rural damascus')
+            ) {
+                return true;
+            }
+
+            return $includeDistricts && $this->matchesDistrictTerm($folded, 'rural-damascus');
         }
 
         if ($governorateId === 'damascus') {
@@ -832,6 +1189,29 @@ final class GovernorateDataService
             }
         }
 
+        return $includeDistricts && $this->matchesDistrictTerm($folded, $governorateId);
+    }
+
+    private function matchesDistrictTerm(string $folded, string $governorateId): bool
+    {
+        foreach (self::GOVERNORATE_DISTRICTS[$governorateId] ?? [] as $district) {
+            $districtFolded = ArabicSearch::fold($district);
+            if ($districtFolded !== '' && $this->containsWholeTerm($folded, $districtFolded)) {
+                return true;
+            }
+        }
+
         return false;
+    }
+
+    private function containsWholeTerm(string $foldedHaystack, string $foldedTerm): bool
+    {
+        if ($foldedTerm === '') {
+            return false;
+        }
+
+        $pattern = '/(?:^|[^\p{L}\p{N}])(?:و|ب|ل)?'.preg_quote($foldedTerm, '/').'(?:$|[^\p{L}\p{N}])/u';
+
+        return preg_match($pattern, $foldedHaystack) === 1;
     }
 }

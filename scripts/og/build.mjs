@@ -29,6 +29,7 @@ const INGREDIENTS = [
   'resources/og/cards.json',
   'resources/og/tokens.json',
   'resources/og/icons.json',
+  'resources/og/syria.json',
   'scripts/og/lib/cards.mjs',
   'scripts/og/lib/draw.mjs',
   'scripts/og/lib/engine.mjs',
@@ -36,9 +37,8 @@ const INGREDIENTS = [
   'scripts/og/lib/text.mjs',
   'scripts/answers-card/fonts/IBMPlexSansArabic-Regular.ttf',
   'scripts/answers-card/fonts/IBMPlexSansArabic-Bold.ttf',
-  'public/assets/logo-darkmode.svg',
-  'public/assets/logo-lightmode.svg',
-  'public/assets/favicon.svg',
+  'scripts/og/fonts/Beiruti.ttf',
+  'resources/js/Components/brand/Logo.tsx',
 ]
 
 function recipe() {

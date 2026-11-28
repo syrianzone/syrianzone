@@ -150,6 +150,7 @@ export interface SyidFacts {
         };
         faq: readonly SyidFaqItem[];
     };
+    faq: readonly SyidFaqItem[];
 }
 
 export const SYID_FACTS: SyidFacts = syidData as unknown as SyidFacts;

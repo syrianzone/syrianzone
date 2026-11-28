@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\OfficialEntity;
 use App\Services\Directories\DirectorySuggestionService;
+use App\Services\GovApps\GovAppPresenter;
 use App\Services\GovApps\GovAppService;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\RedirectResponse;
@@ -18,10 +20,11 @@ class GovAppsAdminController extends Controller
 {
     public function __construct(private readonly GovAppService $apps) {}
 
-    public function renderIndex()
+    public function renderIndex(GovAppPresenter $presenter)
     {
         return inertia('Admin/GovApps/Index', [
-            'apps' => $this->apps->apps(),
+            'apps' => $presenter->items($this->apps->apps()),
+            'officialEntities' => OfficialEntity::orderBy('name_ar')->get(['id', 'name_ar', 'name']),
             'pendingSuggestionsCount' => app(DirectorySuggestionService::class)->pendingCount('govapps'),
         ]);
     }
@@ -43,6 +46,11 @@ class GovAppsAdminController extends Controller
             'faqs' => 'nullable|array|max:20',
             'faqs.*.q' => 'required_with:faqs|string|max:500',
             'faqs.*.a' => 'required_with:faqs|string|max:2000',
+            'notice' => 'sometimes|nullable|array',
+            'notice.tone' => 'nullable|string|in:destructive,warning,info',
+            'notice.title' => 'nullable|string|max:255',
+            'notice.body' => 'nullable|string|max:2000',
+            'notice.expires_at' => 'nullable|date',
             'verified_at' => 'nullable|date',
             'icon_file' => 'nullable|image|max:5120|dimensions:max_width=4800,max_height=4800',
             'links' => 'nullable|array',
@@ -75,6 +83,11 @@ class GovAppsAdminController extends Controller
             'faqs' => 'sometimes|nullable|array|max:20',
             'faqs.*.q' => 'required_with:faqs|string|max:500',
             'faqs.*.a' => 'required_with:faqs|string|max:2000',
+            'notice' => 'sometimes|nullable|array',
+            'notice.tone' => 'nullable|string|in:destructive,warning,info',
+            'notice.title' => 'nullable|string|max:255',
+            'notice.body' => 'nullable|string|max:2000',
+            'notice.expires_at' => 'nullable|date',
             'verified_at' => 'sometimes|nullable|date',
             'icon_file' => 'nullable|image|max:5120|dimensions:max_width=4800,max_height=4800',
             'links' => 'nullable|array',

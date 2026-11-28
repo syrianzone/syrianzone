@@ -58,7 +58,8 @@ Before building a new component, reuse the existing primitives under `resources/
 Social preview cards share the same brand tokens and icon catalogue so links on X, Telegram, WhatsApp, and Facebook stay visually consistent with the site:
 
 1. **Static & dynamic OG cards (`scripts/og/` + `app/Support/Seo/Og/`)**:
-   - `scripts/og/export-tokens.mjs` and `scripts/og/export-icons.tsx` export brand tokens and SVG icons from `resources/data/project-icons.json` for the Node renderer.
+   - `scripts/og/export-tokens.mjs`, `scripts/og/export-icons.tsx` and `scripts/og/export-map.mjs` export brand tokens, SVG icons (from `resources/data/project-icons.json`) and the governorate map for the Node renderer; the logo is read from `Components/brand/Logo.tsx`.
+   - Cards use the Al-Madar header language: logo top-right with the section after a hairline, Beiruti titles, saffron nodes as badge dots and fact separators, and the record's own data (portrait, map of Syria, transit lines) as artwork. See [guidelines/seo.md § The cards](../guidelines/seo.md#the-cards).
    - `scripts/og/build.mjs` generates static cards for routes in `resources/data/seo.json`; `app/Support/Seo/Og/NodeCardRenderer.php` renders per-record dynamic cards on demand with caching (`CardCache`, `CardImages`, `RecordCard`).
    - Covered by `scripts/og/og.test.ts` and `SeoMeta` (see [guidelines/seo.md](../guidelines/seo.md)).
 2. **Answers & X automation cards (`scripts/answers-card/`)**:

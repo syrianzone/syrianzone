@@ -3,8 +3,10 @@
 namespace App\Support\Seo\Preview\Resolvers;
 
 use App\Models\City;
+use App\Support\Facts;
 use App\Support\Seo\Og\CardSource;
 use App\Support\Seo\Og\RecordCard;
+use App\Support\Seo\Og\TransitLines;
 use App\Support\Seo\Preview\Arabic;
 use App\Support\Seo\Preview\DescribesCards;
 use App\Support\Seo\Preview\Preview;
@@ -40,14 +42,41 @@ final class TransitCityPreview implements CardSource, PreviewResolver
             return null;
         }
 
-        $routeCount = $city->routes()->where('status', 'published')->count();
-        $shareTitle = 'خطوط السرافيس في '.$city->name_ar.' — خريطة ومسارات وأجرة';
+        $routes = $city->routes()
+            ->where('status', 'published')
+            ->orderBy('name_ar')
+            ->orderBy('id')
+            ->get(['id', 'name_ar']);
+
+        $routeCount = $routes->count();
+        $shareTitle = 'مواصلات '.$city->name_ar.' وخطوط السرافيس والباصات';
 
         if ($routeCount > 0) {
             $noun = Arabic::counted($routeCount, ['one' => 'خط', 'two' => 'خطّان', 'few' => 'خطوط', 'many' => 'خطاً']);
-            $description = 'دليل خطوط السرافيس والباصات في '.$city->name_ar.': '.$routeCount.' '.$noun.' منشور مع المسارات والمواقف والأجرة على خريطة ترانزيت سوريا.';
+            $description = 'دليل مواصلات '.$city->name_ar.' التفاعلي: '.$routeCount.' '.$noun.' منشور لخطوط السرافيس والباصات والمواقف على الخريطة مع المسارات والأجرة في ترانزيت سوريا.';
         } else {
-            $description = 'دليل وخريطة خطوط السرافيس والباصات والمواقف في '.$city->name_ar.' على خريطة ترانزيت سوريا.';
+            $description = 'دليل مواصلات '.$city->name_ar.' التفاعلي: خطوط السرافيس والباصات والمواقف على الخريطة مع المسارات والأجرة في ترانزيت سوريا.';
+        }
+
+        $mainEntity = null;
+        if ($routeCount > 0) {
+            $base = rtrim((string) config('seo.base_url'), '/');
+            $itemListElements = [];
+            foreach ($routes->values() as $index => $route) {
+                $itemListElements[] = [
+                    '@type' => 'ListItem',
+                    'position' => $index + 1,
+                    'name' => (string) $route->name_ar,
+                    'url' => $base.$path.'?route='.$route->id,
+                ];
+            }
+
+            $mainEntity = [
+                '@type' => 'ItemList',
+                'name' => 'خطوط المواصلات في '.$city->name_ar,
+                'numberOfItems' => $routeCount,
+                'itemListElement' => $itemListElements,
+            ];
         }
 
         return new Preview(
@@ -56,7 +85,10 @@ final class TransitCityPreview implements CardSource, PreviewResolver
             description: $description,
             canonicalPath: $path,
             image: $this->describe($city, $routeCount)->url(),
+            schema: 'CollectionPage',
             parent: self::PARENT,
+            mainEntity: $mainEntity,
+            breadcrumbLabel: 'مواصلات '.$city->name_ar,
         );
     }
 
@@ -70,16 +102,24 @@ final class TransitCityPreview implements CardSource, PreviewResolver
     private function describe(City $city, ?int $routeCount = null): RecordCard
     {
         $routes = $routeCount ?? $city->routes()->where('status', 'published')->count();
+        $lines = $routes > 0 ? TransitLines::forCity((string) $city->id, Facts::transit()['route_palette']) : [];
+
+        $pills = [];
+        if ($routes > 0) {
+            $pills[] = ['label' => $routes.' '.Arabic::counted($routes, ['one' => 'خط', 'two' => 'خطّان', 'few' => 'خطوط', 'many' => 'خطاً'])];
+        }
 
         return new RecordCard(self::cardType(), (string) $city->id, [
             'kind' => 'split',
             'url' => $this->address('/transit/city/'.$city->id),
-            'kicker' => ['icon' => 'transit', 'label' => 'ترانزيت'],
+            'kicker' => ['icon' => 'transit', 'label' => 'ترانزيت سوريا'],
+            'pills' => $pills,
             'title' => 'خطوط السرافيس في '.$city->name_ar,
             'subtitle' => 'خريطة خطوط السرافيس والباصات والمواقف والأجرة',
-            // The live number of published routes; a city with none shows the icon.
-            'art' => $routes > 0
-                ? ['type' => 'figure', 'value' => $routes, 'label' => Arabic::counted($routes, ['one' => 'خط', 'two' => 'خطّان', 'few' => 'خطوط', 'many' => 'خطاً'])]
+            // The city's published lines as the map draws them; a city with
+            // none yet shows the section icon.
+            'art' => $lines !== []
+                ? ['type' => 'network', 'lines' => array_map(fn (array $line) => ['colour' => $line['colour'], 'points' => $line['points']], $lines), 'icon' => 'transit']
                 : ['type' => 'icon', 'icon' => 'transit'],
         ]);
     }

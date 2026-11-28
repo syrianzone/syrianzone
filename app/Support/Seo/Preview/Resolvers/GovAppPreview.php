@@ -41,12 +41,8 @@ final class GovAppPreview implements CardSource, PreviewResolver
         $name = $app->name_ar ?: $app->name;
         $publisherName = $app->officialEntity?->name_ar ?: $app->officialEntity?->name;
 
-        $pageTitle = $name.' — التحميل الرسمي | تطبيقات حكومية';
-        $descriptionSource = $app->overview_ar
-            ?: $app->description_ar
-            ?: $app->description
-            ?: $name;
-        $description = Arabic::excerpt($descriptionSource);
+        $pageTitle = $this->buildPageTitle($app, $name);
+        $description = $this->buildMetaDescription($app, $name);
 
         $extraGraph = [];
         if ($app->hasRichGuide()) {
@@ -89,6 +85,120 @@ final class GovAppPreview implements CardSource, PreviewResolver
             ->where('id', $id)
             ->where('is_active', true)
             ->first();
+    }
+
+    /**
+     * Tailor the HTML `<title>` to the verified distribution channels so search
+     * results accurately reflect mobile stores vs web-only portals.
+     */
+    private function buildPageTitle(GovApp $app, string $name): string
+    {
+        $links = is_array($app->links) ? $app->links : [];
+        $hasAndroid = ! empty($links['android']);
+        $hasApple = ! empty($links['apple']);
+        $hasOfficial = ! empty($links['official']);
+
+        if ($hasAndroid && $hasApple) {
+            return $name.': التحميل الرسمي لأندرويد وآيفون ودليل الاستخدام | تطبيقات حكومية';
+        }
+
+        if (($hasAndroid || $hasApple) && $hasOfficial) {
+            return $name.': التحميل الرسمي والرابط المعتمد | تطبيقات حكومية';
+        }
+
+        if ($hasAndroid) {
+            return $name.': التحميل الرسمي لأندرويد ودليل الاستخدام | تطبيقات حكومية';
+        }
+
+        if ($hasApple) {
+            return $name.': التحميل الرسمي لآيفون ودليل الاستخدام | تطبيقات حكومية';
+        }
+
+        if ($hasOfficial) {
+            return $name.': الرابط الرسمي ودليل الخدمات | تطبيقات حكومية';
+        }
+
+        return $name.': دليل الخدمات والروابط الرسمية | تطبيقات حكومية';
+    }
+
+    /**
+     * Build an actionable meta description (~140-158 chars) that leads with
+     * verified store/domain channels and the app's primary value proposition.
+     */
+    private function buildMetaDescription(GovApp $app, string $name): string
+    {
+        $links = is_array($app->links) ? $app->links : [];
+        $androidUrl = is_string($links['android'] ?? null) ? trim($links['android']) : '';
+        $appleUrl = is_string($links['apple'] ?? null) ? trim($links['apple']) : '';
+        $officialUrl = is_string($links['official'] ?? null) ? trim($links['official']) : '';
+
+        $hasAndroid = $androidUrl !== '';
+        $hasApple = $appleUrl !== '';
+        $officialHost = null;
+        if ($officialUrl !== '') {
+            $host = parse_url($officialUrl, PHP_URL_HOST);
+            if (is_string($host) && $host !== '') {
+                $officialHost = preg_replace('/^www\./i', '', $host);
+            }
+        }
+
+        $summary = trim((string) (
+            $app->description_ar
+            ?: $app->description
+            ?: $app->overview_ar
+            ?: ''
+        ));
+        $summary = (string) preg_replace('/\s+/u', ' ', $summary);
+
+        if ($summary === '') {
+            return Arabic::excerpt($name, 158);
+        }
+
+        $androidHost = $hasAndroid ? strtolower((string) parse_url($androidUrl, PHP_URL_HOST)) : '';
+        $appleHost = $hasApple ? strtolower((string) parse_url($appleUrl, PHP_URL_HOST)) : '';
+
+        $lead = null;
+        if ($hasAndroid && $hasApple) {
+            if ($androidHost === 'play.google.com' && in_array($appleHost, ['apps.apple.com', 'itunes.apple.com'], true)) {
+                $lead = 'حمّل '.$name.' الرسمي عبر Google Play وApp Store:';
+            } else {
+                $lead = 'حمّل '.$name.' الرسمي لأندرويد وآيفون:';
+            }
+        } elseif ($hasAndroid) {
+            $lead = $officialHost !== null
+                ? 'حمّل '.$name.' الرسمي لأندرويد أو افتح '.$officialHost.':'
+                : 'حمّل '.$name.' الرسمي لأندرويد:';
+        } elseif ($hasApple) {
+            $lead = $officialHost !== null
+                ? 'حمّل '.$name.' الرسمي لآيفون أو افتح '.$officialHost.':'
+                : 'حمّل '.$name.' الرسمي لآيفون:';
+        } elseif ($officialHost !== null) {
+            $lead = 'الرابط الرسمي عبر '.$officialHost.':';
+        }
+
+        $candidate = $lead !== null ? $lead.' '.$summary : $summary;
+
+        if (mb_strlen($candidate) < 125 && $app->hasRichGuide()) {
+            $candidate = rtrim($candidate, '.، ').'، مع دليل الاستخدام والتحقق الرسمي.';
+        }
+
+        return $this->excerptWordSafe($candidate, 158);
+    }
+
+    private function excerptWordSafe(string $text, int $limit): string
+    {
+        $clean = trim((string) preg_replace('/\s+/u', ' ', $text));
+        if (mb_strlen($clean) <= $limit) {
+            return $clean;
+        }
+
+        $slice = mb_substr($clean, 0, $limit - 1);
+        $lastSpace = mb_strrpos($slice, ' ');
+        if ($lastSpace !== false && $lastSpace >= (int) ($limit * 0.7)) {
+            $slice = mb_substr($slice, 0, $lastSpace);
+        }
+
+        return rtrim($slice, " \t\n\r\0\x0B،؛:.ـ-").'…';
     }
 
     /**
@@ -179,10 +289,10 @@ final class GovAppPreview implements CardSource, PreviewResolver
         $links = is_array($app->links) ? $app->links : [];
         $pills = [];
         if (! empty($links['android'])) {
-            $pills[] = ['label' => 'أندرويد', 'tone' => 'primary'];
+            $pills[] = ['label' => 'أندرويد'];
         }
         if (! empty($links['apple'])) {
-            $pills[] = ['label' => 'آيفون', 'tone' => 'primary'];
+            $pills[] = ['label' => 'آيفون'];
         }
         if (! empty($links['official'])) {
             $pills[] = ['label' => 'الموقع الرسمي'];

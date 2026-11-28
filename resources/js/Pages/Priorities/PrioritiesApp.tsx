@@ -1,8 +1,8 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { notify } from '@/Lib/notify';
 import { copyText } from '@/Lib/copy';
-import BrandShareFrame, { MADAR_DISPLAY_FONT, MADAR_MONO_FONT } from '@/Components/share/BrandShareFrame';
 import ShareImageDialog from '@/Components/share/ShareImageDialog';
+import PrioritiesShareCard from './_components/PrioritiesShareCard';
 
 // recharts draws nothing on the server (ResponsiveContainer has no size there)
 // and is the page's heaviest dependency, so the radar loads on demand inside
@@ -411,10 +411,6 @@ export default function PrioritiesApp() {
     }
     setIsStoryModalOpen(true);
   };
-
-  const sortedTopicsForCard = useMemo(() => {
-    return topics.toSorted((a, b) => b.points - a.points);
-  }, [topics]);
 
   const activeSubNames = useMemo(() => {
     const names: string[] = [];
@@ -846,223 +842,9 @@ export default function PrioritiesApp() {
         shareTitle={persona?.title ?? 'أولوياتي لمستقبل سوريا'}
         allowFormatToggle
         defaultFormat="story"
-        renderCard={({ themeId, format, cardRef }) => {
-          const isStory = format === 'story';
-          const RADAR_ORDER = ['economy', 'justice', 'housing', 'security', 'politics', 'digital'];
-          const SIZE = isStory ? 96 : 92;
-          const cx = SIZE / 2;
-          const cy = SIZE / 2;
-          const R = isStory ? 38 : 36;
-          const n = RADAR_ORDER.length;
-          const pointsMap: Record<string, number> = {};
-          topics.forEach((t) => { pointsMap[t.id] = t.points; });
-          const angle = (i: number) => (Math.PI * 2 * i) / n - Math.PI / 2;
-          const rings = [0.33, 0.66, 1.0];
-          const ringPath = (ratio: number) =>
-            RADAR_ORDER.map((_, i) => {
-              const a = angle(i);
-              const r = R * ratio;
-              return `${i === 0 ? 'M' : 'L'} ${cx + r * Math.cos(a)} ${cy + r * Math.sin(a)}`;
-            }).join(' ') + ' Z';
-          const dataPath =
-            RADAR_ORDER.map((id, i) => {
-              const ratio = (pointsMap[id] ?? 0) / 100;
-              const a = angle(i);
-              const r = R * ratio;
-              return `${i === 0 ? 'M' : 'L'} ${cx + r * Math.cos(a)} ${cy + r * Math.sin(a)}`;
-            }).join(' ') + ' Z';
-
-          const topPriorities = sortedTopicsForCard.slice(0, 3);
-
-          return (
-            <BrandShareFrame
-              ref={cardRef}
-              id="story-card-canvas"
-              themeId={themeId}
-              moduleLabel="موازنة الأولويات"
-              shareUrl="syrian.zone/priorities"
-              format={format}
-            >
-              {(tokens) => {
-                const gridColor = tokens.isDark ? 'rgba(238,240,255,0.18)' : 'rgba(23,26,46,0.14)';
-                const trackBg = tokens.isDark ? 'rgba(238,240,255,0.14)' : 'rgba(23,26,46,0.09)';
-
-                return (
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: isStory ? 22 : 16 }}>
-                    {/* 1. Hero: Radar + Persona title */}
-                    <div
-                      style={{
-                        display: 'flex',
-                        flexDirection: isStory ? 'column' : 'row',
-                        alignItems: 'center',
-                        gap: isStory ? 10 : 14,
-                        textAlign: isStory ? 'center' : 'right',
-                      }}
-                    >
-                      <div dir="ltr" style={{ flexShrink: 0 }}>
-                        <svg
-                          width={SIZE}
-                          height={SIZE}
-                          viewBox={`-2 -2 ${SIZE + 4} ${SIZE + 4}`}
-                          xmlns="http://www.w3.org/2000/svg"
-                          style={{ display: 'block', overflow: 'visible' }}
-                        >
-                          {rings.map((ratio, ri) => (
-                            <path
-                              key={ri}
-                              d={ringPath(ratio)}
-                              fill="none"
-                              stroke={gridColor}
-                              strokeWidth={ratio === 1.0 ? 1.1 : 0.6}
-                            />
-                          ))}
-                          {RADAR_ORDER.map((_, i) => {
-                            const a = angle(i);
-                            return (
-                              <line
-                                key={i}
-                                x1={cx}
-                                y1={cy}
-                                x2={cx + R * Math.cos(a)}
-                                y2={cy + R * Math.sin(a)}
-                                stroke={gridColor}
-                                strokeWidth={0.6}
-                              />
-                            );
-                          })}
-                          <path
-                            d={dataPath}
-                            fill={tokens.primary}
-                            fillOpacity={0.22}
-                            stroke={tokens.primary}
-                            strokeWidth={2}
-                            strokeLinejoin="round"
-                          />
-                          {RADAR_ORDER.map((id, i) => {
-                            const ratio = (pointsMap[id] ?? 0) / 100;
-                            const a = angle(i);
-                            return (
-                              <circle
-                                key={id}
-                                cx={cx + R * ratio * Math.cos(a)}
-                                cy={cy + R * ratio * Math.sin(a)}
-                                r={2.5}
-                                fill={tokens.node}
-                              />
-                            );
-                          })}
-                        </svg>
-                      </div>
-
-                      <div style={{ flex: '1 1 auto', minWidth: 0 }}>
-                        <div
-                          style={{
-                            fontFamily: MADAR_DISPLAY_FONT,
-                            fontSize: isStory ? 26 : 24,
-                            fontWeight: 900,
-                            lineHeight: 1.2,
-                            color: tokens.ink,
-                          }}
-                        >
-                          {persona?.title ?? 'أولوياتي لمستقبل سوريا'}
-                        </div>
-                        {persona?.desc && (
-                          <p
-                            style={{
-                              fontSize: 12.5,
-                              lineHeight: 1.5,
-                              margin: '6px 0 0',
-                              color: tokens.muted,
-                            }}
-                          >
-                            {persona.desc}
-                          </p>
-                        )}
-                      </div>
-                    </div>
-
-                    {/* 2. Top 3 priorities */}
-                    <div
-                      style={{
-                        borderRadius: 14,
-                        backgroundColor: tokens.card,
-                        border: `1px solid ${tokens.border}`,
-                        padding: isStory ? '16px 16px' : '14px 16px',
-                      }}
-                    >
-                      <div
-                        style={{
-                          fontSize: 12,
-                          fontWeight: 700,
-                          color: tokens.muted,
-                          marginBottom: 12,
-                        }}
-                      >
-                        أعلى الأولويات
-                      </div>
-                      <div style={{ display: 'flex', flexDirection: 'column', gap: isStory ? 14 : 12 }}>
-                        {topPriorities.map((topic) => (
-                          <div key={topic.id}>
-                            <div
-                              style={{
-                                display: 'flex',
-                                alignItems: 'center',
-                                justifyContent: 'space-between',
-                                gap: 10,
-                                marginBottom: 6,
-                              }}
-                            >
-                              <span
-                                style={{
-                                  fontSize: 13.5,
-                                  fontWeight: 800,
-                                  color: tokens.ink,
-                                  lineHeight: 1.3,
-                                }}
-                              >
-                                {topic.name}
-                              </span>
-                              <span
-                                dir="ltr"
-                                style={{
-                                  fontFamily: MADAR_MONO_FONT,
-                                  fontSize: 14,
-                                  fontWeight: 800,
-                                  color: tokens.primary,
-                                  flexShrink: 0,
-                                }}
-                              >
-                                {topic.points}%
-                              </span>
-                            </div>
-                            <div
-                              style={{
-                                width: '100%',
-                                height: 8,
-                                borderRadius: 999,
-                                backgroundColor: trackBg,
-                                overflow: 'hidden',
-                              }}
-                            >
-                              <div
-                                style={{
-                                  height: '100%',
-                                  width: `${topic.points}%`,
-                                  borderRadius: 999,
-                                  backgroundColor: tokens.primary,
-                                }}
-                              />
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-                );
-              }}
-            </BrandShareFrame>
-          );
-        }}
+        renderCard={({ themeId, format, cardRef }) => (
+          <PrioritiesShareCard ref={cardRef} topics={topics} persona={persona} themeId={themeId} format={format} />
+        )}
       />
     </div>
   );

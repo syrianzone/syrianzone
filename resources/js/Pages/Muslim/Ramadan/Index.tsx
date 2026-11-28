@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from '@inertiajs/react';
-import { Calendar, ChevronLeft, Clock, Info, MapPin, MoonStar } from 'lucide-react';
+import { Calendar, ChevronLeft, HelpCircle, Info, MapPin, MoonStar } from 'lucide-react';
 import MainLayout from '@/Layouts/MainLayout';
 import { MuslimIcon } from '@/Components/Icons/ProjectIcons';
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/Components/ui/accordion';
 import { Alert, AlertDescription } from '@/Components/ui/alert';
 import { Badge } from '@/Components/ui/badge';
 import { Card, CardContent } from '@/Components/ui/card';
@@ -39,6 +40,8 @@ export default function Index({ meta, images, todayInfo }: RamadanHubProps) {
   const duringRamadan = todayInfo.iso >= meta.expected_start_date && todayInfo.iso <= meta.expected_end_date;
   const afterRamadan = todayInfo.iso > meta.expected_end_date;
   const countdown = mounted && now ? computeRamadanCountdown(meta.expected_start_date, now) : null;
+  const startLabel = formatGregorianSyrianShort(meta.expected_start_date);
+  const endLabel = formatGregorianSyrianShort(meta.expected_end_date);
 
   return (
     <MainLayout>
@@ -70,7 +73,7 @@ export default function Index({ meta, images, todayInfo }: RamadanHubProps) {
                       ? 'اختر محافظتك لعرض جدول اليوم ومواقيت الإمساك والفجر والمغرب (الإفطار).'
                       : afterRamadan
                         ? 'انقضى شهر رمضان 1448 هـ؛ تبقى الجداول متاحة للمراجعة والمرجعية الفلكية.'
-                        : `متبقٍّ ${Math.max(0, serverDaysLeft)} يوماً تقريباً على الغرة الفلكية (${formatGregorianSyrianShort(meta.expected_start_date)}).`}
+                        : `بقي ${Math.max(0, serverDaysLeft)} يوماً تقريباً على الغرة الفلكية (${startLabel}).`}
                   </p>
                 </div>
 
@@ -115,7 +118,7 @@ export default function Index({ meta, images, todayInfo }: RamadanHubProps) {
             <div className="space-y-1">
               <h2 className="font-semibold leading-none tracking-tight">تنويه حول تحرّي الهلال وبداية الشهر</h2>
               <AlertDescription>
-                التاريخ المعروض (الاثنين {formatGregorianSyrianShort(meta.expected_start_date)}) هو التقدير الفلكي لبداية شهر رمضان 1448 هـ بحسب التقويم الهجري في واجهة المواقيت. أما بداية الصيام ونهاية الشهر فعلياً فتعتمدان على{' '}
+                التاريخ المعروض (الاثنين {startLabel}) تقدير فلكي لبداية شهر رمضان 1448 هـ بحسب التقويم الهجري في واجهة المواقيت. أما بداية الصيام ونهايته فعلياً فتعتمدان على{' '}
                 <strong>إعلان تحرّي الهلال الرسمي في سوريا</strong>، وقد يتقدم اليوم الأول أو يتأخر يوماً واحداً تبعاً للرؤية الشرعية.
               </AlertDescription>
             </div>
@@ -176,27 +179,63 @@ export default function Index({ meta, images, todayInfo }: RamadanHubProps) {
             </div>
           </section>
 
-          {/* Short explainer on imsak vs fajr */}
-          <Card className="border-border bg-card/60">
-            <CardContent className="space-y-3 p-6">
-              <h2 className="flex items-center gap-2 text-lg font-bold text-foreground">
-                <Clock className="h-5 w-5 text-primary" aria-hidden="true" />
-                <span>ما الفرق بين وقت الإمساك وصلاة الفجر؟</span>
-              </h2>
-              <p className="text-sm leading-relaxed text-muted-foreground">
-                <strong>وقت الإمساك</strong> هو تنبيه احتياطي يسبق أذان الفجر بعشر دقائق في الجداول الرمضانية، لتذكير الصائم بقرب انقضاء وقت السحور. أما <strong>بدء الصيام شرعياً</strong> فيتحقق عند طلوع الفجر الصادق (وقت أذان الفجر). وتُحسب جميع المواعيد في هذه الإمساكية وفق طريقة رابطة العالم الإسلامي (فجر 18° وعشاء 17°) بتوقيت دمشق.
-              </p>
-              <div className="pt-1">
-                <Link
-                  href="/muslim/prayer"
-                  className="inline-flex items-center gap-2 rounded-lg border border-border bg-background px-4 py-2 text-sm font-semibold text-foreground no-underline transition-colors hover:border-primary/40 hover:text-primary"
-                >
-                  <MoonStar className="h-4 w-4 text-primary" aria-hidden="true" />
-                  <span>الانتقال إلى مواقيت الصلاة اليومية</span>
-                </Link>
-              </div>
-            </CardContent>
-          </Card>
+          {/* Arabic FAQ section matching RamadanCityPreview FAQPage JSON-LD */}
+          <section aria-labelledby="ramadan-faq-heading">
+            <Card className="border-border bg-card/60">
+              <CardContent className="space-y-4 p-5 sm:p-6">
+                <h2 id="ramadan-faq-heading" className="flex items-center gap-2 text-lg font-bold text-foreground">
+                  <HelpCircle className="h-5 w-5 text-primary" aria-hidden="true" />
+                  <span>أسئلة شائعة حول إمساكية رمضان 1448 هـ / 2027 م</span>
+                </h2>
+                <Accordion type="multiple" defaultValue={['start']}>
+                  <AccordionItem value="start">
+                    <AccordionTrigger>متى يبدأ شهر رمضان 1448 هـ / 2027 م في سوريا؟</AccordionTrigger>
+                    <AccordionContent>
+                      <p>
+                        تشير الحسابات الفلكية إلى أن غرة شهر رمضان 1448 هـ توافق يوم الاثنين {startLabel}، ويستمر الشهر {meta.days_count} يوماً حتى {endLabel}. وتبقى بداية الصيام ونهايته خاضعتين لإعلان تحرّي الهلال الرسمي في سوريا، فقد يتقدم اليوم الأول أو يتأخر يوماً واحداً.
+                      </p>
+                    </AccordionContent>
+                  </AccordionItem>
+
+                  <AccordionItem value="imsak">
+                    <AccordionTrigger>ما الفرق بين وقت الإمساك ووقت صلاة الفجر في الإمساكية؟</AccordionTrigger>
+                    <AccordionContent>
+                      <p>
+                        وقت الإمساك تنبيه احتياطي يسبق أذان الفجر بعشر دقائق لتذكير الصائم بقرب انتهاء وقت السحور، أما بداية الصيام شرعياً فتكون عند طلوع الفجر الصادق (وقت أذان الفجر).
+                      </p>
+                    </AccordionContent>
+                  </AccordionItem>
+
+                  <AccordionItem value="calculation">
+                    <AccordionTrigger>كيف تُحسب مواعيد الفجر والمغرب (الإفطار) في إمساكية سوريا؟</AccordionTrigger>
+                    <AccordionContent>
+                      <p>
+                        تُحسب مواعيد الإمساك والفجر والشروق والظهر والعصر والمغرب والعشاء لكل محافظة وفق إحداثيات مركزها وطريقة <strong>رابطة العالم الإسلامي</strong> (زاوية الفجر 18° وزاوية العشاء 17°) بتوقيت دمشق (<span dir="ltr">{meta.timezone}</span>).
+                      </p>
+                    </AccordionContent>
+                  </AccordionItem>
+
+                  <AccordionItem value="print">
+                    <AccordionTrigger>هل تتوفر نسخة قابلة للطباعة من إمساكية كل محافظة؟</AccordionTrigger>
+                    <AccordionContent>
+                      <p>
+                        نعم، اختر محافظتك من القائمة أعلاه لفتح جدول الشهر الكامل، ثم اضغط زر «طباعة الإمساكية» للحصول على نسخة منسّقة للطباعة أو الحفظ بصيغة PDF.
+                      </p>
+                    </AccordionContent>
+                  </AccordionItem>
+                </Accordion>
+                <div className="pt-1">
+                  <Link
+                    href="/muslim/prayer"
+                    className="inline-flex items-center gap-2 rounded-lg border border-border bg-background px-4 py-2 text-sm font-semibold text-foreground no-underline transition-colors hover:border-primary/40 hover:text-primary"
+                  >
+                    <MoonStar className="h-4 w-4 text-primary" aria-hidden="true" />
+                    <span>الانتقال إلى مواقيت الصلاة اليومية</span>
+                  </Link>
+                </div>
+              </CardContent>
+            </Card>
+          </section>
         </div>
       </MuslimShell>
     </MainLayout>

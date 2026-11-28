@@ -2,7 +2,7 @@ import React, { Suspense, useMemo, useState } from 'react';
 import { Link } from '@inertiajs/react';
 import MainLayout from '@/Layouts/MainLayout';
 import { Button } from '@/Components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/Components/ui/card';
+import { Card, CardContent, CardHeader } from '@/Components/ui/card';
 import {
     ArrowRight,
     Building2,
@@ -63,11 +63,11 @@ function TelegramGlyph({ className }: { className?: string }) {
 }
 
 const ANDROID_CTA_LABELS: Record<GovAppAndroidSource, string> = {
-    google_play: 'تحميل من Google Play',
-    direct_apk: 'تحميل ملف APK الرسمي (أندرويد)',
-    telegram: 'تحميل لأندرويد عبر تيليجرام',
-    huawei_appgallery: 'تحميل من AppGallery',
-    website: 'تحميل لأندرويد من الموقع الرسمي',
+    google_play: 'حمّل من Google Play',
+    direct_apk: 'حمّل ملف APK الرسمي (أندرويد)',
+    telegram: 'حمّل لأندرويد عبر تيليجرام',
+    huawei_appgallery: 'حمّل من AppGallery',
+    website: 'حمّل لأندرويد من الموقع الرسمي',
 };
 
 const ANDROID_SOURCE_LABELS: Record<GovAppAndroidSource, string> = {
@@ -79,24 +79,24 @@ const ANDROID_SOURCE_LABELS: Record<GovAppAndroidSource, string> = {
 };
 
 const APPLE_CTA_LABELS: Record<GovAppAppleSource, string> = {
-    app_store: 'تحميل من App Store',
-    testflight: 'تحميل عبر TestFlight (آيفون)',
-    telegram: 'تحميل لآيفون عبر تيليجرام',
-    website: 'تحميل لآيفون من الموقع الرسمي',
+    app_store: 'حمّل من App Store',
+    testflight: 'حمّل عبر TestFlight (آيفون)',
+    telegram: 'حمّل لآيفون عبر تيليجرام',
+    website: 'حمّل لآيفون من الموقع الرسمي',
 };
 
 function getAndroidButtonLabel(source: GovAppAndroidSource | null, isDirectApk: boolean): string {
     if (source) {
         return ANDROID_CTA_LABELS[source];
     }
-    return isDirectApk ? ANDROID_CTA_LABELS.direct_apk : 'تحميل لأندرويد';
+    return isDirectApk ? ANDROID_CTA_LABELS.direct_apk : 'حمّل لأندرويد';
 }
 
 function getAppleButtonLabel(source: GovAppAppleSource | null): string {
     if (source) {
         return APPLE_CTA_LABELS[source];
     }
-    return 'تحميل لآيفون';
+    return 'حمّل لآيفون';
 }
 
 /**
@@ -235,7 +235,7 @@ export default function GovAppShow({ app, relatedApps }: GovAppShowProps) {
                                                 onClick={() => trackEvent('govapp_store_click', { slug: app.id, platform: 'official' })}
                                             >
                                                 <Globe className="w-4 h-4" aria-hidden="true" />
-                                                <span>الموقع الرسمي</span>
+                                                <span>افتح الموقع الرسمي</span>
                                                 <ExternalLink className="w-3.5 h-3.5 opacity-70" aria-hidden="true" />
                                             </a>
                                         </Button>
@@ -248,13 +248,13 @@ export default function GovAppShow({ app, relatedApps }: GovAppShowProps) {
                                         className="gap-1.5 text-muted-foreground hover:text-primary rounded-xl"
                                     >
                                         <MessageSquarePlus className="w-4 h-4" aria-hidden="true" />
-                                        <span>الإبلاغ عن رابط معطّل أو تحديث</span>
+                                        <span>أبلغ عن رابط معطّل أو تحديث</span>
                                     </Button>
                                     {canEdit && (
                                         <Button asChild variant="outline" size="sm" className="gap-1.5 rounded-xl">
                                             <a href={`/admin/govapps?edit=${app.id}`}>
                                                 <Pencil className="w-3.5 h-3.5" aria-hidden="true" />
-                                                <span>تعديل في اللوحة</span>
+                                                <span>عدّل في اللوحة</span>
                                             </a>
                                         </Button>
                                     )}
@@ -273,10 +273,10 @@ export default function GovAppShow({ app, relatedApps }: GovAppShowProps) {
                             {overviewParagraphs.length > 0 && (
                                 <Card className="border-border/70">
                                     <CardHeader className="pb-3">
-                                        <CardTitle className="text-lg font-bold flex items-center gap-2">
+                                        <h2 className="text-lg font-bold leading-snug tracking-tight flex items-center gap-2">
                                             <Info className="w-5 h-5 text-primary shrink-0" aria-hidden="true" />
-                                            <span>نظرة عامة على التطبيق</span>
-                                        </CardTitle>
+                                            <span>نظرة عامة على {app.name}</span>
+                                        </h2>
                                     </CardHeader>
                                     <CardContent className="space-y-3.5 text-sm sm:text-base text-foreground/90 leading-relaxed">
                                         {overviewParagraphs.map((paragraph, index) => (
@@ -290,10 +290,10 @@ export default function GovAppShow({ app, relatedApps }: GovAppShowProps) {
                             {app.features.length > 0 && (
                                 <Card className="border-border/70">
                                     <CardHeader className="pb-3">
-                                        <CardTitle className="text-lg font-bold flex items-center gap-2">
+                                        <h2 className="text-lg font-bold leading-snug tracking-tight flex items-center gap-2">
                                             <ListChecks className="w-5 h-5 text-primary shrink-0" aria-hidden="true" />
-                                            <span>الخدمات والميزات الرئيسية</span>
-                                        </CardTitle>
+                                            <span>خدمات {app.name} وميزاته</span>
+                                        </h2>
                                     </CardHeader>
                                     <CardContent>
                                         <ul className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -315,10 +315,10 @@ export default function GovAppShow({ app, relatedApps }: GovAppShowProps) {
                             {app.requirements.length > 0 && (
                                 <Card className="border-border/70">
                                     <CardHeader className="pb-3">
-                                        <CardTitle className="text-lg font-bold flex items-center gap-2">
+                                        <h2 className="text-lg font-bold leading-snug tracking-tight flex items-center gap-2">
                                             <Download className="w-5 h-5 text-primary shrink-0" aria-hidden="true" />
-                                            <span>المتطلبات وخطوات البدء</span>
-                                        </CardTitle>
+                                            <span>متطلبات التشغيل والتحميل الآمن</span>
+                                        </h2>
                                     </CardHeader>
                                     <CardContent>
                                         <ol className="space-y-3">
@@ -339,10 +339,10 @@ export default function GovAppShow({ app, relatedApps }: GovAppShowProps) {
                             {app.images && app.images.length > 0 && (
                                 <Card className="border-border/70">
                                     <CardHeader className="pb-3">
-                                        <CardTitle className="text-lg font-bold flex items-center gap-2">
+                                        <h2 className="text-lg font-bold leading-snug tracking-tight flex items-center gap-2">
                                             <Smartphone className="w-5 h-5 text-primary shrink-0" aria-hidden="true" />
-                                            <span>لقطات من داخل التطبيق</span>
-                                        </CardTitle>
+                                            <span>لقطات من داخل {app.name}</span>
+                                        </h2>
                                     </CardHeader>
                                     <CardContent>
                                         <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
@@ -366,10 +366,10 @@ export default function GovAppShow({ app, relatedApps }: GovAppShowProps) {
                             {app.faqs.length > 0 && (
                                 <Card className="border-border/70">
                                     <CardHeader className="pb-3">
-                                        <CardTitle className="text-lg font-bold flex items-center gap-2">
+                                        <h2 className="text-lg font-bold leading-snug tracking-tight flex items-center gap-2">
                                             <HelpCircle className="w-5 h-5 text-primary shrink-0" aria-hidden="true" />
-                                            <span>الأسئلة الشائعة</span>
-                                        </CardTitle>
+                                            <span>الأسئلة الشائعة حول {app.name}</span>
+                                        </h2>
                                     </CardHeader>
                                     <CardContent className="divide-y divide-border/60">
                                         {app.faqs.map((faq, index) => (
@@ -394,10 +394,10 @@ export default function GovAppShow({ app, relatedApps }: GovAppShowProps) {
                             {app.publisher && (
                                 <Card className="border-border/70">
                                     <CardHeader className="pb-3">
-                                        <CardTitle className="text-base font-bold flex items-center gap-2">
+                                        <h2 className="text-base font-bold leading-snug tracking-tight flex items-center gap-2">
                                             <Building2 className="w-4 h-4 text-primary shrink-0" aria-hidden="true" />
                                             <span>الجهة المُصدِرة</span>
-                                        </CardTitle>
+                                        </h2>
                                     </CardHeader>
                                     <CardContent>
                                         <Link
@@ -418,7 +418,7 @@ export default function GovAppShow({ app, relatedApps }: GovAppShowProps) {
                                                     {app.publisher.name_ar}
                                                 </div>
                                                 <div className="text-xs text-primary mt-0.5">
-                                                    عرض الحسابات الرسمية في SyOfficial
+                                                    تصفّح الحسابات الرسمية في SyOfficial
                                                 </div>
                                             </div>
                                         </Link>
@@ -429,14 +429,14 @@ export default function GovAppShow({ app, relatedApps }: GovAppShowProps) {
                             {/* Verification & Technical Identifiers */}
                             <Card className="border-border/70">
                                 <CardHeader className="pb-3">
-                                    <CardTitle className="text-base font-bold flex items-center gap-2">
+                                    <h2 className="text-base font-bold leading-snug tracking-tight flex items-center gap-2">
                                         <ShieldCheck className="w-4 h-4 text-primary shrink-0" aria-hidden="true" />
                                         <span>التحقق من التطبيق الرسمي</span>
-                                    </CardTitle>
+                                    </h2>
                                 </CardHeader>
                                 <CardContent className="space-y-3 text-xs">
                                     <p className="text-muted-foreground leading-relaxed">
-                                        تأكّد من مطابقة المعرّفات التالية قبل التثبيت لتجنّب التطبيقات المقلّدة أو غير الرسمية:
+                                        تأكّد من مطابقة المعرّفات الآتية قبل التثبيت لتجنّب النسخ المقلّدة أو غير الرسمية:
                                     </p>
 
                                     <dl className="space-y-2.5 pt-1">
@@ -501,7 +501,7 @@ export default function GovAppShow({ app, relatedApps }: GovAppShowProps) {
                             {relatedApps.length > 0 && (
                                 <Card className="border-border/70">
                                     <CardHeader className="pb-3">
-                                        <CardTitle className="text-base font-bold">تطبيقات حكومية أخرى</CardTitle>
+                                        <h2 className="text-base font-bold leading-snug tracking-tight">تطبيقات حكومية أخرى</h2>
                                     </CardHeader>
                                     <CardContent className="space-y-2.5">
                                         {relatedApps.map((rel) => (
@@ -538,7 +538,7 @@ export default function GovAppShow({ app, relatedApps }: GovAppShowProps) {
                                         <Button asChild variant="outline" size="sm" className="w-full mt-2 gap-1.5 rounded-xl">
                                             <Link href="/govapps">
                                                 <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
-                                                <span>عرض جميع التطبيقات الحكومية</span>
+                                                <span>تصفّح جميع التطبيقات الحكومية</span>
                                             </Link>
                                         </Button>
                                     </CardContent>

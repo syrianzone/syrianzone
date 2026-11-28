@@ -3,9 +3,11 @@
 use App\Models\GovApp;
 use App\Models\OfficialCategory;
 use App\Models\OfficialEntity;
+use App\Services\GovApps\GovAppService;
 use App\Services\Sitemap\ImageSitemapBuilder;
 use App\Services\Sitemap\SitemapBuilder;
 use Database\Seeders\GovAppsSeeder;
+use Illuminate\Support\Facades\Cache;
 
 test('govapps_guides.json is valid and every entry satisfies rich guide and FAQ requirements', function () {
     $expectedIds = [
@@ -39,7 +41,20 @@ test('govapps_guides.json is valid and every entry satisfies rich guide and FAQ 
                 ->and(trim((string) ($faq['a'] ?? '')))->not->toBe('');
         }
 
-        expect(trim((string) ($guide['verified_at'] ?? '')))->toMatch('/^\d{4}-\d{2}-\d{2}$/');
+        expect(trim((string) ($guide['verified_at'] ?? '')))->toBe('2026-11-28');
+
+        $allTexts = array_merge(
+            [$guide['description_ar'], $guide['overview_ar']],
+            $guide['features'],
+            $guide['requirements'],
+            array_map(fn ($faq) => $faq['q'], $guide['faqs']),
+            array_map(fn ($faq) => $faq['a'], $guide['faqs']),
+        );
+
+        foreach ($allTexts as $text) {
+            expect($text)->not->toContain('—', "Arabic prose for {$id} must not use em-dash")
+                ->and($text)->not->toMatch('/[٠-٩]/u', "Arabic prose for {$id} must use Western digits 0-9");
+        }
 
         $app = new GovApp([
             'id' => $id,
@@ -48,6 +63,11 @@ test('govapps_guides.json is valid and every entry satisfies rich guide and FAQ 
         ]);
         expect($app->hasRichGuide())->toBeTrue("Guide for {$id} must satisfy GovApp::hasRichGuide()");
     }
+
+    expect($guides['sham']['links']['official'] ?? null)->toBe('https://shamcash.org')
+        ->and($guides['sham']['faqs'])->toHaveCount(5)
+        ->and($guides['sw']['faqs'])->toHaveCount(5)
+        ->and($guides['civic']['faqs'])->toHaveCount(5);
 });
 
 test('rich guides migration upgrades thin gov_apps rows without overwriting existing editorial content', function () {
@@ -306,4 +326,106 @@ test('istijaba sync migration merges official link and enriches FAQs without ove
         ->and($istijaba->faqs)->toHaveCount(4)
         ->and($istijaba->requirements)->toHaveCount(3)
         ->and($istijaba->verified_at?->toDateString())->toBe('2026-11-28');
+});
+
+test('verified guides upgrade migration refreshes seeded apps, replaces dead shamcash.sy link, preserves custom assets and custom apps, and is idempotent', function () {
+    $migration = require database_path('migrations/2026_11_28_191500_upgrade_gov_apps_verified_guides.php');
+
+    // Blank table remains untouched (safe for RefreshDatabase).
+    $migration->up();
+    expect(GovApp::count())->toBe(0);
+
+    OfficialCategory::create([
+        'id' => 'ministries',
+        'label_en' => 'Ministries',
+        'label_ar' => 'الوزارات',
+        'order_column' => 1,
+        'is_active' => true,
+    ]);
+    OfficialEntity::create([
+        'id' => 'min-interior',
+        'category_id' => 'ministries',
+        'name' => 'Ministry of Interior',
+        'name_ar' => 'وزارة الداخلية السورية',
+        'order_column' => 1,
+        'is_active' => true,
+    ]);
+
+    GovApp::create([
+        'id' => 'sham',
+        'name' => 'Sham Cash',
+        'name_ar' => 'تطبيق شام كاش',
+        'description' => 'وصف قديم لشام كاش',
+        'description_ar' => 'وصف قديم لشام كاش',
+        'overview_ar' => 'نبذة قديمة تشير إلى shamcash.sy.',
+        'features' => ['ميزة قديمة 1', 'ميزة قديمة 2', 'ميزة قديمة 3'],
+        'requirements' => ['متطلب قديم'],
+        'faqs' => [['q' => 'سؤال قديم؟', 'a' => 'جواب قديم.']],
+        'verified_at' => '2026-11-27',
+        'icon' => 'https://media.syrian.zone/govapps/sham/custom-icon.webp',
+        'images' => ['https://media.syrian.zone/govapps/sham/screen_1.webp'],
+        'links' => ['official' => 'https://www.shamcash.sy/en'],
+        'order_column' => 6,
+        'is_active' => true,
+    ]);
+
+    GovApp::create([
+        'id' => 'sw',
+        'name' => 'Sawtak Wesel',
+        'name_ar' => 'تطبيق صوتك وصل',
+        'description' => 'وصف قديم لصوتك وصل',
+        'description_ar' => 'وصف قديم لصوتك وصل',
+        'overview_ar' => 'نبذة قديمة لا تذكر منع السفر.',
+        'features' => ['ميزة قديمة 1', 'ميزة قديمة 2', 'ميزة قديمة 3'],
+        'verified_at' => '2026-11-27',
+        'links' => [
+            'android' => 'https://play.google.com/store/apps/details?id=sy.moi.sw_app',
+            'apple' => 'https://apps.apple.com/us/app/id6802613256',
+        ],
+        'order_column' => 3,
+        'is_active' => true,
+    ]);
+
+    GovApp::create([
+        'id' => 'custom-admin-app',
+        'name' => 'Custom Portal',
+        'name_ar' => 'بوابة مخصّصة من لوحة التحكم',
+        'description' => 'وصف مخصّص',
+        'description_ar' => 'وصف مخصّص',
+        'overview_ar' => 'نبذة مخصّصة لا ينبغي تعديلها.',
+        'features' => ['ميزة 1', 'ميزة 2', 'ميزة 3'],
+        'links' => ['official' => 'https://custom.example.gov.sy'],
+        'order_column' => 99,
+        'is_active' => false,
+    ]);
+
+    Cache::put(GovAppService::APPS_CACHE_KEY, 'stale-cache', 600);
+
+    $migration->up();
+    // Re-running must be idempotent.
+    $migration->up();
+
+    expect(Cache::has(GovAppService::APPS_CACHE_KEY))->toBeFalse();
+
+    $sham = GovApp::findOrFail('sham');
+    expect($sham->links)->toBe(['official' => 'https://shamcash.org'])
+        ->and($sham->icon)->toBe('https://media.syrian.zone/govapps/sham/custom-icon.webp')
+        ->and($sham->images)->toBe(['https://media.syrian.zone/govapps/sham/screen_1.webp'])
+        ->and($sham->order_column)->toBe(6)
+        ->and($sham->is_active)->toBeTrue()
+        ->and($sham->overview_ar)->toContain('shamcash.org')
+        ->and($sham->faqs)->toHaveCount(5)
+        ->and($sham->verified_at?->toDateString())->toBe('2026-11-28');
+
+    $sw = GovApp::findOrFail('sw');
+    expect($sw->official_entity_id)->toBe('min-interior')
+        ->and($sw->overview_ar)->toContain('منع السفر')
+        ->and($sw->overview_ar)->toContain('موقوف')
+        ->and($sw->faqs)->toHaveCount(5)
+        ->and($sw->verified_at?->toDateString())->toBe('2026-11-28');
+
+    $custom = GovApp::findOrFail('custom-admin-app');
+    expect($custom->overview_ar)->toBe('نبذة مخصّصة لا ينبغي تعديلها.')
+        ->and($custom->links)->toBe(['official' => 'https://custom.example.gov.sy'])
+        ->and($custom->is_active)->toBeFalse();
 });

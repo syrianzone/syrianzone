@@ -2,6 +2,7 @@
 
 namespace App\Support\Seo\Preview\Resolvers;
 
+use App\Http\Controllers\PrayerController;
 use App\Support\Facts;
 use App\Support\Seo\Og\CardSource;
 use App\Support\Seo\Og\RecordCard;
@@ -80,19 +81,41 @@ final class PrayerCityPreview implements CardSource, PreviewResolver
             return null;
         }
 
+        $cityId = (string) $gov['id'];
         $cityName = (string) $gov['name_ar'];
         $now = now()->timezone(Facts::syria()['timezone']);
         $monthName = self::SYRIAN_MONTHS_AR[(int) $now->format('n')] ?? '';
         $monthLabel = trim($monthName.' '.$now->format('Y'));
 
+        $fajr = null;
+        $maghrib = null;
+
+        try {
+            $todayPrayer = PrayerController::timingsForGovernorate($cityId);
+            if (is_array($todayPrayer['timings'] ?? null)) {
+                $rawFajr = $todayPrayer['timings']['Fajr'] ?? null;
+                $rawMaghrib = $todayPrayer['timings']['Maghrib'] ?? null;
+                if (is_string($rawFajr) && $rawFajr !== '' && is_string($rawMaghrib) && $rawMaghrib !== '') {
+                    $fajr = substr($rawFajr, 0, 5);
+                    $maghrib = substr($rawMaghrib, 0, 5);
+                }
+            }
+        } catch (\Throwable) {
+            // Fall back to the monthly timetable description when upstream timings are unavailable.
+        }
+
+        $description = $fajr !== null && $maghrib !== null
+            ? 'مواقيت الصلاة اليوم في '.$cityName.' (الفجر '.$fajr.' والمغرب '.$maghrib.' بتوقيت سوريا): جدول أوقات الفجر والشروق والظهر والعصر والمغرب والعشاء لشهر '.$monthLabel.' مع عدّاد الصلاة القادمة واتجاه القبلة.'
+            : 'مواقيت الصلاة اليومية والشهرية في '.$cityName.' لشهر '.$monthLabel.': جدول أوقات الفجر والشروق والظهر والعصر والمغرب والعشاء بتوقيت سوريا مع عدّاد الصلاة القادمة واتجاه القبلة.';
+
         return new Preview(
-            title: 'مواقيت الصلاة في '.$cityName.' اليوم — '.$monthLabel.' | الركن الإسلامي',
-            shareTitle: 'مواقيت الصلاة في '.$cityName.' — '.$monthLabel,
-            description: 'مواقيت الصلاة اليومية والشهرية في '.$cityName.' لشهر '.$monthLabel.' (الفجر، الشروق، الظهر، العصر، المغرب، العشاء) بتوقيت سوريا مع اتجاه القبلة وعدّاد الصلاة القادمة.',
-            canonicalPath: '/muslim/prayer/'.$gov['id'],
+            title: 'مواقيت الصلاة في '.$cityName.' اليوم: أوقات الأذان وعدّاد الفجر والمغرب ('.$monthLabel.')',
+            shareTitle: 'مواقيت الصلاة في '.$cityName.' اليوم ('.$monthLabel.')',
+            description: $description,
+            canonicalPath: '/muslim/prayer/'.$cityId,
             image: $this->describe($gov)->url(),
             parent: ['/muslim/prayer', 'مواقيت الصلاة'],
-            extraGraph: [$this->faqEntity($base.'/muslim/prayer/'.$gov['id'], $cityName)],
+            extraGraph: [$this->faqEntity($base.'/muslim/prayer/'.$cityId, $cityName)],
         );
     }
 
@@ -119,7 +142,7 @@ final class PrayerCityPreview implements CardSource, PreviewResolver
             ],
             [
                 'q' => 'ما علاقة وقت الإمساك بوقت صلاة الفجر؟',
-                'a' => 'وقت الإمساك هو تنبيه احتياطي يسبق أذان الفجر بنحو عشر دقائق للتنبيه إلى قرب انتهاء وقت السحور، أما بداية الصيام شرعياً فتكون عند طلوع الفجر الصادق (وقت صلاة الفجر).',
+                'a' => 'وقت الإمساك تنبيه احتياطي يسبق أذان الفجر بنحو عشر دقائق لتذكير الصائم بقرب انتهاء وقت السحور، أما بداية الصيام شرعياً فتكون عند طلوع الفجر الصادق (وقت صلاة الفجر).',
             ],
             [
                 'q' => 'كيف يُحسب اتجاه القبلة للمحافظة؟',

@@ -179,12 +179,68 @@ test('/muslim/prayer and /muslim/prayer/{city} emit FAQPage JSON-LD while preser
     expect($cityCard)->not->toBeNull()
         ->and($cityMeta['canonical'])->toBe($base.'/muslim/prayer/aleppo')
         ->and($cityMeta['title'])->toContain('مواقيت الصلاة في حلب اليوم')
+        ->and($cityMeta['title'])->toContain('أوقات الأذان وعدّاد الفجر والمغرب')
+        ->and($cityMeta['title'])->not->toContain('—')
         ->and($cityMeta['description'])->toContain('حلب')
+        ->and($cityMeta['description'])->toContain('الفجر والشروق والظهر والعصر والمغرب والعشاء')
+        ->and($cityMeta['description'])->not->toContain('—')
         ->and($cityMeta['image'])->toBe($base.$cityCard->url())
         ->and($cityFaq)->not->toBeNull()
         ->and($cityFaq['@id'])->toBe($base.'/muslim/prayer/aleppo#faq')
         ->and($cityFaq['mainEntity'])->toHaveCount(5)
         ->and($cityFaq['mainEntity'][4]['acceptedAnswer']['text'])->toContain('في حلب');
+
+    foreach ($cityFaq['mainEntity'] as $question) {
+        expect($question['@type'])->toBe('Question')
+            ->and($question['name'])->not->toBeEmpty()
+            ->and($question['acceptedAnswer']['@type'])->toBe('Answer')
+            ->and($question['acceptedAnswer']['text'])->not->toBeEmpty();
+    }
+});
+
+test('/muslim/ramadan and /muslim/ramadan/{city} emit FAQPage JSON-LD while preserving metadata and cards', function () {
+    $base = rtrim((string) config('seo.base_url'), '/');
+
+    $fixed = SeoMeta::fixedPage('/muslim/ramadan');
+    $hubMeta = SeoMeta::resolve(Request::create('/muslim/ramadan', 'GET'));
+    $hubGraph = json_decode($hubMeta['json_ld'], true, flags: JSON_THROW_ON_ERROR)['@graph'];
+    $hubFaq = collect($hubGraph)->firstWhere('@type', 'FAQPage');
+
+    expect($fixed)->not->toBeNull()
+        ->and($hubMeta['canonical'])->toBe($base.'/muslim/ramadan')
+        ->and($hubMeta['title'])->toBe($fixed->title)
+        ->and($hubMeta['description'])->toBe($fixed->description)
+        ->and($hubMeta['image'])->toBe($base.$fixed->image)
+        ->and($hubFaq)->not->toBeNull()
+        ->and($hubFaq['@id'])->toBe($base.'/muslim/ramadan#faq')
+        ->and($hubFaq['mainEntity'])->toHaveCount(4);
+
+    foreach ($hubFaq['mainEntity'] as $question) {
+        expect($question['@type'])->toBe('Question')
+            ->and($question['name'])->not->toBeEmpty()
+            ->and($question['acceptedAnswer']['@type'])->toBe('Answer')
+            ->and($question['acceptedAnswer']['text'])->not->toBeEmpty();
+    }
+
+    $cityMeta = SeoMeta::resolve(Request::create('/muslim/ramadan/latakia', 'GET'));
+    $cityGraph = json_decode($cityMeta['json_ld'], true, flags: JSON_THROW_ON_ERROR)['@graph'];
+    $cityFaq = collect($cityGraph)->firstWhere('@type', 'FAQPage');
+    $cityCard = Previews::cardSource('ramadan')->card('latakia');
+
+    expect($cityCard)->not->toBeNull()
+        ->and($cityMeta['canonical'])->toBe($base.'/muslim/ramadan/latakia')
+        ->and($cityMeta['title'])->toBe('إمساكية رمضان 1448 / 2027 في اللاذقية: مواعيد الإمساك والإفطار والفجر والمغرب')
+        ->and($cityMeta['title'])->not->toContain('—')
+        ->and($cityMeta['description'])->toContain('اللاذقية')
+        ->and($cityMeta['description'])->toContain('1448 هـ / 2027 م')
+        ->and($cityMeta['description'])->toContain('الفجر والشروق والظهر والعصر والمغرب والعشاء')
+        ->and($cityMeta['description'])->not->toContain('—')
+        ->and($cityMeta['image'])->toBe($base.$cityCard->url())
+        ->and($cityFaq)->not->toBeNull()
+        ->and($cityFaq['@id'])->toBe($base.'/muslim/ramadan/latakia#faq')
+        ->and($cityFaq['mainEntity'])->toHaveCount(4)
+        ->and($cityFaq['mainEntity'][2]['acceptedAnswer']['text'])->toContain('اللاذقية')
+        ->and($cityFaq['mainEntity'][3]['acceptedAnswer']['text'])->toContain('اللاذقية');
 
     foreach ($cityFaq['mainEntity'] as $question) {
         expect($question['@type'])->toBe('Question')

@@ -93,7 +93,7 @@ export default function SyidFlagPage({ syid }: SyidFlagPageProps) {
         <MainLayout>
             <PageHeader
                 title="علم الجمهورية العربية السورية الجديد"
-                description="تحميل علم سوريا الجديد بصيغة SVG المتّجهة وصور PNG بدقات 640 و1280 و1920 و4K، مع زر نسخ إيموجي العلم مباشرة، النسب الهندسية المعتمدة (2:3)، أكواد الألوان، والخلفيات الرسمية."
+                description="تحميل علم سوريا الجديد بصيغة SVG المتّجهة وصور PNG بدقات 640 و1280 و1920 و4K، مع زر نسخ إيموجي العلم مباشرة والنسب الهندسية المعتمدة (2:3) وأكواد الألوان والخلفيات الرسمية."
                 breadcrumbs={[
                     { label: 'الهوية البصرية', href: '/syid' },
                     { label: 'العلم السوري' },
@@ -105,17 +105,24 @@ export default function SyidFlagPage({ syid }: SyidFlagPageProps) {
 
                 <section aria-labelledby="flag-hero-heading" className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
                     <Card className="lg:col-span-7 border border-border rounded-2xl overflow-hidden">
-                        <CardContent className="p-5 sm:p-6 bg-muted/20 space-y-4">
-                            <img
-                                src={flag.hero_image.path}
-                                alt={flag.hero_image.alt_ar}
-                                width={flag.hero_image.width}
-                                height={flag.hero_image.height}
-                                className="w-full h-auto rounded-lg border border-border shadow-xs"
-                            />
-                            <p className="text-xs text-muted-foreground leading-relaxed">
-                                {flag.hero_image.caption_ar}
-                            </p>
+                        <CardContent className="p-5 sm:p-6 bg-muted/20">
+                            <figure className="space-y-3">
+                                <img
+                                    src={flag.hero_image.path}
+                                    alt={flag.hero_image.alt_ar}
+                                    width={flag.hero_image.width}
+                                    height={flag.hero_image.height}
+                                    className="w-full h-auto rounded-lg border border-border shadow-xs"
+                                />
+                                <figcaption className="space-y-1.5">
+                                    <p className="text-xs text-muted-foreground leading-relaxed">
+                                        {flag.hero_image.caption_ar}
+                                    </p>
+                                    <p dir="ltr" className="text-[11px] font-mono text-muted-foreground text-end">
+                                        SVG · PNG 4K (3840×2560) · Full HD · HD · DWG
+                                    </p>
+                                </figcaption>
+                            </figure>
                         </CardContent>
                     </Card>
 
@@ -164,8 +171,8 @@ export default function SyidFlagPage({ syid }: SyidFlagPageProps) {
                                     aria-live="polite"
                                     className="min-h-5 text-xs font-medium text-primary"
                                 >
-                                    {emojiStatus === 'copied' && 'تم النسخ'}
-                                    {emojiStatus === 'failed' && 'تعذّر النسخ التلقائي — حدّد الرمز أعلاه وانسخه يدوياً'}
+                                    {emojiStatus === 'copied' && 'نُسخ الرمز إلى الحافظة'}
+                                    {emojiStatus === 'failed' && 'تعذّر النسخ التلقائي، حدّد الرمز أعلاه وانسخه يدوياً'}
                                 </div>
                             </CardContent>
                         </Card>
@@ -394,6 +401,9 @@ export default function SyidFlagPage({ syid }: SyidFlagPageProps) {
                                         <p className="text-xs text-muted-foreground leading-relaxed">
                                             {wallpaper.description_ar}
                                         </p>
+                                        <p dir="ltr" className="text-[11px] font-mono text-muted-foreground text-end tabular-nums">
+                                            {wallpaper.width} × {wallpaper.height} px · PNG 4K · SVG
+                                        </p>
                                     </div>
                                     <div className="flex flex-wrap gap-2">
                                         {wallpaper.downloads.map((dl, idx) => (
@@ -434,7 +444,7 @@ export default function SyidFlagPage({ syid }: SyidFlagPageProps) {
                     </h2>
                     <Card className="border border-border rounded-2xl">
                         <CardContent className="p-6 grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
-                            <div className="md:col-span-5 flex justify-center">
+                            <figure className="md:col-span-5 flex flex-col items-center space-y-2">
                                 <img
                                     src={flag.guide.preview_path}
                                     alt={flag.guide.alt_ar}
@@ -443,13 +453,16 @@ export default function SyidFlagPage({ syid }: SyidFlagPageProps) {
                                     loading="lazy"
                                     className="max-h-52 w-auto rounded-lg border border-border object-contain"
                                 />
-                            </div>
+                                <figcaption className="text-[11px] text-muted-foreground text-center">
+                                    {flag.guide.title_ar} (PDF)
+                                </figcaption>
+                            </figure>
                             <div className="md:col-span-7 space-y-3">
                                 <p className="text-sm text-muted-foreground leading-relaxed">
                                     {flag.guide.note_ar}
                                 </p>
                                 <p className="text-xs text-muted-foreground">
-                                    إعداد ومساهمة:{' '}
+                                    إعداد:{' '}
                                     <a
                                         href={flag.guide.contributor_url}
                                         target="_blank"
@@ -539,7 +552,7 @@ export default function SyidFlagPage({ syid }: SyidFlagPageProps) {
                                 دليل الهوية البصرية السورية الشامل
                             </span>
                             <span className="text-xs text-muted-foreground block">
-                                الخطوط، أيقونات المحافظات الأربع عشرة، وخريطة سوريا الرقمية.
+                                الخطوط وأيقونات المحافظات الأربع عشرة وخريطة سوريا الرقمية.
                             </span>
                         </div>
                         <ArrowLeft className="h-4 w-4 text-muted-foreground group-hover:text-primary shrink-0" aria-hidden="true" />

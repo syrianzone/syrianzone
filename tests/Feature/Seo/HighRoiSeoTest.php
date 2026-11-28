@@ -5,6 +5,9 @@ use App\Services\Sitemap\SitemapBuilder;
 use App\Support\Facts;
 use App\Support\Seo\Og\StaticCards;
 use App\Support\Seo\Pages;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Http;
 
 test('crossing detail page renders with CivicStructure JSON-LD, self-canonical, and sitemap entry', function () {
     $response = $this->get('/crossings/bab-al-hawa')->assertOk();
@@ -32,15 +35,45 @@ test('crossings query link canonicalizes to the dedicated crossing slug page and
     $this->get('/crossings/does-not-exist')->assertNotFound();
 });
 
-test('governorate prayer pages render with city metadata and appear in sitemap', function () {
-    $response = $this->get('/muslim/prayer/aleppo')->assertOk();
+test('governorate prayer pages render with city metadata, live Fajr/Maghrib description, and sitemap entry', function () {
+    Carbon::setTestNow(Carbon::parse('2026-11-26 12:00:00', 'Asia/Damascus'));
+    Cache::flush();
 
-    $response->assertSee('rel="canonical" href="'.rtrim((string) config('seo.base_url'), '/').'/muslim/prayer/aleppo"', false);
-    $response->assertSee('مواقيت الصلاة في حلب اليوم', false);
-    $response->assertInertia(fn ($page) => $page
-        ->component('Muslim/Prayer/Index')
-        ->where('initialCity', 'aleppo')
-        ->where('initialCityName', 'حلب'));
+    Http::fake([
+        '*/timings/*' => Http::response([
+            'code' => 200,
+            'data' => [
+                'timings' => [
+                    'Fajr' => '05:18 (+03)',
+                    'Sunrise' => '06:48 (+03)',
+                    'Dhuhr' => '12:15 (+03)',
+                    'Asr' => '15:02 (+03)',
+                    'Maghrib' => '16:35 (+03)',
+                    'Isha' => '17:58 (+03)',
+                ],
+                'date' => [
+                    'hijri' => ['day' => '16', 'month' => ['ar' => 'جُمادى الآخرة'], 'year' => '1448'],
+                ],
+            ],
+        ], 200),
+        '*/calendar/*' => Http::response(['code' => 500], 500),
+    ]);
+
+    try {
+        $response = $this->get('/muslim/prayer/aleppo')->assertOk();
+
+        $response->assertSee('rel="canonical" href="'.rtrim((string) config('seo.base_url'), '/').'/muslim/prayer/aleppo"', false);
+        $response->assertSee('مواقيت الصلاة في حلب اليوم: أوقات الأذان وعدّاد الفجر والمغرب (تشرين الثاني 2026)', false);
+        $response->assertSee('الفجر 05:18 والمغرب 16:35 بتوقيت سوريا', false);
+        $response->assertSee('الفجر والشروق والظهر والعصر والمغرب والعشاء', false);
+        $response->assertSee('FAQPage', false);
+        $response->assertInertia(fn ($page) => $page
+            ->component('Muslim/Prayer/Index')
+            ->where('initialCity', 'aleppo')
+            ->where('initialCityName', 'حلب'));
+    } finally {
+        Carbon::setTestNow();
+    }
 
     $this->get('/muslim/prayer/unknown-city')->assertNotFound();
 
@@ -48,6 +81,37 @@ test('governorate prayer pages render with city metadata and appear in sitemap',
     foreach (Facts::governorates() as $gov) {
         expect($sitemapPaths)->toContain('/muslim/prayer/'.$gov['id']);
     }
+});
+
+test('governorate prayer pages fall back cleanly when upstream prayer timings are unavailable', function () {
+    Carbon::setTestNow(Carbon::parse('2026-11-26 12:00:00', 'Asia/Damascus'));
+    Cache::flush();
+    Http::fake(['*' => Http::response(['code' => 500], 500)]);
+
+    try {
+        $fallbackResponse = $this->get('/muslim/prayer/homs')->assertOk();
+        $fallbackResponse->assertSee('مواقيت الصلاة في حمص اليوم: أوقات الأذان وعدّاد الفجر والمغرب (تشرين الثاني 2026)', false);
+        $fallbackResponse->assertSee('جدول أوقات الفجر والشروق والظهر والعصر والمغرب والعشاء بتوقيت سوريا', false);
+    } finally {
+        Carbon::setTestNow();
+    }
+});
+
+test('ramadan hub and governorate pages render upgraded 1448/2027 metadata and FAQPage JSON-LD', function () {
+    $base = rtrim((string) config('seo.base_url'), '/');
+
+    $hubResponse = $this->get('/muslim/ramadan')->assertOk();
+    $hubResponse->assertSee('rel="canonical" href="'.$base.'/muslim/ramadan"', false);
+    $hubResponse->assertSee('إمساكية رمضان 1448 هـ / 2027 م في سوريا: مواعيد الإمساك والإفطار', false);
+    $hubResponse->assertSee('FAQPage', false);
+    $hubResponse->assertSee($base.'/muslim/ramadan#faq', false);
+
+    $cityResponse = $this->get('/muslim/ramadan/latakia')->assertOk();
+    $cityResponse->assertSee('rel="canonical" href="'.$base.'/muslim/ramadan/latakia"', false);
+    $cityResponse->assertSee('إمساكية رمضان 1448 / 2027 في اللاذقية: مواعيد الإمساك والإفطار والفجر والمغرب', false);
+    $cityResponse->assertSee('غرة الشهر المتوقعة 8 شباط 2027', false);
+    $cityResponse->assertSee('FAQPage', false);
+    $cityResponse->assertSee($base.'/muslim/ramadan/latakia#faq', false);
 });
 
 test('rich govapp page emits FAQPage JSON-LD alongside SoftwareApplication', function () {

@@ -234,6 +234,142 @@ class GovAppsSeeder extends Seeder
     }
 
     /**
+     * Refresh existing seeded gov_apps rows from the verified editorial guides in
+     * `govapps_guides.json` without touching custom apps outside the JSON file or
+     * wiping custom icons, screenshots, ordering, or active state. Also replaces
+     * dead legacy hosts (such as `shamcash.sy`) with the verified official URL.
+     */
+    public static function syncVerifiedGuides(): void
+    {
+        if (! Schema::hasTable('gov_apps') || ! Schema::hasColumn('gov_apps', 'overview_ar')) {
+            return;
+        }
+
+        $guides = self::loadGuides();
+        if ($guides === []) {
+            return;
+        }
+
+        // Ensure self-contained entries (e.g. istijaba) exist when syncing a populated table.
+        if (GovApp::withTrashed()->exists()) {
+            self::applyGuides(createMissing: true);
+        }
+
+        $validEntityIds = Schema::hasTable('official_entities')
+            ? array_flip(DB::table('official_entities')->pluck('id')->all())
+            : [];
+
+        $hasOfficialEntityColumn = Schema::hasColumn('gov_apps', 'official_entity_id');
+        $hasFeaturesColumn = Schema::hasColumn('gov_apps', 'features');
+        $hasRequirementsColumn = Schema::hasColumn('gov_apps', 'requirements');
+        $hasFaqsColumn = Schema::hasColumn('gov_apps', 'faqs');
+        $hasVerifiedAtColumn = Schema::hasColumn('gov_apps', 'verified_at');
+
+        $apps = GovApp::query()
+            ->whereIn('id', array_keys($guides))
+            ->get();
+
+        $updated = false;
+
+        foreach ($apps as $app) {
+            $guide = $guides[$app->id] ?? null;
+            if (! is_array($guide)) {
+                continue;
+            }
+
+            $guideDescription = isset($guide['description_ar']) && is_string($guide['description_ar'])
+                ? trim($guide['description_ar'])
+                : '';
+
+            if ($guideDescription !== '') {
+                if ($app->description_ar !== $guideDescription) {
+                    $app->description_ar = $guideDescription;
+                }
+                if ($app->description !== $guideDescription) {
+                    $app->description = $guideDescription;
+                }
+            }
+
+            $guideOverview = isset($guide['overview_ar']) && is_string($guide['overview_ar'])
+                ? trim($guide['overview_ar'])
+                : '';
+            if ($guideOverview !== '' && $app->overview_ar !== $guideOverview) {
+                $app->overview_ar = $guideOverview;
+            }
+
+            if ($hasFeaturesColumn && is_array($guide['features'] ?? null) && count($guide['features']) > 0) {
+                $features = array_values($guide['features']);
+                if ($app->features !== $features) {
+                    $app->features = $features;
+                }
+            }
+
+            if ($hasRequirementsColumn && is_array($guide['requirements'] ?? null) && count($guide['requirements']) > 0) {
+                $requirements = array_values($guide['requirements']);
+                if ($app->requirements !== $requirements) {
+                    $app->requirements = $requirements;
+                }
+            }
+
+            if ($hasFaqsColumn && is_array($guide['faqs'] ?? null) && count($guide['faqs']) > 0) {
+                $faqs = array_values($guide['faqs']);
+                if ($app->faqs !== $faqs) {
+                    $app->faqs = $faqs;
+                }
+            }
+
+            if ($hasVerifiedAtColumn && filled($guide['verified_at'] ?? null)) {
+                $verifiedAt = trim((string) $guide['verified_at']);
+                if ($app->verified_at?->toDateString() !== $verifiedAt) {
+                    $app->verified_at = $verifiedAt;
+                }
+            }
+
+            if ($hasOfficialEntityColumn) {
+                $entityId = isset($guide['official_entity_id']) && is_string($guide['official_entity_id'])
+                    ? trim($guide['official_entity_id'])
+                    : '';
+                if ($entityId !== '' && isset($validEntityIds[$entityId]) && $app->official_entity_id !== $entityId) {
+                    $app->official_entity_id = $entityId;
+                }
+            }
+
+            $guideLinks = self::filterGuideLinks($guide['links'] ?? null);
+            if ($guideLinks !== []) {
+                $existingLinks = is_array($app->links) ? $app->links : [];
+                $mergedLinks = $existingLinks;
+
+                foreach ($guideLinks as $channel => $url) {
+                    $currentUrl = is_string($mergedLinks[$channel] ?? null) ? trim($mergedLinks[$channel]) : '';
+                    if ($currentUrl === '' || ($app->id === 'sham' && $channel === 'official' && self::isDeadShamCashUrl($currentUrl))) {
+                        $mergedLinks[$channel] = $url;
+                    }
+                }
+
+                if ($mergedLinks !== $existingLinks) {
+                    $app->links = $mergedLinks;
+                }
+            }
+
+            if ($app->isDirty()) {
+                $app->save();
+                $updated = true;
+            }
+        }
+
+        if ($updated) {
+            Cache::forget(GovAppService::APPS_CACHE_KEY);
+        }
+    }
+
+    private static function isDeadShamCashUrl(string $url): bool
+    {
+        $host = strtolower((string) parse_url($url, PHP_URL_HOST));
+
+        return $host === 'shamcash.sy' || $host === 'www.shamcash.sy';
+    }
+
+    /**
      * Filter a guide's optional channel links map to valid HTTP(S) URLs.
      *
      * @return array<string, string>

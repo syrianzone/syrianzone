@@ -1,8 +1,9 @@
 import React from 'react';
 import { Link } from '@inertiajs/react';
-import { ArrowRight, Calendar, ChevronLeft, Clock, Info, MapPin, Printer } from 'lucide-react';
+import { ArrowRight, Calendar, ChevronLeft, Clock, HelpCircle, Info, MapPin, Printer } from 'lucide-react';
 import MainLayout from '@/Layouts/MainLayout';
 import { MuslimIcon } from '@/Components/Icons/ProjectIcons';
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/Components/ui/accordion';
 import { Alert, AlertDescription } from '@/Components/ui/alert';
 import { Badge } from '@/Components/ui/badge';
 import { Button } from '@/Components/ui/button';
@@ -29,16 +30,19 @@ interface RamadanCityProps {
 
 export default function Show({ city, meta, rows, image, todayInfo }: RamadanCityProps) {
   const otherCities = governoratesByPickerOrder().filter((gov) => gov.id !== city.id);
+  const startLabel = formatGregorianSyrianShort(meta.expected_start_date);
+  const endLabel = formatGregorianSyrianShort(meta.expected_end_date);
+  const day1 = rows[0] ?? null;
 
   return (
     <MainLayout>
-      <MuslimShell title={`إمساكية رمضان 2027 في ${city.nameAr}`} icon={MuslimIcon} width="default">
+      <MuslimShell title={`إمساكية رمضان 1448 هـ / 2027 م في ${city.nameAr}`} icon={MuslimIcon} width="default">
         <div className="space-y-6">
           {/* Print-only title */}
           <div className="hidden border-b border-border pb-3 print:block">
-            <p className="text-lg font-bold">إمساكية شهر رمضان 1448 هـ / 2027 م في {city.nameAr} — المساحة السورية</p>
+            <p className="text-lg font-bold">إمساكية شهر رمضان 1448 هـ / 2027 م في {city.nameAr} | المساحة السورية</p>
             <p className="text-xs text-muted-foreground">
-              بتوقيت دمشق ({meta.timezone}) · طريقة رابطة العالم الإسلامي (فجر 18° / عشاء 17°)
+              بتوقيت دمشق ({meta.timezone}) · طريقة رابطة العالم الإسلامي (زاوية الفجر 18° وزاوية العشاء 17°)
             </p>
           </div>
 
@@ -182,11 +186,11 @@ export default function Show({ city, meta, rows, image, todayInfo }: RamadanCity
               <h2 className="font-semibold leading-none tracking-tight">ملاحظات الحساب وتحرّي الهلال</h2>
               <AlertDescription className="space-y-1.5">
                 <p>
-                  تُحسب المواقيت لإحداثيات {city.nameAr} وفق طريقة <strong>رابطة العالم الإسلامي</strong> (فجر 18° / عشاء 17°) بتوقيت دمشق (<span dir="ltr">{meta.timezone}</span>).
-                  الإمساك احتياط يسبق أذان الفجر بعشر دقائق، بينما يبدأ الصيام شرعياً عند أذان الفجر.
+                  تُحسب المواقيت لإحداثيات {city.nameAr} وفق طريقة <strong>رابطة العالم الإسلامي</strong> (زاوية الفجر 18° وزاوية العشاء 17°) بتوقيت دمشق (<span dir="ltr">{meta.timezone}</span>).
+                  وقت الإمساك تنبيه احتياطي يسبق أذان الفجر بعشر دقائق، بينما يبدأ الصيام شرعياً عند طلوع الفجر الصادق (وقت أذان الفجر).
                 </p>
                 <p>
-                  تاريخ الغرة الفلكي المتوقع ({formatGregorianSyrianShort(meta.expected_start_date)}) يظل خاضعاً لإعلان تحرّي الهلال الرسمي في سوريا؛{' '}
+                  تاريخ الغرة الفلكي المتوقع ({startLabel}) يظل خاضعاً لإعلان تحرّي الهلال الرسمي في سوريا؛{' '}
                   <span>إزاحة الأيام الحالية: <span dir="ltr">{meta.day_offset}</span> · إزاحة الدقائق: <span dir="ltr">{meta.minute_offset}</span>.</span>
                   {meta.official_source_url && (
                     <>
@@ -205,6 +209,65 @@ export default function Show({ city, meta, rows, image, todayInfo }: RamadanCity
               </AlertDescription>
             </div>
           </Alert>
+
+          {/* Arabic FAQ section matching RamadanCityPreview FAQPage JSON-LD */}
+          <section aria-labelledby="ramadan-city-faq-heading" className="print:hidden">
+            <Card className="border-border bg-card/60">
+              <CardContent className="p-5 sm:p-6">
+                <h2 id="ramadan-city-faq-heading" className="mb-4 flex items-center gap-2 text-lg font-bold text-foreground">
+                  <HelpCircle className="h-5 w-5 text-primary" aria-hidden="true" />
+                  <span>أسئلة شائعة حول إمساكية رمضان في {city.nameAr}</span>
+                </h2>
+                <Accordion type="multiple" defaultValue={['start']}>
+                  <AccordionItem value="start">
+                    <AccordionTrigger>متى يبدأ شهر رمضان 1448 هـ / 2027 م في سوريا؟</AccordionTrigger>
+                    <AccordionContent>
+                      <p>
+                        تشير الحسابات الفلكية إلى أن غرة شهر رمضان 1448 هـ توافق يوم الاثنين {startLabel}، ويستمر الشهر {meta.days_count} يوماً حتى {endLabel}. وتبقى بداية الصيام ونهايته خاضعتين لإعلان تحرّي الهلال الرسمي في سوريا، فقد يتقدم اليوم الأول أو يتأخر يوماً واحداً.
+                      </p>
+                    </AccordionContent>
+                  </AccordionItem>
+
+                  <AccordionItem value="imsak">
+                    <AccordionTrigger>ما الفرق بين وقت الإمساك ووقت صلاة الفجر في الإمساكية؟</AccordionTrigger>
+                    <AccordionContent>
+                      <p>
+                        وقت الإمساك تنبيه احتياطي يسبق أذان الفجر بعشر دقائق لتذكير الصائم بقرب انتهاء وقت السحور، أما بداية الصيام شرعياً فتكون عند طلوع الفجر الصادق (وقت أذان الفجر).
+                      </p>
+                    </AccordionContent>
+                  </AccordionItem>
+
+                  <AccordionItem value="calculation">
+                    <AccordionTrigger>كيف تُحسب مواعيد الفجر والمغرب (الإفطار) في إمساكية {city.nameAr}؟</AccordionTrigger>
+                    <AccordionContent>
+                      <p>
+                        تُحسب مواعيد الإمساك والفجر والشروق والظهر والعصر والمغرب والعشاء لإحداثيات مركز {city.nameAr} وفق طريقة <strong>رابطة العالم الإسلامي</strong> (زاوية الفجر 18° وزاوية العشاء 17°) بتوقيت دمشق
+                        {day1?.fajr && day1?.maghrib ? (
+                          <>
+                            . وفي اليوم الأول المتوقع يبدأ الفجر الساعة <span dir="ltr" className="font-mono font-semibold text-foreground">{day1.fajr}</span> ويحين الإفطار (المغرب) الساعة <span dir="ltr" className="font-mono font-semibold text-foreground">{day1.maghrib}</span>.
+                          </>
+                        ) : (
+                          <> (<span dir="ltr">{meta.timezone}</span>).</>
+                        )}
+                      </p>
+                    </AccordionContent>
+                  </AccordionItem>
+
+                  <AccordionItem value="print">
+                    <AccordionTrigger>كيف أطبع إمساكية رمضان 1448 هـ / 2027 م في {city.nameAr}؟</AccordionTrigger>
+                    <AccordionContent>
+                      <p>
+                        اضغط زر «طباعة الإمساكية» أعلى الجدول للحصول على نسخة منسّقة للطباعة أو الحفظ بصيغة PDF، كما يمكنك متابعة أوقات الأذان اليومية والعدّاد الحي في صفحة{' '}
+                        <Link href={`/muslim/prayer/${city.id}`} className="font-semibold text-primary underline underline-offset-4">
+                          مواقيت الصلاة في {city.nameAr}
+                        </Link>.
+                      </p>
+                    </AccordionContent>
+                  </AccordionItem>
+                </Accordion>
+              </CardContent>
+            </Card>
+          </section>
 
           {/* Links to other governorates */}
           <nav aria-label="إمساكية رمضان في محافظات أخرى" className="rounded-xl border border-border/70 bg-card/50 p-4 print:hidden">

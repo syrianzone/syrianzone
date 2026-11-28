@@ -50,27 +50,30 @@ final class GovtOfficialPreview implements CardSource, PreviewResolver
             return null;
         }
 
-        $displayName = $official->display_name_ar ?: $official->full_name_ar;
+        $displayName = trim((string) ($official->display_name_ar ?: $official->full_name_ar));
         $primaryTenure = $official->tenures->firstWhere('status', 'current') ?? $official->tenures->first();
-        $roleTitle = $primaryTenure?->role_title_ar;
-        $institutionName = $primaryTenure?->institution?->name_ar
+        $roleTitle = filled($primaryTenure?->role_title_ar) ? trim((string) $primaryTenure->role_title_ar) : null;
+        $rawInstitution = $primaryTenure?->institution?->name_ar
             ?: $primaryTenure?->institution?->name
             ?: $primaryTenure?->institution_name_ar;
+        $institutionName = filled($rawInstitution) ? trim((string) $rawInstitution) : null;
 
-        $titleParts = array_filter([$displayName, $roleTitle]);
-        $pageTitle = implode(' — ', $titleParts).' | السير الذاتية للمسؤولين';
+        if ($roleTitle !== null) {
+            $lead = $displayName.' ('.$roleTitle.')';
+            $pageTitle = mb_strlen($lead) > 42
+                ? $displayName.': '.$roleTitle.' والسيرة الذاتية | مسؤولون سوريون'
+                : $lead.': السيرة الذاتية والمناصب الرسمية | مسؤولون سوريون';
+            $shareTitle = $lead.': السيرة الذاتية';
+        } else {
+            $pageTitle = $displayName.': السيرة الذاتية والمناصب الرسمية | مسؤولون سوريون';
+            $shareTitle = $displayName.': السيرة الذاتية';
+        }
 
-        $descriptionSource = $official->bio_summary_ar
-            ?: implode(' · ', array_filter([
-                $official->full_name_ar,
-                $roleTitle,
-                $institutionName,
-            ]));
-        $description = Arabic::excerpt($descriptionSource);
+        $description = $this->buildDescription($official, $displayName, $roleTitle, $institutionName);
 
         return new Preview(
             title: $pageTitle,
-            shareTitle: implode(' — ', $titleParts),
+            shareTitle: $shareTitle,
             description: $description,
             canonicalPath: '/govtcvs/'.$official->slug,
             image: $this->describe($official)->url(),
@@ -100,6 +103,71 @@ final class GovtOfficialPreview implements CardSource, PreviewResolver
             ->where('slug', $slug)
             ->with(['tenures.institution', 'aliases', 'candidate', 'officialEntity', 'promiseSpeaker', 'houseMember'])
             ->first();
+    }
+
+    private function buildDescription(
+        GovtOfficial $official,
+        string $displayName,
+        ?string $roleTitle,
+        ?string $institutionName,
+    ): string {
+        $rolePhrase = $this->formatRolePhrase($roleTitle, $institutionName);
+        $bio = trim((string) preg_replace('/\s+/u', ' ', (string) ($official->bio_summary_ar ?? '')));
+        $bio = trim((string) preg_replace('/\s*[—–]\s*/u', '، ', $bio));
+        $tail = 'المناصب الرسمية والمسيرة المهنية والحسابات والمصادر الموثّقة.';
+
+        if ($bio === '') {
+            $base = $rolePhrase !== null
+                ? $displayName.'، '.$rolePhrase.': السيرة الذاتية والمناصب الرسمية والمسيرة المهنية والمراسيم والحسابات والمصادر الموثّقة في دليل المسؤولين السوريين.'
+                : $displayName.': السيرة الذاتية والمناصب الرسمية والمسيرة المهنية والمراسيم والقرارات والحسابات والمصادر الموثّقة في دليل المسؤولين السوريين.';
+
+            return Arabic::excerpt($base, 158);
+        }
+
+        $bioWithStop = preg_match('/[.!؟]$/u', $bio) ? $bio : $bio.'.';
+        $mentionsCv = str_contains($bio, 'السيرة الذاتية');
+        $mentionsName = str_contains($bio, $displayName);
+        $mentionsRole = $roleTitle !== null && str_contains($bio, $roleTitle);
+
+        if ($mentionsCv && ($roleTitle === null || $mentionsRole)) {
+            $candidate = $mentionsName ? $bioWithStop : $displayName.': '.$bioWithStop;
+        } elseif ($rolePhrase !== null && ! $mentionsRole) {
+            $lead = $displayName.'، '.$rolePhrase.': السيرة الذاتية. ';
+            $candidate = $lead.$bioWithStop;
+        } else {
+            $lead = $mentionsName
+                ? 'السيرة الذاتية: '
+                : 'السيرة الذاتية: '.$displayName.'، ';
+            $candidate = $lead.$bioWithStop;
+        }
+
+        if (mb_strlen($candidate) < 110) {
+            $candidate .= ' '.$tail;
+        }
+
+        if (mb_strlen($candidate) < 110) {
+            $candidate .= ' ضمن دليل المسؤولين السوريين.';
+        }
+
+        return Arabic::excerpt($candidate, 158);
+    }
+
+    private function formatRolePhrase(?string $roleTitle, ?string $institutionName): ?string
+    {
+        if ($roleTitle === null) {
+            return $institutionName;
+        }
+
+        if ($institutionName === null) {
+            return $roleTitle;
+        }
+
+        $core = trim((string) preg_replace('/^(?:وزارة|رئاسة|الهيئة العامة ل(?:ل)?|الهيئة المركزية ل(?:ل)?|جهاز)\s+/u', '', $institutionName));
+        if ($core !== '' && mb_strlen($core) >= 4 && str_contains($roleTitle, $core)) {
+            return $roleTitle;
+        }
+
+        return $roleTitle.' في '.$institutionName;
     }
 
     /**

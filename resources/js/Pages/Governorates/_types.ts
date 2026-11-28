@@ -179,6 +179,8 @@ export interface GovernorateShowProps {
     places: GovernoratePlacesData | null;
     /** Species of the wildlife guide with a documented record here. */
     wildlife?: GovernorateSpecies[];
+    /** National 3-digit emergency hotlines (active DB entries or official fallback). */
+    nationalEmergency?: GovernoratePhonebookItem[];
     phonebook: GovernoratePhonebookItem[];
     otherGovernorates: OtherGovernorateLink[];
     iconCredit: IconCredit;

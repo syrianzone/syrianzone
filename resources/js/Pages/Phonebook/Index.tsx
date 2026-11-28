@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { usePage } from '@inertiajs/react';
+import { Link, usePage } from '@inertiajs/react';
 import {
-    Phone, MessageSquare, MessageSquarePlus, Copy, Check, ExternalLink, Search, Info, Settings, PencilLine
+    Phone, MessageSquare, MessageSquarePlus, Copy, Check, ExternalLink, Search, Info, Settings, PencilLine, MapPin
 } from 'lucide-react';
 import { Card, CardContent } from "@/Components/ui/card";
 import { Button } from "@/Components/ui/button";
@@ -20,6 +20,7 @@ import { trackEvent } from '@/Lib/analyticsConsent';
 import { copyText } from '@/Lib/copy';
 import { matchesFilterText } from '@/Lib/smartFilterSearch';
 import type { PhonebookCategory, PhonebookEntry } from '@/Domain/phonebook/types';
+import { GOVERNORATES } from '@/Domain/geography/governorates';
 import type { SuggestionCategoryOption, SuggestionTargetOption } from '@/Domain/suggestions/types';
 import DirectoryEmptyState from '@/Components/directory/DirectoryEmptyState';
 import { DirectoryFacetFilter } from '@/Components/directory/DirectoryFacetFilter';
@@ -589,13 +590,43 @@ export default function Index({ initialData, categories: serverCategories = [] }
 
                     <Card className="border-border bg-muted/20 shadow-xs p-5 mt-8">
                         <div className="flex gap-3.5 items-start text-xs text-muted-foreground leading-relaxed">
-                            <Info className="h-5 w-5 text-primary shrink-0 mt-0.5" />
+                            <Info className="h-5 w-5 text-primary shrink-0 mt-0.5" aria-hidden="true" />
                             <div>
                                 <span className="font-bold text-foreground block mb-1">ملاحظات حول أرقام الدليل الخدمي:</span>
                                 جُمع هذا الدليل ودُقّق من القرارات والبيانات الرسمية الصادرة عن الوزارات ومجالس المحافظات السورية. يرجى الملاحظة أن بعض الأرقام مخصصة للتواصل عبر قنوات المراسلة الفورية (مثل واتساب)، بينما تعمل الأرقام المختصرة وخطوط الهاتف الأرضي للاستجابة السريعة على مستوى الشبكات المحلية.
                             </div>
                         </div>
                     </Card>
+
+                    <nav
+                        aria-label="أرقام الطوارئ والخدمات حسب المحافظة"
+                        className="mt-6 rounded-2xl border border-border bg-card/60 p-4 sm:p-5"
+                    >
+                        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                            <div className="flex items-center gap-2 text-sm font-bold text-foreground">
+                                <MapPin className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+                                <span>أرقام الطوارئ والخدمات حسب المحافظة</span>
+                            </div>
+                            <Link
+                                href="/governorates"
+                                className="text-xs font-semibold text-primary hover:underline"
+                            >
+                                دليل المحافظات السورية
+                            </Link>
+                        </div>
+                        <ul className="flex flex-wrap gap-2">
+                            {GOVERNORATES.map((g) => (
+                                <li key={g.id}>
+                                    <Link
+                                        href={`/governorates/${g.id}#phonebook`}
+                                        className="inline-flex min-h-9 items-center rounded-lg border border-border/70 bg-background/70 px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:border-primary/40 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                    >
+                                        طوارئ {g.nameAr}
+                                    </Link>
+                                </li>
+                            ))}
+                        </ul>
+                    </nav>
 
                     {progressive.hasMore && (
                         <section

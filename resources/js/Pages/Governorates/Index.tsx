@@ -26,7 +26,7 @@ export default function GovernoratesIndex({
         <MainLayout>
             <PageHeader
                 title="محافظات سوريا الأربع عشرة"
-                description="دليل موحّد لمحافظات الجمهورية العربية السورية الـ 14 يجمع البيانات السكانية، المراكز الإدارية، المحافظين الحاليين، مواقيت الصلاة اليومية وإمساكية رمضان، خطوط المواصلات العامة، المعابر الحدودية، الأماكن والأرقام الخدمية لكل محافظة."
+                description="دليل موحّد لمحافظات الجمهورية العربية السورية الأربع عشرة، يجمع البيانات السكانية والمراكز الإدارية والمحافظين الحاليين، وأرقام الطوارئ والأمن والخدمات، ومواقيت الصلاة اليومية وإمساكية رمضان، وخطوط المواصلات العامة والمعابر الحدودية والأماكن في كل محافظة."
                 divider
             />
             <PageBody className="space-y-8">
@@ -71,7 +71,7 @@ export default function GovernoratesIndex({
                             قائمة المحافظات السورية
                         </h2>
                         <span className="text-xs text-muted-foreground">
-                            14 محافظة — مرتّبة بحسب الدليل الإداري
+                            14 محافظة مرتّبة بحسب الدليل الإداري
                         </span>
                     </div>
 
@@ -88,7 +88,11 @@ export default function GovernoratesIndex({
                                                 <div className="flex h-20 w-16 shrink-0 items-center justify-center rounded-xl border border-border/60 bg-background p-1.5">
                                                     <img
                                                         src={gov.icon_path}
-                                                        alt={`أيقونة محافظة ${gov.name_ar}${gov.landmark_ar ? ` — ${gov.landmark_ar}` : ''}`}
+                                                        alt={
+                                                            gov.landmark_ar
+                                                                ? `أيقونة محافظة ${gov.name_ar}: ${gov.landmark_ar}`
+                                                                : `أيقونة محافظة ${gov.name_ar}`
+                                                        }
                                                         loading="lazy"
                                                         decoding="async"
                                                         width={64}
@@ -148,7 +152,7 @@ export default function GovernoratesIndex({
                 {/* Attribution Footer */}
                 <footer className="space-y-2 border-t border-border pt-6 text-xs leading-relaxed text-muted-foreground">
                     <p>
-                        أيقونات المحافظات السورية من إعداد وتصميم{' '}
+                        أيقونات المحافظات السورية من تصميم{' '}
                         <span className="font-semibold text-foreground">{iconCredit.name_ar}</span>{' '}
                         (
                         <a
@@ -168,7 +172,7 @@ export default function GovernoratesIndex({
                         >
                             Instagram
                         </a>
-                        ) — متوفرة للتحميل ضمن صفحة{' '}
+                        )، وهي متوفرة للتحميل في صفحة{' '}
                         <Link href="/syid" className="font-medium text-primary underline underline-offset-4 hover:no-underline">
                             الهوية البصرية
                         </Link>

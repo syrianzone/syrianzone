@@ -14,6 +14,29 @@ import type {
 type WithOfficial<T> = ApiEnvelope<T, { official: GovtOfficialDetail }>;
 
 /**
+ * The keys these responses had before the envelope. The server still sends
+ * them for one release, and during a blue/green switch a page loaded from the
+ * new release can briefly be answered by the previous one, which sends only
+ * these. Remove with the legacy keys (expand, then contract).
+ */
+type PreEnvelope = { official?: GovtOfficialDetail | null; url?: string };
+
+/** The official an official endpoint returned (envelope first, then the old key). */
+export function officialOf(res: ApiEnvelope<GovtOfficialDetail> | undefined): GovtOfficialDetail | undefined {
+    return res?.data ?? (res as PreEnvelope | undefined)?.official ?? undefined;
+}
+
+/** The refreshed official a write to one of its records returned. */
+export function refreshedOfficialOf(res: WithOfficial<unknown> | undefined): GovtOfficialDetail | undefined {
+    return res?.included?.official ?? (res as PreEnvelope | undefined)?.official ?? undefined;
+}
+
+/** The portrait URL an upload returned. */
+export function portraitUrlOf(res: ApiEnvelope<GovtOfficialDetail> | undefined): string {
+    return officialOf(res)?.portrait_url ?? (res as PreEnvelope | undefined)?.url ?? '';
+}
+
+/**
  * The Government CVs (`السير الذاتية للمسؤولين`) API client.
  * All public and admin `/api/v1/govtcvs...` and `/api/v1/admin/govtcvs...` calls
  * go through here so no page or component ever spells an API path directly.

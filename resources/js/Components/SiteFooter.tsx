@@ -32,14 +32,26 @@ const FOOTER_COLUMNS = [
             { href: '/promises', label: 'عداد الوعود' },
             { href: '/house', label: 'مجلس الشعب 2026' },
             { href: '/syofficial', label: 'الحسابات الرسمية' },
+            { href: '/govapps', label: 'التطبيقات الحكومية' },
         ],
     },
     {
-        title: 'المنصة',
+        title: 'التفاعل والهوية',
         links: [
-            { href: '/about', label: 'عن المنصة' },
+            { href: '/syid', label: 'الهوية البصرية السورية' },
+            { href: '/compass', label: 'بوصلة سوريا' },
+            { href: '/tierlist', label: 'التقييم والاستبيانات' },
+            { href: '/games', label: 'الألعاب' },
+            { href: '/sites', label: 'دليل المواقع' },
+            { href: '/syrian-contributors', label: 'المساهمون السوريون' },
+        ],
+    },
+    {
+        title: 'عن المنصة',
+        links: [
+            { href: '/about', label: 'عن المساحة السورية' },
             { href: '/stats', label: 'الإحصاءات' },
-            { href: '/syid', label: 'الهوية البصرية' },
+            { href: '/board', label: 'لوحتي' },
             { href: '/privacy', label: 'سياسة الخصوصية' },
             { href: '/terms', label: 'الشروط والأحكام' },
         ],
@@ -49,7 +61,6 @@ const FOOTER_COLUMNS = [
 const SLIM_FOOTER_LINKS = [
     { href: '/about', label: 'عن المنصة' },
     { href: '/stats', label: 'الإحصاءات' },
-    { href: '/syid', label: 'الهوية البصرية' },
     { href: '/privacy', label: 'الخصوصية' },
     { href: '/terms', label: 'الشروط' },
 ] as const;
@@ -105,7 +116,7 @@ const SiteFooter = React.memo(function SiteFooter({
         >
             <div className="mx-auto w-full max-w-[76rem] px-4 py-10 md:px-8 md:py-12">
                 <div className="grid grid-cols-1 gap-8 md:grid-cols-12">
-                    <div className="space-y-3 md:col-span-4">
+                    <div className="space-y-3 md:col-span-3">
                         <Link href="/" className="inline-flex items-center">
                             <Logo className="h-8 w-auto" title="المساحة السورية" />
                         </Link>
@@ -114,7 +125,7 @@ const SiteFooter = React.memo(function SiteFooter({
                         </p>
                     </div>
 
-                    <div className="grid grid-cols-2 gap-6 sm:grid-cols-4 md:col-span-8">
+                    <div className="grid grid-cols-2 gap-6 sm:grid-cols-3 lg:grid-cols-5 md:col-span-9">
                         {FOOTER_COLUMNS.map((col) => (
                             <nav key={col.title} aria-label={col.title} className="space-y-2.5">
                                 <p className="font-display text-sm font-bold text-foreground">

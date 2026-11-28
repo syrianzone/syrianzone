@@ -7,7 +7,7 @@ use App\Http\Middleware\FirstPartyAdminTransport;
 use Illuminate\Support\Facades\Route;
 
 // Admin CRUD API for Crossings, Syrian Sites, and House Members 2026.
-// Intended to be required at top-level from routes/admin-api.php.
+// Required from routes/web.php, inside the authenticated admin group.
 Route::middleware(['auth:sanctum', FirstPartyAdminTransport::class, 'superadmin'])
     ->prefix('v1/admin')
     ->group(function () {

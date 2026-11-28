@@ -29,14 +29,11 @@ twice; the new public civic endpoints (`/api/v1/phonebook`, `/syofficial`,
 
 What blocks "one API":
 
-- **Live bug:** the new admin pages for Crossings, Sites and House call
-  `/api/v1/admin/{crossings,sites,house/members}`
-  (`resources/js/Domain/civicAdmin/api.ts:114-132`). Those routes exist only in
-  `routes/admin-api-civic-crud.php`, which is required only from
-  `routes/admin-api.php`, which nothing loads. Writes there 404.
 - `routes/admin-api.php` (+ `guesswho.php`, `poll-management.php`,
   `promises-reschedule.php`) is a stale copy from the iOS branches (no GovtCvs
   admin routes, no suggestions overview). It must not be switched on as is.
+  Only `routes/admin-api-civic-crud.php` is live, required from
+  `routes/web.php`.
 - Admin JSON lives in `routes/web.php` in the `web` group: bearer clients can
   read but writes fail CSRF. SyOfficial, Phonebook, GovApps and GuessWho admin
   endpoints answer with `redirect()->back()`.
@@ -86,14 +83,13 @@ its own. The steps are independent and can merge in any order.
 
 | Step | Item | Done when |
 |---|---|---|
-| 0.1 | **Mount the civic admin CRUD** (`admin-api-civic-crud.php`) so the Crossings/Sites/House admin pages work | A feature test creates, updates and deletes one crossing, site and house member through the session client |
-| 0.2 | Delete the stale `routes/admin-api.php`, `guesswho.php`, `poll-management.php`, `promises-reschedule.php` | Files gone; nothing references them |
-| 0.3 | Shared `RemoteImageFetcher` (http/https only, DNS resolved and private/loopback/link-local refused, size and type caps, no redirect to private hosts) used by the three download sites | Test refuses `169.254.169.254` and `10.0.0.1` |
-| 0.4 | Mobile token `expires_at` = 90 days at mint, `POST /api/v1/auth/token/refresh` rotates it (per-token TTL, not `SANCTUM_EXPIRATION`, which would also cap agent tokens) | Tests for expiry and rotation; `api.md` updated |
-| 0.5 | `api_user` on the promise vote and poll ballot routes | A bearer user's vote is stored against the user |
-| 0.6 | `AutoLoginDevUser` only when `APP_ENV` is `local` or `staging` | Test: `testing`/`preview` with the flag set stays off |
-| 0.7 | Seed the phonebook from a seeder, not inside `PhonebookController` | GET never writes |
-| 0.8 | Fix `AdminPlace` and `permission_scopes` TS types | Types match `PlacePresenter::item()` and `User::toAuthPayload()` |
+| 0.1 | Delete the stale `routes/admin-api.php`, `guesswho.php`, `poll-management.php`, `promises-reschedule.php` | Files gone; nothing references them |
+| 0.2 | Shared `RemoteImageFetcher` (http/https only, DNS resolved and private/loopback/link-local refused, size and type caps, no redirect to private hosts) used by the three download sites | Test refuses `169.254.169.254` and `10.0.0.1` |
+| 0.3 | Mobile token `expires_at` = 90 days at mint, `POST /api/v1/auth/token/refresh` rotates it (per-token TTL, not `SANCTUM_EXPIRATION`, which would also cap agent tokens) | Tests for expiry and rotation; `api.md` updated |
+| 0.4 | `api_user` on the promise vote and poll ballot routes | A bearer user's vote is stored against the user |
+| 0.5 | `AutoLoginDevUser` only when `APP_ENV` is `local` or `staging` | Test: `testing`/`preview` with the flag set stays off |
+| 0.6 | Seed the phonebook from a seeder, not inside `PhonebookController` | GET never writes |
+| 0.7 | Fix `AdminPlace` and `permission_scopes` TS types | Types match `PlacePresenter::item()` and `User::toAuthPayload()` |
 
 ## Phase 1 — Contract foundation (one PR, M)
 
@@ -110,8 +106,9 @@ its own. The steps are independent and can merge in any order.
    channel, token id). MCP keeps its own row and links the audit id.
 4. Admin route file: `routes/admin.php`, loaded under the `api` middleware
    group (`statefulApi()` keeps CSRF for the browser, bearer clients skip it),
-   `auth:sanctum` + `FirstPartyAdminTransport`. Starts empty except for the
-   civic CRUD moved from Phase 0; modules move into it in Phase 2.
+   `auth:sanctum` + `FirstPartyAdminTransport`. Starts with the civic CRUD
+   (`admin-api-civic-crud.php`, today required from the `web` group); modules
+   move into it in Phase 2.
 5. Generated TS types (`openapi-typescript`) into
    `resources/js/types/api.generated.ts`; `Domain/<module>/api.ts` imports
    from it. Spec + type generation check added to `scripts/gate.sh`.

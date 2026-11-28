@@ -2408,6 +2408,16 @@
       "order_column": 4
     },
     {
+      "id": "mtt_naits_infosec",
+      "category_id": "ministry_of_telecom_technology",
+      "name_ar": "مركز أمن المعلومات في دمشق (الإبلاغ عن الروابط والصفحات الاحتيالية)",
+      "name_en": "NAITS Information Security Center - Phishing & Fraud Reporting",
+      "number": "0113937063",
+      "is_whatsapp": false,
+      "source_url": "https://t.me/SyMOCAIT/7702",
+      "order_column": 5
+    },
+    {
       "id": "mtt_alp_ste",
       "category_id": "ministry_of_telecom_technology",
       "name_ar": "السورية للاتصالات في حلب (شكاوى الهاتف والإنترنت)",
@@ -2415,7 +2425,7 @@
       "number": "0212250999",
       "is_whatsapp": false,
       "source_url": "https://aleppo.gov.sy/index.php/departments-companies/20-alshrk-alaaam-llatsalat",
-      "order_column": 5
+      "order_column": 6
     },
     {
       "id": "59",

@@ -78,6 +78,7 @@ class GovAppsSeeder extends Seeder
         $hasFeaturesColumn = Schema::hasColumn('gov_apps', 'features');
         $hasRequirementsColumn = Schema::hasColumn('gov_apps', 'requirements');
         $hasFaqsColumn = Schema::hasColumn('gov_apps', 'faqs');
+        $hasNoticeColumn = Schema::hasColumn('gov_apps', 'notice');
         $hasVerifiedAtColumn = Schema::hasColumn('gov_apps', 'verified_at');
 
         $shouldCreateMissing = $createMissing ?? GovApp::withTrashed()->exists();
@@ -146,6 +147,10 @@ class GovAppsSeeder extends Seeder
 
                 if ($hasFaqsColumn && is_array($guide['faqs'] ?? null) && count($guide['faqs']) > 0) {
                     $attributes['faqs'] = array_values($guide['faqs']);
+                }
+
+                if ($hasNoticeColumn && is_array($guide['notice'] ?? null)) {
+                    $attributes['notice'] = $guide['notice'];
                 }
 
                 if ($hasVerifiedAtColumn && filled($guide['verified_at'] ?? null)) {
@@ -218,6 +223,10 @@ class GovAppsSeeder extends Seeder
                 $app->faqs = array_values($guide['faqs']);
             }
 
+            if ($hasNoticeColumn && $app->notice === null && is_array($guide['notice'] ?? null)) {
+                $app->notice = $guide['notice'];
+            }
+
             if ($hasVerifiedAtColumn && blank($app->verified_at) && filled($guide['verified_at'] ?? null)) {
                 $app->verified_at = (string) $guide['verified_at'];
             }
@@ -237,7 +246,8 @@ class GovAppsSeeder extends Seeder
      * Refresh existing seeded gov_apps rows from the verified editorial guides in
      * `govapps_guides.json` without touching custom apps outside the JSON file or
      * wiping custom icons, screenshots, ordering, or active state. Also replaces
-     * dead legacy hosts (such as `shamcash.sy`) with the verified official URL.
+     * phishing, legacy, or non-canonical Sham Cash URLs (`shamcash.org`,
+     * `shamcashpay.com`, `shamcash.com`, etc.) with `https://www.shamcash.sy`.
      */
     public static function syncVerifiedGuides(): void
     {
@@ -263,6 +273,7 @@ class GovAppsSeeder extends Seeder
         $hasFeaturesColumn = Schema::hasColumn('gov_apps', 'features');
         $hasRequirementsColumn = Schema::hasColumn('gov_apps', 'requirements');
         $hasFaqsColumn = Schema::hasColumn('gov_apps', 'faqs');
+        $hasNoticeColumn = Schema::hasColumn('gov_apps', 'notice');
         $hasVerifiedAtColumn = Schema::hasColumn('gov_apps', 'verified_at');
 
         $apps = GovApp::query()
@@ -318,6 +329,10 @@ class GovAppsSeeder extends Seeder
                 }
             }
 
+            if ($hasNoticeColumn && is_array($guide['notice'] ?? null) && $app->notice !== $guide['notice']) {
+                $app->notice = $guide['notice'];
+            }
+
             if ($hasVerifiedAtColumn && filled($guide['verified_at'] ?? null)) {
                 $verifiedAt = trim((string) $guide['verified_at']);
                 if ($app->verified_at?->toDateString() !== $verifiedAt) {
@@ -341,7 +356,7 @@ class GovAppsSeeder extends Seeder
 
                 foreach ($guideLinks as $channel => $url) {
                     $currentUrl = is_string($mergedLinks[$channel] ?? null) ? trim($mergedLinks[$channel]) : '';
-                    if ($currentUrl === '' || ($app->id === 'sham' && $channel === 'official' && self::isDeadShamCashUrl($currentUrl))) {
+                    if ($currentUrl === '' || ($app->id === 'sham' && $channel === 'official' && self::isStaleShamCashOfficialUrl($currentUrl))) {
                         $mergedLinks[$channel] = $url;
                     }
                 }
@@ -362,11 +377,24 @@ class GovAppsSeeder extends Seeder
         }
     }
 
-    private static function isDeadShamCashUrl(string $url): bool
+    private static function isStaleShamCashOfficialUrl(string $url): bool
     {
+        if ($url === 'https://www.shamcash.sy') {
+            return false;
+        }
+
         $host = strtolower((string) parse_url($url, PHP_URL_HOST));
 
-        return $host === 'shamcash.sy' || $host === 'www.shamcash.sy';
+        return in_array($host, [
+            'shamcash.org',
+            'www.shamcash.org',
+            'shamcashpay.com',
+            'www.shamcashpay.com',
+            'shamcash.com',
+            'www.shamcash.com',
+            'shamcash.sy',
+            'www.shamcash.sy',
+        ], true);
     }
 
     /**

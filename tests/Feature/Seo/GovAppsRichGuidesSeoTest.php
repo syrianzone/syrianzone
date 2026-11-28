@@ -64,7 +64,8 @@ test('govapps_guides.json is valid and every entry satisfies rich guide and FAQ 
         expect($app->hasRichGuide())->toBeTrue("Guide for {$id} must satisfy GovApp::hasRichGuide()");
     }
 
-    expect($guides['sham']['links']['official'] ?? null)->toBe('https://shamcash.org')
+    expect($guides['sham']['links']['official'] ?? null)->toBe('https://www.shamcash.sy')
+        ->and($guides['sham']['links']['android'] ?? null)->toBe('https://t.me/shamcashapp')
         ->and($guides['sham']['faqs'])->toHaveCount(5)
         ->and($guides['sw']['faqs'])->toHaveCount(5)
         ->and($guides['civic']['faqs'])->toHaveCount(5);
@@ -328,7 +329,7 @@ test('istijaba sync migration merges official link and enriches FAQs without ove
         ->and($istijaba->verified_at?->toDateString())->toBe('2026-11-28');
 });
 
-test('verified guides upgrade migration refreshes seeded apps, replaces dead shamcash.sy link, preserves custom assets and custom apps, and is idempotent', function () {
+test('verified guides upgrade migration refreshes seeded apps, replaces outdated shamcash.org link with www.shamcash.sy and telegram download, preserves custom assets and custom apps, and is idempotent', function () {
     $migration = require database_path('migrations/2026_11_28_191500_upgrade_gov_apps_verified_guides.php');
 
     // Blank table remains untouched (safe for RefreshDatabase).
@@ -357,14 +358,14 @@ test('verified guides upgrade migration refreshes seeded apps, replaces dead sha
         'name_ar' => 'تطبيق شام كاش',
         'description' => 'وصف قديم لشام كاش',
         'description_ar' => 'وصف قديم لشام كاش',
-        'overview_ar' => 'نبذة قديمة تشير إلى shamcash.sy.',
+        'overview_ar' => 'نبذة قديمة تشير إلى shamcash.org.',
         'features' => ['ميزة قديمة 1', 'ميزة قديمة 2', 'ميزة قديمة 3'],
         'requirements' => ['متطلب قديم'],
         'faqs' => [['q' => 'سؤال قديم؟', 'a' => 'جواب قديم.']],
         'verified_at' => '2026-11-27',
         'icon' => 'https://media.syrian.zone/govapps/sham/custom-icon.webp',
         'images' => ['https://media.syrian.zone/govapps/sham/screen_1.webp'],
-        'links' => ['official' => 'https://www.shamcash.sy/en'],
+        'links' => ['official' => 'https://shamcash.org'],
         'order_column' => 6,
         'is_active' => true,
     ]);
@@ -408,12 +409,20 @@ test('verified guides upgrade migration refreshes seeded apps, replaces dead sha
     expect(Cache::has(GovAppService::APPS_CACHE_KEY))->toBeFalse();
 
     $sham = GovApp::findOrFail('sham');
-    expect($sham->links)->toBe(['official' => 'https://shamcash.org'])
+    expect($sham->links)->toBe([
+        'official' => 'https://www.shamcash.sy',
+        'android' => 'https://t.me/shamcashapp',
+    ])
         ->and($sham->icon)->toBe('https://media.syrian.zone/govapps/sham/custom-icon.webp')
         ->and($sham->images)->toBe(['https://media.syrian.zone/govapps/sham/screen_1.webp'])
         ->and($sham->order_column)->toBe(6)
         ->and($sham->is_active)->toBeTrue()
+        ->and($sham->overview_ar)->toContain('www.shamcash.sy')
         ->and($sham->overview_ar)->toContain('shamcash.org')
+        ->and($sham->overview_ar)->toContain('shamcashpay.com')
+        ->and($sham->overview_ar)->toContain('t.me/shamcashapp')
+        ->and($sham->overview_ar)->toContain('facebook.com/sham.cash1')
+        ->and($sham->overview_ar)->toContain('instagram.com/sham.cash.offical')
         ->and($sham->faqs)->toHaveCount(5)
         ->and($sham->verified_at?->toDateString())->toBe('2026-11-28');
 

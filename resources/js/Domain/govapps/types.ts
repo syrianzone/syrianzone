@@ -9,6 +9,15 @@ export interface GovAppFaq {
     a: string;
 }
 
+export type GovAppNoticeTone = 'destructive' | 'warning' | 'info';
+
+export interface GovAppNotice {
+    tone: GovAppNoticeTone;
+    title: string;
+    body: string;
+    expires_at?: string | null;
+}
+
 export interface GovAppPublisher {
     id: string;
     name_ar: string;
@@ -68,6 +77,7 @@ export interface GovApp {
     features?: string[];
     requirements?: string[];
     faqs?: GovAppFaq[];
+    notice?: GovAppNotice | null;
     verified_at?: string | null;
     order_column?: number;
     is_active?: boolean;
@@ -78,6 +88,7 @@ export interface GovAppDetail extends GovApp {
     features: string[];
     requirements: string[];
     faqs: GovAppFaq[];
+    notice?: GovAppNotice | null;
     verified_at?: string | null;
     updated_at?: string | null;
     publisher?: GovAppPublisher | null;

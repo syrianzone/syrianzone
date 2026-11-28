@@ -1,9 +1,11 @@
 import React, { Suspense, useMemo, useState } from 'react';
 import { Link } from '@inertiajs/react';
 import MainLayout from '@/Layouts/MainLayout';
+import { Alert, AlertDescription, AlertTitle } from '@/Components/ui/alert';
 import { Button } from '@/Components/ui/button';
 import { Card, CardContent, CardHeader } from '@/Components/ui/card';
 import {
+    AlertTriangle,
     ArrowRight,
     Building2,
     CheckCircle2,
@@ -17,6 +19,7 @@ import {
     ListChecks,
     MessageSquarePlus,
     Pencil,
+    ShieldAlert,
     ShieldCheck,
     Smartphone,
 } from 'lucide-react';
@@ -266,6 +269,33 @@ export default function GovAppShow({ app, relatedApps }: GovAppShowProps) {
 
                 {/* Main Content Grid */}
                 <div className="container mx-auto px-4 py-8 max-w-6xl">
+                    {app.notice && (app.notice.title || app.notice.body) && (
+                        <Alert
+                            variant={app.notice.tone}
+                            className="mb-6 rounded-2xl p-4 sm:p-5"
+                        >
+                            {app.notice.tone === 'destructive' ? (
+                                <ShieldAlert className="w-5 h-5 shrink-0 mt-0.5" aria-hidden="true" />
+                            ) : app.notice.tone === 'warning' ? (
+                                <AlertTriangle className="w-5 h-5 shrink-0 mt-0.5" aria-hidden="true" />
+                            ) : (
+                                <Info className="w-5 h-5 shrink-0 mt-0.5" aria-hidden="true" />
+                            )}
+                            <div className="space-y-1.5 min-w-0">
+                                {app.notice.title && (
+                                    <AlertTitle className="text-sm sm:text-base font-bold leading-snug text-foreground">
+                                        {app.notice.title}
+                                    </AlertTitle>
+                                )}
+                                {app.notice.body && (
+                                    <AlertDescription className="text-sm text-foreground/90 leading-relaxed whitespace-pre-line">
+                                        {app.notice.body}
+                                    </AlertDescription>
+                                )}
+                            </div>
+                        </Alert>
+                    )}
+
                     <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
                         {/* Primary Column */}
                         <div className="lg:col-span-2 space-y-6">

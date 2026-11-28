@@ -9,7 +9,7 @@ import { Textarea } from '@/Components/ui/textarea';
 import { Switch } from '@/Components/ui/switch';
 import { Plus, Smartphone, Trash2, Upload } from 'lucide-react';
 import { notify } from '@/Lib/notify';
-import type { GovApp, GovAppFaq, OfficialEntityOption } from '@/Domain/govapps/types';
+import type { GovApp, GovAppFaq, GovAppNoticeTone, OfficialEntityOption } from '@/Domain/govapps/types';
 
 interface AppDialogProps {
     open: boolean;
@@ -34,6 +34,10 @@ export default function AppDialog({ open, onOpenChange, app, officialEntities = 
     const [featuresText, setFeaturesText] = useState('');
     const [requirementsText, setRequirementsText] = useState('');
     const [faqs, setFaqs] = useState<GovAppFaq[]>([]);
+    const [noticeTone, setNoticeTone] = useState<GovAppNoticeTone>('warning');
+    const [noticeTitle, setNoticeTitle] = useState('');
+    const [noticeBody, setNoticeBody] = useState('');
+    const [noticeExpiresAt, setNoticeExpiresAt] = useState('');
     const [verifiedAt, setVerifiedAt] = useState('');
     const [isActive, setIsActive] = useState(true);
 
@@ -63,6 +67,10 @@ export default function AppDialog({ open, onOpenChange, app, officialEntities = 
             setFeaturesText((app.features ?? []).join('\n'));
             setRequirementsText((app.requirements ?? []).join('\n'));
             setFaqs((app.faqs ?? []).map((item) => ({ q: item.q || '', a: item.a || '' })));
+            setNoticeTone(app.notice?.tone || 'warning');
+            setNoticeTitle(app.notice?.title || '');
+            setNoticeBody(app.notice?.body || '');
+            setNoticeExpiresAt(app.notice?.expires_at || '');
             setVerifiedAt(app.verified_at || '');
             setIsActive(app.is_active ?? true);
             setIconPreview(app.icon || null);
@@ -80,6 +88,10 @@ export default function AppDialog({ open, onOpenChange, app, officialEntities = 
             setFeaturesText('');
             setRequirementsText('');
             setFaqs([]);
+            setNoticeTone('warning');
+            setNoticeTitle('');
+            setNoticeBody('');
+            setNoticeExpiresAt('');
             setVerifiedAt('');
             setIsActive(true);
             setIconPreview(null);
@@ -173,6 +185,17 @@ export default function AppDialog({ open, onOpenChange, app, officialEntities = 
             });
         } else {
             formData.append('faqs', '');
+        }
+
+        if (noticeTitle.trim() !== '' || noticeBody.trim() !== '') {
+            formData.append('notice[tone]', noticeTone);
+            formData.append('notice[title]', noticeTitle.trim());
+            formData.append('notice[body]', noticeBody.trim());
+            if (noticeExpiresAt.trim() !== '') {
+                formData.append('notice[expires_at]', noticeExpiresAt.trim());
+            }
+        } else {
+            formData.append('notice', '');
         }
 
         if (iconFile) {
@@ -440,6 +463,53 @@ export default function AppDialog({ open, onOpenChange, app, officialEntities = 
                                     ))}
                                 </div>
                             )}
+                        </div>
+                    </div>
+
+                    <div className="space-y-3 pt-3 border-t">
+                        <span className="font-bold text-xs text-foreground">تنويه أو تحذير أعلى الصفحة (اختياري)</span>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                            <div className="space-y-1.5">
+                                <Label htmlFor="noticeTone" className="font-semibold text-xs">نوع التنويه</Label>
+                                <select
+                                    id="noticeTone"
+                                    value={noticeTone}
+                                    onChange={(e) => setNoticeTone(e.target.value as GovAppNoticeTone)}
+                                    className="flex h-10 w-full rounded-md border border-input bg-card px-3 py-1 text-sm text-foreground shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                                >
+                                    <option value="destructive">تحذير أمني عاجل</option>
+                                    <option value="warning">تنبيه مهم</option>
+                                    <option value="info">معلومة إرشادية</option>
+                                </select>
+                            </div>
+                            <div className="space-y-1.5">
+                                <Label htmlFor="noticeExpiresAt" className="font-semibold text-xs">تاريخ انتهاء العرض (اختياري)</Label>
+                                <Input
+                                    id="noticeExpiresAt"
+                                    type="date"
+                                    value={noticeExpiresAt}
+                                    onChange={(e) => setNoticeExpiresAt(e.target.value)}
+                                />
+                            </div>
+                        </div>
+                        <div className="space-y-1.5">
+                            <Label htmlFor="noticeTitle" className="font-semibold text-xs">عنوان التنويه</Label>
+                            <Input
+                                id="noticeTitle"
+                                value={noticeTitle}
+                                onChange={(e) => setNoticeTitle(e.target.value)}
+                                placeholder="مثال: تنويه أمني مهم حول رابط مزيّف"
+                            />
+                        </div>
+                        <div className="space-y-1.5">
+                            <Label htmlFor="noticeBody" className="font-semibold text-xs">نص التنويه</Label>
+                            <Textarea
+                                id="noticeBody"
+                                rows={3}
+                                value={noticeBody}
+                                onChange={(e) => setNoticeBody(e.target.value)}
+                                placeholder="اترك العنوان والنص فارغين لإخفاء التنويه..."
+                            />
                         </div>
                     </div>
 

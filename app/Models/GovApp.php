@@ -6,6 +6,7 @@ use App\Models\Concerns\FoldsSearchColumns;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Carbon;
 
 class GovApp extends Model
 {
@@ -28,6 +29,7 @@ class GovApp extends Model
         'features',
         'requirements',
         'faqs',
+        'notice',
         'verified_at',
         'icon',
         'images',
@@ -44,6 +46,7 @@ class GovApp extends Model
             'features' => 'array',
             'requirements' => 'array',
             'faqs' => 'array',
+            'notice' => 'array',
             'verified_at' => 'date',
             'is_active' => 'boolean',
             'order_column' => 'integer',
@@ -64,5 +67,46 @@ class GovApp extends Model
         return filled($this->overview_ar)
             && is_array($this->features)
             && count($this->features) >= 3;
+    }
+
+    /**
+     * Return the active public notice banner payload if present and unexpired.
+     *
+     * @return array{tone: string, title: string, body: string, expires_at: ?string}|null
+     */
+    public function activeNotice(): ?array
+    {
+        if (! is_array($this->notice)) {
+            return null;
+        }
+
+        $title = is_string($this->notice['title'] ?? null) ? trim($this->notice['title']) : '';
+        $body = is_string($this->notice['body'] ?? null) ? trim($this->notice['body']) : '';
+        if ($title === '' && $body === '') {
+            return null;
+        }
+
+        $expiresAt = is_string($this->notice['expires_at'] ?? null) ? trim($this->notice['expires_at']) : '';
+        if ($expiresAt !== '') {
+            try {
+                if (Carbon::parse($expiresAt)->endOfDay()->isPast()) {
+                    return null;
+                }
+            } catch (\Throwable) {
+                $expiresAt = '';
+            }
+        }
+
+        $tone = is_string($this->notice['tone'] ?? null) ? trim($this->notice['tone']) : 'warning';
+        if (! in_array($tone, ['destructive', 'warning', 'info'], true)) {
+            $tone = 'warning';
+        }
+
+        return [
+            'tone' => $tone,
+            'title' => $title,
+            'body' => $body,
+            'expires_at' => $expiresAt !== '' ? $expiresAt : null,
+        ];
     }
 }

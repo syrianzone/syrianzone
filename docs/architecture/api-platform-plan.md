@@ -46,9 +46,11 @@ What blocks "one API":
   and identical web writes are not. Polls, GuessWho, Compass admin and place
   reports have no service layer; Polls capabilities differ between HTTP and
   MCP.
-- Security: three admin flows download arbitrary URLs with no private-address
-  block (`PollTool.php:57`, `GovAppService.php:163`,
-  `SyOfficialDirectoryService.php:228`); mobile tokens never expire; promise
+- Security: the remote image downloads (poll candidates, GovApps icons,
+  SyOfficial images) go through `SafeRemoteImageFetcher`, which checks the
+  resolved IPs but does not pin them for the request (DNS rebinding) and lets
+  CGNAT, benchmark, multicast and NAT64 ranges through; mobile tokens never
+  expire; promise
   votes and poll ballots record bearer users as anonymous guests.
 
 ## Target shape
@@ -84,7 +86,7 @@ its own. The steps are independent and can merge in any order.
 | Step | Item | Done when |
 |---|---|---|
 | 0.1 | Delete the stale `routes/admin-api.php`, `guesswho.php`, `poll-management.php`, `promises-reschedule.php` | Files gone; nothing references them |
-| 0.2 | Shared `RemoteImageFetcher` (http/https only, DNS resolved and private/loopback/link-local refused, size and type caps, no redirect to private hosts) used by the three download sites | Test refuses `169.254.169.254` and `10.0.0.1` |
+| 0.2 | Close the remaining SSRF gaps in `SafeRemoteImageFetcher`: pin the request to the IP that passed the check, and refuse CGNAT, benchmark, multicast and NAT64/translated ranges | Direct tests of the fetcher cover every refused range and the pinned request |
 | 0.3 | Mobile token `expires_at` = 90 days at mint, `POST /api/v1/auth/token/refresh` rotates it (per-token TTL, not `SANCTUM_EXPIRATION`, which would also cap agent tokens) | Tests for expiry and rotation; `api.md` updated |
 | 0.4 | `api_user` on the promise vote and poll ballot routes | A bearer user's vote is stored against the user |
 | 0.5 | `AutoLoginDevUser` only when `APP_ENV` is `local` or `staging` | Test: `testing`/`preview` with the flag set stays off |

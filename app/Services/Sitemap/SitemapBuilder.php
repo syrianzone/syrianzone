@@ -75,7 +75,7 @@ class SitemapBuilder
      * The fixed pages, from the SEO page table (`resources/data/seo.json`): the
      * same records that give every page its <head>, minus the ones that opt out
      * with `"sitemap": false`. Auth-gated pages (/dashboard, /admin/*), redirect
-     * shims (/places, /transit/city/{id}/map, /transit/city/{id}/route/{id}),
+     * shims (/places, /party, /transit/city/{id}/map, /transit/city/{id}/route/{id}),
      * ephemeral game rooms (/guesswho/room/{code}), shared result snapshots
      * (/compass/s/{shareId}) and infrastructure routes (/healthcheck, /auth/*,
      * /dev/*) have no record there, so they never reach the sitemap.
@@ -140,8 +140,7 @@ class SitemapBuilder
             ]),
             '/tierlist' => $tierListPoll ? $this->pollLastmod($tierListPoll) : null,
             '/tierlist/leaderboard' => $tierListPoll ? $this->leaderboardLastmod($tierListPoll->id) : null,
-            // Sheet-backed pages: last successful fetch time, not a deploy stamp.
-            '/party' => $this->sheetTime(ExternalSheetCache::PARTY),
+            // Sheet-backed page: last successful fetch time, not a deploy stamp.
             '/sites' => $this->sheetTime(ExternalSheetCache::SITES),
         ]);
     }

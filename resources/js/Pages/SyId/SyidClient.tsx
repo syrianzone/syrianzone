@@ -1,7 +1,7 @@
 import React, { useState, useMemo, Suspense, useEffect, useRef } from 'react';
 import { Link } from '@inertiajs/react';
 import {
-    ArrowLeft, Download, Copy, Check, ExternalLink, Map as MapIcon, FileDown, Tag, Eye
+    ArrowLeft, Download, Copy, Check, ExternalLink, Map as MapIcon, FileDown, Tag, Eye, Info, HelpCircle
 } from 'lucide-react';
 import { Button } from "@/Components/ui/button";
 import { PageBody, PageHeader } from "@/Components/layout";
@@ -12,6 +12,12 @@ import { MEDIA_BASE } from '@/Domain/govapps/media';
 import { SYID_FACTS, type SyidFacts } from '@/Domain/syid/facts';
 import { FlagProportionsDiagram } from './_components/FlagProportionsDiagram';
 import { Card, CardContent } from "@/Components/ui/card";
+import {
+    Accordion,
+    AccordionContent,
+    AccordionItem,
+    AccordionTrigger,
+} from "@/Components/ui/accordion";
 import {
     Dialog,
     DialogContent,
@@ -195,9 +201,8 @@ export default function SyidClient({ syid }: SyidClientProps) {
             const data = await res.json();
             setGeoJsonData(data);
             setMapLoaded(true);
-        } catch (err) {
-            console.error('Failed to load GeoJSON', err);
-            notify.error('تعذر تحميل بيانات الخريطة');
+        } catch {
+            notify.error('تعذّر تحميل بيانات الخريطة');
         } finally {
             setLoadingMap(false);
         }
@@ -245,7 +250,7 @@ export default function SyidClient({ syid }: SyidClientProps) {
         setTimeout(() => URL.revokeObjectURL(url), 1000);
 
         trackEvent('syid_asset_action', { action: 'export_map', format: 'svg', slug: selectedGov });
-        notify.success(`تم تحميل ملف SVG بنجاح`);
+        notify.success('حُمّل ملف SVG بنجاح');
     };
 
     const handleExportGeoJSON = async () => {
@@ -277,7 +282,7 @@ export default function SyidClient({ syid }: SyidClientProps) {
         setTimeout(() => URL.revokeObjectURL(url), 1000);
 
         trackEvent('syid_asset_action', { action: 'export_map', format: 'geojson', slug: selectedGov });
-        notify.success(`تم تحميل ملف GeoJSON بنجاح`);
+        notify.success('حُمّل ملف GeoJSON بنجاح');
     };
 
     const copyToClipboard = async (
@@ -285,7 +290,7 @@ export default function SyidClient({ syid }: SyidClientProps) {
         key: string,
         colorMeta?: { format: 'hex' | 'hsl' | 'cmyk' | 'oklch'; slug: string },
     ) => {
-        const copied = await copyText(text, { successMessage: `تم النسخ: ${text}` });
+        const copied = await copyText(text, { successMessage: `نُسخ النص: ${text}` });
         if (!copied) return;
         if (colorMeta) {
             trackEvent('syid_asset_action', {
@@ -302,7 +307,7 @@ export default function SyidClient({ syid }: SyidClientProps) {
         <div className="min-h-screen bg-background text-foreground transition-colors" dir="rtl">
             <PageHeader
                 title="عناصر الهوية البصرية السورية"
-                description="دليل متكامل ومجمّع للمواد الرقمية والملفات المتصلة بالهوية البصرية السورية — الشعار، العلم، الألوان، الخطوط، وأيقونات المحافظات."
+                description="دليل متكامل للمواد الرقمية والملفات الرسمية المتصلة بالهوية البصرية السورية: الشعار والعلم ولوحات الألوان والخطوط وأيقونات المحافظات."
                 divider
                 actions={
                     <Button asChild variant="outline" size="sm" className="h-9 gap-1.5">
@@ -341,7 +346,10 @@ export default function SyidClient({ syid }: SyidClientProps) {
                                     شعار الجمهورية العربية السورية (العقاب الذهبي)
                                 </h3>
                                 <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
-                                    تحميل الشعار بصيغ SVG وPNG بدقة 4K وPDF بالنسخ الذهبية والأحادية مع دلالاته الرسمية.
+                                    تحميل الشعار بالنسخ الذهبية والأحادية مع دلالاته الرسمية وضوابط استخدامه.
+                                </p>
+                                <p dir="ltr" className="text-[11px] font-mono text-muted-foreground text-end">
+                                    SVG · PNG 4K (3840×3840) · PDF
                                 </p>
                             </div>
                             <ArrowLeft className="h-4 w-4 text-muted-foreground group-hover:text-primary shrink-0" aria-hidden="true" />
@@ -362,27 +370,58 @@ export default function SyidClient({ syid }: SyidClientProps) {
                             </div>
                             <div className="min-w-0 flex-1 space-y-1">
                                 <h3 className="text-base sm:text-lg font-bold text-foreground group-hover:text-primary transition-colors">
-                                    علم سوريا الجديد — النسخ والتحميل والنسب
+                                    علم سوريا الجديد: النسخ والتحميل والنسب
                                 </h3>
                                 <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
-                                    نسخ إيموجي العلم 🇸🇾، تحميل الصور بدقة 4K وSVG، النسب الهندسية 2:3، الألوان، والخلفيات.
+                                    نسخ إيموجي العلم 🇸🇾 وتحميل الملفات والنسب الهندسية 2:3 وأكواد الألوان والخلفيات.
+                                </p>
+                                <p dir="ltr" className="text-[11px] font-mono text-muted-foreground text-end">
+                                    SVG · PNG 4K (3840×2560) · DWG
                                 </p>
                             </div>
                             <ArrowLeft className="h-4 w-4 text-muted-foreground group-hover:text-primary shrink-0" aria-hidden="true" />
                         </Link>
                     </div>
 
-                    {/* Many visitors searching «هوية سورية» want the personal ID card,
-                        not the visual identity: point them to the promise that tracks it. */}
-                    <p className="mt-4 text-sm text-muted-foreground leading-relaxed">
-                        تبحث عن البطاقة الشخصية (الهوية) الجديدة؟ هذه الصفحة عن الهوية البصرية للدولة.{' '}
-                        <Link
-                            href="/promises/40"
-                            className="font-medium text-primary underline underline-offset-4 hover:no-underline"
-                        >
-                            موعد بدء التسجيل على البطاقة الشخصية الجديدة
-                        </Link>
-                    </p>
+                    {/* Many visitors searching «هوية سورية» want civil-ID card services rather
+                        than state visual-identity assets: route them cleanly to /govapps/civic
+                        and the new civil-ID launch tracker at /promises/40. */}
+                    <div
+                        role="note"
+                        aria-labelledby="syid-civil-id-callout-heading"
+                        className="mt-5 rounded-xl border border-border bg-muted/30 p-4 sm:p-5 space-y-3"
+                    >
+                        <div className="flex items-start gap-3">
+                            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                                <Info className="h-4 w-4" aria-hidden="true" />
+                            </span>
+                            <div className="space-y-1 min-w-0">
+                                <h3 id="syid-civil-id-callout-heading" className="text-sm sm:text-base font-bold text-foreground">
+                                    تبحث عن البطاقة الشخصية (الهوية المدنية) أو خدمات السجل المدني؟
+                                </h3>
+                                <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
+                                    تختص هذه الصفحة بملفات الهوية البصرية الرسمية للدولة السورية (الشعار والعلم والألوان والخطوط وأيقونات المحافظات). أما خدمات البطاقة الشخصية وقيود النفوس وحجز مواعيد السجل المدني فتتوفر مباشرةً عبر الروابط الآتية:
+                                </p>
+                            </div>
+                        </div>
+
+                        <div className="flex flex-wrap items-center gap-2.5 ps-0 sm:ps-12">
+                            <Link
+                                href="/govapps/civic"
+                                className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-xs sm:text-sm font-medium text-primary-foreground hover:bg-primary/90 transition-colors"
+                            >
+                                <span>تطبيق الشؤون المدنية الرسمي لحجز المواعيد والوثائق</span>
+                                <ArrowLeft className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                            </Link>
+                            <Link
+                                href="/promises/40"
+                                className="inline-flex items-center gap-2 rounded-lg border border-border bg-background px-4 py-2 text-xs sm:text-sm font-medium text-foreground hover:bg-muted transition-colors"
+                            >
+                                <span>متابعة موعد إطلاق البطاقة الشخصية الجديدة</span>
+                                <ArrowLeft className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                            </Link>
+                        </div>
+                    </div>
                 </section>
 
                 <section>
@@ -458,36 +497,41 @@ export default function SyidClient({ syid }: SyidClientProps) {
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                         <Card className="border border-border/80 rounded-xl overflow-hidden flex flex-col justify-between p-6">
                             <div className="space-y-4">
-                                <div className="flex justify-center bg-muted/20 p-4 rounded-lg border border-border">
-                                    <img
-                                        src="/syid-assets/materials/qomra2.webp"
-                                        alt="خط قمرة"
-                                        loading="lazy"
-                                        className="max-h-48 w-auto rounded-md object-contain"
-                                    />
-                                </div>
+                                <figure className="space-y-2">
+                                    <div className="flex justify-center bg-muted/20 p-4 rounded-lg border border-border">
+                                        <img
+                                            src="/syid-assets/materials/qomra2.webp"
+                                            alt="خط قمرة الرسمي المعتمد في الهوية البصرية السورية"
+                                            loading="lazy"
+                                            className="max-h-48 w-auto rounded-md object-contain"
+                                        />
+                                    </div>
+                                    <figcaption className="text-[11px] text-muted-foreground text-center">
+                                        نموذج خط قمرة الرسمي (Qomra) المعتمد في الهوية البصرية السورية
+                                    </figcaption>
+                                </figure>
 
                                 <div>
                                     <h3 className="text-lg font-bold">خط قمرة (Qomra Font)</h3>
                                     <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
-                                        الخط المعتمد في نصوص الهوية البصرية السورية الجديدة المصمم من قبل وكالة iWantype.
+                                        الخط المعتمد في نصوص الهوية البصرية السورية الجديدة، من تصميم وكالة iWantype.
                                     </p>
                                 </div>
 
                                 <div className="flex items-center justify-between p-3 rounded-lg bg-muted/40 border border-border">
                                     <div className="flex items-center gap-2 text-xs">
-                                        <Tag className="h-3.5 w-3.5 text-primary" />
-                                        <span>كود الخصم (25%):</span>
+                                        <Tag className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+                                        <span>رمز الخصم (25%):</span>
                                         <code className="font-mono font-bold text-foreground">syrianzone</code>
                                     </div>
                                     <Button
                                         size="sm"
                                         variant="ghost"
                                         onClick={() => copyToClipboard('syrianzone', 'discount')}
-                                        aria-label="نسخ كود الخصم"
+                                        aria-label="نسخ رمز الخصم"
                                         className="h-7 text-xs px-2"
                                     >
-                                        {copiedKey === 'discount' ? <Check className="h-3.5 w-3.5 text-green-500" /> : <Copy className="h-3.5 w-3.5" />}
+                                        {copiedKey === 'discount' ? <Check className="h-3.5 w-3.5 text-primary" aria-hidden="true" /> : <Copy className="h-3.5 w-3.5" aria-hidden="true" />}
                                     </Button>
                                 </div>
                             </div>
@@ -499,7 +543,7 @@ export default function SyidClient({ syid }: SyidClientProps) {
                                 className="inline-flex items-center justify-center gap-2 w-full bg-primary hover:bg-primary/90 text-primary-foreground font-medium text-sm h-10 rounded-lg transition-colors mt-6"
                             >
                                 <span>شراء الخطوط من iWantype</span>
-                                <ExternalLink className="h-4 w-4" />
+                                <ExternalLink className="h-4 w-4" aria-hidden="true" />
                             </a>
                         </Card>
 
@@ -508,18 +552,18 @@ export default function SyidClient({ syid }: SyidClientProps) {
                                 <div>
                                     <h3 className="text-lg font-bold">خط حيّاكم الله</h3>
                                     <p className="text-xs text-muted-foreground mt-1">
-                                        خط مجاني قريب من خط قمرة المدفوع المعتمد في الهوية البصرية السورية
+                                        خط مجاني قريب من خط قمرة المدفوع المعتمد في الهوية البصرية السورية.
                                     </p>
                                 </div>
 
                                 <p className="text-sm text-muted-foreground leading-relaxed">
-                                    تأتي بأربعة أوزان مختلفة (Light, Regular, Medium, Bold) لتناسب مختلف أغراض التصميم.
+                                    يأتي بأربعة أوزان (Light وRegular وMedium وBold) بصيغ TTF وWOFF وWOFF2 لتناسب مختلف أغراض التصميم.
                                 </p>
 
                                 <Dialog>
                                     <DialogTrigger asChild>
                                         <Button className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-medium text-sm h-10 rounded-lg flex items-center justify-center gap-2">
-                                            <Download className="h-4 w-4" />
+                                            <Download className="h-4 w-4" aria-hidden="true" />
                                             <span>تحميل خط حيّاكم الله</span>
                                         </Button>
                                     </DialogTrigger>
@@ -527,7 +571,7 @@ export default function SyidClient({ syid }: SyidClientProps) {
                                         <DialogHeader>
                                             <DialogTitle className="text-lg font-bold text-start">تحميل خط حيّاكم الله</DialogTitle>
                                             <DialogDescription className="text-xs text-muted-foreground text-start">
-                                                اختر الصيغة المناسبة لتنزيل الأوزان المتوفرة (Light, Regular, Medium, Bold).
+                                                اختر الصيغة المناسبة لتحميل الأوزان المتوفرة (Light وRegular وMedium وBold).
                                             </DialogDescription>
                                         </DialogHeader>
 
@@ -634,12 +678,12 @@ export default function SyidClient({ syid }: SyidClientProps) {
                                                 <div className="flex justify-center items-center py-1">
                                                     <img
                                                         src="/syid-assets/materials/blackonwhite.png"
-                                                        alt="الهوية البصرية السورية - بخط قمرة"
+                                                        alt="نموذج عبارة الهوية البصرية السورية بخط قمرة الرسمي على خلفية فاتحة"
                                                         className="h-12 sm:h-16 w-auto dark:hidden object-contain"
                                                     />
                                                     <img
                                                         src="/syid-assets/materials/whiteonblack.png"
-                                                        alt="الهوية البصرية السورية - بخط قمرة"
+                                                        alt="نموذج عبارة الهوية البصرية السورية بخط قمرة الرسمي على خلفية داكنة"
                                                         className="h-12 sm:h-16 w-auto hidden dark:block object-contain"
                                                     />
                                                 </div>
@@ -666,8 +710,11 @@ export default function SyidClient({ syid }: SyidClientProps) {
                     </div>
 
                     <Card className="border border-border/80 rounded-xl overflow-hidden">
-                        <CardContent className="p-6 overflow-x-auto">
+                        <CardContent className="p-6 overflow-x-auto space-y-3">
                             <FlagProportionsDiagram ariaLabel={facts.flag.specs.diagram_aria_label_ar} />
+                            <p className="text-xs text-muted-foreground text-center leading-relaxed">
+                                مخطط النسب الهندسية للعلم السوري ({facts.flag.specs.grid_width} × {facts.flag.specs.grid_height} وحدة بنسبة 2:3)، متاح بصيغ PNG بدقة 4K (3840×2560) وSVG وDWG.
+                            </p>
                         </CardContent>
 
                         <div className="p-4 bg-muted/20 border-t border-border/40 flex flex-wrap justify-center gap-3">
@@ -678,7 +725,7 @@ export default function SyidClient({ syid }: SyidClientProps) {
                                 className="inline-flex items-center gap-2 bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-medium h-9 px-4 rounded-lg transition-colors"
                             >
                                 <Download className="h-3.5 w-3.5" aria-hidden="true" />
-                                <span>PNG 4K</span>
+                                <span>PNG 4K (3840×2560)</span>
                             </a>
                             <a
                                 href="/syid-assets/downloads/syrian-flag.svg"
@@ -696,7 +743,7 @@ export default function SyidClient({ syid }: SyidClientProps) {
                                 className="inline-flex items-center gap-2 bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-medium h-9 px-4 rounded-lg transition-colors"
                             >
                                 <Download className="h-3.5 w-3.5" aria-hidden="true" />
-                                <span>PNG</span>
+                                <span>مخطط النسب PNG</span>
                             </a>
                             <a
                                 href="/syid-assets/materials/syrian-flag-proportions.svg"
@@ -705,7 +752,7 @@ export default function SyidClient({ syid }: SyidClientProps) {
                                 className="inline-flex items-center gap-2 bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-medium h-9 px-4 rounded-lg transition-colors"
                             >
                                 <FileDown className="h-3.5 w-3.5" aria-hidden="true" />
-                                <span>SVG</span>
+                                <span>مخطط النسب SVG</span>
                             </a>
                             <a
                                 href="/syid-assets/materials/syrian-flag.dwg"
@@ -714,7 +761,7 @@ export default function SyidClient({ syid }: SyidClientProps) {
                                 className="inline-flex items-center gap-2 bg-secondary text-secondary-foreground hover:bg-secondary/80 border border-border text-xs font-medium h-9 px-4 rounded-lg transition-colors"
                             >
                                 <Download className="h-3.5 w-3.5" aria-hidden="true" />
-                                <span>DWG</span>
+                                <span>ملف DWG</span>
                             </a>
                         </div>
                     </Card>
@@ -728,7 +775,7 @@ export default function SyidClient({ syid }: SyidClientProps) {
                             <div>
                                 <h3 className="font-bold text-lg mb-1">الدليل الإرشادي للعلم السوري</h3>
                                 <p className="text-xs text-muted-foreground">
-                                    إعداد ومساهمة:{" "}
+                                    إعداد:{" "}
                                     <a
                                         href="https://x.com/abd_hmh"
                                         target="_blank"
@@ -740,14 +787,19 @@ export default function SyidClient({ syid }: SyidClientProps) {
                                 </p>
                             </div>
 
-                            <div className="flex justify-center">
+                            <figure className="flex flex-col items-center space-y-2">
                                 <img
                                     src="/syid-assets/materials/syrian-flag-guide.webp"
-                                    alt="الدليل الإرشادي للعلم السوري"
+                                    alt={facts.flag.guide.alt_ar}
+                                    width={facts.flag.guide.preview_width}
+                                    height={facts.flag.guide.preview_height}
                                     loading="lazy"
                                     className="max-h-44 w-auto rounded-md border border-border object-contain"
                                 />
-                            </div>
+                                <figcaption className="text-[11px] text-muted-foreground text-center">
+                                    دليل النسب الهندسية ومعايرة الألوان للعلم السوري (PDF)
+                                </figcaption>
+                            </figure>
 
                             <a
                                 href="https://drive.google.com/uc?export=download&id=1-HbfWI2PC76TTR6rKpmGl7GDcUlcZFXl"
@@ -756,7 +808,7 @@ export default function SyidClient({ syid }: SyidClientProps) {
                                 onClick={() => trackEvent('syid_asset_action', { action: 'download', format: 'pdf', slug: 'flag-guide' })}
                                 className="inline-flex items-center justify-center gap-2 w-full bg-primary hover:bg-primary/90 text-primary-foreground font-medium text-sm h-10 rounded-lg transition-colors"
                             >
-                                <Download className="h-4 w-4" />
+                                <Download className="h-4 w-4" aria-hidden="true" />
                                 <span>تحميل الدليل (PDF)</span>
                             </a>
                         </Card>
@@ -773,19 +825,22 @@ export default function SyidClient({ syid }: SyidClientProps) {
                                         <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
                                     </Link>
                                 </div>
-                                <p className="text-xs text-amber-700 dark:text-amber-400 mt-1 leading-relaxed">
-                                    الموقع الرسمي متوقف عن العمل حالياً، وتم حفظ ورفع كافّة المواد هنا للتنزيل المباشر.
+                                <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
+                                    الموقع الرسمي متوقف عن العمل حالياً، وتتوفر جميع المواد الرسمية المؤرشفة هنا للتحميل المباشر.
                                 </p>
                             </div>
 
-                            <div className="flex justify-center items-center py-4">
+                            <figure className="flex flex-col items-center justify-center py-4 space-y-2">
                                 <img
                                     src="/syid-assets/materials/logo.ai.svg"
-                                    alt="شعار الهوية"
+                                    alt="الشعار الرسمي للجمهورية العربية السورية بالنسخة الذهبية بصيغة SVG المتّجهة"
                                     loading="lazy"
                                     className="max-h-28 w-auto object-contain"
                                 />
-                            </div>
+                                <figcaption className="text-[11px] text-muted-foreground text-center">
+                                    شعار العقاب الذهبي السوري: متاح بصيغ SVG وPNG 4K (3840×3840) وPDF وZIP
+                                </figcaption>
+                            </figure>
 
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                                 <a
@@ -836,7 +891,7 @@ export default function SyidClient({ syid }: SyidClientProps) {
                         <div>
                             <h2 className="text-2xl font-bold">أيقونات المحافظات السورية</h2>
                             <p className="text-xs text-muted-foreground mt-1">
-                                إعداد وتصميم:{" "}
+                                تصميم:{" "}
                                 <span className="font-medium text-foreground">ولاء</span>{" "}
                                 (<a
                                     href="https://x.com/walaa_akdesign"
@@ -864,9 +919,9 @@ export default function SyidClient({ syid }: SyidClientProps) {
                             rel="noopener noreferrer"
                             className="inline-flex items-center justify-center gap-2 bg-primary hover:bg-primary/90 text-primary-foreground font-medium text-xs h-10 px-5 rounded-lg transition-colors shadow-xs shrink-0"
                         >
-                            <Download className="h-4 w-4" />
+                            <Download className="h-4 w-4" aria-hidden="true" />
                             <span>تحميل الحزمة الكاملة (Google Drive)</span>
-                            <ExternalLink className="h-3.5 w-3.5 opacity-80" />
+                            <ExternalLink className="h-3.5 w-3.5 opacity-80" aria-hidden="true" />
                         </a>
                     </div>
 
@@ -920,34 +975,40 @@ export default function SyidClient({ syid }: SyidClientProps) {
                                     format: 'svg',
                                     slug: icon.file.replace(/\.svg$/i, ''),
                                 });
-                                notify.success(`تم تنزيل أيقونة ${icon.name} - ${currentTheme.name}`);
+                                notify.success(`حُمّلت أيقونة ${icon.name} بنمط ${currentTheme.name}`);
                             };
 
                             return (
-                                <button aria-label={`انقر لتنزيل أيقونة ${icon.name} (${icon.landmark}) - ${currentTheme.name} Theme`}
-                                    key={icon.name}
-                                    type="button"
-                                    onClick={handleDownload}
-                                    title={`انقر لتنزيل أيقونة ${icon.name} (${icon.landmark}) - ${currentTheme.name} Theme`}
-                                    style={{ backgroundColor: currentTheme.bg }}
-                                    className="w-full aspect-[312/436] flex items-center justify-center transition-transform hover:scale-[1.06] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background cursor-pointer group p-1.5 rounded-xl border border-border/40 overflow-hidden shadow-2xs"
-                                >
-                                    {recoloredSvg ? (
-                                        // An image, not inline markup: each SVG keeps its own
-                                        // .st0-.st4 classes and ids instead of sharing the page's.
-                                        <img
-                                            src={`data:image/svg+xml;charset=utf-8,${encodeURIComponent(recoloredSvg)}`}
-                                            alt=""
-                                            className="w-full h-full object-contain drop-shadow-xs"
-                                        />
-                                    ) : (
-                                        <img
-                                            src={`/syid-assets/icons/governorates/with-frame/${encodeURIComponent(icon.file)}`}
-                                            alt={`أيقونة ${icon.name}`}
-                                            className="w-full h-full object-contain"
-                                        />
-                                    )}
-                                </button>
+                                <figure key={icon.name} className="w-full flex flex-col items-center gap-1.5">
+                                    <button
+                                        aria-label={`تحميل أيقونة محافظة ${icon.name} (${icon.landmark}) بصيغة SVG بنمط ${currentTheme.name}`}
+                                        type="button"
+                                        onClick={handleDownload}
+                                        title={`تحميل أيقونة محافظة ${icon.name} (${icon.landmark}) بصيغة SVG بنمط ${currentTheme.name}`}
+                                        style={{ backgroundColor: currentTheme.bg }}
+                                        className="w-full aspect-[312/436] flex items-center justify-center transition-transform hover:scale-[1.06] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background cursor-pointer group p-1.5 rounded-xl border border-border/40 overflow-hidden shadow-2xs"
+                                    >
+                                        {recoloredSvg ? (
+                                            // An image, not inline markup: each SVG keeps its own
+                                            // .st0-.st4 classes and ids instead of sharing the page's.
+                                            <img
+                                                src={`data:image/svg+xml;charset=utf-8,${encodeURIComponent(recoloredSvg)}`}
+                                                alt=""
+                                                className="w-full h-full object-contain drop-shadow-xs"
+                                            />
+                                        ) : (
+                                            <img
+                                                src={`/syid-assets/icons/governorates/with-frame/${encodeURIComponent(icon.file)}`}
+                                                alt={`أيقونة محافظة ${icon.name} ومعلم ${icon.landmark} ضمن الهوية البصرية السورية بصيغة SVG`}
+                                                className="w-full h-full object-contain"
+                                            />
+                                        )}
+                                    </button>
+                                    <figcaption className="text-center leading-tight">
+                                        <span className="block text-xs font-semibold text-foreground">{icon.name}</span>
+                                        <span className="block text-[10px] text-muted-foreground">{icon.landmark} · SVG</span>
+                                    </figcaption>
+                                </figure>
                             );
                         })}
                     </div>
@@ -1004,7 +1065,7 @@ export default function SyidClient({ syid }: SyidClientProps) {
                                     <div className="h-[460px] w-full rounded-lg overflow-hidden border border-border relative">
                                         <Suspense fallback={
                                             <div className="h-full w-full flex items-center justify-center bg-muted/30 text-xs text-muted-foreground">
-                                                جاري تحميل الخريطة...
+                                                جارٍ تحميل الخريطة...
                                             </div>
                                         }>
                                             <SyriaMap geoJsonData={geoJsonData} selectedGovId={selectedGov === 'full' ? null : selectedGov} />
@@ -1054,7 +1115,7 @@ export default function SyidClient({ syid }: SyidClientProps) {
                                     <div>
                                         <h3 className="font-bold text-base text-foreground mb-1">خريطة سوريا التفاعلية (GeoJSON)</h3>
                                         <p className="text-xs text-muted-foreground max-w-md mx-auto leading-relaxed">
-                                            انقر لتحميل بيانات الخريطة وعرض تضاريس المحافظات السورية وتصديرها بصيغ SVG و GeoJSON.
+                                            انقر لتحميل بيانات الخريطة وعرض تضاريس المحافظات السورية وتصديرها بصيغتي SVG وGeoJSON.
                                         </p>
                                     </div>
                                     <Button
@@ -1063,11 +1124,11 @@ export default function SyidClient({ syid }: SyidClientProps) {
                                         className="bg-primary hover:bg-primary/90 text-primary-foreground font-medium text-xs h-10 px-6 rounded-lg transition-all shadow-xs"
                                     >
                                         {loadingMap ? (
-                                            <span>جاري تحميل البيانات...</span>
+                                            <span>جارٍ تحميل البيانات...</span>
                                         ) : (
                                             <>
-                                                <MapIcon className="me-2 h-4 w-4" />
-                                                <span>تحميل وتفعيل الخريطة</span>
+                                                <MapIcon className="me-2 h-4 w-4" aria-hidden="true" />
+                                                <span>تحميل الخريطة وتفعيلها</span>
                                             </>
                                         )}
                                     </Button>
@@ -1076,6 +1137,32 @@ export default function SyidClient({ syid }: SyidClientProps) {
                         )}
                     </Card>
                 </section>
+
+                {facts.faq && facts.faq.length > 0 && (
+                    <section aria-labelledby="syid-faq-heading" className="space-y-4">
+                        <div className="flex items-center gap-2">
+                            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                                <HelpCircle className="h-4 w-4" aria-hidden="true" />
+                            </span>
+                            <h2 id="syid-faq-heading" className="text-xl sm:text-2xl font-bold text-foreground">
+                                الأسئلة الشائعة حول الهوية البصرية السورية
+                            </h2>
+                        </div>
+
+                        <Accordion type="single" defaultValue={facts.faq[0]?.id}>
+                            {facts.faq.map((item) => (
+                                <AccordionItem key={item.id} value={item.id}>
+                                    <AccordionTrigger className="text-sm sm:text-base">
+                                        <span>{item.question_ar}</span>
+                                    </AccordionTrigger>
+                                    <AccordionContent className="text-xs sm:text-sm leading-relaxed text-muted-foreground">
+                                        <p className="text-foreground/90">{item.answer_ar}</p>
+                                    </AccordionContent>
+                                </AccordionItem>
+                            ))}
+                        </Accordion>
+                    </section>
+                )}
 
             </PageBody>
 

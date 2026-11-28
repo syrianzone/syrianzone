@@ -3,7 +3,7 @@
 // Everything here works from real measurements of the shaped text, never from
 // character counts, which are off by a factor of two between Arabic and Latin.
 
-import { FONT_FAMILY, hasGlyph, inkWidth } from './engine.mjs'
+import { DISPLAY_FAMILY, FONT_FAMILY, hasGlyph, inkWidth } from './engine.mjs'
 
 // resvg ignores the SVG `direction` attribute and lays every line out with a
 // left-to-right base, which puts "في 2026" and "GitHub" on the wrong side of an
@@ -22,6 +22,16 @@ const isolateHandle = (word) => (/^[@#][A-Za-z0-9_.-]+[.,:;!?،؛]*$/.test(word)
 
 export const escapeXml = (text) =>
   String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+
+// A lone dash or middle dot ("برزة البلد - شارع الثورة") stays with the word
+// before it, so a wrapped line never starts with one.
+const JOINERS = new Set(['-', '–', '—', '·', '/', '|'])
+const keepDashes = (words) =>
+  words.reduce((kept, word) => {
+    if (JOINERS.has(word) && kept.length) kept[kept.length - 1] += ` ${word}`
+    else kept.push(word)
+    return kept
+  }, [])
 
 const ELLIPSIS = '…'
 const REFERENCE_SIZE = 100
@@ -46,6 +56,16 @@ export function clean(text) {
   return kept.join('').replace(/ {2,}/g, ' ').trim()
 }
 
+/**
+ * `weight` is 400 or 700 for the body face, or 'display' for Beiruti, the
+ * brand's heading face. Both the measuring and the drawing read it from here,
+ * so a title is always measured in the face it is drawn in.
+ */
+export const fontAttributes = (weight) =>
+  weight === 'display'
+    ? `font-family="${DISPLAY_FAMILY}" font-weight="750"`
+    : `font-family="${FONT_FAMILY}" font-weight="${weight}"`
+
 const advances = new Map()
 
 /**
@@ -60,9 +80,26 @@ function advance(text, weight) {
   let width = advances.get(key)
   if (width === undefined) {
     const measure = (content) =>
-      inkWidth(`<text x="4000" y="200" font-family="${FONT_FAMILY}" font-size="${REFERENCE_SIZE}" font-weight="${weight}" text-anchor="middle">${escapeXml(rtl(content))}</text>`)
+      inkWidth(`<text x="4000" y="200" ${fontAttributes(weight)} font-size="${REFERENCE_SIZE}" text-anchor="middle">${escapeXml(rtl(content))}</text>`)
     width = measure(`|${text}|`) - measure('||')
     advances.set(key, width)
+  }
+  return width
+}
+
+const inks = new Map()
+
+/**
+ * Width of the ink of a whole line at the reference size. Beiruti's final
+ * letters sweep past their advance width, so for the display face the ink,
+ * not the sum of advances, is what has to fit the box.
+ */
+function ink(text, weight) {
+  const key = `${weight}|${text}`
+  let width = inks.get(key)
+  if (width === undefined) {
+    width = inkWidth(`<text x="4000" y="200" ${fontAttributes(weight)} font-size="${REFERENCE_SIZE}" text-anchor="middle">${escapeXml(rtl(text))}</text>`)
+    inks.set(key, width)
   }
   return width
 }
@@ -71,7 +108,8 @@ function advance(text, weight) {
 export function measureLine(text, size, weight = 400) {
   if (!text) return 0
   const words = text.split(' ')
-  const total = words.reduce((sum, word) => sum + advance(word, weight), 0) + (words.length - 1) * advance(' ', weight)
+  let total = words.reduce((sum, word) => sum + advance(word, weight), 0) + (words.length - 1) * advance(' ', weight)
+  if (weight === 'display') total = Math.max(total, ink(text, weight))
   return (total * size) / REFERENCE_SIZE
 }
 
@@ -158,20 +196,25 @@ export function fitText(text, { maxWidth, maxLines = 2, maxSize, minSize = maxSi
     if (!single.truncated) return single
   }
 
-  let words = clean(text).split(' ').filter(Boolean).map(isolateHandle)
+  let words = keepDashes(clean(text).split(' ').filter(Boolean)).map(isolateHandle)
   if (words.length === 0) return { size: maxSize, lines: [], truncated: false, width: 0 }
 
   let widths = words.map((word) => advance(word, weight))
   const space = advance(' ', weight)
   const join = (indexes) => indexes.map((i) => words[i]).join(' ')
-  const result = (size, lines, truncated) => ({ size, lines, truncated, width: Math.max(...lines.map((line) => measureLine(line, size, weight))) })
+  // A display line whose ink still overflows counts as cut, so callers try a smaller size.
+  const overflows = (lines, size) => weight === 'display' && lines.some((text) => (ink(text, weight) * size) / REFERENCE_SIZE > maxWidth + 0.5)
+  const result = (size, lines, truncated) => ({ size, lines, truncated: truncated || overflows(lines, size), width: Math.max(...lines.map((line) => measureLine(line, size, weight))) })
 
   for (let size = maxSize; size >= minSize; size -= step) {
     const limit = (maxWidth * REFERENCE_SIZE) / size
     if (Math.max(...widths) > limit) continue
     const count = greedy(widths, space, limit).length
     if (count > maxLines) continue
-    return result(size, (balance(widths, space, count, limit) ?? greedy(widths, space, limit)).map(join), false)
+    const lines = (balance(widths, space, count, limit) ?? greedy(widths, space, limit)).map(join)
+    // Advances can under-count a line whose letters overhang (see `ink`).
+    if (weight === 'display' && lines.some((text) => ink(text, weight) > limit)) continue
+    return result(size, lines, false)
   }
 
   // Still too long at the smallest size: keep what fits and end with an ellipsis.

@@ -225,7 +225,10 @@ final class PlacePreview implements CardSource, PreviewResolver
             'pills' => [['label' => $label, 'glyph' => $glyph]],
             'title' => $place->name,
             // Drawn in place of the photograph when there is none to show.
-            'art' => ['type' => 'icon', 'icon' => 'mishwar'],
+            // Without a photograph, where the place is on the map of Syria.
+            'art' => $place->lat !== null && $place->lng !== null
+                ? ['type' => 'map', 'point' => [round((float) $place->lat, 4), round((float) $place->lng, 4)]]
+                : ['type' => 'icon', 'icon' => 'mishwar'],
         ];
         if ($photo) {
             $model['photo'] = $photo;

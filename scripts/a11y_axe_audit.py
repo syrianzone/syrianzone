@@ -49,6 +49,8 @@ PUBLIC_ROUTES = [
 SAMPLE_DETAIL_ROUTES = [
     "/house/members/73",
     "/wild/northern-bald-ibis",
+    "/governorates/damascus",
+    "/governorates/hasakah",
 ]
 ADMIN_ROUTES = [
     "/dashboard", "/admin/govapps", "/admin/phonebook", "/admin/syofficial",

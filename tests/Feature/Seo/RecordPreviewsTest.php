@@ -170,10 +170,12 @@ test('a transit city card shows its live number of published routes', function (
 
     $card = Previews::cardSource('city')->card('homs');
 
-    expect(seoMetaFor('/transit/city/homs')['title'])->toBe('خطوط السرافيس في حمص — خريطة ومسارات وأجرة | ترانزيت سوريا')
+    expect(seoMetaFor('/transit/city/homs')['title'])->toBe('مواصلات حمص وخطوط السرافيس والباصات | ترانزيت سوريا')
         ->and(seoMetaFor('/transit/city/homs')['image'])->toBe('https://syrian.zone/og/r/city/homs.png?v='.$card->version())
-        ->and($card->model['art'])->toBe(['type' => 'figure', 'value' => 12, 'label' => 'خطاً'])
-        ->and(Previews::cardSource('city')->card('idlib')->model['art'])->toBe(['type' => 'icon', 'icon' => 'transit'])
+        ->and($card->model['pills'])->toBe([['label' => '12 خطاً']])
+        // the test database has no spatial functions, so the network falls back to the icon
+        ->and($card->model['art'])->toBe(['type' => 'icon', 'icon' => 'transit'])
+        ->and(Previews::cardSource('city')->card('idlib')->model['pills'])->toBe([])
         ->and(Previews::cardSource('city')->card('atlantis'))->toBeNull();
 
     DB::table('routes')->where('id', 'homs-draft-0')->update(['status' => 'published']);

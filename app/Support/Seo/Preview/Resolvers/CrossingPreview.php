@@ -180,7 +180,7 @@ final class CrossingPreview implements CardSource, PreviewResolver
         // shown: it changes by the hour and a cached preview would mislead.
         $pills = [['label' => $kind, 'glyph' => $glyph]];
         if (! empty($crossing['country'])) {
-            $pills[] = ['label' => $crossing['country'], 'glyph' => 'Globe'];
+            $pills[] = ['label' => 'مع '.$crossing['country'], 'glyph' => 'Globe'];
         }
         if (! empty($crossing['opType'])) {
             $pills[] = ['label' => $crossing['opType']];
@@ -192,7 +192,10 @@ final class CrossingPreview implements CardSource, PreviewResolver
             'kicker' => ['icon' => 'crossings', 'label' => 'المنافذ الحدودية'],
             'pills' => $pills,
             'title' => $crossing['name'],
-            'art' => ['type' => 'icon', 'icon' => 'crossings'],
+            // Where the crossing is, marked on the map of Syria.
+            'art' => isset($crossing['lat'], $crossing['lon'])
+                ? ['type' => 'map', 'point' => [round((float) $crossing['lat'], 4), round((float) $crossing['lon'], 4)]]
+                : ['type' => 'icon', 'icon' => 'crossings'],
         ]);
     }
 }

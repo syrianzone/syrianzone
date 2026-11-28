@@ -5,17 +5,19 @@ import { resolveShareBrandTokens, type ShareBrandTokens } from '@/Lib/theme';
 export const MADAR_DISPLAY_FONT = '"Beiruti", "IBM Plex Sans Arabic", sans-serif';
 export const MADAR_BODY_FONT = '"IBM Plex Sans Arabic", sans-serif';
 export const MADAR_MONO_FONT = 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace';
+/** Beiruti ships one weight (750) declared as 700–800; asking for more would make the browser fake it. */
+export const MADAR_DISPLAY_WEIGHT = 800;
 
 export type ShareFrameFormat = 'story' | 'square' | 'landscape' | 'auto';
 
 export interface BrandShareFrameProps {
   /** 'nili' (light), 'nili-night' (dark), or any app theme id. */
   themeId: string;
-  /** Module badge displayed in the top bar (e.g. 'عداد الوعود', 'بوصلة سوريا'). */
+  /** The section the card comes from, set after the logo (e.g. 'عداد الوعود', 'بوصلة سوريا'). */
   moduleLabel: string;
   /** Public address shown in the footer (e.g. 'syrian.zone/compass'). */
   shareUrl: string;
-  /** Right-aligned Arabic attribution in the footer (defaults to 'المساحة السورية'). */
+  /** One optional fact on the footer's start side (a date, a count). The logo already names the site. */
   footerLabel?: string;
   /** Layout preset controlling dimensions and safe-zone padding. */
   format?: ShareFrameFormat;
@@ -28,35 +30,60 @@ export interface BrandShareFrameProps {
 }
 
 /**
- * Shared Madar visual frame for every client-side share image (mirrors the
- * server OG signature in `scripts/og/lib/cards.mjs`):
- * - Warm paper (`#F7F6F1`) or Indigo Night (`#0E1129`) ground
- * - 6 px RTL right-edge primary rail with a contrasting saffron node notch
- * - Top bar with explicit-hex `<Logo />` and module pill
- * - Safe-zone breathing room on 9:16 story exports
- * - Bottom 1 px rule with Arabic attribution and `dir="ltr"` domain
+ * The saffron rounded square of the «المدار» mark (corner ratio 0.284): the
+ * one ornament share images use, as a bullet, separator, marker or tile.
+ */
+export function ShareNode({ size = 7, color, style }: { size?: number; color: string; style?: React.CSSProperties }) {
+  return (
+    <span
+      aria-hidden="true"
+      style={{
+        display: 'inline-block',
+        flexShrink: 0,
+        width: size,
+        height: size,
+        borderRadius: Math.max(1, Math.round(size * 0.284 * 10) / 10),
+        backgroundColor: color,
+        ...style,
+      }}
+    />
+  );
+}
+
+/** Short facts separated by nodes, like the site's breadcrumbs: «الوعد رقم 9 ▪ الرواتب والأجور». */
+export function ShareFacts({ items, tokens, fontSize = 12.5 }: { items: React.ReactNode[]; tokens: ShareBrandTokens; fontSize?: number }) {
+  const shown = items.filter((item) => item !== null && item !== undefined && item !== false && item !== '');
+  return (
+    <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, fontSize, lineHeight: 1.5, color: tokens.muted }}>
+      {shown.map((item, i) => (
+        <React.Fragment key={i}>
+          {i > 0 && <ShareNode size={5} color={tokens.node} />}
+          <span>{item}</span>
+        </React.Fragment>
+      ))}
+    </div>
+  );
+}
+
+/**
+ * Shared «المدار» frame for every client-side share image, in the same
+ * language as the server-drawn link previews (`scripts/og/lib/cards.mjs`):
+ * - flat paper (نيلي) or indigo night (ليل نيلي) ground, no rails or chips
+ * - the logo in the start corner with the section after a hairline
+ * - a hairline footer with the public address
  *
  * All colours are inline hex/rgb so `html2canvas-pro` reproduces them faithfully.
  */
 const BrandShareFrame = forwardRef<HTMLDivElement, BrandShareFrameProps>(function BrandShareFrame(
-  {
-    themeId,
-    moduleLabel,
-    shareUrl,
-    footerLabel = 'المساحة السورية',
-    format = 'square',
-    width,
-    id,
-    children,
-  },
+  { themeId, moduleLabel, shareUrl, footerLabel, format = 'square', width, id, children },
   ref,
 ) {
   const tokens = resolveShareBrandTokens(themeId);
   const isStory = format === 'story';
   const isLandscape = format === 'landscape';
 
-  const frameWidth =
-    width ?? (isStory ? 360 : isLandscape ? 680 : format === 'square' ? 440 : 480);
+  const frameWidth = width ?? (isStory ? 360 : isLandscape ? 680 : format === 'square' ? 440 : 480);
+  const inset = isStory ? 26 : 26;
 
   const frameStyle: React.CSSProperties = {
     width: frameWidth,
@@ -65,12 +92,8 @@ const BrandShareFrame = forwardRef<HTMLDivElement, BrandShareFrameProps>(functio
     overflow: 'hidden',
     display: 'flex',
     flexDirection: 'column',
-    justifyContent: 'space-between',
-    gap: isStory ? 18 : 18,
-    paddingTop: isStory ? 34 : 24,
-    paddingBottom: isStory ? 28 : 20,
-    paddingRight: isStory ? 26 : 28, // accounts for the 6px RTL rail
-    paddingLeft: isStory ? 20 : 22,
+    gap: isStory ? 24 : 22,
+    padding: isStory ? `30px ${inset}px 24px` : `24px ${inset}px 20px`,
     backgroundColor: tokens.ground,
     color: tokens.ink,
     fontFamily: MADAR_BODY_FONT,
@@ -80,125 +103,39 @@ const BrandShareFrame = forwardRef<HTMLDivElement, BrandShareFrameProps>(functio
   };
 
   return (
-    <div
-      ref={ref}
-      id={id}
-      dir="rtl"
-      data-theme={tokens.themeId}
-      data-scheme={tokens.isDark ? 'dark' : 'light'}
-      style={frameStyle}
-    >
-      {/* 6px RTL right-edge primary rail */}
-      <div
-        aria-hidden="true"
-        style={{
-          position: 'absolute',
-          top: 0,
-          right: 0,
-          bottom: 0,
-          width: 6,
-          backgroundColor: tokens.primary,
-        }}
-      />
-      {/* Saffron node notch along the right rail */}
-      <div
-        aria-hidden="true"
-        style={{
-          position: 'absolute',
-          top: isStory ? 30 : 22,
-          right: 0,
-          width: 6,
-          height: 24,
-          backgroundColor: tokens.node,
-        }}
-      />
-
-      {/* Top bar: Madar lockup + module pill */}
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          gap: 10,
-          paddingBottom: isStory ? 8 : 10,
-          borderBottom: `1px solid ${tokens.border}`,
-        }}
-      >
+    <div ref={ref} id={id} dir="rtl" data-theme={tokens.themeId} data-scheme={tokens.isDark ? 'dark' : 'light'} style={frameStyle}>
+      {/* The logo, a hairline, then the section: «المساحة السورية | بوصلة سوريا» */}
+      <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
         <Logo
           variant="lockup"
           title=""
-          colors={{
-            ink: tokens.ink,
-            orbit: tokens.orbit,
-            bowl: tokens.bowl,
-            node: tokens.node,
-          }}
-          style={{
-            height: isStory ? 24 : 28,
-            width: 'auto',
-            display: 'block',
-            flexShrink: 0,
-          }}
+          colors={{ ink: tokens.ink, orbit: tokens.orbit, bowl: tokens.bowl, node: tokens.node }}
+          style={{ height: isStory ? 30 : 30, width: 'auto', display: 'block', flexShrink: 0 }}
         />
-        <span
-          style={{
-            fontSize: 12,
-            fontWeight: 700,
-            lineHeight: 1.3,
-            padding: '4px 11px',
-            borderRadius: 999,
-            backgroundColor: tokens.card,
-            border: `1px solid ${tokens.border}`,
-            color: tokens.primary,
-            whiteSpace: 'nowrap',
-          }}
-        >
+        <span aria-hidden="true" style={{ width: 1, height: 20, backgroundColor: tokens.border, flexShrink: 0 }} />
+        <span style={{ fontSize: 13, fontWeight: 700, lineHeight: 1.3, color: tokens.muted, whiteSpace: 'nowrap' }}>
           {moduleLabel}
         </span>
       </div>
 
-      {/* Main content slot */}
-      <div
-        style={{
-          flex: '1 1 auto',
-          display: 'flex',
-          flexDirection: 'column',
-          justifyContent: 'center',
-          minHeight: 0,
-        }}
-      >
+      <div style={{ flex: '1 1 auto', display: 'flex', flexDirection: 'column', justifyContent: 'center', minHeight: 0 }}>
         {typeof children === 'function' ? children(tokens) : children}
       </div>
 
-      {/* Bottom attribution bar */}
       <div
         style={{
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
           gap: 10,
-          paddingTop: isStory ? 8 : 10,
+          paddingTop: 12,
           borderTop: `1px solid ${tokens.border}`,
+          fontSize: 12,
+          color: tokens.muted,
         }}
       >
-        <span
-          style={{
-            fontSize: 12,
-            fontWeight: 600,
-            color: tokens.muted,
-          }}
-        >
-          {footerLabel}
-        </span>
-        <span
-          dir="ltr"
-          style={{
-            fontSize: 12,
-            fontWeight: 700,
-            color: tokens.primary,
-            fontFamily: MADAR_MONO_FONT,
-          }}
-        >
+        <span style={{ fontWeight: 600 }}>{footerLabel}</span>
+        <span dir="ltr" style={{ fontWeight: 600, letterSpacing: 0.2 }}>
           {shareUrl}
         </span>
       </div>

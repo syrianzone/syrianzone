@@ -2,11 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\GovtOfficial;
 use App\Models\HouseMember2026;
 use App\Models\SyrianSite;
 use App\Services\ExternalData\ExternalSheetCache;
-use App\Support\HouseMembers;
 use App\Support\Facts;
+use App\Support\HouseMembers;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
@@ -103,12 +104,21 @@ class ExternalDataController extends Controller
             if ($row !== null) {
                 $govRaw = trim((string) ($row->governorate_ar ?? ''));
                 $gov = $govRaw !== '' ? Facts::governorateByAnyName($govRaw) : null;
+                $officialSlug = null;
+                try {
+                    $officialSlug = GovtOfficial::published()
+                        ->where('house_member_id', $row->id)
+                        ->value('slug');
+                } catch (\Throwable) {
+                    $officialSlug = null;
+                }
 
                 $member = [
                     'name_ar' => (string) $row->name_ar,
                     'governorate_ar' => $govRaw,
                     'governorate_display_ar' => $gov !== null ? (string) $gov['name_ar'] : $govRaw,
                     'governorate_id' => $gov !== null ? (string) $gov['id'] : null,
+                    'official_slug' => is_string($officialSlug) && $officialSlug !== '' ? $officialSlug : null,
                     'district' => (string) ($row->district ?? ''),
                     'town' => (string) ($row->town ?? ''),
                     'gender' => (string) ($row->gender ?? ''),
@@ -145,6 +155,7 @@ class ExternalDataController extends Controller
         if ($member === null) {
             $member = HouseMembers::find($memberNumber);
             abort_if($member === null, 404);
+            $member['official_slug'] = null;
             $sameGovernorateMembers = HouseMembers::sameGovernorate($member['member_number'], $member['governorate_ar']);
         }
 

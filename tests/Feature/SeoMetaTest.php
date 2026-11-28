@@ -109,7 +109,7 @@ test('head tags are printed once even when ssr succeeds but the page rendered no
         ->and(substr_count($html, 'property="og:image"'))->toBe(1)
         ->and(substr_count($html, 'rel="canonical"'))->toBe(1)
         ->and(substr_count($html, 'application/ld+json'))->toBe(1)
-        ->and($head['title'])->toBe('دليل الهاتف والواتساب الخدمي | Syrian Zone')
+        ->and($head['title'])->toBe('أرقام الطوارئ في سوريا (110 · 112 · 113) ودليل الهاتف والواتساب الخدمي | Syrian Zone')
         ->and($head['meta']['og:image'])->toBe('https://syrian.zone'.StaticCards::url('phonebook'));
 });
 
@@ -270,7 +270,7 @@ test('govtcvs official profile emits ProfilePage JSON-LD with Person mainEntity'
                 '@type' => 'GovernmentOrganization',
                 'name' => 'وزارة الخارجية والمغتربين',
             ],
-            'description' => 'وزير الخارجية والمغتربين في الحكومة السورية الانتقالية.',
+            'description' => 'السيرة الذاتية: أسعد الشيباني، وزير الخارجية والمغتربين في الحكومة السورية الانتقالية. المناصب الرسمية والمسيرة المهنية والحسابات والمصادر الموثّقة.',
             'image' => 'https://syrian.zone/storage/images/govtcvs/portraits/asaad.webp',
         ])
         ->and($profilePage['mainEntity']['alternateName'])->toBe(['أسعد الشيباني', 'Asaad Al-Shaibani', 'زيد العطار'])

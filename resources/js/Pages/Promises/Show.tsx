@@ -23,8 +23,14 @@ import { STATE_META, VENUE_LABEL, sectorIcon } from '@/Domain/promises/status';
 import { canReturnToPromiseList, PROMISE_LIST_VISIT_KEY, promiseReturnUrl } from './_lib/filters';
 import type { PromiseDetailData } from '@/Domain/promises/types';
 
+type PromiseDetailWithLinks = Omit<PromiseDetailData, 'speaker' | 'coSpeakers' | 'institution'> & {
+    speaker: PromiseDetailData['speaker'] & { officialSlug?: string | null };
+    coSpeakers?: Array<NonNullable<PromiseDetailData['coSpeakers']>[number] & { officialSlug?: string | null }>;
+    institution: (NonNullable<PromiseDetailData['institution']> & { ministrySlug?: string | null }) | null;
+};
+
 interface Props {
-    promise: PromiseDetailData;
+    promise: PromiseDetailWithLinks;
 }
 
 function SectionTitle({ children }: { children: React.ReactNode }) {
@@ -41,8 +47,20 @@ export default function PromiseShow({ promise }: Props) {
     const [sharing, setSharing] = useState(false);
     const coSpeakers = promise.coSpeakers ?? [];
     const allSpeakers = [
-        { ...promise.speaker, xHandle: promise.speakerXHandle, institutionName: promise.institution?.name ?? null },
-        ...coSpeakers.map((s) => ({ ...s, xHandle: s.xHandle ?? null, institutionName: null })),
+        {
+            ...promise.speaker,
+            xHandle: promise.speakerXHandle,
+            officialSlug: promise.speaker.officialSlug ?? null,
+            institutionName: promise.institution?.name ?? null,
+            ministrySlug: promise.institution?.ministrySlug ?? null,
+        },
+        ...coSpeakers.map((s) => ({
+            ...s,
+            xHandle: s.xHandle ?? null,
+            officialSlug: s.officialSlug ?? null,
+            institutionName: null,
+            ministrySlug: null,
+        })),
     ];
     const speakerNames = allSpeakers.map((s) => s.name).filter(Boolean).join(' و');
     const shareData: ShareData = {
@@ -113,10 +131,36 @@ export default function PromiseShow({ promise }: Props) {
                             <div key={s.id ?? idx} className="flex flex-wrap items-center gap-3">
                                 <SpeakerAvatar name={s.name} image={s.image} size={48} />
                                 <div>
-                                    <p className="font-bold text-foreground">{s.name}</p>
-                                    <p className="text-sm text-muted-foreground">
-                                        {[s.title, s.institutionName].filter(Boolean).join(' · ')}
+                                    <p className="font-bold text-foreground">
+                                        {s.officialSlug ? (
+                                            <Link
+                                                href={`/govtcvs/${s.officialSlug}`}
+                                                className="rounded-xs underline-offset-4 hover:text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                            >
+                                                {s.name}
+                                            </Link>
+                                        ) : (
+                                            s.name
+                                        )}
                                     </p>
+                                    {(s.title || s.institutionName) && (
+                                        <p className="text-sm text-muted-foreground">
+                                            {s.title}
+                                            {s.title && s.institutionName ? ' · ' : null}
+                                            {s.institutionName && (
+                                                s.ministrySlug ? (
+                                                    <Link
+                                                        href={`/ministries/${s.ministrySlug}`}
+                                                        className="rounded-xs text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                                    >
+                                                        {s.institutionName}
+                                                    </Link>
+                                                ) : (
+                                                    s.institutionName
+                                                )
+                                            )}
+                                        </p>
+                                    )}
                                 </div>
                                 {s.xHandle && (
                                     <a

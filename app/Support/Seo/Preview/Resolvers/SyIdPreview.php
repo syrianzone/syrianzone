@@ -9,15 +9,15 @@ use App\Support\Seo\SeoMeta;
 use Illuminate\Http\Request;
 
 /**
- * Enriches `/syid/logo` and `/syid/flag` with structured data (`ImageObject`
- * for the primary emblem/flag asset, and `FAQPage` for `/syid/flag`) while
- * deriving every other tag from the fixed page table (`resources/data/seo.json`).
+ * Enriches `/syid`, `/syid/logo`, and `/syid/flag` with structured data
+ * (`ImageObject` for primary emblem/flag assets and `FAQPage` for high-intent
+ * questions) while preserving every fixed page table field (`resources/data/seo.json`).
  */
 final class SyIdPreview implements PreviewResolver
 {
     public function resolve(Request $request, string $path): ?Preview
     {
-        if ($path !== '/syid/logo' && $path !== '/syid/flag') {
+        if ($path !== '/syid' && $path !== '/syid/logo' && $path !== '/syid/flag') {
             return null;
         }
 
@@ -29,6 +29,44 @@ final class SyIdPreview implements PreviewResolver
         $base = rtrim((string) config('seo.base_url'), '/');
         $facts = Facts::syid();
         $extraGraph = [];
+
+        if ($path === '/syid') {
+            $emblemHero = $facts['logo']['hero_image'] ?? [];
+            $emblemNode = $this->imageObject(
+                id: $base.'/syid#emblem',
+                contentUrl: $base.(string) ($emblemHero['full_path'] ?? ''),
+                pageUrl: $base.'/syid',
+                name: (string) ($emblemHero['name_ar'] ?? ''),
+                caption: (string) ($emblemHero['caption_ar'] ?? ''),
+                creditText: (string) ($emblemHero['credit_text'] ?? ''),
+                width: isset($emblemHero['full_width']) ? (int) $emblemHero['full_width'] : null,
+                height: isset($emblemHero['full_height']) ? (int) $emblemHero['full_height'] : null,
+                creatorName: isset($emblemHero['creator_name']) ? (string) $emblemHero['creator_name'] : null,
+            );
+            if ($emblemNode !== null) {
+                $extraGraph[] = $emblemNode;
+            }
+
+            $flagHero = $facts['flag']['hero_image'] ?? [];
+            $flagNode = $this->imageObject(
+                id: $base.'/syid#flag',
+                contentUrl: $base.(string) ($flagHero['full_path'] ?? ''),
+                pageUrl: $base.'/syid',
+                name: (string) ($flagHero['name_ar'] ?? ''),
+                caption: (string) ($flagHero['caption_ar'] ?? ''),
+                creditText: (string) ($flagHero['credit_text'] ?? ''),
+                width: isset($flagHero['full_width']) ? (int) $flagHero['full_width'] : null,
+                height: isset($flagHero['full_height']) ? (int) $flagHero['full_height'] : null,
+            );
+            if ($flagNode !== null) {
+                $extraGraph[] = $flagNode;
+            }
+
+            $faqNode = $this->faqEntity($facts['faq'] ?? [], $base.'/syid');
+            if ($faqNode !== null) {
+                $extraGraph[] = $faqNode;
+            }
+        }
 
         if ($path === '/syid/logo') {
             $hero = $facts['logo']['hero_image'] ?? [];

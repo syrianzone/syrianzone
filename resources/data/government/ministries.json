@@ -23,7 +23,7 @@
       "period_ar": "كانون الأول 2024 – آذار 2025",
       "start_date": "2024-12-10",
       "end_date": "2025-03-29",
-      "summary_ar": "حكومة تصريف الأعمال المؤقتة برئاسة محمد البشير عقب 8 كانون الأول 2024 وحتى إعلان الحكومة الانتقالية.",
+      "summary_ar": "حكومة تصريف الأعمال المؤقتة برئاسة محمد البشير من 10 كانون الأول 2024 حتى إعلان الحكومة الانتقالية.",
       "source_url": "https://jard.chat/government"
     },
     {
@@ -43,7 +43,7 @@
       "period_ar": "أيار 2026 – الآن",
       "start_date": "2026-05-09",
       "end_date": null,
-      "summary_ar": "التشكيل القائم بعد تعديل أيار 2026 (المرسومان 98 و99) وإعادة فصل وزارتي الصناعة والتجارة الداخلية والاقتصاد والتجارة الخارجية في تشرين الأول وتشرين الثاني 2026 (المرسومان 189 و203).",
+      "summary_ar": "التشكيل القائم بعد تعديل أيار 2026 (المرسومان 98 و99) وفصل وزارة الصناعة والتجارة الداخلية ووزارة الاقتصاد والتجارة الخارجية في تشرين الأول وتشرين الثاني 2026 (المرسومان 189 و203).",
       "source_url": "https://jard.chat/government"
     }
   ],
@@ -67,7 +67,7 @@
       "date": "2025-03-29",
       "kind": "merge",
       "title_ar": "دمج ثلاث وزارات في وزارة الطاقة",
-      "summary_ar": "دُمجت وزارات الكهرباء والنفط والثروة المعدنية والموارد المائية بتاريخ 29 آذار 2025 في وزارة واحدة هي وزارة الطاقة برئاسة محمد البشير.",
+      "summary_ar": "دُمجت وزارات الكهرباء والنفط والثروة المعدنية والموارد المائية في 29 آذار 2025 في وزارة واحدة هي وزارة الطاقة برئاسة محمد البشير.",
       "from_slugs": [
         "electricity",
         "oil-and-mineral-resources",
@@ -83,7 +83,7 @@
       "date": "2025-03-29",
       "kind": "established",
       "title_ar": "استحداث وزارة الطوارئ وإدارة الكوارث",
-      "summary_ar": "استُحدثت وزارة الطوارئ وإدارة الكوارث بتاريخ 29 آذار 2025 لإدارة الدفاع المدني والاستجابة السريعة وإعادة الإعمار برئاسة رائد الصالح.",
+      "summary_ar": "استُحدثت وزارة الطوارئ وإدارة الكوارث في 29 آذار 2025 لتولي الدفاع المدني والاستجابة السريعة وإعادة الإعمار برئاسة رائد الصالح.",
       "from_slugs": [],
       "to_slugs": [
         "emergency-and-disaster-management"
@@ -95,7 +95,7 @@
       "date": "2026-10-19",
       "kind": "split",
       "title_ar": "دمج ثم إعادة فصل وزارات الاقتصاد والصناعة والتجارة",
-      "summary_ar": "دُمجت الاقتصاد والتجارة الخارجية والصناعة والتجارة الداخلية في 29 آذار 2025 ضمن وزارة الاقتصاد والصناعة (نضال الشعار)، ثم أُعيد فصلها في تشرين الأول وتشرين الثاني 2026 بموجب المرسومين 189 و203 إلى وزارة الصناعة والتجارة الداخلية وحماية المستهلك (باسل عبد العزيز عبد الحنان) ووزارة الاقتصاد والتجارة الخارجية (أحمد رواد محمد بشار رمضان).",
+      "summary_ar": "دُمجت وزارات الاقتصاد والتجارة الخارجية والصناعة والتجارة الداخلية في 29 آذار 2025 ضمن وزارة الاقتصاد والصناعة (نضال الشعار)، ثم أُعيد فصلها في تشرين الأول وتشرين الثاني 2026 بموجب المرسومين 189 و203 إلى وزارة الصناعة والتجارة الداخلية وحماية المستهلك (باسل عبد العزيز عبد الحنان) ووزارة الاقتصاد والتجارة الخارجية (أحمد رواد محمد بشار رمضان).",
       "from_slugs": [
         "economy-and-industry",
         "internal-trade"
@@ -112,7 +112,7 @@
       "date": "2026-05-09",
       "kind": "reshuffle",
       "title_ar": "التعديل الحكومي والهيئات السيادية في أيار 2026",
-      "summary_ar": "تعيين باسل حافظ السويدان وزيراً للزراعة وخالد فواز زعرور وزيراً للإعلام وعبد الرحمن الأعمى أميناً عاماً لرئاسة الجمهورية (المرسوم 98)، وتعيين محمد صفوت عبد الحميد رسلان حاكماً لمصرف سورية المركزي (المرسوم 99).",
+      "summary_ar": "عُيّن باسل حافظ السويدان وزيراً للزراعة وخالد فواز زعرور وزيراً للإعلام وعبد الرحمن الأعمى أميناً عاماً لرئاسة الجمهورية (المرسوم 98)، وعُيّن محمد صفوت عبد الحميد رسلان حاكماً لمصرف سورية المركزي (المرسوم 99).",
       "from_slugs": [],
       "to_slugs": [
         "agriculture",
@@ -136,6 +136,7 @@
       "related_entity_ids": [],
       "predecessors": [],
       "successors": [],
+      "summary_ar": "تتولى السياسة الخارجية والمغتربين.",
       "lineage_summary_ar": null,
       "lineage_events": [],
       "jard_url": "https://jard.chat/government/ministry-of-foreign-affairs",
@@ -182,6 +183,7 @@
       ],
       "predecessors": [],
       "successors": [],
+      "summary_ar": "تتولى شؤون الدفاع والقوات المسلحة.",
       "lineage_summary_ar": null,
       "lineage_events": [],
       "jard_url": "https://jard.chat/government/ministry-of-defense",
@@ -229,6 +231,7 @@
       ],
       "predecessors": [],
       "successors": [],
+      "summary_ar": "تتولى الأمن الداخلي والأحوال المدنية.",
       "lineage_summary_ar": null,
       "lineage_events": [],
       "jard_url": "https://jard.chat/government/ministry-of-interior",
@@ -308,7 +311,8 @@
         "water-resources"
       ],
       "successors": [],
-      "lineage_summary_ar": "استُحدثت بتاريخ 29 آذار 2025 عبر دمج ثلاث وزارات سابقة: الكهرباء، والنفط والثروة المعدنية، والموارد المائية في وزارة واحدة.",
+      "summary_ar": "تُشرف على الكهرباء والنفط والمياه.",
+      "lineage_summary_ar": "استُحدثت في 29 آذار 2025 بدمج ثلاث وزارات سابقة هي الكهرباء والنفط والثروة المعدنية والموارد المائية في وزارة واحدة.",
       "lineage_events": [
         {
           "date": "2025-03-29",
@@ -392,6 +396,7 @@
       ],
       "predecessors": [],
       "successors": [],
+      "summary_ar": "تتولى الموازنة العامة والضرائب.",
       "lineage_summary_ar": null,
       "lineage_events": [],
       "jard_url": "https://jard.chat/government/ministry-of-finance",
@@ -454,6 +459,7 @@
         "economy-and-industry"
       ],
       "successors": [],
+      "summary_ar": "تتولى الاقتصاد والتجارة.",
       "lineage_summary_ar": "دُمجت في 29 آذار 2025 مع الصناعة والتجارة الداخلية ضمن وزارة الاقتصاد والصناعة، ثم أُعيد فصلها لتعود وزارة الاقتصاد والتجارة الخارجية بموجب المرسوم رقم 203 لعام 2026.",
       "lineage_events": [
         {
@@ -488,7 +494,7 @@
           "end_date": null,
           "is_current": true,
           "decree": "المرسوم 203 لعام 2026",
-          "notes": "المرسوم 203 لعام 2026 — إضافة لعمله رئيساً لهيئة الاستثمار السورية",
+          "notes": "المرسوم 203 لعام 2026، إضافة لعمله رئيساً لهيئة الاستثمار السورية",
           "source_url": "https://t.me/SyrianlAgov/6848",
           "source_label": "مصدر رسمي موثّق عبر جَرد",
           "govtcvs_slug": "rawwad-ramadan"
@@ -539,7 +545,8 @@
         "internal-trade"
       ],
       "successors": [],
-      "lineage_summary_ar": "استُحدثت بإعادة فصل وزارة الاقتصاد والصناعة بموجب المرسوم رقم 189 لعام 2026 بتاريخ 19 تشرين الأول 2026، لتتولى قطاعي الصناعة والتجارة الداخلية وحماية المستهلك.",
+      "summary_ar": "تتولى الصناعة والتموين.",
+      "lineage_summary_ar": "استُحدثت بإعادة فصل وزارة الاقتصاد والصناعة في 19 تشرين الأول 2026 بموجب المرسوم 189 لعام 2026، لتتولى قطاعات الصناعة والتجارة الداخلية وحماية المستهلك.",
       "lineage_events": [
         {
           "date": "2025-03-29",
@@ -607,7 +614,8 @@
       ],
       "predecessors": [],
       "successors": [],
-      "lineage_summary_ar": "استُحدثت بتاريخ 29 آذار 2025 لإدارة الدفاع المدني والاستجابة السريعة وإعادة الإعمار.",
+      "summary_ar": "تتولى الدفاع المدني وإدارة الطوارئ.",
+      "lineage_summary_ar": "استُحدثت في 29 آذار 2025 لتولي الدفاع المدني والاستجابة السريعة وإعادة الإعمار.",
       "lineage_events": [
         {
           "date": "2025-03-29",
@@ -646,6 +654,7 @@
       "related_entity_ids": [],
       "predecessors": [],
       "successors": [],
+      "summary_ar": "تُشرف على القضاء والمحاكم والتشريع.",
       "lineage_summary_ar": null,
       "lineage_events": [],
       "jard_url": "https://jard.chat/government/ministry-of-justice",
@@ -705,6 +714,7 @@
       ],
       "predecessors": [],
       "successors": [],
+      "summary_ar": "تتولى الأوقاف والشؤون الدينية والحج.",
       "lineage_summary_ar": null,
       "lineage_events": [],
       "jard_url": "https://jard.chat/government/ministry-of-awqaf",
@@ -762,6 +772,7 @@
       "related_entity_ids": [],
       "predecessors": [],
       "successors": [],
+      "summary_ar": "تتولى الرعاية الصحية والمشافي والدواء.",
       "lineage_summary_ar": null,
       "lineage_events": [],
       "jard_url": "https://jard.chat/government/ministry-of-health",
@@ -819,6 +830,7 @@
       "related_entity_ids": [],
       "predecessors": [],
       "successors": [],
+      "summary_ar": "تُشرف على الجامعات والبحث العلمي.",
       "lineage_summary_ar": null,
       "lineage_events": [],
       "jard_url": "https://jard.chat/government/ministry-of-higher-education",
@@ -863,6 +875,7 @@
       "related_entity_ids": [],
       "predecessors": [],
       "successors": [],
+      "summary_ar": "تتولى التعليم العام والمهني والمناهج.",
       "lineage_summary_ar": null,
       "lineage_events": [],
       "jard_url": "https://jard.chat/government/ministry-of-education",
@@ -907,6 +920,7 @@
       "related_entity_ids": [],
       "predecessors": [],
       "successors": [],
+      "summary_ar": "تُشرف على البلديات والخدمات والبيئة.",
       "lineage_summary_ar": null,
       "lineage_events": [],
       "jard_url": "https://jard.chat/government/ministry-of-local-administration",
@@ -956,6 +970,7 @@
       ],
       "predecessors": [],
       "successors": [],
+      "summary_ar": "تتولى الاتصالات وتقانة المعلومات والبريد.",
       "lineage_summary_ar": null,
       "lineage_events": [],
       "jard_url": "https://jard.chat/government/ministry-of-communications",
@@ -1002,6 +1017,7 @@
       ],
       "predecessors": [],
       "successors": [],
+      "summary_ar": "تُشرف على الزراعة والثروة الحيوانية.",
       "lineage_summary_ar": null,
       "lineage_events": [],
       "jard_url": "https://jard.chat/government/ministry-of-agriculture",
@@ -1064,6 +1080,7 @@
       ],
       "predecessors": [],
       "successors": [],
+      "summary_ar": "تتولى شؤون الإعلام والصحافة والبث.",
       "lineage_summary_ar": null,
       "lineage_events": [],
       "jard_url": "https://jard.chat/government/ministry-of-information",
@@ -1121,6 +1138,7 @@
       "related_entity_ids": [],
       "predecessors": [],
       "successors": [],
+      "summary_ar": "تتولى العمل والتأمينات والرعاية الاجتماعية.",
       "lineage_summary_ar": null,
       "lineage_events": [],
       "jard_url": "https://jard.chat/government/ministry-of-social-affairs",
@@ -1165,6 +1183,7 @@
       "related_entity_ids": [],
       "predecessors": [],
       "successors": [],
+      "summary_ar": "تتولى الإسكان والأشغال العامة.",
       "lineage_summary_ar": null,
       "lineage_events": [],
       "jard_url": "https://jard.chat/government/ministry-of-public-works-and-housing",
@@ -1199,6 +1218,7 @@
       ],
       "predecessors": [],
       "successors": [],
+      "summary_ar": "تُشرف على النقل البري والبحري والموانئ.",
       "lineage_summary_ar": null,
       "lineage_events": [],
       "jard_url": "https://jard.chat/government/ministry-of-transport",
@@ -1245,6 +1265,7 @@
       ],
       "predecessors": [],
       "successors": [],
+      "summary_ar": "تتولى تطوير الإدارة العامة والموارد البشرية.",
       "lineage_summary_ar": null,
       "lineage_events": [],
       "jard_url": "https://jard.chat/government/ministry-of-administrative-development",
@@ -1276,6 +1297,7 @@
       "related_entity_ids": [],
       "predecessors": [],
       "successors": [],
+      "summary_ar": "تُشرف على الثقافة والآثار والمتاحف والفنون.",
       "lineage_summary_ar": null,
       "lineage_events": [],
       "jard_url": "https://jard.chat/government/ministry-of-culture",
@@ -1307,6 +1329,7 @@
       "related_entity_ids": [],
       "predecessors": [],
       "successors": [],
+      "summary_ar": "تتولى القطاع السياحي والمنشآت الفندقية.",
       "lineage_summary_ar": null,
       "lineage_events": [],
       "jard_url": "https://jard.chat/government/ministry-of-tourism",
@@ -1338,6 +1361,7 @@
       "related_entity_ids": [],
       "predecessors": [],
       "successors": [],
+      "summary_ar": "تتولى شؤون الشباب والرياضة والاتحادات.",
       "lineage_summary_ar": null,
       "lineage_events": [],
       "jard_url": "https://jard.chat/government/ministry-of-sports-and-youth",
@@ -1378,6 +1402,7 @@
         "economy",
         "industry-and-internal-trade"
       ],
+      "summary_ar": "جمعت الاقتصاد والتجارة الخارجية والصناعة والتجارة الداخلية بين آذار 2025 وتشرين الأول 2026.",
       "lineage_summary_ar": "تشكّلت في 29 آذار 2025 بدمج الاقتصاد والتجارة الخارجية والصناعة والتجارة الداخلية، ثم أُعيد فصلها في تشرين الأول وتشرين الثاني 2026 بموجب المرسومين 189 و203 إلى وزارتي الصناعة والتجارة الداخلية والاقتصاد والتجارة الخارجية.",
       "lineage_events": [
         {
@@ -1443,6 +1468,7 @@
         "economy-and-industry",
         "industry-and-internal-trade"
       ],
+      "summary_ar": "تولّت التموين والتجارة الداخلية وحماية المستهلك قبل دمجها في آذار 2025.",
       "lineage_summary_ar": "دُمجت في 29 آذار 2025 ضمن وزارة الاقتصاد والصناعة، ثم عاد اختصاصها لاحقاً ضمن وزارة الصناعة والتجارة الداخلية وحماية المستهلك بموجب المرسوم رقم 189 لعام 2026.",
       "lineage_events": [
         {
@@ -1496,7 +1522,8 @@
       "successors": [
         "energy"
       ],
-      "lineage_summary_ar": "دُمجت بتاريخ 29 آذار 2025 مع وزارتي النفط والثروة المعدنية والموارد المائية لتشكيل وزارة الطاقة.",
+      "summary_ar": "تولّت توليد الكهرباء ونقلها وتوزيعها قبل دمجها في وزارة الطاقة.",
+      "lineage_summary_ar": "دُمجت في 29 آذار 2025 مع وزارتي النفط والثروة المعدنية والموارد المائية لتشكيل وزارة الطاقة.",
       "lineage_events": [
         {
           "date": "2025-03-29",
@@ -1543,7 +1570,8 @@
       "successors": [
         "energy"
       ],
-      "lineage_summary_ar": "دُمجت بتاريخ 29 آذار 2025 مع وزارتي الكهرباء والموارد المائية لتشكيل وزارة الطاقة.",
+      "summary_ar": "تولّت شؤون النفط والغاز والثروة المعدنية قبل دمجها في وزارة الطاقة.",
+      "lineage_summary_ar": "دُمجت في 29 آذار 2025 مع وزارتي الكهرباء والموارد المائية لتشكيل وزارة الطاقة.",
       "lineage_events": [
         {
           "date": "2025-03-29",
@@ -1588,7 +1616,8 @@
       "successors": [
         "energy"
       ],
-      "lineage_summary_ar": "دُمجت بتاريخ 29 آذار 2025 مع وزارتي الكهرباء والنفط والثروة المعدنية لتشكيل وزارة الطاقة.",
+      "summary_ar": "تولّت إدارة الموارد المائية والسدود والري قبل دمجها في وزارة الطاقة.",
+      "lineage_summary_ar": "دُمجت في 29 آذار 2025 مع وزارتي الكهرباء والنفط والثروة المعدنية لتشكيل وزارة الطاقة.",
       "lineage_events": [
         {
           "date": "2025-03-29",
@@ -1635,6 +1664,7 @@
       "successors": [
         "presidency"
       ],
+      "summary_ar": "قادت مجلس الوزراء قبل إلغاء المنصب والتحول إلى النظام الرئاسي المباشر.",
       "lineage_summary_ar": "أُلغي منصب رئيس مجلس الوزراء في 13 آذار 2025 مع التحول إلى النظام الرئاسي المباشر، وانتقلت القيادة التنفيذية المباشرة إلى رئاسة الجمهورية.",
       "lineage_events": [
         {
@@ -1693,6 +1723,7 @@
         "prime-minister"
       ],
       "successors": [],
+      "summary_ar": "أعلى سلطة تنفيذية في سوريا.",
       "lineage_summary_ar": "انتقلت إليها القيادة التنفيذية المباشرة بعد إلغاء منصب رئيس مجلس الوزراء في 13 آذار 2025، ويشغل أحمد الشرع منصب رئيس الجمهورية منذ 29 كانون الثاني 2025.",
       "lineage_events": [
         {
@@ -1743,6 +1774,7 @@
       ],
       "predecessors": [],
       "successors": [],
+      "summary_ar": "تتولى التنسيق الإداري لأعمال الرئاسة.",
       "lineage_summary_ar": null,
       "lineage_events": [],
       "jard_url": "https://jard.chat/government/general-secretariat-of-the-presidency",
@@ -1787,6 +1819,7 @@
       "related_entity_ids": [],
       "predecessors": [],
       "successors": [],
+      "summary_ar": "يتولى السياسة النقدية والليرة.",
       "lineage_summary_ar": null,
       "lineage_events": [],
       "jard_url": "https://jard.chat/government/central-bank-of-syria",
@@ -1799,7 +1832,7 @@
           "end_date": null,
           "is_current": true,
           "decree": "المرسوم 99 لعام 2026",
-          "notes": "المرسوم 99 لعام 2026 — خلفاً لعبد القادر الحصرية",
+          "notes": "المرسوم 99 لعام 2026، خلفاً لعبد القادر الحصرية",
           "source_url": "https://t.me/SyCBOS/5239",
           "source_label": "مصدر رسمي موثّق عبر جَرد",
           "govtcvs_slug": "mohammad-safwat-raslan"
@@ -1847,6 +1880,7 @@
       ],
       "predecessors": [],
       "successors": [],
+      "summary_ar": "تتولى الرقابة المالية ومكافحة الفساد.",
       "lineage_summary_ar": null,
       "lineage_events": [],
       "jard_url": "https://jard.chat/government/central-inspection-and-control-authority",
@@ -1880,6 +1914,7 @@
       ],
       "predecessors": [],
       "successors": [],
+      "summary_ar": "تتولى المعابر والموانئ والجمارك.",
       "lineage_summary_ar": null,
       "lineage_events": [],
       "jard_url": "https://jard.chat/government/general-authority-for-land-and-sea-ports",
@@ -1929,6 +1964,7 @@
       ],
       "predecessors": [],
       "successors": [],
+      "summary_ar": "تتولى الطيران المدني والمطارات.",
       "lineage_summary_ar": null,
       "lineage_events": [],
       "jard_url": "https://jard.chat/government/civil-aviation-authority",
@@ -1960,6 +1996,7 @@
       "related_entity_ids": [],
       "predecessors": [],
       "successors": [],
+      "summary_ar": "يتولى شؤون الأمن القومي والاستخبارات.",
       "lineage_summary_ar": null,
       "lineage_events": [],
       "jard_url": "https://jard.chat/government/general-intelligence-service",

@@ -79,6 +79,11 @@ class CreateGovAppTool extends GovAppsTool
             'faqs' => 'nullable|array|max:20',
             'faqs.*.q' => 'required_with:faqs|string|max:500',
             'faqs.*.a' => 'required_with:faqs|string|max:2000',
+            'notice' => 'sometimes|nullable|array',
+            'notice.tone' => 'nullable|string|in:destructive,warning,info',
+            'notice.title' => 'nullable|string|max:255',
+            'notice.body' => 'nullable|string|max:2000',
+            'notice.expires_at' => 'nullable|date',
             'verified_at' => 'nullable|date',
             'is_active' => 'boolean',
         ]);

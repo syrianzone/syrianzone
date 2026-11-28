@@ -131,7 +131,8 @@ test('a place without a photograph gets a drawn card; without a description, a w
 
     expect($card->format)->toBe('png')
         ->and($card->model)->not->toHaveKey('photo')
-        ->and($card->model['art'])->toBe(['type' => 'icon', 'icon' => 'mishwar'])
+        // where it is, marked on the map of Syria
+        ->and($card->model['art'])->toBe(['type' => 'map', 'point' => [33.511, 36.302]])
         ->and(seoMetaFor('/mishwar?place='.$place->id)['description'])->toBe('مكان سوق في دمشق على خريطة مشوار: الصور والموقع والتفاصيل.');
 });
 
@@ -176,15 +177,16 @@ test('a route link previews as the route on its city map', function () {
         ->and($meta['url'])->toBe('https://syrian.zone/transit/city/damascus?route=damascus-001')
         ->and($meta['canonical'])->toBe('https://syrian.zone/transit/city/damascus')
         ->and($meta['image'])->toBe('https://syrian.zone/og/r/route/damascus-001.png?v='.$card->version())
-        ->and($card->model['pills'][0])->toBe(['label' => 'دمشق', 'glyph' => 'MapPin'])
-        // colour index 10 wraps around the eight map colours
-        ->and($card->model['art'])->toBe(['type' => 'route', 'colour' => Facts::transit()['route_palette'][2]]);
+        ->and($card->model['pills'][0])->toBe(['label' => 'دمشق'])
+        // colour index 10 wraps around the eight map colours; the test database
+        // has no spatial functions, so there is no geometry to draw here
+        ->and($card->model['art'])->toBe(['type' => 'route', 'colour' => Facts::transit()['route_palette'][2], 'icon' => 'transit']);
 
     // A draft route, an unknown one, or a route of another city: the city itself.
     foreach (['damascus-draft', 'no-such-route', 'bad id!'] as $route) {
-        expect(seoMetaFor('/transit/city/damascus?route='.urlencode($route))['title'])->toBe('خطوط السرافيس في دمشق — خريطة ومسارات وأجرة | ترانزيت سوريا');
+        expect(seoMetaFor('/transit/city/damascus?route='.urlencode($route))['title'])->toBe('مواصلات دمشق وخطوط السرافيس والباصات | ترانزيت سوريا');
     }
-    expect(seoMetaFor('/transit/city/homs?route=damascus-001')['title'])->toBe('خطوط السرافيس في حمص — خريطة ومسارات وأجرة | ترانزيت سوريا')
+    expect(seoMetaFor('/transit/city/homs?route=damascus-001')['title'])->toBe('مواصلات حمص وخطوط السرافيس والباصات | ترانزيت سوريا')
         ->and(Previews::cardSource('route')->card('damascus-draft'))->toBeNull();
 });
 
@@ -205,7 +207,7 @@ test('cities that share one map accept each other\'s routes', function () {
         ->and($meta['image'])->toContain('/og/r/route/rif-001.png?v=')
         ->and(seoMetaFor('/transit/city/rif-dimashq?route=damascus-001')['og_title'])->toBe('مزة جبل – كراج الست')
         // a city outside the shared map still does not claim the route
-        ->and(seoMetaFor('/transit/city/homs?route=rif-001')['title'])->toBe('خطوط السرافيس في حمص — خريطة ومسارات وأجرة | ترانزيت سوريا');
+        ->and(seoMetaFor('/transit/city/homs?route=rif-001')['title'])->toBe('مواصلات حمص وخطوط السرافيس والباصات | ترانزيت سوريا');
 
     expect(City::mapGroup('damascus'))->toBe(['damascus', 'rif-dimashq'])
         ->and(City::mapGroup('rif-dimashq'))->toBe(['damascus', 'rif-dimashq'])
@@ -222,7 +224,7 @@ test('a crossing link previews as the crossing', function () {
         ->and($meta['canonical'])->toBe('https://syrian.zone/crossings/bab-al-hawa')
         ->and($meta['image'])->toBe('https://syrian.zone/og/r/crossing/1.png?v='.$card->version())
         ->and($card->model['title'])->toBe('منفذ باب الهوى الحدودي')
-        ->and(array_column($card->model['pills'], 'label'))->toBe(['منفذ برّي', 'تركيا', 'مسافرين وتجاري']);
+        ->and(array_column($card->model['pills'], 'label'))->toBe(['منفذ برّي', 'مع تركيا', 'مسافرين وتجاري']);
 
     $port = Previews::cardSource('crossing')->card('20');
     expect(array_column($port->model['pills'], 'label'))->toBe(['مرفأ بحري', 'مسافرين وتجاري']);

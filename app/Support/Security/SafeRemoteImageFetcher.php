@@ -80,9 +80,10 @@ class SafeRemoteImageFetcher
                     // this, curl resolves the host again and a rebinding DNS
                     // server can answer with an internal address the second
                     // time. The Host header and TLS SNI still use the name.
-                    'curl' => [
-                        CURLOPT_RESOLVE => [$this->resolveEntry($target)],
-                    ],
+                    // An IP-literal URL involves no DNS, so it needs no pin.
+                    'curl' => $this->isIpLiteral($target['host'])
+                        ? []
+                        : [CURLOPT_RESOLVE => [$this->resolveEntry($target)]],
                 ])
                 ->get($target['url']);
         } catch (\Throwable) {
@@ -149,6 +150,11 @@ class SafeRemoteImageFetcher
         }
 
         return ['url' => $url, 'host' => trim($host, '[]'), 'ips' => $ips];
+    }
+
+    private function isIpLiteral(string $host): bool
+    {
+        return filter_var($host, FILTER_VALIDATE_IP) !== false;
     }
 
     /**

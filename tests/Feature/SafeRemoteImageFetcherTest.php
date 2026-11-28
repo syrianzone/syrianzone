@@ -130,6 +130,22 @@ it('pins the request to the addresses that passed the check', function () {
     Http::assertSent(fn (Request $request) => $request->url() === 'https://images.example.org/a.png');
 });
 
+it('fetches a public IP-literal URL without a DNS pin', function (string $url) {
+    $seen = 'unset';
+
+    Http::fake(function (Request $request, array $options) use (&$seen): PromiseInterface {
+        $seen = $options['curl'][CURLOPT_RESOLVE] ?? null;
+
+        return Http::response(tinyPng(), 200, ['Content-Type' => 'image/png']);
+    });
+
+    expect((new SafeRemoteImageFetcher)->fetch($url))->not->toBeNull()
+        ->and($seen)->toBeNull();
+})->with([
+    'IPv4' => 'https://93.184.215.14/a.png',
+    'IPv6' => 'https://[2606:4700:4700::1111]/a.png',
+]);
+
 it('sends nothing for a refused URL', function () {
     Http::fake();
 

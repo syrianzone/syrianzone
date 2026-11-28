@@ -66,6 +66,14 @@ final class GovtOfficialEditor
     {
         $this->policy->authorize($actor, $official === null ? GovtCvPolicy::CREATE : GovtCvPolicy::EDIT);
 
+        // Changing the publish state is publishing, whichever endpoint carries
+        // it: the editor form sends publish_status with every save, so only a
+        // change (or creating anything but a draft) needs the publish capability.
+        $requested = $data['publish_status'] ?? null;
+        if ($requested !== null && $requested !== ($official?->publish_status ?? 'draft')) {
+            $this->policy->authorize($actor, GovtCvPolicy::PUBLISH);
+        }
+
         return $this->persistOfficial($official, $data);
     }
 

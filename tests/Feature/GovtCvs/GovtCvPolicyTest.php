@@ -102,3 +102,40 @@ it('still lets a publisher take an official back to draft over HTTP', function (
         ->assertOk()
         ->assertJsonPath('official.publish_status', 'draft');
 });
+
+it('needs the publish capability to change the publish state through a save', function () {
+    $official = makeOfficial();
+    $official->update(['publish_status' => 'draft']);
+    $editor = capabilityUser(['govtcvs.view', 'govtcvs.edit']);
+
+    // An editor saving the form with the status unchanged is fine.
+    app(GovtOfficialEditor::class)->saveOfficial(actorFor($editor), $official->fresh(), ['full_name_ar' => 'معدل', 'publish_status' => 'draft']);
+
+    expect(fn () => app(GovtOfficialEditor::class)->saveOfficial(actorFor($editor), $official->fresh(), ['publish_status' => 'published']))
+        ->toThrow(ActionNotAllowed::class);
+
+    $publisher = capabilityUser(['govtcvs.view', 'govtcvs.edit', 'govtcvs.publish']);
+    expect(app(GovtOfficialEditor::class)->saveOfficial(actorFor($publisher), $official->fresh(), ['publish_status' => 'published'])->publish_status)
+        ->toBe('published');
+});
+
+it('needs the publish capability to create an official that is not a draft', function () {
+    $creator = capabilityUser(['govtcvs.view', 'govtcvs.create']);
+
+    expect(app(GovtOfficialEditor::class)->saveOfficial(actorFor($creator), null, ['full_name_ar' => 'مسودة', 'publish_status' => 'draft'])->publish_status)
+        ->toBe('draft');
+
+    expect(fn () => app(GovtOfficialEditor::class)->saveOfficial(actorFor($creator), null, ['full_name_ar' => 'منشور', 'publish_status' => 'published']))
+        ->toThrow(ActionNotAllowed::class);
+});
+
+it('refuses an editor publishing through PUT over HTTP', function () {
+    $official = makeOfficial();
+    $official->update(['publish_status' => 'draft']);
+
+    $this->actingAs(capabilityUser(['govtcvs.view', 'govtcvs.edit']))
+        ->putJson("/api/v1/admin/govtcvs/officials/{$official->id}", ['publish_status' => 'published'])
+        ->assertForbidden();
+
+    expect($official->fresh()->publish_status)->toBe('draft');
+});

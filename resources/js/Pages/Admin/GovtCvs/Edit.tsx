@@ -1125,7 +1125,7 @@ export default function GovtCvsAdminEdit({
                                             <Select
                                                 value={form.publish_status}
                                                 onValueChange={(v) => setField('publish_status', v)}
-                                                disabled={!canPublish && !!official}
+                                                disabled={!canPublish}
                                             >
                                                 <SelectTrigger
                                                     id="publish_status"

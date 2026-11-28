@@ -53,7 +53,7 @@ class UpdateGovtOfficialTool extends GovtCvsTool
 
         $actor = Actor::fromAgent($context);
 
-        return $this->attempt(function () use ($request, $context, $actor) {
+        return $this->attempt(function () use ($request, $actor) {
             $official = $this->findOfficial((string) $request->get('id'));
 
             $rules = app(GovtCvRules::class);
@@ -65,7 +65,7 @@ class UpdateGovtOfficialTool extends GovtCvsTool
 
             unset($data['id']);
 
-            $updated = app(GovtOfficialEditor::class)->saveOfficial($actor, $official, $data, $context->user);
+            $updated = app(GovtOfficialEditor::class)->saveOfficial($actor, $official, $data);
 
             return Response::structured([
                 'updated' => true,

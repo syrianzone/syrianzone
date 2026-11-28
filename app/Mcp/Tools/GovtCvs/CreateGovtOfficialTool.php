@@ -41,8 +41,8 @@ class CreateGovtOfficialTool extends GovtCvsTool
 
         $actor = Actor::fromAgent($context);
 
-        return $this->attempt(function () use ($data, $context, $actor) {
-            $official = app(GovtOfficialEditor::class)->saveOfficial($actor, null, $data, $context->user);
+        return $this->attempt(function () use ($data, $actor) {
+            $official = app(GovtOfficialEditor::class)->saveOfficial($actor, null, $data);
 
             return Response::structured([
                 'created' => true,

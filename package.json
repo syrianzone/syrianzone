@@ -13,7 +13,8 @@
     "og:check": "node scripts/og/build.mjs --check",
     "og:preview": "node scripts/og/preview.mjs",
     "og:icons": "bun scripts/og/export-icons.tsx",
-    "og:tokens": "node scripts/og/export-tokens.mjs"
+    "og:tokens": "node scripts/og/export-tokens.mjs",
+    "brand:kit": "node scripts/brand-kit/build.mjs"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",

@@ -1,13 +1,31 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link } from '@inertiajs/react';
-import { Heart, Code2, Sparkles, Download, Layers, Users, ExternalLink } from 'lucide-react';
+import { Heart, Code2, Sparkles, Download, Layers, Users, ExternalLink, Palette, Check, Copy } from 'lucide-react';
 import { Github } from '@/Components/ui/icons';
 import MainLayout from '@/Layouts/MainLayout';
 import { Card, CardContent, CardHeader, CardDescription } from '@/Components/ui/card';
 import { Separator } from '@/Components/ui/separator';
 import { Button } from '@/Components/ui/button';
-import { MEDIA_BASE } from '@/Domain/govapps/media';
+import { Logo } from '@/Components/brand/Logo';
+import { notify } from '@/Lib/notify';
 import { PageHeader, ReaderLayout } from '@/Components/layout';
+
+interface BrandSwatch {
+    name: string;
+    hex: string;
+    theme: 'nili' | 'nili-night';
+    scheme: 'light' | 'dark';
+    cssVar: '--primary' | '--sz-node' | '--background';
+}
+
+const BRAND_SWATCHES: BrandSwatch[] = [
+    { name: 'نيلي أساسي', hex: '#3443A3', theme: 'nili', scheme: 'light', cssVar: '--primary' },
+    { name: 'عقدة ذهبية', hex: '#AF7808', theme: 'nili', scheme: 'light', cssVar: '--sz-node' },
+    { name: 'خلفية فاتحة', hex: '#F7F6F1', theme: 'nili', scheme: 'light', cssVar: '--background' },
+    { name: 'نيلي ليلي', hex: '#939FFF', theme: 'nili-night', scheme: 'dark', cssVar: '--primary' },
+    { name: 'ذهبي ليلي', hex: '#F2B53A', theme: 'nili-night', scheme: 'dark', cssVar: '--sz-node' },
+    { name: 'ليل نيلي', hex: '#0E1129', theme: 'nili-night', scheme: 'dark', cssVar: '--background' },
+];
 
 interface Contributor {
     login: string;
@@ -17,6 +35,21 @@ interface Contributor {
 }
 
 export default function About({ contributors = [] }: { contributors?: Contributor[] }) {
+    const [copiedHex, setCopiedHex] = useState<string | null>(null);
+
+    const handleCopyHex = async (swatch: BrandSwatch) => {
+        try {
+            await navigator.clipboard.writeText(swatch.hex);
+            setCopiedHex(swatch.hex);
+            notify.success(`تم نسخ اللون ${swatch.name} (${swatch.hex})`);
+            window.setTimeout(() => {
+                setCopiedHex((prev) => (prev === swatch.hex ? null : prev));
+            }, 1800);
+        } catch {
+            notify.error('تعذّر نسخ رمز اللون.');
+        }
+    };
+
     return (
         <MainLayout>
             <PageHeader
@@ -251,6 +284,108 @@ export default function About({ contributors = [] }: { contributors?: Contributo
                         </Card>
                     )}
 
+                    <Card id="brand-kit" className="border-border bg-card/50 backdrop-blur-sm">
+                        <CardHeader>
+                            <h2 className="text-xl font-bold leading-none tracking-tight flex items-center gap-2">
+                                <Palette className="w-5 h-5 text-primary" aria-hidden="true" />
+                                هوية المنصة البصرية (المدار)
+                            </h2>
+                            <CardDescription>
+                                حزمة الشعار والألوان والخطوط الرسمية لمنصة المساحة السورية — منفصلة عن{' '}
+                                <Link href="/syid" className="text-primary hover:underline font-medium">
+                                    الهوية البصرية الوطنية السورية
+                                </Link>
+                                .
+                            </CardDescription>
+                        </CardHeader>
+                        <CardContent className="space-y-4">
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div
+                                    data-theme="nili"
+                                    data-scheme="light"
+                                    style={{
+                                        backgroundColor: 'hsl(var(--background))',
+                                        borderColor: 'hsl(var(--border))',
+                                    }}
+                                    className="rounded-xl border p-5 flex flex-col items-center justify-center gap-2.5"
+                                >
+                                    <Logo className="h-11 w-auto" title="شعار المساحة السورية للنسخة الفاتحة" />
+                                    <span
+                                        style={{ color: 'hsl(var(--muted-foreground))' }}
+                                        className="text-[11px] font-medium"
+                                    >
+                                        نيلي (فاتح)
+                                    </span>
+                                </div>
+                                <div
+                                    data-theme="nili-night"
+                                    data-scheme="dark"
+                                    style={{
+                                        backgroundColor: 'hsl(var(--background))',
+                                        borderColor: 'hsl(var(--border))',
+                                    }}
+                                    className="rounded-xl border p-5 flex flex-col items-center justify-center gap-2.5"
+                                >
+                                    <Logo className="h-11 w-auto" title="شعار المساحة السورية للنسخة الداكنة" />
+                                    <span
+                                        style={{ color: 'hsl(var(--muted-foreground))' }}
+                                        className="text-[11px] font-medium"
+                                    >
+                                        ليل نيلي (داكن)
+                                    </span>
+                                </div>
+                            </div>
+
+                            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                                {BRAND_SWATCHES.map((swatch) => {
+                                    const isCopied = copiedHex === swatch.hex;
+                                    return (
+                                        <button
+                                            key={swatch.hex}
+                                            type="button"
+                                            onClick={() => handleCopyHex(swatch)}
+                                            aria-label={`نسخ لون ${swatch.name} ${swatch.hex}`}
+                                            className="group flex items-center gap-2.5 rounded-lg border border-border/60 bg-muted/20 px-2.5 py-2 text-start transition-colors hover:border-primary/40 hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                        >
+                                            <span
+                                                data-theme={swatch.theme}
+                                                data-scheme={swatch.scheme}
+                                                style={{ backgroundColor: `hsl(var(${swatch.cssVar}))` }}
+                                                className="h-6 w-6 shrink-0 rounded-md border border-border"
+                                                aria-hidden="true"
+                                            />
+                                            <span className="min-w-0 flex-1">
+                                                <span className="block truncate text-xs font-semibold text-foreground">{swatch.name}</span>
+                                                <span className="block font-mono text-[11px] text-muted-foreground" dir="ltr">
+                                                    {swatch.hex}
+                                                </span>
+                                            </span>
+                                            {isCopied ? (
+                                                <Check className="h-3.5 w-3.5 shrink-0 text-primary" aria-hidden="true" />
+                                            ) : (
+                                                <Copy className="h-3.5 w-3.5 shrink-0 text-muted-foreground/60 transition-colors group-hover:text-foreground" aria-hidden="true" />
+                                            )}
+                                        </button>
+                                    );
+                                })}
+                            </div>
+
+                            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1 border-t border-border/50">
+                                <p className="text-xs text-muted-foreground leading-relaxed">
+                                    الخطوط: <span className="font-semibold text-foreground" dir="ltr">Beiruti</span> للعناوين، و{' '}
+                                    <span className="font-semibold text-foreground" dir="ltr">IBM Plex Sans Arabic</span> للنصوص.
+                                    تضم الحزمة شعارات <span dir="ltr">SVG/PNG</span> وقوالب السوشال وملف <span dir="ltr">tokens.json</span>.
+                                </p>
+                                <Button asChild size="sm" className="gap-2 shrink-0">
+                                    <a href="/downloads/syrianzone-brand-kit.zip" download="syrianzone-brand-kit.zip">
+                                        <Download className="w-4 h-4" aria-hidden="true" />
+                                        تنزيل الحزمة (478 KB)
+                                    </a>
+                                </Button>
+                            </div>
+                        </CardContent>
+                    </Card>
+
                     <Card className="border-border bg-card/50 backdrop-blur-sm">
                         <CardHeader>
                             <h2 className="text-xl font-bold leading-none tracking-tight flex items-center gap-2">
@@ -267,12 +402,6 @@ export default function About({ contributors = [] }: { contributors?: Contributo
                                     <a href="https://github.com/syrianzone/syrianzone" target="_blank" rel="noopener noreferrer">
                                         <Github className="w-4 h-4" aria-hidden="true" />
                                         المستودع على GitHub
-                                    </a>
-                                </Button>
-                                <Button variant="outline" asChild size="sm" className="gap-2">
-                                    <a href={`${MEDIA_BASE}/downloads/brandkit-y5sZMu.zip`} target="_blank" rel="noopener noreferrer">
-                                        <Download className="w-4 h-4" aria-hidden="true" />
-                                        تنزيل الهوية البصرية (Brand Kit)
                                     </a>
                                 </Button>
                             </div>

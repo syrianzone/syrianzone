@@ -63,9 +63,12 @@ final class AuditAdminWrites
                 'user_agent' => mb_substr((string) $request->userAgent(), 0, 255) ?: null,
             ]);
         } catch (\Throwable $e) {
+            // The class and code only: a QueryException message carries the
+            // SQL bindings, which include the input, IP and user agent.
             Log::warning('admin.audit.write_failed', [
                 'path' => $request->path(),
-                'exception' => $e->getMessage(),
+                'exception' => $e::class,
+                'code' => $e->getCode(),
             ]);
         }
     }

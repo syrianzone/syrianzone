@@ -81,7 +81,10 @@ it('never fails the request when the audit row cannot be written', function () {
         ->postJson('/api/v1/admin/crossings', ['name_ar' => 'معبر', 'name_en' => 'Jaber'])
         ->assertCreated();
 
-    Log::shouldHaveReceived('warning')->withArgs(fn ($message) => $message === 'admin.audit.write_failed')->once();
+    Log::shouldHaveReceived('warning')->withArgs(
+        fn ($message, $context) => $message === 'admin.audit.write_failed'
+            && ! str_contains(json_encode($context), 'Jaber'),
+    )->once();
 });
 
 describe('input', function () {

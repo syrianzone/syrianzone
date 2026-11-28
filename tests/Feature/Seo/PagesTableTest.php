@@ -1,11 +1,13 @@
 <?php
 
 use App\Support\Seo\Og\CardSource;
+use App\Support\Seo\Og\StaticCards;
 use App\Support\Seo\Pages;
 use App\Support\Seo\Preview\PreviewResolver;
 use App\Support\Seo\Preview\Previews;
 use App\Support\Seo\SeoMeta;
 use Illuminate\Http\Request;
+use Illuminate\Routing\RedirectController;
 use Illuminate\Support\Facades\Route;
 
 /**
@@ -21,13 +23,18 @@ const SHARE_CARDS = ['guesswho-invite', 'priorities-share', 'compass-share'];
 function seoPageRoutes(): array
 {
     return collect(Route::getRoutes())
-        ->filter(fn ($route) => in_array('GET', $route->methods(), true) && ! str_contains($route->uri(), '{'))
+        ->filter(fn ($route) => in_array('GET', $route->methods(), true)
+            && ! str_contains($route->uri(), '{')
+            && ltrim((string) $route->getControllerClass(), '\\') !== RedirectController::class)
         ->map(fn ($route) => '/'.ltrim($route->uri(), '/'))
         ->all();
 }
 
-test('every page in the table is a registered GET route, and every page record is complete', function () {
+test('every page in the table is a non-redirect GET route, and every page record is complete', function () {
     $routes = seoPageRoutes();
+
+    expect(Pages::paths())->not->toContain('/party')
+        ->and(StaticCards::forPath('/party'))->toBeNull();
 
     foreach (Pages::paths() as $path) {
         $page = Pages::get($path);

@@ -39,10 +39,16 @@ export interface GovAppStoreIdentifiers {
     official_host: string | null;
 }
 
+export interface OfficialEntityOption {
+    id: string;
+    name_ar: string;
+    name: string;
+}
+
 /**
  * A government app. The public presenter sends the Arabic name and description
  * as `name`/`description`; the admin listing also carries the two language
- * columns, its row order and its visibility flag.
+ * columns, rich guide fields, its row order and its visibility flag.
  */
 export interface GovApp {
     id: string;
@@ -57,6 +63,12 @@ export interface GovApp {
     /** Admin listings and the edit form only. */
     name_ar?: string | null;
     description_ar?: string | null;
+    official_entity_id?: string | null;
+    overview_ar?: string | null;
+    features?: string[];
+    requirements?: string[];
+    faqs?: GovAppFaq[];
+    verified_at?: string | null;
     order_column?: number;
     is_active?: boolean;
 }

@@ -597,6 +597,38 @@ export default function Index({ initialData, categories: serverCategories = [] }
                         </div>
                     </Card>
 
+                    {progressive.hasMore && (
+                        <section
+                            aria-labelledby="all-phonebook-index-heading"
+                            className="mt-8 border-t border-border pt-8 [content-visibility:auto] [contain-intrinsic-size:auto_600px]"
+                        >
+                            <div className="mb-4 flex items-center justify-between gap-2">
+                                <h2
+                                    id="all-phonebook-index-heading"
+                                    className="text-lg font-bold text-foreground"
+                                >
+                                    فهرس أرقام الطوارئ والجهات الرسمية
+                                </h2>
+                                <span className="text-xs tabular-nums text-muted-foreground">
+                                    {directory.results.length} رقماً
+                                </span>
+                            </div>
+                            <ul className="grid grid-cols-1 gap-x-6 gap-y-1.5 text-sm sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+                                {directory.results.map((item) => (
+                                    <li key={item.id} className="flex min-w-0 items-baseline justify-between gap-2 py-0.5">
+                                        <span className="min-w-0 truncate font-medium text-foreground">
+                                            {item.name_ar}
+                                            {item.category_ar ? ` — ${item.category_ar}` : ''}
+                                        </span>
+                                        <bdi dir="ltr" className="shrink-0 font-mono text-xs tabular-nums text-muted-foreground">
+                                            {item.number}
+                                        </bdi>
+                                    </li>
+                                ))}
+                            </ul>
+                        </section>
+                    )}
+
                 </PageBody>
 
             </div>

@@ -17,10 +17,11 @@ import SuggestionsReviewPanel from '@/Domain/suggestions/SuggestionsReviewPanel'
 import { useDirectory } from '@/Components/directory/useDirectory';
 import { useCan } from '@/Lib/useCan';
 import { DEFAULT_GOVAPP_ICON } from '@/Domain/govapps/media';
-import type { GovApp } from '@/Domain/govapps/types';
+import type { GovApp, OfficialEntityOption } from '@/Domain/govapps/types';
 
 interface AdminGovAppsProps {
     apps: GovApp[];
+    officialEntities?: OfficialEntityOption[];
     pendingSuggestionsCount?: number;
 }
 
@@ -28,6 +29,7 @@ const appSearchText = (app: GovApp) => `${app.name} ${app.name_ar ?? ''} ${app.i
 
 export default function GovAppsAdminIndex({
     apps,
+    officialEntities = [],
     pendingSuggestionsCount: initialPendingSuggestionsCount = 0,
 }: AdminGovAppsProps) {
 
@@ -146,6 +148,7 @@ export default function GovAppsAdminIndex({
                                         <TableHead className="font-bold">التطبيق</TableHead>
                                         <TableHead className="font-bold">المعرف</TableHead>
                                         <TableHead className="font-bold">الروابط المتاحة</TableHead>
+                                        <TableHead className="font-bold">دليل SEO</TableHead>
                                         <TableHead className="font-bold">الحالة</TableHead>
                                         <TableHead className="text-end font-bold">الإجراءات</TableHead>
                                     </TableRow>
@@ -153,7 +156,7 @@ export default function GovAppsAdminIndex({
                                 <TableBody>
                                     {filteredApps.length === 0 ? (
                                         <TableRow>
-                                            <TableCell colSpan={5} className="text-center py-10 text-muted-foreground">
+                                            <TableCell colSpan={6} className="text-center py-10 text-muted-foreground">
                                                 لا توجد تطبيقات مطابقة للبحث.
                                             </TableCell>
                                         </TableRow>
@@ -191,6 +194,13 @@ export default function GovAppsAdminIndex({
                                                         {item.links?.apple && <Badge variant="outline" className="text-[10px] bg-slate-500/10 text-slate-700 dark:text-slate-300 border-slate-500/20">iOS</Badge>}
                                                         {item.links?.official && <Badge variant="outline" className="text-[10px] bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/20">Website</Badge>}
                                                     </div>
+                                                </TableCell>
+                                                <TableCell>
+                                                    {item.has_rich_guide ? (
+                                                        <Badge variant="success">دليل SEO مكتمل</Badge>
+                                                    ) : (
+                                                        <Badge variant="warning">دليل ناقص — غير مفهرس مستقلاً</Badge>
+                                                    )}
                                                 </TableCell>
                                                 <TableCell>
                                                     {item.is_active ? (
@@ -257,6 +267,7 @@ export default function GovAppsAdminIndex({
                     open={appDialogOpen}
                     onOpenChange={setAppDialogOpen}
                     app={selectedApp}
+                    officialEntities={officialEntities}
                 />
         </AdminLayout>
     );

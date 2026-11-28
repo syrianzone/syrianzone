@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\OfficialEntity;
 use App\Services\Directories\DirectorySuggestionService;
+use App\Services\GovApps\GovAppPresenter;
 use App\Services\GovApps\GovAppService;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\RedirectResponse;
@@ -18,10 +20,11 @@ class GovAppsAdminController extends Controller
 {
     public function __construct(private readonly GovAppService $apps) {}
 
-    public function renderIndex()
+    public function renderIndex(GovAppPresenter $presenter)
     {
         return inertia('Admin/GovApps/Index', [
-            'apps' => $this->apps->apps(),
+            'apps' => $presenter->items($this->apps->apps()),
+            'officialEntities' => OfficialEntity::orderBy('name_ar')->get(['id', 'name_ar', 'name']),
             'pendingSuggestionsCount' => app(DirectorySuggestionService::class)->pendingCount('govapps'),
         ]);
     }

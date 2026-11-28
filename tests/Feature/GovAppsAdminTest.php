@@ -1,8 +1,11 @@
 <?php
 
 use App\Models\GovApp;
+use App\Models\OfficialCategory;
+use App\Models\OfficialEntity;
 use App\Models\User;
 use App\Support\Permissions\PermissionCatalogue;
+use Inertia\Testing\AssertableInertia as Assert;
 
 /*
 |--------------------------------------------------------------------------
@@ -138,4 +141,121 @@ it('rejects a reorder naming an app that does not exist', function () {
         ->postJson($this->base.'/reorder', ['orders' => [['id' => 'ghost', 'order_column' => 1]]])
         ->assertStatus(422)
         ->assertJsonValidationErrors('orders.0.id');
+});
+
+it('passes presented apps with has_rich_guide and officialEntities to the admin dashboard', function () {
+    $category = OfficialCategory::factory()->create(['id' => 'ministries']);
+    $entity = OfficialEntity::factory()->inCategory($category)->create([
+        'id' => 'min-emergency',
+        'name' => 'Ministry of Emergency',
+        'name_ar' => 'وزارة الطوارئ والكوارث',
+    ]);
+
+    GovApp::factory()->create([
+        'id' => 'rich-app',
+        'name' => 'Rich App',
+        'name_ar' => 'تطبيق غني',
+        'official_entity_id' => $entity->id,
+        'overview_ar' => 'نبذة تفصيلية كاملة عن التطبيق.',
+        'features' => ['ميزة 1', 'ميزة 2', 'ميزة 3'],
+        'requirements' => ['متطلب 1'],
+        'faqs' => [['q' => 'سؤال؟', 'a' => 'إجابة.']],
+        'verified_at' => '2026-11-28',
+        'order_column' => 1,
+    ]);
+
+    GovApp::factory()->create([
+        'id' => 'thin-app',
+        'name' => 'Thin App',
+        'name_ar' => 'تطبيق مختصر',
+        'overview_ar' => null,
+        'features' => [],
+        'order_column' => 2,
+    ]);
+
+    $this->actingAs($this->admin)
+        ->get('/admin/govapps')
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('Admin/GovApps/Index')
+            ->has('apps', 2)
+            ->where('apps.0.id', 'rich-app')
+            ->where('apps.0.has_rich_guide', true)
+            ->where('apps.0.official_entity_id', 'min-emergency')
+            ->where('apps.0.verified_at', '2026-11-28')
+            ->where('apps.1.id', 'thin-app')
+            ->where('apps.1.has_rich_guide', false)
+            ->has('officialEntities', 1)
+            ->where('officialEntities.0.id', 'min-emergency')
+            ->where('officialEntities.0.name_ar', 'وزارة الطوارئ والكوارث')
+        );
+});
+
+it('persists and clears rich guide SEO fields on store and update', function () {
+    $category = OfficialCategory::factory()->create(['id' => 'ministries']);
+    $entity = OfficialEntity::factory()->inCategory($category)->create([
+        'id' => 'min-emergency',
+        'name' => 'Ministry of Emergency',
+        'name_ar' => 'وزارة الطوارئ والكوارث',
+    ]);
+
+    $this->actingAs($this->admin)
+        ->post($this->base, [
+            'id' => 'emergency-guide',
+            'name' => 'Emergency Guide',
+            'name_ar' => 'دليل الطوارئ',
+            'official_entity_id' => $entity->id,
+            'overview_ar' => 'دليل رسمي شامل للتبليغ عن الطوارئ.',
+            'features' => ['نداء استغاثة GPS', 'بطاقة طبية', 'تنبيهات مبكرة'],
+            'requirements' => ['تفعيل GPS', 'حساب فعّال'],
+            'faqs' => [
+                ['q' => 'هل التطبيق مجاني؟', 'a' => 'نعم مجاني بالكامل.'],
+            ],
+            'verified_at' => '2026-11-28',
+            'links' => [
+                'official' => 'https://med.gov.sy',
+                'android' => '',
+                'apple' => '',
+            ],
+        ])
+        ->assertRedirect()
+        ->assertSessionHas('success', 'تم إضافة التطبيق الحكومي بنجاح');
+
+    $app = GovApp::findOrFail('emergency-guide');
+    expect($app->hasRichGuide())->toBeTrue()
+        ->and($app->official_entity_id)->toBe('min-emergency')
+        ->and($app->overview_ar)->toBe('دليل رسمي شامل للتبليغ عن الطوارئ.')
+        ->and($app->features)->toBe(['نداء استغاثة GPS', 'بطاقة طبية', 'تنبيهات مبكرة'])
+        ->and($app->requirements)->toBe(['تفعيل GPS', 'حساب فعّال'])
+        ->and($app->faqs)->toBe([['q' => 'هل التطبيق مجاني؟', 'a' => 'نعم مجاني بالكامل.']])
+        ->and($app->verified_at?->toDateString())->toBe('2026-11-28');
+
+    // Simulate FormData clearing all optional rich guide fields on edit.
+    $this->actingAs($this->admin)
+        ->put($this->base.'/emergency-guide', [
+            'name' => 'Emergency Guide',
+            'name_ar' => 'دليل الطوارئ',
+            'official_entity_id' => '',
+            'overview_ar' => '',
+            'features' => '',
+            'requirements' => '',
+            'faqs' => '',
+            'verified_at' => '',
+            'links' => [
+                'official' => 'https://med.gov.sy',
+                'android' => '',
+                'apple' => '',
+            ],
+        ])
+        ->assertRedirect()
+        ->assertSessionHas('success', 'تم تحديث بيانات التطبيق بنجاح');
+
+    $app->refresh();
+    expect($app->hasRichGuide())->toBeFalse()
+        ->and($app->official_entity_id)->toBeNull()
+        ->and($app->overview_ar)->toBeNull()
+        ->and($app->features)->toBeNull()
+        ->and($app->requirements)->toBeNull()
+        ->and($app->faqs)->toBeNull()
+        ->and($app->verified_at)->toBeNull();
 });

@@ -3,6 +3,8 @@
 use App\Models\GovApp;
 use App\Services\Sitemap\SitemapBuilder;
 use App\Support\Facts;
+use App\Support\Seo\Og\StaticCards;
+use App\Support\Seo\Pages;
 
 test('crossing detail page renders with CivicStructure JSON-LD, self-canonical, and sitemap entry', function () {
     $response = $this->get('/crossings/bab-al-hawa')->assertOk();
@@ -72,7 +74,14 @@ test('rich govapp page emits FAQPage JSON-LD alongside SoftwareApplication', fun
         ->assertSee('هل التطبيق مجاني؟', false);
 });
 
-test('orphan party page is excluded from sitemap.xml and llms.txt', function () {
+test('phased-out /party redirects 301 to / and is excluded from page table, static cards, sitemap, and llms.txt', function () {
+    $this->get('/party')
+        ->assertMovedPermanently()
+        ->assertRedirect('/');
+
+    expect(Pages::paths())->not->toContain('/party')
+        ->and(StaticCards::forPath('/party'))->toBeNull();
+
     $sitemapPaths = array_map(fn ($u) => $u->path, app(SitemapBuilder::class)->build());
     expect($sitemapPaths)->not->toContain('/party');
 

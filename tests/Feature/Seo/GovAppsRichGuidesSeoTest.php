@@ -12,6 +12,7 @@ test('govapps_guides.json is valid and every entry satisfies rich guide and FAQ 
         'civic', 'mofa', 'sw', 'moha', 'seg', 'sham', 'masjidak', 'syal',
         'bunat', 'f3alia', 'paymera', 'anjez', 'agents', 'teacher', 'principle',
         'sytel', 'ecsc', 'dam', 'alp', 'varx', 'swish', 'petde', 'waf', 'dse',
+        'istijaba',
     ];
 
     $raw = file_get_contents(resource_path('data/govapps_guides.json'));
@@ -195,4 +196,114 @@ test('upgraded sham and sw pages render self-canonical, SoftwareApplication + FA
     expect($imageSitemapPaths)
         ->toContain('/govapps/sham')
         ->toContain('/govapps/sw');
+});
+
+test('istijaba is seeded with a rich guide, official ministry link, canonical URL, and SoftwareApplication + FAQPage JSON-LD', function () {
+    OfficialCategory::create([
+        'id' => 'ministries',
+        'label_en' => 'Ministries',
+        'label_ar' => 'الوزارات',
+        'order_column' => 1,
+        'is_active' => true,
+    ]);
+    OfficialEntity::create([
+        'id' => 'min-emergency',
+        'category_id' => 'ministries',
+        'name' => 'Ministry of Emergency and Disaster Management',
+        'name_ar' => 'وزارة الطوارئ والكوارث',
+        'order_column' => 1,
+        'is_active' => true,
+    ]);
+
+    GovAppsSeeder::applyGuides(createMissing: true);
+
+    $istijaba = GovApp::findOrFail('istijaba');
+    expect($istijaba->hasRichGuide())->toBeTrue()
+        ->and($istijaba->name)->toBe('Istijaba')
+        ->and($istijaba->name_ar)->toBe('تطبيق استجابة')
+        ->and($istijaba->official_entity_id)->toBe('min-emergency')
+        ->and($istijaba->links)->toBe([
+            'official' => 'https://med.gov.sy',
+            'android' => 'https://play.google.com/store/apps/details?id=sy.medm.istijaba',
+            'apple' => 'https://apps.apple.com/us/app/id6760369673',
+        ])
+        ->and($istijaba->faqs)->toHaveCount(4)
+        ->and($istijaba->requirements)->toHaveCount(3);
+
+    $baseUrl = rtrim((string) config('seo.base_url'), '/');
+
+    $this->get('/govapps/istijaba')
+        ->assertOk()
+        ->assertSee('rel="canonical" href="'.$baseUrl.'/govapps/istijaba"', false)
+        ->assertSee('SoftwareApplication', false)
+        ->assertSee('FAQPage', false)
+        ->assertSee('sy.medm.istijaba', false)
+        ->assertSee('id6760369673', false)
+        ->assertSee('med.gov.sy', false);
+});
+
+test('istijaba sync migration merges official link and enriches FAQs without overwriting production icon or editorial overview', function () {
+    OfficialCategory::create([
+        'id' => 'ministries',
+        'label_en' => 'Ministries',
+        'label_ar' => 'الوزارات',
+        'order_column' => 1,
+        'is_active' => true,
+    ]);
+    OfficialEntity::create([
+        'id' => 'min-emergency',
+        'category_id' => 'ministries',
+        'name' => 'Ministry of Emergency and Disaster Management',
+        'name_ar' => 'وزارة الطوارئ والكوارث',
+        'order_column' => 1,
+        'is_active' => true,
+    ]);
+
+    $prodOverview = 'نبذة إنتاجية مخصّصة لتطبيق استجابة لا يجب استبدالها.';
+    $prodIcon = 'https://media.syrian.zone/govapps/istijaba/custom-icon.webp';
+    $prodImages = ['https://media.syrian.zone/govapps/istijaba/screen_1.webp'];
+
+    GovApp::create([
+        'id' => 'istijaba',
+        'name' => 'Istijaba',
+        'name_ar' => 'تطبيق استجابة',
+        'description' => 'وصف إنتاجي حالي',
+        'description_ar' => 'وصف إنتاجي حالي',
+        'official_entity_id' => 'min-emergency',
+        'overview_ar' => $prodOverview,
+        'features' => ['ميزة 1', 'ميزة 2', 'ميزة 3'],
+        'requirements' => ['متطلب حالي واحد'],
+        'faqs' => [
+            ['q' => 'سؤال 1؟', 'a' => 'جواب 1.'],
+            ['q' => 'سؤال 2؟', 'a' => 'جواب 2.'],
+        ],
+        'icon' => $prodIcon,
+        'images' => $prodImages,
+        'links' => [
+            'android' => 'https://play.google.com/store/apps/details?id=sy.medm.istijaba',
+            'apple' => 'https://apps.apple.com/us/app/id6760369673',
+        ],
+        'order_column' => 7,
+        'is_active' => true,
+    ]);
+
+    $migration = require database_path('migrations/2026_11_28_180500_sync_istijaba_gov_app_guide.php');
+    $migration->up();
+    // Re-running must be idempotent.
+    $migration->up();
+
+    $istijaba = GovApp::findOrFail('istijaba');
+    expect($istijaba->icon)->toBe($prodIcon)
+        ->and($istijaba->images)->toBe($prodImages)
+        ->and($istijaba->order_column)->toBe(7)
+        ->and($istijaba->is_active)->toBeTrue()
+        ->and($istijaba->overview_ar)->toBe($prodOverview)
+        ->and($istijaba->links)->toBe([
+            'android' => 'https://play.google.com/store/apps/details?id=sy.medm.istijaba',
+            'apple' => 'https://apps.apple.com/us/app/id6760369673',
+            'official' => 'https://med.gov.sy',
+        ])
+        ->and($istijaba->faqs)->toHaveCount(4)
+        ->and($istijaba->requirements)->toHaveCount(3)
+        ->and($istijaba->verified_at?->toDateString())->toBe('2026-11-28');
 });

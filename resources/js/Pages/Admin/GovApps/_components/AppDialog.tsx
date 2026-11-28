@@ -2,21 +2,23 @@ import React, { useState, useEffect, useRef } from 'react';
 import { router } from '@inertiajs/react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/Components/ui/dialog';
 import { Button } from '@/Components/ui/button';
+import { Badge } from '@/Components/ui/badge';
 import { Input } from '@/Components/ui/input';
 import { Label } from '@/Components/ui/label';
 import { Textarea } from '@/Components/ui/textarea';
 import { Switch } from '@/Components/ui/switch';
-import { Smartphone, Upload } from 'lucide-react';
+import { Plus, Smartphone, Trash2, Upload } from 'lucide-react';
 import { notify } from '@/Lib/notify';
-import type { GovApp } from '@/Domain/govapps/types';
+import type { GovApp, GovAppFaq, OfficialEntityOption } from '@/Domain/govapps/types';
 
 interface AppDialogProps {
     open: boolean;
     onOpenChange: (open: boolean) => void;
     app: GovApp | null;
+    officialEntities?: OfficialEntityOption[];
 }
 
-export default function AppDialog({ open, onOpenChange, app }: AppDialogProps) {
+export default function AppDialog({ open, onOpenChange, app, officialEntities = [] }: AppDialogProps) {
     const isEdit = !!app;
 
     const [id, setId] = useState('');
@@ -27,6 +29,12 @@ export default function AppDialog({ open, onOpenChange, app }: AppDialogProps) {
     const [officialLink, setOfficialLink] = useState('');
     const [androidLink, setAndroidLink] = useState('');
     const [appleLink, setAppleLink] = useState('');
+    const [officialEntityId, setOfficialEntityId] = useState('');
+    const [overviewAr, setOverviewAr] = useState('');
+    const [featuresText, setFeaturesText] = useState('');
+    const [requirementsText, setRequirementsText] = useState('');
+    const [faqs, setFaqs] = useState<GovAppFaq[]>([]);
+    const [verifiedAt, setVerifiedAt] = useState('');
     const [isActive, setIsActive] = useState(true);
 
     const [iconFile, setIconFile] = useState<File | null>(null);
@@ -50,6 +58,12 @@ export default function AppDialog({ open, onOpenChange, app }: AppDialogProps) {
             setOfficialLink(app.links?.official || '');
             setAndroidLink(app.links?.android || '');
             setAppleLink(app.links?.apple || '');
+            setOfficialEntityId(app.official_entity_id || '');
+            setOverviewAr(app.overview_ar || '');
+            setFeaturesText((app.features ?? []).join('\n'));
+            setRequirementsText((app.requirements ?? []).join('\n'));
+            setFaqs((app.faqs ?? []).map((item) => ({ q: item.q || '', a: item.a || '' })));
+            setVerifiedAt(app.verified_at || '');
             setIsActive(app.is_active ?? true);
             setIconPreview(app.icon || null);
         } else {
@@ -61,11 +75,35 @@ export default function AppDialog({ open, onOpenChange, app }: AppDialogProps) {
             setOfficialLink('');
             setAndroidLink('');
             setAppleLink('');
+            setOfficialEntityId('');
+            setOverviewAr('');
+            setFeaturesText('');
+            setRequirementsText('');
+            setFaqs([]);
+            setVerifiedAt('');
             setIsActive(true);
             setIconPreview(null);
         }
         setIconFile(null);
     }, [app, open]);
+
+    const parsedFeaturesCount = featuresText
+        .split('\n')
+        .map((line) => line.trim())
+        .filter(Boolean).length;
+    const isRichGuideReady = overviewAr.trim().length > 0 && parsedFeaturesCount >= 3;
+
+    const handleAddFaq = () => {
+        setFaqs((prev) => [...prev, { q: '', a: '' }]);
+    };
+
+    const handleUpdateFaq = (index: number, field: keyof GovAppFaq, value: string) => {
+        setFaqs((prev) => prev.map((item, i) => (i === index ? { ...item, [field]: value } : item)));
+    };
+
+    const handleRemoveFaq = (index: number) => {
+        setFaqs((prev) => prev.filter((_, i) => i !== index));
+    };
 
     const handleIconChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
@@ -100,6 +138,43 @@ export default function AppDialog({ open, onOpenChange, app }: AppDialogProps) {
         formData.append('links[android]', androidLink.trim());
         formData.append('links[apple]', appleLink.trim());
 
+        // Rich guide & SEO fields (always sent so clearing an existing field persists).
+        formData.append('official_entity_id', officialEntityId.trim());
+        formData.append('overview_ar', overviewAr.trim());
+        formData.append('verified_at', verifiedAt.trim());
+
+        const features = featuresText
+            .split('\n')
+            .map((line) => line.trim())
+            .filter(Boolean);
+        if (features.length > 0) {
+            features.forEach((item, idx) => formData.append(`features[${idx}]`, item));
+        } else {
+            formData.append('features', '');
+        }
+
+        const requirements = requirementsText
+            .split('\n')
+            .map((line) => line.trim())
+            .filter(Boolean);
+        if (requirements.length > 0) {
+            requirements.forEach((item, idx) => formData.append(`requirements[${idx}]`, item));
+        } else {
+            formData.append('requirements', '');
+        }
+
+        const submittedFaqs = faqs
+            .map((item) => ({ q: item.q.trim(), a: item.a.trim() }))
+            .filter((item) => item.q !== '' || item.a !== '');
+        if (submittedFaqs.length > 0) {
+            submittedFaqs.forEach((item, idx) => {
+                formData.append(`faqs[${idx}][q]`, item.q);
+                formData.append(`faqs[${idx}][a]`, item.a);
+            });
+        } else {
+            formData.append('faqs', '');
+        }
+
         if (iconFile) {
             formData.append('icon_file', iconFile);
         }
@@ -126,13 +201,13 @@ export default function AppDialog({ open, onOpenChange, app }: AppDialogProps) {
 
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
-            <DialogContent className="max-w-xl max-h-[90dvh] overflow-y-auto" dir="rtl">
+            <DialogContent className="max-w-2xl max-h-[90dvh] overflow-y-auto" dir="rtl">
                 <DialogHeader>
                     <DialogTitle className="text-xl font-bold">
                         {isEdit ? `تعديل التطبيق: ${app.name}` : 'إضافة تطبيق حكومي جديد'}
                     </DialogTitle>
                     <DialogDescription>
-                        أدخل بيانات التطبيق وشعاره وروابط التحميل الرسمية.
+                        أدخل بيانات التطبيق وشعاره وروابط التحميل الرسمية وحقول دليل SEO لصفحة التطبيق.
                     </DialogDescription>
                 </DialogHeader>
 
@@ -224,6 +299,147 @@ export default function AppDialog({ open, onOpenChange, app }: AppDialogProps) {
                                 <Label htmlFor="appleLink" className="text-xs text-muted-foreground">رابط App Store (آيفون)</Label>
                                 <Input id="appleLink" type="url" placeholder="https://apps.apple.com/..." value={appleLink} onChange={(e) => setAppleLink(e.target.value)} />
                             </div>
+                        </div>
+                    </div>
+
+                    <div className="space-y-3 pt-3 border-t">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                            <span className="font-bold text-xs text-foreground">دليل التطبيق وتحسين محركات البحث (SEO)</span>
+                            {isRichGuideReady ? (
+                                <Badge variant="success">دليل SEO مكتمل</Badge>
+                            ) : (
+                                <Badge variant="warning">دليل ناقص — يحتاج نبذة + 3 ميزات</Badge>
+                            )}
+                        </div>
+                        <p className="text-xs text-muted-foreground leading-relaxed">
+                            تعبئة النبذة التفصيلية و3 ميزات على الأقل تفعّل الفهرسة المستقلة لصفحة التطبيق (/govapps/{id || 'id'}) وتوليد بيانات SoftwareApplication وFAQPage المنظّمة.
+                        </p>
+
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                            <div className="space-y-1.5">
+                                <Label htmlFor="officialEntityId" className="font-semibold text-xs">الجهة الرسمية الصادر عنها التطبيق</Label>
+                                <select
+                                    id="officialEntityId"
+                                    value={officialEntityId}
+                                    onChange={(e) => setOfficialEntityId(e.target.value)}
+                                    className="flex h-10 w-full rounded-md border border-input bg-card px-3 py-1 text-sm text-foreground shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                                >
+                                    <option value="">بدون جهة مرتبطة</option>
+                                    {officialEntities.map((entity) => (
+                                        <option key={entity.id} value={entity.id}>
+                                            {entity.name_ar || entity.name}
+                                        </option>
+                                    ))}
+                                </select>
+                            </div>
+
+                            <div className="space-y-1.5">
+                                <Label htmlFor="verifiedAt" className="font-semibold text-xs">تاريخ آخر مراجعة وتحقق</Label>
+                                <Input
+                                    id="verifiedAt"
+                                    type="date"
+                                    value={verifiedAt}
+                                    onChange={(e) => setVerifiedAt(e.target.value)}
+                                />
+                            </div>
+                        </div>
+
+                        <div className="space-y-1.5">
+                            <Label htmlFor="overviewAr" className="font-semibold text-xs">النبذة التفصيلية (دليل التطبيق بالعربية)</Label>
+                            <Textarea
+                                id="overviewAr"
+                                rows={4}
+                                value={overviewAr}
+                                onChange={(e) => setOverviewAr(e.target.value)}
+                                placeholder="اكتب نبذة واضحة (فقرة أو فقرتين) عن التطبيق والجهة المسؤولة وأبرز خدماته..."
+                            />
+                        </div>
+
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                            <div className="space-y-1.5">
+                                <Label htmlFor="featuresText" className="font-semibold text-xs">أبرز الميزات (ميزة في كل سطر)</Label>
+                                <Textarea
+                                    id="featuresText"
+                                    rows={4}
+                                    value={featuresText}
+                                    onChange={(e) => setFeaturesText(e.target.value)}
+                                    placeholder="اكتب كل ميزة في سطر مستقل (3 ميزات على الأقل)..."
+                                />
+                            </div>
+
+                            <div className="space-y-1.5">
+                                <Label htmlFor="requirementsText" className="font-semibold text-xs">متطلبات الاستخدام (متطلب في كل سطر)</Label>
+                                <Textarea
+                                    id="requirementsText"
+                                    rows={4}
+                                    value={requirementsText}
+                                    onChange={(e) => setRequirementsText(e.target.value)}
+                                    placeholder="اكتب كل متطلب في سطر مستقل..."
+                                />
+                            </div>
+                        </div>
+
+                        <div className="space-y-2.5">
+                            <div className="flex items-center justify-between gap-2">
+                                <span className="font-semibold text-xs text-foreground">الأسئلة الشائعة (FAQPage)</span>
+                                <Button
+                                    type="button"
+                                    variant="outline"
+                                    size="sm"
+                                    onClick={handleAddFaq}
+                                    className="gap-1.5 h-8 text-xs"
+                                >
+                                    <Plus className="w-3.5 h-3.5" aria-hidden="true" />
+                                    <span>إضافة سؤال</span>
+                                </Button>
+                            </div>
+
+                            {faqs.length === 0 ? (
+                                <p className="text-xs text-muted-foreground rounded-lg border border-dashed border-border p-3 text-center">
+                                    لا توجد أسئلة شائعة بعد. أضف أسئلة وإجابات شائعة لتحسين ظهور الصفحة في نتائج البحث.
+                                </p>
+                            ) : (
+                                <div className="space-y-2.5">
+                                    {faqs.map((faq, index) => (
+                                        <div key={index} className="rounded-lg border border-border bg-muted/20 p-3 space-y-2">
+                                            <div className="flex items-center justify-between gap-2">
+                                                <span className="text-xs font-semibold text-muted-foreground tabular-nums">
+                                                    سؤال {index + 1}
+                                                </span>
+                                                <Button
+                                                    type="button"
+                                                    variant="ghost"
+                                                    size="icon"
+                                                    className="h-7 w-7"
+                                                    aria-label={`حذف السؤال ${index + 1}`}
+                                                    onClick={() => handleRemoveFaq(index)}
+                                                >
+                                                    <Trash2 className="w-4 h-4 text-destructive" aria-hidden="true" />
+                                                </Button>
+                                            </div>
+                                            <div className="space-y-1">
+                                                <Label htmlFor={`faq-q-${index}`} className="text-xs text-muted-foreground">السؤال</Label>
+                                                <Input
+                                                    id={`faq-q-${index}`}
+                                                    value={faq.q}
+                                                    onChange={(e) => handleUpdateFaq(index, 'q', e.target.value)}
+                                                    placeholder="مثال: كيف أتأكد من تحميل النسخة الرسمية؟"
+                                                />
+                                            </div>
+                                            <div className="space-y-1">
+                                                <Label htmlFor={`faq-a-${index}`} className="text-xs text-muted-foreground">الإجابة</Label>
+                                                <Textarea
+                                                    id={`faq-a-${index}`}
+                                                    rows={2}
+                                                    value={faq.a}
+                                                    onChange={(e) => handleUpdateFaq(index, 'a', e.target.value)}
+                                                    placeholder="إجابة دقيقة ومختصرة..."
+                                                />
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                            )}
                         </div>
                     </div>
 

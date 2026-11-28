@@ -54,6 +54,7 @@ const TRANSLATIONS = {
         tableCategory: 'التصنيف',
         tableDesc: 'الوصف',
         tableSocial: 'الحسابات الرسمية',
+        indexHeading: 'فهرس الجهات والحسابات الرسمية',
     },
     en: {
         title: 'Official Syrian Social Links',
@@ -69,6 +70,7 @@ const TRANSLATIONS = {
         tableCategory: 'Category',
         tableDesc: 'Description',
         tableSocial: 'Official Accounts',
+        indexHeading: 'Index of Official Entities & Accounts',
     },
     tr: {
         title: 'Resmi Suriye Sosyal Medya Bağlantıları',
@@ -84,6 +86,7 @@ const TRANSLATIONS = {
         tableCategory: 'Kategori',
         tableDesc: 'Açıklama',
         tableSocial: 'Resmi Hesaplar',
+        indexHeading: 'Resmi Kurumlar ve Hesaplar Dizini',
     },
     ku: {
         title: 'Girêdanên Fermî yên Sûriyê',
@@ -99,6 +102,7 @@ const TRANSLATIONS = {
         tableCategory: 'Kategorî',
         tableDesc: 'Ravekirin',
         tableSocial: 'Hesabên Fermî',
+        indexHeading: 'Fihrista Sazî û Hesabên Fermî',
     }
 };
 
@@ -638,6 +642,57 @@ export default function SyOfficialIndex({ initialData = [], categories = [] }: S
                             sentinelRef={progressive.sentinelRef}
                         />
                     </>
+                )}
+
+                {progressive.hasMore && (
+                    <section
+                        aria-labelledby="all-syofficial-index-heading"
+                        className="mt-10 border-t border-border pt-8 [content-visibility:auto] [contain-intrinsic-size:auto_600px]"
+                    >
+                        <div className="mb-4 flex items-center justify-between gap-2">
+                            <h2
+                                id="all-syofficial-index-heading"
+                                lang={ui.lang}
+                                dir={ui.dir}
+                                className="text-lg font-bold text-foreground"
+                            >
+                                {t.indexHeading}
+                            </h2>
+                            <span className="text-xs tabular-nums text-muted-foreground">
+                                {language === 'ar' ? `${orderedFiltered.length} جهة` : `${orderedFiltered.length}`}
+                            </span>
+                        </div>
+                        <ul className="grid grid-cols-1 gap-x-6 gap-y-1.5 text-sm sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 [&_a]:inline-block [&_a]:max-w-full [&_a]:truncate [&_a]:py-0.5 [&_a]:font-medium [&_a]:text-foreground [&_a]:underline-offset-4 [&_a:hover]:text-primary [&_a:hover]:underline [&_a:focus-visible]:outline-none [&_a:focus-visible]:ring-2 [&_a:focus-visible]:ring-ring">
+                            {orderedFiltered.map((item) => {
+                                const displayName = (language === 'ar' ? item.name_ar || item.name : item.name || item.name_ar).trim() || item.id;
+                                const rawWebsite = item.socials?.website?.trim();
+                                const website = rawWebsite && /^https?:\/\//i.test(rawWebsite) ? rawWebsite : null;
+                                return (
+                                    <li key={item.id} className="min-w-0">
+                                        {website ? (
+                                            <a
+                                                href={website}
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                                lang={contentLang}
+                                                dir={contentDir}
+                                            >
+                                                {displayName}
+                                            </a>
+                                        ) : (
+                                            <span
+                                                lang={contentLang}
+                                                dir={contentDir}
+                                                className="inline-block max-w-full truncate py-0.5 font-medium text-foreground"
+                                            >
+                                                {displayName}
+                                            </span>
+                                        )}
+                                    </li>
+                                );
+                            })}
+                        </ul>
+                    </section>
                 )}
             </PageBody>
 

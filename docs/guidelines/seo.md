@@ -252,8 +252,9 @@ JSON answered under `/api` carries `X-Robots-Tag: noindex`
 a crawler that renders pages has to fetch what the page fetches.
 
 A page that nothing on the site links to does not belong in the sitemap either:
-set `"sitemap": false` on its record (`/party`, removed from the catalogue, and
-`/guesswho`, still "coming soon") and remove it when a page links to it again.
+set `"sitemap": false` on its record (such as `/guesswho`, still "coming soon")
+and remove it when a page links to it again. Redirect shims (such as `/party`,
+which 301-redirects to `/`) have no record in `resources/data/seo.json` at all.
 The crawl a search engine makes from the home page should reach every URL the
 sitemap lists.
 

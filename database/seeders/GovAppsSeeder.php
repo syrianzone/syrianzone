@@ -29,7 +29,7 @@ class GovAppsSeeder extends Seeder
             Log::error('Failed to seed govapps data from CSV: '.$e->getMessage());
         }
 
-        self::applyGuides();
+        self::applyGuides(createMissing: true);
     }
 
     /**
@@ -51,9 +51,15 @@ class GovAppsSeeder extends Seeder
 
     /**
      * Populate rich guide fields on existing gov_apps rows without overwriting
-     * already-populated columns (safe for re-runs, seeders, and deploy migrations).
+     * already-populated columns (safe for re-runs, seeders, and deploy migrations),
+     * and seed self-contained guide entries (those carrying name + name_ar) when
+     * no row with that id exists yet.
+     *
+     * When `$createMissing` is null (the default), missing self-contained entries
+     * are only inserted if `gov_apps` already has rows so schema migrations on a
+     * blank database (`RefreshDatabase`) leave the table empty.
      */
-    public static function applyGuides(): void
+    public static function applyGuides(?bool $createMissing = null): void
     {
         if (! Schema::hasTable('gov_apps') || ! Schema::hasColumn('gov_apps', 'overview_ar')) {
             return;
@@ -74,11 +80,86 @@ class GovAppsSeeder extends Seeder
         $hasFaqsColumn = Schema::hasColumn('gov_apps', 'faqs');
         $hasVerifiedAtColumn = Schema::hasColumn('gov_apps', 'verified_at');
 
+        $shouldCreateMissing = $createMissing ?? GovApp::withTrashed()->exists();
+
+        $updated = false;
+
+        if ($shouldCreateMissing) {
+            $existingAnyIds = array_flip(
+                GovApp::withTrashed()
+                    ->whereIn('id', array_keys($guides))
+                    ->pluck('id')
+                    ->all()
+            );
+
+            $maxOrder = null;
+
+            foreach ($guides as $id => $guide) {
+                if (! is_array($guide) || isset($existingAnyIds[$id])) {
+                    continue;
+                }
+
+                $name = isset($guide['name']) && is_string($guide['name']) ? trim($guide['name']) : '';
+                $nameAr = isset($guide['name_ar']) && is_string($guide['name_ar']) ? trim($guide['name_ar']) : '';
+                if ($name === '' || $nameAr === '') {
+                    continue;
+                }
+
+                if ($maxOrder === null) {
+                    $maxOrder = (int) (GovApp::max('order_column') ?? 0);
+                }
+                $maxOrder++;
+
+                $guideDescription = isset($guide['description_ar']) && is_string($guide['description_ar'])
+                    ? trim($guide['description_ar'])
+                    : '';
+
+                $attributes = [
+                    'id' => $id,
+                    'name' => $name,
+                    'name_ar' => $nameAr,
+                    'description' => $guideDescription !== '' ? $guideDescription : null,
+                    'description_ar' => $guideDescription !== '' ? $guideDescription : null,
+                    'overview_ar' => filled($guide['overview_ar'] ?? null) ? trim((string) $guide['overview_ar']) : null,
+                    'images' => [],
+                    'links' => self::filterGuideLinks($guide['links'] ?? null),
+                    'order_column' => $maxOrder,
+                    'is_active' => true,
+                ];
+
+                if ($hasOfficialEntityColumn) {
+                    $entityId = isset($guide['official_entity_id']) && is_string($guide['official_entity_id'])
+                        ? trim($guide['official_entity_id'])
+                        : '';
+                    $attributes['official_entity_id'] = ($entityId !== '' && isset($validEntityIds[$entityId]))
+                        ? $entityId
+                        : null;
+                }
+
+                if ($hasFeaturesColumn && is_array($guide['features'] ?? null) && count($guide['features']) > 0) {
+                    $attributes['features'] = array_values($guide['features']);
+                }
+
+                if ($hasRequirementsColumn && is_array($guide['requirements'] ?? null) && count($guide['requirements']) > 0) {
+                    $attributes['requirements'] = array_values($guide['requirements']);
+                }
+
+                if ($hasFaqsColumn && is_array($guide['faqs'] ?? null) && count($guide['faqs']) > 0) {
+                    $attributes['faqs'] = array_values($guide['faqs']);
+                }
+
+                if ($hasVerifiedAtColumn && filled($guide['verified_at'] ?? null)) {
+                    $attributes['verified_at'] = (string) $guide['verified_at'];
+                }
+
+                GovApp::create($attributes);
+                $updated = true;
+            }
+        }
+
         $apps = GovApp::query()
             ->whereIn('id', array_keys($guides))
             ->get();
-
-        $updated = false;
 
         foreach ($apps as $app) {
             $guide = $guides[$app->id] ?? null;
@@ -104,6 +185,20 @@ class GovAppsSeeder extends Seeder
                     : '';
                 if ($entityId !== '' && isset($validEntityIds[$entityId])) {
                     $app->official_entity_id = $entityId;
+                }
+            }
+
+            $guideLinks = self::filterGuideLinks($guide['links'] ?? null);
+            if ($guideLinks !== []) {
+                $existingLinks = is_array($app->links) ? $app->links : [];
+                $mergedLinks = $existingLinks;
+                foreach ($guideLinks as $channel => $url) {
+                    if (blank($mergedLinks[$channel] ?? null)) {
+                        $mergedLinks[$channel] = $url;
+                    }
+                }
+                if ($mergedLinks !== $existingLinks) {
+                    $app->links = $mergedLinks;
                 }
             }
 
@@ -136,6 +231,34 @@ class GovAppsSeeder extends Seeder
         if ($updated) {
             Cache::forget(GovAppService::APPS_CACHE_KEY);
         }
+    }
+
+    /**
+     * Filter a guide's optional channel links map to valid HTTP(S) URLs.
+     *
+     * @return array<string, string>
+     */
+    private static function filterGuideLinks(mixed $links): array
+    {
+        if (! is_array($links)) {
+            return [];
+        }
+
+        $filtered = [];
+        foreach ($links as $channel => $url) {
+            if (! is_string($channel) || $channel === '' || ! is_string($url)) {
+                continue;
+            }
+
+            $trimmed = trim($url);
+            if ($trimmed === '' || (! str_starts_with($trimmed, 'http://') && ! str_starts_with($trimmed, 'https://'))) {
+                continue;
+            }
+
+            $filtered[$channel] = $trimmed;
+        }
+
+        return $filtered;
     }
 
     private function importCSV(string $csvText): void

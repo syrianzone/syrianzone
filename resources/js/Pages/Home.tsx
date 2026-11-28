@@ -296,6 +296,7 @@ export default function Home() {
                                 </span>
                                 <kbd
                                     dir="ltr"
+                                    translate="no"
                                     className="inline-flex h-5 shrink-0 select-none items-center rounded border border-border bg-background/80 px-1.5 font-mono text-[10px] font-medium text-muted-foreground"
                                 >
                                     {shortcutLabel}
@@ -321,7 +322,7 @@ export default function Home() {
                                                 <span className="[&>svg]:h-3.5 [&>svg]:w-3.5" aria-hidden="true">
                                                     <WeatherIcon code={weatherMini.icon} />
                                                 </span>
-                                                <span className="font-semibold tabular-nums text-foreground">
+                                                <span translate="no" className="font-semibold tabular-nums text-foreground">
                                                     {weatherMini.temp}°
                                                 </span>
                                             </span>
@@ -335,7 +336,7 @@ export default function Home() {
                                                 className="inline-flex items-center gap-1 whitespace-nowrap transition-colors hover:text-primary"
                                             >
                                                 <span className="font-semibold text-foreground">{prayerMini.label}</span>
-                                                <span dir="ltr" className="font-mono tabular-nums">{prayerMini.time}</span>
+                                                <span dir="ltr" translate="no" className="font-mono tabular-nums">{prayerMini.time}</span>
                                             </Link>
                                         </>
                                     )}

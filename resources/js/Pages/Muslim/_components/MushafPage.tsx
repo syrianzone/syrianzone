@@ -217,6 +217,7 @@ export default function MushafPage({ data, currentAyahKey, activeWordKey, active
         ref={pageRef}
         className="mushaf-page flex-none"
         dir="rtl"
+        translate="no"
         style={
           {
             width: frameWidth,

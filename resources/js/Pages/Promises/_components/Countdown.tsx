@@ -70,6 +70,7 @@ export default function Countdown({ state, counter, deadlineDate, statementDate,
                 <span
                     aria-hidden="true"
                     dir="ltr"
+                    translate="no"
                     className={cn(
                         'font-black leading-none tabular-nums',
                         { sm: 'text-2xl sm:text-4xl', md: 'text-5xl', lg: 'text-6xl md:text-7xl' }[size],
@@ -145,7 +146,7 @@ function LiveClock({ deadlineDate }: { deadlineDate: string }) {
             </span>
             {parts.map(([value, unit]) => (
                 <span key={unit} aria-hidden="true" className="flex min-w-14 flex-col items-center rounded-md border border-border bg-muted/60 px-2.5 py-1.5">
-                    <span className="text-lg font-bold leading-tight tabular-nums text-foreground" dir="ltr">{value}</span>
+                    <span className="text-lg font-bold leading-tight tabular-nums text-foreground" dir="ltr" translate="no">{value}</span>
                     <span className="text-[11px] text-muted-foreground">{unit}</span>
                 </span>
             ))}

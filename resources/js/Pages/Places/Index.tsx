@@ -81,7 +81,10 @@ export default function Index({
     const url = new URL(window.location.href);
     if (v === 'grid') url.searchParams.set('view', 'grid');
     else url.searchParams.delete('view');
-    window.history.replaceState(null, '', url);
+    const nextUrl = url.toString();
+    if (nextUrl !== window.location.href) {
+      window.history.replaceState(null, '', nextUrl);
+    }
   }
 
   function selectGuide(g: { id: number; name: string } | null) {
@@ -91,7 +94,10 @@ export default function Index({
     const url = new URL(window.location.href);
     if (g) url.searchParams.set('guide', String(g.id));
     else url.searchParams.delete('guide');
-    window.history.replaceState(null, '', url);
+    const nextUrl = url.toString();
+    if (nextUrl !== window.location.href) {
+      window.history.replaceState(null, '', nextUrl);
+    }
   }
 
   function handleGridPhotoClick(p: GridPhoto) {

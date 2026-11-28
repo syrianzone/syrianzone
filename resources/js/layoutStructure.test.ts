@@ -82,4 +82,24 @@ describe('layout structural guardrails', () => {
 
     expect(offenders).toEqual([]);
   });
+
+  it('keeps the homepage top bar the same height as the shared Navbar', () => {
+    // The homepage draws its own header instead of <Navbar>. If its rows are a
+    // different height, every navigation to or from `/` shifts the page by the
+    // difference, and `--sz-navbar-h` (app.css) stops describing it.
+    const rowHeights = (relative: string) => {
+      const source = stripComments(readFileSync(path.join(JS_DIR, relative), 'utf8'));
+      const header = source.match(/<header\b[\s\S]*?<\/header>/)?.[0] ?? '';
+      // The header's direct rows: the divs that lay out its items.
+      return [...header.matchAll(/<div className="([^"]*\bitems-center\b[^"]*)"/g)]
+        .map((m) => m[1].match(/(?:^|\s)(h-\d+)(?:\s|$)/)?.[1])
+        .filter((h): h is string => h !== undefined && Number(h.slice(2)) >= 12);
+    };
+
+    expect(rowHeights('Components/Navbar.tsx')).toEqual(['h-16']);
+    expect(rowHeights('Pages/Home.tsx')).toEqual(['h-16', 'h-16']);
+    expect(readFileSync(path.join(JS_DIR, '../css/app.css'), 'utf8')).toContain(
+      '--sz-navbar-h: calc(4rem + 1px);',
+    );
+  });
 });

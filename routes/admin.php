@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\CrossingAdminController;
 use App\Http\Controllers\Admin\HouseAdminController;
 use App\Http\Controllers\Admin\SyrianSiteAdminController;
+use App\Http\Middleware\AuditAdminWrites;
 use App\Http\Middleware\FirstPartyAdminTransport;
 use Illuminate\Support\Facades\Route;
 
@@ -21,13 +22,17 @@ use Illuminate\Support\Facades\Route;
 | FirstPartyAdminTransport refuses agent tokens (they use /mcp) and banned
 | owners, and marks every answer no-store.
 |
+| AuditAdminWrites records every successful write in admin_audit_events: who,
+| over a session or which Bearer token, the route, its parameters and the
+| redacted input.
+|
 | Module admin routes move here from routes/web.php one module at a time
 | (docs/architecture/api-platform-plan.md, Phase 2).
 |
 */
 
 Route::prefix('v1/admin')
-    ->middleware(['auth:sanctum', FirstPartyAdminTransport::class, 'throttle:120,1'])
+    ->middleware(['auth:sanctum', FirstPartyAdminTransport::class, 'throttle:120,1', AuditAdminWrites::class])
     ->group(function () {
         // Civic datasets: Crossings, Syrian Sites and House Members 2026.
         Route::middleware('superadmin')->group(function () {

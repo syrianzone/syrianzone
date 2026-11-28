@@ -258,7 +258,10 @@ export default function Leaderboard(initialProps: LeaderboardProps) {
         if (typeof window !== "undefined") {
             const url = new URL(window.location.href);
             url.searchParams.set("status", v);
-            window.history.replaceState(null, "", url.toString());
+            const nextUrl = url.toString();
+            if (nextUrl !== window.location.href) {
+                window.history.replaceState(null, "", nextUrl);
+            }
         }
     };
 

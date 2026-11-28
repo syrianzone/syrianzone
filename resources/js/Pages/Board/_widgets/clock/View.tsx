@@ -28,7 +28,7 @@ export default function ClockView({ config }: WidgetProps<ClockConfig>) {
   return (
     <WidgetShell title="الساعة" icon={Clock}>
       <div className="flex h-full flex-col items-center justify-center gap-1 p-3">
-        <p dir="ltr" className="text-3xl font-semibold tabular-nums tracking-tight text-foreground">
+        <p dir="ltr" translate="no" className="text-3xl font-semibold tabular-nums tracking-tight text-foreground">
           {time}
         </p>
         {config.showDate && <p className="text-xs text-muted-foreground">{date}</p>}

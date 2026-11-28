@@ -101,7 +101,7 @@ const SiteFooter = React.memo(function SiteFooter({
                             </React.Fragment>
                         ))}
                     </nav>
-                    <span dir="ltr" className="font-mono text-[11px] tabular-nums">
+                    <span dir="ltr" translate="no" className="font-mono text-[11px] tabular-nums">
                         syrian.zone
                     </span>
                 </div>
@@ -157,7 +157,7 @@ const SiteFooter = React.memo(function SiteFooter({
 
                 <div className="mt-8 flex flex-wrap items-center justify-between gap-2 border-t border-border pt-5 text-xs text-muted-foreground">
                     <span>المساحة السورية، مبادرة مجتمعية مفتوحة المصدر</span>
-                    <span dir="ltr" className="font-mono text-[11px] tabular-nums">
+                    <span dir="ltr" translate="no" className="font-mono text-[11px] tabular-nums">
                         syrian.zone
                     </span>
                 </div>

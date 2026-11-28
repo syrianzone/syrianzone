@@ -77,6 +77,10 @@ class SecurityHeaders
             return $response;
         }
 
+        if (! $response->headers->has('Content-Language')) {
+            $response->headers->set('Content-Language', str_replace('_', '-', app()->getLocale()));
+        }
+
         // Someone else already owns the policy on this response; do not fight it.
         if ($response->headers->has('Content-Security-Policy')
             || $response->headers->has('Content-Security-Policy-Report-Only')) {

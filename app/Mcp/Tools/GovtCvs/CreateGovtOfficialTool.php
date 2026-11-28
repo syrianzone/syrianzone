@@ -6,6 +6,7 @@ use App\Services\GovtCvs\GovtCvPresenter;
 use App\Services\GovtCvs\GovtCvRules;
 use App\Services\GovtCvs\GovtOfficialEditor;
 use App\Support\Agents\AgentContext;
+use App\Support\Auth\Actor;
 use App\Support\Permissions\PermissionCatalogue;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
@@ -38,8 +39,10 @@ class CreateGovtOfficialTool extends GovtCvsTool
         $rules = app(GovtCvRules::class);
         $data = $request->validate($rules->official(), $rules->messages());
 
-        return $this->attempt(function () use ($data, $context) {
-            $official = app(GovtOfficialEditor::class)->saveOfficial(null, $data, $context->user);
+        $actor = Actor::fromAgent($context);
+
+        return $this->attempt(function () use ($data, $context, $actor) {
+            $official = app(GovtOfficialEditor::class)->saveOfficial($actor, null, $data, $context->user);
 
             return Response::structured([
                 'created' => true,

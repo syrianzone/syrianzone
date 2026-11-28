@@ -10,6 +10,7 @@ use App\Services\GovtCvs\GovtCvRules;
 use App\Services\GovtCvs\GovtOfficialDirectory;
 use App\Services\GovtCvs\GovtOfficialEditor;
 use App\Services\GovtCvs\GovtTenureTracker;
+use App\Support\Auth\Actor;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Inertia\Response;
@@ -100,7 +101,7 @@ class GovtCvAdminController extends Controller
     public function storeOfficial(Request $request): JsonResponse
     {
         $data = $request->validate($this->rules->official(), $this->rules->messages());
-        $official = $this->editor->saveOfficial(null, $data, $request->user());
+        $official = $this->editor->saveOfficial(Actor::fromRequest($request), null, $data);
 
         return $this->officialResponse($official, 201);
     }
@@ -109,15 +110,15 @@ class GovtCvAdminController extends Controller
     {
         $official = $this->editor->findOfficial($id);
         $data = $request->validate($this->rules->official($official, partial: true), $this->rules->messages());
-        $official = $this->editor->saveOfficial($official, $data, $request->user());
+        $official = $this->editor->saveOfficial(Actor::fromRequest($request), $official, $data);
 
         return $this->officialResponse($official);
     }
 
-    public function destroyOfficial(string $id): JsonResponse
+    public function destroyOfficial(Request $request, string $id): JsonResponse
     {
         $official = $this->editor->findOfficial($id);
-        $this->editor->deleteOfficial($official);
+        $this->editor->deleteOfficial(Actor::fromRequest($request), $official);
 
         return response()->json(['success' => true]);
     }
@@ -128,18 +129,18 @@ class GovtCvAdminController extends Controller
         $requested = (string) $request->input('publish_status', 'published');
 
         $official = match ($requested) {
-            'archived' => $this->editor->archive($official),
-            'draft' => $this->editor->saveOfficial($official, ['publish_status' => 'draft'], $request->user()),
-            default => $this->editor->publish($official),
+            'archived' => $this->editor->archive(Actor::fromRequest($request), $official),
+            'draft' => $this->editor->unpublish(Actor::fromRequest($request), $official),
+            default => $this->editor->publish(Actor::fromRequest($request), $official),
         };
 
         return $this->officialResponse($official);
     }
 
-    public function archiveOfficial(string $id): JsonResponse
+    public function archiveOfficial(Request $request, string $id): JsonResponse
     {
         $official = $this->editor->findOfficial($id);
-        $official = $this->editor->archive($official);
+        $official = $this->editor->archive(Actor::fromRequest($request), $official);
 
         return $this->officialResponse($official);
     }
@@ -150,7 +151,7 @@ class GovtCvAdminController extends Controller
         $officialId = $id ?: (string) $request->input('official_id', '');
         $official = $this->editor->findOfficial($officialId);
 
-        $official = $this->editor->uploadPortrait($official, $request->file('image'));
+        $official = $this->editor->uploadPortrait(Actor::fromRequest($request), $official, $request->file('image'));
 
         return response()->json([
             'success' => true,
@@ -165,7 +166,7 @@ class GovtCvAdminController extends Controller
     {
         $official = $this->editor->findOfficial($id);
         $data = $request->validate($this->rules->tenure(), $this->rules->messages());
-        $tenure = $this->tracker->saveTenure($official, null, $data);
+        $tenure = $this->tracker->saveTenure(Actor::fromRequest($request), $official, null, $data);
 
         return response()->json([
             'success' => true,
@@ -186,7 +187,7 @@ class GovtCvAdminController extends Controller
         }
 
         $data = $request->validate($this->rules->tenure(partial: true), $this->rules->messages());
-        $tenure = $this->tracker->saveTenure($official, $tenure, $data);
+        $tenure = $this->tracker->saveTenure(Actor::fromRequest($request), $official, $tenure, $data);
 
         return response()->json([
             'success' => true,
@@ -195,7 +196,7 @@ class GovtCvAdminController extends Controller
         ]);
     }
 
-    public function destroyTenure(string $id, ?string $tenureId = null): JsonResponse
+    public function destroyTenure(Request $request, string $id, ?string $tenureId = null): JsonResponse
     {
         if ($tenureId === null) {
             $tenure = $this->tracker->findTenure($id);
@@ -205,7 +206,7 @@ class GovtCvAdminController extends Controller
             $tenure = $this->tracker->findTenure($tenureId, $official);
         }
 
-        $this->tracker->deleteTenure($tenure);
+        $this->tracker->deleteTenure(Actor::fromRequest($request), $tenure);
 
         return response()->json([
             'success' => true,
@@ -219,7 +220,7 @@ class GovtCvAdminController extends Controller
     {
         $official = $this->editor->findOfficial($id);
         $data = $request->validate($this->rules->cvEntry(), $this->rules->messages());
-        $entry = $this->editor->saveCvEntry($official, null, $data);
+        $entry = $this->editor->saveCvEntry(Actor::fromRequest($request), $official, null, $data);
 
         return response()->json([
             'success' => true,
@@ -239,7 +240,7 @@ class GovtCvAdminController extends Controller
         }
 
         $data = $request->validate($this->rules->cvEntry(partial: true), $this->rules->messages());
-        $entry = $this->editor->saveCvEntry($official, $entry, $data);
+        $entry = $this->editor->saveCvEntry(Actor::fromRequest($request), $official, $entry, $data);
 
         return response()->json([
             'success' => true,
@@ -248,7 +249,7 @@ class GovtCvAdminController extends Controller
         ]);
     }
 
-    public function destroyCvEntry(string $id, ?string $entryId = null): JsonResponse
+    public function destroyCvEntry(Request $request, string $id, ?string $entryId = null): JsonResponse
     {
         if ($entryId === null) {
             $entry = $this->editor->findCvEntry($id);
@@ -258,7 +259,7 @@ class GovtCvAdminController extends Controller
             $entry = $this->editor->findCvEntry($entryId, $official);
         }
 
-        $this->editor->deleteCvEntry($entry);
+        $this->editor->deleteCvEntry(Actor::fromRequest($request), $entry);
 
         return response()->json([
             'success' => true,
@@ -270,7 +271,7 @@ class GovtCvAdminController extends Controller
     {
         $official = $this->editor->findOfficial($id);
         $data = $request->validate($this->rules->cvEntryOrder(), $this->rules->messages());
-        $this->editor->reorderCvEntries($official, $data['ids']);
+        $this->editor->reorderCvEntries(Actor::fromRequest($request), $official, $data['ids']);
 
         return $this->officialResponse($official->fresh());
     }
@@ -281,7 +282,7 @@ class GovtCvAdminController extends Controller
     {
         $official = $this->editor->findOfficial($id);
         $data = $request->validate($this->rules->evidenceLink(), $this->rules->messages());
-        $evidence = $this->editor->saveEvidenceLink($official, null, $data);
+        $evidence = $this->editor->saveEvidenceLink(Actor::fromRequest($request), $official, null, $data);
 
         return response()->json([
             'success' => true,
@@ -290,7 +291,7 @@ class GovtCvAdminController extends Controller
         ], 201);
     }
 
-    public function destroyEvidence(string $id, ?string $evidenceId = null): JsonResponse
+    public function destroyEvidence(Request $request, string $id, ?string $evidenceId = null): JsonResponse
     {
         if ($evidenceId === null) {
             $evidence = $this->editor->findEvidenceLink($id);
@@ -300,7 +301,7 @@ class GovtCvAdminController extends Controller
             $evidence = $this->editor->findEvidenceLink($evidenceId, $official);
         }
 
-        $this->editor->deleteEvidenceLink($evidence);
+        $this->editor->deleteEvidenceLink(Actor::fromRequest($request), $evidence);
 
         return response()->json([
             'success' => true,
@@ -326,7 +327,7 @@ class GovtCvAdminController extends Controller
     public function storeSlot(Request $request): JsonResponse
     {
         $data = $request->validate($this->rules->officeSlot(), $this->rules->messages());
-        $slot = $this->tracker->saveSlot(null, $data);
+        $slot = $this->tracker->saveSlot(Actor::fromRequest($request), null, $data);
 
         return response()->json([
             'success' => true,
@@ -338,7 +339,7 @@ class GovtCvAdminController extends Controller
     {
         $slot = $this->tracker->findSlot($id);
         $data = $request->validate($this->rules->officeSlot($slot, partial: true), $this->rules->messages());
-        $slot = $this->tracker->saveSlot($slot, $data);
+        $slot = $this->tracker->saveSlot(Actor::fromRequest($request), $slot, $data);
 
         return response()->json([
             'success' => true,
@@ -346,10 +347,10 @@ class GovtCvAdminController extends Controller
         ]);
     }
 
-    public function destroySlot(string $id): JsonResponse
+    public function destroySlot(Request $request, string $id): JsonResponse
     {
         $slot = $this->tracker->findSlot($id);
-        $this->tracker->deleteSlot($slot);
+        $this->tracker->deleteSlot(Actor::fromRequest($request), $slot);
 
         return response()->json(['success' => true]);
     }

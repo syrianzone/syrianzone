@@ -8,6 +8,7 @@ use App\Models\GovtOfficial;
 use App\Models\GovtTenure;
 use App\Models\OfficialEntity;
 use App\Support\ArabicPersonName;
+use App\Support\Auth\Actor;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -16,6 +17,8 @@ use Illuminate\Support\Facades\DB;
  */
 final class GovtTenureTracker
 {
+    public function __construct(private readonly GovtCvPolicy $policy) {}
+
     public function findSlot(string $id): GovtOfficeSlot
     {
         return GovtOfficeSlot::find($id) ?? throw GovtCvActionException::notFound('المنصب');
@@ -36,8 +39,10 @@ final class GovtTenureTracker
      *
      * @param  array<string, mixed>  $data
      */
-    public function saveSlot(?GovtOfficeSlot $slot, array $data): GovtOfficeSlot
+    public function saveSlot(Actor $actor, ?GovtOfficeSlot $slot, array $data): GovtOfficeSlot
     {
+        $this->policy->authorize($actor, GovtCvPolicy::SLOTS);
+
         return DB::transaction(function () use ($slot, $data) {
             $titleAr = trim((string) ($data['title_ar'] ?? $slot?->title_ar ?? ''));
             $rawSlug = trim((string) ($data['slug'] ?? $slot?->slug ?? ''));
@@ -80,8 +85,10 @@ final class GovtTenureTracker
         });
     }
 
-    public function deleteSlot(GovtOfficeSlot $slot): void
+    public function deleteSlot(Actor $actor, GovtOfficeSlot $slot): void
     {
+        $this->policy->authorize($actor, GovtCvPolicy::SLOTS);
+
         $count = $slot->tenures()->count();
         if ($count > 0) {
             throw GovtCvActionException::slotInUse($count);
@@ -104,8 +111,10 @@ final class GovtTenureTracker
      *
      * @param  array<string, mixed>  $data
      */
-    public function saveTenure(GovtOfficial $official, ?GovtTenure $tenure, array $data): GovtTenure
+    public function saveTenure(Actor $actor, GovtOfficial $official, ?GovtTenure $tenure, array $data): GovtTenure
     {
+        $this->policy->authorize($actor, GovtCvPolicy::EDIT);
+
         return DB::transaction(function () use ($official, $tenure, $data) {
             $startedAt = array_key_exists('started_at', $data) ? $data['started_at'] : $tenure?->started_at?->format('Y-m-d');
             $endedAt = array_key_exists('ended_at', $data) ? $data['ended_at'] : $tenure?->ended_at?->format('Y-m-d');
@@ -215,8 +224,10 @@ final class GovtTenureTracker
         });
     }
 
-    public function deleteTenure(GovtTenure $tenure): void
+    public function deleteTenure(Actor $actor, GovtTenure $tenure): void
     {
+        $this->policy->authorize($actor, GovtCvPolicy::EDIT);
+
         DB::transaction(function () use ($tenure) {
             $official = $tenure->official;
             $tenure->delete();

@@ -7,9 +7,9 @@ use App\Models\GovtCvEntry;
 use App\Models\GovtEvidenceLink;
 use App\Models\GovtOfficial;
 use App\Models\GovtOfficialAlias;
-use App\Models\User;
 use App\Support\ArabicPersonName;
 use App\Support\ArabicSearch;
+use App\Support\Auth\Actor;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -21,7 +21,10 @@ use Illuminate\Support\Str;
  */
 final class GovtOfficialEditor
 {
-    public function __construct(private readonly GovtTenureTracker $tracker) {}
+    public function __construct(
+        private readonly GovtTenureTracker $tracker,
+        private readonly GovtCvPolicy $policy,
+    ) {}
 
     public function findOfficial(string $id): GovtOfficial
     {
@@ -59,7 +62,28 @@ final class GovtOfficialEditor
      *
      * @param  array<string, mixed>  $data
      */
-    public function saveOfficial(?GovtOfficial $official, array $data, ?User $actor = null): GovtOfficial
+    public function saveOfficial(Actor $actor, ?GovtOfficial $official, array $data): GovtOfficial
+    {
+        $this->policy->authorize($actor, $official === null ? GovtCvPolicy::CREATE : GovtCvPolicy::EDIT);
+
+        return $this->persistOfficial($official, $data);
+    }
+
+    /**
+     * Take an official back to draft. A publish-state change, so it needs the
+     * publish capability like publish() and archive(), not the edit one.
+     */
+    public function unpublish(Actor $actor, GovtOfficial $official): GovtOfficial
+    {
+        $this->policy->authorize($actor, GovtCvPolicy::PUBLISH);
+
+        return $this->persistOfficial($official, ['publish_status' => 'draft']);
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     */
+    private function persistOfficial(?GovtOfficial $official, array $data): GovtOfficial
     {
         return DB::transaction(function () use ($official, $data) {
             if ($official !== null) {
@@ -143,8 +167,10 @@ final class GovtOfficialEditor
         });
     }
 
-    public function publish(GovtOfficial $official): GovtOfficial
+    public function publish(Actor $actor, GovtOfficial $official): GovtOfficial
     {
+        $this->policy->authorize($actor, GovtCvPolicy::PUBLISH);
+
         $official->update([
             'publish_status' => 'published',
             'published_at' => $official->published_at ?? now(),
@@ -154,8 +180,10 @@ final class GovtOfficialEditor
         return $official->fresh();
     }
 
-    public function archive(GovtOfficial $official): GovtOfficial
+    public function archive(Actor $actor, GovtOfficial $official): GovtOfficial
     {
+        $this->policy->authorize($actor, GovtCvPolicy::PUBLISH);
+
         $official->update([
             'publish_status' => 'archived',
             'version' => ((int) $official->version) + 1,
@@ -164,8 +192,10 @@ final class GovtOfficialEditor
         return $official->fresh();
     }
 
-    public function deleteOfficial(GovtOfficial $official): void
+    public function deleteOfficial(Actor $actor, GovtOfficial $official): void
     {
+        $this->policy->authorize($actor, GovtCvPolicy::DELETE);
+
         $official->delete();
     }
 
@@ -173,8 +203,10 @@ final class GovtOfficialEditor
      * Upload a portrait photo for an official to R2 (or local public disk fallback)
      * under `govtcvs/portraits/`.
      */
-    public function uploadPortrait(GovtOfficial $official, UploadedFile $file): GovtOfficial
+    public function uploadPortrait(Actor $actor, GovtOfficial $official, UploadedFile $file): GovtOfficial
     {
+        $this->policy->authorize($actor, GovtCvPolicy::EDIT);
+
         $filename = $official->slug.'-'.Str::lower(Str::random(6)).'.'.$file->extension();
 
         if (config('filesystems.media_disk', 'public') === 'r2' && ! empty(config('filesystems.disks.r2.bucket'))) {
@@ -201,8 +233,10 @@ final class GovtOfficialEditor
      *
      * @param  array<string, mixed>  $data
      */
-    public function saveCvEntry(GovtOfficial $official, ?GovtCvEntry $entry, array $data): GovtCvEntry
+    public function saveCvEntry(Actor $actor, GovtOfficial $official, ?GovtCvEntry $entry, array $data): GovtCvEntry
     {
+        $this->policy->authorize($actor, GovtCvPolicy::EDIT);
+
         return DB::transaction(function () use ($official, $entry, $data) {
             $sortOrder = array_key_exists('sort_order', $data) && $data['sort_order'] !== null
                 ? (int) $data['sort_order']
@@ -233,8 +267,10 @@ final class GovtOfficialEditor
         });
     }
 
-    public function deleteCvEntry(GovtCvEntry $entry): void
+    public function deleteCvEntry(Actor $actor, GovtCvEntry $entry): void
     {
+        $this->policy->authorize($actor, GovtCvPolicy::EDIT);
+
         DB::transaction(function () use ($entry) {
             $official = $entry->official;
             $entry->delete();
@@ -250,8 +286,10 @@ final class GovtOfficialEditor
      *
      * @param  array<int, string>  $orderedIds
      */
-    public function reorderCvEntries(GovtOfficial $official, array $orderedIds): void
+    public function reorderCvEntries(Actor $actor, GovtOfficial $official, array $orderedIds): void
     {
+        $this->policy->authorize($actor, GovtCvPolicy::EDIT);
+
         DB::transaction(function () use ($official, $orderedIds) {
             foreach (array_values($orderedIds) as $index => $entryId) {
                 GovtCvEntry::query()
@@ -268,8 +306,10 @@ final class GovtOfficialEditor
      *
      * @param  array<string, mixed>  $data
      */
-    public function saveEvidenceLink(GovtOfficial $official, ?GovtEvidenceLink $evidence, array $data): GovtEvidenceLink
+    public function saveEvidenceLink(Actor $actor, GovtOfficial $official, ?GovtEvidenceLink $evidence, array $data): GovtEvidenceLink
     {
+        $this->policy->authorize($actor, GovtCvPolicy::EDIT);
+
         return DB::transaction(function () use ($official, $evidence, $data) {
             $tenureId = array_key_exists('tenure_id', $data) ? $data['tenure_id'] : $evidence?->tenure_id;
             if ($tenureId !== null && ! $official->tenures()->whereKey($tenureId)->exists()) {
@@ -305,8 +345,10 @@ final class GovtOfficialEditor
         });
     }
 
-    public function deleteEvidenceLink(GovtEvidenceLink $evidence): void
+    public function deleteEvidenceLink(Actor $actor, GovtEvidenceLink $evidence): void
     {
+        $this->policy->authorize($actor, GovtCvPolicy::EDIT);
+
         $official = $evidence->official;
         $evidence->delete();
         $official?->touch();

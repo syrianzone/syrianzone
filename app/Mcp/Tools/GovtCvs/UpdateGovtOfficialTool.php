@@ -6,6 +6,7 @@ use App\Services\GovtCvs\GovtCvPresenter;
 use App\Services\GovtCvs\GovtCvRules;
 use App\Services\GovtCvs\GovtOfficialEditor;
 use App\Support\Agents\AgentContext;
+use App\Support\Auth\Actor;
 use App\Support\Permissions\PermissionCatalogue;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
@@ -50,7 +51,9 @@ class UpdateGovtOfficialTool extends GovtCvsTool
     {
         $request->validate(['id' => ['required', 'string']]);
 
-        return $this->attempt(function () use ($request, $context) {
+        $actor = Actor::fromAgent($context);
+
+        return $this->attempt(function () use ($request, $context, $actor) {
             $official = $this->findOfficial((string) $request->get('id'));
 
             $rules = app(GovtCvRules::class);
@@ -62,7 +65,7 @@ class UpdateGovtOfficialTool extends GovtCvsTool
 
             unset($data['id']);
 
-            $updated = app(GovtOfficialEditor::class)->saveOfficial($official, $data, $context->user);
+            $updated = app(GovtOfficialEditor::class)->saveOfficial($actor, $official, $data, $context->user);
 
             return Response::structured([
                 'updated' => true,

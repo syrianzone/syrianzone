@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\User;
+use App\Services\Auth\MobileTokenIssuer;
 use App\Support\Agents\TokenAbilities;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Date;
@@ -95,6 +96,19 @@ test('refresh rotates the token and extends its expiry', function () {
 
     freshRequest();
     $this->withToken($new)->getJson('/api/v1/user')->assertOk()->assertJsonPath('id', $user->id);
+});
+
+test('overlapping refreshes of one token mint only one replacement', function () {
+    $user = User::factory()->create();
+    $token = PersonalAccessToken::findToken(mobileTokenFor($user));
+
+    // Both requests authenticated with the same row before either rotated it.
+    $first = app(MobileTokenIssuer::class)->rotate($token);
+    $second = app(MobileTokenIssuer::class)->rotate($token);
+
+    expect($first)->not->toBeNull()
+        ->and($second)->toBeNull()
+        ->and($user->tokens()->pluck('id')->all())->toBe([$first->accessToken->id]);
 });
 
 test('an expired token cannot be refreshed', function () {

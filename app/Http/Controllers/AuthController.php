@@ -204,7 +204,12 @@ class AuthController extends Controller
             return response()->json(['message' => 'يمكن تجديد رموز جلسات التطبيق فقط.'], 403);
         }
 
-        return $this->mobileTokenResponse($user, $tokens->rotate($current));
+        $fresh = $tokens->rotate($current);
+        if ($fresh === null) {
+            return response()->json(['message' => 'Unauthenticated.'], 401);
+        }
+
+        return $this->mobileTokenResponse($user, $fresh);
     }
 
     /** The token exchange and the refresh answer with the same shape. */

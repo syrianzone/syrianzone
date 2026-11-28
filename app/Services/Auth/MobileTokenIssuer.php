@@ -25,20 +25,26 @@ final class MobileTokenIssuer
     }
 
     /**
-     * Replace a live mobile token with a fresh one for the same device. The
-     * old token is deleted in the same transaction, so a refresh never leaves
-     * two valid tokens behind and never leaves the caller with none.
+     * Replace a live mobile token with a fresh one for the same device, or
+     * return null when the token was already rotated or revoked.
+     *
+     * Deleting the old row is the gate: two overlapping refreshes of the same
+     * token both authenticate, but only one DELETE can remove the row, so only
+     * that request mints a replacement. The delete and the insert share a
+     * transaction, so a refresh never leaves two valid tokens behind and never
+     * leaves the caller with none.
      */
-    public function rotate(PersonalAccessToken $current): NewAccessToken
+    public function rotate(PersonalAccessToken $current): ?NewAccessToken
     {
-        return DB::transaction(function () use ($current): NewAccessToken {
+        return DB::transaction(function () use ($current): ?NewAccessToken {
+            if (PersonalAccessToken::whereKey($current->getKey())->delete() !== 1) {
+                return null;
+            }
+
             /** @var User $user */
             $user = $current->tokenable;
 
-            $fresh = $this->issue($user, $current->name);
-            $current->delete();
-
-            return $fresh;
+            return $this->issue($user, $current->name);
         });
     }
 

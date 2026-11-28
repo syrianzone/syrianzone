@@ -7,7 +7,6 @@ use App\Mcp\Tools\AuditedTool;
 use App\Models\Promise;
 use App\Models\PromiseSource;
 use App\Services\Promises\PromiseEditor;
-use App\Support\Agents\AgentContext;
 use App\Support\Permissions\PermissionCatalogue;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Response;
@@ -18,9 +17,11 @@ use Laravel\Mcp\ResponseFactory;
  *
  * Each tool needs exactly the capability its dashboard route needs, and the
  * domain rules live in App\Services\Promises, shared with the dashboard. The
- * one thing a tool must add is the token: a service that asks whether the
- * actor may rule is told by mayRule(), never by the user row alone, so a token
- * without `promises.rule` cannot reach a verdict through a side effect.
+ * one thing a tool must add is the token: it passes Actor::fromAgent(), so when
+ * a service asks whether the actor may rule, the answer is the token's
+ * abilities and the owner's capabilities together, never the user row alone,
+ * and a token without `promises.rule` cannot reach a verdict through a side
+ * effect.
  */
 abstract class PromisesTool extends AuditedTool
 {
@@ -66,12 +67,6 @@ abstract class PromisesTool extends AuditedTool
     protected function findPromise(string $id): Promise
     {
         return app(PromiseEditor::class)->find($id);
-    }
-
-    /** Whether this agent may rule on promises: its user AND its token. */
-    protected function mayRule(AgentContext $context): bool
-    {
-        return $context->can(PermissionCatalogue::PROMISES_RULE);
     }
 
     /**

@@ -6,6 +6,7 @@ use App\Services\Promises\PromiseModerationService;
 use App\Services\Promises\PromisePresenter;
 use App\Services\Promises\PromiseRules;
 use App\Support\Agents\AgentContext;
+use App\Support\Auth\Actor;
 use App\Support\Permissions\PermissionCatalogue;
 use App\Support\RejectionReason;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
@@ -48,10 +49,12 @@ class RejectPromiseTool extends PromisesTool
     {
         $rules = app(PromiseRules::class);
         $validated = $request->validate(['id' => 'required|string', ...$rules->reason()], $rules->messages());
+        $actor = Actor::fromAgent($context);
 
-        return $this->attempt(function () use ($validated, $context) {
+        return $this->attempt(function () use ($validated, $actor) {
             $promise = app(PromiseModerationService::class)->reject(
-                $this->findPromise($validated['id']), $context->user, $validated['reason'] ?? null,
+                $actor,
+                $this->findPromise($validated['id']), $validated['reason'] ?? null,
             );
 
             return Response::structured([

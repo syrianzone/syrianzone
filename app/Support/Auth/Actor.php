@@ -28,6 +28,8 @@ final class Actor
 
     public const CHANNEL_AGENT = 'agent';
 
+    public const CHANNEL_SYSTEM = 'system';
+
     private function __construct(
         public readonly ?User $user,
         public readonly string $channel,
@@ -50,6 +52,19 @@ final class Actor
         return new self($context->user, self::CHANNEL_AGENT, $context->tokenId(), $context);
     }
 
+    /**
+     * A trusted internal caller that has already decided the write is allowed
+     * under its own rule: a console import, or a visitor flow such as a
+     * signed-in visitor's promise suggestion, which may create a pending
+     * record without any staff capability. Passes every capability check, so
+     * use it only where that rule is enforced, and name the user the write is
+     * made for (if any) so authorship is still recorded.
+     */
+    public static function system(?User $onBehalfOf = null): self
+    {
+        return new self($onBehalfOf, self::CHANNEL_SYSTEM, null);
+    }
+
     public function id(): ?int
     {
         return $this->user?->id;
@@ -57,6 +72,10 @@ final class Actor
 
     public function can(string $capability): bool
     {
+        if ($this->channel === self::CHANNEL_SYSTEM) {
+            return true;
+        }
+
         if ($this->agent !== null) {
             return $this->agent->can($capability);
         }

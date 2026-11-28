@@ -6,7 +6,7 @@ use App\Exceptions\Promises\PromiseActionException;
 use App\Models\Promise;
 use App\Models\PromiseReport;
 use App\Models\PromiseSpeaker;
-use App\Models\User;
+use App\Support\Auth\Actor;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -32,11 +32,17 @@ use Illuminate\Support\Facades\DB;
  */
 class PromiseModerationService
 {
-    public function __construct(private readonly PromiseEditor $editor) {}
+    public function __construct(
+        private readonly PromiseEditor $editor,
+        private readonly PromisePolicy $policy,
+    ) {}
 
-    public function publish(Promise $promise, User $reviewer, bool $mayRule = false): Promise
+    public function publish(Actor $actor, Promise $promise): Promise
     {
-        return DB::transaction(function () use ($promise, $reviewer, $mayRule) {
+        $this->policy->authorize($actor, PromisePolicy::REVIEW);
+        $reviewer = $actor->user;
+
+        return DB::transaction(function () use ($promise, $reviewer, $actor) {
             $promise = Promise::query()->lockForUpdate()->find($promise->id)
                 ?? throw PromiseActionException::notFound();
 
@@ -52,7 +58,7 @@ class PromiseModerationService
                 throw PromiseActionException::speakerNotApproved();
             }
             if ($speaker->status === 'pending') {
-                $this->approveSpeaker($speaker, $reviewer);
+                $this->approveSpeaker($actor, $speaker);
             }
 
             foreach ($promise->coSpeakerRows()->get() as $coRow) {
@@ -61,7 +67,7 @@ class PromiseModerationService
                     throw PromiseActionException::speakerNotApproved();
                 }
                 if ($coSpeaker->status === 'pending') {
-                    $this->approveSpeaker($coSpeaker, $reviewer);
+                    $this->approveSpeaker($actor, $coSpeaker);
                 }
             }
 
@@ -77,15 +83,18 @@ class PromiseModerationService
                 'rejection_reason' => null,
             ]);
 
-            $this->editor->postponeRestatedOriginal($promise->fresh(), $reviewer, $mayRule);
+            $this->editor->postponeRestatedOriginal($actor, $promise->fresh());
 
             return $promise->fresh();
         });
     }
 
     /** Take a published promise off the public site. It keeps its number. */
-    public function unpublish(Promise $promise, User $reviewer): Promise
+    public function unpublish(Actor $actor, Promise $promise): Promise
     {
+        $this->policy->authorize($actor, PromisePolicy::REVIEW);
+        $reviewer = $actor->user;
+
         return DB::transaction(function () use ($promise, $reviewer) {
             $promise = Promise::query()->lockForUpdate()->find($promise->id)
                 ?? throw PromiseActionException::notFound();
@@ -104,8 +113,11 @@ class PromiseModerationService
         });
     }
 
-    public function reject(Promise $promise, User $reviewer, ?string $reason = null): Promise
+    public function reject(Actor $actor, Promise $promise, ?string $reason = null): Promise
     {
+        $this->policy->authorize($actor, PromisePolicy::REVIEW);
+        $reviewer = $actor->user;
+
         return DB::transaction(function () use ($promise, $reviewer, $reason) {
             $promise = Promise::query()->lockForUpdate()->find($promise->id)
                 ?? throw PromiseActionException::notFound();
@@ -125,8 +137,11 @@ class PromiseModerationService
         });
     }
 
-    public function approveSpeaker(PromiseSpeaker $speaker, User $reviewer): PromiseSpeaker
+    public function approveSpeaker(Actor $actor, PromiseSpeaker $speaker): PromiseSpeaker
     {
+        $this->policy->authorize($actor, PromisePolicy::REVIEW);
+        $reviewer = $actor->user;
+
         return DB::transaction(function () use ($speaker, $reviewer) {
             $speaker = $this->lockPendingSpeaker($speaker);
 
@@ -141,8 +156,11 @@ class PromiseModerationService
         });
     }
 
-    public function rejectSpeaker(PromiseSpeaker $speaker, User $reviewer, ?string $reason = null): PromiseSpeaker
+    public function rejectSpeaker(Actor $actor, PromiseSpeaker $speaker, ?string $reason = null): PromiseSpeaker
     {
+        $this->policy->authorize($actor, PromisePolicy::REVIEW);
+        $reviewer = $actor->user;
+
         return DB::transaction(function () use ($speaker, $reviewer, $reason) {
             $speaker = $this->lockPendingSpeaker($speaker);
 
@@ -166,19 +184,24 @@ class PromiseModerationService
      * carrying the reporter's source; an accepted error report is closed and
      * the editor fixes the promise itself.
      */
-    public function acceptReport(PromiseReport $report, User $reviewer, ?string $note = null): PromiseReport
+    public function acceptReport(Actor $actor, PromiseReport $report, ?string $note = null): PromiseReport
     {
+        $this->policy->authorize($actor, PromisePolicy::REVIEW);
+        $reviewer = $actor->user;
+
         return DB::transaction(function () use ($report, $reviewer, $note) {
             $report = $this->lockPendingReport($report);
             $promise = $report->promise ?? throw PromiseActionException::notFound();
 
             if ($report->kind === 'progress') {
-                $this->editor->addUpdate($promise, [
+                // Accepting a report is a review decision, already authorized
+                // above; recording it as an update must not also need edit.
+                $this->editor->addUpdate(Actor::system($reviewer), $promise, [
                     'type' => $report->source_url ? 'progress' : 'note',
                     'happened_on' => $report->created_at->timezone(Promise::timezone())->format('Y-m-d'),
                     'body' => $note ?: $report->body,
                     'source_url' => $report->source_url,
-                ], $reviewer);
+                ]);
             }
 
             $report->update([
@@ -192,8 +215,11 @@ class PromiseModerationService
         });
     }
 
-    public function dismissReport(PromiseReport $report, User $reviewer, ?string $note = null): PromiseReport
+    public function dismissReport(Actor $actor, PromiseReport $report, ?string $note = null): PromiseReport
     {
+        $this->policy->authorize($actor, PromisePolicy::REVIEW);
+        $reviewer = $actor->user;
+
         return DB::transaction(function () use ($report, $reviewer, $note) {
             $report = $this->lockPendingReport($report);
 

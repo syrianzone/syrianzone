@@ -2,11 +2,13 @@
 
 namespace App\Services\Promises;
 
+use App\Models\GovtOfficial;
 use App\Models\Promise;
 use App\Models\PromiseReport;
 use App\Models\PromiseSector;
 use App\Models\PromiseSpeaker;
 use App\Models\PromiseUpdate;
+use App\Support\Facts;
 use App\Support\Governorates;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
@@ -155,6 +157,18 @@ class PromisePresenter
             : null;
 
         $card = $this->card($promise, $today);
+        $speakers = collect([$promise->speaker, ...$promise->coSpeakerRows->pluck('speaker')->all()])
+            ->filter(fn ($s) => $s instanceof PromiseSpeaker)
+            ->values();
+        $officialSlugs = $this->resolveOfficialSlugsForSpeakers($speakers);
+
+        if ($card['speaker']['id'] !== null) {
+            $card['speaker']['officialSlug'] = $officialSlugs[$card['speaker']['id']] ?? null;
+        }
+        if ($card['institution'] !== null) {
+            $card['institution']['ministrySlug'] = $this->ministrySlugForEntityId((string) $card['institution']['id']);
+        }
+
         $card['coSpeakers'] = $promise->coSpeakerRows
             ->map(fn ($row) => [
                 'id' => $row->speaker?->id,
@@ -162,6 +176,7 @@ class PromisePresenter
                 'title' => $row->speaker_title ?: $row->speaker?->title,
                 'image' => $row->speaker?->resolvedImage(),
                 'xHandle' => $row->speaker?->resolvedXHandle(),
+                'officialSlug' => $row->speaker?->id ? ($officialSlugs[$row->speaker->id] ?? null) : null,
             ])
             ->filter(fn (array $s) => $s['id'] !== null)
             ->values()
@@ -467,5 +482,100 @@ class PromisePresenter
             in_array($card['state'], Promise::openStatuses(), true) => [2, -$card['daysSince']],
             default => [3, -strtotime((string) ($card['resolvedAt'] ?? $card['statementDate']))],
         };
+    }
+
+    /**
+     * Resolve published GovtOfficial slugs for a collection of PromiseSpeakers in one query.
+     *
+     * @param  Collection<int, PromiseSpeaker>  $speakers
+     * @return array<string, string> speaker_id => govt_official.slug
+     */
+    private function resolveOfficialSlugsForSpeakers(Collection $speakers): array
+    {
+        if ($speakers->isEmpty()) {
+            return [];
+        }
+
+        $speakerIds = $speakers->pluck('id')->filter()->values()->all();
+        $entityIds = $speakers->pluck('official_entity_id')->filter()->unique()->values()->all();
+        $candidateIds = $speakers->pluck('candidate_id')->filter()->unique()->values()->all();
+        $houseMemberIds = $speakers->pluck('house_member_id')->filter()->unique()->values()->all();
+
+        try {
+            $officials = GovtOfficial::published()
+                ->where(function ($q) use ($speakerIds, $entityIds, $candidateIds, $houseMemberIds): void {
+                    $q->whereIn('promise_speaker_id', $speakerIds);
+                    if ($entityIds !== []) {
+                        $q->orWhereIn('official_entity_id', $entityIds);
+                    }
+                    if ($candidateIds !== []) {
+                        $q->orWhereIn('candidate_id', $candidateIds);
+                    }
+                    if ($houseMemberIds !== []) {
+                        $q->orWhereIn('house_member_id', $houseMemberIds);
+                    }
+                })
+                ->get(['slug', 'promise_speaker_id', 'official_entity_id', 'candidate_id', 'house_member_id']);
+        } catch (\Throwable) {
+            return [];
+        }
+
+        $bySpeakerId = [];
+        $byEntityId = [];
+        $byCandidateId = [];
+        $byHouseMemberId = [];
+
+        foreach ($officials as $official) {
+            if ($official->promise_speaker_id) {
+                $bySpeakerId[$official->promise_speaker_id] ??= $official->slug;
+            }
+            if ($official->official_entity_id) {
+                $byEntityId[$official->official_entity_id] ??= $official->slug;
+            }
+            if ($official->candidate_id) {
+                $byCandidateId[$official->candidate_id] ??= $official->slug;
+            }
+            if ($official->house_member_id) {
+                $byHouseMemberId[$official->house_member_id] ??= $official->slug;
+            }
+        }
+
+        $resolved = [];
+        foreach ($speakers as $speaker) {
+            $slug = $bySpeakerId[$speaker->id]
+                ?? ($speaker->official_entity_id ? ($byEntityId[$speaker->official_entity_id] ?? null) : null)
+                ?? ($speaker->candidate_id ? ($byCandidateId[$speaker->candidate_id] ?? null) : null)
+                ?? ($speaker->house_member_id ? ($byHouseMemberId[$speaker->house_member_id] ?? null) : null);
+
+            if ($slug !== null) {
+                $resolved[$speaker->id] = $slug;
+            }
+        }
+
+        return $resolved;
+    }
+
+    /**
+     * Map an OfficialEntity id to its canonical `/ministries/{slug}` slug,
+     * preferring current ministries when an entity id is shared with a historical one.
+     */
+    private function ministrySlugForEntityId(string $entityId): ?string
+    {
+        $fallback = null;
+        foreach (Facts::ministries()['ministries'] as $ministry) {
+            if (($ministry['official_entity_id'] ?? null) !== $entityId) {
+                continue;
+            }
+            $slug = $ministry['slug'] ?? null;
+            if (! is_string($slug) || $slug === '') {
+                continue;
+            }
+            if (($ministry['status'] ?? null) === 'current') {
+                return $slug;
+            }
+            $fallback ??= $slug;
+        }
+
+        return $fallback;
     }
 }

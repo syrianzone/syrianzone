@@ -35,7 +35,7 @@ export default function Index({
   return (
     <MainLayout>
       <MuslimShell
-        title={initialCityName ? `مواقيت الصلاة في ${initialCityName}` : 'مواقيت الصلاة'}
+        title={initialCityName ? `مواقيت الصلاة في ${initialCityName} اليوم` : 'مواقيت الصلاة في سوريا اليوم'}
         icon={MuslimIcon}
         width="default"
       >

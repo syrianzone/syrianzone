@@ -39,7 +39,7 @@ test('ramadan city preview builds photo card and canonical metadata', function (
     $meta = SeoMeta::resolve(Request::create('/muslim/ramadan/damascus', 'GET'));
     $card = Previews::cardSource('ramadan')?->card('damascus');
 
-    expect($meta['title'])->toBe('إمساكية رمضان 2027 في دمشق | الركن الإسلامي')
+    expect($meta['title'])->toStartWith('إمساكية رمضان 1448 / 2027 في دمشق: مواعيد الإمساك والإفطار والفجر والمغرب')
         ->and($meta['og_title'])->toBe('إمساكية رمضان 2027 في دمشق')
         ->and($meta['canonical'])->toBe(rtrim((string) config('seo.base_url'), '/').'/muslim/ramadan/damascus')
         ->and($card)->not->toBeNull()

@@ -7,8 +7,8 @@ import { Button } from "@/Components/ui/button";
 import { Label } from "@/Components/ui/label";
 import { ScrollArea } from "@/Components/ui/scroll-area";
 import { confirmDialog } from '@/Lib/confirm';
-import BrandShareFrame, { MADAR_DISPLAY_FONT } from '@/Components/share/BrandShareFrame';
 import ShareImageDialog from '@/Components/share/ShareImageDialog';
+import AlignmentShareCard from './_components/AlignmentShareCard';
 
 interface Dot {
     id: number;
@@ -596,53 +596,7 @@ export default function CompassClient() {
                     </Button>
                 }
                 renderCard={({ themeId, cardRef }) => (
-                    <BrandShareFrame
-                        ref={cardRef}
-                        id="alignment-share-card"
-                        themeId={themeId}
-                        moduleLabel="البوصلة المخصصة"
-                        shareUrl="syrian.zone/alignment"
-                        format="auto"
-                        width={460}
-                    >
-                        {(tokens) => (
-                            <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-                                <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 10 }}>
-                                    <div
-                                        style={{
-                                            fontFamily: MADAR_DISPLAY_FONT,
-                                            fontSize: 22,
-                                            fontWeight: 900,
-                                            color: tokens.ink,
-                                            lineHeight: 1.25,
-                                        }}
-                                    >
-                                        البوصلة السياسية
-                                    </div>
-                                    <span style={{ fontSize: 12.5, fontWeight: 700, color: tokens.muted }}>
-                                        {axes.top} / {axes.bottom}
-                                    </span>
-                                </div>
-
-                                <div
-                                    style={{
-                                        borderRadius: 12,
-                                        overflow: 'hidden',
-                                        border: `1px solid ${tokens.border}`,
-                                        backgroundColor: tokens.card,
-                                    }}
-                                >
-                                    {compassSnapshotUrl && (
-                                        <img
-                                            src={compassSnapshotUrl}
-                                            alt="معاينة البوصلة السياسية"
-                                            style={{ width: '100%', height: 'auto', display: 'block' }}
-                                        />
-                                    )}
-                                </div>
-                            </div>
-                        )}
-                    </BrandShareFrame>
+                    <AlignmentShareCard ref={cardRef} axes={axes} compassSnapshotUrl={compassSnapshotUrl} themeId={themeId} />
                 )}
             />
         </div>

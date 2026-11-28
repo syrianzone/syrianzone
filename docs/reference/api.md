@@ -86,7 +86,7 @@ Used by native mobile clients (Flutter iOS/Android):
     "avatar_url": "https://cdn.syrian.zone/avatars/42/avatar.webp",
     "permissions": [],
     "effective_permissions": [],
-    "permission_scopes": [],
+    "permission_scopes": {},
     "transit_scope": null,
     "settings": {
       "theme": "dark",
@@ -931,7 +931,7 @@ They are not JSON endpoints — an over-long field comes back as the standard
 - **Promises (`promises_admin`, `/api/v1/admin/promises/*`)**:
   - Promise CRUD and the review queue: `POST /promises` (`promises.create`), `PUT /promises/{id}` (`promises.edit`), `DELETE /promises/{id}` (`promises.delete`), `POST /promises/{id}/publish|unpublish|reject` (`promises.review`), `POST /promises/{id}/status` + `DELETE /promises/{id}/status/{updateId}` (`promises.rule`), `POST /promises/{promise}/reschedule` (`promises.rule`), `POST /promises/{id}/updates` + `DELETE /promises/{id}/updates/{updateId}` (`promises.edit`), `POST /promises/{id}/upload-image` (`promises.edit`).
   - Sub-resources (`promises.speakers` unless noted): `/promises/sectors[/{id}]` incl. `reorder` and `toggle`, `/promises/speakers[/{id}]` incl. `upload-image` and `search`; the review verdicts `POST /promises/speakers/{id}/approve|reject` and `POST /promises/reports/{id}/accept|dismiss` take `promises.review`.
-- **Users & Permissions Admin (`routes/admin-users.php` & `routes/admin-api.php`)**:
+- **Users & Permissions Admin (`routes/admin-users.php` & `routes/web.php`)**:
   - Ban / unban (`users_admin:users.ban`): `PATCH /api/v1/admin/users/{id}/ban` (legacy alias `POST /api/v1/admin/users/{id}/toggle-ban`).
   - User CRUD (`superadmin`, `FirstPartyAdminTransport`, `throttle:120,1`, via `UsersAdminController`): `POST /api/v1/admin/users`, `PUT /api/v1/admin/users/{id}`, `DELETE /api/v1/admin/users/{id}`, `POST /api/v1/admin/users/{id}/restore`.
 - **Civic Datasets Admin CRUD (`routes/admin-api-civic-crud.php`, `superadmin`, `FirstPartyAdminTransport`)**:

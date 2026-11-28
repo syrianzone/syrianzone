@@ -64,5 +64,8 @@ Social preview cards share the same brand tokens and icon catalogue so links on 
    - Covered by `scripts/og/og.test.ts` and `SeoMeta` (see [guidelines/seo.md](../guidelines/seo.md)).
 2. **Answers & X automation cards (`scripts/answers-card/`)**:
    - `scripts/answers-card/render.mjs` renders branded Arabic PNG cards for `@SyrianZone` social posts, verified by `node --test scripts/answers-card/render.test.mjs` in `scripts/gate.sh`.
+   - `scripts/tierlist-card/render.mjs` renders the weekly/monthly top-3 and bottom-3 cards. Each average is shown with the tier it falls in (the floors of `VotingService::TIER_MINIMUMS`, in the board's colours read from `Domain/polls/tiers.ts`) and its vote count.
+   - Both use the same header as the link previews (logo, hairline, section), a flat ground and hairline sections; links inside an answer print as their short address (`instagram.com/…`) without tracking parameters.
 3. **In-browser share cards (`Components/share/`)**:
-   - Interactive features (e.g. FakeNewsTest, Compass, Promises) wrap results in `BrandShareFrame` and export client-side PNGs via `ShareImageDialog` + `Lib/exportElementAsPng.ts`.
+   - Interactive features (Compass, FakeNewsTest, Priorities, Promises, poll charts, the Alignment generator) wrap results in `BrandShareFrame` and export client-side PNGs via `ShareImageDialog` + `Lib/exportElementAsPng.ts`; the tier list draws its PNG on a canvas (`Domain/polls/exportTierList.ts`).
+   - They follow the link-preview language: the logo with the section after a hairline, Beiruti titles (`MADAR_DISPLAY_WEIGHT`, 800, the face's own range), hairline-separated sections instead of nested boxes, `ShareNode`/`ShareFacts` for the saffron node, and an address-only footer. Colours come from `resolveShareBrandTokens()`, which reads `resources/og/tokens.json`, so a downloaded image and a link preview use one palette.

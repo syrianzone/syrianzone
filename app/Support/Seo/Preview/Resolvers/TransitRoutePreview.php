@@ -7,6 +7,8 @@ use App\Models\Route;
 use App\Support\Facts;
 use App\Support\Seo\Og\CardSource;
 use App\Support\Seo\Og\RecordCard;
+use App\Support\Seo\Og\TransitLines;
+use App\Support\Seo\Preview\Arabic;
 use App\Support\Seo\Preview\DescribesCards;
 use App\Support\Seo\Preview\Preview;
 use App\Support\Seo\Preview\PreviewResolver;
@@ -76,17 +78,41 @@ final class TransitRoutePreview implements CardSource, PreviewResolver
 
     private function describe(Route $route): RecordCard
     {
+        $colour = self::routeColour((int) $route->color_index);
+
+        // The route drawn from its real path, over the other lines of its city.
+        $lines = TransitLines::forCity((string) $route->city_id, Facts::transit()['route_palette']);
+        $focus = array_search((string) $route->id, array_column($lines, 'id'), true);
+        $stops = TransitLines::stops($route);
+
+        $pills = [['label' => $route->city->name_ar]];
+        if ($stops !== []) {
+            $pills[] = ['label' => count($stops).' '.Arabic::counted(count($stops), ['one' => 'موقف', 'two' => 'موقفان', 'few' => 'مواقف', 'many' => 'موقفاً'])];
+        }
+        if ($focus !== false) {
+            $km = TransitLines::kilometres($lines[$focus]['points']);
+            if ($km >= 0.5) {
+                $pills[] = ['label' => 'نحو '.($km < 10 ? number_format($km, 1) : (string) round($km)).' كم'];
+            }
+        }
+
+        // Without its geometry the renderer draws the section icon instead.
+        $art = ['type' => 'route', 'colour' => $colour, 'icon' => 'transit'];
+        if ($focus !== false) {
+            $art += [
+                'lines' => array_map(fn (array $line) => ['colour' => $line['colour'], 'points' => $line['points']], $lines),
+                'focus' => $focus,
+                'stops' => $stops,
+            ];
+        }
+
         return new RecordCard(self::cardType(), (string) $route->id, [
             'kind' => 'split',
             'url' => $this->address('/transit/city/'.$route->city_id),
-            'kicker' => ['icon' => 'transit', 'label' => 'ترانزيت'],
-            'pills' => [
-                ['label' => $route->city->name_ar, 'glyph' => 'MapPin'],
-                ['label' => 'خط نقل عام', 'glyph' => 'Bus'],
-            ],
+            'kicker' => ['icon' => 'transit', 'label' => 'ترانزيت سوريا'],
+            'pills' => $pills,
             'title' => $route->name_ar,
-            // A line in the colour this route has on the map.
-            'art' => ['type' => 'route', 'colour' => self::routeColour((int) $route->color_index)],
+            'art' => $art,
         ]);
     }
 

@@ -33,6 +33,7 @@ export interface GovernorateHubItem {
     name_ar: string;
     name_en: string;
     pcode: string;
+    national_id_prefix?: string;
     centre_ar: string;
     area_sqkm: number | null;
     icon_path: string | null;
@@ -164,6 +165,7 @@ export interface GovernorateShowProps {
         name_ar: string;
         name_en: string;
         pcode: string;
+        national_id_prefix?: string;
         lat: number;
         lng: number;
         centre_ar: string;

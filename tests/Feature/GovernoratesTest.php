@@ -259,6 +259,34 @@ test('crossing detail page receives its parent governorate prop for cross-linkin
             ->where('governorate.nameAr', 'إدلب'));
 });
 
+test('governorates hub and detail pages expose verified 01-14 national ID prefixes and FAQ schema', function () {
+    $this->get('/governorates')
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->component('Governorates/Index')
+            ->has('governorates', 14)
+            ->where('governorates.0.national_id_prefix', '01')
+        );
+
+    $this->get('/governorates/aleppo')
+        ->assertOk()
+        ->assertSee('ما هو رمز محافظة حلب في الرقم الوطني السوري؟', false)
+        ->assertSee('رمز محافظة حلب في الرقم الوطني السوري هو 02', false)
+        ->assertInertia(fn ($page) => $page
+            ->component('Governorates/Show')
+            ->where('governorate.id', 'aleppo')
+            ->where('governorate.national_id_prefix', '02')
+        );
+
+    $this->get('/governorates/rural-damascus')
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->component('Governorates/Show')
+            ->where('governorate.id', 'rural-damascus')
+            ->where('governorate.national_id_prefix', '03')
+        );
+});
+
 test('phonebook matching maps district cities and regional entries without confusing Damascus and Rural Damascus', function () {
     fakeAladhanFailure();
 

@@ -289,10 +289,10 @@ final class GovAppPreview implements CardSource, PreviewResolver
         $links = is_array($app->links) ? $app->links : [];
         $pills = [];
         if (! empty($links['android'])) {
-            $pills[] = ['label' => 'أندرويد', 'tone' => 'primary'];
+            $pills[] = ['label' => 'أندرويد'];
         }
         if (! empty($links['apple'])) {
-            $pills[] = ['label' => 'آيفون', 'tone' => 'primary'];
+            $pills[] = ['label' => 'آيفون'];
         }
         if (! empty($links['official'])) {
             $pills[] = ['label' => 'الموقع الرسمي'];

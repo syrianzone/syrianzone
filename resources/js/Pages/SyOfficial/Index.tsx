@@ -24,8 +24,12 @@ import { useDirectory, type DirectoryFacet } from '@/Components/directory/useDir
 import { useProgressiveList } from '@/Lib/useProgressiveList';
 import { PageBody, PageHeader } from '@/Components/layout';
 
+type SyOfficialEntity = OfficialEntity & {
+    ministry_slug?: string | null;
+};
+
 interface SyOfficialClientProps {
-    initialData: OfficialEntity[];
+    initialData: SyOfficialEntity[];
     categories?: OfficialCategory[];
 }
 
@@ -126,7 +130,7 @@ export default function SyOfficialIndex({ initialData = [], categories = [] }: S
         return [{ key: 'all', label_ar: 'الكل', label_en: 'All' }, ...dynamicCats];
     }, [categories]);
 
-    const facets = useMemo<DirectoryFacet<OfficialEntity>[]>(() => [{
+    const facets = useMemo<DirectoryFacet<SyOfficialEntity>[]>(() => [{
         key: 'category',
         label: 'التصنيف',
         options: categoryList
@@ -135,7 +139,7 @@ export default function SyOfficialIndex({ initialData = [], categories = [] }: S
         valueOf: (item) => item.category,
     }], [categoryList, language]);
 
-    const directory = useDirectory<OfficialEntity>({
+    const directory = useDirectory<SyOfficialEntity>({
         items: initialData,
         searchText: entitySearchText,
         facets,
@@ -161,7 +165,7 @@ export default function SyOfficialIndex({ initialData = [], categories = [] }: S
 
     const orderedFiltered = useMemo(() => {
         if (currentCategory !== 'all') return filteredData;
-        const result: OfficialEntity[] = [];
+        const result: SyOfficialEntity[] = [];
         categoryList.forEach(cat => {
             if (cat.key !== 'all') {
                 result.push(...filteredData.filter(item => item.category === cat.key));
@@ -181,7 +185,7 @@ export default function SyOfficialIndex({ initialData = [], categories = [] }: S
             return { [currentCategory]: progressive.visibleItems };
         }
 
-        const groups: { [key: string]: OfficialEntity[] } = {};
+        const groups: { [key: string]: SyOfficialEntity[] } = {};
         categoryList.forEach(cat => {
             if (cat.key !== 'all') {
                 groups[cat.key] = progressive.visibleItems.filter(item => item.category === cat.key);
@@ -437,7 +441,16 @@ export default function SyOfficialIndex({ initialData = [], categories = [] }: S
                                                     <CardContent className="p-3.5 text-center flex-1 flex flex-col justify-between">
                                                         <div>
                                                             <h3 lang={contentLang} dir={contentDir} className="font-bold text-sm sm:text-base text-foreground mb-1.5 leading-snug line-clamp-2 group-hover:text-primary transition-colors">
-                                                                {language === 'ar' ? item.name_ar : item.name}
+                                                                {item.ministry_slug ? (
+                                                                    <Link
+                                                                        href={`/ministries/${item.ministry_slug}`}
+                                                                        className="rounded-xs underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                                                    >
+                                                                        {language === 'ar' ? item.name_ar : item.name}
+                                                                    </Link>
+                                                                ) : (
+                                                                    language === 'ar' ? item.name_ar : item.name
+                                                                )}
                                                             </h3>
                                                             {(item.description || item.description_ar) && (
                                                                 <p lang={contentLang} dir={contentDir} className="text-xs text-muted-foreground leading-relaxed line-clamp-2 mb-3">
@@ -446,26 +459,38 @@ export default function SyOfficialIndex({ initialData = [], categories = [] }: S
                                                             )}
                                                         </div>
 
-                                                        {nonEmptySocials(item).length > 0 && (
-                                                            <div className="flex flex-wrap justify-center gap-1.5 pt-1">
-                                                                {nonEmptySocials(item).map(([plat, url]) => {
-                                                                    const visual = socialVisual(plat);
-                                                                    return (
-                                                                        <a
-                                                                            key={plat}
-                                                                            href={url}
-                                                                            target="_blank"
-                                                                            rel="noopener noreferrer"
-                                                                            className={`p-1.5 rounded-lg border border-border/50 bg-muted/50 text-muted-foreground transition-all duration-200 hover:scale-105 shadow-2xs ${visual.hoverClass}`}
-                                                                            title={socialPlatformLabel(plat, language === 'ar' ? 'ar' : 'en')}
-                                                                            aria-label={socialLinkLabel(plat, item)}
-                                                                        >
-                                                                            <visual.Icon className={`w-4 h-4 ${visual.iconClass}`} aria-hidden="true" />
-                                                                        </a>
-                                                                    );
-                                                                })}
-                                                            </div>
-                                                        )}
+                                                        <div className="space-y-2 pt-1">
+                                                            {nonEmptySocials(item).length > 0 && (
+                                                                <div className="flex flex-wrap justify-center gap-1.5">
+                                                                    {nonEmptySocials(item).map(([plat, url]) => {
+                                                                        const visual = socialVisual(plat);
+                                                                        return (
+                                                                            <a
+                                                                                key={plat}
+                                                                                href={url}
+                                                                                target="_blank"
+                                                                                rel="noopener noreferrer"
+                                                                                className={`p-1.5 rounded-lg border border-border/50 bg-muted/50 text-muted-foreground transition-all duration-200 hover:scale-105 shadow-2xs ${visual.hoverClass}`}
+                                                                                title={socialPlatformLabel(plat, language === 'ar' ? 'ar' : 'en')}
+                                                                                aria-label={socialLinkLabel(plat, item)}
+                                                                            >
+                                                                                <visual.Icon className={`w-4 h-4 ${visual.iconClass}`} aria-hidden="true" />
+                                                                            </a>
+                                                                        );
+                                                                    })}
+                                                                </div>
+                                                            )}
+                                                            {item.ministry_slug && (
+                                                                <Link
+                                                                    href={`/ministries/${item.ministry_slug}`}
+                                                                    aria-label={language === 'ar' ? `ملف ${item.name_ar || item.name}` : `Profile — ${item.name}`}
+                                                                    className="inline-flex items-center justify-center gap-0.5 rounded-xs text-xs font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                                                >
+                                                                    <span>{language === 'ar' ? 'ملف الجهة' : 'Ministry profile'}</span>
+                                                                    <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
+                                                                </Link>
+                                                            )}
+                                                        </div>
                                                     </CardContent>
                                                 </Card>
                                             ))}
@@ -495,9 +520,20 @@ export default function SyOfficialIndex({ initialData = [], categories = [] }: S
                                                     />
                                                 </div>
                                                 <div className="min-w-0">
-                                                    <span lang={contentLang} dir={contentDir} className="block text-foreground font-semibold text-sm leading-snug">
-                                                        {language === 'ar' ? item.name_ar : item.name}
-                                                    </span>
+                                                    {item.ministry_slug ? (
+                                                        <Link
+                                                            href={`/ministries/${item.ministry_slug}`}
+                                                            lang={contentLang}
+                                                            dir={contentDir}
+                                                            className="block rounded-xs text-foreground font-semibold text-sm leading-snug underline-offset-4 hover:text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                                        >
+                                                            {language === 'ar' ? item.name_ar : item.name}
+                                                        </Link>
+                                                    ) : (
+                                                        <span lang={contentLang} dir={contentDir} className="block text-foreground font-semibold text-sm leading-snug">
+                                                            {language === 'ar' ? item.name_ar : item.name}
+                                                        </span>
+                                                    )}
                                                     <span className="block text-[11px] text-muted-foreground mt-0.5 truncate">
                                                         {getCategoryLabel(item.category)}
                                                     </span>
@@ -574,7 +610,18 @@ export default function SyOfficialIndex({ initialData = [], categories = [] }: S
                                                         }}
                                                     />
                                                 </div>
-                                                <span lang={contentLang} dir={contentDir} className="text-foreground font-semibold text-sm">{language === 'ar' ? item.name_ar : item.name}</span>
+                                                {item.ministry_slug ? (
+                                                    <Link
+                                                        href={`/ministries/${item.ministry_slug}`}
+                                                        lang={contentLang}
+                                                        dir={contentDir}
+                                                        className="rounded-xs text-foreground font-semibold text-sm underline-offset-4 hover:text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                                    >
+                                                        {language === 'ar' ? item.name_ar : item.name}
+                                                    </Link>
+                                                ) : (
+                                                    <span lang={contentLang} dir={contentDir} className="text-foreground font-semibold text-sm">{language === 'ar' ? item.name_ar : item.name}</span>
+                                                )}
                                             </div>
                                         </TableCell>
                                         <TableCell>
@@ -669,7 +716,15 @@ export default function SyOfficialIndex({ initialData = [], categories = [] }: S
                                 const website = rawWebsite && /^https?:\/\//i.test(rawWebsite) ? rawWebsite : null;
                                 return (
                                     <li key={item.id} className="min-w-0">
-                                        {website ? (
+                                        {item.ministry_slug ? (
+                                            <Link
+                                                href={`/ministries/${item.ministry_slug}`}
+                                                lang={contentLang}
+                                                dir={contentDir}
+                                            >
+                                                {displayName}
+                                            </Link>
+                                        ) : website ? (
                                             <a
                                                 href={website}
                                                 target="_blank"

@@ -57,6 +57,7 @@ export default function GovernorateShow({
     otherGovernorates,
     iconCredit,
 }: GovernorateShowProps) {
+    const nationalIdPrefix = governorate.national_id_prefix || governorate.pcode.replace(/^SY/i, '');
     const hasOfficials = officials.governor !== null || officials.deputies.length > 0;
     const hasCrossings = crossings.length > 0;
     const hasNationalEmergency = nationalEmergency.length > 0;
@@ -127,6 +128,12 @@ export default function GovernorateShow({
                                 </Badge>
                                 <Badge variant="outline" dir="ltr" className="font-mono text-xs">
                                     {governorate.pcode}
+                                </Badge>
+                                <Badge variant="outline" className="text-xs">
+                                    رمز الرقم الوطني:{' '}
+                                    <span dir="ltr" className="ms-1 font-mono font-bold tabular-nums">
+                                        {nationalIdPrefix}
+                                    </span>
                                 </Badge>
                                 {governorate.landmark_ar && (
                                     <span className="text-xs text-muted-foreground">
@@ -232,6 +239,16 @@ export default function GovernorateShow({
                                         </dd>
                                     </div>
                                 )}
+
+                                <div className="rounded-xl border border-border/60 bg-background/60 p-3.5">
+                                    <dt className="text-xs text-muted-foreground">رمز الرقم الوطني (السجل المدني)</dt>
+                                    <dd dir="ltr" className="mt-1 font-mono text-base font-bold tabular-nums text-foreground">
+                                        {nationalIdPrefix}
+                                    </dd>
+                                    <dd className="mt-1 text-[11px] leading-snug text-muted-foreground">
+                                        أول رقمين في الرقم الوطني قبل قانون 13 لعام 2021
+                                    </dd>
+                                </div>
 
                                 <div className="rounded-xl border border-border/60 bg-background/60 p-3.5">
                                     <dt className="text-xs text-muted-foreground">إحداثيات المركز</dt>

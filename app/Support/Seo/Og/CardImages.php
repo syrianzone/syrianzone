@@ -18,7 +18,9 @@ final class CardImages
     /** Where each image sits in a card model, and the box it is scaled to cover. */
     private const SLOTS = [
         'photo' => [StaticCards::CARD_WIDTH, StaticCards::CARD_HEIGHT],
-        'person.image' => [256, 256],
+        // Portraits are drawn at 236px; a little more keeps large sources sharp.
+        'person.image' => [320, 320],
+        'art.image' => [320, 320],
     ];
 
     private const MAX_BYTES = 8 * 1024 * 1024;

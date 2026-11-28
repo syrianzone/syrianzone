@@ -135,7 +135,9 @@ final class GovernoratePreview implements CardSource, PreviewResolver
             $canonicalUrl,
             $nameAr,
             $centreAr,
-            $seoContext,
+            $seoContext + [
+                'national_id_prefix' => (string) ($gov['national_id_prefix'] ?? preg_replace('/^SY/i', '', (string) ($gov['pcode'] ?? ''))),
+            ],
         );
 
         return new Preview(
@@ -254,7 +256,16 @@ final class GovernoratePreview implements CardSource, PreviewResolver
             ];
         }
 
-        // 4. Prayer times, Ramadan imsakiya, and transit links
+        // 4. National ID civil-registry governorate prefix
+        $nationalIdPrefix = trim((string) ($context['national_id_prefix'] ?? ''));
+        if ($nationalIdPrefix !== '') {
+            $items[] = [
+                'q' => "ما هو رمز محافظة {$nameAr} في الرقم الوطني السوري؟",
+                'a' => "رمز محافظة {$nameAr} في الرقم الوطني السوري هو {$nationalIdPrefix}، ويمثّل أول رقمين من الرقم الوطني للقيود المدنية المُنشأة في المحافظة قبل تطبيق نظام أمانة سورية الواحدة بموجب القانون رقم 13 لعام 2021، علماً بأن القيود المسجّلة لأول مرة بعد تطبيق النظام الموحّد قد لا تحمل رمز محافظة محدّداً.",
+            ];
+        }
+
+        // 5. Prayer times, Ramadan imsakiya, and transit links
         $prayerClause = $context['has_imsakiya']
             ? 'مواقيت الصلاة اليومية والجدول الشهري واتجاه القبلة وإمساكية شهر رمضان المبارك'
             : 'مواقيت الصلاة اليومية والجدول الشهري واتجاه القبلة';
@@ -324,11 +335,12 @@ final class GovernoratePreview implements CardSource, PreviewResolver
             'url' => $this->address('/governorates/'.$id),
             'kicker' => ['icon' => 'governorates', 'label' => 'محافظات سوريا'],
             'pills' => [
-                ['label' => 'المركز: '.$centreAr, 'glyph' => 'MapPin'],
+                ['label' => 'مركزها '.$centreAr],
             ],
             'title' => 'محافظة '.$nameAr,
             'subtitle' => 'السكان · المحافظ · أرقام الطوارئ · مواقيت الصلاة والخدمات',
-            'art' => ['type' => 'icon', 'icon' => 'governorates'],
+            // The governorate filled on the map of Syria.
+            'art' => ['type' => 'map', 'highlight' => $id],
         ]);
     }
 }

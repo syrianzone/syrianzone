@@ -203,7 +203,7 @@ test('photos are fetched only from allowed hosts and inlined as small jpegs', fu
     [$width, $height, $type] = getimagesizefromstring(base64_decode(substr($inlined, strlen('data:image/jpeg;base64,'))));
 
     expect($inlined)->toStartWith('data:image/jpeg;base64,')
-        ->and([$width, $height, $type])->toBe([256, 256, IMAGETYPE_JPEG])
+        ->and([$width, $height, $type])->toBe([320, 320, IMAGETYPE_JPEG])
         // too many pixels to decode safely, not an image, not found
         ->and($embed('https://media.example.test/huge.jpg')['person'])->toBe(['name' => 'n'])
         ->and($embed('https://media.example.test/not-an-image')['person'])->toBe(['name' => 'n'])

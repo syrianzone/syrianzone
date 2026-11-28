@@ -193,7 +193,7 @@ final class PrayerCityPreview implements CardSource, PreviewResolver
             'kicker' => ['icon' => 'muslim', 'label' => 'الركن الإسلامي'],
             'title' => 'مواقيت الصلاة في '.$gov['name_ar'],
             'subtitle' => 'الفجر · الشروق · الظهر · العصر · المغرب · العشاء',
-            'art' => ['type' => 'icon', 'icon' => 'muslim'],
+            'art' => ['type' => 'map', 'highlight' => (string) $gov['id']],
         ]);
     }
 }

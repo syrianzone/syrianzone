@@ -15,7 +15,9 @@
     "og:icons": "bun scripts/og/export-icons.tsx",
     "og:tokens": "node scripts/og/export-tokens.mjs",
     "og:map": "node scripts/og/export-map.mjs",
-    "brand:kit": "node scripts/brand-kit/build.mjs"
+    "brand:kit": "node scripts/brand-kit/build.mjs",
+    "api:types": "openapi-typescript docs/reference/openapi.json -o resources/js/types/api.generated.ts",
+    "api:types:check": "openapi-typescript docs/reference/openapi.json -o resources/js/types/api.generated.ts --check"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",
@@ -76,6 +78,7 @@
     "eslint-plugin-react-hooks": "^7.1.1",
     "fontnik": "^0.7.7",
     "laravel-vite-plugin": "^3.2.0",
+    "openapi-typescript": "7.13.0",
     "postcss": "^8.5.26",
     "tailwindcss": "^4.3.3",
     "typescript": "^6.0.3",

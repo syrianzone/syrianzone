@@ -760,10 +760,10 @@
     {
       "id": "moi_tartus_ops1",
       "category_id": "ministry_of_interior",
-      "name_ar": "عمليات قيادة الأمن الداخلي في طرطوس (الخط 1، اتصال وواتساب)",
-      "name_en": "Internal Security Operations - Tartus (Line 1, WhatsApp)",
+      "name_ar": "عمليات قيادة الأمن الداخلي في طرطوس (الخط 1)",
+      "name_en": "Internal Security Operations - Tartus (Line 1)",
       "number": "0994933169",
-      "is_whatsapp": true,
+      "is_whatsapp": false,
       "source_url": "https://t.me/TartusGov1/24702",
       "order_column": 23
     },
@@ -2000,9 +2000,9 @@
     {
       "id": "mei_hq",
       "category_id": "ministry_of_economy_industry",
-      "name_ar": "مركز الاتصال الموحّد لوزارة الاقتصاد والصناعة",
-      "name_en": "Ministry of Economy & Industry Unified Call Center",
-      "number": "0112229800",
+      "name_ar": "مركز الاتصال الموحّد لوزارة الصناعة والتجارة الداخلية (الخط الساخن)",
+      "name_en": "Ministry of Industry & Internal Trade Unified Hotline",
+      "number": "0930044665",
       "is_whatsapp": false,
       "source_url": "https://mei.gov.sy",
       "order_column": 1

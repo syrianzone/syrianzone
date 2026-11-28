@@ -21,12 +21,14 @@ use Illuminate\Support\ServiceProvider;
  * The committed copy lives at docs/reference/openapi.json and is regenerated
  * by tests/Feature/Tooling/OpenApiSpecTest.php, which also fails the gate when
  * it is stale. Generation analyses every controller (about 200 MB, seconds),
- * so production never generates it on a request: the docs routes are not
- * registered there. Locally and on staging, /docs/api serves the live UI to
- * superadmins (Scramble allows any visitor in the `local` environment).
+ * so it never happens on a production request.
  *
- * Scramble is a dev dependency: the production image installs with --no-dev,
- * so there this provider does nothing at all.
+ * Scramble is a dev dependency, and every Docker image (production and
+ * staging) installs with --no-dev, so there this provider does nothing at
+ * all. On a development machine, /docs/api serves the live reference
+ * (Scramble opens it to anyone in the `local` environment, and to
+ * superadmins elsewhere). The production guard below is a second line, for
+ * an image ever built with dev dependencies.
  */
 final class ApiDocumentationServiceProvider extends ServiceProvider
 {

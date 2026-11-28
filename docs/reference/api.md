@@ -17,7 +17,7 @@ This document is the single canonical reference for all JSON API endpoints in **
   ```bash
   UPDATE_OPENAPI=1 vendor/bin/pest tests/Feature/Tooling/OpenApiSpecTest.php
   ```
-- Locally, `/docs/api` serves a browsable reference of the same spec. On staging, only superadmins can open it. In production the docs routes are not registered.
+- On a development machine, `/docs/api` serves a browsable reference of the same spec. The deployed images (production and staging) install without dev dependencies, so they have no docs routes; production also refuses to register them as a second guard.
 - The spec describes request parameters and validation precisely. Response bodies are only as precise as the code's return types; Phase 1 of the [API platform plan](../architecture/api-platform-plan.md) adds typed resources to sharpen them.
 
 ### Required Headers

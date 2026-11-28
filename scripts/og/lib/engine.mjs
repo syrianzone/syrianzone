@@ -18,11 +18,17 @@ export const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '.
 export const WIDTH = 1200
 export const HEIGHT = 630
 export const FONT_FAMILY = 'IBM Plex Sans Arabic'
+/** The brand display face (titles), as on the site's headings. */
+export const DISPLAY_FAMILY = 'Beiruti'
 
 // The site font. These files already ship with the answers-card renderer, so
 // they are read from there rather than stored twice.
 const FONT_DIR = join(ROOT, 'scripts', 'answers-card', 'fonts')
 const FONT_FILES = { 400: 'IBMPlexSansArabic-Regular.ttf', 700: 'IBMPlexSansArabic-Bold.ttf' }
+// Beiruti at the site's display weight (750). It is the same subset the site
+// serves (public/fonts/beiruti/Beiruti-VariableFont_wght.woff2), converted to
+// TrueType because resvg does not read WOFF2.
+const DISPLAY_FILE = join(ROOT, 'scripts', 'og', 'fonts', 'Beiruti.ttf')
 
 let state = null
 
@@ -32,7 +38,7 @@ export async function init() {
   await initWasm(readFileSync(require.resolve('@resvg/resvg-wasm/index_bg.wasm')))
   const fonts = Object.values(FONT_FILES).map((file) => readFileSync(join(FONT_DIR, file)))
   state = {
-    options: { font: { fontBuffers: fonts, loadSystemFonts: false, defaultFontFamily: FONT_FAMILY } },
+    options: { font: { fontBuffers: [...fonts, readFileSync(DISPLAY_FILE)], loadSystemFonts: false, defaultFontFamily: FONT_FAMILY } },
     coverage: readCoverage(fonts[0]),
   }
   return state

@@ -1,11 +1,15 @@
 import React, { useMemo } from 'react';
 import { Link } from '@inertiajs/react';
-import { ChevronLeft, Compass, ExternalLink, MapPin, Users } from 'lucide-react';
+import { ChevronLeft, Compass, ExternalLink, Hash, MapPin, Users } from 'lucide-react';
 import MainLayout from '@/Layouts/MainLayout';
 import { PageBody, PageHeader } from '@/Components/layout';
 import { Card, CardContent } from '@/Components/ui/card';
 import { SyriaGovernoratesMap } from './_components/SyriaGovernoratesMap';
 import type { GovernoratesHubProps } from './_types';
+
+function nationalIdPrefixOf(gov: { national_id_prefix?: string; pcode: string }): string {
+    return gov.national_id_prefix || gov.pcode.replace(/^SY/i, '');
+}
 
 function formatNumber(n: number): string {
     return n.toLocaleString('en-US');
@@ -26,7 +30,7 @@ export default function GovernoratesIndex({
         <MainLayout>
             <PageHeader
                 title="محافظات سوريا الأربع عشرة"
-                description="دليل موحّد لمحافظات الجمهورية العربية السورية الـ 14 يجمع البيانات السكانية، المراكز الإدارية، المحافظين الحاليين، مواقيت الصلاة اليومية وإمساكية رمضان، خطوط المواصلات العامة، المعابر الحدودية، الأماكن والأرقام الخدمية لكل محافظة."
+                description="دليل موحّد لمحافظات الجمهورية العربية السورية الأربع عشرة، يجمع البيانات السكانية والمراكز الإدارية والمحافظين الحاليين، وأرقام الطوارئ والأمن والخدمات، ومواقيت الصلاة اليومية وإمساكية رمضان، وخطوط المواصلات العامة والمعابر الحدودية والأماكن في كل محافظة."
                 divider
             />
             <PageBody className="space-y-8">
@@ -71,7 +75,7 @@ export default function GovernoratesIndex({
                             قائمة المحافظات السورية
                         </h2>
                         <span className="text-xs text-muted-foreground">
-                            14 محافظة — مرتّبة بحسب الدليل الإداري
+                            14 محافظة مرتّبة بحسب الدليل الإداري
                         </span>
                     </div>
 
@@ -88,7 +92,11 @@ export default function GovernoratesIndex({
                                                 <div className="flex h-20 w-16 shrink-0 items-center justify-center rounded-xl border border-border/60 bg-background p-1.5">
                                                     <img
                                                         src={gov.icon_path}
-                                                        alt={`أيقونة محافظة ${gov.name_ar}${gov.landmark_ar ? ` — ${gov.landmark_ar}` : ''}`}
+                                                        alt={
+                                                            gov.landmark_ar
+                                                                ? `أيقونة محافظة ${gov.name_ar}: ${gov.landmark_ar}`
+                                                                : `أيقونة محافظة ${gov.name_ar}`
+                                                        }
                                                         loading="lazy"
                                                         decoding="async"
                                                         width={64}
@@ -134,6 +142,10 @@ export default function GovernoratesIndex({
                                                             {formatNumber(gov.area_sqkm)}
                                                         </span>{' '}
                                                         كم²
+                                                        {' · '}رمز الرقم الوطني:{' '}
+                                                        <span dir="ltr" className="font-mono font-semibold tabular-nums text-foreground">
+                                                            {nationalIdPrefixOf(gov)}
+                                                        </span>
                                                     </p>
                                                 )}
                                             </div>
@@ -145,10 +157,45 @@ export default function GovernoratesIndex({
                     </ul>
                 </section>
 
+                {/* Civil-Registry National ID Prefixes Reference (01–14) */}
+                <section id="national-id-prefixes" aria-labelledby="national-id-prefixes-heading" className="space-y-4">
+                    <div className="space-y-1.5">
+                        <h2 id="national-id-prefixes-heading" className="flex items-center gap-2 text-xl font-bold text-foreground">
+                            <Hash className="h-5 w-5 text-primary" aria-hidden="true" />
+                            <span>رموز المحافظات في الرقم الوطني السوري (01–14)</span>
+                        </h2>
+                        <p className="text-sm leading-relaxed text-muted-foreground">
+                            يمثّل أول رقمين من الرقم الوطني السوري (01–14) رمز المحافظة التي أُنشئ فيها القيد المدني الأساسي قبل تطبيق نظام أمانة سورية الواحدة بموجب القانون رقم 13 لعام 2021، علماً بأن القيود المسجّلة لأول مرة بعد تطبيق النظام الموحّد قد لا تحمل رمز محافظة محدّداً.
+                        </p>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-7">
+                        {[...governorates]
+                            .sort((a, b) => nationalIdPrefixOf(a).localeCompare(nationalIdPrefixOf(b)))
+                            .map((gov) => (
+                                <Link
+                                    key={gov.id}
+                                    href={`/governorates/${gov.id}`}
+                                    className="group flex items-center justify-between gap-2 rounded-xl border border-border bg-card/70 px-3 py-2.5 transition-colors hover:border-primary/50 hover:bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                                >
+                                    <span className="truncate text-sm font-semibold text-foreground group-hover:text-primary">
+                                        {gov.name_ar}
+                                    </span>
+                                    <span
+                                        dir="ltr"
+                                        className="rounded-md bg-primary/10 px-2 py-0.5 font-mono text-xs font-bold tabular-nums text-primary"
+                                    >
+                                        {nationalIdPrefixOf(gov)}
+                                    </span>
+                                </Link>
+                            ))}
+                    </div>
+                </section>
+
                 {/* Attribution Footer */}
                 <footer className="space-y-2 border-t border-border pt-6 text-xs leading-relaxed text-muted-foreground">
                     <p>
-                        أيقونات المحافظات السورية من إعداد وتصميم{' '}
+                        أيقونات المحافظات السورية من تصميم{' '}
                         <span className="font-semibold text-foreground">{iconCredit.name_ar}</span>{' '}
                         (
                         <a
@@ -168,7 +215,7 @@ export default function GovernoratesIndex({
                         >
                             Instagram
                         </a>
-                        ) — متوفرة للتحميل ضمن صفحة{' '}
+                        )، وهي متوفرة للتحميل في صفحة{' '}
                         <Link href="/syid" className="font-medium text-primary underline underline-offset-4 hover:no-underline">
                             الهوية البصرية
                         </Link>

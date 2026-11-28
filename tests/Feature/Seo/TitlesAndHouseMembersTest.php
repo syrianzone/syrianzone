@@ -47,9 +47,9 @@ test('transit city pages use the updated title pattern and unique descriptions w
     $damascusMeta = seoMetaFor('/transit/city/damascus');
     $rifMeta = seoMetaFor('/transit/city/rif-dimashq');
 
-    expect($damascusMeta['title'])->toBe('خطوط السرافيس في دمشق — خريطة ومسارات وأجرة | ترانزيت سوريا')
+    expect($damascusMeta['title'])->toBe('مواصلات دمشق وخطوط السرافيس والباصات | ترانزيت سوريا')
         ->and($damascusMeta['description'])->toContain('دمشق')->toContain('2')
-        ->and($rifMeta['title'])->toBe('خطوط السرافيس في ريف دمشق — خريطة ومسارات وأجرة | ترانزيت سوريا')
+        ->and($rifMeta['title'])->toBe('مواصلات ريف دمشق وخطوط السرافيس والباصات | ترانزيت سوريا')
         ->and($rifMeta['description'])->toContain('ريف دمشق')->toContain('1')
         ->and($damascusMeta['description'])->not->toBe($rifMeta['description']);
 

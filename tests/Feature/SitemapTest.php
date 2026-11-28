@@ -100,7 +100,7 @@ test('sitemap omits gated, ephemeral and redirect urls', function () {
     $body = $this->get('/sitemap.xml')->getContent();
     $paths = array_map(fn (string $loc) => (string) parse_url($loc, PHP_URL_PATH), sitemapLocs($body));
 
-    // /places and /transit/city/{id}/map are 301 shims; the rest are gated or ephemeral.
+    // /places, /party and /transit/city/{id}/map are 301 shims; the rest are gated or ephemeral.
     foreach (['/admin', '/transit/admin', '/dashboard', '/auth/', '/guesswho/room', '/healthcheck', '/dev/', '/compass/s/'] as $prefix) {
         foreach ($paths as $path) {
             expect($path === rtrim($prefix, '/') || str_starts_with($path, rtrim($prefix, '/').'/'))->toBeFalse(
@@ -109,13 +109,13 @@ test('sitemap omits gated, ephemeral and redirect urls', function () {
         }
     }
 
-    expect(sitemapLocs($body))->not->toContain('https://syrian.zone/places');
+    expect(sitemapLocs($body))->not->toContain('https://syrian.zone/places')
+        ->and(sitemapLocs($body))->not->toContain('https://syrian.zone/party');
 });
 
 test('sitemap leaves out pages nothing on the site links to yet', function () {
     // Guess Who is "coming soon" and unlinked from the UI (docs/modules/games.md),
-    // and the parties directory was taken out of the catalogue: neither should
-    // be advertised to crawlers until a page links to it again.
+    // so it should not be advertised to crawlers until a page links to it again.
     $locs = sitemapLocs($this->get('/sitemap.xml')->getContent());
 
     expect($locs)->not->toContain('https://syrian.zone/guesswho')

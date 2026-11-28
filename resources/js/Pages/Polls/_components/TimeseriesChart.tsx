@@ -3,8 +3,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/Com
 import { Button } from "@/Components/ui/button"
 import { cn } from "@/Lib/utils"
 import { Share2 } from "lucide-react"
-import BrandShareFrame, { MADAR_DISPLAY_FONT } from "@/Components/share/BrandShareFrame"
 import ShareImageDialog from "@/Components/share/ShareImageDialog"
+import TimeseriesShareCard from "./TimeseriesShareCard"
 
 // recharts is the heaviest dependency of the leaderboard and draws nothing on
 // the server (ResponsiveContainer has no size there), so only the drawing is
@@ -394,86 +394,15 @@ export function TimeseriesChart({ history, candidates, title }: TimeseriesChartP
                     previewMaxWidth={520}
                     exportOptions={{ scale: 2 }}
                     renderCard={({ themeId, cardRef }) => (
-                        <BrandShareFrame
+                        <TimeseriesShareCard
                             ref={cardRef}
                             id={`${chartId}-share`}
+                            title={title}
+                            subtitleText={subtitleText}
+                            chartData={chartData}
+                            chartLines={chartLines}
                             themeId={themeId}
-                            moduleLabel="تقدم المرشحين"
-                            shareUrl="syrian.zone/polls"
-                            format="landscape"
-                            width={680}
-                        >
-                            {(tokens) => (
-                                <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-                                    <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 12 }}>
-                                        <div
-                                            style={{
-                                                fontFamily: MADAR_DISPLAY_FONT,
-                                                fontSize: 24,
-                                                fontWeight: 900,
-                                                color: tokens.ink,
-                                                lineHeight: 1.25,
-                                            }}
-                                        >
-                                            {title}
-                                        </div>
-                                        <span
-                                            style={{
-                                                fontSize: 12,
-                                                fontWeight: 700,
-                                                color: tokens.muted,
-                                                whiteSpace: 'nowrap',
-                                            }}
-                                        >
-                                            {subtitleText}
-                                        </span>
-                                    </div>
-
-                                    <div
-                                        style={{
-                                            borderRadius: 12,
-                                            backgroundColor: tokens.card,
-                                            border: `1px solid ${tokens.border}`,
-                                            padding: '14px 12px 10px',
-                                        }}
-                                    >
-                                        <div style={{ height: 270, width: '100%' }} dir="ltr">
-                                            <Suspense fallback={null}>
-                                                <TimeseriesLines data={chartData} lines={chartLines} />
-                                            </Suspense>
-                                        </div>
-                                    </div>
-
-                                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 14 }}>
-                                        {chartLines.map((line) => (
-                                            <span
-                                                key={line.key}
-                                                style={{
-                                                    display: 'inline-flex',
-                                                    alignItems: 'center',
-                                                    gap: 6,
-                                                    fontSize: 12,
-                                                    fontWeight: 700,
-                                                    color: tokens.ink,
-                                                }}
-                                            >
-                                                <span
-                                                    aria-hidden="true"
-                                                    style={{
-                                                        width: 9,
-                                                        height: 9,
-                                                        borderRadius: '50%',
-                                                        backgroundColor: line.color,
-                                                        display: 'inline-block',
-                                                    }}
-                                                />
-                                                {line.name}
-                                            </span>
-                                        ))}
-                                    </div>
-                                </div>
-                            )}
-                        </BrandShareFrame>
+                        />
                     )}
                 />
             </CardContent>

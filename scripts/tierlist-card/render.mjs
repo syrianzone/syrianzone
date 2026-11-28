@@ -136,10 +136,35 @@ function escapeHtml(text) {
     .replaceAll("'", '&#39;')
 }
 
-function personRow(row, index, tone) {
+// The tier a board vote lands in starts at these points (App\Services\VotingService
+// TIER_MINIMUMS); a candidate's average therefore reads as a tier. The colours
+// are the board's own, read from the tier vocabulary so they cannot drift.
+const TIER_FLOORS = [['S', 50], ['A', 40], ['B', 30], ['C', 20], ['D', 10], ['F', 0]]
+const TIER_SOURCE = readFileSync(join(ROOT, 'resources', 'js', 'Domain', 'polls', 'tiers.ts'), 'utf8')
+const TIER_COLOURS = Object.fromEntries(
+  [...TIER_SOURCE.matchAll(/\b([SABCDF]):\s*\{[^}]*?color:\s*'(#[0-9a-fA-F]{6})'/g)].map((m) => [m[1], m[2]]),
+)
+for (const [tier] of TIER_FLOORS) {
+  if (!TIER_COLOURS[tier]) throw new Error(`no colour for tier ${tier} in resources/js/Domain/polls/tiers.ts`)
+}
+const tierOf = (avg) => TIER_FLOORS.find(([, floor]) => Number(avg) >= floor)[0]
+
+// One decimal, always: "40.0" beside "49.9", never "40".
+const formatAvg = (avg) => Number(avg).toFixed(1)
+
+// "3218 صوتاً", "5 أصوات", "100 صوت": the noun agrees with the number.
+function votesLabel(n) {
+  const count = Number(n) || 0
+  const tail = count % 100
+  const noun = count === 1 ? 'صوت واحد' : count === 2 ? 'صوتان' : tail >= 3 && tail <= 10 ? 'أصوات' : tail >= 11 ? 'صوتاً' : 'صوت'
+  return count <= 2 ? noun : `${count} ${noun}`
+}
+
+function personRow(row, index) {
   const handle = handleOf(row)
+  const tier = tierOf(row.avg)
   return `
-  <div class="person ${tone}">
+  <div class="person">
     <div class="rank">${index + 1}</div>
     <img class="photo" src="${row.photo}" alt="">
     <div class="who">
@@ -147,7 +172,11 @@ function personRow(row, index, tone) {
       <div class="title">${escapeHtml(row.title ?? '')}</div>
       ${handle ? `<div class="handle">@${escapeHtml(handle)}</div>` : ''}
     </div>
-    <div class="score">${escapeHtml(row.avg)}</div>
+    <div class="score">
+      <div class="avg">${escapeHtml(formatAvg(row.avg))}</div>
+      <div class="votes" dir="rtl">${escapeHtml(votesLabel(row.votes))}</div>
+    </div>
+    <div class="tier" style="background:${TIER_COLOURS[tier]}">${tier}</div>
   </div>`
 }
 
@@ -160,7 +189,7 @@ function html(groupKey, top, bottom) {
 <html dir="rtl" lang="ar"><head><meta charset="utf-8"><style>
   @font-face {
     font-family: 'Beiruti';
-    font-weight: 200 900;
+    font-weight: 700 800;
     font-style: normal;
     src: url(data:font/woff2;base64,${FONT_WOFF2('beiruti/Beiruti-VariableFont_wght.woff2')}) format('woff2');
   }
@@ -178,279 +207,119 @@ function html(groupKey, top, bottom) {
   }
   * { margin: 0; padding: 0; box-sizing: border-box; }
   body {
-    position: relative;
     width: 1080px;
     height: 1350px;
     overflow: hidden;
     font-family: 'IBM Plex Sans Arabic', sans-serif;
     line-height: 1.35;
     color: ${t.foreground};
-    background: linear-gradient(180deg, ${t.card} 0%, ${t.background} 22%, ${t.background} 100%);
+    background: ${t.background};
     display: flex;
     flex-direction: column;
-    padding: 40px 64px 0 56px;
+    padding: 56px 64px 0;
   }
-  /* Madar signature: 12px RTL right-edge primary rail + saffron node notch */
-  .rail {
-    position: absolute;
-    top: 0;
-    right: 0;
-    bottom: 0;
-    width: 12px;
-    background: ${t.primary};
-  }
-  .rail-notch {
-    position: absolute;
-    top: 48px;
-    right: 0;
-    width: 12px;
-    height: 44px;
-    background: ${t.node};
-  }
-  .topbar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding-bottom: 22px;
-    border-bottom: 1px solid ${t.border};
-  }
-  .topbar svg {
-    height: 60px;
-    width: auto;
-    display: block;
-  }
-  .module-pill {
-    font-size: 23px;
-    font-weight: 700;
-    color: ${t.primary};
-    background: ${t.card};
-    border: 1px solid ${t.border};
-    border-radius: 999px;
-    padding: 9px 24px;
-    white-space: nowrap;
-  }
-  .hero {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 24px;
-    margin-top: 26px;
-    margin-bottom: 22px;
-  }
+  /* «المساحة السورية | تقييم الحكومة», as on every link preview */
+  .topbar { display: flex; align-items: center; gap: 22px; }
+  .topbar svg { height: 64px; width: auto; display: block; }
+  .topbar .rule { width: 2px; height: 40px; background: ${t.border}; }
+  .topbar .section { font-size: 26px; font-weight: 700; color: ${t.mutedForeground}; }
+  .hero { margin-top: 44px; }
+  .facts { display: flex; align-items: center; gap: 14px; font-size: 24px; color: ${t.mutedForeground}; }
+  .facts .lead { color: ${t.node}; font-weight: 700; }
+  .node { width: 10px; height: 10px; border-radius: 3px; background: ${t.node}; display: inline-block; }
   .hero h1 {
     font-family: 'Beiruti', 'IBM Plex Sans Arabic', sans-serif;
-    font-size: 54px;
+    font-size: 76px;
     font-weight: 800;
     line-height: 1.1;
-    color: ${t.foreground};
+    margin-top: 14px;
   }
-  .hero .period {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    font-size: 23px;
-    white-space: nowrap;
-  }
-  .hero .period-name {
-    font-weight: 700;
-    color: ${t.node};
-  }
-  .hero .period-sep {
-    color: ${t.border};
-  }
-  .hero .period-date {
-    color: ${t.mutedForeground};
-  }
-  .sections {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    gap: 22px;
-    min-height: 0;
-  }
-  .section {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    border-radius: 22px;
-    padding: 20px 28px 14px;
-    background: ${t.card};
-    border: 1px solid ${t.border};
-  }
-  .section-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding-bottom: 12px;
-    margin-bottom: 4px;
-    border-bottom: 1px solid ${t.border};
-  }
-  .section h2 {
-    font-family: 'Beiruti', 'IBM Plex Sans Arabic', sans-serif;
-    font-size: 32px;
-    font-weight: 800;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    line-height: 1.15;
-  }
-  .section h2 .bar {
-    width: 6px;
-    height: 26px;
-    border-radius: 999px;
-    display: inline-block;
-  }
-  .section-tag {
-    font-size: 19px;
-    font-weight: 600;
-    color: ${t.mutedForeground};
-  }
-  .top h2 { color: ${t.node}; }
-  .top .bar { background: ${t.node}; }
-  .bottom h2 { color: ${t.destructive}; }
-  .bottom .bar { background: ${t.destructive}; }
-  .person {
-    display: flex;
-    align-items: center;
-    gap: 20px;
-    padding: 13px 4px;
-  }
-  .person + .person {
-    border-top: 1px solid ${t.border};
-  }
+  .sections { flex: 1; display: flex; flex-direction: column; justify-content: space-evenly; min-height: 0; }
+  .section-head { display: flex; align-items: center; gap: 14px; padding-bottom: 6px; }
+  .section h2 { font-family: 'Beiruti', 'IBM Plex Sans Arabic', sans-serif; font-size: 36px; font-weight: 800; line-height: 1.2; }
+  .section-head .node { width: 14px; height: 14px; border-radius: 4px; }
+  .top .section-head .node { background: ${t.node}; }
+  .bottom .section-head .node { background: ${t.destructive}; }
+  .person { display: flex; align-items: center; gap: 22px; padding: 16px 0; border-top: 1px solid ${t.border}; }
   .rank {
     font-family: 'Beiruti', 'IBM Plex Sans Arabic', sans-serif;
     font-size: 40px;
     font-weight: 800;
-    font-variant-numeric: tabular-nums;
-    width: 38px;
+    width: 30px;
     text-align: center;
     line-height: 1;
-  }
-  .top .rank { color: ${t.node}; }
-  .bottom .rank { color: ${t.destructive}; }
-  .photo {
-    width: 88px;
-    height: 88px;
-    border-radius: 50%;
-    object-fit: cover;
-    border: 3px solid ${t.border};
-    flex-shrink: 0;
-  }
-  .top .photo { border-color: ${t.node}; }
-  .bottom .photo { border-color: ${t.destructive}; }
-  .who {
-    flex: 1;
-    min-width: 0;
-  }
-  .name {
-    font-size: 30px;
-    font-weight: 700;
-    color: ${t.foreground};
-    line-height: 1.25;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .title {
-    font-size: 22px;
-    font-weight: 400;
     color: ${t.mutedForeground};
-    margin-top: 3px;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
   }
-  .handle {
-    font-size: 19px;
-    color: ${t.primary};
-    direction: ltr;
-    text-align: right;
-    margin-top: 2px;
-  }
-  .score {
+  /* the brand node's shape (corner ratio 0.284) */
+  .photo { width: 92px; height: 92px; border-radius: 26px; object-fit: cover; flex-shrink: 0; background: ${t.muted}; }
+  .who { flex: 1; min-width: 0; }
+  .name { font-size: 31px; font-weight: 700; line-height: 1.25; }
+  .title { font-size: 22px; color: ${t.mutedForeground}; margin-top: 4px; line-height: 1.35; }
+  .handle { font-size: 20px; color: ${t.primary}; direction: ltr; text-align: right; margin-top: 3px; }
+  .score { text-align: left; flex-shrink: 0; }
+  .score .avg {
     font-family: 'Beiruti', 'IBM Plex Sans Arabic', sans-serif;
-    font-size: 32px;
+    font-size: 44px;
     font-weight: 800;
+    line-height: 1;
     font-variant-numeric: tabular-nums;
-    background: ${t.secondary};
-    border: 1px solid ${t.border};
-    border-radius: 14px;
-    padding: 8px 20px;
-    min-width: 96px;
-    text-align: center;
-    line-height: 1.1;
+    direction: ltr;
   }
-  .top .score { color: ${t.node}; border-color: ${t.node}; }
-  .bottom .score { color: ${t.destructive}; border-color: ${t.destructive}; }
+  .score .votes { font-size: 19px; color: ${t.mutedForeground}; margin-top: 6px; }
+  .tier {
+    width: 64px;
+    height: 64px;
+    border-radius: 18px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Beiruti', 'IBM Plex Sans Arabic', sans-serif;
+    font-size: 38px;
+    font-weight: 800;
+    color: #ffffff;
+    box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.12);
+  }
   .footer {
-    margin-top: 26px;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 20px 0 32px;
+    padding: 24px 0 40px;
     border-top: 1px solid ${t.border};
-    font-size: 24px;
+    font-size: 25px;
   }
-  .footer .cta {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-  }
-  .footer .vote {
-    color: ${t.node};
-    font-weight: 700;
-  }
-  .footer .brand-name {
-    color: ${t.mutedForeground};
-    font-weight: 400;
-  }
-  .footer .site {
-    direction: ltr;
-    color: ${t.primary};
-    font-weight: 700;
-    letter-spacing: 0.2px;
-  }
+  .footer .vote { color: ${t.node}; font-weight: 700; }
+  .footer .site { direction: ltr; color: ${t.mutedForeground}; font-weight: 600; letter-spacing: 0.2px; }
 </style></head>
 <body>
-  <div class="rail"></div>
-  <div class="rail-notch"></div>
   <div class="topbar">
     ${LOGO}
-    <div class="module-pill">تقييم الحكومة · ${escapeHtml(groupLabel)}</div>
+    <span class="rule"></span>
+    <span class="section">تقييم الحكومة</span>
   </div>
   <div class="hero">
-    <h1>الأعلى والأقل تقييماً</h1>
-    <div class="period">
-      <span class="period-name">${escapeHtml(periodLabel())}</span>
-      <span class="period-sep">·</span>
-      <span class="period-date">${escapeHtml(dateLabel)}</span>
+    <div class="facts">
+      <span class="lead">${escapeHtml(groupLabel)}</span>
+      <span class="node"></span>
+      <span>${escapeHtml(periodLabel())}</span>
+      <span class="node"></span>
+      <span>${escapeHtml(dateLabel)}</span>
     </div>
+    <h1>الأعلى والأقل تقييماً</h1>
   </div>
   <div class="sections">
     <div class="section top">
-      <div class="section-head">
-        <h2><span class="bar"></span>الأعلى تقييماً</h2>
-        <span class="section-tag">أعلى 3 تقييمات</span>
-      </div>
-      ${top.map((row, index) => personRow(row, index, 'top')).join('')}
+      <div class="section-head"><span class="node"></span><h2>الأعلى تقييماً</h2></div>
+      ${top.map((row, index) => personRow(row, index)).join('')}
     </div>
     <div class="section bottom">
-      <div class="section-head">
-        <h2><span class="bar"></span>الأقل تقييماً</h2>
-        <span class="section-tag">أدنى 3 تقييمات</span>
-      </div>
-      ${bottom.map((row, index) => personRow(row, index, 'bottom')).join('')}
+      <div class="section-head"><span class="node"></span><h2>الأقل تقييماً</h2></div>
+      ${bottom.map((row, index) => personRow(row, index)).join('')}
     </div>
   </div>
   <div class="footer">
-    <div class="cta">
-      <span class="vote">صوّت الآن</span>
-      <span class="brand-name">· المساحة السورية</span>
-    </div>
-    <div class="site">syrian.zone/tierlist</div>
+    <span class="vote">صوّت وضع تقييمك</span>
+    <span class="site">syrian.zone/tierlist</span>
   </div>
 </body></html>`
 }

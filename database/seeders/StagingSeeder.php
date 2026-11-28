@@ -32,6 +32,9 @@ class StagingSeeder extends Seeder
     StagingTransitSeeder::class,
     StagingGuessWhoSeeder::class,
     StagingContributorsSeeder::class,
+    // Not demo data: the real directory, from its sheet or a built-in default.
+    // A no-op once the tables have rows, so only the first boot pays for it.
+    PhonebookSeeder::class,
   ];
 
   public function run(): void

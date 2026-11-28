@@ -40,7 +40,7 @@ test('the auth payload carries the resolved transit scope, not the raw scopes', 
 
     expect($scoped->toAuthPayload()['transit_scope'])->toBe(['homs'])
         ->and($super->toAuthPayload()['transit_scope'])->toBeNull()
-        ->and($super->toAuthPayload()['permission_scopes'])->toBe(['transit' => ['homs']]);
+        ->and((array) $super->toAuthPayload()['permission_scopes'])->toBe(['transit' => ['homs']]);
 });
 
 test('hasPermissionInCity gates transit capabilities by governorate', function () {

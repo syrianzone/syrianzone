@@ -47,6 +47,7 @@ Used by native mobile clients (Flutter iOS/Android):
    Accept: application/json
    ```
    No cookies or CSRF tokens are required when authenticating with `Authorization: Bearer <token>`.
+   **Expiry**: a mobile token expires `SANCTUM_MOBILE_TOKEN_TTL_DAYS` (default 90) days after it is minted; `expires_at` in the response says when. Before then, call `POST /api/v1/auth/token/refresh` to swap it for a new token with a fresh expiry. After it expires the API answers `401` and the app signs in with Google again.
 4. **Scope Isolation**: Mobile login tokens are minted with the `mobile` ability. Any token whose abilities include `mobile` authenticates every user-facing endpoint (`auth:sanctum` / `auth:web,sanctum`), is **rejected (`403`)** on the automated `/mcp/admin` agent endpoint, and is excluded from the MCP agent token table (`/admin/api-tokens`). Membership decides it, not array identity (`App\Support\Agents\TokenAbilities`). Agent tokens (capability-scoped, minted on `/admin/api-tokens`) authenticate **only** on `/mcp/*`, where their capability ceiling is enforced; on every other endpoint they are `401`. A banned owner's tokens authenticate nowhere.
 
 #### Auth Endpoints Summary
@@ -59,6 +60,7 @@ Used by native mobile clients (Flutter iOS/Android):
 | `GET /api/v1/auth/user` | `api.v1.auth.user` | `GET /api/v1/user`, `GET /api/user`, `GET /user` | Session or Bearer | `60/min` | Return current user payload (or `null` on `/user` when guest) |
 | `POST /api/v1/auth/logout` | `api.v1.auth.logout` | `POST /logout` (web) | Session or Bearer | `30/min` | Revoke current Bearer token (or log out current web session) |
 | `POST /api/v1/auth/logout-devices` | `api.v1.auth.logout-devices` | — | Session or Bearer | `10/min` | Revoke **all** mobile Bearer tokens for the authenticated user |
+| `POST /api/v1/auth/token/refresh` | `api.v1.auth.token.refresh` | — | Mobile Bearer | `10/min` | Rotate the caller's mobile token: new token, new expiry, old token revoked |
 
 #### `POST /api/v1/auth/google/token` (and `POST /api/v1/auth/google`)
 **Request Body** (provide `id_token`, `access_token`, or both):
@@ -74,7 +76,7 @@ Used by native mobile clients (Flutter iOS/Android):
 {
   "token": "14|9f8e7d6c5b4a3...",
   "token_type": "Bearer",
-  "expires_at": null,
+  "expires_at": "2027-03-01T10:00:00+00:00",
   "user": {
     "id": 42,
     "name": "Hadi",
@@ -84,7 +86,7 @@ Used by native mobile clients (Flutter iOS/Android):
     "avatar_url": "https://cdn.syrian.zone/avatars/42/avatar.webp",
     "permissions": [],
     "effective_permissions": [],
-    "permission_scopes": [],
+    "permission_scopes": {},
     "transit_scope": null,
     "settings": {
       "theme": "dark",
@@ -98,6 +100,13 @@ Used by native mobile clients (Flutter iOS/Android):
   - `401 Unauthorized`: Invalid/expired Google token, unverified Google email, or `aud` not in `GOOGLE_ALLOWED_CLIENT_IDS`.
   - `403 Forbidden`: `{ "message": "تم حظر حسابك." }`.
   - `422 Unprocessable Entity`: Neither `id_token` nor `access_token` was provided.
+
+#### `POST /api/v1/auth/token/refresh`
+Send the current mobile token as `Authorization: Bearer <token>`, no body. The response has the same shape as the token exchange above: `token`, `token_type`, a new `expires_at`, and `user`. The old token is deleted in the same transaction, so the client must store the new token right away. A practical client policy is to refresh when fewer than 30 days remain.
+- **Errors**:
+  - `401 Unauthorized`: No token, an expired or revoked token, or a banned owner.
+  - `403 Forbidden`: The caller is a browser session, not a mobile token (`{ "message": "يمكن تجديد رموز جلسات التطبيق فقط." }`).
+  - `429 Too Many Requests`: More than 10 refreshes per minute.
 
 #### `POST /api/v1/auth/logout` & `POST /api/v1/auth/logout-devices`
 - `POST /api/v1/auth/logout`: Deletes only the caller's active `PersonalAccessToken` (`{ "ok": true, "message": "Logged out" }`).
@@ -922,7 +931,7 @@ They are not JSON endpoints — an over-long field comes back as the standard
 - **Promises (`promises_admin`, `/api/v1/admin/promises/*`)**:
   - Promise CRUD and the review queue: `POST /promises` (`promises.create`), `PUT /promises/{id}` (`promises.edit`), `DELETE /promises/{id}` (`promises.delete`), `POST /promises/{id}/publish|unpublish|reject` (`promises.review`), `POST /promises/{id}/status` + `DELETE /promises/{id}/status/{updateId}` (`promises.rule`), `POST /promises/{promise}/reschedule` (`promises.rule`), `POST /promises/{id}/updates` + `DELETE /promises/{id}/updates/{updateId}` (`promises.edit`), `POST /promises/{id}/upload-image` (`promises.edit`).
   - Sub-resources (`promises.speakers` unless noted): `/promises/sectors[/{id}]` incl. `reorder` and `toggle`, `/promises/speakers[/{id}]` incl. `upload-image` and `search`; the review verdicts `POST /promises/speakers/{id}/approve|reject` and `POST /promises/reports/{id}/accept|dismiss` take `promises.review`.
-- **Users & Permissions Admin (`routes/admin-users.php` & `routes/admin-api.php`)**:
+- **Users & Permissions Admin (`routes/admin-users.php` & `routes/web.php`)**:
   - Ban / unban (`users_admin:users.ban`): `PATCH /api/v1/admin/users/{id}/ban` (legacy alias `POST /api/v1/admin/users/{id}/toggle-ban`).
   - User CRUD (`superadmin`, `FirstPartyAdminTransport`, `throttle:120,1`, via `UsersAdminController`): `POST /api/v1/admin/users`, `PUT /api/v1/admin/users/{id}`, `DELETE /api/v1/admin/users/{id}`, `POST /api/v1/admin/users/{id}/restore`.
 - **Civic Datasets Admin CRUD (`routes/admin-api-civic-crud.php`, `superadmin`, `FirstPartyAdminTransport`)**:

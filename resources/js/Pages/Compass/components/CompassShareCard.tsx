@@ -1,11 +1,9 @@
-import React, { forwardRef } from 'react';
+import { forwardRef } from 'react';
 import type { AxisId, Spectrum } from '@/Domain/compass/types';
 import { AXES } from '@/Domain/compass/axes';
 import { axisDisplay } from '@/Domain/compass/axisDisplay';
 import SpectrumIcon from '@/Domain/compass/SpectrumIcon';
-import BrandShareFrame, {
-  MADAR_DISPLAY_FONT,
-} from '@/Components/share/BrandShareFrame';
+import BrandShareFrame, { MADAR_DISPLAY_FONT, MADAR_DISPLAY_WEIGHT, ShareNode } from '@/Components/share/BrandShareFrame';
 
 interface Props {
   spectrum: Spectrum | null;
@@ -15,9 +13,9 @@ interface Props {
 }
 
 /**
- * Editorial Madar share card for Syria Compass results (9:16 story or 1:1 square).
- * Highlights the spectrum hero and the 4 strongest defining axes so the card
- * reads cleanly in 2 seconds on WhatsApp/Instagram/X.
+ * Share card for a Syria Compass result (9:16 story or 1:1 square): the
+ * spectrum as the headline, then the four axes the result leans on most,
+ * each drawn as a bar from the centre with the leaning side in bold.
  */
 const CompassShareCard = forwardRef<HTMLDivElement, Props>(function CompassShareCard(
   { spectrum, axes, themeKey, format = 'story' },
@@ -29,82 +27,49 @@ const CompassShareCard = forwardRef<HTMLDivElement, Props>(function CompassShare
     .filter((a) => axes[a.id] != null)
     .sort((a, b) => Math.abs((axes[b.id] as number) ?? 0) - Math.abs((axes[a.id] as number) ?? 0))
     .slice(0, 4);
-
   const displayAxes = topAxes.length > 0 ? topAxes : AXES.slice(0, 4);
 
   return (
-    <BrandShareFrame
-      ref={ref}
-      id="compass-card-canvas"
-      themeId={themeKey}
-      moduleLabel="بوصلة سوريا"
-      shareUrl="syrian.zone/compass"
-      format={format}
-    >
+    <BrandShareFrame ref={ref} id="compass-card-canvas" themeId={themeKey} moduleLabel="بوصلة سوريا" shareUrl="syrian.zone/compass" format={format}>
       {(tokens) => {
-        const trackBg = tokens.isDark ? 'rgba(238,240,255,0.14)' : 'rgba(23,26,46,0.10)';
-        const chipBg = `rgba(${tokens.primaryRgb}, ${tokens.isDark ? 0.18 : 0.10})`;
-        const chipBorder = `rgba(${tokens.primaryRgb}, ${tokens.isDark ? 0.36 : 0.25})`;
+        const track = tokens.isDark ? 'rgba(238,240,255,0.12)' : 'rgba(23,26,46,0.08)';
 
         return (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: isStory ? 22 : 16 }}>
-            {/* 1. Hero spectrum focal point */}
-            <div style={{ textAlign: 'center' }}>
-              <div
-                style={{
-                  display: 'inline-flex',
-                  width: 52,
-                  height: 52,
-                  borderRadius: '50%',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  color: tokens.primary,
-                  backgroundColor: chipBg,
-                  border: `1.5px solid ${chipBorder}`,
-                  marginBottom: 10,
-                }}
-              >
-                <SpectrumIcon name={spectrum?.icon} className="h-6 w-6" />
+          <div
+            style={{
+              display: 'flex',
+              flexDirection: 'column',
+              justifyContent: isStory ? 'space-between' : 'flex-start',
+              gap: isStory ? 28 : 22,
+              flex: isStory ? '1 1 auto' : undefined,
+            }}
+          >
+            {/* The result */}
+            <div style={{ paddingTop: isStory ? 18 : 0 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: tokens.primary, fontSize: 13, fontWeight: 700 }}>
+                <SpectrumIcon name={spectrum?.icon} className="h-4 w-4" />
+                <span>نتيجتي في البوصلة</span>
               </div>
-
               <div
                 style={{
                   fontFamily: MADAR_DISPLAY_FONT,
-                  fontSize: isStory ? 30 : 28,
-                  fontWeight: 900,
-                  lineHeight: 1.2,
+                  fontWeight: MADAR_DISPLAY_WEIGHT,
+                  fontSize: isStory ? 44 : 38,
+                  lineHeight: 1.15,
+                  marginTop: 10,
                   color: tokens.ink,
                 }}
               >
-                {spectrum?.name ?? 'نتيجتك السياسية'}
+                {spectrum?.name ?? 'نتيجتي السياسية'}
               </div>
-
               {spectrum?.short && (
-                <div
-                  style={{
-                    fontSize: 13,
-                    color: tokens.muted,
-                    lineHeight: 1.5,
-                    marginTop: 6,
-                  }}
-                >
-                  {spectrum.short}
-                </div>
+                <p style={{ fontSize: isStory ? 14 : 13.5, lineHeight: 1.65, color: tokens.muted, margin: '10px 0 0' }}>{spectrum.short}</p>
               )}
             </div>
 
-            {/* 2. Top 4 defining axes */}
-            <div
-              style={{
-                backgroundColor: tokens.card,
-                border: `1px solid ${tokens.border}`,
-                borderRadius: 14,
-                padding: isStory ? '16px 16px' : '14px 16px',
-                display: 'flex',
-                flexDirection: 'column',
-                gap: isStory ? 14 : 12,
-              }}
-            >
+            {/* The four axes it leans on most */}
+            <div style={{ display: 'flex', flexDirection: 'column' }}>
+              <div style={{ fontSize: 12, fontWeight: 700, color: tokens.muted, marginBottom: 4 }}>أبرز المحاور</div>
               {displayAxes.map((a) => {
                 const raw = axes[a.id];
                 const has = raw != null;
@@ -112,43 +77,16 @@ const CompassShareCard = forwardRef<HTMLDivElement, Props>(function CompassShare
                 const { leftLabel, rightLabel, positiveOnLeft } = axisDisplay(a);
                 const pct = Math.min(Math.abs(val), 1) * 50;
                 const fillOnLeft = (val >= 0) === positiveOnLeft;
+                const leaning = has && pct > 0;
 
                 return (
-                  <div key={a.id}>
-                    <div
-                      style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'space-between',
-                        gap: 8,
-                        fontSize: 12,
-                        fontWeight: 700,
-                        marginBottom: 6,
-                        color: tokens.ink,
-                      }}
-                    >
-                      <span>{rightLabel}</span>
-                      <span>{leftLabel}</span>
+                  <div key={a.id} style={{ padding: isStory ? '13px 0' : '11px 0', borderTop: `1px solid ${tokens.border}` }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, fontSize: 12.5, marginBottom: 9 }}>
+                      <span style={{ fontWeight: leaning && !fillOnLeft ? 700 : 400, color: leaning && !fillOnLeft ? tokens.ink : tokens.muted }}>{rightLabel}</span>
+                      <span style={{ fontWeight: leaning && fillOnLeft ? 700 : 400, color: leaning && fillOnLeft ? tokens.ink : tokens.muted }}>{leftLabel}</span>
                     </div>
-                    <div
-                      style={{
-                        position: 'relative',
-                        height: 8,
-                        borderRadius: 999,
-                        backgroundColor: trackBg,
-                      }}
-                    >
-                      <div
-                        style={{
-                          position: 'absolute',
-                          left: '50%',
-                          top: -2,
-                          bottom: -2,
-                          width: 2,
-                          backgroundColor: tokens.node,
-                        }}
-                      />
-                      {has && pct > 0 && (
+                    <div style={{ position: 'relative', height: 6, borderRadius: 999, backgroundColor: track }}>
+                      {leaning && (
                         <div
                           style={{
                             position: 'absolute',
@@ -156,12 +94,11 @@ const CompassShareCard = forwardRef<HTMLDivElement, Props>(function CompassShare
                             bottom: 0,
                             borderRadius: 999,
                             backgroundColor: tokens.primary,
-                            ...(fillOnLeft
-                              ? { right: '50%', width: `${pct}%` }
-                              : { left: '50%', width: `${pct}%` }),
+                            ...(fillOnLeft ? { right: '50%', width: `${pct}%` } : { left: '50%', width: `${pct}%` }),
                           }}
                         />
                       )}
+                      <ShareNode size={10} color={tokens.node} style={{ position: 'absolute', left: 'calc(50% - 5px)', top: -2, boxShadow: `0 0 0 2px ${tokens.ground}` }} />
                     </div>
                   </div>
                 );

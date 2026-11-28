@@ -455,6 +455,9 @@ Route::prefix('v1')->group(function () use ($pollBallotRoutes, $pollLeaderboardR
 require __DIR__.'/api-bootstrap.php';
 require __DIR__.'/api-civic-crud.php';
 
+// The admin JSON API: Bearer tokens without CSRF, sessions with it.
+require __DIR__.'/admin.php';
+
 /*
 |--------------------------------------------------------------------------
 | Legacy Unversioned API Aliases (/api/*)

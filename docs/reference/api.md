@@ -925,7 +925,7 @@ They are not JSON endpoints — an over-long field comes back as the standard
 - **Users & Permissions Admin (`routes/admin-users.php` & `routes/web.php`)**:
   - Ban / unban (`users_admin:users.ban`): `PATCH /api/v1/admin/users/{id}/ban` (legacy alias `POST /api/v1/admin/users/{id}/toggle-ban`).
   - User CRUD (`superadmin`, `FirstPartyAdminTransport`, `throttle:120,1`, via `UsersAdminController`): `POST /api/v1/admin/users`, `PUT /api/v1/admin/users/{id}`, `DELETE /api/v1/admin/users/{id}`, `POST /api/v1/admin/users/{id}/restore`.
-- **Civic Datasets Admin CRUD (`routes/admin-api-civic-crud.php`, `superadmin`, `FirstPartyAdminTransport`)**:
+- **Civic Datasets Admin CRUD (`routes/admin.php`, `superadmin`, `FirstPartyAdminTransport`)**: runs in the `api` middleware group, so a first-party Bearer token can write without a CSRF token; browser sessions keep CSRF through Sanctum's stateful check.
   - Border Crossings (`CrossingAdminController`): `GET /api/v1/admin/crossings`, `POST /api/v1/admin/crossings`, `PUT|PATCH /api/v1/admin/crossings/{id}`, `DELETE /api/v1/admin/crossings/{id}`.
   - Syrian Sites (`SyrianSiteAdminController`): `GET /api/v1/admin/sites`, `POST /api/v1/admin/sites`, `PUT|PATCH /api/v1/admin/sites/{id}`, `DELETE /api/v1/admin/sites/{id}`.
   - House Members (`HouseAdminController`): `GET /api/v1/admin/house/members`, `POST /api/v1/admin/house/members`, `PUT|PATCH /api/v1/admin/house/members/{id}`, `DELETE /api/v1/admin/house/members/{id}`.

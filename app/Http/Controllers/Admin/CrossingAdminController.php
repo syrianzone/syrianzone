@@ -49,12 +49,12 @@ class CrossingAdminController extends Controller
         $data = $request->validate($this->rules());
 
         $slug = trim((string) ($data['slug'] ?? ''));
-        if ($slug === '') {
-            $slug = Crossing::uniqueSlug(Str::slug((string) (($data['name_en'] ?? null) ?: $data['name_ar'])) ?: 'crossing-'.Str::lower(Str::random(6)));
+        $generated = $slug === '';
+        if ($generated) {
+            $slug = Str::slug((string) (($data['name_en'] ?? null) ?: $data['name_ar'])) ?: 'crossing-'.Str::lower(Str::random(6));
         }
 
-        $crossing = Crossing::create([
-            'slug' => $slug,
+        $crossing = Crossing::createWithUniqueSlug($slug, $generated, [
             'name_ar' => $data['name_ar'],
             'name_en' => $data['name_en'] ?? null,
             'country' => $data['country'] ?? null,

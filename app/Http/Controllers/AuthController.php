@@ -3,10 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Services\Auth\MobileTokenIssuer;
 use App\Support\Agents\TokenAbilities;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Http;
+use Laravel\Sanctum\NewAccessToken;
 use Laravel\Sanctum\PersonalAccessToken;
 use Laravel\Socialite\Facades\Socialite;
 
@@ -65,7 +68,7 @@ class AuthController extends Controller
      * tokeninfo endpoint; anything that cannot be verified is refused. The
      * user is resolved against the same `users` table as the web app.
      */
-    public function googleToken(Request $request)
+    public function googleToken(Request $request, MobileTokenIssuer $tokens)
     {
         $validated = $request->validate([
             'id_token' => 'nullable|string|required_without:access_token',
@@ -182,12 +185,35 @@ class AuthController extends Controller
         }
 
         $deviceName = trim((string) ($validated['device_name'] ?? 'mobile')) ?: 'mobile';
-        $newAccessToken = $user->createToken($deviceName, [TokenAbilities::MOBILE]);
 
+        return $this->mobileTokenResponse($user, $tokens->issue($user, $deviceName));
+    }
+
+    /**
+     * Exchange the caller's live mobile token for a fresh one with a new
+     * expiry. The old token stops working as soon as this returns; the client
+     * stores the new one. Only mobile tokens can be refreshed: a browser
+     * session has nothing to rotate, and agent tokens never reach this route.
+     */
+    public function refreshToken(Request $request, MobileTokenIssuer $tokens): JsonResponse
+    {
+        $user = $request->user();
+        $current = $user?->currentAccessToken();
+
+        if (! $current instanceof PersonalAccessToken || ! TokenAbilities::isMobileToken($current)) {
+            return response()->json(['message' => 'يمكن تجديد رموز جلسات التطبيق فقط.'], 403);
+        }
+
+        return $this->mobileTokenResponse($user, $tokens->rotate($current));
+    }
+
+    /** The token exchange and the refresh answer with the same shape. */
+    private function mobileTokenResponse(User $user, NewAccessToken $token): JsonResponse
+    {
         return response()->json([
-            'token' => $newAccessToken->plainTextToken,
+            'token' => $token->plainTextToken,
             'token_type' => 'Bearer',
-            'expires_at' => $newAccessToken->accessToken->expires_at?->toIso8601String(),
+            'expires_at' => $token->accessToken->expires_at?->toIso8601String(),
             'user' => $user->toAuthPayload(),
         ]);
     }

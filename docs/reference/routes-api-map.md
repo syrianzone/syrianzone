@@ -61,7 +61,7 @@ Modules served under more than one prefix (transit admin, polls admin, asset man
 
 ### Auth & dashboard
 - Web OAuth & session: `GET /user`, `GET /auth/google` + `GET /auth/google/callback`, `POST /logout`
-- Cross-platform mobile token OAuth (`api.php`): `POST /api/v1/auth/google/token` (alias `POST /api/v1/auth/google`), `GET /api/v1/auth/user`, `POST /api/v1/auth/logout`, `POST /api/v1/auth/logout-devices`
+- Cross-platform mobile token OAuth (`api.php`): `POST /api/v1/auth/google/token` (alias `POST /api/v1/auth/google`), `GET /api/v1/auth/user`, `POST /api/v1/auth/logout`, `POST /api/v1/auth/logout-devices`, `POST /api/v1/auth/token/refresh`
 - User settings: canonical `PATCH|PUT|POST /api/v1/user/settings` (legacy `POST /api/user/settings`)
 - `GET /dev/impersonate/{role}` (dev only)
 
@@ -116,7 +116,7 @@ See **[docs/reference/api.md](api.md)** for full payload schemas and parameter t
 
 - **Auth (`/api/v1/auth/*`)**:
   - `POST /api/v1/auth/google/token` (alias `POST /api/v1/auth/google`)
-  - `GET /api/v1/auth/user`, `POST /api/v1/auth/logout`, `POST /api/v1/auth/logout-devices`
+  - `GET /api/v1/auth/user`, `POST /api/v1/auth/logout`, `POST /api/v1/auth/logout-devices`, `POST /api/v1/auth/token/refresh`
 - **Account, Preferences, Board & Bookmarks (`auth:sanctum`)**:
   - Account: `GET /api/v1/user`, `PATCH|PUT /api/v1/account`, `POST /api/v1/account/avatar` (10/min), `DELETE /api/v1/account`
   - User settings & radio usage: `PATCH|PUT|POST /api/v1/user/settings` (60/min), `POST /api/v1/user/radio-usage` (60/min), `DELETE /api/v1/user/radio-usage` (10/min)

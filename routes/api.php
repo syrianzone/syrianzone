@@ -110,6 +110,11 @@ Route::prefix('v1')->group(function () use ($pollBallotRoutes, $pollLeaderboardR
             Route::post('/logout-devices', [AuthController::class, 'apiLogoutAllDevices'])
                 ->middleware('throttle:10,1')
                 ->name('api.v1.auth.logout-devices');
+            // Rotates the caller's mobile token: a new token with a fresh
+            // expiry, the old one deleted. Mobile tokens only.
+            Route::post('/token/refresh', [AuthController::class, 'refreshToken'])
+                ->middleware('throttle:10,1')
+                ->name('api.v1.auth.token.refresh');
         });
     });
 

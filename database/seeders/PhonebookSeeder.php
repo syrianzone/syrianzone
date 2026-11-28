@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Models\PhonebookCategory;
 use App\Models\PhonebookEntry;
+use App\Services\Phonebook\PhonebookCache;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
@@ -34,6 +35,10 @@ class PhonebookSeeder extends Seeder
         } else {
             $this->seedDefault();
         }
+
+        // A read before seeding cached the empty directory; drop it so the
+        // page, the API and the MCP tools see the new rows straight away.
+        PhonebookCache::forget();
     }
 
     private function seedFromCSV(string $csvText): void

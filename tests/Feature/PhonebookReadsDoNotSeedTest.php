@@ -54,6 +54,18 @@ it('is seeded by the seeder, which db:seed and the staging seeder both run', fun
     $this->getJson('/api/v1/phonebook')->assertOk()->assertJsonPath('meta.categories_count', PhonebookCategory::where('is_active', true)->count());
 });
 
+it('shows seeded rows straight away even after an empty read was cached', function () {
+    Http::fake(['docs.google.com/*' => Http::response('', 500)]);
+
+    $this->getJson('/api/v1/phonebook')->assertOk()->assertJsonPath('meta.entries_count', 0);
+
+    $this->seed(PhonebookSeeder::class);
+
+    expect($this->getJson('/api/v1/phonebook')->assertOk()->json('meta.entries_count'))
+        ->toBe(PhonebookEntry::where('is_active', true)->count())
+        ->toBeGreaterThan(0);
+});
+
 it('is registered in the local and staging seeders', function (string $seeder) {
     expect(file_get_contents(database_path("seeders/{$seeder}.php")))->toContain('PhonebookSeeder::class');
 })->with(['DatabaseSeeder', 'StagingSeeder']);

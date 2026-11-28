@@ -1,5 +1,5 @@
 import { Link } from '@inertiajs/react';
-import { ArrowRight, ChevronLeft, ExternalLink, MapPin, Users } from 'lucide-react';
+import { ArrowRight, ChevronLeft, ExternalLink, FileText, MapPin, Users } from 'lucide-react';
 import MainLayout from '@/Layouts/MainLayout';
 import { Badge } from '@/Components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/Components/ui/card';
@@ -8,6 +8,8 @@ import { OMran_SOURCE_URL, type Member2026 } from './members2026';
 
 interface HouseMemberRecord extends Member2026 {
     governorate_display_ar?: string;
+    governorate_id?: string | null;
+    official_slug?: string | null;
 }
 
 interface SameGovernoratePeer {
@@ -50,9 +52,11 @@ export default function HouseMemberShow({
 
     const facebookUrl = safeExternalUrl(member.facebook_url);
     const twitterUrl = safeExternalUrl(member.twitter_url);
+    const governorateHref = member.governorate_id ? `/governorates/${member.governorate_id}` : null;
+    const officialHref = member.official_slug ? `/govtcvs/${member.official_slug}` : null;
 
-    const facts: Array<{ label: string; value: string }> = [
-        { label: 'المحافظة', value: govName },
+    const facts: Array<{ label: string; value: string; href?: string | null }> = [
+        { label: 'المحافظة', value: govName, href: governorateHref },
         member.district ? { label: 'المنطقة / الدائرة', value: member.district } : null,
         member.town ? { label: 'البلدة / القرية', value: member.town } : null,
         member.selection_method ? { label: 'طريقة الاختيار', value: member.selection_method } : null,
@@ -63,7 +67,7 @@ export default function HouseMemberShow({
         genderLabel ? { label: 'الجنس', value: genderLabel } : null,
         member.birth_year ? { label: 'سنة الميلاد (بحسب المصدر)', value: member.birth_year } : null,
         member.age ? { label: 'العمر عند النشر', value: `${member.age} عاماً` } : null,
-    ].filter((item): item is { label: string; value: string } => item !== null && item.value !== '');
+    ].filter((item): item is { label: string; value: string; href?: string | null } => item !== null && item.value !== '');
 
     return (
         <MainLayout>
@@ -107,13 +111,33 @@ export default function HouseMemberShow({
                                     {member.name_ar}
                                 </h1>
                                 <p className="text-base text-muted-foreground">
-                                    {roleLabel} عن محافظة {govName}
+                                    {roleLabel} عن محافظة{' '}
+                                    {governorateHref ? (
+                                        <Link
+                                            href={governorateHref}
+                                            className="rounded-xs font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                        >
+                                            {govName}
+                                        </Link>
+                                    ) : (
+                                        govName
+                                    )}
                                     {member.district ? ` (${member.district})` : ''}
                                 </p>
                             </div>
 
-                            {(facebookUrl || twitterUrl) && (
+                            {(officialHref || facebookUrl || twitterUrl) && (
                                 <div className="flex flex-wrap items-center gap-3 pt-1">
+                                    {officialHref && (
+                                        <Link
+                                            href={officialHref}
+                                            aria-label={`السيرة الذاتية للمسؤول ${member.name_ar}`}
+                                            className="inline-flex items-center gap-2 rounded-lg border border-primary/40 bg-primary/10 px-3 py-2 text-sm font-semibold text-primary transition hover:bg-primary/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                        >
+                                            <FileText className="h-4 w-4" aria-hidden="true" />
+                                            <span>السيرة الذاتية للمسؤول</span>
+                                        </Link>
+                                    )}
                                     {facebookUrl && (
                                         <a
                                             href={facebookUrl}
@@ -145,7 +169,18 @@ export default function HouseMemberShow({
                                 {facts.map((fact) => (
                                     <div key={fact.label} className="rounded-lg border border-border/60 bg-muted/20 p-3">
                                         <dt className="text-xs text-muted-foreground">{fact.label}</dt>
-                                        <dd className="mt-1 text-sm font-semibold text-foreground">{fact.value}</dd>
+                                        <dd className="mt-1 text-sm font-semibold text-foreground">
+                                            {fact.href ? (
+                                                <Link
+                                                    href={fact.href}
+                                                    className="rounded-xs text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                                >
+                                                    {fact.value}
+                                                </Link>
+                                            ) : (
+                                                fact.value
+                                            )}
+                                        </dd>
                                     </div>
                                 ))}
                             </dl>

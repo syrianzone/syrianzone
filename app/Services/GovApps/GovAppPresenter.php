@@ -67,6 +67,7 @@ class GovAppPresenter
             'features' => is_array($app->features) ? array_values($app->features) : [],
             'requirements' => is_array($app->requirements) ? array_values($app->requirements) : [],
             'faqs' => is_array($app->faqs) ? array_values($app->faqs) : [],
+            'notice' => $app->activeNotice(),
             'verified_at' => $app->verified_at?->toDateString(),
             'updated_at' => $app->updated_at?->toDateString(),
             'publisher' => $entity ? [
@@ -212,6 +213,7 @@ class GovAppPresenter
             'features' => is_array($app->features) ? array_values($app->features) : [],
             'requirements' => is_array($app->requirements) ? array_values($app->requirements) : [],
             'faqs' => is_array($app->faqs) ? array_values($app->faqs) : [],
+            'notice' => is_array($app->notice) ? $app->notice : null,
             'verified_at' => $app->verified_at?->toDateString(),
             'has_rich_guide' => $app->hasRichGuide(),
             'icon' => $app->icon,

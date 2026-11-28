@@ -107,7 +107,7 @@ final class HouseMemberPreview implements CardSource, PreviewResolver
         $roleWord = ($member['gender'] ?? '') === 'F' ? 'عضوة' : 'عضو';
 
         $pills = [
-            ['label' => $govName, 'glyph' => 'MapPin'],
+            ['label' => 'محافظة '.$govName],
         ];
         if (($member['selection_method'] ?? '') !== '') {
             $pills[] = ['label' => (string) $member['selection_method']];
@@ -125,7 +125,10 @@ final class HouseMemberPreview implements CardSource, PreviewResolver
             'pills' => $pills,
             'title' => (string) $member['name_ar'],
             'subtitle' => implode(' · ', $subtitleParts),
-            'art' => ['type' => 'icon', 'icon' => 'house'],
+            // The member's governorate filled on the map of Syria.
+            'art' => ($member['governorate_id'] ?? '') !== ''
+                ? ['type' => 'map', 'highlight' => (string) $member['governorate_id']]
+                : ['type' => 'icon', 'icon' => 'house'],
         ]);
     }
 }

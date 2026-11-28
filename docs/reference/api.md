@@ -84,7 +84,7 @@ Used by native mobile clients (Flutter iOS/Android):
     "avatar_url": "https://cdn.syrian.zone/avatars/42/avatar.webp",
     "permissions": [],
     "effective_permissions": [],
-    "permission_scopes": [],
+    "permission_scopes": {},
     "transit_scope": null,
     "settings": {
       "theme": "dark",

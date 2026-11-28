@@ -1,4 +1,4 @@
-import { api as client, API_V1 } from '@/Lib/api';
+import { api as client, API_V1, type ApiEnvelope } from '@/Lib/api';
 
 /**
  * The promises resource: the public vote/report/suggest endpoints and the admin
@@ -8,6 +8,24 @@ import { api as client, API_V1 } from '@/Lib/api';
 
 const PUBLIC = `${API_V1}/promises`;
 const ADMIN = `${API_V1}/admin/promises`;
+
+/**
+ * The keys the admin responses had before the envelope. The server still
+ * sends them for one release, and during a blue/green switch a page loaded
+ * from the new release can briefly be answered by the previous one, which
+ * sends only these. Remove with the legacy keys (expand, then contract).
+ */
+type PreEnvelope<T> = { promise?: T; url?: string };
+
+/** The promise an admin promise endpoint returned (envelope first, then the old key). */
+export function promiseOf<T>(res: ApiEnvelope<T> | undefined): T | undefined {
+  return res?.data ?? (res as PreEnvelope<T> | undefined)?.promise;
+}
+
+/** The URL an image upload returned. */
+export function uploadedUrlOf(res: ApiEnvelope<{ url: string }> | undefined): string {
+  return res?.data?.url ?? (res as PreEnvelope<unknown> | undefined)?.url ?? '';
+}
 
 interface PromiseVoteCounts {
   yes: number;
@@ -27,11 +45,11 @@ export const promisesApi = {
     return client.post(PUBLIC, input);
   },
 
-  create<T = unknown>(input: unknown): Promise<T> {
+  create<T = unknown>(input: unknown): Promise<ApiEnvelope<T>> {
     return client.post(ADMIN, input);
   },
 
-  save<T = unknown>(id: string, input: unknown): Promise<T> {
+  save<T = unknown>(id: string, input: unknown): Promise<ApiEnvelope<T>> {
     return client.put(`${ADMIN}/${id}`, input);
   },
 
@@ -40,27 +58,27 @@ export const promisesApi = {
   },
 
   /** `publish`, `unpublish` and `reject` share one route shape. */
-  moderate<T = unknown>(id: string, action: 'publish' | 'unpublish' | 'reject'): Promise<T> {
+  moderate<T = unknown>(id: string, action: 'publish' | 'unpublish' | 'reject'): Promise<ApiEnvelope<T>> {
     return client.post(`${ADMIN}/${id}/${action}`);
   },
 
-  changeStatus<T = unknown>(id: string, input: unknown): Promise<T> {
+  changeStatus<T = unknown>(id: string, input: unknown): Promise<ApiEnvelope<T>> {
     return client.post(`${ADMIN}/${id}/status`, input);
   },
 
-  undoStatusChange<T = unknown>(id: string, updateId: number): Promise<T> {
+  undoStatusChange<T = unknown>(id: string, updateId: number): Promise<ApiEnvelope<T>> {
     return client.delete(`${ADMIN}/${id}/status/${updateId}`);
   },
 
-  reschedule<T = unknown>(id: string, input: unknown): Promise<T> {
+  reschedule<T = unknown>(id: string, input: unknown): Promise<ApiEnvelope<T>> {
     return client.post(`${ADMIN}/${id}/reschedule`, input);
   },
 
-  addUpdate<T = unknown>(id: string, input: unknown): Promise<T> {
+  addUpdate<T = unknown>(id: string, input: unknown): Promise<ApiEnvelope<T>> {
     return client.post(`${ADMIN}/${id}/updates`, input);
   },
 
-  removeUpdate<T = unknown>(id: string, updateId: number): Promise<T> {
+  removeUpdate<T = unknown>(id: string, updateId: number): Promise<ApiEnvelope<T>> {
     return client.delete(`${ADMIN}/${id}/updates/${updateId}`);
   },
 
@@ -69,7 +87,7 @@ export const promisesApi = {
    * the speaker route is guarded by `promises.speakers`, the source one by
    * `promises.edit`, so each editor keeps its own guard.
    */
-  uploadImage(file: File, kind: 'speaker' | 'source' = 'source'): Promise<{ url: string }> {
+  uploadImage(file: File, kind: 'speaker' | 'source' = 'source'): Promise<ApiEnvelope<{ url: string }>> {
     const form = new FormData();
     form.append('image', file);
     form.append('kind', kind);

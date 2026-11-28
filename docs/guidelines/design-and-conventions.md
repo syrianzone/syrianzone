@@ -20,6 +20,8 @@ Repo-wide styling, brand, and coding conventions. This document is the single no
 
 - **Inertia for page loads**, react-query (`Providers/QueryProvider`, staleTime 5 min, offlineFirst) for API data, and the one API client in `Lib/api.ts`. Features build typed functions per resource on top of it (`Domain/<module>/api.ts`); pages never import axios, spell an `/api/...` URL or unwrap a response.
 - **API failures are Arabic and visible**: pass the error to `apiErrorMessage()` and show it (`notify.error`, an inline `<Alert>`, a field error). A non-Arabic server message is a framework default and is replaced by the fallback. Silent catches are only for background work (device storage, unload saves) and say so in a comment.
+- **Layout widths & guardrails**: `PageShell` (`Components/layout/PageShell.tsx`) defines 3 canonical width presets: `narrow` (`48rem`, readers & step flows), `default` (`76rem`, directories, trackers, hubs — matching Navbar/Footer), and `full` (flush map apps). `resources/js/layoutStructure.test.ts` forbids nesting `<PageHeader>` inside `<PageBody>` (which doubles padding) and combining Tailwind `.container` with `max-w-[76rem]` in `Navbar.tsx`.
+- **Media URLs & analytics**: Cloudflare R2 media URLs are constructed via `Lib/media.ts` (`MEDIA_BASE`, overridable with `VITE_MEDIA_BASE`, and `mediaUrl()`). Consent-gated GA4 loading and the strongly-typed zero-PII Top-10 custom event catalogue (`AnalyticsEventMap`) live in `Lib/analyticsConsent.ts` (respecting `navigator.globalPrivacyControl`).
 - **Zustand stores are colocated per page** (e.g. `Pages/Transit/_store/useMapStore.ts`); the only app-wide store is `Lib/appShell.ts` (`useAppShell`: global search, the dialogs the navbar opens).
 - Page-scoped folders under `Pages/<Module>/` with `_components`, `_lib`, `_widgets` subfolders for private code; code a second page or the shell needs goes to `Domain/<module>/`; shared cross-module UI goes to `Components/` (see [Layering](#layering-pages--domain--shared)).
 - Grid layouts on the Board use inline styles instead of Tailwind responsive classes (CSS chunk cascade trap — see board spec).
@@ -94,8 +96,7 @@ lives in [accessibility.md](accessibility.md); the short version:
   model for any future naming standard: a machine-checkable rule, not prose.
   The hook's `files:` regex is generated from `.terminology.json` by
   `tests/Feature/Tooling/TerminologyPathsTest.php`, so the two cannot drift.
-- **Numbers/units** in LTR contexts (times, prices, coordinates) get `dir="ltr"`
-  and `tabular-nums`; Arabic-Indic digits are used only where the design says so.
+- **Numbers, dates & units**: all UI and content numerals use Western `123` digits (`-u-nu-latn`), with `dir="ltr"` and `tabular-nums` in LTR/numeric contexts (times, prices, coordinates); Quranic Uthmani ayah markers are preserved. The homepage top bar displays the Hijri date via `formatHijriDate` (`Domain/prayer/hijri.ts`).
 
 ## Theming
 
@@ -132,7 +133,9 @@ already exists. Before writing a component, search `Components/` and
 | Filter chips | `Components/ui/filter-chip.tsx` |
 | Search field with filter chips | `Components/SmartFilterSearch.tsx` |
 | Brand marks, patterns, headings & status pills | `Components/brand/*` (`Logo`, `Node`, `Pattern`, `Rings`, `SectionHeading`, `StatusBadge`) |
-| Page shell, headers, grids & layout templates | `Components/layout/*` (`PageShell`, `PageBody`, `PageHeader`, `PageToolbar`, `SplitLayout`, `KpiGrid`, `CardGrid`, `EmptyState`, `ReaderLayout`, `FlowLayout`) |
+| Page shell, headers, grids & layout templates | `Components/layout/*` (`PageShell` with `narrow`/`default`/`full` presets, `PageBody`, `PageHeader`, `PageToolbar`, `SplitLayout`, `KpiGrid`, `CardGrid`, `EmptyState`, `ReaderLayout`, `FlowLayout`) |
+| Unified admin console shell | `Components/admin/AdminLayout.tsx` + `AdminSubNav.tsx` (wraps all `/admin/*` pages) |
+| Media URLs & analytics events | `Lib/media.ts` (`MEDIA_BASE`, `mediaUrl()`) and `Lib/analyticsConsent.ts` (typed zero-PII GA4 events) |
 | Site footer | `Components/SiteFooter.tsx` |
 | Branded share cards & PNG export dialog | `Components/share/BrandShareFrame.tsx` + `Components/share/ShareImageDialog.tsx` |
 | Directory responsive tables & progressive lists | `Components/directory/ResponsiveTable.tsx`, `Components/directory/ProgressiveListFooter.tsx`, `Lib/useProgressiveList.ts` |
@@ -164,10 +167,12 @@ Rules:
 - Rate limiters named in `AppServiceProvider`: `voting` (10/min), `promise-voting` (30/min per guest IP, 60/min per account), `public-api` (60/min per IP), `mcp` (120/min, keyed by API token id so one agent cannot starve another behind the same IP), `compass-stats`, `studio-submit` (5/min guest, 30/min signed in); widget endpoints 60/min.
 - Module capability middleware aliases (`bootstrap/app.php`): `transit_admin`, `syofficial_admin`, `phonebook_admin`, `places_admin`, `polls_admin`, `govapps_admin`, `compass_admin`, `users_admin`, and `superadmin`. The `*_admin` aliases take per-route capability params (e.g. `transit_admin:transit.approve`). There is no general `admin` alias any more.
 - `auth:sanctum` is for mounts that *require* a caller. A mount that also answers a browser session, or is open to guests but behaves differently for a signed-in visitor, carries `api_user` (`ResolveApiUser`) instead; the action then reads `$request->user()`. Do not re-implement `$request->user() ?? Auth::guard('sanctum')->user()` in a controller: without the middleware's `setUserResolver()` the rest of the request still sees a guest.
-- Capability ids live **only** in `app/Support/Permissions/PermissionCatalogue.php` — the Filament user form and agent API tokens both read it. Never introduce a second permission vocabulary.
+- Capability ids live **only** in `app/Support/Permissions/PermissionCatalogue.php` — the Inertia users console (`/admin/users`, `Admin\UsersAdminController` + `Admin/Users/Index.tsx`) and agent API tokens both read it. Never introduce a second permission vocabulary.
 - Authorisation is capability-based, not role-based. `User::hasPermission()` is: superadmin, **or** the id is in the account's `permissions` array (which may contain `*`). The module roles (`*_admin`) and the old `admin` role stopped conferring capabilities (Phases D and G, `2026_09_27`); every non-superadmin account's access is exactly its stored `permissions`. `User::effectivePermissions()` resolves the same rule against the catalogue and is shared with the frontend.
 - Capability checks in React go through `useCan()` (`Lib/useCan.ts`) against the server-resolved `effective_permissions`. Never re-derive role implications in TypeScript — use `User::effectivePermissions()` server-side and share the result through `User::toAuthPayload()`, which fills both the Inertia `auth.user` prop and `GET /api/v1/auth/user`.
-- Agent (MCP) tools live in `app/Mcp/`, extend `AuditedTool`, and share domain services with the dashboard controllers rather than re-implementing rules. Token minting lives at `/admin/api-tokens` like every other admin section — not in Filament. Authorisation is an AND: user permission AND token ability. See [modules/agent-mcp.md](../modules/agent-mcp.md).
+- **Unified Inertia Admin Console & Personal Hub**: All admin consoles (`/admin` overview, `/admin/users`, `/admin/polls`, `/admin/crossings`, `/admin/sites`, `/admin/house`, `/admin/suggestions`, `/admin/transit`, and all migrated legacy modules) are Inertia pages wrapped by `Components/admin/AdminLayout.tsx` + `AdminSubNav.tsx`. `/superadmin` permanently redirects (`301`) to `/admin/users`. `/dashboard` is the Personal & Contributor Hub (Overview, Contributions, Saved & Bookmarks, Account) with a workspace switcher to `/admin` (also in `UserNav.tsx`). `/admin/suggestions` (`IncomingSuggestionsAdminController`) is open to capability-scoped moderators (`govtcvs.edit`, `syofficial.edit`, `govapps.edit`, `phonebook.edit`, `promises.review`, `places.review|approve`, `transit.review_drafts` with `allowedTransitCities()` scoping), not superadmin-only.
+- **Security headers & remote image fetching**: `App\Http\Middleware\SecurityHeaders` + `config/security.php` emit baseline headers (`X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `X-Frame-Options: SAMEORIGIN`, `Permissions-Policy`) and CSP controlled by `CSP_ENFORCE` (default `false`) and `CSP_REPORT_ONLY` (default `true`). Server-side remote image downloads must go through `App\Support\Security\SafeRemoteImageFetcher` (SSRF-safe host/IP/size validation).
+- Agent (MCP) tools live in `app/Mcp/`, extend `AuditedTool`, and share domain services with the dashboard controllers rather than re-implementing rules. Token minting lives at `/admin/api-tokens` inside the unified Inertia Admin Console. Authorisation is an AND: user permission AND token ability. See [modules/agent-mcp.md](../modules/agent-mcp.md).
 - CSRF exceptions are explicit in `bootstrap/app.php` (studio routes, poll votes, submit, guesswho broadcasting auth).
 - Public voting data must never select `voter_key` / `ip_hash` / `user_agent` / poll owner columns — keep column selection explicit.
 - Migrations follow the create-then-alter history; avoid resurrecting dropped tables (place likes/comments/reports were removed deliberately).
@@ -213,7 +218,7 @@ capability per route**:
 - The capability must belong to the middleware's own module, or the route is
   locked out entirely.
 - Adding a capability id means adding it to `PermissionCatalogue` — the same list
-  the Filament user form renders. Never introduce a second vocabulary.
+  the Inertia users console (`/admin/users`) renders. Never introduce a second vocabulary.
 - `ModuleCapabilityRoutesTest` asserts the route table matches all of the above,
   so a typo fails the build instead of producing a route nobody can reach. Run
   it after touching any admin group.
@@ -228,9 +233,10 @@ capability per route**:
   person without granting it to everyone who shares a role, so prefer it over an
   inline role list in a controller.
 - Adding a capability also means: `PermissionCatalogue::groups()` **and**
-  `groupMeta()`, the Filament role select and badge map, and a drawing in
+  `groupMeta()`, registering the section in `AdminSubNav.tsx` / `siteModules.ts` if
+  it has a console page, and a drawing in
   `resources/data/project-icons.json` — the one icon file both the React app
-  (`Lib/projectIcons.tsx`) and `<x-project-icon>` render, so the panel never
+  (`Lib/projectIcons.tsx`) and `<x-project-icon>` render, so the console never
   shows a blank icon. `SiteModuleCatalogueTest` asserts every group and every
   site module names a drawing that exists, and `TransitGovernorateScopeTest`
   asserts each group has meta and a matching `{group}.` prefix.

@@ -12,7 +12,7 @@ bun install && bun run dev        # dev: artisan serve + reverb + vite
 npm run build                     # vite build + ssr build
 bash scripts/gate.sh              # THE GATE: tsc + lint + vitest + build + answer-card + og:check + pest (+ advisory Pint); CI runs this
 npm run lint                      # eslint: rules-of-hooks, no-alert, no-console, no direct axios
-npm run test:js                   # vitest (layering, theme contrast, a11y/RTL structure, unit tests)
+npm run test:js                   # vitest (layering, layout structure, theme contrast, a11y/RTL structure, unit tests)
 vendor/bin/pest                   # PHP tests only
 vendor/bin/pint                   # PHP lint (pint.json excludes routes/web.php & bootstrap/app.php)
 npx tsc --noEmit                  # typecheck
@@ -40,13 +40,17 @@ them without being asked.
    `resources/data/themes.json` defines 14 concrete themes plus `system`
    (resolving to `nili` / `nili-night`), read by `Lib/theme.ts` and Blade.
    `Lib/theme.test.ts` verifies WCAG contrast across all 14 themes.
-4. **Language** — product copy is Arabic (RTL); code, comments, commits and docs
-   are English. Quran-related names follow the `quranic-terminology-lint` hook.
+4. **Language & numerals** — product copy is Arabic (RTL) with Western `123`
+   digits (`-u-nu-latn`; Quranic Uthmani ayah markers preserved); code, comments,
+   commits and docs are English. Quran-related names follow the
+   `quranic-terminology-lint` hook.
 5. **No overlapping abstractions** — search `Components/` and `Components/ui/`
-   before writing anything, including shared brand (`Components/brand/`), layout
-   (`Components/layout/`), share (`Components/share/`), directory
-   (`Components/directory/ResponsiveTable`), and `Lib/useProgressiveList`. One
-   primitive per concern; extend it with a prop instead of forking.
+   before writing anything, including `Components/admin/` (`AdminLayout` /
+   `AdminSubNav` for all `/admin/*` pages), `Components/brand/`,
+   `Components/layout/` (`PageShell` presets: `narrow` `48rem`, `default` `76rem`,
+   `full`), `Components/share/`, `Components/directory/ResponsiveTable`,
+   `Lib/media.ts` (`mediaUrl`), and `Lib/useProgressiveList`. One primitive per
+   concern; extend it with a prop instead of forking.
    → [docs/guidelines/design-and-conventions.md](docs/guidelines/design-and-conventions.md)
 6. **Layering** — dependencies run `Pages/<Feature>` → `Domain/<module>` →
    `Components/`+`Lib/`+`Layouts/`+`Contexts/`+`Providers/`. The shared layer and
@@ -78,6 +82,12 @@ them without being asked.
   into a git worktree: Composer resolves `app/` relative to `vendor/`'s realpath,
   so Pest would run the main repo's code instead of the worktree's. `gate.sh` blocks this.
 - **Do not add a second `<main>`, a second Toaster, or a second theme switcher.**
+- **Layout guardrails** — `resources/js/layoutStructure.test.ts` forbids nesting
+  `<PageHeader>` inside `<PageBody>` and combining `.container` with `max-w-[76rem]`
+  in `Navbar.tsx`.
+- **Admin console** — all `/admin/*` pages are Inertia pages wrapped by
+  `AdminLayout` (`/admin/users` is the users console; `/superadmin` 301-redirects).
+  `/dashboard` is the Personal & Contributor Hub with a workspace switcher to `/admin`.
 - **Do not re-derive permissions in TypeScript** — use `useCan()` (`Lib/useCan.ts`) against
   the server-resolved `effective_permissions`.
 - When you finish a UI change, run the axe sweep and `tsc`; don't claim it works

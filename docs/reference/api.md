@@ -135,9 +135,27 @@ Every JSON error response (`HTTP >= 400`) returns a standardized JSON object wit
 
 ---
 
-## 2. Dynamic Navigation & Icon Catalog API (`/api/v1/navigation`)
+## 2. Bootstrap, Dynamic Navigation & Icon Catalog API (`/api/v1/bootstrap`, `/api/v1/navigation`)
+
+### 2.1 App Bootstrap (`GET /api/v1/bootstrap`)
+
+Single-call cold-start payload (`App\Http\Controllers\Api\BootstrapController`, mounted in `routes/api-bootstrap.php`, `throttle:60,1`, route name `api.v1.bootstrap.show`) designed for mobile and static clients so they can hydrate navigation, popup announcements, themes, reference constants, and dataset change fingerprints in one request.
+
+- **Caching & Conditional Requests**: Returns a strong `ETag` (16-char SHA-1 prefix of the JSON payload) and `Cache-Control: public, max-age=300, stale-while-revalidate=3600`. Clients sending a matching `If-None-Match` receive `304 Not Modified` with an empty body.
+- **Top-level Payload Keys**:
+  - `apiVersion`: `"1"`
+  - `navigation`: Normalized navigation & icon catalog from `SiteSetting::getNavigation()`
+  - `popup`: Homepage popup configuration from `SiteSetting::getPopup()`
+  - `themes`: `{ defaults: { light, dark }, items: [{ id, nameAr, isDark, bg, primary }] }`
+  - `reference`: `{ governorates, prayerMethods, mediaBaseUrl }`
+  - `datasetVersions`: 12-character SHA-1 fingerprints (cached 60s) for `phonebook`, `syofficial`, `govapps`, `wildlife`, `promises`, `govtcvs`, `crossings`, `ministries`, `sites`, `house`, `compass`, and `governorates` — clients compare hashes and only re-fetch datasets whose version changed.
+
+### 2.2 Dynamic Navigation & Exported Module Icons (`/api/v1/navigation`)
 
 Single-source-of-truth catalog for all Syrian Zone modules, icons, titles, subtitles, routing targets, surface visibility (`home`, `navbar`, `mobile_menubar`), and nested `subCategories`. Consumed by both the Web app (via Inertia shared props + `/api/v1/navigation`) and Flutter mobile clients.
+
+- **Standalone Module Icon Export (`npm run icons:export`)**: `scripts/export-module-icons.mjs` compiles `resources/data/project-icons.json` into **82 standalone light and dark SVG files** under `public/assets/icons/modules/` (`<key>.svg` and `<key>-dark.svg`, zero Tailwind classes or CSS custom properties) alongside `public/assets/icons/modules/manifest.json` (aliases + per-file 8-char SHA-256 content hashes).
+- **Automatic Absolute Cache-Busted Icon URLs**: When a navigation item has an `iconKey` and no custom `iconUrl`, `SiteSetting::normalizeNavigationItem()` resolves the canonical key (including aliases) against `manifest.json` and auto-populates absolute, cache-busted `iconUrl` and `iconUrlDark` URLs (plus legacy `image` / `imageDark` aliases) so mobile and external clients receive ready-to-render SVGs without bundling icon definitions.
 
 | Method & Canonical Path | Route Name | Auth | Rate Limit | Description |
 |---|---|---|---|---|
@@ -717,8 +735,40 @@ rather than after the 60s TTL.
 | `DELETE /api/v1/compass/results/{id}` | `api.v1.compass.results.destroy` | — | Auth (`sanctum` / `web`) | `60/min` | Delete a specific saved compass result |
 | `POST /api/v1/compass/shares` | `api.v1.compass.shares.store` | `POST /api/v1/compass/share` | Public | `30/min` | Create an account-independent shareable result card |
 | `GET /api/v1/compass/shares/{shareId}` | `api.v1.compass.shares.show` | `GET /api/v1/compass/share/{shareId}` | Public | `30/min` | Fetch a shared compass result by `shareId` |
+| `GET /api/v1/compass/stats` | `api.v1.compass.stats.index` | — | Public | `public-api` (`60/min`) | Public anonymous aggregate statistics (`routes/api-public-civic.php`) |
+| `GET /api/v1/compass/config` | `api.v1.compass.config` | — | Public | `public-api` (`60/min`) | Public compass axes, questions, active figures & personas config (`routes/api-public-civic.php`) |
 | `POST /api/v1/compass/stats` | `api.v1.compass.stats.store` | — | Public | `compass-stats` | Submit opt-in anonymous compass statistics |
 | `DELETE /api/v1/compass/stats` | `api.v1.compass.stats.destroy` | — | Public | `30/min` | Withdraw anonymous stats entry by token |
+
+---
+
+## 7.1 Public Read-Only Civic Datasets API (`/api/v1/*`)
+
+Unauthenticated, strictly read-only, zero-PII civic datasets with ETag + `Cache-Control` support and `throttle:public-api` (`60/min`) rate limiting. Defined in `routes/api-public-civic.php` and `routes/api-civic-crud.php`. Clients can poll `GET /api/v1/bootstrap` (`datasetVersions`) to know when any dataset changes.
+
+| Method & Canonical Path | Route Name | Route File | Description |
+|---|---|---|---|
+| `GET /api/v1/phonebook` | `api.v1.phonebook.index` | `api-public-civic.php` | Active phonebook categories and entries (emergency, service, WhatsApp) |
+| `GET /api/v1/syofficial` | `api.v1.syofficial.index` | `api-public-civic.php` | Active SyOfficial categories and verified official entities |
+| `GET /api/v1/govapps` | `api.v1.govapps.index` | `api-public-civic.php` | Active Syrian government apps directory |
+| `GET /api/v1/govapps/{id}` | `api.v1.govapps.show` | `api-public-civic.php` | Single government app with rich guide metadata (`[A-Za-z0-9_-]+`) |
+| `GET /api/v1/wildlife` | `api.v1.wildlife.index` | `api-public-civic.php` | Published Syrian wildlife species guide listing |
+| `GET /api/v1/wildlife/{slug}` | `api.v1.wildlife.show` | `api-public-civic.php` | Single published wildlife species record (`[a-z0-9-]+`) |
+| `GET /api/v1/promises` | `api.v1.promises.index` | `api-public-civic.php` | Paginated published public promises with filters |
+| `GET /api/v1/promises/options` | `api.v1.promises.options` | `api-public-civic.php` | Promises filter options (sectors, statuses, governorates) |
+| `GET /api/v1/promises/{number}` | `api.v1.promises.show` | `api-public-civic.php` | Single published promise detail, sources, and update log (`[0-9]{1,9}`) |
+| `GET /api/v1/ministries` | `api.v1.ministries.index` | `api-public-civic.php` | Current cabinet, historical ministries, and sovereign bodies |
+| `GET /api/v1/ministries/{slug}` | `api.v1.ministries.show` | `api-public-civic.php` | Single ministry detail (`[a-z0-9-]+`) |
+| `GET /api/v1/governorates` | `api.v1.governorates.index` | `api-public-civic.php` | The 14 Syrian governorates and civic metadata |
+| `GET /api/v1/governorates/{id}` | `api.v1.governorates.show` | `api-public-civic.php` | Single governorate detail (`[a-z0-9-]+`) |
+| `GET /api/v1/compass/stats` | `api.v1.compass.stats.index` | `api-public-civic.php` | Public anonymous Syrian Compass aggregate statistics |
+| `GET /api/v1/compass/config` | `api.v1.compass.config` | `api-public-civic.php` | Public Syrian Compass configuration, figures, and personas |
+| `GET /api/v1/crossings` | `api.v1.crossings.index` | `api-civic-crud.php` | Active Syrian border crossings, status, hours, and coordinates |
+| `GET /api/v1/crossings/{slug}` | `api.v1.crossings.show` | `api-civic-crud.php` | Single border crossing detail (`[a-z0-9-]+`) |
+| `GET /api/v1/sites` | `api.v1.sites.index` | `api-civic-crud.php` | Active Syrian civic websites directory |
+| `GET /api/v1/sites/{slug}` | `api.v1.sites.show` | `api-civic-crud.php` | Single Syrian civic website entry (`[a-z0-9-]+`) |
+| `GET /api/v1/house/members` | `api.v1.house.members.index` | `api-civic-crud.php` | People's Assembly (`house_members_2026`) members directory |
+| `GET /api/v1/house/members/{member_number}` | `api.v1.house.members.show` | `api-civic-crud.php` | Single assembly member detail (`[0-9A-Za-z-]+`) |
 
 ---
 
@@ -752,7 +802,7 @@ These endpoints accept either a stateful Web session cookie + CSRF token (`web` 
 | Method & Canonical Path | Route Name | Legacy Alias | Auth | Rate Limit | Description |
 |---|---|---|---|---|---|
 | `GET /api/v1/user` | `api.v1.user.show` | `GET /api/v1/auth/user`, `GET /api/user`, `GET /user` | Session or Bearer | — | Current user profile + `effective_permissions` + `transit_scope` |
-| `PATCH\|PUT /api/v1/account` | `api.v1.account.update` | `POST /api/account/update` | Session or Bearer | — | Update account `name` and `email` (returns JSON for Bearer requests, Inertia redirect for Web) |
+| `PATCH\|PUT /api/v1/account` | `api.v1.account.update` | `POST /api/account/update` | Session or Bearer | — | Update account `name` (returns JSON for Bearer requests, Inertia redirect for Web). **`email` is immutable** (bound to Google OAuth): `DashboardController::updateAccount()` accepts the unchanged email submitted by the profile form, but rejects any attempt to change it (`422`). |
 | `POST /api/v1/account/avatar` | `api.v1.account.avatar.store` | `POST /api/account/avatar` | Session or Bearer | `10/min` | Upload profile avatar (`max 2MB`; returns `{ ok, avatar_url, user }` for Bearer requests) |
 | `DELETE /api/v1/account` | `api.v1.account.destroy` | `POST /api/account/delete` | Session or Bearer | — | Soft-delete user account & revoke tokens |
 | `PATCH\|PUT\|POST /api/v1/user/settings` | `api.v1.user.settings.update` | `POST /api/user/settings` | Session or Bearer | `60/min` | Merge whitelisted user preferences (`theme`, `fontFamily`, `governorate`, `customLinks`, the prayer/Quran keys, etc.) |
@@ -872,8 +922,15 @@ They are not JSON endpoints — an over-long field comes back as the standard
 - **Promises (`promises_admin`, `/api/v1/admin/promises/*`)**:
   - Promise CRUD and the review queue: `POST /promises` (`promises.create`), `PUT /promises/{id}` (`promises.edit`), `DELETE /promises/{id}` (`promises.delete`), `POST /promises/{id}/publish|unpublish|reject` (`promises.review`), `POST /promises/{id}/status` + `DELETE /promises/{id}/status/{updateId}` (`promises.rule`), `POST /promises/{promise}/reschedule` (`promises.rule`), `POST /promises/{id}/updates` + `DELETE /promises/{id}/updates/{updateId}` (`promises.edit`), `POST /promises/{id}/upload-image` (`promises.edit`).
   - Sub-resources (`promises.speakers` unless noted): `/promises/sectors[/{id}]` incl. `reorder` and `toggle`, `/promises/speakers[/{id}]` incl. `upload-image` and `search`; the review verdicts `POST /promises/speakers/{id}/approve|reject` and `POST /promises/reports/{id}/accept|dismiss` take `promises.review`.
-- **User Moderation (`users_admin`)**:
-  - `PATCH /api/v1/admin/users/{id}/ban` (legacy alias `POST /api/v1/admin/users/{id}/toggle-ban`) — requires `users.ban`.
+- **Users & Permissions Admin (`routes/admin-users.php` & `routes/admin-api.php`)**:
+  - Ban / unban (`users_admin:users.ban`): `PATCH /api/v1/admin/users/{id}/ban` (legacy alias `POST /api/v1/admin/users/{id}/toggle-ban`).
+  - User CRUD (`superadmin`, `FirstPartyAdminTransport`, `throttle:120,1`, via `UsersAdminController`): `POST /api/v1/admin/users`, `PUT /api/v1/admin/users/{id}`, `DELETE /api/v1/admin/users/{id}`, `POST /api/v1/admin/users/{id}/restore`.
+- **Civic Datasets Admin CRUD (`routes/admin-api-civic-crud.php`, `superadmin`, `FirstPartyAdminTransport`)**:
+  - Border Crossings (`CrossingAdminController`): `GET /api/v1/admin/crossings`, `POST /api/v1/admin/crossings`, `PUT|PATCH /api/v1/admin/crossings/{id}`, `DELETE /api/v1/admin/crossings/{id}`.
+  - Syrian Sites (`SyrianSiteAdminController`): `GET /api/v1/admin/sites`, `POST /api/v1/admin/sites`, `PUT|PATCH /api/v1/admin/sites/{id}`, `DELETE /api/v1/admin/sites/{id}`.
+  - House Members (`HouseAdminController`): `GET /api/v1/admin/house/members`, `POST /api/v1/admin/house/members`, `PUT|PATCH /api/v1/admin/house/members/{id}`, `DELETE /api/v1/admin/house/members/{id}`.
+- **Cross-Section Incoming Suggestions Overview (`routes/web.php`)**:
+  - `GET /api/v1/admin/suggestions/overview` (`IncomingSuggestionsAdminController::index`, route name `api.v1.admin.suggestions.overview`) — capability-scoped overview returning only the incoming queues (places, transit drafts, promises, directory suggestions, etc.) that the authenticated moderator's `effective_permissions` permit (or all queues for `superadmin`).
 - **Site-wide settings (`site_admin`, one capability per route)**:
   - Asset Storage (Cloudflare R2): `GET /api/v1/admin/assets/list`, `POST /api/v1/admin/assets/upload`, `DELETE /api/v1/admin/assets/delete` (`assets.manage`; the paths the asset page and the poll editor's image upload call).
   - Site Navigation & Icon Catalog (`site.navigation`): `GET /admin/navigation`, `GET|PUT /api/v1/admin/navigation`.
@@ -945,6 +1002,9 @@ admin write endpoints are listed in §10.4 style under `/api/v1/admin/promises*`
 
 | Method & Canonical Path | Route Name | Auth | Rate Limit | Description |
 |---|---|---|---|---|
+| `GET /api/v1/promises` | `api.v1.promises.index` | Public | `public-api` (`60/min`) | Paginated published public promises (`routes/api-public-civic.php`) |
+| `GET /api/v1/promises/options` | `api.v1.promises.options` | Public | `public-api` (`60/min`) | Filter options: sectors, statuses, governorates (`routes/api-public-civic.php`) |
+| `GET /api/v1/promises/{number}` | `api.v1.promises.show` | Public | `public-api` (`60/min`) | Single published promise detail, sources, and update log (`routes/api-public-civic.php`) |
 | `GET /api/v1/promises/speakers` | `api.v1.promises.speakers` | Public | `public-api` (`60/min`) | Speaker search for the suggestion form (`?q=`, approved people only) |
 | `POST /api/v1/promises` | `api.v1.promises.store` | Session or Bearer | `10/60min` | Suggest a promise (`speaker_ref` or `speaker_name`, `title`, `quote`, `statement_date`, `source_urls[]`; lands as `review_status = pending`, `origin = public`) |
 | `POST /api/v1/promises/{number}/reports` | `api.v1.promises.reports.store` | Session or Bearer | `20/60min` | Report progress or an error on a published promise (`kind`, `body`, `source_url` required for `progress`) |

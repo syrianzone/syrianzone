@@ -127,7 +127,7 @@ python3 scripts/a11y_axe_audit.py --base http://localhost:8000        # public r
 python3 scripts/a11y_axe_audit.py --base http://localhost:8000 --admin # + admin panels
 ```
 
-- Runs axe-core (WCAG 2.0/2.1 A+AA **and** best-practice) over **74+ routes** covering every page the app renders (currently 50 public routes + 23 admin routes with `--admin`, plus dynamically expanded parameterised routes).
+- Runs axe-core (WCAG 2.0/2.1 A+AA **and** best-practice) over **80+ routes** covering every page the app renders (currently 50 public routes + 30 admin routes with `--admin`, plus dynamically expanded parameterised routes).
 - **Blocks on WCAG serious/critical findings that reproduce across two passes**
   (a live clock can otherwise cause a one-off contrast hit). Best-practice rules
   (`region`, `heading-order`) are reported but advisory.

@@ -35,7 +35,7 @@ graph TD
 | Layer | Technology |
 |---|---|
 | Backend | Laravel 13, PHP 8.3+ (runtime image PHP 8.4), Eloquent ORM |
-| Admin panels | Filament v5 (`/superadmin`, Users only) + custom Inertia admin pages per module (`/admin/*`, `/dashboard` polls tab, `/transit/admin`) |
+| Admin & personal hubs | Unified Inertia Admin Console (`/admin/*`, wrapped by `Components/admin/AdminLayout.tsx` + `AdminSubNav.tsx`, incl. `/admin/users`, `/admin/polls`, `/admin/suggestions`, `/admin/transit`, `/admin/crossings`, `/admin/sites`, `/admin/house`, and all module consoles; `/superadmin` 301-redirects to `/admin/users`) + Personal & Contributor Hub at `/dashboard` |
 | Frontend bridge | Inertia.js v3 (Laravel ↔ React page props), SSR enabled (`ssr.tsx`) |
 | View layer | React 19.2, TypeScript (strict), Tailwind CSS v4, shadcn-style components (Radix + CVA), Lucide icons |
 | State/data | Zustand for map/studio stores; TanStack react-query (staleTime 5 min) for API data; the one API client in `resources/js/Lib/api.ts` |
@@ -58,15 +58,15 @@ syrianzone/
 ├── app/
 │   ├── Console/                 # Scheduled jobs & artisan commands (R2 migrations, HalaSyria sync…)
 │   ├── Events/                  # Broadcast events (Guess Who state)
-│   ├── Filament/Resources/      # Filament v5 resources: Users only (Guess Who moved to Inertia Admin/GuessWho; agent tokens to Admin/ApiTokens)
 │   ├── Mcp/                     # Agent (MCP) server, tools and resources — see modules/agent-mcp.md
 │   ├── Http/Controllers/        # One controller (or group) per feature module
+│   │   ├── Admin/               # Unified admin console controllers (AdminOverview, UsersAdmin, CrossingAdmin, SyrianSiteAdmin, HouseAdmin…)
 │   │   └── Api/                 # JSON API controllers (V1/ TransitController, VotingDataController, …)
 │   ├── Models/                  # Eloquent models incl. spatial definitions
-│   ├── Providers/               # AppServiceProvider (rate limiters, gates), Filament panel provider
+│   ├── Providers/               # AppServiceProvider (rate limiters, gates)
 │   ├── Services/                # Isolated business logic (PlaceImageService, HalaSyriaService, WeatherService…)
 │   │   └── Places/               # Places moderation domain, shared by the dashboard and MCP tools
-│   ├── Support/                  # PermissionCatalogue + agent auth, Facts (the reader for resources/data/*.json), Governorates, SEO supports
+│   ├── Support/                  # PermissionCatalogue + agent auth, Facts (resources/data/*.json), Security/SafeRemoteImageFetcher, Governorates, SEO supports
 │   └── Exceptions/               # Domain refusals extending DomainActionException (Places, Directories, Transit, Users)
 ├── bootstrap/app.php            # Middleware config, aliases, CSRF exceptions, DomainActionException rendering, AutoLoginDevUser
 ├── config/                      # Standard Laravel config + reverb/scout/sentry/backup/inertia
@@ -78,17 +78,17 @@ syrianzone/
 │   ├── css/                     # Tailwind v4 entry (@theme tokens, themes, fonts)
 │   ├── data/                    # Shared facts both languages read (governorates, syria box, …) — see its README
 │   ├── js/
-│   │   ├── Components/          # Shared UI: ui/ (shadcn), admin/, poll/, charts/, map/, Icons/
+│   │   ├── Components/          # Shared UI: ui/ (shadcn), admin/ (AdminLayout, AdminSubNav), layout/, brand/, directory/, share/, poll/, charts/, map/, Icons/
 │   │   ├── Contexts/            # AuthContext
 │   │   ├── Domain/              # Modules more than one page needs (geography, places, prayer, …)
 │   │   ├── Layouts/MainLayout.tsx
-│   │   ├── Lib/                 # api.ts (the one client + error extractor), cn(), theme/font utils, routes, geo-utils…
-│   │   ├── Pages/               # One folder per route/module (Inertia pages)
+│   │   ├── Lib/                 # api.ts (the one client + error extractor), media.ts, analyticsConsent.ts, cn(), theme/font utils, routes, geo-utils…
+│   │   ├── Pages/               # One folder per route/module (Inertia pages, incl. Admin/* and Dashboard/)
 │   │   └── app.tsx / ssr.tsx    # Client + SSR entry points (both resolve pages through Lib/pages.ts)
 │   └── views/app.blade.php      # Inertia root view
 ├── routes/                      # web.php, api.php, channels.php, console.php, ai.php (MCP servers)
 ├── scripts/                     # gate.sh (the CI gate), a11y_axe_audit.py, build-map-glyphs.mjs, optimize_geojson_floats.py…
-├── tests/                       # Pest (Feature + Unit suites) and Vitest (*.test.ts, `bun run test:js`)
+├── tests/                       # Pest (Feature + Unit suites) and Vitest (*.test.ts, incl. layering + layoutStructure + a11yStructure)
 ├── Dockerfile                   # Multi-stage: bun build → serversideup php:8.4-fpm-nginx + s6
 └── android/                     # Bubblewrap TWA wrapper for the PWA (see platform/android-twa.md)
 ```
@@ -113,8 +113,8 @@ Controllers issue raw spatial SQL (`ST_AsGeoJSON`, `ST_Distance_Sphere`) against
 | Module | Routes | Controllers | Pages (`resources/js/Pages/`) | Doc |
 |---|---|---|---|---|
 | Home portal | `/` | HomeController | Home.tsx | — |
-| Polls / Tier list | `/polls/*`, `/tierlist*`, `/api/v1/polls*` | PollController, CandidateController, CandidateGroupController, Api\V1\VotingDataController | Polls/, TierList/ | [reference/api.md](../reference/api.md#5-polls--tier-list-voting-api-apiv1polls) |
-| Transit | `/transit*`, `/api/v1/transit/*` | TransitAdminController, TransitStudioController, Api\V1\TransitController | Transit/ | [modules/transit.md](../modules/transit.md), [reference/api.md](../reference/api.md#4-transit--transit-studio-api-apiv1transit) |
+| Polls / Tier list | `/polls/*`, `/tierlist*`, `/admin/polls`, `/api/v1/polls*` | PollController, CandidateController, CandidateGroupController, Api\V1\VotingDataController | Polls/, TierList/, Admin/Polls/ | [reference/api.md](../reference/api.md#5-polls--tier-list-voting-api-apiv1polls) |
+| Transit | `/transit*`, `/admin/transit` (canonical; `/transit/admin` kept for backwards compatibility), `/api/v1/transit/*` | TransitAdminController, TransitStudioController, Api\V1\TransitController | Transit/ | [modules/transit.md](../modules/transit.md), [reference/api.md](../reference/api.md#4-transit--transit-studio-api-apiv1transit) |
 | Mishwar (hidden places) | `/mishwar`, `/api/v1/places…`, `/my/places…` | Place*, PlaceDiscovery, PlaceEngagement controllers | Places/ | [modules/mishwar-places.md](../modules/mishwar-places.md) |
 | Board ("لوحتي") | `/board`, `/api/v1/board` | BoardController | Board/ (14 widgets) | [modules/board.md](../modules/board.md) |
 | Guess Who | `/guesswho*`, `/api/v1/guesswho/*`; admin (`guesswho.manage`) at `/admin/guesswho` + `/api/v1/admin/guesswho/*` | GuessWhoController, GuessWhoAdminController | GuessWho/, Admin/GuessWho/ | [modules/guess-who.md](../modules/guess-who.md) |
@@ -124,21 +124,22 @@ Controllers issue raw spatial SQL (`ST_AsGeoJSON`, `ST_Distance_Sphere`) against
 | Hotels (HalaSyria) | `/api/v1/hotels*` | HotelController, HalaSyriaService | Places/ hotel layer | [modules/directories.md](../modules/directories.md) |
 | Population atlas | `/atlas` (canonical; `/population` 301-redirects), `/api/v1/atlas*` | Api\PopulationAtlasController | Population/ | [modules/population-atlas.md](../modules/population-atlas.md) |
 | Widgets APIs | `/api/v1/weather`, `/answers`, `/recipes/today`, `/events/today`, `/feed`, `/prayer-times` | Weather/Answers/Recipe/Events/Feed/Prayer controllers | Board widgets consume these | [modules/board.md](../modules/board.md), [reference/api.md](../reference/api.md#8-atlas-contributors-widgets--utility-endpoints-apiv1) |
-| External data | `/syid`, `/sites`, `/house`, `/alignment`, `/syrian-contributors` (`/party` 301-redirects to `/` — phased out) | ExternalDataController, ContributorController | SyId/, Sites/, House/, Alignment/, SyrianContributors/ | — |
+| External data | `/syid`, `/sites` (`/admin/sites`), `/house` (`/admin/house`), `/alignment`, `/syrian-contributors` (`/party` 301-redirects to `/` — phased out) | ExternalDataController, ContributorController, Admin\SyrianSiteAdminController, Admin\HouseAdminController | SyId/, Sites/, House/, Alignment/, SyrianContributors/, Admin/Sites/, Admin/House/ | — |
 | Muslim Corner | `/muslim`, `/muslim/prayer`, `/muslim/quran`, `/muslim/radio`, `/muslim/ramadan/{city}`, `/roznama` | (Inertia closures) | Muslim/ (Index, Prayer, Quran, Radio, Ramadan), Roznama/ | [modules/muslim-corner.md](../modules/muslim-corner.md) |
 | Games | `/games`, `/games/{2048,solitare,tarneeb,trix}`, `/games/fakenews` | Inertia closures; `FakeNewsTestController` (`/games/fakenews`, `/api/v1/fakenews/*`) | Games/, FakeNewsTest/ | [modules/games.md](../modules/games.md) |
 | Promises tracker (عداد الوعود) | `/promises`, `/promises/{number}`, `/promises/suggest`, `/api/v1/promises*`; admin `/admin/promises*` + `/api/v1/admin/promises/*` | PromiseController, PromisesAdminController, `app/Services/Promises/*` | Promises/, Admin/Promises/ | [modules/promises.md](../modules/promises.md) |
 | Ministries (وزارات سوريا) | `/ministries`, `/ministries/{slug}` | MinistryController, `app/Services/Ministries/MinistryDirectoryService` | Ministries/ | — |
 | Govt CVs (السير الذاتية للمسؤولين) | `/govtcvs`, `/govtcvs/movements`, `/govtcvs/{slug}`; admin `/admin/govtcvs*` | GovtCvController, GovtCvAdminController, `app/Services/GovtCvs/*` | GovtCvs/, Admin/GovtCvs/ | [runbooks/govtcvs-official-updates.md](../runbooks/govtcvs-official-updates.md) |
 | Governorates (المحافظات السورية) | `/governorates`, `/governorates/{id}` | GovernorateController, `app/Services/Governorates/*` | Governorates/ | — |
-| Crossings (المعابر الحدودية) | `/crossings`, `/crossings/{slug}` | Inertia closures | Crossings/ | — |
+| Crossings (المعابر الحدودية) | `/crossings`, `/crossings/{slug}`, `/admin/crossings` | Inertia closures; Admin\CrossingAdminController | Crossings/, Admin/Crossings/ | — |
 | Currency (الليرة السورية) | `/currency` | Inertia closure | Currency/ | — |
 | Wildlife (الحياة البرية) | `/wild`, `/wild/{slug}` | WildlifeController | Wild/ | [modules/wildlife.md](../modules/wildlife.md) |
 | Quizzes | `/compass`, `/compass/stats`, `/compass/s/{shareId}`, `/priorities` | CompassController; `/priorities` is a closure | Compass/, Priorities/ | — |
 | Legal & info | `/about`, `/stats`, `/privacy`, `/terms` | AboutController; the rest are closures | About.tsx, Stats.tsx, Privacy.tsx, Terms.tsx | — |
 | Standalone pages | `/roznama`, `/shawarma`, `/justice` | (Inertia closures) | Roznama/, Shawarma/, Justice/ | — |
-| Dashboard/auth | `/dashboard` (incl. polls-tab admin), `/auth/google*`, `/api/v1/user` | AuthController, DashboardController | Dashboard/ | — |
-| Suggestions admin | `/admin/suggestions`, `/api/v1/admin/suggestions/overview` | IncomingSuggestionsAdminController, DirectorySuggestionAdminController | Admin/Suggestions/ | — |
+| Personal Hub & auth | `/dashboard` (Personal & Contributor Hub: Overview, Contributions, Saved & Bookmarks, Account; workspace switcher to `/admin`), `/auth/google*`, `/api/v1/user` | AuthController, DashboardController | Dashboard/ | — |
+| Admin Console & Users | `/admin` (overview), `/admin/users` (Users & Permissions; `/superadmin` 301-redirects to `/admin/users`) | Admin\AdminOverviewController, Admin\UsersAdminController | Admin/Index.tsx, Admin/Users/ | — |
+| Suggestions admin | `/admin/suggestions`, `/api/v1/admin/suggestions/overview` (open to capability-scoped moderators: `govtcvs.edit`, `syofficial.edit`, `govapps.edit`, `phonebook.edit`, `promises.review`, `places.review\|approve`, `transit.review_drafts` with `allowedTransitCities()` scoping) | IncomingSuggestionsAdminController, DirectorySuggestionAdminController | Admin/Suggestions/ | — |
 | Navigation admin | `/admin/navigation`, `/api/v1/admin/navigation`, `/api/v1/navigation` | SiteNavigationAdminController | Admin/Navigation/ | — |
 | Assets admin | `/admin/assets`, `/api/v1/admin/assets*` | AssetUploadController | Admin/AssetManager | [reference/asset-storage.md](../reference/asset-storage.md) |
 | Agent / MCP | `/mcp/admin` (bearer token; `MCP_ENABLED` flag), `/admin/api-tokens` | MCP tools in `app/Mcp/`, `ApiTokenAdminController`, `RequireApiToken` | Admin/ApiTokens/ | [modules/agent-mcp.md](../modules/agent-mcp.md) |

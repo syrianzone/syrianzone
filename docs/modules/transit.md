@@ -200,6 +200,8 @@ sequenceDiagram
 
 ### B. Admin Moderation Lifecycle (Transit Admin)
 
+The canonical Transit Admin console lives at **`/admin/transit`** (wrapped by `Components/admin/AdminLayout.tsx` + `AdminSubNav.tsx`; the legacy `/transit/admin` path is kept working for backwards compatibility). Pending route drafts also surface in the cross-section inbox at `/admin/suggestions` for moderators holding `transit.review_drafts` (scoped via `allowedTransitCities()`).
+
 The Admin section verifies community drafts and converts them into published database routes in a single database transaction.
 
 ```mermaid

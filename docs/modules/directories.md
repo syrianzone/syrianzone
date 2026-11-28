@@ -1,6 +1,6 @@
 # Directory Modules — SyOfficial, Phonebook, Gov Apps, Hotels
 
-Four read-mostly directory modules sharing the same pattern: string-ID keyset tables with bilingual labels, `order_column` manual reordering, `is_active` toggles, and a capability-gated Inertia admin page backed by `/api/v1/admin/*` write routes.
+Four read-mostly directory modules sharing the same pattern: string-ID keyset tables with bilingual labels, `order_column` manual reordering, `is_active` toggles, and a capability-gated Inertia admin page (wrapped by `Components/admin/AdminLayout.tsx` + `AdminSubNav.tsx`) backed by `/api/v1/admin/*` write routes. Incoming community suggestions for SyOfficial, Phonebook, and Gov Apps also surface in the cross-section inbox at `/admin/suggestions` for moderators holding `syofficial.edit`, `phonebook.edit`, or `govapps.edit`.
 
 The three admin panels above are Inertia pages, so their write routes answer one way: validate, write, `redirect()->back()` with an Arabic `success` flash. A validation failure is the standard `422` envelope, which the Inertia form renders on its field.
 
@@ -17,7 +17,7 @@ Route `/syofficial` · Pages/SyOfficial · Controllers: `SyOfficialController`, 
 - **official_categories** — string id (`governorates`, …), label_ar/en, icon, order_column, is_active
 - **official_entities** — string id (`gov-damascus`, …), category_id FK, name/name_ar, descriptions, image, order_column, is_active
 - `socials` is a **platform-keyed map** (`{"facebook": "https://…", "telegram_secondary": "…"}`), never a list: the public tile resolves the icon and label from the key, and the admin form reads it back by key. The vocabulary is `resources/data/social-platforms.json` (`Facts::socialPlatforms()` / `Domain/syofficial/social.ts`); a list-shaped payload is refused, and `php artisan syofficial:repair-socials` rewrites rows an older write path flattened.
-- Entity images hosted on R2 under `syofficial/entities/` (see [reference/asset-storage.md](../reference/asset-storage.md))
+- Entity images hosted on R2 under `syofficial/entities/` (see [reference/asset-storage.md](../reference/asset-storage.md)), served via `Lib/media.ts` (`MEDIA_BASE` / `mediaUrl()`), with server-side remote imports fetched through `App\Support\Security\SafeRemoteImageFetcher`
 - Kurdish translation of the page contributed by haiueida
 - Admin: categories/entities CRUD + reorder under `/api/v1/admin/syofficial/*`; capability middleware alias `syofficial_admin`
 
@@ -35,7 +35,7 @@ Route `/phonebook` · Pages/Phonebook · Controllers: `PhonebookController`, `Ph
 Route `/govapps` · Pages/GovApps · Controllers: `GovAppController`, `GovAppsAdminController`
 
 - **gov_apps** — string id, name/name_ar, descriptions, icon, images JSON, links JSON (multi-platform store links), order_column, is_active, soft deletes
-- Catalog inspired by f3alia.com; icons proxied via `GET /api/app-icon` (iTunes Lookup / Play Store scraping, 24h cache)
+- Catalog inspired by f3alia.com; icons proxied via `GET /api/app-icon` (iTunes Lookup / Play Store scraping, 24h cache), remote image imports fetched via `App\Support\Security\SafeRemoteImageFetcher`, and R2 URLs built with `Lib/media.ts` (`mediaUrl()`)
 - Admin: CRUD + reorder under `/api/v1/admin/govapps`; capability middleware alias `govapps_admin`
 
 ## Hotels (HalaSyria)

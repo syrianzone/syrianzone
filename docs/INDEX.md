@@ -48,7 +48,7 @@ Start with [`AGENTS.md`](../AGENTS.md) for non-negotiable rules and `bash script
 ### Modules
 | Document | Description |
 |---|---|
-| [modules/agent-mcp.md](modules/agent-mcp.md) | Agent/MCP surface at `/mcp/admin` — tokens, permission ceiling, audit trail |
+| [modules/agent-mcp.md](modules/agent-mcp.md) | Agent/MCP surfaces: authenticated `/mcp/admin` (tokens, permission ceiling, audit trail) and unauthenticated read-only `/mcp/public` |
 | [modules/board.md](modules/board.md) | "لوحتي" widget dashboard at `/board` — normative spec |
 | [modules/directories.md](modules/directories.md) | SyOfficial, Phonebook, Gov Apps, and Hotels directories |
 | [modules/games.md](modules/games.md) | Games hub at `/games`: 2048, Solitaire, Tarneeb, Trix, and FakeNewsTest (`/games/fakenews`) |
@@ -65,10 +65,10 @@ Start with [`AGENTS.md`](../AGENTS.md) for non-negotiable rules and `bash script
 ### Reference
 | Document | Description |
 |---|---|
-| [reference/api.md](reference/api.md) | Central `/api/v1` reference — all public, search, transit, polls, places, promises, user, and admin JSON endpoints + error contract |
-| [reference/asset-storage.md](reference/asset-storage.md) | Cloudflare R2 bucket layout, asset manager, and local dev fallback |
+| [reference/api.md](reference/api.md) | Central `/api/v1` reference — bootstrap, navigation/icons, public read-only civic datasets, search, transit, polls, places, promises, user, and admin CRUD endpoints + error contract |
+| [reference/asset-storage.md](reference/asset-storage.md) | `filesystems.media_disk` (`r2` vs `public`), R2 bucket layout, `SafeRemoteImageFetcher`, upload allowlists & caps, exported module icons, and `AvatarService` |
 | [reference/database-schema.md](reference/database-schema.md) | ER-style schema chart of every table (from migrations) |
-| [reference/routes-api-map.md](reference/routes-api-map.md) | Full web + API route map grouped by feature |
+| [reference/routes-api-map.md](reference/routes-api-map.md) | Full web, `/admin` console, MCP, and modular API route map grouped by feature |
 
 ### Runbooks
 | Document | Description |

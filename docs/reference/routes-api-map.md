@@ -1,6 +1,11 @@
 # Routes & API Map
 
-Generated from `routes/web.php` and `routes/api.php`. Grouped by feature area, matching the module docs.
+Generated from `routes/web.php`, `routes/api.php`, `routes/ai.php`, and the modular route files:
+- Public APIs: `routes/api-bootstrap.php` (`/api/v1/bootstrap`), `routes/api-public-civic.php` (public read-only civic datasets), `routes/api-civic-crud.php` (public read-only crossings, sites, house members)
+- Admin console & pages: `routes/admin-console.php` (`/admin`, `/admin/polls`), `routes/admin-users.php` (`/admin/users` + users CRUD API), `routes/admin-civic-pages.php` (`/admin/crossings`, `/admin/sites`, `/admin/house`)
+- Admin APIs: `routes/admin-api.php`, `routes/admin-api-civic-crud.php` (`/api/v1/admin/{crossings,sites,house/members}`)
+
+Grouped by feature area, matching the module docs.
 
 > [!TIP]
 > For detailed request/response schemas, query parameters, rate limits, error envelopes, and the full canonical-to-legacy alias map, see the **[Central API Reference (`docs/reference/api.md`)](api.md)**.
@@ -30,7 +35,7 @@ Modules served under more than one prefix (transit admin, polls admin, asset man
 - Inertia closures: `/priorities`, `/roznama`, `/shawarma`, `/justice`, `/crossings`, `/stats`, `/privacy`, `/terms`
 - CompassController: `/compass`, `/compass/stats` (public anonymous aggregate), `/compass/s/{shareId}` (shared result card)
 - AboutController: `/about` (fetches the repo's GitHub contributors, bots excluded, cached 1h)
-- ExternalDataController: `/syid`, `/syrian-contributors`, `/sites`, `/party`, `/house`, `/alignment`
+- ExternalDataController: `/syid`, `/syrian-contributors`, `/sites`, `/house`, `/alignment` (`/party` 301-redirects to `/`)
 
 ### Guess Who
 - Pages: `GET /guesswho` · `GET /guesswho/room/{roomCode}`
@@ -48,7 +53,7 @@ Modules served under more than one prefix (transit admin, polls admin, asset man
 ### Transit
 - `GET /transit` (closure; cached cities with `ST_AsGeoJSON`)
 - `GET /transit/city/{id}` → `Transit/city/[id]/Index`
-- Old map URLs 301-redirect · `GET /transit/studio` · `GET /transit/admin` (transit_admin)
+- Old map URLs 301-redirect · `GET /transit/studio` · `GET /admin/transit` & `GET /transit/admin` (`transit_admin:any`)
 
 ### Mishwar (hidden places)
 - `GET /mishwar` (old `/places` → 301)
@@ -63,6 +68,11 @@ Modules served under more than one prefix (transit admin, polls admin, asset man
 ## Authenticated (`web.php` & `api.php`)
 
 - Dashboard (`web.php`): `GET /dashboard`
+- Admin console (`routes/admin-console.php`, `routes/admin-users.php`, `routes/admin-civic-pages.php`, `routes/web.php`):
+  - `GET /admin` (`AdminOverviewController@index`) · `GET /admin/polls` (`AdminOverviewController@polls`, `polls_admin:any`)
+  - `GET /admin/users` (`UsersAdminController@index`, `users_admin:users.ban`; `/superadmin` and `/superadmin/{any}` 301-redirect to `/admin/users`)
+  - `GET /admin/crossings`, `GET /admin/sites`, `GET /admin/house` (`CivicAdminPagesController`, `superadmin`)
+  - `GET /admin/suggestions` + `GET /api/v1/admin/suggestions/overview` (`IncomingSuggestionsAdminController`, capability-scoped)
 - Legacy account aliases (`web.php`): `/api/user`, `POST /api/account/update|avatar|delete`, `POST /api/user/settings`, `POST /api/user/radio-usage(/clear)`
 - Superadmin (`web.php`):
   - Revoke every agent token of a user: `DELETE /api/v1/admin/users/{userId}/api-tokens` (legacy `POST /api/v1/admin/api-tokens/revoke-all/{userId}`) — the only route in the `superadmin` group.
@@ -78,9 +88,10 @@ Every panel below is gated by a single per-route capability, not by module membe
 
 | Area | Pages | API |
 |---|---|---|
-| Polls | `/dashboard` polls tab (legacy `/admin/polls*` 301-redirects) | `/api/polls*`, `/api/candidate-groups*`, `/api/candidates*` |
+| Admin Console | `/admin` (`AdminOverviewController@index`), `/admin/suggestions` | `GET /api/v1/admin/suggestions/overview` (capability-scoped) |
+| Polls | `/admin/polls` (`polls_admin:any`, `routes/admin-console.php`) | `/api/polls*`, `/api/candidate-groups*`, `/api/candidates*` |
 | Places | `/admin/places` (`places_admin:any`) | `/api/v1/admin/places*` and `/api/v1/admin/place-photos*` |
-| Transit | `/transit/admin` (`transit_admin:any`) | `/api/v1/admin/route-drafts*`, `/api/v1/admin/routes*` |
+| Transit | `/admin/transit`, `/transit/admin` (`transit_admin:any`) | `/api/v1/admin/route-drafts*`, `/api/v1/admin/routes*` |
 | Guess Who | `/admin/guesswho` (`guesswho_admin:guesswho.manage`) | `/api/v1/admin/guesswho/categories*`, `/api/v1/admin/guesswho/characters*` |
 | Site navigation | `/admin/navigation` (`site_admin:site.navigation`) | `GET\|PUT /api/v1/admin/navigation` |
 | Site popup | `/admin/site-popup` (`site_admin:site.popup`) | `GET\|PUT /api/v1/admin/site-popup` |
@@ -88,14 +99,16 @@ Every panel below is gated by a single per-route capability, not by module membe
 | Gov apps | `/admin/govapps` (`govapps_admin:any`) | `/api/v1/admin/govapps*` |
 | Phonebook | `/admin/phonebook` (`phonebook_admin:any`) | `/api/v1/admin/phonebook/categories*`, `/api/v1/admin/phonebook/entries*` |
 | Compass | `/admin/compass*` (`compass_admin:compass.*`) | `/api/v1/admin/compass/figures*`, `/api/v1/admin/compass/personas*` |
-| User ban | dashboard user list | `PATCH /api/v1/admin/users/{id}/ban` (legacy `POST /api/v1/admin/users/{id}/toggle-ban`) — `users_admin:users.ban` |
+| Users & Permissions | `/admin/users` (`users_admin:users.ban`, `routes/admin-users.php`; `/superadmin*` → 301) | `PATCH /api/v1/admin/users/{id}/ban` (`users.ban`), `POST /api/v1/admin/users`, `PUT\|DELETE /api/v1/admin/users/{id}`, `POST /api/v1/admin/users/{id}/restore` (`superadmin`) |
+| Civic Datasets | `/admin/crossings`, `/admin/sites`, `/admin/house` (`superadmin`, `routes/admin-civic-pages.php`) | `GET\|POST\|PUT\|PATCH\|DELETE /api/v1/admin/{crossings,sites,house/members}` (`superadmin`, `routes/admin-api-civic-crud.php`) |
 | Promises | `/admin/promises`, `/admin/promises/{id}/edit`, `/admin/promises/review`, `/admin/promises/speakers`, `/admin/promises/sectors` (`promises_admin:<capability>`) | `/api/v1/admin/promises*` |
 
-### Agent / MCP surface (`routes/ai.php`, bearer token — no session, no CSRF)
+### Agent / MCP surface (`routes/ai.php`, no session, no CSRF)
 
 | Route | Auth | Notes |
 |---|---|---|
 | `POST\|GET\|DELETE /mcp/admin` | `auth:sanctum` + `RequireApiToken` + `throttle:mcp` | Only registered when `MCP_ENABLED=true`; session cookies and mobile user tokens (any token carrying the `mobile` ability) are refused. Effective permission = user's live permission AND token abilities. See [modules/agent-mcp.md](../modules/agent-mcp.md) |
+| `POST\|GET\|DELETE /mcp/public` | Public + `throttle:public-api` | Only registered when `MCP_ENABLED=true`; strictly read-only, zero-PII public civic MCP server (`PublicServer`, 8 tools + `syrianzone://catalog/modules` resource). See [modules/agent-mcp.md](../modules/agent-mcp.md) |
 
 ## JSON API (`api.php` — Canonical `/api/v1/*` + Legacy Aliases)
 
@@ -109,8 +122,14 @@ See **[docs/reference/api.md](api.md)** for full payload schemas and parameter t
   - User settings & radio usage: `PATCH|PUT|POST /api/v1/user/settings` (60/min), `POST /api/v1/user/radio-usage` (60/min), `DELETE /api/v1/user/radio-usage` (10/min)
   - Board sync: `GET|PUT /api/v1/board` (60/min)
   - Quran bookmarks: `GET|POST /api/v1/quran-bookmarks`, `DELETE /api/v1/quran-bookmarks/{surah}/{ayah}` (60/min)
-- **Navigation & Icon Catalog (`/api/v1/navigation`)**:
+- **Bootstrap, Navigation & Icon Catalog (`/api/v1/bootstrap`, `/api/v1/navigation`)**:
+  - `GET /api/v1/bootstrap` (`routes/api-bootstrap.php`, ETag/304, `navigation`, `popup`, `themes`, `reference`, `datasetVersions`)
   - `GET /api/v1/navigation` (optional `?surface=home|navbar|mobile_menubar` & `?include_disabled=1`)
+- **Public Read-Only Civic Datasets (`routes/api-public-civic.php` & `routes/api-civic-crud.php`, `throttle:public-api`)**:
+  - `GET /api/v1/phonebook`, `GET /api/v1/syofficial`, `GET /api/v1/govapps[/{id}]`, `GET /api/v1/wildlife[/{slug}]`
+  - `GET /api/v1/promises`, `GET /api/v1/promises/options`, `GET /api/v1/promises/{number}`
+  - `GET /api/v1/ministries[/{slug}]`, `GET /api/v1/governorates[/{id}]`, `GET /api/v1/compass/stats`, `GET /api/v1/compass/config`
+  - `GET /api/v1/crossings[/{slug}]`, `GET /api/v1/sites[/{slug}]`, `GET /api/v1/house/members[/{member_number}]`
 - **Search**:
   - `GET /api/v1/search/global` (legacy `GET /api/v1/global-search`)
   - `GET /api/v1/transit/search` (legacy `GET /api/v1/search`)

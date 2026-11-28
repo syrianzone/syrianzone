@@ -1,34 +1,47 @@
-# Agent / MCP Surface (`/mcp/admin`)
+# Agent / MCP Surfaces (`/mcp/admin` & `/mcp/public`)
 
-Machine access to the admin dashboard for AI agents, built on the official
+Machine access to Syrian Zone for AI agents, built on the official
 [`laravel/mcp`](https://laravel.com/docs/mcp) package and Laravel Sanctum.
 
-An agent that holds a scoped token can read and moderate community submissions
-and administer the content directories, without a browser, a session cookie, or a
-human clicking through the dashboard.
+Two MCP servers live in `routes/ai.php` (both gated on `MCP_ENABLED=true`):
+
+- **`/mcp/admin` (`AdminServer`)**: Authenticated, capability-gated admin
+  surface. An agent holding a scoped bearer token can read and moderate
+  community submissions and administer content directories without a browser,
+  session cookie, or a human clicking through the dashboard.
+- **`/mcp/public` (`PublicServer`)**: Unauthenticated, strictly read-only,
+  zero-PII public civic data server (`throttle:public-api`) exposing 8 read
+  tools and the `syrianzone://catalog/modules` catalog resource (see §3.1).
 
 ---
 
 ## 1. What this is (and is not)
 
 - **It is** an agent-facing projection of the existing admin capabilities, gated
-  by the same permission vocabulary the dashboard uses.
+  by the same permission vocabulary the dashboard uses (plus a read-only public
+  civic server at `/mcp/public`).
 - **It is not** a second, looser admin API. Agent authorisation is *stricter*
   than the equivalent human session (see §4).
-- It is **off by default**. `MCP_ENABLED=false` registers no route at all, so
-  the endpoint 404s.
+- It is **off by default**. `MCP_ENABLED=false` registers neither route, so
+  both endpoints 404.
 
-Currently covers seven modules:
+`/mcp/admin` (`AdminServer`) currently covers thirteen modules:
 
 | Module | Read tools | Write tools | Scoped |
 |---|---:|---:|---|
 | Places (mishwar) | 4 | 7 | no |
 | SyOfficial directory | 2 | 10 | no |
 | Government apps | 1 | 6 | no |
+| Phonebook | 2 | 3 | no |
+| Directory suggestions | 1 | 1 | no |
+| Polls | 3 | 5 | no |
+| Compass | 2 | 3 | no |
+| Guess Who | 2 | 3 | no |
 | Transit | 4 | 6 | **yes**, by governorate |
-| Users | 0 | 1 | no |
 | Promises | 7 | 23 | no |
+| Govt CVs | 4 | 14 | no |
 | Wildlife guide | 3 | 7 | no |
+| Users | 0 | 1 | no |
 
 Other modules are added by dropping tools into
 `app/Mcp/Servers/AdminServer.php`; nothing outside that file is reachable by an
@@ -64,7 +77,7 @@ Implementation:
 
 | Class | Role |
 |---|---|
-| `app/Support/Permissions/PermissionCatalogue.php` | The capability ids and their Arabic labels. Single source of truth — `UserResource` delegates to it, so the panel form and the token issuer cannot drift |
+| `app/Support/Permissions/PermissionCatalogue.php` | The capability ids and their Arabic labels. Single source of truth — `/admin/users` (`UsersAdminController`) and the token issuer both delegate to it so the users console and token minting cannot drift |
 | `app/Support/Agents/AgentAuthorizer.php` | Answers "may this agent do X". All methods fail closed |
 | `app/Support/Agents/TokenIssuer.php` | Mints tokens: clamps abilities to the owner's live grants, refuses `*`, drops unknown ids, sets an expiry |
 | `app/Support/Agents/AgentContext.php` | The per-request identity every tool authorises through |
@@ -82,10 +95,29 @@ registered with an empty middleware group, so it sits outside both `web` and
 ```php
 Mcp::web('/mcp/admin', AdminServer::class)
     ->middleware(['auth:sanctum', RequireApiToken::class, 'throttle:'.config('mcp.rate_limiter', 'mcp')]);
+
+Mcp::web('/mcp/public', PublicServer::class)
+    ->middleware(['throttle:public-api']);
 ```
 
-No session, no CSRF, no cookie authentication. A caller must present a real
-bearer token.
+For `/mcp/admin`, there is no session, no CSRF, and no cookie authentication: a caller must present a real bearer token.
+
+### 3.1 Public Civic MCP Server (`/mcp/public`)
+
+`App\Mcp\Servers\PublicServer` (`Syrian Zone Public Civic Data`) is an unauthenticated, strictly read-only, zero-PII MCP server mounted at `/mcp/public` with `throttle:public-api`. It exposes verified public Syrian civic datasets only — no user data, no drafts, and no mutations:
+
+| Tool | Description |
+|---|---|
+| `search-phonebook` | Search active emergency, service, and WhatsApp directory numbers |
+| `search-official-accounts` | Search verified Syrian official entity accounts (SyOfficial) |
+| `list-ministries` | List current cabinet, historical ministries, and sovereign bodies |
+| `search-officials` | Search published Syrian government officials & CV summaries |
+| `list-promises` | List published public promises and their verification statuses |
+| `list-wildlife` | List documented Syrian wildlife species from the published guide |
+| `list-governorates` | List the 14 Syrian governorates and their key civic metadata |
+| `list-crossings` | List Syrian border crossings, operating hours, and contact info |
+
+It also registers one resource (`CivicModulesCatalogResource`) at URI `syrianzone://catalog/modules` summarizing all public modules.
 
 `RequireApiToken` (`app/Http/Middleware/RequireApiToken.php`) is not redundant
 with `auth:sanctum`. Because the project calls `$middleware->statefulApi()`,
@@ -416,6 +448,16 @@ record must satisfy), `WildlifeEditor` (every change) and
   again on publish, and lists every broken rule in one refusal so an agent can
   fix them in one pass.
 
+### Phonebook, Compass Figures & Guess Who Characters (Admin Write Tools)
+
+Nine destructive write tools sit inside `AdminServer`'s `ToolSearch` catalogue alongside their read counterparts:
+
+| Module | Tools | Required capability | Notes |
+|---|---|---|---|
+| **Phonebook** | `create-phonebook-entry`, `update-phonebook-entry`, `delete-phonebook-entry` | `phonebook.create`, `phonebook.edit`, `phonebook.delete` | `update-phonebook-entry` additionally calls `$context->authorize('phonebook.toggle')` whenever `is_active` is passed, so editing fields cannot bypass the visibility-toggle capability. |
+| **Compass Figures** | `create-compass-figure`, `update-compass-figure`, `delete-compass-figure` | `compass.figures` | Create, update, and delete public figures used in Syrian Compass comparisons. |
+| **Guess Who Characters** | `create-guesswho-character`, `update-guesswho-character`, `delete-guesswho-character` | `guesswho.manage` | `image_path` is strictly validated against `^guesswho\/(?!.*\.\.)[A-Za-z0-9._-]+(?:\/[A-Za-z0-9._-]+)*$` to prevent path traversal (`..`) or references outside the `guesswho/` media prefix. |
+
 ---
 
 ## 6. Audit trail
@@ -447,9 +489,8 @@ window onto other credentials.
 
 ## 7. Minting tokens
 
-`/admin/api-tokens`, linked from the dashboard sidebar as **رموز الوكلاء**. It
-lives with the other `/admin/*` sections rather than in Filament — one UI per
-job; the Filament resource that first owned this was removed.
+`/admin/api-tokens`, linked from the admin console sidebar as **رموز الوكلاء**. It
+lives alongside the other Inertia `/admin/*` sections — one UI per job.
 
 Access is decided by the `agent_tokens` middleware
 (`app/Http/Middleware/AgentTokensAccess.php`), and the page has two modes:
@@ -497,8 +538,8 @@ The page also shows the ready-to-paste `curl` and points at
 - `revoke_all` drops every token for a user at once — the right move on a
   suspected leak.
 - Banning a user is enforced by `RequireApiToken` on every call. This closes a
-  pre-existing gap: `is_banned` was checked at login and in `canAccessPanel`, but
-  on **no** admin endpoint, so a ban was advisory for a long-lived credential.
+  pre-existing gap where `is_banned` was checked at login and in web middleware,
+  but not on long-lived API credentials.
 
 Rate limiting: `throttle:mcp`, 120/min, keyed by **token id** so one noisy agent
 cannot exhaust another's budget on a shared egress IP.
@@ -641,8 +682,8 @@ reaching for the user directly, and remember that the city is usually only
 knowable **after** resolving the target row.
 
 **Do not** add a parallel permission vocabulary. If a module needs a capability
-that does not exist, add it to `PermissionCatalogue` — it is the same list the
-Filament user form renders. The one exception is deliberate: a read tool in a
+that does not exist, add it to `PermissionCatalogue` — it is the same list
+`/admin/users` (`UsersAdminController`) renders. The one exception is deliberate: a read tool in a
 module with no read capability should use `$anyPermissions` rather than
 minting a capability that changes what every existing token resolves to.
 

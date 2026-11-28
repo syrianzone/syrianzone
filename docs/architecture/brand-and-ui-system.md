@@ -34,6 +34,7 @@ All web fonts are self-hosted under `public/fonts/` with `font-display: swap` an
 - **Body — IBM Plex Sans Arabic (`400` and `700`)**: sourced from `@ibm/plex-sans-arabic` (OFL-1.1), mapped to `font-weight: 400 500` and `font-weight: 600 700`. Core subsets (`regular.woff2`, `bold.woff2`) cover Arabic + basic Latin; extended glyphs (`-ext.woff2`) load only when needed.
 - **Metric-matched fallback**: `IBM Plex Sans Arabic Fallback` (`local()`-only with `ascent-override: 108.5%`, `descent-override: 41.5%`, `line-gap-override: 0%`) prevents vertical CLS during font swap.
 - **Quranic text**: `KFGQPC HAFS Uthmanic Script` (`public/fonts/quran-hafs.woff2`) via `.quran-rasm-uthmani`.
+- **Numerals & dates**: All UI and content numerals use Western `123` digits (`-u-nu-latn` with `tabular-nums` in numeric columns); Quranic Uthmani ayah markers are preserved. The homepage top bar displays the Hijri date via `formatHijriDate` (`Domain/prayer/hijri.ts`).
 
 ---
 
@@ -44,7 +45,8 @@ Before building a new component, reuse the existing primitives under `resources/
 | Layer | Directory | Key Primitives |
 |---|---|---|
 | **Brand** | `Components/brand/` | `Logo` (variants + mono/custom colour overrides), `Node`, `Pattern` (`orbit`, `nodes`, `arcs`, `bowls`, `dots`, `tracks`), `Rings`, `SectionHeading`, `StatusBadge` (`done`, `progress`, `warning`, `late`, `pending`) |
-| **Layout** | `Components/layout/` | `PageShell`, `PageBody`, `PageHeader` (with breadcrumbs), `PageToolbar`, `SplitLayout`, `KpiGrid`, `CardGrid`, `EmptyState`, `ReaderLayout`, `FlowLayout` — plus `Components/SiteFooter.tsx` |
+| **Layout** | `Components/layout/` | `PageShell` (3 width presets: `narrow` `48rem`, `default` `76rem` matching Navbar/Footer, `full` flush), `PageBody`, `PageHeader` (with breadcrumbs), `PageToolbar`, `SplitLayout`, `KpiGrid`, `CardGrid`, `EmptyState`, `ReaderLayout`, `FlowLayout` — plus `Components/SiteFooter.tsx`. `resources/js/layoutStructure.test.ts` guards against `<PageHeader>` nested inside `<PageBody>` and Navbar `.container` + `max-w-[76rem]` conflicts |
+| **Admin** | `Components/admin/` | `AdminLayout`, `AdminSubNav` — unified Inertia admin console shell wrapping all `/admin/*` pages, paired with the workspace switcher to `/dashboard` (also in `UserNav.tsx`) |
 | **Directory** | `Components/directory/` | `useDirectory`, `DirectorySearch`, `DirectoryFacetFilter`, `DirectoryFilterChips`, `DirectoryUnderlineTabs`, `DirectoryViewToggle`, `DirectoryResultCount`, `DirectoryEmptyState`, `DirectoryLoadMore`, `ResponsiveTable`, `ProgressiveListFooter`, `SortableList`, `CategoryDialog` |
 | **Share** | `Components/share/` | `BrandShareFrame` (branded RTL card canvas), `ShareImageDialog` (preview, PNG export via `Lib/exportElementAsPng.ts`, Web Share / copy via `Lib/webShare.ts`) |
 | **Base UI** | `Components/ui/` | shadcn-style Radix + CVA primitives (`button`, `card`, `dialog`, `sheet`, `alert`, `tabs`, `filter-chip`, `scroll-area`, `sonner`, …) |

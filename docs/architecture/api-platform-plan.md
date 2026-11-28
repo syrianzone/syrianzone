@@ -51,7 +51,8 @@ What blocks "one API":
   resolved IPs but does not pin them for the request (DNS rebinding) and lets
   CGNAT, benchmark, multicast and NAT64 ranges through; mobile tokens never
   expire; promise
-  votes and poll ballots record bearer users as anonymous guests.
+  votes record bearer users as anonymous guests, and every per-user
+  throttle on an `api_user` route ran before the Bearer user was resolved.
 
 ## Target shape
 
@@ -88,7 +89,7 @@ its own. The steps are independent and can merge in any order.
 | 0.1 | Delete the stale `routes/admin-api.php`, `guesswho.php`, `poll-management.php`, `promises-reschedule.php` | Files gone; nothing references them |
 | 0.2 | Close the remaining SSRF gaps in `SafeRemoteImageFetcher`: pin the request to the IP that passed the check, and refuse CGNAT, benchmark, multicast and NAT64/translated ranges | Direct tests of the fetcher cover every refused range and the pinned request |
 | 0.3 | Mobile token `expires_at` = 90 days at mint, `POST /api/v1/auth/token/refresh` rotates it (per-token TTL, not `SANCTUM_EXPIRATION`, which would also cap agent tokens) | Tests for expiry and rotation; `api.md` updated |
-| 0.4 | `api_user` on the promise vote and poll ballot routes | A bearer user's vote is stored against the user |
+| 0.4 | `api_user` on the promise vote route, and `ResolveApiUser` ahead of `ThrottleRequests` in the middleware priority (poll ballots are device-keyed by design) | A bearer user's vote is stored and throttled as the account |
 | 0.5 | `AutoLoginDevUser` only when `APP_ENV` is `local` or `staging` | Test: `testing`/`preview` with the flag set stays off |
 | 0.6 | Seed the phonebook from a seeder, not inside `PhonebookController` | GET never writes |
 | 0.7 | Fix `AdminPlace` and `permission_scopes` TS types | Types match `PlacePresenter::item()` and `User::toAuthPayload()` |

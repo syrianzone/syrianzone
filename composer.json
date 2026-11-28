@@ -7,7 +7,6 @@
     "license": "MIT",
     "require": {
         "php": "^8.3",
-        "dedoc/scramble": "^0.13",
         "inertiajs/inertia-laravel": "^3.1",
         "intervention/image": "^3.9 || ^4.0",
         "laravel/framework": "^13.0",
@@ -24,6 +23,7 @@
         "spatie/laravel-backup": "^9.3 || ^10.0"
     },
     "require-dev": {
+        "dedoc/scramble": "^0.13",
         "fakerphp/faker": "^1.23",
         "laravel/pail": "^1.1",
         "laravel/pint": "^1.13",

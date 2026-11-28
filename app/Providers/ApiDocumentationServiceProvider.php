@@ -24,6 +24,9 @@ use Illuminate\Support\ServiceProvider;
  * so production never generates it on a request: the docs routes are not
  * registered there. Locally and on staging, /docs/api serves the live UI to
  * superadmins (Scramble allows any visitor in the `local` environment).
+ *
+ * Scramble is a dev dependency: the production image installs with --no-dev,
+ * so there this provider does nothing at all.
  */
 final class ApiDocumentationServiceProvider extends ServiceProvider
 {
@@ -35,6 +38,10 @@ final class ApiDocumentationServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        if (! class_exists(Scramble::class)) {
+            return;
+        }
+
         Scramble::configure()
             ->routes(fn (Route $route): bool => str_starts_with($route->uri(), 'api/v1/') && $route->getName() !== null)
             ->withDocumentTransformers(function (OpenApi $openApi): void {

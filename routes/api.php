@@ -390,8 +390,11 @@ Route::prefix('v1')->group(function () use ($pollBallotRoutes, $pollLeaderboardR
             ->where('number', '[0-9]{1,9}')->middleware('throttle:20,60')
             ->name('api.v1.promises.reports.store');
     });
+    // `api_user` resolves a mobile Bearer token so its vote is keyed to the
+    // account (like a web session's) and throttled per account, not per IP.
+    // It must run before the throttle, which reads the user.
     Route::post('/promises/{number}/vote', [PromiseController::class, 'vote'])
-        ->where('number', '[0-9]{1,9}')->middleware('throttle:promise-voting')
+        ->where('number', '[0-9]{1,9}')->middleware(['api_user', 'throttle:promise-voting'])
         ->name('api.v1.promises.vote');
 
     // Government officials CVs & office movements (السير الذاتية للمسؤولين)

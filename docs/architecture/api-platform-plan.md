@@ -118,7 +118,9 @@ its own. The steps are independent and can merge in any order.
 5. Generated TS types (`openapi-typescript`) into
    `resources/js/types/api.generated.ts`; `Domain/<module>/api.ts` imports
    from it. Spec + type generation check added to `scripts/gate.sh`.
-6. Guard tests (start as shrinking allow-lists):
+6. Guard tests (start as shrinking allow-lists in `tests/Fixtures/ratchets/`,
+   enforced by `tests/Feature/Tooling/ApiLayeringRatchetTest.php`; a new
+   exception fails, and a fixed one must be removed from the list):
    - every `api/v1/*` route appears in the spec;
    - no `/api/*` route in `routes/web.php`;
    - no `DB::`, `::where`, `->validate(` in controllers;

@@ -132,9 +132,13 @@ Each module PR does all of this, so the module is "done" when it merges:
 4. **Routes:** move the module's `/api/v1/admin/*` routes from `web.php` to
    `routes/admin.php`; redirects become JSON; duplicate verbs collapse to one
    (old verb kept as a deprecated alias for one release).
-5. **Reshape:** the module's endpoints move to `{data, meta}` + `snake_case`
-   + pagination. **Every caller is updated in the same PR**: `Domain/<module>/api.ts`,
-   pages and components, MCP tools, and any `docs/reference/api.md` examples.
+5. **Reshape (expand, then contract):** the module's endpoints move to
+   `{data, meta}` + `snake_case` + pagination. **Every caller is updated in the
+   same PR**: `Domain/<module>/api.ts`, pages and components, MCP tools, and
+   any `docs/reference/api.md` examples. For one release the response also
+   keeps the old keys next to `data` (e.g. `{ data, official }`), marked
+   deprecated in the spec, so a tab still running the previous release's
+   JavaScript keeps working; a follow-up PR in the next release drops them.
 6. **MCP:** tools call the same actions and resources; input schemas
    generated from the Rules class.
 7. **Tests:** exact-shape contract tests for each endpoint, a bearer-token
@@ -178,7 +182,13 @@ phases above are the groundwork for it.
   an endpoint, confirm no shipped app outside the repo still calls it; if one
   does, add the new shape under a new route and deprecate the old one instead.
 - **Blue/green deploys (ADR-0003).** Route moves and response reshapes ship
-  with their frontend callers in one release; old routes stay as deprecated
-  aliases for at least one release so the previous container keeps working.
+  with their frontend callers in one release. Two windows need covering:
+  requests the previous container still serves, and pages already open in a
+  browser, whose JavaScript keeps calling the same URLs after the switch.
+  Old routes stay as deprecated aliases for at least one release, and a
+  reshaped response keeps its old keys for one release (expand, then
+  contract), because an alias does not help a client that calls the same URL
+  and expects the old shape. Inertia page visits are already covered by its
+  asset-version check; plain `api.ts` calls are not.
 - **Scramble accuracy** depends on rules and resources being typed; modules
   not yet migrated will show loose schemas until their PR lands.

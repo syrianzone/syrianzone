@@ -43,6 +43,13 @@ interface PhonebookProps {
 /** `011-222 3334`, `+963 …` and `0912…` are the same number to a reader. */
 const stripNumber = (value: string) => value.replace(/[\s\-()+]/g, '');
 
+const normalizeSyrianTrunk = (digits: string) => {
+    if (digits.startsWith('00963') && digits.length >= 12) return digits.slice(5);
+    if (digits.startsWith('963') && digits.length >= 10) return digits.slice(3);
+    if (digits.startsWith('0') && digits.length >= 9) return digits.slice(1);
+    return digits;
+};
+
 const categoryKey = (entry: PhonebookEntry) => (entry.category_en ?? '').toLowerCase().replace(/\s+/g, '_');
 
 const isShortCode = (number: string) => {
@@ -50,12 +57,23 @@ const isShortCode = (number: string) => {
     return clean.length === 3 && /^\d+$/.test(clean);
 };
 
-const searchPhonebook = (item: PhonebookEntry, query: string) => (
-    matchesFilterText(
-        [item.name_ar, item.name_en ?? '', item.category_ar ?? '', item.category_en ?? ''].join(' '),
-        query,
-    ) || (stripNumber(query) !== '' && stripNumber(item.number).includes(stripNumber(query)))
-);
+const searchPhonebook = (item: PhonebookEntry, query: string) => {
+    if (
+        matchesFilterText(
+            [item.name_ar, item.name_en ?? '', item.category_ar ?? '', item.category_en ?? ''].join(' '),
+            query,
+        )
+    ) {
+        return true;
+    }
+    const cleanQuery = stripNumber(query);
+    if (cleanQuery === '') return false;
+    const cleanItem = stripNumber(item.number);
+    return (
+        cleanItem.includes(cleanQuery) ||
+        normalizeSyrianTrunk(cleanItem).includes(normalizeSyrianTrunk(cleanQuery))
+    );
+};
 
 /** Short service numbers (110/113…) first, otherwise the server's order. */
 const shortCodesFirst = (a: PhonebookEntry, b: PhonebookEntry) => {
@@ -649,7 +667,7 @@ export default function Index({ initialData, categories: serverCategories = [] }
                                     <li key={item.id} className="flex min-w-0 items-baseline justify-between gap-2 py-0.5">
                                         <span className="min-w-0 truncate font-medium text-foreground">
                                             {item.name_ar}
-                                            {item.category_ar ? ` — ${item.category_ar}` : ''}
+                                            {item.category_ar ? ` · ${item.category_ar}` : ''}
                                         </span>
                                         <bdi dir="ltr" className="shrink-0 font-mono text-xs tabular-nums text-muted-foreground">
                                             {item.number}

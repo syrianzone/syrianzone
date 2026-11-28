@@ -405,9 +405,9 @@ export default function GovernorateShow({
                                 {hasNationalEmergency && (
                                     <div className="space-y-3">
                                         <h3 className="text-sm font-bold text-foreground">
-                                            أرقام الطوارئ السريعة الموحّدة
+                                            أرقام الطوارئ والشكاوى السريعة الموحّدة
                                         </h3>
-                                        <ul className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-5">
+                                        <ul className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
                                             {nationalEmergency.map((item) => (
                                                 <li key={item.id}>
                                                     <a

@@ -270,7 +270,7 @@ test('govtcvs official profile emits ProfilePage JSON-LD with Person mainEntity'
                 '@type' => 'GovernmentOrganization',
                 'name' => 'وزارة الخارجية والمغتربين',
             ],
-            'description' => 'وزير الخارجية والمغتربين في الحكومة السورية الانتقالية.',
+            'description' => 'السيرة الذاتية: أسعد الشيباني، وزير الخارجية والمغتربين في الحكومة السورية الانتقالية. المناصب الرسمية والمسيرة المهنية والحسابات والمصادر الموثّقة.',
             'image' => 'https://syrian.zone/storage/images/govtcvs/portraits/asaad.webp',
         ])
         ->and($profilePage['mainEntity']['alternateName'])->toBe(['أسعد الشيباني', 'Asaad Al-Shaibani', 'زيد العطار'])

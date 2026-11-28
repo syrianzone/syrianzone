@@ -91,43 +91,67 @@ final class GovernorateDataService
     private const DEFAULT_NATIONAL_EMERGENCY = [
         [
             'id' => 'national-ambulance-110',
-            'name_ar' => 'الإسعاف السريع',
-            'category_ar' => 'أرقام الطوارئ الموحّدة',
+            'name_ar' => 'الإسعاف السريع والطوارئ الصحية',
+            'category_ar' => 'أرقام الطوارئ والشكاوى الموحّدة',
             'number' => '110',
             'is_whatsapp' => false,
-            'source_url' => null,
+            'source_url' => 'https://t.me/SyrMOfH/15042',
         ],
         [
             'id' => 'national-police-112',
             'name_ar' => 'شرطة النجدة',
-            'category_ar' => 'أرقام الطوارئ الموحّدة',
+            'category_ar' => 'أرقام الطوارئ والشكاوى الموحّدة',
             'number' => '112',
             'is_whatsapp' => false,
-            'source_url' => null,
+            'source_url' => 'https://t.me/DamascusGov1/13843',
         ],
         [
             'id' => 'national-fire-113',
-            'name_ar' => 'فوج الإطفاء',
-            'category_ar' => 'أرقام الطوارئ الموحّدة',
+            'name_ar' => 'الإطفاء والدفاع المدني',
+            'category_ar' => 'أرقام الطوارئ والشكاوى الموحّدة',
             'number' => '113',
             'is_whatsapp' => false,
-            'source_url' => null,
+            'source_url' => 'https://t.me/DamascusGov1/13843',
         ],
         [
             'id' => 'national-traffic-115',
-            'name_ar' => 'شرطة المرور',
-            'category_ar' => 'أرقام الطوارئ الموحّدة',
+            'name_ar' => 'شرطة المرور وحوادث السير',
+            'category_ar' => 'أرقام الطوارئ والشكاوى الموحّدة',
             'number' => '115',
             'is_whatsapp' => false,
-            'source_url' => null,
+            'source_url' => 'https://t.me/DamascusGov1/13843',
+        ],
+        [
+            'id' => 'national-security-130',
+            'name_ar' => 'عمليات الأمن الداخلي للبلاغات الأمنية',
+            'category_ar' => 'أرقام الطوارئ والشكاوى الموحّدة',
+            'number' => '130',
+            'is_whatsapp' => false,
+            'source_url' => 'https://t.me/TartusGov1/24702',
         ],
         [
             'id' => 'national-red-crescent-133',
             'name_ar' => 'الهلال الأحمر العربي السوري',
-            'category_ar' => 'أرقام الطوارئ الموحّدة',
+            'category_ar' => 'أرقام الطوارئ والشكاوى الموحّدة',
             'number' => '133',
             'is_whatsapp' => false,
-            'source_url' => null,
+            'source_url' => 'https://t.me/HomsGov1/5459',
+        ],
+        [
+            'id' => 'national-wildfire-188',
+            'name_ar' => 'الإبلاغ عن حرائق الغابات والأحراج (مجاني)',
+            'category_ar' => 'أرقام الطوارئ والشكاوى الموحّدة',
+            'number' => '188',
+            'is_whatsapp' => false,
+            'source_url' => 'https://t.me/SyrMOfA/4966',
+        ],
+        [
+            'id' => 'national-consumer-119',
+            'name_ar' => 'شكاوى التموين وحماية المستهلك (مجاني)',
+            'category_ar' => 'أرقام الطوارئ والشكاوى الموحّدة',
+            'number' => '119',
+            'is_whatsapp' => false,
+            'source_url' => 'https://t.me/SyMOEAI/7362',
         ],
     ];
 
@@ -988,7 +1012,8 @@ final class GovernorateDataService
             $directGovMatch = false;
 
             if (str_ends_with($catId, '_governorate')) {
-                $catGov = Facts::governorateByAnyName(str_replace('_governorate', '', $catId));
+                $catSlug = str_replace('_', '-', substr($catId, 0, -strlen('_governorate')));
+                $catGov = Facts::governorateByAnyName($catSlug);
                 if ($catGov !== null) {
                     if ((string) $catGov['id'] !== $governorateId) {
                         continue;
@@ -1028,19 +1053,15 @@ final class GovernorateDataService
     private function isNationalEmergencyEntry(PhonebookEntry $entry): bool
     {
         $catId = (string) $entry->category_id;
-        if ($catId === 'three_digit_emergency') {
-            return true;
+        if (str_ends_with($catId, '_governorate')) {
+            return false;
         }
 
         $digits = (string) preg_replace('/\D+/', '', (string) $entry->number);
         $isThreeDigit = strlen($digits) === 3;
-        $isEmergencyCategory = $catId === 'emergency';
+        $isEmergencyCategory = $catId === 'three_digit_emergency' || $catId === 'emergency';
 
         if (! $isThreeDigit && ! $isEmergencyCategory) {
-            return false;
-        }
-
-        if (str_ends_with($catId, '_governorate')) {
             return false;
         }
 

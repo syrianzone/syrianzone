@@ -100,7 +100,7 @@ test('every governorate id returns 200 with a unique title, canonical, and Admin
             ->assertInertia(fn ($page) => $page
                 ->component('Governorates/Show')
                 ->where('governorate.id', $id)
-                ->has('nationalEmergency', 5)
+                ->has('nationalEmergency', 8)
                 ->has('otherGovernorates', 13));
     }
 

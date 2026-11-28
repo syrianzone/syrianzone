@@ -162,7 +162,7 @@ final class GovernoratePreview implements CardSource, PreviewResolver
     {
         $points = [];
 
-        foreach (array_slice($nationalEmergency, 0, 5) as $item) {
+        foreach (array_slice($nationalEmergency, 0, 8) as $item) {
             $points[] = [
                 '@type' => 'ContactPoint',
                 'contactType' => 'emergency',
@@ -206,7 +206,7 @@ final class GovernoratePreview implements CardSource, PreviewResolver
 
         // 1. Emergency, security, and local service numbers
         $localCount = count($context['phonebook']);
-        $emergencyAnswer = "تعمل أرقام الطوارئ السريعة الموحّدة في محافظة {$nameAr} على مدار الساعة: 110 للإسعاف السريع، و112 لشرطة النجدة، و113 لفوج الإطفاء، و115 لشرطة المرور، و133 للهلال الأحمر العربي السوري.";
+        $emergencyAnswer = "تعمل أرقام الطوارئ والشكاوى السريعة الموحّدة في محافظة {$nameAr} على مدار الساعة: 110 للإسعاف السريع، و112 لشرطة النجدة، و113 للإطفاء والدفاع المدني، و115 لشرطة المرور، و130 لعمليات الأمن الداخلي، و133 للهلال الأحمر العربي السوري، و188 لحرائق الغابات، و119 لشكاوى التموين وحماية المستهلك.";
         if ($localCount > 0) {
             $sampleParts = array_map(
                 static fn (array $row): string => $row['name_ar'].' ('.$row['number'].')',

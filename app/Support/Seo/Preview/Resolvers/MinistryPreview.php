@@ -9,6 +9,7 @@ use App\Support\Seo\Preview\Arabic;
 use App\Support\Seo\Preview\DescribesCards;
 use App\Support\Seo\Preview\Preview;
 use App\Support\Seo\Preview\PreviewResolver;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 
 /**
@@ -51,6 +52,7 @@ final class MinistryPreview implements CardSource, PreviewResolver
         }
 
         $ministry = $context['ministry'];
+        $raw = $this->directory->findRaw($m[1]) ?? [];
         $nameAr = (string) $ministry['name_ar'];
         $status = (string) $ministry['status'];
         $kind = (string) $ministry['kind'];
@@ -63,23 +65,23 @@ final class MinistryPreview implements CardSource, PreviewResolver
             ? $nameAr
             : ($kind === 'ministry' ? $nameAr.' السورية' : $nameAr);
 
-        if ($kind === 'sovereign') {
-            $title = $displayMinistryName.' — القيادة الحالية والتسلسل الزمني والحسابات الرسمية';
-        } elseif ($status === 'current') {
-            $title = $displayMinistryName.' — الوزير الحالي وتاريخ الوزراء والحسابات الرسمية';
+        $holderName = is_array($current) && ! empty($current['name']) ? trim((string) $current['name']) : null;
+        $isFemaleMinister = is_array($current) && str_starts_with(trim((string) ($current['title'] ?? '')), 'وزيرة');
+
+        if ($status !== 'current') {
+            $title = $displayMinistryName.': تاريخ الوزراء ومسار الدمج والفصل';
+        } elseif ($kind === 'sovereign') {
+            $title = $holderName !== null && mb_strlen($holderName) <= 36
+                ? $displayMinistryName.': القيادة الحالية ('.$holderName.') والحسابات الرسمية'
+                : $displayMinistryName.': المهام وتاريخ القيادة والحسابات الرسمية';
         } else {
-            $title = $displayMinistryName.' — تاريخ الوزراء ومسار الدمج والفصل';
+            $ministerLabel = $isFemaleMinister ? 'الوزيرة الحالية' : 'الوزير الحالي';
+            $title = $holderName !== null && mb_strlen($holderName) <= 36
+                ? $displayMinistryName.': '.$ministerLabel.' ('.$holderName.') والحسابات الرسمية'
+                : $displayMinistryName.': المهام وتاريخ الوزراء والحسابات الرسمية';
         }
 
-        $descriptionParts = [];
-        if (is_array($current)) {
-            $since = ! empty($current['start_date']) ? ' منذ '.$current['start_date'] : '';
-            $descriptionParts[] = 'يشغل منصب '.$current['title'].' حالياً '.$current['name'].$since.'.';
-        } elseif (! empty($ministry['lineage_summary_ar'])) {
-            $descriptionParts[] = (string) $ministry['lineage_summary_ar'];
-        }
-        $descriptionParts[] = 'التسلسل الزمني لشاغلي المنصب بين 2024 و2026، سجل المراسيم والدمج والفصل، الحسابات الرسمية والروابط الموثّقة.';
-        $description = Arabic::excerpt(implode(' ', $descriptionParts));
+        $description = $this->buildDescription($ministry, $raw, $status, $kind, $current, $isFemaleMinister);
 
         $orgId = $canonical.'#organization';
         $leaderId = $canonical.'#leader';
@@ -130,6 +132,63 @@ final class MinistryPreview implements CardSource, PreviewResolver
         $context = $this->directory->seoContext($key);
 
         return $context === null ? null : $this->describe($context['ministry']);
+    }
+
+    /**
+     * @param  array<string, mixed>  $ministry
+     * @param  array<string, mixed>  $raw
+     * @param  array<string, mixed>|null  $current
+     */
+    private function buildDescription(
+        array $ministry,
+        array $raw,
+        string $status,
+        string $kind,
+        ?array $current,
+        bool $isFemaleMinister,
+    ): string {
+        $summaryAr = trim((string) ($raw['summary_ar'] ?? $ministry['summary_ar'] ?? ''));
+        $lineageSummaryAr = trim((string) ($ministry['lineage_summary_ar'] ?? $raw['lineage_summary_ar'] ?? ''));
+        $tail = 'التسلسل الزمني للوزراء (2024–2026) والمراسيم والحسابات الرسمية الموثّقة.';
+
+        $parts = [];
+        if ($status === 'current' && is_array($current) && ! empty($current['name'])) {
+            $since = '';
+            if (! empty($current['start_date'])) {
+                try {
+                    $since = ' منذ '.Arabic::date(Carbon::parse((string) $current['start_date']));
+                } catch (\Throwable) {
+                    $since = ' منذ '.$current['start_date'];
+                }
+            }
+
+            if ($kind === 'sovereign') {
+                $roleLabel = match ($ministry['slug'] ?? '') {
+                    'presidency' => 'الرئيس',
+                    'central-bank' => 'الحاكم',
+                    'general-secretariat-of-the-presidency' => 'الأمين العام',
+                    default => 'الرئيس',
+                };
+            } else {
+                $roleLabel = $isFemaleMinister ? 'الوزيرة' : 'الوزير';
+            }
+
+            $parts[] = $roleLabel.': '.$current['name'].$since.'.';
+
+            $verifiedSummary = $summaryAr !== '' ? $summaryAr : $lineageSummaryAr;
+            if ($verifiedSummary !== '') {
+                $parts[] = $verifiedSummary;
+            }
+        } else {
+            $verifiedSummary = $lineageSummaryAr !== '' ? $lineageSummaryAr : $summaryAr;
+            if ($verifiedSummary !== '') {
+                $parts[] = $verifiedSummary;
+            }
+        }
+
+        $parts[] = $tail;
+
+        return Arabic::excerpt(implode(' ', $parts), 160);
     }
 
     /**

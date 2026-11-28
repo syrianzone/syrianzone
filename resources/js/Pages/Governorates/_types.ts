@@ -33,6 +33,7 @@ export interface GovernorateHubItem {
     name_ar: string;
     name_en: string;
     pcode: string;
+    national_id_prefix?: string;
     centre_ar: string;
     area_sqkm: number | null;
     icon_path: string | null;
@@ -164,6 +165,7 @@ export interface GovernorateShowProps {
         name_ar: string;
         name_en: string;
         pcode: string;
+        national_id_prefix?: string;
         lat: number;
         lng: number;
         centre_ar: string;
@@ -179,6 +181,8 @@ export interface GovernorateShowProps {
     places: GovernoratePlacesData | null;
     /** Species of the wildlife guide with a documented record here. */
     wildlife?: GovernorateSpecies[];
+    /** National 3-digit emergency hotlines (active DB entries or official fallback). */
+    nationalEmergency?: GovernoratePhonebookItem[];
     phonebook: GovernoratePhonebookItem[];
     otherGovernorates: OtherGovernorateLink[];
     iconCredit: IconCredit;

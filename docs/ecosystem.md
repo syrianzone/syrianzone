@@ -9,4 +9,4 @@ Projects in the syrian.zone ecosystem that live **outside this repository**, ser
 | Laqta | laqta.syrian.zone | Open photo archive of Syria. |
 | Codex | codex.syrian.zone | Tech articles/knowledge base. |
 
-Related external-data pages inside this repo that render third-party datasets: `/syid`, `/sites`, `/syrian-contributors` (GitHub contributors wall), `/party`, `/house`, `/alignment`.
+Related external-data pages inside this repo that render third-party datasets: `/syid`, `/sites`, `/syrian-contributors` (GitHub contributors wall), `/house`, `/alignment` (`/party` was phased out and 301-redirects to `/`).

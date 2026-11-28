@@ -9,8 +9,13 @@ use App\Mcp\Tools\Compass\DeleteCompassFigureTool;
 use App\Mcp\Tools\Compass\ListCompassFiguresTool;
 use App\Mcp\Tools\Compass\ListCompassPersonasTool;
 use App\Mcp\Tools\Compass\UpdateCompassFigureTool;
+use App\Mcp\Tools\Crossings\CreateCrossingTool;
+use App\Mcp\Tools\Crossings\DeleteCrossingTool;
+use App\Mcp\Tools\Crossings\ListCrossingsAdminTool;
+use App\Mcp\Tools\Crossings\UpdateCrossingTool;
 use App\Mcp\Tools\GovApps\CreateGovAppTool;
 use App\Mcp\Tools\GovApps\DeleteGovAppTool;
+use App\Mcp\Tools\GovApps\GetGovAppTool;
 use App\Mcp\Tools\GovApps\ListGovAppsTool;
 use App\Mcp\Tools\GovApps\ReorderGovAppsTool;
 use App\Mcp\Tools\GovApps\RestoreGovAppTool;
@@ -39,10 +44,18 @@ use App\Mcp\Tools\GuessWho\DeleteGuessWhoCharacterTool;
 use App\Mcp\Tools\GuessWho\ListGuessWhoCategoriesTool;
 use App\Mcp\Tools\GuessWho\ListGuessWhoCharactersTool;
 use App\Mcp\Tools\GuessWho\UpdateGuessWhoCharacterTool;
+use App\Mcp\Tools\House\CreateHouseMemberTool;
+use App\Mcp\Tools\House\DeleteHouseMemberTool;
+use App\Mcp\Tools\House\ListHouseMembersAdminTool;
+use App\Mcp\Tools\House\UpdateHouseMemberTool;
+use App\Mcp\Tools\Phonebook\CreatePhonebookCategoryTool;
 use App\Mcp\Tools\Phonebook\CreatePhonebookEntryTool;
+use App\Mcp\Tools\Phonebook\DeletePhonebookCategoryTool;
 use App\Mcp\Tools\Phonebook\DeletePhonebookEntryTool;
 use App\Mcp\Tools\Phonebook\ListPhonebookCategoriesTool;
 use App\Mcp\Tools\Phonebook\ListPhonebookEntriesTool;
+use App\Mcp\Tools\Phonebook\TogglePhonebookCategoryTool;
+use App\Mcp\Tools\Phonebook\UpdatePhonebookCategoryTool;
 use App\Mcp\Tools\Phonebook\UpdatePhonebookEntryTool;
 use App\Mcp\Tools\Places\ApprovePlaceTool;
 use App\Mcp\Tools\Places\AuditPlacesTool;
@@ -93,6 +106,10 @@ use App\Mcp\Tools\Promises\UnpublishPromiseTool;
 use App\Mcp\Tools\Promises\UpdatePromiseSectorTool;
 use App\Mcp\Tools\Promises\UpdatePromiseSpeakerTool;
 use App\Mcp\Tools\Promises\UpdatePromiseTool;
+use App\Mcp\Tools\Sites\CreateSyrianSiteTool;
+use App\Mcp\Tools\Sites\DeleteSyrianSiteTool;
+use App\Mcp\Tools\Sites\ListSyrianSitesAdminTool;
+use App\Mcp\Tools\Sites\UpdateSyrianSiteTool;
 use App\Mcp\Tools\Suggestions\ListDirectorySuggestionsTool;
 use App\Mcp\Tools\Suggestions\ReviewDirectorySuggestionTool;
 use App\Mcp\Tools\SyOfficial\CreateSyOfficialCategoryTool;
@@ -153,7 +170,10 @@ use Laravel\Mcp\Server\Tools\ToolSearch;
 #[Instructions(<<<'MARKDOWN'
 Administrative access to the Syrian Zone dashboard: community-submitted places
 (mishwar) moderation, the SyOfficial directory of official entities, the
-government apps directory, transit route governance, and the promises tracker.
+government apps directory and rich guides (`get-gov-app` / `update-gov-app`),
+the phonebook categories and entries directory, transit route governance, the
+promises tracker, and superadmin-gated civic registries (`crossings`, `sites`,
+and `house` members).
 
 Moderation lifecycle: a submitted place starts `pending`. Approve it to publish
 it to the map, or reject it with a reason. Only `pending` places can be
@@ -218,8 +238,12 @@ class AdminServer extends Server
         ListSyOfficialCategoriesTool::class,
         ListSyOfficialEntitiesTool::class,
         ListGovAppsTool::class,
+        GetGovAppTool::class,
         ListPhonebookCategoriesTool::class,
         ListPhonebookEntriesTool::class,
+        ListCrossingsAdminTool::class,
+        ListSyrianSitesAdminTool::class,
+        ListHouseMembersAdminTool::class,
         ListDirectorySuggestionsTool::class,
         ListPollsTool::class,
         ListPollGroupsTool::class,
@@ -336,9 +360,25 @@ class AdminServer extends Server
             MoveWildlifeSpeciesTool::class,
             DeleteWildlifeSpeciesTool::class,
 
+            CreatePhonebookCategoryTool::class,
+            UpdatePhonebookCategoryTool::class,
+            TogglePhonebookCategoryTool::class,
+            DeletePhonebookCategoryTool::class,
             CreatePhonebookEntryTool::class,
             UpdatePhonebookEntryTool::class,
             DeletePhonebookEntryTool::class,
+
+            CreateCrossingTool::class,
+            UpdateCrossingTool::class,
+            DeleteCrossingTool::class,
+
+            CreateSyrianSiteTool::class,
+            UpdateSyrianSiteTool::class,
+            DeleteSyrianSiteTool::class,
+
+            CreateHouseMemberTool::class,
+            UpdateHouseMemberTool::class,
+            DeleteHouseMemberTool::class,
 
             CreateCompassFigureTool::class,
             UpdateCompassFigureTool::class,

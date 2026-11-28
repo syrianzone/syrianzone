@@ -36,17 +36,24 @@ export default function SyidLogoPage({ syid }: SyidLogoPageProps) {
 
                 <section aria-labelledby="emblem-hero-heading" className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
                     <Card className="lg:col-span-5 border border-border rounded-2xl overflow-hidden">
-                        <CardContent className="p-6 sm:p-8 flex flex-col items-center justify-center bg-muted/20 space-y-4">
-                            <img
-                                src={logo.hero_image.path}
-                                alt={logo.hero_image.alt_ar}
-                                width={logo.hero_image.width}
-                                height={logo.hero_image.height}
-                                className="w-full max-w-[320px] h-auto object-contain"
-                            />
-                            <p className="text-xs text-muted-foreground text-center leading-relaxed">
-                                {logo.hero_image.caption_ar}
-                            </p>
+                        <CardContent className="p-6 sm:p-8 flex flex-col items-center justify-center bg-muted/20">
+                            <figure className="flex flex-col items-center space-y-4">
+                                <img
+                                    src={logo.hero_image.path}
+                                    alt={logo.hero_image.alt_ar}
+                                    width={logo.hero_image.width}
+                                    height={logo.hero_image.height}
+                                    className="w-full max-w-[320px] h-auto object-contain"
+                                />
+                                <figcaption className="space-y-1.5 text-center">
+                                    <p className="text-xs text-muted-foreground leading-relaxed">
+                                        {logo.hero_image.caption_ar}
+                                    </p>
+                                    <p dir="ltr" className="text-[11px] font-mono text-muted-foreground">
+                                        SVG · PNG 4K (3840×3840) · PNG 1080p · PDF
+                                    </p>
+                                </figcaption>
+                            </figure>
                         </CardContent>
                     </Card>
 
@@ -118,7 +125,7 @@ export default function SyidLogoPage({ syid }: SyidLogoPageProps) {
                             النسخ اللونية والأحادية للشعار
                         </h2>
                         <p className="text-sm text-muted-foreground">
-                            جميع النسخ المتوفرة من الأصول الرسمية للشعار: الذهبية للعرض الأساسي، والسوداء للخلفيات الفاتحة، والبيضاء للخلفيات الداكنة.
+                            جميع النسخ المتوفرة من الأصول الرسمية للشعار: الذهبية للعرض الأساسي والسوداء للخلفيات الفاتحة والبيضاء للخلفيات الداكنة.
                         </p>
                     </div>
 
@@ -267,7 +274,7 @@ export default function SyidLogoPage({ syid }: SyidLogoPageProps) {
                     >
                         <div className="space-y-1">
                             <span className="text-sm font-bold text-foreground group-hover:text-primary transition-colors block">
-                                علم سوريا الجديد — الصور والنسب والنسخ
+                                علم سوريا الجديد: الصور والنسب والنسخ
                             </span>
                             <span className="text-xs text-muted-foreground block">
                                 نسخ إيموجي العلم 🇸🇾 وتحميل ملفات SVG وPNG 4K والنسب الهندسية والخلفيات.
@@ -285,7 +292,7 @@ export default function SyidLogoPage({ syid }: SyidLogoPageProps) {
                                 دليل الهوية البصرية السورية الشامل
                             </span>
                             <span className="text-xs text-muted-foreground block">
-                                لوحات الألوان، الخطوط، أيقونات المحافظات الأربع عشرة، وخريطة سوريا الرقمية.
+                                لوحات الألوان والخطوط وأيقونات المحافظات الأربع عشرة وخريطة سوريا الرقمية.
                             </span>
                         </div>
                         <ArrowLeft className="h-4 w-4 text-muted-foreground group-hover:text-primary shrink-0" aria-hidden="true" />

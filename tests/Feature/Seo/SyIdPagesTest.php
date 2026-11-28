@@ -1,6 +1,8 @@
 <?php
 
 use App\Support\Facts;
+use App\Support\Seo\SeoMeta;
+use Illuminate\Http\Request;
 
 /**
  * Extract and decode the JSON-LD `@graph` from an HTML page response.
@@ -26,7 +28,8 @@ test('syid hub, logo, and flag pages return 200 with expected Inertia components
             ->component('SyId/Index')
             ->has('syid.palettes')
             ->has('syid.logo')
-            ->has('syid.flag'));
+            ->has('syid.flag')
+            ->has('syid.faq', 3));
 
     $this->get('/syid/logo')
         ->assertOk()
@@ -41,6 +44,80 @@ test('syid hub, logo, and flag pages return 200 with expected Inertia components
         ->assertInertia(fn ($page) => $page
             ->component('SyId/Flag')
             ->has('syid.flag.downloads', 5));
+});
+
+test('/syid emits emblem and flag ImageObject plus FAQPage JSON-LD while preserving fixed page metadata', function () {
+    $base = rtrim((string) config('seo.base_url'), '/');
+    $fixed = SeoMeta::fixedPage('/syid');
+    $meta = SeoMeta::resolve(Request::create('/syid', 'GET'));
+
+    expect($fixed)->not->toBeNull()
+        ->and($meta['canonical'])->toBe($base.'/syid')
+        ->and($meta['title'])->toBe($fixed->title)
+        ->and($meta['description'])->toBe($fixed->description)
+        ->and($meta['image'])->toBe($base.$fixed->image);
+
+    $html = $this->get('/syid')->assertOk()->getContent();
+    $graph = syidJsonLdGraph($html);
+
+    $webpage = collect($graph)->firstWhere('@id', $base.'/syid#webpage');
+    expect($webpage)->not->toBeNull()
+        ->and($webpage['@type'])->toBe('CollectionPage');
+
+    $images = collect($graph)->where('@type', 'ImageObject')->keyBy('@id');
+    expect($images)->toHaveCount(2);
+
+    $emblem = $images->get($base.'/syid#emblem');
+    expect($emblem)->not->toBeNull()
+        ->and($emblem['contentUrl'])->toEndWith('/syid-assets/downloads/syrian-arab-republic-eagle-emblem-4k.png')
+        ->and($emblem['width'])->toBe(3840)
+        ->and($emblem['height'])->toBe(3840)
+        ->and($emblem['name'])->not->toBeEmpty()
+        ->and($emblem['caption'])->not->toBeEmpty();
+
+    $flag = $images->get($base.'/syid#flag');
+    expect($flag)->not->toBeNull()
+        ->and($flag['contentUrl'])->toEndWith('/syid-assets/downloads/syrian-flag-3840.png')
+        ->and($flag['width'])->toBe(3840)
+        ->and($flag['height'])->toBe(2560)
+        ->and($flag['name'])->not->toBeEmpty()
+        ->and($flag['caption'])->not->toBeEmpty();
+
+    $faq = collect($graph)->firstWhere('@type', 'FAQPage');
+    expect($faq)->not->toBeNull()
+        ->and($faq['@id'])->toBe($base.'/syid#faq')
+        ->and($faq['mainEntity'])->toHaveCount(3);
+
+    $faqAnswers = collect($faq['mainEntity'])->pluck('acceptedAnswer.text')->implode(' ');
+    expect($faqAnswers)
+        ->toContain('/govapps/civic')
+        ->toContain('/promises/40')
+        ->toContain('4K')
+        ->toContain('SVG')
+        ->toContain('قمرة')
+        ->toContain('حيّاكم الله');
+});
+
+test('syid hub UI routes civil-ID seekers to /govapps/civic and uses descriptive non-prefixed image alt text', function () {
+    $clientSource = file_get_contents(resource_path('js/Pages/SyId/SyidClient.tsx'));
+    expect($clientSource)
+        ->toContain('href="/govapps/civic"')
+        ->toContain('تطبيق الشؤون المدنية الرسمي لحجز المواعيد والوثائق')
+        ->toContain('href="/promises/40"')
+        ->toContain('خط قمرة الرسمي المعتمد في الهوية البصرية السورية');
+
+    $facts = Facts::syid();
+    $altTexts = array_merge(
+        [$facts['logo']['hero_image']['alt_ar'], $facts['flag']['hero_image']['alt_ar'], $facts['flag']['guide']['alt_ar']],
+        array_column($facts['logo']['variants'], 'alt_ar'),
+        array_column($facts['flag']['wallpapers'], 'alt_ar'),
+    );
+
+    foreach ($altTexts as $alt) {
+        expect($alt)->not->toBeEmpty()
+            ->and(preg_match('/^صورة\s/u', $alt))->toBe(0, "Alt text should not start with 'صورة': {$alt}")
+            ->and($alt)->not->toContain('—');
+    }
 });
 
 test('/syid/logo emits valid ImageObject and BreadcrumbList JSON-LD without invented license', function () {

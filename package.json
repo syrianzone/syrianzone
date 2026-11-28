@@ -14,6 +14,7 @@
     "og:preview": "node scripts/og/preview.mjs",
     "og:icons": "bun scripts/og/export-icons.tsx",
     "og:tokens": "node scripts/og/export-tokens.mjs",
+    "og:map": "node scripts/og/export-map.mjs",
     "brand:kit": "node scripts/brand-kit/build.mjs"
   },
   "dependencies": {

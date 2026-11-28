@@ -3,6 +3,8 @@ import { join } from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { buildIcons } from './export-icons';
 // @ts-expect-error plain ES modules, shared with the Node renderer
+import { buildMap } from './export-map.mjs';
+// @ts-expect-error plain ES modules, shared with the Node renderer
 import { readTokens } from './export-tokens.mjs';
 // @ts-expect-error plain ES modules, shared with the Node renderer
 import { inspectCard } from './lib/cards.mjs';
@@ -117,6 +119,31 @@ describe('share cards', () => {
         }
     });
 
+    it('draws each kind of record artwork from its data', () => {
+        const base = { kind: 'split', url: 'syrian.zone/x', title: 'عنوان', pills: [{ label: 'حقيقة' }] };
+        const line = { colour: '#c44b4b', points: [[33.51, 36.27], [33.52, 36.3], [33.5, 36.31]] };
+        const svgs = [
+            inspectCard({ ...base, art: { type: 'map', highlight: 'aleppo' } }),
+            inspectCard({ ...base, art: { type: 'map', point: [36.23, 36.69] } }),
+            inspectCard({ ...base, art: { type: 'network', lines: [line] } }),
+            inspectCard({ ...base, art: { type: 'route', lines: [line], focus: 0, stops: line.points } }),
+            inspectCard({ ...base, art: { type: 'portrait', image: 'data:image/jpeg;base64,AAAA' } }),
+        ];
+        for (const { svg, truncated } of svgs) {
+            expect(truncated).toEqual([]);
+            expect(svg).toContain('<path');
+        }
+        expect(svgs[4].svg).toContain('clip-path="url(#portrait)"');
+        // A line drawing without geometry falls back to the section icon instead of failing.
+        expect(() => inspectCard({ ...base, art: { type: 'route', colour: '#c44b4b' } })).not.toThrow();
+    });
+
+    it('never lets a display title overflow its column', () => {
+        const model = { kind: 'split', url: 'syrian.zone/x', pills: [{ label: 'دمشق' }], title: 'خط اياب برزة البلد - شارع الثورة', art: { type: 'icon', icon: 'transit' } };
+        const { truncated } = inspectCard(model);
+        expect(truncated).toEqual([]);
+    });
+
     it('draws a place without its photograph as an ordinary record card', () => {
         const model = { kind: 'photo', url: 'syrian.zone/mishwar', title: 'قلعة حلب', art: { type: 'icon', icon: 'mishwar' } };
         expect(inspectCard(model).svg).not.toContain('id="scrim"');
@@ -133,5 +160,9 @@ describe('generated card inputs', () => {
 
     it('icons.json matches the site icons (run `npm run og:icons`)', () => {
         expect(read('icons.json')).toEqual(buildIcons());
+    });
+
+    it('syria.json matches the governorate boundaries (run `npm run og:map`)', () => {
+        expect(read('syria.json')).toEqual(buildMap());
     });
 });

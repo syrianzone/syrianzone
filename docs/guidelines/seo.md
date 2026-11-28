@@ -159,24 +159,56 @@ browser involved and the same code runs at build time and in production.
 
 | Family | `kind` | Used for |
 | --- | --- | --- |
-| Brand | `brand` | The home page and the fallback of last resort |
-| Split | `split` | Fixed pages (module icon), records (pills, person, figure, route line), invitations (`cta`) |
-| Photo | `photo` | A place: its photograph with the name over a scrim, served as JPEG |
+| Brand | `brand` | The home page and the fallback of last resort (mirrors the brand kit's default card) |
+| Split | `split` | Fixed pages (module icon in the orbit), records (status badge, facts, person, data artwork), invitations (`cta`) |
+| Photo | `photo` | A place, species or Ramadan city: its photograph with the name over a scrim, served as JPEG |
+
+Cards follow the «المدار» identity the site's own page headers use
+([brand-and-ui-system.md](../architecture/brand-and-ui-system.md)): the flat paper
+ground, the logo in the top-right corner with the section after a hairline,
+the title in Beiruti, everything else in IBM Plex, and the saffron node as the
+only ornament (badge dot, fact separator, map marker). No eyebrow chips, no
+gradients, no decorative tiles.
+
+A record shows its own data on the left whenever it has some, so the image
+says something the title does not:
+
+| `art.type` | Drawn from | Used by |
+| --- | --- | --- |
+| `portrait` (or `person.image`) | the photo, in the node's rounded-square shape | promises, officials, ministries, government apps |
+| `map` | `highlight` (governorate id) and/or `point` ([lat, lon]) on the map of Syria | governorates, prayer times, House members, crossings, places without a photo |
+| `network` | every published line of a city, in its map colour (`TransitLines`) | transit cities |
+| `route` | the route over the city's other lines, with its stops | transit routes |
+| `icon`, `emblem`, `figure` | a module icon in the orbit, the mark, a number | pages and records with nothing of their own to draw |
+
+Pills with a `tone` become status badges (like `StatusBadge`); pills without
+one are plain facts separated by nodes, as in the site's breadcrumbs. A line
+drawing without geometry, or a map without a place, falls back to the icon.
 
 Design inputs come from the site and are checked by tests:
 
 - **Colours**: `resources/og/tokens.json`, exported from `app.css` by
-  `npm run og:tokens`. Cards are drawn in the dark colourway; `theme: "light"`
-  is supported by every template.
+  `npm run og:tokens` (نيلي / ليل نيلي, including `--sz-orbit`, `--sz-bowl`,
+  `--sz-node` and the status colours). Cards are drawn in the light colourway;
+  `theme: "dark"` is supported by every template.
+- **Logo**: the paths of `Components/brand/Logo.tsx`, read at draw time.
+- **Map**: `resources/og/syria.json`, the governorate outlines projected and
+  simplified from `public/assets/population/syr_admin1_opt.geojson` by
+  `npm run og:map`.
 - **Icons**: `resources/og/icons.json`, exported from `SITE_ICON_MAP` and lucide
   by `npm run og:icons`.
-- **Type**: IBM Plex Sans Arabic, the site font.
+- **Type**: Beiruti 750 for titles (`scripts/og/fonts/Beiruti.ttf`, the site's
+  own subset converted from WOFF2, which resvg cannot read) and IBM Plex Sans
+  Arabic for the rest.
 
 Text rules, all in `lib/text.mjs`:
 
 - Text is measured from the shaped glyphs, never estimated from its length.
+  Beiruti's final letters sweep past their advance width, so a display line is
+  also checked against its real ink width.
 - A title wraps into balanced lines, shrinks to a floor, and ends in an
-  ellipsis only when it still does not fit.
+  ellipsis only when it still does not fit. A lone dash stays with the word
+  before it, so no line starts with one.
 - resvg ignores the SVG `direction` attribute, so every line is wrapped in
   Unicode isolate characters to set its direction. Without them mixed Arabic and
   Latin text comes out in the wrong order.
@@ -184,8 +216,9 @@ Text rules, all in `lib/text.mjs`:
   direction controls are dropped.
 
 Keep a card's background flat. A textured or radial background makes the PNG
-several times larger. Fixed-page cards are 36 to 50 KB and record cards stay
-near 100 KB, which matters because previews are fetched over slow connections.
+several times larger. Fixed-page cards are 32 to 52 KB, record cards 50 to
+80 KB and cards with a portrait about 140 KB, all well under the 300 KB some
+chat apps refuse; previews are fetched over slow connections.
 
 ### Commands
 
@@ -194,6 +227,7 @@ npm run og:build     # redraw public/og/*.png and manifest.json
 npm run og:check     # fail if they are stale or any copy is cut (also run by the test suite)
 npm run og:preview   # contact sheet of every card in storage/app/og-preview
 npm run og:tokens    # after changing theme tokens in app.css
+npm run og:map       # after changing the governorate boundaries
 npm run og:icons     # after changing a module icon
 php artisan og:doctor   # prove the renderer works in this environment
 ```
@@ -252,8 +286,9 @@ JSON answered under `/api` carries `X-Robots-Tag: noindex`
 a crawler that renders pages has to fetch what the page fetches.
 
 A page that nothing on the site links to does not belong in the sitemap either:
-set `"sitemap": false` on its record (`/party`, removed from the catalogue, and
-`/guesswho`, still "coming soon") and remove it when a page links to it again.
+set `"sitemap": false` on its record (such as `/guesswho`, still "coming soon")
+and remove it when a page links to it again. Redirect shims (such as `/party`,
+which 301-redirects to `/`) have no record in `resources/data/seo.json` at all.
 The crawl a search engine makes from the home page should reach every URL the
 sitemap lists.
 

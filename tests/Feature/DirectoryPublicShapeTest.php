@@ -39,6 +39,7 @@ test('syofficial page keeps its public entity shape', function () {
 
     expect(array_keys($props['initialData'][0]))->toBe([
         'id', 'name', 'name_ar', 'description', 'description_ar', 'image', 'category', 'socials',
+        'ministry_slug',
     ]);
     expect($props['initialData'][0]['category'])->toBe('cat-1');
     // an object, not a list: an empty socials map must reach the client as {}

@@ -76,6 +76,7 @@ class GovAppService
         $app->features = array_key_exists('features', $attributes) ? $this->filterStringList($attributes['features']) : null;
         $app->requirements = array_key_exists('requirements', $attributes) ? $this->filterStringList($attributes['requirements']) : null;
         $app->faqs = array_key_exists('faqs', $attributes) ? $this->filterFaqs($attributes['faqs']) : null;
+        $app->notice = array_key_exists('notice', $attributes) ? $this->filterNotice($attributes['notice']) : null;
         $app->verified_at = $attributes['verified_at'] ?? null;
         if ($icon !== null) {
             $app->icon = $this->images->storeSquareWebp($icon, self::ICON_DIR, $app->id);
@@ -133,6 +134,9 @@ class GovAppService
         }
         if (array_key_exists('faqs', $attributes)) {
             $app->faqs = $this->filterFaqs($attributes['faqs']);
+        }
+        if (array_key_exists('notice', $attributes)) {
+            $app->notice = $this->filterNotice($attributes['notice']);
         }
         if (array_key_exists('verified_at', $attributes)) {
             $app->verified_at = $attributes['verified_at'] ?: null;
@@ -316,6 +320,36 @@ class GovAppService
         }
 
         return $clean;
+    }
+
+    /**
+     * @return array{tone: string, title: string, body: string, expires_at: ?string}|null
+     */
+    protected function filterNotice(mixed $notice): ?array
+    {
+        if (! is_array($notice)) {
+            return null;
+        }
+
+        $title = is_string($notice['title'] ?? null) ? trim($notice['title']) : '';
+        $body = is_string($notice['body'] ?? null) ? trim($notice['body']) : '';
+        if ($title === '' && $body === '') {
+            return null;
+        }
+
+        $tone = is_string($notice['tone'] ?? null) ? trim($notice['tone']) : 'warning';
+        if (! in_array($tone, ['destructive', 'warning', 'info'], true)) {
+            $tone = 'warning';
+        }
+
+        $expiresAt = is_string($notice['expires_at'] ?? null) ? trim($notice['expires_at']) : '';
+
+        return [
+            'tone' => $tone,
+            'title' => $title,
+            'body' => $body,
+            'expires_at' => $expiresAt !== '' ? $expiresAt : null,
+        ];
     }
 
     protected function assertIdFree(?string $id): void

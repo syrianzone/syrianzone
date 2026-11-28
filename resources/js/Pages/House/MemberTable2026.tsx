@@ -239,6 +239,43 @@ export default function MemberTable2026({ members, filters }: { members: Member2
                     )}
                 </CardContent>
             </Card>
+
+            {members.length > 0 && (
+                <section
+                    aria-labelledby="all-house-members-index-heading"
+                    className="border-t border-border pt-8 [content-visibility:auto] [contain-intrinsic-size:auto_600px]"
+                >
+                    <div className="mb-4 flex items-center justify-between gap-2">
+                        <h2
+                            id="all-house-members-index-heading"
+                            className="text-lg font-bold text-foreground"
+                        >
+                            فهرس جميع أعضاء مجلس الشعب 2026
+                        </h2>
+                        <span className="text-xs tabular-nums text-muted-foreground">
+                            {members.length} عضواً
+                        </span>
+                    </div>
+                    <ul className="grid grid-cols-1 gap-x-6 gap-y-1.5 text-sm sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 [&_a]:inline-block [&_a]:max-w-full [&_a]:truncate [&_a]:py-0.5 [&_a]:font-medium [&_a]:text-foreground [&_a]:underline-offset-4 [&_a:hover]:text-primary [&_a:hover]:underline [&_a:focus-visible]:outline-none [&_a:focus-visible]:ring-2 [&_a:focus-visible]:ring-ring">
+                        {members.map((m) => {
+                            const label = m.governorate_ar ? `${m.name_ar} — ${m.governorate_ar}` : m.name_ar;
+                            return (
+                                <li key={m.member_number || m.name_ar} className="min-w-0">
+                                    {m.member_number ? (
+                                        <Link href={`/house/members/${m.member_number}`}>
+                                            {label}
+                                        </Link>
+                                    ) : (
+                                        <span className="inline-block max-w-full truncate py-0.5 font-medium text-foreground">
+                                            {label}
+                                        </span>
+                                    )}
+                                </li>
+                            );
+                        })}
+                    </ul>
+                </section>
+            )}
         </div>
     );
 }

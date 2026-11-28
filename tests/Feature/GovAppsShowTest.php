@@ -52,10 +52,73 @@ it('renders a dedicated gov app guide page with SoftwareApplication JSON-LD and 
     $html = $response->getContent();
     expect($html)->toContain('SoftwareApplication')
         ->and($html)->toContain('/govapps/civic')
-        ->and($html)->toContain('وزارة الداخلية السورية');
+        ->and($html)->toContain('وزارة الداخلية السورية')
+        ->and($html)->toContain('تطبيق الشؤون المدنية: التحميل الرسمي لأندرويد وآيفون ودليل الاستخدام | تطبيقات حكومية')
+        ->and($html)->toContain('Google Play وApp Store');
 
     $sitemapPaths = collect(app(SitemapBuilder::class)->build())->pluck('path')->all();
     expect($sitemapPaths)->toContain('/govapps/civic');
+});
+
+it('tailors gov app SEO title and meta description to available distribution channels', function () {
+    GovApp::factory()->create([
+        'id' => 'seg',
+        'name' => 'Syrian Energy Gate',
+        'name_ar' => 'بوابة الطاقة السورية',
+        'description_ar' => 'المنصة الرقمية الموحّدة لوزارة الطاقة السورية لخدمات التراخيص والشكاوى',
+        'overview_ar' => 'دليل بوابة الطاقة السورية.',
+        'features' => ['تراخيص', 'شكاوى', 'حساب موحّد'],
+        'links' => [
+            'official' => 'https://seg.moenergy.gov.sy/login',
+            'android' => 'https://api-seg.moenergy.gov.sy/syrian-energy-gate.apk',
+        ],
+        'is_active' => true,
+    ]);
+
+    GovApp::factory()->create([
+        'id' => 'sham',
+        'name' => 'Sham Cash',
+        'name_ar' => 'تطبيق شام كاش',
+        'description_ar' => 'تطبيق الدفع الإلكتروني والمحفظة الرقمية المعتمد لصرف الرواتب في سوريا',
+        'overview_ar' => 'دليل شام كاش الرسمي عبر www.shamcash.sy وقناة تيليجرام t.me/shamcashapp.',
+        'features' => ['رواتب', 'تحويلات', 'مدفوعات'],
+        'links' => [
+            'official' => 'https://www.shamcash.sy',
+            'android' => 'https://t.me/shamcashapp',
+        ],
+        'is_active' => true,
+    ]);
+
+    GovApp::factory()->create([
+        'id' => 'dse',
+        'name' => 'Damascus Securities Exchange',
+        'name_ar' => 'سوق دمشق للأوراق المالية',
+        'description_ar' => 'البوابة الرسمية لمتابعة جلسات التداول والأسعار والإفصاحات المالية',
+        'overview_ar' => 'دليل سوق دمشق للأوراق المالية عبر dse.sy.',
+        'features' => ['تداول', 'مؤشرات', 'إفصاحات'],
+        'links' => [
+            'official' => 'http://www.dse.sy',
+        ],
+        'is_active' => true,
+    ]);
+
+    $segHtml = $this->get('/govapps/seg')->assertOk()->getContent();
+    expect($segHtml)->toContain('بوابة الطاقة السورية: التحميل الرسمي والرابط المعتمد | تطبيقات حكومية')
+        ->and($segHtml)->toContain('seg.moenergy.gov.sy');
+
+    $shamResponse = $this->get('/govapps/sham')->assertOk();
+    $shamResponse->assertInertia(fn (Assert $page) => $page
+        ->component('GovApps/Show')
+        ->where('app.store_identifiers.android_source', 'telegram')
+        ->where('app.store_identifiers.official_host', 'shamcash.sy')
+    );
+    $shamHtml = $shamResponse->getContent();
+    expect($shamHtml)->toContain('تطبيق شام كاش: التحميل الرسمي والرابط المعتمد | تطبيقات حكومية')
+        ->and($shamHtml)->toContain('shamcash.sy');
+
+    $dseHtml = $this->get('/govapps/dse')->assertOk()->getContent();
+    expect($dseHtml)->toContain('سوق دمشق للأوراق المالية: الرابط الرسمي ودليل الخدمات | تطبيقات حكومية')
+        ->and($dseHtml)->toContain('dse.sy');
 });
 
 it('canonicalizes thin gov app pages back to /govapps and excludes them from sitemap', function () {
@@ -107,6 +170,70 @@ it('updates gov app guide fields via update-gov-app MCP tool', function () {
         ->and($payload['app']['has_rich_guide'])->toBeTrue()
         ->and($payload['app']['features'])->toHaveCount(3)
         ->and($payload['app']['faqs'])->toHaveCount(1);
+});
+
+it('shows active notice banner on public page, hides expired notices, and manages notice via MCP', function () {
+    $app = GovApp::factory()->create([
+        'id' => 'sham',
+        'name' => 'Sham Cash',
+        'name_ar' => 'تطبيق شام كاش',
+        'overview_ar' => 'دليل شام كاش الرسمي.',
+        'features' => ['رواتب', 'تحويلات', 'مدفوعات'],
+        'notice' => [
+            'tone' => 'destructive',
+            'title' => 'تنويه أمني مهم',
+            'body' => 'احذر من الروابط المزيّفة.',
+            'expires_at' => now()->addDays(7)->toDateString(),
+        ],
+        'is_active' => true,
+    ]);
+
+    $this->get('/govapps/sham')
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('GovApps/Show')
+            ->where('app.notice.tone', 'destructive')
+            ->where('app.notice.title', 'تنويه أمني مهم')
+        );
+
+    $app->update([
+        'notice' => [
+            'tone' => 'warning',
+            'title' => 'تنويه منتهٍ',
+            'body' => 'انتهت صلاحيته.',
+            'expires_at' => now()->subDay()->toDateString(),
+        ],
+    ]);
+
+    $this->get('/govapps/sham')
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('GovApps/Show')
+            ->where('app.notice', null)
+        );
+
+    $user = User::factory()->create(['role' => 'user', 'permissions' => ['govapps.edit']]);
+    agentToken($user, ['govapps.edit']);
+
+    $setPayload = toolPayload(callTool(UpdateGovAppTool::class, [
+        'id' => 'sham',
+        'notice' => [
+            'tone' => 'info',
+            'title' => 'تحديث عبر MCP',
+            'body' => 'نص التحديث.',
+            'expires_at' => now()->addDays(3)->toDateString(),
+        ],
+    ]));
+
+    expect($setPayload['app']['notice']['tone'])->toBe('info')
+        ->and($setPayload['app']['notice']['title'])->toBe('تحديث عبر MCP');
+
+    $clearPayload = toolPayload(callTool(UpdateGovAppTool::class, [
+        'id' => 'sham',
+        'notice' => null,
+    ]));
+
+    expect($clearPayload['app']['notice'])->toBeNull();
 });
 
 it('classifies android and apple distribution sources accurately', function () {

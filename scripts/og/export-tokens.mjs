@@ -28,7 +28,14 @@ const WANTED = {
   '--primary-foreground': 'primaryForeground',
   '--destructive': 'destructive',
   '--destructive-foreground': 'destructiveForeground',
+  '--success': 'success',
+  '--warning': 'warning',
+  '--info': 'info',
+  '--sz-orbit': 'orbit',
+  '--sz-bowl': 'bowl',
   '--sz-node': 'node',
+  '--sz-node-soft': 'nodeSoft',
+  '--sz-node-ink': 'nodeInk',
 }
 
 /** Colours that live in the logo artwork rather than in a theme token. */

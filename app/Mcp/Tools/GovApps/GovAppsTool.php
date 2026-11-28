@@ -56,6 +56,14 @@ abstract class GovAppsTool extends AuditedTool
                     'q' => $schema->string()->required(),
                     'a' => $schema->string()->required(),
                 ])),
+            'notice' => $schema->object([
+                'tone' => $schema->string()->enum(['destructive', 'warning', 'info'])->description('Alert tone: destructive (security alert), warning, or info.'),
+                'title' => $schema->string()->max(255)->description('Arabic banner title.'),
+                'body' => $schema->string()->max(2000)->description('Arabic banner message body.'),
+                'expires_at' => $schema->string()->description('Optional auto-hide date (YYYY-MM-DD).')->nullable(),
+            ])
+                ->description('Optional top-of-page Arabic notice/security banner on /govapps/{id}. Pass null to clear.')
+                ->nullable(),
             'verified_at' => $schema->string()
                 ->description('Date official links were last verified (YYYY-MM-DD).')
                 ->nullable(),

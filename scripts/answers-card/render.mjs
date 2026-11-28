@@ -173,6 +173,34 @@ function escapeHtml(text) {
     .replaceAll("'", '&#39;')
 }
 
+// A link in an answer is shown as its address without the scheme, `www.` or
+// query string ("instagram.com/suk8n_space"), left to right, so tracking
+// parameters do not fill the card. The full link is one tap away.
+const URL_PATTERN = /https?:\/\/[^\s<>()]+/g
+
+function shortLink(url) {
+  try {
+    const parsed = new URL(url)
+    const path = parsed.pathname.replace(/\/+$/, '')
+    const short = `${parsed.hostname.replace(/^www\./, '')}${path}`
+    return short.length > 42 ? `${short.slice(0, 41)}…` : short
+  } catch {
+    return url
+  }
+}
+
+function answerHtml(text) {
+  const plain = stripMarkdown(text)
+  let out = ''
+  let last = 0
+  for (const match of plain.matchAll(URL_PATTERN)) {
+    out += escapeHtml(plain.slice(last, match.index))
+    out += `<span class="link" dir="ltr">${escapeHtml(shortLink(match[0]))}</span>`
+    last = match.index + match[0].length
+  }
+  return out + escapeHtml(plain.slice(last))
+}
+
 function html(question, answer) {
   const t = TOKENS.light
   // The answer's own date, not the render date: a card can go out up to a
@@ -180,8 +208,8 @@ function html(question, answer) {
   const date = damascusDate(answer.create_time)
   const dateLabel = `${date.getDate()} ${MONTHS[date.getMonth()]} ${date.getFullYear()}`
   const description = (question.description || '').trim()
-  const tags = (question.tags || []).slice(0, 3)
-    .map((tag) => `<span class="tag">${escapeHtml(tag.display_name || tag.slug_name || '')}</span>`).join('')
+  const tags = (question.tags || []).slice(0, 3).map((tag) => escapeHtml(tag.display_name || tag.slug_name || '')).filter(Boolean)
+  const facts = [...tags, escapeHtml(dateLabel)].map((fact) => `<span>${fact}</span>`).join('<span class="node"></span>')
   // The upstream `html` field is deliberately unused: rendering server-made
   // markup from user content would reopen the injection door escapeHtml closes.
   // The markdown source shown as pre-wrap plain text is close enough visually.
@@ -189,7 +217,7 @@ function html(question, answer) {
 <html dir="rtl" lang="ar"><head><meta charset="utf-8"><style>
   @font-face {
     font-family: 'Beiruti';
-    font-weight: 200 900;
+    font-weight: 700 800;
     font-style: normal;
     src: url(data:font/woff2;base64,${FONT_WOFF2('beiruti/Beiruti-VariableFont_wght.woff2')}) format('woff2');
   }
@@ -207,101 +235,41 @@ function html(question, answer) {
   }
   * { margin: 0; padding: 0; box-sizing: border-box; }
   body {
-    position: relative;
     width: 1080px;
     height: 1350px;
     overflow: hidden;
     font-family: 'IBM Plex Sans Arabic', sans-serif;
     line-height: 1.35;
     color: ${t.foreground};
-    background: linear-gradient(180deg, ${t.card} 0%, ${t.background} 20%, ${t.background} 100%);
+    background: ${t.background};
     display: flex;
     flex-direction: column;
-    padding: 40px 64px 0 56px;
+    padding: 56px 64px 0;
   }
-  /* Madar signature: 12px RTL right-edge primary rail + saffron node notch */
-  .rail {
-    position: absolute;
-    top: 0;
-    right: 0;
-    bottom: 0;
-    width: 12px;
-    background: ${t.primary};
-  }
-  .rail-notch {
-    position: absolute;
-    top: 48px;
-    right: 0;
-    width: 12px;
-    height: 44px;
-    background: ${t.node};
-  }
-  .topbar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding-bottom: 22px;
-    border-bottom: 1px solid ${t.border};
-  }
-  .topbar svg {
-    height: 58px;
-    width: auto;
-    display: block;
-  }
-  .topbar-meta {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-  }
-  .module-pill {
-    font-size: 22px;
-    font-weight: 700;
-    color: ${t.primary};
-    background: ${t.card};
-    border: 1px solid ${t.border};
-    border-radius: 999px;
-    padding: 8px 22px;
-    white-space: nowrap;
-  }
-  .date {
-    font-size: 22px;
-    color: ${t.mutedForeground};
-    white-space: nowrap;
-  }
-  .question {
-    margin-top: 28px;
-  }
+  /* «المساحة السورية | إجابات سوريا», as on every link preview */
+  .topbar { display: flex; align-items: center; gap: 22px; }
+  .topbar svg { height: 64px; width: auto; display: block; }
+  .topbar .rule { width: 2px; height: 40px; background: ${t.border}; }
+  .topbar .section { font-size: 26px; font-weight: 700; color: ${t.mutedForeground}; }
+  .node { width: 9px; height: 9px; border-radius: 2.5px; background: ${t.node}; display: inline-block; flex-shrink: 0; }
+  .question { margin-top: 44px; }
+  .facts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; font-size: 22px; color: ${t.mutedForeground}; }
   .question h1 {
     font-family: 'Beiruti', 'IBM Plex Sans Arabic', sans-serif;
-    font-size: 48px;
+    font-size: 60px;
     font-weight: 800;
-    line-height: 1.28;
-    color: ${t.foreground};
+    line-height: 1.22;
+    margin-top: 16px;
     display: -webkit-box;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 3;
     overflow: hidden;
   }
-  .tags {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    margin-top: 18px;
-  }
-  .tag {
-    font-size: 21px;
-    font-weight: 600;
-    color: ${t.primary};
-    background: ${t.secondary};
-    border: 1px solid ${t.border};
-    border-radius: 999px;
-    padding: 6px 20px;
-  }
   .question .description {
-    font-size: 24px;
+    font-size: 25px;
     color: ${t.mutedForeground};
     margin-top: 16px;
-    line-height: 1.55;
+    line-height: 1.6;
     display: -webkit-box;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
@@ -312,120 +280,68 @@ function html(question, answer) {
     min-height: 0;
     display: flex;
     flex-direction: column;
-    margin-top: 26px;
-    border-radius: 22px;
-    padding: 28px 34px 24px;
-    background: ${t.card};
-    border: 1px solid ${t.border};
+    margin-top: 34px;
+    padding-top: 28px;
+    border-top: 1px solid ${t.border};
   }
-  .answer .label-row {
-    display: flex;
+  .label-row { display: flex; align-items: center; gap: 16px; margin-bottom: 18px; }
+  .label { font-family: 'Beiruti', 'IBM Plex Sans Arabic', sans-serif; font-size: 36px; font-weight: 800; color: ${t.primary}; line-height: 1.15; }
+  /* like the site's StatusBadge: a soft chip with a node-shaped dot */
+  .accepted {
+    display: inline-flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-    margin-bottom: 18px;
-    padding-bottom: 16px;
-    border-bottom: 1px solid ${t.border};
-  }
-  .answer .label {
-    font-family: 'Beiruti', 'IBM Plex Sans Arabic', sans-serif;
-    font-size: 32px;
-    font-weight: 800;
-    color: ${t.primary};
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    line-height: 1.15;
-  }
-  .answer .label-bar {
-    width: 6px;
-    height: 26px;
-    border-radius: 999px;
-    background: ${t.node};
-    display: inline-block;
-  }
-  .answer .accepted {
+    gap: 10px;
     font-size: 20px;
     font-weight: 700;
-    color: ${t.primaryForeground};
-    background: ${t.primary};
+    color: ${t.success};
+    background: ${t.success}1A;
     border-radius: 999px;
-    padding: 6px 20px;
+    padding: 6px 18px;
   }
-  .answer .text {
-    font-size: 28px;
-    line-height: 1.7;
-    color: ${t.foreground};
+  .accepted .dot { width: 9px; height: 9px; border-radius: 2.5px; background: ${t.success}; }
+  .text {
+    font-size: 29px;
+    line-height: 1.75;
     white-space: pre-wrap;
     word-break: break-word;
     display: -webkit-box;
     -webkit-box-orient: vertical;
-    -webkit-line-clamp: 12;
+    -webkit-line-clamp: 11;
     overflow: hidden;
   }
-  .answer .byline {
-    margin-top: auto;
-    padding-top: 18px;
-    border-top: 1px solid ${t.muted};
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    font-size: 22px;
-    color: ${t.mutedForeground};
-  }
-  .answer .byline-dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: ${t.node};
-    display: inline-block;
-  }
-  .answer .byline-name {
-    font-weight: 600;
-    color: ${t.foreground};
-  }
+  .text .link { color: ${t.primary}; unicode-bidi: isolate; }
+  .byline { margin-top: auto; padding: 20px 0 0; display: flex; align-items: center; gap: 12px; font-size: 23px; color: ${t.mutedForeground}; }
+  .byline-name { font-weight: 700; color: ${t.foreground}; }
   .footer {
     margin-top: 26px;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 20px 0 32px;
-    font-size: 24px;
+    padding: 24px 0 40px;
+    font-size: 25px;
     border-top: 1px solid ${t.border};
   }
-  .footer .more {
-    color: ${t.primary};
-    font-weight: 700;
-  }
-  .footer .site {
-    direction: ltr;
-    color: ${t.mutedForeground};
-    font-weight: 700;
-    letter-spacing: 0.2px;
-  }
+  .footer .more { color: ${t.primary}; font-weight: 700; }
+  .footer .site { direction: ltr; color: ${t.mutedForeground}; font-weight: 600; letter-spacing: 0.2px; }
 </style></head>
 <body>
-  <div class="rail"></div>
-  <div class="rail-notch"></div>
   <div class="topbar">
     ${LOGO}
-    <div class="topbar-meta">
-      <span class="date">${escapeHtml(dateLabel)}</span>
-      <span class="module-pill">إجابات سوريا</span>
-    </div>
+    <span class="rule"></span>
+    <span class="section">إجابات سوريا</span>
   </div>
   <div class="question">
+    <div class="facts">${facts}</div>
     <h1>${escapeHtml(question.title)}</h1>
-    ${tags ? `<div class="tags">${tags}</div>` : ''}
     ${description ? `<div class="description">${escapeHtml(description)}</div>` : ''}
   </div>
   <div class="answer">
     <div class="label-row">
-      <div class="label"><span class="label-bar"></span>الإجابة</div>
-      ${answer.accepted === 2 ? '<div class="accepted">إجابة معتمدة</div>' : ''}
+      <span class="label">الإجابة</span>
+      ${answer.accepted === 2 ? '<span class="accepted"><span class="dot"></span>إجابة معتمدة</span>' : ''}
     </div>
-    <div class="text">${escapeHtml(stripMarkdown(answer.content))}</div>
-    ${answer.user_info?.display_name ? `<div class="byline"><span class="byline-dot"></span><span>بقلم</span><span class="byline-name">${escapeHtml(answer.user_info.display_name)}</span></div>` : ''}
+    <div class="text">${answerHtml(answer.content)}</div>
+    ${answer.user_info?.display_name ? `<div class="byline"><span class="node"></span><span>بقلم</span><span class="byline-name">${escapeHtml(answer.user_info.display_name)}</span></div>` : ''}
   </div>
   <div class="footer">
     <div class="more">الإجابة الكاملة عبر الرابط</div>

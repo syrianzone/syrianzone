@@ -15,7 +15,17 @@ export interface TimeseriesLine {
  * `onReady` fires once the drawing has mounted, so the card can hold its PNG
  * download until there is a chart to capture.
  */
-export default function TimeseriesLines({ data, lines, onReady }: { data: object[]; lines: readonly TimeseriesLine[]; onReady?: () => void }) {
+/**
+ * `framed` draws for a share image: explicit axis and grid colours (the
+ * capture cannot resolve Tailwind's), no tooltip or legend (the card prints
+ * its own), and thicker lines that survive being scaled down in a chat.
+ */
+export interface ChartFrame {
+    grid: string
+    text: string
+}
+
+export default function TimeseriesLines({ data, lines, onReady, framed }: { data: object[]; lines: readonly TimeseriesLine[]; onReady?: () => void; framed?: ChartFrame }) {
     useEffect(() => {
         onReady?.()
     }, [onReady])
@@ -23,19 +33,29 @@ export default function TimeseriesLines({ data, lines, onReady }: { data: object
     return (
         <ResponsiveContainer width="100%" height="100%">
             <LineChart data={data} margin={{ top: 5, right: 20, bottom: 5, left: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" className="stroke-gray-200 dark:stroke-gray-700" />
-                <XAxis
-                    dataKey="displayDate"
-                    className="text-xs"
-                    minTickGap={30}
-                    tickMargin={10}
-                />
-                <YAxis className="text-xs" />
-                <Tooltip
-                    contentStyle={{ backgroundColor: '#020817', borderColor: '#1e293b', borderRadius: '8px' }}
-                    itemStyle={{ color: '#f8fafc' }}
-                />
-                <Legend />
+                {framed ? (
+                    <>
+                        <CartesianGrid vertical={false} stroke={framed.grid} />
+                        <XAxis dataKey="displayDate" minTickGap={40} tickMargin={10} tick={{ fill: framed.text, fontSize: 11 }} axisLine={{ stroke: framed.grid }} tickLine={false} />
+                        <YAxis width={40} tick={{ fill: framed.text, fontSize: 11 }} axisLine={false} tickLine={false} />
+                    </>
+                ) : (
+                    <>
+                        <CartesianGrid strokeDasharray="3 3" className="stroke-gray-200 dark:stroke-gray-700" />
+                        <XAxis
+                            dataKey="displayDate"
+                            className="text-xs"
+                            minTickGap={30}
+                            tickMargin={10}
+                        />
+                        <YAxis className="text-xs" />
+                        <Tooltip
+                            contentStyle={{ backgroundColor: '#020817', borderColor: '#1e293b', borderRadius: '8px' }}
+                            itemStyle={{ color: '#f8fafc' }}
+                        />
+                        <Legend />
+                    </>
+                )}
                 {lines.map((line) => (
                     <Line
                         key={line.key}
@@ -43,8 +63,9 @@ export default function TimeseriesLines({ data, lines, onReady }: { data: object
                         dataKey={line.key}
                         name={line.name}
                         stroke={line.color}
-                        strokeWidth={2}
+                        strokeWidth={framed ? 2.5 : 2}
                         dot={false}
+                        isAnimationActive={!framed}
                     />
                 ))}
             </LineChart>

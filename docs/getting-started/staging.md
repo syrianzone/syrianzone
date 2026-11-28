@@ -74,6 +74,10 @@ That is only acceptable because Caddy basic auth sits in front of the entire
 host. If you ever remove the basic auth block, turn `AUTO_LOGIN_DEV` off in the
 same change.
 
+The flag only works when `APP_ENV` is `local` or `staging`
+(`AutoLoginDevUser::ENVIRONMENTS`); under any other environment name it is
+ignored, so a renamed or new environment cannot inherit it by accident.
+
 The seeded accounts (`*@staging.syrian.zone`) also exist with a shared password
 if you want to test a real session instead. See the 1password item.
 

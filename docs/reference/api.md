@@ -106,7 +106,7 @@ Used by native mobile clients (Flutter iOS/Android):
 ---
 
 ### 1.2 Success Envelope (migrated endpoints)
-Endpoints move to one success shape module by module (GovtCvs admin first), built by `App\Http\Responses\Envelope`:
+Endpoints move to one success shape module by module (GovtCvs first: admin and public), built by `App\Http\Responses\Envelope`:
 
 ```json
 {

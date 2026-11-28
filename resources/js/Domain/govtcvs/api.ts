@@ -5,7 +5,7 @@ import type {
     GovtEvidenceItem,
     GovtMovementItem,
     GovtOfficeSlotItem,
-    GovtOfficialAdminSummary,
+    GovtOfficialSummary,
     GovtOfficialDetail,
     GovtTenureItem,
 } from './types';
@@ -47,23 +47,19 @@ const ADMIN = `${API_V1}/admin/govtcvs`;
 
 export const govtCvsApi = {
     // Public endpoints
-    list(params?: Record<string, unknown>, options?: ApiRequestConfig): Promise<{
-        officials: GovtOfficialAdminSummary[];
-        stats: GovtCvsStats;
-    }> {
+    list(params?: Record<string, unknown>, options?: ApiRequestConfig): Promise<
+        ApiEnvelope<GovtOfficialSummary[], { institutions: unknown[] }, { stats: GovtCvsStats }>
+    > {
         return client.get(PUBLIC, { ...options, params });
     },
 
-    movements(params?: Record<string, unknown>, options?: ApiRequestConfig): Promise<{
-        movements: GovtMovementItem[];
-        stats?: GovtCvsStats;
-    }> {
+    movements(params?: Record<string, unknown>, options?: ApiRequestConfig): Promise<
+        ApiEnvelope<GovtMovementItem[], { institutions: unknown[] }, { stats: GovtCvsStats }>
+    > {
         return client.get(`${PUBLIC}/movements`, { ...options, params });
     },
 
-    show(slug: string, options?: ApiRequestConfig): Promise<{
-        official: GovtOfficialDetail;
-    }> {
+    show(slug: string, options?: ApiRequestConfig): Promise<ApiEnvelope<GovtOfficialDetail>> {
         return client.get(`${PUBLIC}/${encodeURIComponent(slug)}`, options);
     },
 

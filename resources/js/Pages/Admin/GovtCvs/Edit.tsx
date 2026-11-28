@@ -366,7 +366,7 @@ export default function GovtCvsAdminEdit({
         setUploadingPortrait(true);
         try {
             const res = await govtCvsApi.uploadPortrait(file, official?.id);
-            const url = res.url || res.portrait_url || '';
+            const url = res.data.portrait_url ?? '';
             if (url) {
                 setField('portrait_url', url);
                 notify.success('رُفعت الصورة بنجاح');
@@ -420,23 +420,18 @@ export default function GovtCvsAdminEdit({
 
         try {
             if (official) {
-                const res = await govtCvsApi.updateOfficial<{ official: GovtOfficialDetail }>(
-                    official.id,
-                    payload,
-                );
-                if (res?.official) {
-                    adoptOfficial(res.official);
+                const res = await govtCvsApi.updateOfficial(official.id, payload);
+                if (res?.data) {
+                    adoptOfficial(res.data);
                 } else {
                     refreshOfficial();
                 }
                 notify.success('حُفظت البيانات الأساسية');
             } else {
-                const res = await govtCvsApi.createOfficial<{ official: GovtOfficialDetail }>(
-                    payload,
-                );
+                const res = await govtCvsApi.createOfficial(payload);
                 notify.success('أُنشئ ملف المسؤول');
-                if (res?.official?.id) {
-                    router.visit(`/admin/govtcvs/officials/${res.official.id}`);
+                if (res?.data?.id) {
+                    router.visit(`/admin/govtcvs/officials/${res.data.id}`);
                 }
             }
         } catch (err) {
@@ -516,7 +511,7 @@ export default function GovtCvsAdminEdit({
             notify.success(editingTenureId ? 'حُدّث المنصب' : 'أُضيف المنصب');
             setTenureFormOpen(false);
             setEditingTenureId(null);
-            if (res?.official) adoptOfficial(res.official);
+            if (res?.included?.official) adoptOfficial(res.included.official);
             else refreshOfficial();
         } catch (err) {
             setTenureErrors(apiFieldErrors(err));
@@ -537,7 +532,7 @@ export default function GovtCvsAdminEdit({
         try {
             const res = await govtCvsApi.deleteTenure(t.id);
             notify.success('حُذف المنصب');
-            if (res?.official) adoptOfficial(res.official);
+            if (res?.included?.official) adoptOfficial(res.included.official);
             else refreshOfficial();
         } catch (err) {
             notify.error(apiErrorMessage(err, 'تعذّر حذف المنصب'));
@@ -583,7 +578,7 @@ export default function GovtCvsAdminEdit({
             notify.success(editingCvId ? 'حُدّث بند السيرة الذاتية' : 'أُضيف بند السيرة الذاتية');
             setCvFormOpen(false);
             setEditingCvId(null);
-            if (res?.official) adoptOfficial(res.official);
+            if (res?.included?.official) adoptOfficial(res.included.official);
             else refreshOfficial();
         } catch (err) {
             setCvErrors(apiFieldErrors(err));
@@ -603,7 +598,7 @@ export default function GovtCvsAdminEdit({
         try {
             const res = await govtCvsApi.deleteCvEntry(entry.id);
             notify.success('حُذف بند السيرة الذاتية');
-            if (res?.official) adoptOfficial(res.official);
+            if (res?.included?.official) adoptOfficial(res.included.official);
             else refreshOfficial();
         } catch (err) {
             notify.error(apiErrorMessage(err, 'تعذّر حذف البند'));
@@ -637,7 +632,7 @@ export default function GovtCvsAdminEdit({
             const res = await govtCvsApi.createEvidence(official.id, payload);
             notify.success('أُضيف المصدر الرسمي');
             setEvidenceFormOpen(false);
-            if (res?.official) adoptOfficial(res.official);
+            if (res?.included?.official) adoptOfficial(res.included.official);
             else refreshOfficial();
         } catch (err) {
             setEvidenceErrors(apiFieldErrors(err));
@@ -657,7 +652,7 @@ export default function GovtCvsAdminEdit({
         try {
             const res = await govtCvsApi.deleteEvidence(ev.id);
             notify.success('حُذف المصدر');
-            if (res?.official) adoptOfficial(res.official);
+            if (res?.included?.official) adoptOfficial(res.included.official);
             else refreshOfficial();
         } catch (err) {
             notify.error(apiErrorMessage(err, 'تعذّر حذف المصدر'));

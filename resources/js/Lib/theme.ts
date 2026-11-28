@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import { Monitor, Sun, Moon, Palette, type LucideIcon } from 'lucide-react';
 import themeData from '../../data/themes.json';
+import ogTokens from '../../og/tokens.json';
 
 // The registry, the storage keys and the font defaults live in
 // resources/data/themes.json so the pre-paint script (resources/views/app.blade.php)
@@ -138,43 +139,37 @@ export interface ShareBrandTokens {
   destructive: string;
 }
 
-const MADAR_SHARE_LIGHT: ShareBrandTokens = {
-  themeId: 'nili',
-  isDark: false,
-  ground: '#F7F6F1',
-  card: '#FFFFFF',
-  mutedSurface: '#ECEAE1',
-  border: '#DFDDD4',
-  ink: '#171A2E',
-  muted: '#52587A',
-  primary: '#3443A3',
-  primaryRgb: '52, 67, 163',
-  primaryForeground: '#FFFFFF',
-  node: '#D4910A',
-  orbit: '#3443A3',
-  bowl: '#171A2E',
-  success: '#1F7A4D',
-  destructive: '#C93B3B',
-};
+type OgColourway = (typeof ogTokens)['light'];
 
-const MADAR_SHARE_DARK: ShareBrandTokens = {
-  themeId: 'nili-night',
-  isDark: true,
-  ground: '#0E1129',
-  card: '#141838',
-  mutedSurface: '#181D42',
-  border: '#262E5E',
-  ink: '#EEF0FF',
-  muted: '#A2AADB',
-  primary: '#939FFF',
-  primaryRgb: '147, 159, 255',
-  primaryForeground: '#0E1129',
-  node: '#F2B53A',
-  orbit: '#939FFF',
-  bowl: '#EEF0FF',
-  success: '#4ADE80',
-  destructive: '#F87171',
-};
+const hexToRgbTriplet = (hex: string) =>
+  [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).join(', ');
+
+function shareTokensFrom(c: OgColourway, themeId: 'nili' | 'nili-night', isDark: boolean): ShareBrandTokens {
+  return {
+    themeId,
+    isDark,
+    ground: c.background,
+    card: c.card,
+    mutedSurface: c.muted,
+    border: c.border,
+    ink: c.foreground,
+    muted: c.mutedForeground,
+    primary: c.primary,
+    primaryRgb: hexToRgbTriplet(c.primary),
+    primaryForeground: c.primaryForeground,
+    node: c.node,
+    orbit: c.orbit,
+    bowl: c.bowl,
+    success: c.success,
+    destructive: c.destructive,
+  };
+}
+
+// The same colours the server-drawn share cards use (resources/og/tokens.json,
+// exported from app.css by `npm run og:tokens`), so a downloaded image and a
+// link preview of the same page cannot drift apart.
+const MADAR_SHARE_LIGHT = shareTokensFrom(ogTokens.light, 'nili', false);
+const MADAR_SHARE_DARK = shareTokensFrom(ogTokens.dark, 'nili-night', true);
 
 /**
  * Concrete hex/rgb tokens for the Madar share-image system (matching

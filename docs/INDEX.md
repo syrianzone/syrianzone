@@ -16,6 +16,7 @@ Start with [`AGENTS.md`](../AGENTS.md) for non-negotiable rules and `bash script
 | Add/update SEO metadata, JSON-LD, or OG cards | [guidelines/seo.md](guidelines/seo.md) |
 | Work on bundle size, compression, or list perf | [architecture/performance.md](architecture/performance.md) |
 | Call or add a `/api/v1` endpoint | [reference/api.md](reference/api.md) · [reference/routes-api-map.md](reference/routes-api-map.md) |
+| See where the API is heading and which step comes next | [architecture/api-platform-plan.md](architecture/api-platform-plan.md) |
 | Inspect database tables or R2 asset storage | [reference/database-schema.md](reference/database-schema.md) · [reference/asset-storage.md](reference/asset-storage.md) |
 | Deploy to production or staging | [getting-started/deployment.md](getting-started/deployment.md) · [getting-started/staging.md](getting-started/staging.md) |
 | Update official CVs from SANA / Al-Ikhbariya | [runbooks/govtcvs-official-updates.md](runbooks/govtcvs-official-updates.md) |
@@ -37,6 +38,7 @@ Start with [`AGENTS.md`](../AGENTS.md) for non-negotiable rules and `bash script
 | [architecture/system_map.md](architecture/system_map.md) | High-level architecture diagram, tech stack, directory map, request flows, complete module index |
 | [architecture/brand-and-ui-system.md](architecture/brand-and-ui-system.md) | Al-Madar tokens, 14 concrete themes + `system`, Beiruti + IBM Plex typography, `Components/brand\|layout\|directory\|share`, OG & X-card pipeline |
 | [architecture/performance.md](architecture/performance.md) | Vite 8/Rolldown chunking, Docker Brotli-11/Gzip-9 precompression, `useProgressiveList`, font subsetting, Ramadan thumbnails |
+| [architecture/api-platform-plan.md](architecture/api-platform-plan.md) | Phased plan to one stable, documented API for web, MCP, apps and admin tools: decisions, target shape, Phase 0 fixes, per-module PRs |
 
 ### Guidelines & Standards
 | Document | Description |

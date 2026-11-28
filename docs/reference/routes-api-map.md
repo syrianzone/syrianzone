@@ -3,7 +3,7 @@
 Generated from `routes/web.php`, `routes/api.php`, `routes/ai.php`, and the modular route files:
 - Public APIs: `routes/api-bootstrap.php` (`/api/v1/bootstrap`), `routes/api-public-civic.php` (public read-only civic datasets), `routes/api-civic-crud.php` (public read-only crossings, sites, house members)
 - Admin console & pages: `routes/admin-console.php` (`/admin`, `/admin/polls`), `routes/admin-users.php` (`/admin/users` + users CRUD API), `routes/admin-civic-pages.php` (`/admin/crossings`, `/admin/sites`, `/admin/house`)
-- Admin APIs: `routes/admin-api.php`, `routes/admin-api-civic-crud.php` (`/api/v1/admin/{crossings,sites,house/members}`)
+- Admin APIs: `routes/web.php` (module admin JSON under `/api/v1/admin/*`), `routes/admin-api-civic-crud.php` (`/api/v1/admin/{crossings,sites,house/members}`, required from `routes/web.php`)
 
 Grouped by feature area, matching the module docs.
 

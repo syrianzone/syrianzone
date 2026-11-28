@@ -159,11 +159,9 @@ export async function renderTierListFile(options: ExportTierDataOptions): Promis
 
     const bodyFont = '"IBM Plex Sans Arabic", system-ui, -apple-system, Segoe UI, Arial, sans-serif';
     const displayFont = '"Beiruti", "IBM Plex Sans Arabic", system-ui, sans-serif';
-    const monoFont = 'ui-monospace, SFMono-Regular, Menlo, monospace';
 
-    const railWidth = 8;
-    const padding = { top: 20, right: 24 + railWidth, bottom: 18, left: 24 };
-    const headerH = 62;
+    const padding = { top: 24, right: 28, bottom: 18, left: 28 };
+    const headerH = 58;
     const footerH = 48;
     const labelWidth = 92;
     const rowGap = 8;
@@ -206,12 +204,6 @@ export async function renderTierListFile(options: ExportTierDataOptions): Promis
     ctx.fillStyle = tokens.ground;
     ctx.fillRect(0, 0, finalWidth, height);
 
-    // Right-edge Madar primary rail + saffron node notch
-    ctx.fillStyle = tokens.primary;
-    ctx.fillRect(finalWidth - railWidth, 0, railWidth, height);
-    ctx.fillStyle = tokens.node;
-    ctx.fillRect(finalWidth - railWidth, padding.top + 8, railWidth, 32);
-
     try {
         (ctx as CanvasRenderingContext2D & { direction?: string }).direction = "rtl";
     } catch {
@@ -219,42 +211,30 @@ export async function renderTierListFile(options: ExportTierDataOptions): Promis
     }
 
     // Header bar
-    const headerCenterY = padding.top + headerH / 2 - 4;
+    const headerCenterY = padding.top + headerH / 2 - 6;
     const rightEdge = finalWidth - padding.right;
 
-    // Saffron node indicator + Madar wordmark title
-    ctx.fillStyle = tokens.node;
-    drawRoundedRect(ctx, rightEdge - 14, headerCenterY - 7, 14, 14, 4);
-    ctx.fill();
-
-    ctx.fillStyle = tokens.ink;
-    ctx.font = `800 24px ${displayFont}`;
+    // The logo, a hairline, then the section, as on every share image and link
+    // preview: «المساحة السورية | تقييم: الوزراء». The logo is the site's own
+    // artwork file for the colourway, so it cannot drift from the brand.
+    const logoH = 40;
+    const logo = await loadImage(resolveUrl(tokens.isDark ? "/assets/logo-darkmode.svg" : "/assets/logo-lightmode.svg"));
+    let cursor = rightEdge;
+    if (logo.width && logo.height) {
+        const logoW = (logo.width / logo.height) * logoH;
+        ctx.drawImage(logo, rightEdge - logoW, headerCenterY - logoH / 2, logoW, logoH);
+        cursor = rightEdge - logoW - 16;
+        ctx.fillStyle = tokens.border;
+        ctx.fillRect(cursor, headerCenterY - 13, 1, 26);
+        cursor -= 16;
+    }
+    ctx.fillStyle = tokens.muted;
+    ctx.font = `700 16px ${bodyFont}`;
     ctx.textAlign = "right";
     ctx.textBaseline = "middle";
-    ctx.fillText("المساحة السورية", rightEdge - 24, headerCenterY);
+    ctx.fillText(groupName ? `تقييم: ${groupName}` : "قائمة التقييم", cursor, headerCenterY);
 
-    // Module pill on the left (RTL end)
-    const pillText = groupName ? `تقييم: ${groupName}` : "قائمة التقييم";
-    ctx.font = `700 13px ${bodyFont}`;
-    const pillTextW = ctx.measureText(pillText).width;
-    const pillW = pillTextW + 24;
-    const pillH = 28;
-    const pillX = padding.left;
-    const pillY = headerCenterY - pillH / 2;
-    ctx.fillStyle = tokens.card;
-    ctx.strokeStyle = tokens.border;
-    ctx.lineWidth = 1;
-    drawRoundedRect(ctx, pillX, pillY, pillW, pillH, 14);
-    ctx.fill();
-    ctx.stroke();
-    ctx.fillStyle = tokens.primary;
-    ctx.textAlign = "center";
-    ctx.fillText(pillText, pillX + pillW / 2, headerCenterY);
-
-    // Header rule
     const headerBottomY = padding.top + headerH;
-    ctx.fillStyle = tokens.border;
-    ctx.fillRect(padding.left, headerBottomY, finalWidth - padding.left - padding.right, 1);
 
     // Load avatars
     const loaded: Map<string, HTMLImageElement> = new Map();
@@ -304,27 +284,22 @@ export async function renderTierListFile(options: ExportTierDataOptions): Promis
         // Tier label block (placed on RTL start = right side)
         const labelX = finalWidth - padding.right - labelWidth;
         ctx.fillStyle = TIERS[k].color;
-        drawRoundedRect(ctx, labelX, y, labelWidth, blockHeight, 8);
+        drawRoundedRect(ctx, labelX, y, labelWidth, blockHeight, 12);
         ctx.fill();
 
         ctx.fillStyle = "#ffffff";
-        ctx.font = `bold 24px ${displayFont}`;
-        ctx.fillText(k, labelX + labelWidth / 2, y + blockHeight / 2 - 14);
-        ctx.font = `700 15px ${bodyFont}`;
-        ctx.fillText(TIERS[k].arabic, labelX + labelWidth / 2, y + blockHeight / 2 + 14);
+        ctx.font = `800 34px ${displayFont}`;
+        ctx.fillText(k, labelX + labelWidth / 2, y + blockHeight / 2 - 12);
+        ctx.font = `700 14px ${bodyFont}`;
+        ctx.fillText(TIERS[k].arabic, labelX + labelWidth / 2, y + blockHeight / 2 + 20);
 
         // Tier drop area on the left of the label
         const areaX = padding.left;
         const areaWFull = finalWidth - padding.left - padding.right - labelWidth - 6;
-        ctx.save();
-        ctx.fillStyle = tokens.isDark ? "rgba(255,255,255,0.025)" : "rgba(255,255,255,0.55)";
-        drawRoundedRect(ctx, areaX, y, areaWFull, blockHeight, 8);
+        // A quiet row, not the dashed drop zone of the editor: this is a result.
+        ctx.fillStyle = tokens.isDark ? "rgba(238,240,255,0.04)" : "rgba(23,26,46,0.035)";
+        drawRoundedRect(ctx, areaX, y, areaWFull, blockHeight, 12);
         ctx.fill();
-        ctx.setLineDash([4, 4]);
-        ctx.strokeStyle = tokens.border;
-        ctx.lineWidth = 1.5;
-        ctx.stroke();
-        ctx.restore();
 
         const total = items.length;
         for (let idx = 0; idx < total; idx++) {
@@ -338,11 +313,8 @@ export async function renderTierListFile(options: ExportTierDataOptions): Promis
             const it = items[idx];
 
             ctx.fillStyle = tokens.card;
-            ctx.strokeStyle = tokens.border;
-            ctx.lineWidth = 1;
-            drawRoundedRect(ctx, cx, cy, itemWidth, itemHeight, 8);
+            drawRoundedRect(ctx, cx, cy, itemWidth, itemHeight, 12);
             ctx.fill();
-            ctx.stroke();
 
             const imgSrc = it.imageUrl || "";
             const imgKey = resolveUrl(imgSrc);
@@ -353,7 +325,7 @@ export async function renderTierListFile(options: ExportTierDataOptions): Promis
                 const ix = cx + Math.floor((itemWidth - iw) / 2);
                 const iy = cy + 8;
                 ctx.save();
-                drawRoundedRect(ctx, ix, iy, iw, ih, 6);
+                drawRoundedRect(ctx, ix, iy, iw, ih, Math.round(iw * 0.284));
                 ctx.clip();
                 const srcW = img.naturalWidth || img.width;
                 const srcH = img.naturalHeight || img.height;
@@ -364,7 +336,7 @@ export async function renderTierListFile(options: ExportTierDataOptions): Promis
                 ctx.restore();
             } else {
                 ctx.fillStyle = tokens.mutedSurface;
-                drawRoundedRect(ctx, cx + 12, cy + 8, 96, 96, 6);
+                drawRoundedRect(ctx, cx + 12, cy + 8, 96, 96, Math.round(96 * 0.284));
                 ctx.fill();
             }
 
@@ -387,24 +359,20 @@ export async function renderTierListFile(options: ExportTierDataOptions): Promis
         y += blockHeight + rowGap;
     }
 
-    // Footer rule & Madar attribution
+    // Footer: a hairline and the address
     const footerTopY = y + 8;
     ctx.fillStyle = tokens.border;
     ctx.fillRect(padding.left, footerTopY, finalWidth - padding.left - padding.right, 1);
 
     const footerMidY = footerTopY + footerH / 2;
-    ctx.fillStyle = tokens.muted;
-    ctx.font = `600 13px ${bodyFont}`;
-    ctx.textAlign = "right";
-    ctx.fillText("المساحة السورية", rightEdge, footerMidY);
 
     try {
         (ctx as CanvasRenderingContext2D & { direction?: string }).direction = "ltr";
     } catch {
         /* ignore */
     }
-    ctx.fillStyle = tokens.primary;
-    ctx.font = `700 14px ${monoFont}`;
+    ctx.fillStyle = tokens.muted;
+    ctx.font = `600 14px ${bodyFont}`;
     ctx.textAlign = "left";
     ctx.fillText(watermarkText, padding.left, footerMidY);
 

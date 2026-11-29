@@ -69,8 +69,11 @@ Rules every module follows once migrated:
 
 1. Controllers and MCP tools are thin: no queries, no inline rules, no
    hand-built arrays.
-2. Every write takes an `Actor` (user, channel `web|bearer|mcp`, token id);
-   the action authorizes through a policy and writes the audit row.
+2. Every write takes an `Actor` (user, channel `web|bearer|mcp`, token id)
+   and the action authorizes through a policy. Each transport has exactly one
+   audit writer at its edge: `AuditAdminWrites` for `routes/admin.php`
+   (`admin_audit_events`), `AuditedTool` for MCP (`mcp_tool_calls`). Services
+   do not write audit rows, so nothing is recorded twice.
 3. One `<Module>Rules` class is the only validation source; MCP input schemas
    are generated from it.
 4. One resource per entity, used by Inertia props, JSON and MCP output.
@@ -104,9 +107,10 @@ its own. The steps are independent and can merge in any order.
    `Actor::fromRequest()` (session, mobile token) and `Actor::fromAgent()`,
    and one shared `CachedJson` responder replacing the per-controller
    `cachedJson()` copies.
-3. `admin_audit_log` table and `AdminAudit` writer, modelled on
-   `mcp_tool_calls` (redacted arguments, outcome, duration, IP, user agent,
-   channel, token id). MCP keeps its own row and links the audit id.
+3. `admin_audit_events` table and the `AuditAdminWrites` middleware on
+   `routes/admin.php`, modelled on `mcp_tool_calls` (user, channel, token,
+   route, redacted input, status, IP, user agent). Every admin route that
+   moves into `routes/admin.php` is audited with no per-controller code.
 4. Admin route file: `routes/admin.php`, loaded under the `api` middleware
    group (`statefulApi()` keeps CSRF for the browser, bearer clients skip it),
    `auth:sanctum` + `FirstPartyAdminTransport`. Starts with the civic CRUD
@@ -127,7 +131,8 @@ Each module PR does all of this, so the module is "done" when it merges:
 1. **Rules:** one `<Module>Rules` class; delete inline rules in controllers
    and MCP tools.
 2. **Actions:** service write methods take `Actor`, authorize through a
-   `<Module>Policy`, write the audit row, throw `DomainActionException`.
+   `<Module>Policy`, and throw `DomainActionException`. Moving the module's
+   admin routes into `routes/admin.php` (step 4) is what audits them.
 3. **Resources:** one per entity; Inertia props, JSON and MCP output use them.
 4. **Routes:** move the module's `/api/v1/admin/*` routes from `web.php` to
    `routes/admin.php`; redirects become JSON; duplicate verbs collapse to one

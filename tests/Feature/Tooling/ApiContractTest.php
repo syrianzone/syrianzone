@@ -232,7 +232,7 @@ describe('Transit', function () {
     it('documents the public reads', function (string $url, string $path) {
         $res = $this->getJson($url)->assertOk();
 
-        expect($res->json())->not->toBeEmpty();
+        expect($res->json('data'))->not->toBeEmpty();
         assertMatchesContract($res, 'GET', $path);
     })->with([
         'cities' => ['/api/v1/transit/cities', '/v1/transit/cities'],

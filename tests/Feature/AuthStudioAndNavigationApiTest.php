@@ -189,7 +189,7 @@ test('GET /api/v1/transit/studio/routes lists authenticated user drafts and stud
         ])
         ->assertCreated();
 
-    $draftId = $createResp->json('id');
+    $draftId = $createResp->json('data.id');
     expect($draftId)->not->toBeEmpty();
 
     // An ordinary user's suggestion leaves the live route on the map until

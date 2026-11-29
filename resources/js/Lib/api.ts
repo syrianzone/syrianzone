@@ -56,16 +56,6 @@ export function pageOf<T>(res: PaginatedEnvelope<T>): Page<T> {
 }
 
 /**
- * The rows a list endpoint returned: `data` on the envelope, or the bare JSON
- * array an endpoint answered with before it moved to the envelope. A bare
- * array has nowhere to keep old keys beside `data`, so the client reads both
- * shapes first and the server switches afterwards.
- */
-export function listOf<T>(res: T[] | ApiEnvelope<T[]>): T[] {
-  return Array.isArray(res) ? res : res.data;
-}
-
-/**
  * The resource an endpoint returned: `data` on the envelope, or the bare
  * object the previous release sends. Only for resources that have no `data`
  * field of their own.

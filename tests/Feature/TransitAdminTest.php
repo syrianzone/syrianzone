@@ -90,7 +90,7 @@ it('approves a linked edit when the draft and its route are both in scope', func
     $this->actingAs($reviewer)
         ->postJson("/api/v1/admin/route-drafts/{$draft->id}/approve")
         ->assertOk()
-        ->assertJsonPath('message', 'Draft approved and route updated');
+        ->assertJsonPath('meta.message', 'Draft approved and route updated');
 
     expect($draft->fresh()->status)->toBe('approved');
 });
@@ -158,7 +158,7 @@ it('answers 200 when a route status is already what was asked for', function () 
     $this->actingAs(moduleStaff('transit'))
         ->postJson("/api/v1/admin/routes/{$route->id}/status", ['status' => 'published'])
         ->assertOk()
-        ->assertJsonPath('message', 'Route route-homs-1 is already published.');
+        ->assertJsonPath('meta.message', 'Route route-homs-1 is already published.');
 });
 
 it('still answers 200 for a no-op on a hidden route', function () {
@@ -177,8 +177,8 @@ it('applies a real status change and echoes the route', function () {
     $this->actingAs(moduleStaff('transit'))
         ->postJson("/api/v1/admin/routes/{$route->id}/status", ['status' => 'hidden'])
         ->assertOk()
-        ->assertJsonPath('route.status', 'hidden')
-        ->assertJsonPath('message', 'Route status updated successfully');
+        ->assertJsonPath('data.status', 'hidden')
+        ->assertJsonPath('meta.message', 'Route status updated successfully');
 
     expect($route->fresh()->status)->toBe('hidden');
 });
@@ -328,7 +328,7 @@ it('moves a route between two governorates the editor both holds', function () {
     $this->actingAs($editor)
         ->postJson("/api/v1/admin/routes/{$route->id}/move", ['city_id' => 'rif-dimashq'])
         ->assertOk()
-        ->assertJsonPath('route.city_id', 'rif-dimashq');
+        ->assertJsonPath('data.city_id', 'rif-dimashq');
 
     expect($route->fresh()->city_id)->toBe('rif-dimashq');
 });
@@ -342,7 +342,7 @@ it('filters the route log by the governorates the caller holds', function () {
     $logs = $this->actingAs($scoped)
         ->getJson('/api/v1/admin/routes/logs')
         ->assertOk()
-        ->json();
+        ->json('data');
 
     // The service-side filtering is covered by TransitAdminServiceTest; what this
     // pins is that the controller actually passes the caller's scope through

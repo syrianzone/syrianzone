@@ -37,7 +37,7 @@ test('transit reads answer on the canonical /api/v1/transit prefix and at the ro
     }
 
     foreach (['/api/v1/transit/search?q=', '/api/v1/search?q='] as $path) {
-        $this->getJson($path)->assertOk()->assertJson(['routes' => [], 'stops' => []]);
+        $this->getJson($path)->assertOk()->assertJson(['data' => ['routes' => [], 'stops' => []]]);
     }
 });
 

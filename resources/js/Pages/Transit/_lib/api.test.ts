@@ -1,8 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-// The import client rebuilds its results from the envelope and falls back to
-// the keys the previous release sent. Each case runs against the envelope alone
-// (what is left once the old keys are removed) and against the old shape.
+// The client reads every Transit response from the envelope only; the old
+// keys and the bare-array lists are gone. Old-shaped bodies read as empty.
 const get = vi.fn()
 const post = vi.fn()
 
@@ -27,35 +26,34 @@ describe('transit import client', () => {
     expect(await transitApi.importPreview({ url: 'u' })).toEqual({ mid: 'abc', routes: [candidate] })
   })
 
-  it('reads preview candidates from the old keys', async () => {
+  it('ignores the old preview keys', async () => {
     post.mockResolvedValueOnce({ mid: 'abc', routes: [candidate], scope_filtered: 0 })
-    expect(await transitApi.importPreview({ url: 'u' })).toEqual({ mid: 'abc', routes: [candidate] })
+    expect(await transitApi.importPreview({ url: 'u' })).toEqual({ mid: null, routes: [] })
   })
 
-  it('reads the new draft id from the envelope alone, then the old key', async () => {
+  it('reads the new draft id from the envelope', async () => {
     post.mockResolvedValueOnce({ data: { id: 42, city_id: 'homs' }, meta: { message: 'ok' } })
     expect(await transitApi.importPublish({ ...publishPayload, mode: 'draft' } as never)).toEqual({ draft_id: 42 })
 
     post.mockResolvedValueOnce({ message: 'ok', draft_id: 43, draft: { id: 43 } })
-    expect(await transitApi.importPublish({ ...publishPayload, mode: 'draft' } as never)).toEqual({ draft_id: 43 })
+    expect(await transitApi.importPublish({ ...publishPayload, mode: 'draft' } as never)).toEqual({ draft_id: undefined })
   })
 
-  it('reads the published route from the envelope alone, then the old key', async () => {
+  it('reads the published route from the envelope', async () => {
     const route = { id: 'route-homs-1', city_id: 'homs' }
 
     post.mockResolvedValueOnce({ data: route, meta: { message: 'ok' } })
     expect(await transitApi.importPublish({ ...publishPayload, mode: 'direct' } as never)).toEqual({ route })
 
     post.mockResolvedValueOnce({ message: 'ok', route })
-    expect(await transitApi.importPublish({ ...publishPayload, mode: 'direct' } as never)).toEqual({ route })
+    expect(await transitApi.importPublish({ ...publishPayload, mode: 'direct' } as never)).toEqual({ route: undefined })
   })
 
-  it('reads the admin lists from the envelope and from the bare array they answer today', async () => {
+  it('reads the admin lists from the envelope', async () => {
     get.mockResolvedValueOnce({ data: [{ id: 1 }] })
     expect(await transitApi.routeDrafts()).toEqual([{ id: 1 }])
-
-    get.mockResolvedValueOnce([{ id: 2 }])
-    expect(await transitApi.routeDrafts()).toEqual([{ id: 2 }])
+    get.mockResolvedValueOnce({ data: [{ id: 2 }] })
+    expect(await transitApi.adminRoutes()).toEqual([{ id: 2 }])
   })
 })
 
@@ -84,11 +82,11 @@ describe('transit public client', () => {
     expect(await transitApi.geocoderPois('q', 'homs')).toEqual({ places: [] })
   })
 
-  it('reads a city\'s routes from the envelope and from the bare array they answer today', async () => {
+  it('reads a city\'s routes and the nearby stops from the envelope', async () => {
     get.mockResolvedValueOnce({ data: [{ id: 'r' }] })
     expect(await transitApi.routes('homs')).toEqual([{ id: 'r' }])
-    get.mockResolvedValueOnce([{ id: 's' }])
-    expect(await transitApi.routes('homs')).toEqual([{ id: 's' }])
+    get.mockResolvedValueOnce({ data: [{ id: 's' }] })
+    expect(await transitApi.nearbyStops(34.7, 36.7, 500)).toEqual([{ id: 's' }])
   })
 
   it('reads a studio draft from data, then the bare draft', async () => {

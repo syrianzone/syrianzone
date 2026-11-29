@@ -41,7 +41,7 @@ class TransitAdminController extends Controller
 
     public function index(Request $request): SymfonyResponse
     {
-        return response()->json($this->transit->drafts($this->allowedTransitCities($request)));
+        return Envelope::make($this->transit->drafts($this->allowedTransitCities($request)));
     }
 
     public function approve(Request $request, $id): SymfonyResponse
@@ -94,12 +94,12 @@ class TransitAdminController extends Controller
 
     public function getPublishedRoutes(Request $request): SymfonyResponse
     {
-        return response()->json($this->transit->routes($this->allowedTransitCities($request)));
+        return Envelope::make($this->transit->routes($this->allowedTransitCities($request)));
     }
 
     public function getLogs(Request $request): SymfonyResponse
     {
-        return response()->json($this->transit->logs($this->allowedTransitCities($request)));
+        return Envelope::make($this->transit->logs($this->allowedTransitCities($request)));
     }
 
     public function updateRouteStatus(Request $request, $id): SymfonyResponse
@@ -123,7 +123,7 @@ class TransitAdminController extends Controller
             // refusals. The admin form treats it as a no-op success, so it is
             // preserved rather than normalised.
             if ($e->kind === TransitActionException::STATUS_UNCHANGED) {
-                return $this->routeWritten($route, $e->getMessage(), legacyRoute: false);
+                return $this->routeWritten($route, $e->getMessage());
             }
 
             throw $e;
@@ -276,7 +276,6 @@ class TransitAdminController extends Controller
             fn ($result) => Envelope::make(
                 ['route_a' => $result->routeA, 'route_b' => $result->routeB],
                 meta: ['message' => 'Route split successfully'],
-                legacy: ['message' => 'Route split successfully', 'route_a' => $result->routeA, 'route_b' => $result->routeB],
             ),
         );
     }
@@ -284,7 +283,7 @@ class TransitAdminController extends Controller
     /**
      * The stops along a route, in order, each with its `[longitude, latitude]`.
      *
-     * @response list<array{id: string, name_ar: string, coordinates: array{float, float}}>
+     * @response array{data: list<array{id: string, name_ar: string, coordinates: array{float, float}}>}
      */
     public function getRouteStops(Request $request, $id): SymfonyResponse
     {
@@ -302,7 +301,7 @@ class TransitAdminController extends Controller
             ];
         });
 
-        return response()->json($formatted);
+        return Envelope::make($formatted->values());
     }
 
     public function getRouteGeoJson(Request $request, $id, TransitPresenter $presenter): SymfonyResponse
@@ -333,22 +332,17 @@ class TransitAdminController extends Controller
 
     /**
      * A write's answer: the route it wrote is `data` and the confirmation is
-     * `meta.message`. For one release the old `{message, route}` keys stay
-     * beside them (the "already <status>" no-op never carried `route`).
+     * `meta.message`.
      */
-    private function routeWritten(Route $route, string $message, bool $legacyRoute = true): JsonResponse
+    private function routeWritten(Route $route, string $message): JsonResponse
     {
-        return Envelope::make(
-            $route,
-            meta: ['message' => $message],
-            legacy: $legacyRoute ? ['message' => $message, 'route' => $route] : ['message' => $message],
-        );
+        return Envelope::make($route, meta: ['message' => $message]);
     }
 
     /** A write with nothing to return but its confirmation, `meta.message`. */
     private function done(string $message): JsonResponse
     {
-        return Envelope::make(null, meta: ['message' => $message], legacy: ['message' => $message]);
+        return Envelope::make(null, meta: ['message' => $message]);
     }
 
     /**

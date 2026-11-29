@@ -102,3 +102,11 @@ it('marks token-protected operations and leaves public ones open', function () {
         ->and($spec['paths']['/v1/places']['get'])->not->toHaveKey('security')
         ->and($spec['paths']['/v1/promises/{number}/vote']['post'])->not->toHaveKey('security');
 });
+
+it('documents a required_without pair on each of its fields', function () {
+    $spec = json_decode(File::get(base_path('docs/reference/openapi.json')), true);
+    $fields = $spec['paths']['/v1/auth/google/token']['post']['requestBody']['content']['application/json']['schema']['properties'];
+
+    expect($fields['id_token']['description'])->toBe('Required when `access_token` is not sent.')
+        ->and($fields['access_token']['description'])->toBe('Required when `id_token` is not sent.');
+});

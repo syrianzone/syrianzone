@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Models\User;
+use App\Support\ApiDocs\RequiredWithoutRule;
 use Dedoc\Scramble\Scramble;
 use Dedoc\Scramble\Support\Generator\InfoObject;
 use Dedoc\Scramble\Support\Generator\OpenApi;
@@ -70,6 +71,7 @@ final class ApiDocumentationServiceProvider extends ServiceProvider
             // Only routes behind auth:sanctum require a token; every other
             // operation stays open (no security requirement), including the
             // ones that read an optional signed-in user.
+            ->withRuleTransformers(RequiredWithoutRule::class)
             ->withOperationTransformers(function (Operation $operation, RouteInfo $routeInfo): void {
                 if (in_array('auth:sanctum', $routeInfo->route->gatherMiddleware(), true)) {
                     $operation->addSecurity(new SecurityRequirement([self::BEARER => []]));

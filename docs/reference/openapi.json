@@ -511,13 +511,15 @@
                                         "type": [
                                             "string",
                                             "null"
-                                        ]
+                                        ],
+                                        "description": "Required when `access_token` is not sent."
                                     },
                                     "access_token": {
                                         "type": [
                                             "string",
                                             "null"
-                                        ]
+                                        ],
+                                        "description": "Required when `id_token` is not sent."
                                     },
                                     "device_name": {
                                         "type": [
@@ -21046,6 +21048,7 @@
                                             "string",
                                             "null"
                                         ],
+                                        "description": "Required when `speaker_name` is not sent.",
                                         "maxLength": 80
                                     },
                                     "speaker_name": {
@@ -21053,6 +21056,7 @@
                                             "string",
                                             "null"
                                         ],
+                                        "description": "Required when `speaker_ref` is not sent.",
                                         "maxLength": 255
                                     },
                                     "speaker_title": {
@@ -23127,6 +23131,7 @@
                                             "string",
                                             "null"
                                         ],
+                                        "description": "Required when `name` is not sent.",
                                         "maxLength": 80
                                     },
                                     "name": {
@@ -23134,6 +23139,7 @@
                                             "string",
                                             "null"
                                         ],
+                                        "description": "Required when `ref` is not sent.",
                                         "maxLength": 255
                                     },
                                     "title": {

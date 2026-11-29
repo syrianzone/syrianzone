@@ -3814,6 +3814,18 @@ export interface components {
                 expires_at: string | null;
             } | null;
         };
+        /** GuessWhoCategory */
+        GuessWhoCategory: {
+            id: number;
+            name_ar: string;
+            name_en: string;
+            slug: string;
+            is_active: boolean;
+            /** Format: date-time */
+            created_at: string | null;
+            /** Format: date-time */
+            updated_at: string | null;
+        };
         /** HouseMember2026 */
         HouseMember2026: {
             id: number;
@@ -10671,6 +10683,20 @@ export interface operations {
             };
         };
         responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["GuessWhoCategory"] | null;
+                        meta?: {
+                            /** @constant */
+                            message: "تم إضافة الفئة بنجاح";
+                        };
+                    };
+                };
+            };
             302: {
                 headers: {
                     Location: string;
@@ -10702,6 +10728,20 @@ export interface operations {
             };
         };
         responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["GuessWhoCategory"] | null;
+                        meta?: {
+                            /** @constant */
+                            message: "تم تحديث الفئة بنجاح";
+                        };
+                    };
+                };
+            };
             302: {
                 headers: {
                     Location: string;
@@ -10724,6 +10764,20 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: null;
+                        meta?: {
+                            /** @constant */
+                            message: "تم حذف الفئة وشخصياتها بنجاح";
+                        };
+                    };
+                };
+            };
             302: {
                 headers: {
                     Location: string;
@@ -10752,12 +10806,39 @@ export interface operations {
                      * @description Maximum file size: 5120 kilobytes.
                      */
                     image_file: string;
-                    attributes?: string[] | null;
+                    attributes?: (string | null)[] | null;
                     is_active?: boolean;
                 };
             };
         };
         responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: number;
+                            category_id: number;
+                            name_ar: string;
+                            name_en: string;
+                            image_path: string;
+                            image_url: string;
+                            attributes: {
+                                [key: string]: string | null;
+                            } | null;
+                            is_active: boolean;
+                            created_at: string | null;
+                            updated_at: string | null;
+                        };
+                        meta?: {
+                            /** @constant */
+                            message: "تم إضافة الشخصية بنجاح";
+                        };
+                    };
+                };
+            };
             302: {
                 headers: {
                     Location: string;
@@ -10789,12 +10870,39 @@ export interface operations {
                      * @description Maximum file size: 5120 kilobytes.
                      */
                     image_file?: string | null;
-                    attributes?: string[] | null;
+                    attributes?: (string | null)[] | null;
                     is_active?: boolean;
                 };
             };
         };
         responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: number;
+                            category_id: number;
+                            name_ar: string;
+                            name_en: string;
+                            image_path: string;
+                            image_url: string;
+                            attributes: {
+                                [key: string]: string | null;
+                            } | null;
+                            is_active: boolean;
+                            created_at: string | null;
+                            updated_at: string | null;
+                        };
+                        meta?: {
+                            /** @constant */
+                            message: "تم تحديث الشخصية بنجاح";
+                        };
+                    };
+                };
+            };
             302: {
                 headers: {
                     Location: string;
@@ -10817,6 +10925,20 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: null;
+                        meta?: {
+                            /** @constant */
+                            message: "تم حذف الشخصية بنجاح";
+                        };
+                    };
+                };
+            };
             302: {
                 headers: {
                     Location: string;

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Responses\CachedJson;
 use App\Models\CompassFigure;
 use App\Models\CompassPersona;
 use App\Support\Compass\CompassStats;
@@ -40,7 +41,7 @@ class CompassPublicApiController extends Controller
             ],
         ];
 
-        return $this->cachedJson($request, $payload, 300);
+        return CachedJson::make($request, $payload);
     }
 
     public function config(Request $request): JsonResponse
@@ -74,24 +75,6 @@ class CompassPublicApiController extends Controller
             ],
         ];
 
-        return $this->cachedJson($request, $payload, 300);
-    }
-
-    /**
-     * @param  array<string, mixed>  $payload
-     */
-    private function cachedJson(Request $request, array $payload, int $maxAge): JsonResponse
-    {
-        $etag = '"'.sha1((string) json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)).'"';
-        $headers = [
-            'Cache-Control' => "public, max-age={$maxAge}",
-            'ETag' => $etag,
-        ];
-
-        if ($request->header('If-None-Match') === $etag) {
-            return response()->json(null, 304, $headers);
-        }
-
-        return response()->json($payload, 200, $headers);
+        return CachedJson::make($request, $payload);
     }
 }

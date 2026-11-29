@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Responses\CachedJson;
 use App\Models\SyrianSite;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -49,7 +50,7 @@ class SyrianSiteApiController extends Controller
             }));
         }
 
-        return $this->cachedJson($request, [
+        return CachedJson::make($request, [
             'sites' => $items,
             'total' => count($items),
         ]);
@@ -59,7 +60,7 @@ class SyrianSiteApiController extends Controller
     {
         foreach ($this->loadActiveSites() as $site) {
             if (($site['slug'] ?? null) === $slug) {
-                return $this->cachedJson($request, [
+                return CachedJson::make($request, [
                     'site' => $site,
                 ]);
             }
@@ -91,20 +92,5 @@ class SyrianSiteApiController extends Controller
         }
 
         return [];
-    }
-
-    /**
-     * @param  array<string, mixed>  $data
-     */
-    private function cachedJson(Request $request, array $data): JsonResponse
-    {
-        $response = response()->json($data);
-        $response->setEtag(sha1($response->getContent() ?: ''));
-        $response->setPublic();
-        $response->setMaxAge(300);
-        $response->setSharedMaxAge(300);
-        $response->isNotModified($request);
-
-        return $response;
     }
 }

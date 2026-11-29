@@ -225,3 +225,4 @@ function mcpExecuteTool(string $plainTextToken, string $toolName, array $argumen
 }
 
 require_once __DIR__.'/Support/Fixtures.php';
+require_once __DIR__.'/Support/Contract.php';

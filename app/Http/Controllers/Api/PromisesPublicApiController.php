@@ -123,7 +123,7 @@ class PromisesPublicApiController extends Controller
     {
         $payload = [
             'data' => [
-                'sectors' => PromiseSector::active()->orderBy('order_column')->get()->map->toOption()->all(),
+                'sectors' => PromiseSector::active()->orderBy('order_column')->get()->map(fn (PromiseSector $sector) => $sector->toOption())->all(),
                 'governorates' => Governorates::options(),
                 'statuses' => Facts::promiseStatuses(),
                 'states' => Facts::promiseStates(),

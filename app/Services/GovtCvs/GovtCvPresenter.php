@@ -46,6 +46,8 @@ final class GovtCvPresenter
         'tenures.officeSlot.replacedBy',
     ];
 
+    public function __construct(private readonly MinistryDirectoryService $ministries) {}
+
     /**
      * Lean public summary card for `/govtcvs`, containing only the fields
      * read by `OfficialCard`, client-side filters, and sorting.
@@ -249,7 +251,8 @@ final class GovtCvPresenter
             ? '/syofficial?q='.urlencode($entityNameAr)
             : null;
 
-        return $this->publicCard($official) + [
+        return [
+            ...$this->publicCard($official),
             'languages' => $official->languages ?? [],
             'socials' => $official->resolvedSocials(),
             'aliases' => $official->aliases->map(fn (GovtOfficialAlias $a) => $this->aliasItem($a))->values()->all(),
@@ -292,7 +295,7 @@ final class GovtCvPresenter
                 'member_name' => $houseMemberName,
                 'house_member_id' => (int) $official->house_member_id,
             ] : null,
-            'ministry_links' => app(MinistryDirectoryService::class)->ministryLinksForOfficial($official),
+            'ministry_links' => $this->ministries->ministryLinksForOfficial($official),
             'published_at' => $official->published_at?->toIso8601String(),
         ];
     }
@@ -613,7 +616,8 @@ final class GovtCvPresenter
     {
         $brief = $this->tenureBrief($tenure);
 
-        return $brief + [
+        return [
+            ...$brief,
             'start_date_precision_label' => GovtCvVocabulary::label('date_precisions', $tenure->start_date_precision),
             'start_decree_ref' => $tenure->start_decree_ref,
             'end_date_precision_label' => GovtCvVocabulary::label('date_precisions', $tenure->end_date_precision),

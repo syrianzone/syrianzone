@@ -53,7 +53,15 @@ class PromiseController extends Controller
         ]);
     }
 
-    /** Speaker search for the public suggestion form: approved people only. */
+    /**
+     * Search the people a promise can be attributed to.
+     *
+     * Matches approved speakers, candidates, official entities and members of
+     * the People's Assembly by name, and returns each person once. Pass the
+     * chosen `ref` as `speaker_ref` when suggesting a promise.
+     *
+     * @response array{data: list<array{ref: string, name: string, title: string|null, image: string|null, source: 'speaker'|'candidate'|'official'|'house', pending: bool}>}
+     */
     public function speakers(Request $request): JsonResponse
     {
         $q = mb_substr((string) $request->query('q', ''), 0, 80);

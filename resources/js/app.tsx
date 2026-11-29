@@ -8,6 +8,7 @@ import { watchSystemTheme } from '@/Lib/theme';
 import { watchFontStorage } from '@/Lib/font';
 import { loadAnalytics, trackPageView } from '@/Lib/analyticsConsent';
 import { AppRoot } from '@/Providers/AppRoot';
+import { clientHintsFrom } from '@/Lib/clientHints';
 
 // errors + sampled tracing. no-op locally: the dsn is only injected in ci builds.
 // rate comes from the VITE_SENTRY_TRACES_SAMPLE_RATE repo variable (baked at build).
@@ -62,7 +63,7 @@ createInertiaApp({
     resolve: pageResolver(pages),
     setup({ el, App, props }) {
         const tree = (
-            <AppRoot>
+            <AppRoot hints={clientHintsFrom(props.initialPage.props)}>
                 <App {...props} />
             </AppRoot>
         );

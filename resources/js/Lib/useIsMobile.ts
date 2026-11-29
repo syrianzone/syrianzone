@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react';
+import { useClientHints } from '@/Lib/clientHints';
 
 /**
  * Tailwind's width breakpoints in px: the value is the breakpoint's min-width,
@@ -32,22 +33,24 @@ const SUBSCRIBERS = Object.fromEntries(
   (Object.keys(BREAKPOINTS) as Breakpoint[]).map((bp) => [bp, subscribeTo(bp)]),
 ) as Record<Breakpoint, (onChange: () => void) => () => void>;
 
-const serverSnapshot = () => false;
-
 /**
  * True while the viewport is narrower than `breakpoint` — Tailwind's
  * `max-<bp>` — for picking the mobile container (a bottom sheet instead of a
  * centred dialog) or the layout a narrow screen cannot fit. One hook, so a
  * viewport change is one edit rather than a threshold per surface.
  *
- * The server and the hydrating render report the wide variant (`false`), so the
- * hydrated markup matches what SSR sent; React re-renders with the real answer
- * immediately after hydration, and a later client-only mount reads it at once.
+ * The server has no viewport, so the server and the hydrating render use its
+ * best guess: narrow on a phone (the user agent, Lib/clientHints.tsx), wide
+ * otherwise. The hydrated markup matches what SSR sent, a phone does not flip
+ * from the desktop layout to its own, and React re-renders with the real answer
+ * immediately after hydration when the guess was wrong (a phone in landscape
+ * past `sm`, a narrow desktop window). A later client-only mount reads it at once.
  */
 export function useIsMobile(breakpoint: Breakpoint = 'md'): boolean {
+  const mobileHint = useClientHints().mobile;
   return useSyncExternalStore(
     SUBSCRIBERS[breakpoint],
     () => matchesMaxWidth(breakpoint),
-    serverSnapshot,
+    () => mobileHint,
   );
 }

@@ -49,6 +49,24 @@ function writeDevice(key: string, value: string): void {
   }
 }
 
+/**
+ * The first render's prefs: the account's answer where it holds one (the server
+ * sends it, so SSR and hydration agree), the default elsewhere. The device's
+ * answer is browser-only and arrives with the mount effect. Rendering the
+ * account's answer here keeps a signed-in visitor's hidden widgets from
+ * showing for a moment and then vanishing.
+ */
+export function initialHomeDisplayPrefs(
+  settings: Record<string, unknown> | null | undefined,
+): HomeDisplayPrefs {
+  const prefs = { ...DEFAULT_HOME_DISPLAY_PREFS };
+  for (const { key } of TOGGLES) {
+    const fromAccount = settings?.[key];
+    if (typeof fromAccount === 'boolean') prefs[key] = fromAccount;
+  }
+  return prefs;
+}
+
 /** The account's answer when it holds one, else the device's; missing means shown. */
 export function readHomeDisplayPrefs(
   settings: Record<string, unknown> | null | undefined,

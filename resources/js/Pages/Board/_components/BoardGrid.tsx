@@ -12,6 +12,7 @@ import {
   type UniqueIdentifier,
 } from '@dnd-kit/core';
 import { SortableContext, rectSortingStrategy, sortableKeyboardCoordinates } from '@dnd-kit/sortable';
+import { useClientHints } from '@/Lib/clientHints';
 import { colsAt } from '../_lib/layout';
 import { findWidget } from '../_lib/registry';
 import type { Breakpoint, WidgetInstance, WidgetSize } from '../_lib/types';
@@ -25,11 +26,13 @@ export const ROW_HEIGHT = 76;
 // here anyway, since spans are computed from it.
 //
 // useSyncExternalStore with a server snapshot: the server has no viewport, so
-// it renders 'lg', and hydration must start from that same value before the
+// it renders its guess ('sm' on a phone per the user agent, 'lg' otherwise; see
+// Lib/clientHints.tsx), and hydration must start from that same value before the
 // client's real breakpoint takes over (reading matchMedia during the first
 // render would make the client's tree differ from the server HTML).
 export function useBreakpoint(): Breakpoint {
-  return useSyncExternalStore(subscribe, read, () => 'lg');
+  const serverBreakpoint: Breakpoint = useClientHints().mobile ? 'sm' : 'lg';
+  return useSyncExternalStore(subscribe, read, () => serverBreakpoint);
 }
 
 function subscribe(onChange: () => void): () => void {

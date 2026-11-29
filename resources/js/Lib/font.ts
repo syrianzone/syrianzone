@@ -1,7 +1,11 @@
 import { useSyncExternalStore } from 'react';
 import themeData from '../../data/themes.json';
+import { useClientHints } from '@/Lib/clientHints';
+import { writePreferenceCookie } from '@/Lib/theme';
 
 export const FONT_KEY = themeData.font.key;
+/** The cookie that mirrors FONT_KEY for the server (App\\Support\\ClientHints). */
+export const FONT_COOKIE = themeData.font.cookie;
 
 export type FontPreference = 'ibm-plex' | 'system';
 
@@ -34,6 +38,7 @@ export function applyFont(font: FontPreference) {
   try {
     localStorage.setItem(FONT_KEY, font);
   } catch {}
+  writePreferenceCookie(FONT_COOKIE, font);
   if (typeof document !== 'undefined') {
     document.documentElement.setAttribute('data-font', font);
   }
@@ -65,8 +70,11 @@ function subscribeToFont(onChange: () => void): () => void {
 /**
  * The font currently applied to the document, reactive — the appearance menu's
  * pressed state. Read it here instead of observing `data-font` yourself; the
- * server snapshot is the registry's default so SSR markup hydrates unchanged.
+ * server snapshot is the font the server read from the request (the cookie, or
+ * the visitor's cohort default) so SSR markup hydrates unchanged.
  */
 export function useFontPreference(): FontPreference {
-  return useSyncExternalStore(subscribeToFont, getFontPreference, () => defaultFont('other'));
+  const { font } = useClientHints();
+  const serverFont = isFontPreference(font) ? font : defaultFont('other');
+  return useSyncExternalStore(subscribeToFont, getFontPreference, () => serverFont);
 }

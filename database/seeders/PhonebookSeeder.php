@@ -21,6 +21,10 @@ class PhonebookSeeder extends Seeder
         if (! self::seedVerified()) {
             $this->seedDefault();
         }
+
+        // A read before seeding cached the empty directory; drop it so the
+        // page, the API and the MCP tools see the new rows straight away.
+        PhonebookCache::forget();
     }
 
     /**

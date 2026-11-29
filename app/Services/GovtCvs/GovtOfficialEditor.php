@@ -66,15 +66,7 @@ final class GovtOfficialEditor
     {
         $this->policy->authorize($actor, $official === null ? GovtCvPolicy::CREATE : GovtCvPolicy::EDIT);
 
-        // Changing the publish state is publishing, whichever endpoint carries
-        // it: the editor form sends publish_status with every save, so only a
-        // change (or creating anything but a draft) needs the publish capability.
-        $requested = $data['publish_status'] ?? null;
-        if ($requested !== null && $requested !== ($official?->publish_status ?? 'draft')) {
-            $this->policy->authorize($actor, GovtCvPolicy::PUBLISH);
-        }
-
-        return $this->persistOfficial($official, $data);
+        return $this->persistOfficial($official, $data, $actor);
     }
 
     /**
@@ -85,15 +77,15 @@ final class GovtOfficialEditor
     {
         $this->policy->authorize($actor, GovtCvPolicy::PUBLISH);
 
-        return $this->persistOfficial($official, ['publish_status' => 'draft']);
+        return $this->persistOfficial($official, ['publish_status' => 'draft'], null);
     }
 
     /**
      * @param  array<string, mixed>  $data
      */
-    private function persistOfficial(?GovtOfficial $official, array $data): GovtOfficial
+    private function persistOfficial(?GovtOfficial $official, array $data, ?Actor $actor): GovtOfficial
     {
-        return DB::transaction(function () use ($official, $data) {
+        return DB::transaction(function () use ($official, $data, $actor) {
             if ($official !== null) {
                 $official = GovtOfficial::query()->lockForUpdate()->find($official->id)
                     ?? throw GovtCvActionException::notFound();
@@ -101,6 +93,18 @@ final class GovtOfficialEditor
                 if (isset($data['version']) && (int) $data['version'] !== (int) $official->version) {
                     throw GovtCvActionException::staleEdit((int) $official->version);
                 }
+            }
+
+            // Changing the publish state is publishing, whichever endpoint
+            // carries it. The editor form sends publish_status with every save,
+            // so only a change (or creating anything but a draft) needs the
+            // publish capability. Compared with the locked row, so a status
+            // a publisher set after the caller read the official is never
+            // silently undone by an editor's save. A null actor is a caller
+            // that already authorized the change (unpublish()).
+            $requested = $data['publish_status'] ?? null;
+            if ($actor !== null && $requested !== null && $requested !== ($official?->publish_status ?? 'draft')) {
+                $this->policy->authorize($actor, GovtCvPolicy::PUBLISH);
             }
 
             $fullNameAr = trim((string) ($data['full_name_ar'] ?? $official?->full_name_ar ?? ''));
@@ -367,7 +371,7 @@ final class GovtOfficialEditor
      *
      * @param  array<int, array<string, mixed>|string>  $aliases
      */
-    public function syncAliases(GovtOfficial $official, array $aliases): void
+    private function syncAliases(GovtOfficial $official, array $aliases): void
     {
         $official->aliases()->delete();
 

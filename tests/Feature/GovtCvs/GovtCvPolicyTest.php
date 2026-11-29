@@ -1,8 +1,10 @@
 <?php
 
 use App\Exceptions\ActionNotAllowed;
+use App\Mcp\Tools\GovtCvs\UpdateGovtOfficialTool;
 use App\Models\GovtOfficeSlot;
 use App\Models\GovtOfficial;
+use App\Models\McpToolCall;
 use App\Models\User;
 use App\Services\GovtCvs\GovtCvVocabulary;
 use App\Services\GovtCvs\GovtOfficialEditor;
@@ -138,4 +140,50 @@ it('refuses an editor publishing through PUT over HTTP', function () {
         ->assertForbidden();
 
     expect($official->fresh()->publish_status)->toBe('draft');
+});
+
+it('does not let an editor undo a takedown that happened after they loaded the official', function () {
+    $official = makeOfficial(); // published
+    $editor = capabilityUser(['govtcvs.view', 'govtcvs.edit']);
+
+    // The editor loaded it while published; a publisher then archives it.
+    $loaded = $official->fresh();
+    GovtOfficial::whereKey($official->id)->update(['publish_status' => 'archived']);
+
+    // Saving the form with the status the editor saw would restore it.
+    expect(fn () => app(GovtOfficialEditor::class)->saveOfficial(actorFor($editor), $loaded, ['publish_status' => 'published']))
+        ->toThrow(ActionNotAllowed::class);
+
+    expect($official->fresh()->publish_status)->toBe('archived');
+});
+
+it('keeps alias syncing internal to the gated save', function () {
+    expect((new ReflectionMethod(GovtOfficialEditor::class, 'syncAliases'))->isPrivate())->toBeTrue();
+});
+
+it('refuses a banned owner acting through an agent token', function () {
+    $owner = moduleStaff('govtcvs');
+    $token = agentToken($owner, ['govtcvs.publish']);
+    $owner->update(['is_banned' => true]);
+
+    $actor = Actor::fromAgent(AgentContext::for($owner->fresh(), $token));
+
+    expect($actor->can('govtcvs.publish'))->toBeFalse()
+        ->and(fn () => app(GovtOfficialEditor::class)->publish($actor, makeOfficial()))
+        ->toThrow(ActionNotAllowed::class);
+});
+
+it('records a service refusal to an agent as denied, not as an error', function () {
+    $official = makeOfficial();
+    $official->update(['publish_status' => 'draft']);
+    agentToken(moduleStaff('govtcvs'), ['govtcvs.view', 'govtcvs.edit']);
+
+    callTool(UpdateGovtOfficialTool::class, [
+        'id' => $official->id,
+        'version' => $official->fresh()->version,
+        'publish_status' => 'published',
+    ]);
+
+    expect(McpToolCall::latest('id')->value('outcome'))->toBe('denied')
+        ->and($official->fresh()->publish_status)->toBe('draft');
 });

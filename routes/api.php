@@ -110,6 +110,11 @@ Route::prefix('v1')->group(function () use ($pollBallotRoutes, $pollLeaderboardR
             Route::post('/logout-devices', [AuthController::class, 'apiLogoutAllDevices'])
                 ->middleware('throttle:10,1')
                 ->name('api.v1.auth.logout-devices');
+            // Rotates the caller's mobile token: a new token with a fresh
+            // expiry, the old one deleted. Mobile tokens only.
+            Route::post('/token/refresh', [AuthController::class, 'refreshToken'])
+                ->middleware('throttle:10,1')
+                ->name('api.v1.auth.token.refresh');
         });
     });
 
@@ -390,8 +395,11 @@ Route::prefix('v1')->group(function () use ($pollBallotRoutes, $pollLeaderboardR
             ->where('number', '[0-9]{1,9}')->middleware('throttle:20,60')
             ->name('api.v1.promises.reports.store');
     });
+    // `api_user` resolves a mobile Bearer token so its vote is keyed to the
+    // account (like a web session's) and throttled per account, not per IP.
+    // It must run before the throttle, which reads the user.
     Route::post('/promises/{number}/vote', [PromiseController::class, 'vote'])
-        ->where('number', '[0-9]{1,9}')->middleware('throttle:promise-voting')
+        ->where('number', '[0-9]{1,9}')->middleware(['api_user', 'throttle:promise-voting'])
         ->name('api.v1.promises.vote');
 
     // Government officials CVs & office movements (السير الذاتية للمسؤولين)

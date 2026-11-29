@@ -7,6 +7,7 @@ use App\Models\Place;
 use App\Models\PlacePhoto;
 use App\Services\Governorates\GovernorateDataService;
 use App\Services\PlaceImageService;
+use App\Support\Auth\Actor;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -36,13 +37,18 @@ class PlaceModerationService
 
     public const MAP_CACHE_KEY = 'places:map';
 
-    public function __construct(private readonly PlaceImageService $images) {}
+    public function __construct(
+        private readonly PlaceImageService $images,
+        private readonly PlacePolicy $policy,
+    ) {}
 
     /**
      * @param  array<string, mixed>  $attributes
      */
-    public function approve(int $id, array $attributes = []): Place
+    public function approve(Actor $actor, int $id, array $attributes = []): Place
     {
+        $this->policy->authorize($actor, PlacePolicy::APPROVE);
+
         $place = $this->findOrFail($id);
 
         $this->assertPending($place);
@@ -54,8 +60,10 @@ class PlaceModerationService
         return $place;
     }
 
-    public function reject(int $id, ?string $reason = null): Place
+    public function reject(Actor $actor, int $id, ?string $reason = null): Place
     {
+        $this->policy->authorize($actor, PlacePolicy::APPROVE);
+
         $place = $this->findOrFail($id);
 
         $this->assertPending($place);
@@ -70,8 +78,10 @@ class PlaceModerationService
      * queue (used when a report is upheld). It can then be rejected, edited or
      * re-approved through the normal pending flow.
      */
-    public function unpublish(int $id): Place
+    public function unpublish(Actor $actor, int $id): Place
     {
+        $this->policy->authorize($actor, PlacePolicy::APPROVE);
+
         $place = $this->findOrFail($id);
 
         if ($place->status !== 'approved') {
@@ -88,8 +98,10 @@ class PlaceModerationService
     /**
      * @param  array<string, mixed>  $attributes
      */
-    public function update(int $id, array $attributes): Place
+    public function update(Actor $actor, int $id, array $attributes): Place
     {
+        $this->policy->authorize($actor, PlacePolicy::EDIT);
+
         $place = $this->findOrFail($id);
 
         $place->update($attributes);
@@ -100,13 +112,15 @@ class PlaceModerationService
         return $place;
     }
 
-    public function delete(int $id): void
+    public function delete(Actor $actor, int $id): void
     {
         $place = Place::with('photos')->find($id);
 
         if ($place === null) {
             throw PlaceActionException::notFound($id);
         }
+
+        $this->policy->authorizeOwnerOr($actor, $place, PlacePolicy::DELETE);
 
         $photos = $place->photos->all();
         $place->delete();
@@ -126,9 +140,10 @@ class PlaceModerationService
      * cleared. The dashboard and the agent tools do not, because a moderator
      * adding material is not a new submission.
      */
-    public function addPhoto(int $placeId, UploadedFile $file, bool $reentersModeration = false): PlacePhoto
+    public function addPhoto(Actor $actor, int $placeId, UploadedFile $file, bool $reentersModeration = false): PlacePhoto
     {
         $place = $this->findOrFail($placeId);
+        $this->policy->authorizeOwnerOr($actor, $place, PlacePolicy::EDIT);
 
         // guard + store under a lock on the place row so two concurrent adds
         // cannot both read count 9 and end at 11
@@ -158,8 +173,9 @@ class PlaceModerationService
         return $photo;
     }
 
-    public function replacePhoto(int $photoId, UploadedFile $file): PlacePhoto
+    public function replacePhoto(Actor $actor, int $photoId, UploadedFile $file): PlacePhoto
     {
+        $this->policy->authorize($actor, PlacePolicy::MODERATE_PHOTOS);
         $photo = PlacePhoto::findOrFail($photoId);
 
         $this->images->replace($photo, $file);
@@ -176,9 +192,10 @@ class PlaceModerationService
      * surfaces that can hit a missing file: the dashboard/agent refusal says
      * what to do next, the owner endpoint has never included that sentence.
      */
-    public function rotatePhoto(int $photoId, bool $withRecoveryHint = true): PlacePhoto
+    public function rotatePhoto(Actor $actor, int $photoId, bool $withRecoveryHint = true): PlacePhoto
     {
-        $photo = PlacePhoto::findOrFail($photoId);
+        $photo = PlacePhoto::with('place')->findOrFail($photoId);
+        $this->policy->authorizeOwnerOr($actor, $photo->place, PlacePolicy::MODERATE_PHOTOS);
 
         try {
             $this->images->rotateClockwise($photo);
@@ -198,9 +215,10 @@ class PlaceModerationService
      * @param  bool  $reentersModeration  See addPhoto(): the owner surface sends
      *                                    the place back to review, moderation does not.
      */
-    public function deletePhoto(int $photoId, bool $reentersModeration = false): void
+    public function deletePhoto(Actor $actor, int $photoId, bool $reentersModeration = false): void
     {
-        $photo = PlacePhoto::findOrFail($photoId);
+        $photo = PlacePhoto::with('place')->findOrFail($photoId);
+        $this->policy->authorizeOwnerOr($actor, $photo->place, PlacePolicy::MODERATE_PHOTOS);
 
         // same lock as addPhoto: two concurrent deletes on a 2-photo place must
         // not both pass the min-1 guard and leave the place with zero photos
@@ -258,8 +276,10 @@ class PlaceModerationService
      *
      * @param  array<string, mixed>  $attributes
      */
-    public function returnToModeration(Place $place, array $attributes = []): void
+    public function returnToModeration(Actor $actor, Place $place, array $attributes = []): void
     {
+        $this->policy->authorizeOwnerOr($actor, $place, PlacePolicy::EDIT);
+
         $this->markPending($place, $attributes);
 
         self::forgetMapCache();

@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\Place;
 use App\Models\PlaceReport;
 use App\Services\Places\PlaceModerationService;
+use App\Services\Places\PlacePolicy;
+use App\Support\Auth\Actor;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
@@ -86,12 +88,17 @@ class PlaceReportController extends Controller
      * Only open reports can be acted on, so a stale admin tab cannot re-hide a
      * place that was re-approved after an earlier report was handled.
      */
-    public function resolve(Request $request, int $id, PlaceModerationService $places)
+    public function resolve(Request $request, int $id, PlaceModerationService $places, PlacePolicy $policy)
     {
         $validated = $request->validate([
             'action' => 'required|string|in:dismiss,unpublish',
         ]);
         $action = $validated['action'];
+
+        // Deciding a report is an approval decision either way. Check it before
+        // the reports change, so a refused unpublish cannot leave them resolved.
+        $actor = Actor::fromRequest($request);
+        $policy->authorize($actor, PlacePolicy::APPROVE);
 
         $report = DB::transaction(function () use ($id, $action) {
             $report = PlaceReport::lockForUpdate()->findOrFail($id);
@@ -118,7 +125,7 @@ class PlaceReportController extends Controller
         // happen after the status change is committed or a concurrent map read
         // could re-cache the still-approved pin.
         if ($action === 'unpublish' && $report->place()->value('status') === 'approved') {
-            $places->unpublish($report->place_id);
+            $places->unpublish($actor, $report->place_id);
         }
 
         return response()->json([

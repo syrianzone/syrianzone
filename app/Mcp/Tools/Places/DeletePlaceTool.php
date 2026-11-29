@@ -4,6 +4,7 @@ namespace App\Mcp\Tools\Places;
 
 use App\Services\Places\PlaceModerationService;
 use App\Support\Agents\AgentContext;
+use App\Support\Auth\Actor;
 use App\Support\Permissions\PermissionCatalogue;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
@@ -52,8 +53,10 @@ class DeletePlaceTool extends PlacesTool
             );
         }
 
-        return $this->attempt(function () use ($validated) {
-            app(PlaceModerationService::class)->delete($validated['place_id']);
+        $actor = Actor::fromAgent($context);
+
+        return $this->attempt(function () use ($validated, $actor) {
+            app(PlaceModerationService::class)->delete($actor, $validated['place_id']);
 
             return Response::structured([
                 'id' => $validated['place_id'],

@@ -4,6 +4,7 @@ namespace App\Mcp\Tools\Places;
 
 use App\Services\Places\PlaceModerationService;
 use App\Support\Agents\AgentContext;
+use App\Support\Auth\Actor;
 use App\Support\Permissions\PermissionCatalogue;
 use App\Support\RejectionReason;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
@@ -48,8 +49,11 @@ class RejectPlaceTool extends PlacesTool
             'reason' => RejectionReason::rules(),
         ], RejectionReason::messages());
 
-        return $this->attempt(function () use ($validated) {
+        $actor = Actor::fromAgent($context);
+
+        return $this->attempt(function () use ($validated, $actor) {
             $place = app(PlaceModerationService::class)->reject(
+                $actor,
                 $validated['place_id'],
                 $validated['reason'] ?? null,
             );

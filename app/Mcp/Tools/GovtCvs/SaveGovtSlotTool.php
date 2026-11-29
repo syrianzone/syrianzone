@@ -7,6 +7,7 @@ use App\Services\GovtCvs\GovtCvRules;
 use App\Services\GovtCvs\GovtCvVocabulary;
 use App\Services\GovtCvs\GovtTenureTracker;
 use App\Support\Agents\AgentContext;
+use App\Support\Auth\Actor;
 use App\Support\Permissions\PermissionCatalogue;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
@@ -84,7 +85,9 @@ class SaveGovtSlotTool extends GovtCvsTool
 
     protected function run(Request $request, AgentContext $context): Response|ResponseFactory
     {
-        return $this->attempt(function () use ($request) {
+        $actor = Actor::fromAgent($context);
+
+        return $this->attempt(function () use ($request, $actor) {
             $slotId = $request->get('slot_id');
             $isUpdate = filled($slotId);
             $slot = $isUpdate ? $this->findSlot((string) $slotId) : null;
@@ -97,7 +100,7 @@ class SaveGovtSlotTool extends GovtCvsTool
 
             unset($data['slot_id']);
 
-            $saved = app(GovtTenureTracker::class)->saveSlot($slot, $data);
+            $saved = app(GovtTenureTracker::class)->saveSlot($actor, $slot, $data);
 
             return Response::structured([
                 $isUpdate ? 'updated' : 'created' => true,

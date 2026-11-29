@@ -3,10 +3,15 @@
 namespace App\Providers;
 
 use App\Models\User;
+use App\Support\ApiDocs\RequiredWithoutRule;
 use Dedoc\Scramble\Scramble;
 use Dedoc\Scramble\Support\Generator\InfoObject;
 use Dedoc\Scramble\Support\Generator\OpenApi;
+use Dedoc\Scramble\Support\Generator\Operation;
+use Dedoc\Scramble\Support\Generator\SecurityRequirement;
+use Dedoc\Scramble\Support\Generator\SecurityScheme;
 use Dedoc\Scramble\Support\Generator\Server;
+use Dedoc\Scramble\Support\RouteInfo;
 use Illuminate\Routing\Route;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
@@ -38,6 +43,9 @@ final class ApiDocumentationServiceProvider extends ServiceProvider
 
     public const SERVER = 'https://syrian.zone/api';
 
+    /** The security scheme name for a Sanctum Bearer token. */
+    public const BEARER = 'bearer';
+
     public function boot(): void
     {
         if (! class_exists(Scramble::class)) {
@@ -53,6 +61,21 @@ final class ApiDocumentationServiceProvider extends ServiceProvider
                         ->setDescription('The first-party JSON API behind syrian.zone: the web app, mobile clients, MCP agents and admin tools. See docs/reference/api.md for authentication, rate limits and the error contract.'),
                 );
                 $openApi->servers = [new Server(self::SERVER)];
+                $openApi->components->addSecurityScheme(
+                    self::BEARER,
+                    SecurityScheme::http('bearer')
+                        ->as(self::BEARER)
+                        ->setDescription('A Sanctum personal access token, sent as `Authorization: Bearer <token>`. The web app authenticates the same routes with its session cookie instead.'),
+                );
+            })
+            // Only routes behind auth:sanctum require a token; every other
+            // operation stays open (no security requirement), including the
+            // ones that read an optional signed-in user.
+            ->withRuleTransformers(RequiredWithoutRule::class)
+            ->withOperationTransformers(function (Operation $operation, RouteInfo $routeInfo): void {
+                if (in_array('auth:sanctum', $routeInfo->route->gatherMiddleware(), true)) {
+                    $operation->addSecurity(new SecurityRequirement([self::BEARER => []]));
+                }
             });
 
         if ($this->app->environment('production')) {

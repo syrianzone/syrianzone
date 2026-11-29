@@ -1,4 +1,4 @@
-import { promisesApi } from '@/Domain/promises/api';
+import { promisesApi, promiseOf } from '@/Domain/promises/api';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Head, Link, router } from '@inertiajs/react';
 import { AdminLayout } from '@/Components/admin/AdminLayout';
@@ -219,13 +219,15 @@ export default function PromiseEditor({ promise: initial, options, queueCount }:
         setErrors({});
         try {
             if (promise) {
-                const res = await promisesApi.save<{ promise: AdminPromiseDetail }>(promise.id, { ...payload(), version: formVersion });
-                adopt(res.promise);
+                const res = await promisesApi.save<AdminPromiseDetail>(promise.id, { ...payload(), version: formVersion });
+                const saved = promiseOf(res);
+                if (saved) adopt(saved);
                 notify.success('حُفظت التعديلات');
             } else {
-                const res = await promisesApi.create<{ promise: AdminPromiseDetail }>(payload());
+                const res = await promisesApi.create<AdminPromiseDetail>(payload());
                 notify.success('أُضيف الوعد، وهو بانتظار النشر');
-                router.visit(`/admin/promises/${res.promise.id}/edit`);
+                const created = promiseOf(res);
+                if (created) router.visit(`/admin/promises/${created.id}/edit`);
             }
         } catch (err) {
             const fields = apiFieldErrors(err);
@@ -250,11 +252,14 @@ export default function PromiseEditor({ promise: initial, options, queueCount }:
         }
         setBusy(true);
         try {
-            const res = await promisesApi.moderate<{ promise: AdminPromiseDetail }>(promise.id, action);
+            const res = await promisesApi.moderate<AdminPromiseDetail>(promise.id, action);
             // Publish and reject are only offered with no unsaved edits, so the
             // form can follow the server; unpublishing must not discard edits.
-            if (action === 'unpublish') setPromise(res.promise);
-            else adopt(res.promise);
+            const moderated = promiseOf(res);
+            if (moderated) {
+                if (action === 'unpublish') setPromise(moderated);
+                else adopt(moderated);
+            }
             notify.success(action === 'publish' ? 'نُشر الوعد' : action === 'unpublish' ? 'أُخفي الوعد' : 'رُفض الوعد');
         } catch (err) {
             notify.error(apiErrorMessage(err, 'تعذّر تنفيذ العملية'));

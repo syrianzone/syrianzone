@@ -30,6 +30,7 @@ use App\Models\PromiseSector;
 use App\Models\PromiseSpeaker;
 use App\Models\User;
 use App\Services\Promises\PromiseModerationService;
+use App\Support\Auth\Actor;
 use Illuminate\Support\Str;
 
 /*
@@ -192,7 +193,7 @@ test('a review action on a promise deleted after it was loaded is refused as not
     $loaded = Promise::find($promise->id);
     $promise->delete();
 
-    expect(fn () => app(PromiseModerationService::class)->unpublish($loaded, $reviewer))
+    expect(fn () => app(PromiseModerationService::class)->unpublish(Actor::system($reviewer), $loaded))
         ->toThrow(PromiseActionException::class, 'الوعد غير موجود');
 });
 

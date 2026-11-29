@@ -6,6 +6,7 @@ use App\Services\Promises\PromisePresenter;
 use App\Services\Promises\PromiseRules;
 use App\Services\Promises\PromiseSectorService;
 use App\Support\Agents\AgentContext;
+use App\Support\Auth\Actor;
 use App\Support\Permissions\PermissionCatalogue;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
@@ -50,9 +51,10 @@ class CreatePromiseSectorTool extends PromisesTool
     {
         $rules = app(PromiseRules::class);
         $data = $request->validate($rules->sector(creating: true), $rules->messages());
+        $actor = Actor::fromAgent($context);
 
-        return $this->attempt(function () use ($data) {
-            $sector = app(PromiseSectorService::class)->create($data);
+        return $this->attempt(function () use ($data, $actor) {
+            $sector = app(PromiseSectorService::class)->create($actor, $data);
 
             return Response::structured([
                 'created' => true,

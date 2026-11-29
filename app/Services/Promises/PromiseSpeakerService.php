@@ -5,6 +5,7 @@ namespace App\Services\Promises;
 use App\Exceptions\Promises\PromiseActionException;
 use App\Models\Promise;
 use App\Models\PromiseSpeaker;
+use App\Support\Auth\Actor;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 
@@ -21,7 +22,10 @@ use Illuminate\Support\Collection;
  */
 class PromiseSpeakerService
 {
-    public function __construct(private readonly SpeakerDirectory $directory) {}
+    public function __construct(
+        private readonly SpeakerDirectory $directory,
+        private readonly PromisePolicy $policy,
+    ) {}
 
     public function find(string $id): PromiseSpeaker
     {
@@ -52,8 +56,10 @@ class PromiseSpeakerService
     /**
      * @param  array<string, mixed>  $data  validated input: a `ref`, or a name and details
      */
-    public function create(array $data): PromiseSpeaker
+    public function create(Actor $actor, array $data): PromiseSpeaker
     {
+        $this->policy->authorize($actor, PromisePolicy::SPEAKERS);
+
         $speaker = filled($data['ref'] ?? null)
             ? $this->directory->resolve((string) $data['ref'], forStaff: true)
             : PromiseSpeaker::create($this->attributes($data) + ['status' => 'approved']);
@@ -64,15 +70,19 @@ class PromiseSpeakerService
     /**
      * @param  array<string, mixed>  $data  validated input
      */
-    public function update(PromiseSpeaker $speaker, array $data): PromiseSpeaker
+    public function update(Actor $actor, PromiseSpeaker $speaker, array $data): PromiseSpeaker
     {
+        $this->policy->authorize($actor, PromisePolicy::SPEAKERS);
+
         $speaker->update($this->attributes($data));
 
         return $speaker->fresh()->loadCount('promises');
     }
 
-    public function delete(PromiseSpeaker $speaker): void
+    public function delete(Actor $actor, PromiseSpeaker $speaker): void
     {
+        $this->policy->authorize($actor, PromisePolicy::SPEAKERS);
+
         $count = Promise::withTrashed()->where('speaker_id', $speaker->id)->count();
         if ($count > 0) {
             throw PromiseActionException::speakerInUse($count);

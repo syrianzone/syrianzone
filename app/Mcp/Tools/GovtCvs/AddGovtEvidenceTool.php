@@ -6,6 +6,7 @@ use App\Services\GovtCvs\GovtCvPresenter;
 use App\Services\GovtCvs\GovtCvRules;
 use App\Services\GovtCvs\GovtOfficialEditor;
 use App\Support\Agents\AgentContext;
+use App\Support\Auth\Actor;
 use App\Support\Permissions\PermissionCatalogue;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
@@ -46,11 +47,13 @@ class AddGovtEvidenceTool extends GovtCvsTool
             ...$rules->evidenceLink(),
         ], $rules->messages());
 
-        return $this->attempt(function () use ($data) {
+        $actor = Actor::fromAgent($context);
+
+        return $this->attempt(function () use ($data, $actor) {
             $official = $this->findOfficial((string) $data['official_id']);
             unset($data['official_id']);
 
-            $evidence = app(GovtOfficialEditor::class)->saveEvidenceLink($official, null, $data);
+            $evidence = app(GovtOfficialEditor::class)->saveEvidenceLink($actor, $official, null, $data);
             $presenter = app(GovtCvPresenter::class);
 
             return Response::structured([

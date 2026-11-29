@@ -1,4 +1,4 @@
-import { promisesApi } from '@/Domain/promises/api';
+import { promisesApi, promiseOf } from '@/Domain/promises/api';
 import { useState } from 'react';
 import { Button } from '@/Components/ui/button';
 import { Input } from '@/Components/ui/input';
@@ -47,7 +47,7 @@ export default function UpdatesPanel({ promise, today, canEdit, canRule, onSaved
         setSaving(true);
         setErrors({});
         try {
-            const res = await promisesApi.addUpdate<{ promise: AdminPromiseDetail }>(promise.id, {
+            const res = await promisesApi.addUpdate<AdminPromiseDetail>(promise.id, {
                 type,
                 happened_on: happenedOn,
                 value: type === 'progress' && value !== '' ? Number(value) : null,
@@ -55,7 +55,8 @@ export default function UpdatesPanel({ promise, today, canEdit, canRule, onSaved
                 source_url: sourceUrl || null,
                 archive_url: archiveUrl || null,
             });
-            onSaved(res.promise);
+            const saved = promiseOf(res);
+            if (saved) onSaved(saved);
             setValue('');
             setBody('');
             setSourceUrl('');
@@ -77,9 +78,10 @@ export default function UpdatesPanel({ promise, today, canEdit, canRule, onSaved
         if (!ok) return;
         try {
             const res = await (undo
-                ? promisesApi.undoStatusChange<{ promise: AdminPromiseDetail }>(promise.id, update.id)
-                : promisesApi.removeUpdate<{ promise: AdminPromiseDetail }>(promise.id, update.id));
-            onSaved(res.promise);
+                ? promisesApi.undoStatusChange<AdminPromiseDetail>(promise.id, update.id)
+                : promisesApi.removeUpdate<AdminPromiseDetail>(promise.id, update.id));
+            const saved = promiseOf(res);
+            if (saved) onSaved(saved);
         } catch (err) {
             notify.error(apiErrorMessage(err, 'تعذّر الحذف'));
         }

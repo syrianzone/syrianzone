@@ -7,6 +7,7 @@ use App\Models\Promise;
 use App\Models\PromiseReport;
 use App\Models\PromiseSpeaker;
 use App\Models\User;
+use App\Support\Auth\Actor;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -48,7 +49,10 @@ class PromiseSubmissionService
                 ]);
             }
 
-            $promise = $this->editor->save(null, [
+            // A signed-in visitor may suggest a promise without any staff
+            // capability; this service is that rule. The suggestion lands
+            // pending, for review.
+            $promise = $this->editor->save(Actor::system($user), null, [
                 'speaker_ref' => $speaker->ref(),
                 'speaker_title' => $data['speaker_title'] ?? $speaker->title,
                 'title' => $data['title'],
@@ -64,7 +68,7 @@ class PromiseSubmissionService
                     ->map(fn ($url) => ['url' => $url, 'type' => 'news_article'])
                     ->values()
                     ->all(),
-            ], $user);
+            ]);
 
             $promise->update(['submitter_note' => $data['note'] ?? null]);
 

@@ -1,4 +1,4 @@
-import { promisesApi } from '@/Domain/promises/api';
+import { promisesApi, uploadedUrlOf } from '@/Domain/promises/api';
 import { useMemo, useRef, useState } from 'react';
 import { Head, router } from '@inertiajs/react';
 import { AdminLayout } from '@/Components/admin/AdminLayout';
@@ -99,7 +99,7 @@ export default function PromiseSpeakers({ speakers, institutions, queueCount }: 
         setUploading(true);
         try {
             const res = await promisesApi.uploadImage(file, 'speaker');
-            setForm((f) => ({ ...f, imageUrl: res.url }));
+            setForm((f) => ({ ...f, imageUrl: uploadedUrlOf(res) }));
         } catch (e) {
             notify.error(apiErrorMessage(e, 'تعذّر رفع الصورة'));
         } finally {

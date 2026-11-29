@@ -1,13 +1,41 @@
-import { api as client, API_V1, type ApiRequestConfig } from '@/Lib/api';
+import { api as client, API_V1, type ApiEnvelope, type ApiRequestConfig } from '@/Lib/api';
 import type {
     GovtCvEntryItem,
-    GovtCvsStats,
+    GovtCvsDirectoryIncluded,
+    GovtCvsDirectoryMeta,
     GovtEvidenceItem,
     GovtMovementItem,
     GovtOfficeSlotItem,
-    GovtOfficialAdminSummary,
+    GovtOfficialSummary,
     GovtOfficialDetail,
+    GovtTenureItem,
 } from './types';
+
+/** A write to a record that belongs to an official: the official comes back refreshed. */
+type WithOfficial<T> = ApiEnvelope<T, { official: GovtOfficialDetail }>;
+
+/**
+ * The keys these responses had before the envelope. The server still sends
+ * them for one release, and during a blue/green switch a page loaded from the
+ * new release can briefly be answered by the previous one, which sends only
+ * these. Remove with the legacy keys (expand, then contract).
+ */
+type PreEnvelope = { official?: GovtOfficialDetail | null; url?: string };
+
+/** The official an official endpoint returned (envelope first, then the old key). */
+export function officialOf(res: ApiEnvelope<GovtOfficialDetail> | undefined): GovtOfficialDetail | undefined {
+    return res?.data ?? (res as PreEnvelope | undefined)?.official ?? undefined;
+}
+
+/** The refreshed official a write to one of its records returned. */
+export function refreshedOfficialOf(res: WithOfficial<unknown> | undefined): GovtOfficialDetail | undefined {
+    return res?.included?.official ?? (res as PreEnvelope | undefined)?.official ?? undefined;
+}
+
+/** The portrait URL an upload returned. */
+export function portraitUrlOf(res: ApiEnvelope<GovtOfficialDetail> | undefined): string {
+    return officialOf(res)?.portrait_url ?? (res as PreEnvelope | undefined)?.url ?? '';
+}
 
 /**
  * The Government CVs (`السير الذاتية للمسؤولين`) API client.
@@ -20,43 +48,39 @@ const ADMIN = `${API_V1}/admin/govtcvs`;
 
 export const govtCvsApi = {
     // Public endpoints
-    list(params?: Record<string, unknown>, options?: ApiRequestConfig): Promise<{
-        officials: GovtOfficialAdminSummary[];
-        stats: GovtCvsStats;
-    }> {
+    list(params?: Record<string, unknown>, options?: ApiRequestConfig): Promise<
+        ApiEnvelope<GovtOfficialSummary[], GovtCvsDirectoryIncluded, GovtCvsDirectoryMeta>
+    > {
         return client.get(PUBLIC, { ...options, params });
     },
 
-    movements(params?: Record<string, unknown>, options?: ApiRequestConfig): Promise<{
-        movements: GovtMovementItem[];
-        stats?: GovtCvsStats;
-    }> {
+    movements(params?: Record<string, unknown>, options?: ApiRequestConfig): Promise<
+        ApiEnvelope<GovtMovementItem[], GovtCvsDirectoryIncluded, GovtCvsDirectoryMeta>
+    > {
         return client.get(`${PUBLIC}/movements`, { ...options, params });
     },
 
-    show(slug: string, options?: ApiRequestConfig): Promise<{
-        official: GovtOfficialDetail;
-    }> {
+    show(slug: string, options?: ApiRequestConfig): Promise<ApiEnvelope<GovtOfficialDetail>> {
         return client.get(`${PUBLIC}/${encodeURIComponent(slug)}`, options);
     },
 
     // Admin Official CRUD
-    createOfficial<T = { official: GovtOfficialDetail }>(input: unknown): Promise<T> {
+    createOfficial(input: unknown): Promise<ApiEnvelope<GovtOfficialDetail>> {
         return client.post(`${ADMIN}/officials`, input);
     },
 
-    updateOfficial<T = { official: GovtOfficialDetail }>(id: string, input: unknown): Promise<T> {
+    updateOfficial(id: string, input: unknown): Promise<ApiEnvelope<GovtOfficialDetail>> {
         return client.put(`${ADMIN}/officials/${encodeURIComponent(id)}`, input);
     },
 
-    deleteOfficial(id: string): Promise<void> {
+    deleteOfficial(id: string): Promise<ApiEnvelope<null>> {
         return client.delete(`${ADMIN}/officials/${encodeURIComponent(id)}`);
     },
 
-    publishOfficial<T = { official: GovtOfficialDetail }>(
+    publishOfficial(
         id: string,
         publishStatus: 'draft' | 'published' | 'archived',
-    ): Promise<T> {
+    ): Promise<ApiEnvelope<GovtOfficialDetail>> {
         if (publishStatus === 'archived') {
             return client.patch(`${ADMIN}/officials/${encodeURIComponent(id)}/archive`);
         }
@@ -65,7 +89,7 @@ export const govtCvsApi = {
         });
     },
 
-    uploadPortrait(file: File, officialId?: string | null): Promise<{ url: string; portrait_url?: string }> {
+    uploadPortrait(file: File, officialId?: string | null): Promise<ApiEnvelope<GovtOfficialDetail>> {
         const form = new FormData();
         form.append('image', file);
         if (officialId) {
@@ -76,47 +100,32 @@ export const govtCvsApi = {
     },
 
     // Admin Tenures CRUD
-    createTenure<T = { official?: GovtOfficialDetail; tenure?: unknown }>(
-        officialId: string,
-        input: unknown,
-    ): Promise<T> {
+    createTenure(officialId: string, input: unknown): Promise<WithOfficial<GovtTenureItem>> {
         return client.post(`${ADMIN}/officials/${encodeURIComponent(officialId)}/tenures`, input);
     },
 
-    updateTenure<T = { official?: GovtOfficialDetail; tenure?: unknown }>(
-        tenureId: string,
-        input: unknown,
-    ): Promise<T> {
+    updateTenure(tenureId: string, input: unknown): Promise<WithOfficial<GovtTenureItem>> {
         return client.put(`${ADMIN}/tenures/${encodeURIComponent(tenureId)}`, input);
     },
 
-    deleteTenure<T = { official?: GovtOfficialDetail }>(tenureId: string): Promise<T> {
+    deleteTenure(tenureId: string): Promise<WithOfficial<null>> {
         return client.delete(`${ADMIN}/tenures/${encodeURIComponent(tenureId)}`);
     },
 
     // Admin CV Entries CRUD & Reorder
-    createCvEntry<T = { official?: GovtOfficialDetail; cv_entry?: GovtCvEntryItem }>(
-        officialId: string,
-        input: unknown,
-    ): Promise<T> {
+    createCvEntry(officialId: string, input: unknown): Promise<WithOfficial<GovtCvEntryItem>> {
         return client.post(`${ADMIN}/officials/${encodeURIComponent(officialId)}/cv-entries`, input);
     },
 
-    updateCvEntry<T = { official?: GovtOfficialDetail; cv_entry?: GovtCvEntryItem }>(
-        entryId: string,
-        input: unknown,
-    ): Promise<T> {
+    updateCvEntry(entryId: string, input: unknown): Promise<WithOfficial<GovtCvEntryItem>> {
         return client.put(`${ADMIN}/cv-entries/${encodeURIComponent(entryId)}`, input);
     },
 
-    deleteCvEntry<T = { official?: GovtOfficialDetail }>(entryId: string): Promise<T> {
+    deleteCvEntry(entryId: string): Promise<WithOfficial<null>> {
         return client.delete(`${ADMIN}/cv-entries/${encodeURIComponent(entryId)}`);
     },
 
-    reorderCvEntries<T = { official?: GovtOfficialDetail }>(
-        officialId: string,
-        ids: string[],
-    ): Promise<T> {
+    reorderCvEntries(officialId: string, ids: string[]): Promise<ApiEnvelope<GovtOfficialDetail>> {
         return client.post(`${ADMIN}/officials/${encodeURIComponent(officialId)}/cv-entries/reorder`, {
             ids,
             orders: ids.map((id, index) => ({ id, order_column: index + 1, sort_order: index + 1 })),
@@ -127,33 +136,23 @@ export const govtCvsApi = {
         return `${ADMIN}/officials/${encodeURIComponent(officialId)}/cv-entries/reorder`;
     },
 
-    // Admin Evidence Links CRUD
-    createEvidence<T = { official?: GovtOfficialDetail; evidence?: GovtEvidenceItem }>(
-        officialId: string,
-        input: unknown,
-    ): Promise<T> {
+    // Admin Evidence Links
+    createEvidence(officialId: string, input: unknown): Promise<WithOfficial<GovtEvidenceItem>> {
         return client.post(`${ADMIN}/officials/${encodeURIComponent(officialId)}/evidence`, input);
     },
 
-    updateEvidence<T = { official?: GovtOfficialDetail; evidence?: GovtEvidenceItem }>(
-        evidenceId: string,
-        input: unknown,
-    ): Promise<T> {
-        return client.put(`${ADMIN}/evidence/${encodeURIComponent(evidenceId)}`, input);
-    },
-
-    deleteEvidence<T = { official?: GovtOfficialDetail }>(evidenceId: string): Promise<T> {
+    deleteEvidence(evidenceId: string): Promise<WithOfficial<null>> {
         return client.delete(`${ADMIN}/evidence/${encodeURIComponent(evidenceId)}`);
     },
 
     // Admin Office Slots CRUD
-    saveSlot<T = { slot: GovtOfficeSlotItem }>(id: string | null, input: unknown): Promise<T> {
+    saveSlot(id: string | null, input: unknown): Promise<ApiEnvelope<GovtOfficeSlotItem>> {
         return id
             ? client.put(`${ADMIN}/slots/${encodeURIComponent(id)}`, input)
             : client.post(`${ADMIN}/slots`, input);
     },
 
-    deleteSlot(id: string): Promise<void> {
+    deleteSlot(id: string): Promise<ApiEnvelope<null>> {
         return client.delete(`${ADMIN}/slots/${encodeURIComponent(id)}`);
     },
 };

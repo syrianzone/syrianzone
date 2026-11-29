@@ -5,6 +5,7 @@ namespace App\Mcp\Tools\GovtCvs;
 use App\Services\GovtCvs\GovtCvPresenter;
 use App\Services\GovtCvs\GovtOfficialEditor;
 use App\Support\Agents\AgentContext;
+use App\Support\Auth\Actor;
 use App\Support\Permissions\PermissionCatalogue;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
@@ -41,8 +42,11 @@ class ArchiveGovtOfficialTool extends GovtCvsTool
     {
         $validated = $request->validate(['id' => ['required', 'string']]);
 
-        return $this->attempt(function () use ($validated) {
+        $actor = Actor::fromAgent($context);
+
+        return $this->attempt(function () use ($validated, $actor) {
             $official = app(GovtOfficialEditor::class)->archive(
+                $actor,
                 $this->findOfficial((string) $validated['id'])
             );
 

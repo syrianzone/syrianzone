@@ -6,6 +6,7 @@ use App\Services\Promises\PromiseModerationService;
 use App\Services\Promises\PromiseRules;
 use App\Services\Promises\PromiseSpeakerService;
 use App\Support\Agents\AgentContext;
+use App\Support\Auth\Actor;
 use App\Support\Permissions\PermissionCatalogue;
 use App\Support\RejectionReason;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
@@ -53,11 +54,12 @@ class RejectPromiseSpeakerTool extends PromisesTool
     {
         $rules = app(PromiseRules::class);
         $validated = $request->validate(['speaker_id' => 'required|string', ...$rules->reason()], $rules->messages());
+        $actor = Actor::fromAgent($context);
 
-        return $this->attempt(function () use ($validated, $context) {
+        return $this->attempt(function () use ($validated, $actor) {
             $speaker = app(PromiseModerationService::class)->rejectSpeaker(
+                $actor,
                 app(PromiseSpeakerService::class)->find($validated['speaker_id']),
-                $context->user,
                 $validated['reason'] ?? null,
             );
 

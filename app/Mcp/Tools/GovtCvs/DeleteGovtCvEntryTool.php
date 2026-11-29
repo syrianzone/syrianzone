@@ -5,6 +5,7 @@ namespace App\Mcp\Tools\GovtCvs;
 use App\Services\GovtCvs\GovtCvPresenter;
 use App\Services\GovtCvs\GovtOfficialEditor;
 use App\Support\Agents\AgentContext;
+use App\Support\Auth\Actor;
 use App\Support\Permissions\PermissionCatalogue;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
@@ -44,12 +45,14 @@ class DeleteGovtCvEntryTool extends GovtCvsTool
             'official_id' => ['nullable', 'string'],
         ]);
 
-        return $this->attempt(function () use ($validated) {
+        $actor = Actor::fromAgent($context);
+
+        return $this->attempt(function () use ($validated, $actor) {
             $official = ! empty($validated['official_id']) ? $this->findOfficial((string) $validated['official_id']) : null;
             $entry = $this->findCvEntry((string) $validated['entry_id'], $official);
             $official ??= $entry->official;
 
-            app(GovtOfficialEditor::class)->deleteCvEntry($entry);
+            app(GovtOfficialEditor::class)->deleteCvEntry($actor, $entry);
 
             return Response::structured([
                 'deleted' => true,

@@ -5,6 +5,7 @@ namespace App\Services\Promises;
 use App\Exceptions\Promises\PromiseActionException;
 use App\Models\Promise;
 use App\Models\PromiseSector;
+use App\Support\Auth\Actor;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -21,6 +22,8 @@ use Illuminate\Support\Facades\DB;
  */
 class PromiseSectorService
 {
+    public function __construct(private readonly PromisePolicy $policy) {}
+
     public function find(string $id): PromiseSector
     {
         return PromiseSector::find($id) ?? throw PromiseActionException::notFound('القطاع');
@@ -41,8 +44,10 @@ class PromiseSectorService
     /**
      * @param  array{id: string, label: string, icon?: string|null}  $data  validated input
      */
-    public function create(array $data): PromiseSector
+    public function create(Actor $actor, array $data): PromiseSector
     {
+        $this->policy->authorize($actor, PromisePolicy::SPEAKERS);
+
         return PromiseSector::create([
             'id' => $data['id'],
             'label' => $data['label'],
@@ -57,22 +62,28 @@ class PromiseSectorService
      *
      * @param  array{label: string, icon?: string|null}  $data  validated input
      */
-    public function update(PromiseSector $sector, array $data): PromiseSector
+    public function update(Actor $actor, PromiseSector $sector, array $data): PromiseSector
     {
+        $this->policy->authorize($actor, PromisePolicy::SPEAKERS);
+
         $sector->update(Arr::only($data, ['label', 'icon']));
 
         return $sector->loadCount('promises');
     }
 
-    public function setActive(PromiseSector $sector, bool $active): PromiseSector
+    public function setActive(Actor $actor, PromiseSector $sector, bool $active): PromiseSector
     {
+        $this->policy->authorize($actor, PromisePolicy::SPEAKERS);
+
         $sector->update(['is_active' => $active]);
 
         return $sector->loadCount('promises');
     }
 
-    public function delete(PromiseSector $sector): void
+    public function delete(Actor $actor, PromiseSector $sector): void
     {
+        $this->policy->authorize($actor, PromisePolicy::SPEAKERS);
+
         $count = Promise::withTrashed()->where('sector_id', $sector->id)->count();
         if ($count > 0) {
             throw PromiseActionException::sectorInUse($count);
@@ -86,8 +97,10 @@ class PromiseSectorService
      *
      * @param  array<int, string>  $ids
      */
-    public function reorder(array $ids): void
+    public function reorder(Actor $actor, array $ids): void
     {
+        $this->policy->authorize($actor, PromisePolicy::SPEAKERS);
+
         DB::transaction(function () use ($ids) {
             foreach (array_values($ids) as $i => $id) {
                 PromiseSector::whereKey($id)->update(['order_column' => $i]);

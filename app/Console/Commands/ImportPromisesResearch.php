@@ -9,6 +9,7 @@ use App\Models\PromiseSource;
 use App\Models\PromiseSpeaker;
 use App\Services\Promises\PromiseEditor;
 use App\Services\Promises\SpeakerDirectory;
+use App\Support\Auth\Actor;
 use App\Support\Governorates;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
@@ -77,7 +78,9 @@ class ImportPromisesResearch extends Command
             DB::beginTransaction();
             try {
                 $notes = [];
-                $promise = $editor->save(null, [
+                // A console import of researched drafts: trusted, and every
+                // promise lands unpublished for an editor to review.
+                $promise = $editor->save(Actor::system(), null, [
                     'speaker_ref' => $this->speakerRef($item),
                     'speaker_title' => $item['speaker_title_ar'] ?? null,
                     'title' => $title,
@@ -257,7 +260,7 @@ class ImportPromisesResearch extends Command
             if ($verdict && $e === $verdict) {
                 continue;
             }
-            $editor->addUpdate($promise, [
+            $editor->addUpdate(Actor::system(), $promise, [
                 'type' => 'note',
                 'happened_on' => min($e['date'], $today),
                 'body' => $e['note_ar'] ?? null,
@@ -267,7 +270,7 @@ class ImportPromisesResearch extends Command
 
         if ($verdict) {
             $date = min($verdict['event_date'] ?? $verdict['date'], $today);
-            $editor->changeStatus($promise, $status, [
+            $editor->changeStatus(Actor::system(), $promise, $status, [
                 'happened_on' => $date,
                 'body' => $verdict['note_ar'] ?? null,
                 'source_url' => $verdict['url'],

@@ -1,4 +1,4 @@
-import { promisesApi } from '@/Domain/promises/api';
+import { promisesApi, promiseOf } from '@/Domain/promises/api';
 import { useState } from 'react';
 import { Button } from '@/Components/ui/button';
 import { Input } from '@/Components/ui/input';
@@ -38,7 +38,7 @@ export default function RescheduleDialog({ promise, today, open, onOpenChange, o
         setErrors({});
 
         try {
-            const res = await promisesApi.reschedule<{ promise: AdminPromiseDetail }>(promise.id, {
+            const res = await promisesApi.reschedule<AdminPromiseDetail>(promise.id, {
                 deadline_date: deadlineDate,
                 deadline_wording: deadlineWording.trim() || null,
                 deadline_reasoning: deadlineReasoning.trim() || null,
@@ -48,7 +48,8 @@ export default function RescheduleDialog({ promise, today, open, onOpenChange, o
                 body: body.trim() || null,
             });
             notify.success('تم تأجيل/تعديل الموعد وحفظ الموعد الأصلي');
-            onSaved?.(res.promise);
+            const saved = promiseOf(res);
+            if (saved) onSaved?.(saved);
             onOpenChange(false);
         } catch (err) {
             setErrors(apiFieldErrors(err));

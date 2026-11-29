@@ -15,6 +15,17 @@ export const API_V1 = `${API_ROOT}/v1`;
 
 export const DEFAULT_TIMEOUT_MS = 30_000;
 
+/**
+ * The success envelope of a migrated endpoint (`App\Http\Responses\Envelope`):
+ * `data` is the resource the URL names, `included` holds related records the
+ * client should refresh, and `meta` carries counts, pagination and filters.
+ */
+export interface ApiEnvelope<T, I = Record<string, never>, M = Record<string, unknown>> {
+  data: T;
+  included?: Partial<I>;
+  meta?: M;
+}
+
 export interface ApiRequestConfig {
   params?: Record<string, unknown>;
   signal?: AbortSignal;

@@ -6,6 +6,7 @@ use App\Services\Promises\PromisePresenter;
 use App\Services\Promises\PromiseRules;
 use App\Services\Promises\PromiseSectorService;
 use App\Support\Agents\AgentContext;
+use App\Support\Auth\Actor;
 use App\Support\Permissions\PermissionCatalogue;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
@@ -55,10 +56,11 @@ class UpdatePromiseSectorTool extends PromisesTool
     {
         $rules = app(PromiseRules::class);
         $data = $request->validate(['id' => 'required|string', ...$rules->sector(creating: false)], $rules->messages());
+        $actor = Actor::fromAgent($context);
 
-        return $this->attempt(function () use ($data) {
+        return $this->attempt(function () use ($data, $actor) {
             $service = app(PromiseSectorService::class);
-            $sector = $service->update($service->find($data['id']), $data);
+            $sector = $service->update($actor, $service->find($data['id']), $data);
 
             return Response::structured([
                 'updated' => true,

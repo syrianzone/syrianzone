@@ -1,4 +1,4 @@
-import { promisesApi } from '@/Domain/promises/api';
+import { promisesApi, promiseOf } from '@/Domain/promises/api';
 import { useState } from 'react';
 import { Button } from '@/Components/ui/button';
 import { Input } from '@/Components/ui/input';
@@ -41,7 +41,7 @@ export default function StatusDialog({ promise, today, open, onOpenChange, onSav
         setSaving(true);
         setErrors({});
         try {
-            const res = await promisesApi.changeStatus<{ promise: AdminPromiseDetail }>(promise.id, {
+            const res = await promisesApi.changeStatus<AdminPromiseDetail>(promise.id, {
                 status,
                 happened_on: happenedOn,
                 body: body || null,
@@ -49,7 +49,8 @@ export default function StatusDialog({ promise, today, open, onOpenChange, onSav
                 archive_url: archiveUrl || null,
             });
             notify.success('تغيّرت حالة الوعد');
-            onSaved(res.promise);
+            const saved = promiseOf(res);
+            if (saved) onSaved(saved);
             onOpenChange(false);
         } catch (err) {
             setErrors(apiFieldErrors(err));

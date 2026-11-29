@@ -23,6 +23,10 @@ it('reports each way a value can break its schema', function (mixed $value, arra
     'missing required key' => [['a' => 1], ['type' => 'object', 'required' => ['b']], '$: missing required key "b"'],
     'value outside enum' => ['c', ['type' => 'string', 'enum' => ['a', 'b']], '$: "c" is not one of ["a","b"]'],
     'no anyOf branch' => [true, ['anyOf' => [['type' => 'string'], ['type' => 'integer']]], '$: matches none of the anyOf branches'],
+    'more than one oneOf branch' => [1, ['oneOf' => [['type' => 'integer'], ['type' => 'number']]], '$: matches 2 of the oneOf branches, not exactly one'],
+    'a rule beside a matching anyOf' => [['a' => 1], ['anyOf' => [['type' => 'object']], 'required' => ['b']], '$: missing required key "b"'],
+    'a map value of the wrong type' => [['q' => 5], ['type' => 'object', 'additionalProperties' => ['type' => ['string', 'null']]], '$.q: is integer, documented as string|null'],
+    'an undocumented key on a closed object' => [['a' => 1, 'b' => 2], ['type' => 'object', 'properties' => ['a' => ['type' => 'integer']], 'additionalProperties' => false], '$: undocumented key "b"'],
 ]);
 
 it('treats an empty JSON array as either an empty object or an empty list', function () {

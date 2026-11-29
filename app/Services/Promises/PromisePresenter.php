@@ -6,6 +6,7 @@ use App\Models\GovtOfficial;
 use App\Models\Promise;
 use App\Models\PromiseReport;
 use App\Models\PromiseSector;
+use App\Models\PromiseSource;
 use App\Models\PromiseSpeaker;
 use App\Models\PromiseUpdate;
 use App\Support\Facts;
@@ -182,7 +183,8 @@ class PromisePresenter
             ->values()
             ->all();
 
-        return $card + [
+        return [
+            ...$card,
             'summary' => $promise->summary,
             'quote' => $promise->quote,
             'quoteIsVerbatim' => (bool) $promise->quote_is_verbatim,
@@ -193,8 +195,8 @@ class PromisePresenter
                 $promise->governorates(),
             ))),
             'speakerXHandle' => $promise->speaker?->resolvedXHandle(),
-            'sources' => $promise->sources->map->toPayload()->all(),
-            'updates' => $promise->updates->map->toPayload()->all(),
+            'sources' => $promise->sources->map(fn (PromiseSource $source) => $source->toPayload())->all(),
+            'updates' => $promise->updates->map(fn (PromiseUpdate $update) => $update->toPayload())->all(),
             'restates' => $related($promise->restates),
             'restatedBy' => $related($promise->restatedBy),
             'relatedPromises' => $promise->relatedPublishedPromises()->map(fn (Promise $p) => [

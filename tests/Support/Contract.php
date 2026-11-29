@@ -15,7 +15,8 @@ use Illuminate\Testing\TestResponse;
 | test instead of reaching the public docs.
 |
 | The validator covers the JSON Schema keywords Scramble emits: $ref, type,
-| enum, properties, required, items, anyOf, oneOf, allOf. Other keywords
+| enum, properties, additionalProperties, required, items, anyOf, oneOf,
+| allOf. Other keywords
 | (formats, lengths, patterns) are ignored, since they describe values the
 | request rules already check.
 |
@@ -69,19 +70,23 @@ function contractViolations(mixed $value, array $schema, string $at = '$'): arra
 {
     $schema = contractResolve($schema);
 
-    foreach (['anyOf', 'oneOf'] as $keyword) {
-        if (isset($schema[$keyword])) {
-            foreach ($schema[$keyword] as $branch) {
-                if (contractViolations($value, $branch, $at) === []) {
-                    return [];
-                }
-            }
+    $violations = [];
 
-            return ["{$at}: matches none of the {$keyword} branches"];
+    if (isset($schema['anyOf'])) {
+        $matches = count(array_filter($schema['anyOf'], fn (array $branch) => contractViolations($value, $branch, $at) === []));
+
+        if ($matches === 0) {
+            $violations[] = "{$at}: matches none of the anyOf branches";
         }
     }
 
-    $violations = [];
+    if (isset($schema['oneOf'])) {
+        $matches = count(array_filter($schema['oneOf'], fn (array $branch) => contractViolations($value, $branch, $at) === []));
+
+        if ($matches !== 1) {
+            $violations[] = "{$at}: matches {$matches} of the oneOf branches, not exactly one";
+        }
+    }
 
     foreach ($schema['allOf'] ?? [] as $branch) {
         array_push($violations, ...contractViolations($value, $branch, $at));
@@ -112,9 +117,15 @@ function contractViolations(mixed $value, array $schema, string $at = '$'): arra
             }
         }
 
-        foreach ($schema['properties'] ?? [] as $key => $property) {
-            if (array_key_exists($key, $value)) {
-                array_push($violations, ...contractViolations($value[$key], $property, "{$at}.{$key}"));
+        $properties = $schema['properties'] ?? [];
+
+        foreach ($value as $key => $item) {
+            if (array_key_exists($key, $properties)) {
+                array_push($violations, ...contractViolations($item, $properties[$key], "{$at}.{$key}"));
+            } elseif (($schema['additionalProperties'] ?? true) === false) {
+                $violations[] = "{$at}: undocumented key \"{$key}\"";
+            } elseif (is_array($schema['additionalProperties'] ?? null)) {
+                array_push($violations, ...contractViolations($item, $schema['additionalProperties'], "{$at}.{$key}"));
             }
         }
     }

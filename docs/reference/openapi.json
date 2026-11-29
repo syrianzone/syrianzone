@@ -5053,7 +5053,99 @@
                                             "type": "array",
                                             "items": {
                                                 "type": "object",
-                                                "additionalProperties": {}
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "integer"
+                                                    },
+                                                    "module": {
+                                                        "type": "string"
+                                                    },
+                                                    "kind": {
+                                                        "type": "string"
+                                                    },
+                                                    "target_id": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "target_label": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "target_edit_url": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "title": {
+                                                        "type": "string"
+                                                    },
+                                                    "payload": {
+                                                        "type": "array",
+                                                        "items": {}
+                                                    },
+                                                    "details": {
+                                                        "type": "string"
+                                                    },
+                                                    "source_url": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "status": {
+                                                        "type": "string"
+                                                    },
+                                                    "submitter_name": {
+                                                        "type": "string"
+                                                    },
+                                                    "reviewer_name": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "reviewed_at": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "resolution_note": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "created_at": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    }
+                                                },
+                                                "required": [
+                                                    "id",
+                                                    "module",
+                                                    "kind",
+                                                    "target_id",
+                                                    "target_label",
+                                                    "target_edit_url",
+                                                    "title",
+                                                    "payload",
+                                                    "details",
+                                                    "source_url",
+                                                    "status",
+                                                    "submitter_name",
+                                                    "reviewer_name",
+                                                    "reviewed_at",
+                                                    "resolution_note",
+                                                    "created_at"
+                                                ]
                                             }
                                         },
                                         "counts": {
@@ -5504,7 +5596,99 @@
                                             "type": "array",
                                             "items": {
                                                 "type": "object",
-                                                "additionalProperties": {}
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "integer"
+                                                    },
+                                                    "module": {
+                                                        "type": "string"
+                                                    },
+                                                    "kind": {
+                                                        "type": "string"
+                                                    },
+                                                    "target_id": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "target_label": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "target_edit_url": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "title": {
+                                                        "type": "string"
+                                                    },
+                                                    "payload": {
+                                                        "type": "array",
+                                                        "items": {}
+                                                    },
+                                                    "details": {
+                                                        "type": "string"
+                                                    },
+                                                    "source_url": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "status": {
+                                                        "type": "string"
+                                                    },
+                                                    "submitter_name": {
+                                                        "type": "string"
+                                                    },
+                                                    "reviewer_name": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "reviewed_at": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "resolution_note": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "created_at": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    }
+                                                },
+                                                "required": [
+                                                    "id",
+                                                    "module",
+                                                    "kind",
+                                                    "target_id",
+                                                    "target_label",
+                                                    "target_edit_url",
+                                                    "title",
+                                                    "payload",
+                                                    "details",
+                                                    "source_url",
+                                                    "status",
+                                                    "submitter_name",
+                                                    "reviewer_name",
+                                                    "reviewed_at",
+                                                    "resolution_note",
+                                                    "created_at"
+                                                ]
                                             }
                                         },
                                         "counts": {
@@ -5940,7 +6124,99 @@
                                             "type": "array",
                                             "items": {
                                                 "type": "object",
-                                                "additionalProperties": {}
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "integer"
+                                                    },
+                                                    "module": {
+                                                        "type": "string"
+                                                    },
+                                                    "kind": {
+                                                        "type": "string"
+                                                    },
+                                                    "target_id": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "target_label": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "target_edit_url": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "title": {
+                                                        "type": "string"
+                                                    },
+                                                    "payload": {
+                                                        "type": "array",
+                                                        "items": {}
+                                                    },
+                                                    "details": {
+                                                        "type": "string"
+                                                    },
+                                                    "source_url": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "status": {
+                                                        "type": "string"
+                                                    },
+                                                    "submitter_name": {
+                                                        "type": "string"
+                                                    },
+                                                    "reviewer_name": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "reviewed_at": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "resolution_note": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "created_at": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    }
+                                                },
+                                                "required": [
+                                                    "id",
+                                                    "module",
+                                                    "kind",
+                                                    "target_id",
+                                                    "target_label",
+                                                    "target_edit_url",
+                                                    "title",
+                                                    "payload",
+                                                    "details",
+                                                    "source_url",
+                                                    "status",
+                                                    "submitter_name",
+                                                    "reviewer_name",
+                                                    "reviewed_at",
+                                                    "resolution_note",
+                                                    "created_at"
+                                                ]
                                             }
                                         },
                                         "counts": {
@@ -6376,7 +6652,99 @@
                                             "type": "array",
                                             "items": {
                                                 "type": "object",
-                                                "additionalProperties": {}
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "integer"
+                                                    },
+                                                    "module": {
+                                                        "type": "string"
+                                                    },
+                                                    "kind": {
+                                                        "type": "string"
+                                                    },
+                                                    "target_id": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "target_label": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "target_edit_url": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "title": {
+                                                        "type": "string"
+                                                    },
+                                                    "payload": {
+                                                        "type": "array",
+                                                        "items": {}
+                                                    },
+                                                    "details": {
+                                                        "type": "string"
+                                                    },
+                                                    "source_url": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "status": {
+                                                        "type": "string"
+                                                    },
+                                                    "submitter_name": {
+                                                        "type": "string"
+                                                    },
+                                                    "reviewer_name": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "reviewed_at": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "resolution_note": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "created_at": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    }
+                                                },
+                                                "required": [
+                                                    "id",
+                                                    "module",
+                                                    "kind",
+                                                    "target_id",
+                                                    "target_label",
+                                                    "target_edit_url",
+                                                    "title",
+                                                    "payload",
+                                                    "details",
+                                                    "source_url",
+                                                    "status",
+                                                    "submitter_name",
+                                                    "reviewer_name",
+                                                    "reviewed_at",
+                                                    "resolution_note",
+                                                    "created_at"
+                                                ]
                                             }
                                         },
                                         "counts": {
@@ -8572,7 +8940,91 @@
                                                     "type": "array",
                                                     "items": {
                                                         "type": "object",
-                                                        "additionalProperties": {}
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "string"
+                                                            },
+                                                            "name_ar": {
+                                                                "type": "string"
+                                                            },
+                                                            "name_en": {
+                                                                "type": "string"
+                                                            },
+                                                            "pcode": {
+                                                                "type": "string"
+                                                            },
+                                                            "national_id_prefix": {
+                                                                "type": "string"
+                                                            },
+                                                            "centre_ar": {
+                                                                "type": "string"
+                                                            },
+                                                            "area_sqkm": {
+                                                                "type": [
+                                                                    "integer",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "icon_path": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "landmark_ar": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "population": {
+                                                                "type": [
+                                                                    "object",
+                                                                    "null"
+                                                                ],
+                                                                "properties": {
+                                                                    "value": {
+                                                                        "type": "integer"
+                                                                    },
+                                                                    "year": {
+                                                                        "type": [
+                                                                            "string",
+                                                                            "null"
+                                                                        ]
+                                                                    },
+                                                                    "source_url": {
+                                                                        "type": [
+                                                                            "string",
+                                                                            "null"
+                                                                        ]
+                                                                    },
+                                                                    "note": {
+                                                                        "type": [
+                                                                            "string",
+                                                                            "null"
+                                                                        ]
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "value",
+                                                                    "year",
+                                                                    "source_url",
+                                                                    "note"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "name_ar",
+                                                            "name_en",
+                                                            "pcode",
+                                                            "national_id_prefix",
+                                                            "centre_ar",
+                                                            "area_sqkm",
+                                                            "icon_path",
+                                                            "landmark_ar",
+                                                            "population"
+                                                        ]
                                                     }
                                                 },
                                                 "populationMeta": {
@@ -8582,25 +9034,17 @@
                                                     ],
                                                     "properties": {
                                                         "year": {
-                                                            "type": [
-                                                                "string",
-                                                                "null"
-                                                            ]
+                                                            "type": "null"
                                                         },
                                                         "source_url": {
-                                                            "type": [
-                                                                "string",
-                                                                "null"
-                                                            ]
+                                                            "type": "null"
                                                         },
                                                         "note": {
-                                                            "type": [
-                                                                "string",
-                                                                "null"
-                                                            ]
+                                                            "type": "null"
                                                         },
                                                         "total": {
-                                                            "type": "integer"
+                                                            "type": "integer",
+                                                            "const": 0
                                                         }
                                                     },
                                                     "required": [
@@ -8612,19 +9056,68 @@
                                                 },
                                                 "svgMap": {
                                                     "type": "object",
-                                                    "additionalProperties": {}
+                                                    "properties": {
+                                                        "viewBox": {
+                                                            "type": "string"
+                                                        },
+                                                        "width": {
+                                                            "type": "integer"
+                                                        },
+                                                        "height": {
+                                                            "type": "integer"
+                                                        },
+                                                        "shapes": {
+                                                            "type": "array",
+                                                            "items": {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "id": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "name_ar": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "path": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "label_x": {
+                                                                        "type": "number"
+                                                                    },
+                                                                    "label_y": {
+                                                                        "type": "number"
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "id",
+                                                                    "name_ar",
+                                                                    "path",
+                                                                    "label_x",
+                                                                    "label_y"
+                                                                ]
+                                                            }
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "viewBox",
+                                                        "width",
+                                                        "height",
+                                                        "shapes"
+                                                    ]
                                                 },
                                                 "iconCredit": {
                                                     "type": "object",
                                                     "properties": {
                                                         "name_ar": {
-                                                            "type": "string"
+                                                            "type": "string",
+                                                            "const": "\u0648\u0644\u0627\u0621"
                                                         },
                                                         "x_url": {
-                                                            "type": "string"
+                                                            "type": "string",
+                                                            "const": "https://x.com/walaa_akdesign"
                                                         },
                                                         "instagram_url": {
-                                                            "type": "string"
+                                                            "type": "string",
+                                                            "const": "https://www.instagram.com/walaa_akdesign/"
                                                         }
                                                     },
                                                     "required": [
@@ -20097,20 +20590,724 @@
                                     "type": "object",
                                     "properties": {
                                         "total_pending": {
-                                            "type": "integer"
+                                            "type": "number"
                                         },
                                         "sections": {
                                             "type": "array",
-                                            "items": {
-                                                "type": "object",
-                                                "additionalProperties": {}
-                                            }
+                                            "items": {}
                                         },
                                         "items": {
                                             "type": "array",
                                             "items": {
-                                                "type": "object",
-                                                "additionalProperties": {}
+                                                "anyOf": [
+                                                    {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "uid": {
+                                                                "type": "string"
+                                                            },
+                                                            "section": {
+                                                                "type": "string"
+                                                            },
+                                                            "item_type": {
+                                                                "type": "string",
+                                                                "enum": [
+                                                                    "directory_add",
+                                                                    "directory_edit"
+                                                                ]
+                                                            },
+                                                            "record_id": {
+                                                                "type": "string"
+                                                            },
+                                                            "title": {
+                                                                "type": "string"
+                                                            },
+                                                            "subtitle": {
+                                                                "type": "string"
+                                                            },
+                                                            "details": {
+                                                                "type": "string"
+                                                            },
+                                                            "payload": {
+                                                                "type": "array",
+                                                                "items": {}
+                                                            },
+                                                            "source_url": {
+                                                                "type": "string"
+                                                            },
+                                                            "submitter_name": {
+                                                                "type": "string"
+                                                            },
+                                                            "created_at": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "section_admin_url": {
+                                                                "type": "string"
+                                                            },
+                                                            "item_admin_url": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "action_meta": {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "module": {
+                                                                        "type": "string"
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "module"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "uid",
+                                                            "section",
+                                                            "item_type",
+                                                            "record_id",
+                                                            "title",
+                                                            "subtitle",
+                                                            "details",
+                                                            "payload",
+                                                            "source_url",
+                                                            "submitter_name",
+                                                            "created_at",
+                                                            "section_admin_url",
+                                                            "item_admin_url",
+                                                            "action_meta"
+                                                        ]
+                                                    },
+                                                    {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "uid": {
+                                                                "type": "string"
+                                                            },
+                                                            "section": {
+                                                                "type": "string",
+                                                                "const": "promises"
+                                                            },
+                                                            "item_type": {
+                                                                "type": "string",
+                                                                "const": "promise_suggestion"
+                                                            },
+                                                            "record_id": {
+                                                                "type": "string"
+                                                            },
+                                                            "title": {
+                                                                "type": "string"
+                                                            },
+                                                            "subtitle": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "details": {
+                                                                "type": "string"
+                                                            },
+                                                            "payload": {
+                                                                "type": "array",
+                                                                "items": {}
+                                                            },
+                                                            "source_url": {
+                                                                "type": "null"
+                                                            },
+                                                            "submitter_name": {
+                                                                "anyOf": [
+                                                                    {
+                                                                        "type": "string"
+                                                                    },
+                                                                    {
+                                                                        "type": "string",
+                                                                        "enum": [
+                                                                            "\u0645\u0633\u062a\u062e\u062f\u0645"
+                                                                        ]
+                                                                    }
+                                                                ]
+                                                            },
+                                                            "created_at": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "section_admin_url": {
+                                                                "type": "string",
+                                                                "const": "/admin/promises/review"
+                                                            },
+                                                            "item_admin_url": {
+                                                                "type": "string"
+                                                            },
+                                                            "action_meta": {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "sources_count": {
+                                                                        "type": "integer"
+                                                                    },
+                                                                    "speaker_pending": {
+                                                                        "type": "boolean"
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "sources_count",
+                                                                    "speaker_pending"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "uid",
+                                                            "section",
+                                                            "item_type",
+                                                            "record_id",
+                                                            "title",
+                                                            "subtitle",
+                                                            "details",
+                                                            "payload",
+                                                            "source_url",
+                                                            "submitter_name",
+                                                            "created_at",
+                                                            "section_admin_url",
+                                                            "item_admin_url",
+                                                            "action_meta"
+                                                        ]
+                                                    },
+                                                    {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "uid": {
+                                                                "type": "string"
+                                                            },
+                                                            "section": {
+                                                                "type": "string",
+                                                                "const": "promises"
+                                                            },
+                                                            "item_type": {
+                                                                "type": "string",
+                                                                "const": "promise_speaker"
+                                                            },
+                                                            "record_id": {
+                                                                "type": "string"
+                                                            },
+                                                            "title": {
+                                                                "type": "string"
+                                                            },
+                                                            "subtitle": {
+                                                                "anyOf": [
+                                                                    {
+                                                                        "type": "string"
+                                                                    },
+                                                                    {
+                                                                        "type": "string",
+                                                                        "enum": [
+                                                                            "\u0628\u0644\u0627 \u0645\u0646\u0635\u0628 \u0645\u062d\u062f\u062f"
+                                                                        ]
+                                                                    }
+                                                                ]
+                                                            },
+                                                            "details": {
+                                                                "type": "null"
+                                                            },
+                                                            "payload": {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "promises_count": {
+                                                                        "type": "integer"
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "promises_count"
+                                                                ]
+                                                            },
+                                                            "source_url": {
+                                                                "type": "null"
+                                                            },
+                                                            "submitter_name": {
+                                                                "anyOf": [
+                                                                    {
+                                                                        "type": "string"
+                                                                    },
+                                                                    {
+                                                                        "type": "string",
+                                                                        "enum": [
+                                                                            "\u0645\u0633\u062a\u062e\u062f\u0645",
+                                                                            "\u0632\u0627\u0626\u0631"
+                                                                        ]
+                                                                    }
+                                                                ]
+                                                            },
+                                                            "created_at": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "section_admin_url": {
+                                                                "type": "string",
+                                                                "const": "/admin/promises/review"
+                                                            },
+                                                            "item_admin_url": {
+                                                                "type": "string",
+                                                                "const": "/admin/promises/review"
+                                                            },
+                                                            "action_meta": {
+                                                                "type": "array",
+                                                                "items": {
+                                                                    "type": "string"
+                                                                },
+                                                                "minItems": 0,
+                                                                "maxItems": 0
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "uid",
+                                                            "section",
+                                                            "item_type",
+                                                            "record_id",
+                                                            "title",
+                                                            "subtitle",
+                                                            "details",
+                                                            "payload",
+                                                            "source_url",
+                                                            "submitter_name",
+                                                            "created_at",
+                                                            "section_admin_url",
+                                                            "item_admin_url",
+                                                            "action_meta"
+                                                        ]
+                                                    },
+                                                    {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "uid": {
+                                                                "type": "string"
+                                                            },
+                                                            "section": {
+                                                                "type": "string",
+                                                                "const": "promises"
+                                                            },
+                                                            "item_type": {
+                                                                "type": "string",
+                                                                "enum": [
+                                                                    "promise_report_error",
+                                                                    "promise_report_progress"
+                                                                ]
+                                                            },
+                                                            "record_id": {
+                                                                "type": "string"
+                                                            },
+                                                            "title": {
+                                                                "anyOf": [
+                                                                    {
+                                                                        "type": "string"
+                                                                    },
+                                                                    {
+                                                                        "type": "string",
+                                                                        "enum": [
+                                                                            "\u0628\u0644\u0627\u063a \u0639\u0644\u0649 \u0648\u0639\u062f"
+                                                                        ]
+                                                                    }
+                                                                ]
+                                                            },
+                                                            "subtitle": {
+                                                                "type": "string",
+                                                                "enum": [
+                                                                    "\u0628\u0644\u0627\u063a \u062e\u0637\u0623",
+                                                                    "\u062a\u062d\u062f\u064a\u062b \u062a\u0642\u062f\u0651\u0645"
+                                                                ]
+                                                            },
+                                                            "details": {
+                                                                "type": "string"
+                                                            },
+                                                            "payload": {
+                                                                "type": "array",
+                                                                "items": {
+                                                                    "type": "string"
+                                                                },
+                                                                "minItems": 0,
+                                                                "maxItems": 0
+                                                            },
+                                                            "source_url": {
+                                                                "type": "string"
+                                                            },
+                                                            "submitter_name": {
+                                                                "anyOf": [
+                                                                    {
+                                                                        "type": "string"
+                                                                    },
+                                                                    {
+                                                                        "type": "string",
+                                                                        "enum": [
+                                                                            "\u0645\u0633\u062a\u062e\u062f\u0645 \u0645\u062d\u0630\u0648\u0641"
+                                                                        ]
+                                                                    }
+                                                                ]
+                                                            },
+                                                            "created_at": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "section_admin_url": {
+                                                                "type": "string",
+                                                                "const": "/admin/promises/review"
+                                                            },
+                                                            "item_admin_url": {
+                                                                "anyOf": [
+                                                                    {
+                                                                        "type": "string"
+                                                                    },
+                                                                    {
+                                                                        "type": "string",
+                                                                        "enum": [
+                                                                            "/admin/promises/review"
+                                                                        ]
+                                                                    }
+                                                                ]
+                                                            },
+                                                            "action_meta": {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "report_kind": {
+                                                                        "type": "string"
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "report_kind"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "uid",
+                                                            "section",
+                                                            "item_type",
+                                                            "record_id",
+                                                            "title",
+                                                            "subtitle",
+                                                            "details",
+                                                            "payload",
+                                                            "source_url",
+                                                            "submitter_name",
+                                                            "created_at",
+                                                            "section_admin_url",
+                                                            "item_admin_url",
+                                                            "action_meta"
+                                                        ]
+                                                    },
+                                                    {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "uid": {
+                                                                "type": "string"
+                                                            },
+                                                            "section": {
+                                                                "type": "string",
+                                                                "const": "places"
+                                                            },
+                                                            "item_type": {
+                                                                "type": "string",
+                                                                "const": "place_submission"
+                                                            },
+                                                            "record_id": {
+                                                                "type": "string"
+                                                            },
+                                                            "title": {
+                                                                "type": "string"
+                                                            },
+                                                            "subtitle": {
+                                                                "type": "null"
+                                                            },
+                                                            "details": {
+                                                                "type": "string"
+                                                            },
+                                                            "payload": {
+                                                                "type": "array",
+                                                                "items": {}
+                                                            },
+                                                            "source_url": {
+                                                                "type": "null"
+                                                            },
+                                                            "submitter_name": {
+                                                                "anyOf": [
+                                                                    {
+                                                                        "type": "string"
+                                                                    },
+                                                                    {
+                                                                        "type": "string",
+                                                                        "enum": [
+                                                                            "\u0645\u0633\u062a\u062e\u062f\u0645 \u0645\u062d\u0630\u0648\u0641"
+                                                                        ]
+                                                                    }
+                                                                ]
+                                                            },
+                                                            "created_at": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "section_admin_url": {
+                                                                "type": "string",
+                                                                "const": "/admin/places"
+                                                            },
+                                                            "item_admin_url": {
+                                                                "type": "string",
+                                                                "const": "/admin/places"
+                                                            },
+                                                            "action_meta": {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "place_category": {
+                                                                        "type": "string"
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "place_category"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "uid",
+                                                            "section",
+                                                            "item_type",
+                                                            "record_id",
+                                                            "title",
+                                                            "subtitle",
+                                                            "details",
+                                                            "payload",
+                                                            "source_url",
+                                                            "submitter_name",
+                                                            "created_at",
+                                                            "section_admin_url",
+                                                            "item_admin_url",
+                                                            "action_meta"
+                                                        ]
+                                                    },
+                                                    {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "uid": {
+                                                                "type": "string"
+                                                            },
+                                                            "section": {
+                                                                "type": "string",
+                                                                "const": "places"
+                                                            },
+                                                            "item_type": {
+                                                                "type": "string",
+                                                                "const": "place_report"
+                                                            },
+                                                            "record_id": {
+                                                                "type": "string"
+                                                            },
+                                                            "title": {
+                                                                "anyOf": [
+                                                                    {
+                                                                        "type": "string"
+                                                                    },
+                                                                    {
+                                                                        "type": "string",
+                                                                        "enum": [
+                                                                            "\u0645\u0643\u0627\u0646 \u0641\u064a \u0645\u0634\u0648\u0627\u0631"
+                                                                        ]
+                                                                    }
+                                                                ]
+                                                            },
+                                                            "subtitle": {
+                                                                "type": "null"
+                                                            },
+                                                            "details": {
+                                                                "type": "string"
+                                                            },
+                                                            "payload": {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "report_reason": {
+                                                                        "type": "string"
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "report_reason"
+                                                                ]
+                                                            },
+                                                            "source_url": {
+                                                                "type": "null"
+                                                            },
+                                                            "submitter_name": {
+                                                                "anyOf": [
+                                                                    {
+                                                                        "type": "string"
+                                                                    },
+                                                                    {
+                                                                        "type": "string",
+                                                                        "enum": [
+                                                                            "\u0645\u0633\u062a\u062e\u062f\u0645 \u0645\u062d\u0630\u0648\u0641"
+                                                                        ]
+                                                                    }
+                                                                ]
+                                                            },
+                                                            "created_at": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "section_admin_url": {
+                                                                "type": "string",
+                                                                "const": "/admin/places"
+                                                            },
+                                                            "item_admin_url": {
+                                                                "type": "string",
+                                                                "const": "/admin/places"
+                                                            },
+                                                            "action_meta": {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "report_reason": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "place_status": {
+                                                                        "anyOf": [
+                                                                            {
+                                                                                "type": "string"
+                                                                            },
+                                                                            {
+                                                                                "type": "string",
+                                                                                "enum": [
+                                                                                    "approved"
+                                                                                ]
+                                                                            }
+                                                                        ]
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "report_reason",
+                                                                    "place_status"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "uid",
+                                                            "section",
+                                                            "item_type",
+                                                            "record_id",
+                                                            "title",
+                                                            "subtitle",
+                                                            "details",
+                                                            "payload",
+                                                            "source_url",
+                                                            "submitter_name",
+                                                            "created_at",
+                                                            "section_admin_url",
+                                                            "item_admin_url",
+                                                            "action_meta"
+                                                        ]
+                                                    },
+                                                    {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "uid": {
+                                                                "type": "string"
+                                                            },
+                                                            "section": {
+                                                                "type": "string",
+                                                                "const": "transit"
+                                                            },
+                                                            "item_type": {
+                                                                "type": "string",
+                                                                "enum": [
+                                                                    "transit_route_edit",
+                                                                    "transit_new_route"
+                                                                ]
+                                                            },
+                                                            "record_id": {
+                                                                "type": "string"
+                                                            },
+                                                            "title": {
+                                                                "type": "string"
+                                                            },
+                                                            "subtitle": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "details": {
+                                                                "type": "string"
+                                                            },
+                                                            "payload": {
+                                                                "type": "array",
+                                                                "items": {}
+                                                            },
+                                                            "source_url": {
+                                                                "type": "null"
+                                                            },
+                                                            "submitter_name": {
+                                                                "anyOf": [
+                                                                    {
+                                                                        "type": "string"
+                                                                    },
+                                                                    {
+                                                                        "type": "string",
+                                                                        "enum": [
+                                                                            "\u0645\u0633\u0627\u0647\u0645 \u0645\u062c\u0647\u0648\u0644"
+                                                                        ]
+                                                                    }
+                                                                ]
+                                                            },
+                                                            "created_at": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "section_admin_url": {
+                                                                "type": "string",
+                                                                "const": "/admin/transit"
+                                                            },
+                                                            "item_admin_url": {
+                                                                "type": "string"
+                                                            },
+                                                            "action_meta": {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "city_id": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "is_edit": {
+                                                                        "type": "boolean"
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "city_id",
+                                                                    "is_edit"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "uid",
+                                                            "section",
+                                                            "item_type",
+                                                            "record_id",
+                                                            "title",
+                                                            "subtitle",
+                                                            "details",
+                                                            "payload",
+                                                            "source_url",
+                                                            "submitter_name",
+                                                            "created_at",
+                                                            "section_admin_url",
+                                                            "item_admin_url",
+                                                            "action_meta"
+                                                        ]
+                                                    }
+                                                ]
                                             }
                                         },
                                         "generated_at": {
@@ -20576,13 +21773,87 @@
                                                                 "object",
                                                                 "null"
                                                             ],
-                                                            "additionalProperties": {}
+                                                            "properties": {
+                                                                "id": {
+                                                                    "type": "string"
+                                                                },
+                                                                "name_ar": {
+                                                                    "type": "string"
+                                                                },
+                                                                "name_en": {
+                                                                    "type": "string"
+                                                                },
+                                                                "description_ar": {
+                                                                    "type": [
+                                                                        "string",
+                                                                        "null"
+                                                                    ]
+                                                                },
+                                                                "image": {
+                                                                    "type": [
+                                                                        "string",
+                                                                        "null"
+                                                                    ]
+                                                                },
+                                                                "socials": {
+                                                                    "type": "string"
+                                                                },
+                                                                "syofficial_url": {
+                                                                    "type": "string"
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "id",
+                                                                "name_ar",
+                                                                "name_en",
+                                                                "description_ar",
+                                                                "image",
+                                                                "socials",
+                                                                "syofficial_url"
+                                                            ]
                                                         },
                                                         "affiliated": {
                                                             "type": "array",
                                                             "items": {
                                                                 "type": "object",
-                                                                "additionalProperties": {}
+                                                                "properties": {
+                                                                    "id": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "name_ar": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "name_en": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "description_ar": {
+                                                                        "type": [
+                                                                            "string",
+                                                                            "null"
+                                                                        ]
+                                                                    },
+                                                                    "image": {
+                                                                        "type": [
+                                                                            "string",
+                                                                            "null"
+                                                                        ]
+                                                                    },
+                                                                    "socials": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "syofficial_url": {
+                                                                        "type": "string"
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "id",
+                                                                    "name_ar",
+                                                                    "name_en",
+                                                                    "description_ar",
+                                                                    "image",
+                                                                    "socials",
+                                                                    "syofficial_url"
+                                                                ]
                                                             }
                                                         }
                                                     },
@@ -31913,7 +33184,29 @@
                                             "type": "object",
                                             "properties": {
                                                 "sectors": {
-                                                    "type": "string"
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "string"
+                                                            },
+                                                            "label": {
+                                                                "type": "string"
+                                                            },
+                                                            "icon": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "label",
+                                                            "icon"
+                                                        ]
+                                                    }
                                                 },
                                                 "governorates": {
                                                     "type": "array",
@@ -32110,8 +33403,742 @@
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "type": "array",
-                                            "items": {}
+                                            "type": "object",
+                                            "properties": {
+                                                "id": {
+                                                    "type": "string"
+                                                },
+                                                "number": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "title": {
+                                                    "type": "string"
+                                                },
+                                                "speaker": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": "string"
+                                                        },
+                                                        "name": {
+                                                            "type": "string"
+                                                        },
+                                                        "title": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "image": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "officialSlug": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "name",
+                                                        "title",
+                                                        "image",
+                                                        "officialSlug"
+                                                    ]
+                                                },
+                                                "coSpeakers": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "string"
+                                                            },
+                                                            "name": {
+                                                                "type": "string"
+                                                            },
+                                                            "title": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "image": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "xHandle": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "officialSlug": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "name",
+                                                            "title",
+                                                            "image",
+                                                            "xHandle",
+                                                            "officialSlug"
+                                                        ]
+                                                    }
+                                                },
+                                                "institution": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": "string"
+                                                        },
+                                                        "name": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "name"
+                                                    ]
+                                                },
+                                                "sector": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": "string"
+                                                        },
+                                                        "label": {
+                                                            "type": "string"
+                                                        },
+                                                        "icon": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "label",
+                                                        "icon"
+                                                    ]
+                                                },
+                                                "isNational": {
+                                                    "type": "boolean"
+                                                },
+                                                "governorates": {
+                                                    "type": "object",
+                                                    "additionalProperties": {}
+                                                },
+                                                "tags": {
+                                                    "type": "object",
+                                                    "additionalProperties": {}
+                                                },
+                                                "statementDate": {
+                                                    "type": "string"
+                                                },
+                                                "deadlineDate": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "deadlineWording": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "originalDeadlineDate": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "originalDeadlineWording": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "postponedCount": {
+                                                    "type": "integer"
+                                                },
+                                                "status": {
+                                                    "type": "string"
+                                                },
+                                                "state": {
+                                                    "type": "string"
+                                                },
+                                                "daysLeft": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "daysSince": {
+                                                    "type": "integer"
+                                                },
+                                                "counter": {
+                                                    "anyOf": [
+                                                        {
+                                                            "type": "object",
+                                                            "properties": {
+                                                                "mode": {
+                                                                    "type": "string",
+                                                                    "const": "early"
+                                                                },
+                                                                "value": {
+                                                                    "type": "number"
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "mode",
+                                                                "value"
+                                                            ]
+                                                        },
+                                                        {
+                                                            "type": "object",
+                                                            "properties": {
+                                                                "mode": {
+                                                                    "type": "string",
+                                                                    "const": "ontime"
+                                                                },
+                                                                "value": {
+                                                                    "type": "null"
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "mode",
+                                                                "value"
+                                                            ]
+                                                        },
+                                                        {
+                                                            "type": "object",
+                                                            "properties": {
+                                                                "mode": {
+                                                                    "type": "string",
+                                                                    "const": "late"
+                                                                },
+                                                                "value": {
+                                                                    "type": "integer"
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "mode",
+                                                                "value"
+                                                            ]
+                                                        },
+                                                        {
+                                                            "type": "object",
+                                                            "properties": {
+                                                                "mode": {
+                                                                    "type": "string",
+                                                                    "const": "took"
+                                                                },
+                                                                "value": {}
+                                                            },
+                                                            "required": [
+                                                                "mode",
+                                                                "value"
+                                                            ]
+                                                        },
+                                                        {
+                                                            "type": "object",
+                                                            "properties": {
+                                                                "mode": {
+                                                                    "type": "string",
+                                                                    "const": "closed"
+                                                                },
+                                                                "value": {
+                                                                    "type": "null"
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "mode",
+                                                                "value"
+                                                            ]
+                                                        },
+                                                        {
+                                                            "type": "object",
+                                                            "properties": {
+                                                                "mode": {
+                                                                    "type": "string",
+                                                                    "const": "since"
+                                                                },
+                                                                "value": {
+                                                                    "type": "integer"
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "mode",
+                                                                "value"
+                                                            ]
+                                                        },
+                                                        {
+                                                            "type": "object",
+                                                            "properties": {
+                                                                "mode": {
+                                                                    "type": "string",
+                                                                    "const": "left"
+                                                                },
+                                                                "value": {
+                                                                    "type": [
+                                                                        "integer",
+                                                                        "null"
+                                                                    ]
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "mode",
+                                                                "value"
+                                                            ]
+                                                        },
+                                                        {
+                                                            "type": "object",
+                                                            "properties": {
+                                                                "mode": {
+                                                                    "type": "string",
+                                                                    "const": "today"
+                                                                },
+                                                                "value": {
+                                                                    "type": "integer",
+                                                                    "const": 0
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "mode",
+                                                                "value"
+                                                            ]
+                                                        },
+                                                        {
+                                                            "type": "object",
+                                                            "properties": {
+                                                                "mode": {
+                                                                    "type": "string",
+                                                                    "const": "overdue"
+                                                                },
+                                                                "value": {
+                                                                    "type": "number"
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "mode",
+                                                                "value"
+                                                            ]
+                                                        }
+                                                    ]
+                                                },
+                                                "keptLate": {
+                                                    "type": "boolean"
+                                                },
+                                                "resolvedAt": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "target": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "properties": {
+                                                        "value": {
+                                                            "type": [
+                                                                "number",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "unit": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "baseline": {
+                                                            "type": [
+                                                                "number",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "baselineNote": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "current": {
+                                                            "type": [
+                                                                "number",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "currentOn": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "percent": {
+                                                            "type": "integer"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "value",
+                                                        "unit",
+                                                        "baseline",
+                                                        "baselineNote",
+                                                        "current",
+                                                        "currentOn",
+                                                        "percent"
+                                                    ]
+                                                },
+                                                "votingOpen": {
+                                                    "type": "boolean"
+                                                },
+                                                "summary": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "quote": {
+                                                    "type": "string"
+                                                },
+                                                "quoteIsVerbatim": {
+                                                    "type": "boolean"
+                                                },
+                                                "statementVenue": {
+                                                    "type": "string"
+                                                },
+                                                "deadlineReasoning": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "governorateNames": {
+                                                    "type": "array",
+                                                    "items": {}
+                                                },
+                                                "speakerXHandle": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "sources": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "integer"
+                                                            },
+                                                            "url": {
+                                                                "type": "string"
+                                                            },
+                                                            "outlet": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "type": {
+                                                                "type": "string"
+                                                            },
+                                                            "publishedDate": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "language": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "archiveUrl": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "screenshotUrl": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "videoTimestamp": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "isPrimary": {
+                                                                "type": "boolean"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "url",
+                                                            "outlet",
+                                                            "type",
+                                                            "publishedDate",
+                                                            "language",
+                                                            "archiveUrl",
+                                                            "screenshotUrl",
+                                                            "videoTimestamp",
+                                                            "isPrimary"
+                                                        ]
+                                                    }
+                                                },
+                                                "updates": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "integer"
+                                                            },
+                                                            "type": {
+                                                                "type": "string"
+                                                            },
+                                                            "happenedOn": {
+                                                                "type": "string"
+                                                            },
+                                                            "body": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "statusFrom": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "statusTo": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "value": {
+                                                                "type": [
+                                                                    "number",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "sourceUrl": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "archiveUrl": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "type",
+                                                            "happenedOn",
+                                                            "body",
+                                                            "statusFrom",
+                                                            "statusTo",
+                                                            "value",
+                                                            "sourceUrl",
+                                                            "archiveUrl"
+                                                        ]
+                                                    }
+                                                },
+                                                "restates": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "properties": {
+                                                        "number": {
+                                                            "type": [
+                                                                "integer",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "title": {
+                                                            "type": "string"
+                                                        },
+                                                        "state": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "number",
+                                                        "title",
+                                                        "state"
+                                                    ]
+                                                },
+                                                "restatedBy": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "properties": {
+                                                        "number": {
+                                                            "type": [
+                                                                "integer",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "title": {
+                                                            "type": "string"
+                                                        },
+                                                        "state": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "number",
+                                                        "title",
+                                                        "state"
+                                                    ]
+                                                },
+                                                "relatedPromises": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "number": {
+                                                                "type": [
+                                                                    "integer",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "title": {
+                                                                "type": "string"
+                                                            },
+                                                            "state": {
+                                                                "type": "string"
+                                                            },
+                                                            "speakerName": {
+                                                                "type": "string"
+                                                            },
+                                                            "statementDate": {
+                                                                "type": "string"
+                                                            },
+                                                            "deadlineDate": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "number",
+                                                            "title",
+                                                            "state",
+                                                            "speakerName",
+                                                            "statementDate",
+                                                            "deadlineDate"
+                                                        ]
+                                                    }
+                                                },
+                                                "votes": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "yes": {
+                                                            "type": "integer"
+                                                        },
+                                                        "no": {
+                                                            "type": "integer"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "yes",
+                                                        "no"
+                                                    ]
+                                                },
+                                                "publishedAt": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "updatedAt": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "id",
+                                                "number",
+                                                "title",
+                                                "speaker",
+                                                "coSpeakers",
+                                                "institution",
+                                                "sector",
+                                                "isNational",
+                                                "governorates",
+                                                "tags",
+                                                "statementDate",
+                                                "deadlineDate",
+                                                "deadlineWording",
+                                                "originalDeadlineDate",
+                                                "originalDeadlineWording",
+                                                "postponedCount",
+                                                "status",
+                                                "state",
+                                                "daysLeft",
+                                                "daysSince",
+                                                "counter",
+                                                "keptLate",
+                                                "resolvedAt",
+                                                "target",
+                                                "votingOpen",
+                                                "summary",
+                                                "quote",
+                                                "quoteIsVerbatim",
+                                                "statementVenue",
+                                                "deadlineReasoning",
+                                                "governorateNames",
+                                                "speakerXHandle",
+                                                "sources",
+                                                "updates",
+                                                "restates",
+                                                "restatedBy",
+                                                "relatedPromises",
+                                                "votes",
+                                                "publishedAt",
+                                                "updatedAt"
+                                            ]
                                         },
                                         "meta": {
                                             "type": "object",
@@ -34751,15 +36778,22 @@
                                                 ]
                                             },
                                             "colorIndex": {
+                                                "type": "integer"
+                                            },
+                                            "priceOld": {
                                                 "type": [
                                                     "integer",
                                                     "null"
                                                 ]
                                             },
-                                            "priceOld": {},
-                                            "priceNew": {},
+                                            "priceNew": {
+                                                "type": [
+                                                    "integer",
+                                                    "null"
+                                                ]
+                                            },
                                             "stopsCount": {
-                                                "type": "integer"
+                                                "type": "string"
                                             }
                                         },
                                         "required": [
@@ -37641,21 +39675,7 @@
                                                 },
                                                 "sources": {
                                                     "type": "array",
-                                                    "items": {
-                                                        "type": "object",
-                                                        "properties": {
-                                                            "title": {
-                                                                "type": "string"
-                                                            },
-                                                            "url": {
-                                                                "type": "string"
-                                                            }
-                                                        },
-                                                        "required": [
-                                                            "title",
-                                                            "url"
-                                                        ]
-                                                    }
+                                                    "items": {}
                                                 }
                                             },
                                             "required": [

@@ -5845,7 +5845,22 @@ export interface operations {
                 content: {
                     "application/json": {
                         suggestions: {
-                            [key: string]: unknown;
+                            id: number;
+                            module: string;
+                            kind: string;
+                            target_id: string | null;
+                            target_label: string | null;
+                            target_edit_url: string | null;
+                            title: string;
+                            payload: unknown[];
+                            details: string;
+                            source_url: string | null;
+                            status: string;
+                            submitter_name: string;
+                            reviewer_name: string | null;
+                            reviewed_at: string | null;
+                            resolution_note: string | null;
+                            created_at: string | null;
                         }[];
                         counts: {
                             pending: number;
@@ -6011,7 +6026,22 @@ export interface operations {
                 content: {
                     "application/json": {
                         suggestions: {
-                            [key: string]: unknown;
+                            id: number;
+                            module: string;
+                            kind: string;
+                            target_id: string | null;
+                            target_label: string | null;
+                            target_edit_url: string | null;
+                            title: string;
+                            payload: unknown[];
+                            details: string;
+                            source_url: string | null;
+                            status: string;
+                            submitter_name: string;
+                            reviewer_name: string | null;
+                            reviewed_at: string | null;
+                            resolution_note: string | null;
+                            created_at: string | null;
                         }[];
                         counts: {
                             pending: number;
@@ -6177,7 +6207,22 @@ export interface operations {
                 content: {
                     "application/json": {
                         suggestions: {
-                            [key: string]: unknown;
+                            id: number;
+                            module: string;
+                            kind: string;
+                            target_id: string | null;
+                            target_label: string | null;
+                            target_edit_url: string | null;
+                            title: string;
+                            payload: unknown[];
+                            details: string;
+                            source_url: string | null;
+                            status: string;
+                            submitter_name: string;
+                            reviewer_name: string | null;
+                            reviewed_at: string | null;
+                            resolution_note: string | null;
+                            created_at: string | null;
                         }[];
                         counts: {
                             pending: number;
@@ -6343,7 +6388,22 @@ export interface operations {
                 content: {
                     "application/json": {
                         suggestions: {
-                            [key: string]: unknown;
+                            id: number;
+                            module: string;
+                            kind: string;
+                            target_id: string | null;
+                            target_label: string | null;
+                            target_edit_url: string | null;
+                            title: string;
+                            payload: unknown[];
+                            details: string;
+                            source_url: string | null;
+                            status: string;
+                            submitter_name: string;
+                            reviewer_name: string | null;
+                            reviewed_at: string | null;
+                            resolution_note: string | null;
+                            created_at: string | null;
                         }[];
                         counts: {
                             pending: number;
@@ -7107,21 +7167,48 @@ export interface operations {
                     "application/json": {
                         data: {
                             governorates: {
-                                [key: string]: unknown;
+                                id: string;
+                                name_ar: string;
+                                name_en: string;
+                                pcode: string;
+                                national_id_prefix: string;
+                                centre_ar: string;
+                                area_sqkm: number | null;
+                                icon_path: string | null;
+                                landmark_ar: string | null;
+                                population: {
+                                    value: number;
+                                    year: string | null;
+                                    source_url: string | null;
+                                    note: string | null;
+                                } | null;
                             }[];
                             populationMeta: {
-                                year: string | null;
-                                source_url: string | null;
-                                note: string | null;
-                                total: number;
+                                year: null;
+                                source_url: null;
+                                note: null;
+                                /** @constant */
+                                total: 0;
                             } | null;
                             svgMap: {
-                                [key: string]: unknown;
+                                viewBox: string;
+                                width: number;
+                                height: number;
+                                shapes: {
+                                    id: string;
+                                    name_ar: string;
+                                    path: string;
+                                    label_x: number;
+                                    label_y: number;
+                                }[];
                             };
                             iconCredit: {
-                                name_ar: string;
-                                x_url: string;
-                                instagram_url: string;
+                                /** @constant */
+                                name_ar: "ولاء";
+                                /** @constant */
+                                x_url: "https://x.com/walaa_akdesign";
+                                /** @constant */
+                                instagram_url: "https://www.instagram.com/walaa_akdesign/";
                             };
                         };
                         meta: {
@@ -10590,12 +10677,155 @@ export interface operations {
                 content: {
                     "application/json": {
                         total_pending: number;
-                        sections: {
-                            [key: string]: unknown;
-                        }[];
-                        items: {
-                            [key: string]: unknown;
-                        }[];
+                        sections: unknown[];
+                        items: ({
+                            uid: string;
+                            section: string;
+                            /** @enum {string} */
+                            item_type: "directory_add" | "directory_edit";
+                            record_id: string;
+                            title: string;
+                            subtitle: string;
+                            details: string;
+                            payload: unknown[];
+                            source_url: string;
+                            submitter_name: string;
+                            created_at: string | null;
+                            section_admin_url: string;
+                            item_admin_url: string | null;
+                            action_meta: {
+                                module: string;
+                            };
+                        } | {
+                            uid: string;
+                            /** @constant */
+                            section: "promises";
+                            /** @constant */
+                            item_type: "promise_suggestion";
+                            record_id: string;
+                            title: string;
+                            subtitle: string | null;
+                            details: string;
+                            payload: unknown[];
+                            source_url: null;
+                            submitter_name: string | "مستخدم";
+                            created_at: string | null;
+                            /** @constant */
+                            section_admin_url: "/admin/promises/review";
+                            item_admin_url: string;
+                            action_meta: {
+                                sources_count: number;
+                                speaker_pending: boolean;
+                            };
+                        } | {
+                            uid: string;
+                            /** @constant */
+                            section: "promises";
+                            /** @constant */
+                            item_type: "promise_speaker";
+                            record_id: string;
+                            title: string;
+                            subtitle: string | "بلا منصب محدد";
+                            details: null;
+                            payload: {
+                                promises_count: number;
+                            };
+                            source_url: null;
+                            submitter_name: string | ("مستخدم" | "زائر");
+                            created_at: string | null;
+                            /** @constant */
+                            section_admin_url: "/admin/promises/review";
+                            /** @constant */
+                            item_admin_url: "/admin/promises/review";
+                            action_meta: string[];
+                        } | {
+                            uid: string;
+                            /** @constant */
+                            section: "promises";
+                            /** @enum {string} */
+                            item_type: "promise_report_error" | "promise_report_progress";
+                            record_id: string;
+                            title: string | "بلاغ على وعد";
+                            /** @enum {string} */
+                            subtitle: "بلاغ خطأ" | "تحديث تقدّم";
+                            details: string;
+                            payload: string[];
+                            source_url: string;
+                            submitter_name: string | "مستخدم محذوف";
+                            created_at: string | null;
+                            /** @constant */
+                            section_admin_url: "/admin/promises/review";
+                            item_admin_url: string | "/admin/promises/review";
+                            action_meta: {
+                                report_kind: string;
+                            };
+                        } | {
+                            uid: string;
+                            /** @constant */
+                            section: "places";
+                            /** @constant */
+                            item_type: "place_submission";
+                            record_id: string;
+                            title: string;
+                            subtitle: null;
+                            details: string;
+                            payload: unknown[];
+                            source_url: null;
+                            submitter_name: string | "مستخدم محذوف";
+                            created_at: string | null;
+                            /** @constant */
+                            section_admin_url: "/admin/places";
+                            /** @constant */
+                            item_admin_url: "/admin/places";
+                            action_meta: {
+                                place_category: string;
+                            };
+                        } | {
+                            uid: string;
+                            /** @constant */
+                            section: "places";
+                            /** @constant */
+                            item_type: "place_report";
+                            record_id: string;
+                            title: string | "مكان في مشوار";
+                            subtitle: null;
+                            details: string;
+                            payload: {
+                                report_reason: string;
+                            };
+                            source_url: null;
+                            submitter_name: string | "مستخدم محذوف";
+                            created_at: string | null;
+                            /** @constant */
+                            section_admin_url: "/admin/places";
+                            /** @constant */
+                            item_admin_url: "/admin/places";
+                            action_meta: {
+                                report_reason: string;
+                                place_status: string | "approved";
+                            };
+                        } | {
+                            uid: string;
+                            /** @constant */
+                            section: "transit";
+                            /** @enum {string} */
+                            item_type: "transit_route_edit" | "transit_new_route";
+                            record_id: string;
+                            title: string;
+                            subtitle: string | null;
+                            details: string;
+                            payload: unknown[];
+                            source_url: null;
+                            submitter_name: string | "مساهم مجهول";
+                            created_at: string | null;
+                            /** @constant */
+                            section_admin_url: "/admin/transit";
+                            item_admin_url: string;
+                            action_meta: {
+                                city_id: string;
+                                is_edit: boolean;
+                            };
+                        })[];
                         generated_at: string;
                     };
                 };
@@ -10800,10 +11030,22 @@ export interface operations {
                             };
                             official_accounts: {
                                 primary: {
-                                    [key: string]: unknown;
+                                    id: string;
+                                    name_ar: string;
+                                    name_en: string;
+                                    description_ar: string | null;
+                                    image: string | null;
+                                    socials: string;
+                                    syofficial_url: string;
                                 } | null;
                                 affiliated: {
-                                    [key: string]: unknown;
+                                    id: string;
+                                    name_ar: string;
+                                    name_en: string;
+                                    description_ar: string | null;
+                                    image: string | null;
+                                    socials: string;
+                                    syofficial_url: string;
                                 }[];
                             };
                             gov_apps: {
@@ -15029,7 +15271,11 @@ export interface operations {
                 content: {
                     "application/json": {
                         data: {
-                            sectors: string;
+                            sectors: {
+                                id: string;
+                                label: string;
+                                icon: string | null;
+                            }[];
                             governorates: {
                                 id: string;
                                 label: string;
@@ -15101,7 +15347,156 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        data: unknown[];
+                        data: {
+                            id: string;
+                            number: number | null;
+                            title: string;
+                            speaker: {
+                                id: string;
+                                name: string;
+                                title: string | null;
+                                image: string | null;
+                                officialSlug: string | null;
+                            };
+                            coSpeakers: {
+                                id: string;
+                                name: string;
+                                title: string | null;
+                                image: string | null;
+                                xHandle: string | null;
+                                officialSlug: string | null;
+                            }[];
+                            institution: {
+                                id: string;
+                                name: string;
+                            } | null;
+                            sector: {
+                                id: string;
+                                label: string;
+                                icon: string | null;
+                            } | null;
+                            isNational: boolean;
+                            governorates: {
+                                [key: string]: unknown;
+                            };
+                            tags: {
+                                [key: string]: unknown;
+                            };
+                            statementDate: string;
+                            deadlineDate: string | null;
+                            deadlineWording: string | null;
+                            originalDeadlineDate: string | null;
+                            originalDeadlineWording: string | null;
+                            postponedCount: number;
+                            status: string;
+                            state: string;
+                            daysLeft: number | null;
+                            daysSince: number;
+                            counter: {
+                                /** @constant */
+                                mode: "early";
+                                value: number;
+                            } | {
+                                /** @constant */
+                                mode: "ontime";
+                                value: null;
+                            } | {
+                                /** @constant */
+                                mode: "late";
+                                value: number;
+                            } | {
+                                /** @constant */
+                                mode: "took";
+                                value: unknown;
+                            } | {
+                                /** @constant */
+                                mode: "closed";
+                                value: null;
+                            } | {
+                                /** @constant */
+                                mode: "since";
+                                value: number;
+                            } | {
+                                /** @constant */
+                                mode: "left";
+                                value: number | null;
+                            } | {
+                                /** @constant */
+                                mode: "today";
+                                /** @constant */
+                                value: 0;
+                            } | {
+                                /** @constant */
+                                mode: "overdue";
+                                value: number;
+                            };
+                            keptLate: boolean;
+                            resolvedAt: string | null;
+                            target: {
+                                value: number | null;
+                                unit: string | null;
+                                baseline: number | null;
+                                baselineNote: string | null;
+                                current: number | null;
+                                currentOn: string | null;
+                                percent: number;
+                            } | null;
+                            votingOpen: boolean;
+                            summary: string | null;
+                            quote: string;
+                            quoteIsVerbatim: boolean;
+                            statementVenue: string;
+                            deadlineReasoning: string | null;
+                            governorateNames: unknown[];
+                            speakerXHandle: string | null;
+                            sources: {
+                                id: number;
+                                url: string;
+                                outlet: string | null;
+                                type: string;
+                                publishedDate: string | null;
+                                language: string | null;
+                                archiveUrl: string | null;
+                                screenshotUrl: string | null;
+                                videoTimestamp: string | null;
+                                isPrimary: boolean;
+                            }[];
+                            updates: {
+                                id: number;
+                                type: string;
+                                happenedOn: string;
+                                body: string | null;
+                                statusFrom: string | null;
+                                statusTo: string | null;
+                                value: number | null;
+                                sourceUrl: string | null;
+                                archiveUrl: string | null;
+                            }[];
+                            restates: {
+                                number: number | null;
+                                title: string;
+                                state: string;
+                            } | null;
+                            restatedBy: {
+                                number: number | null;
+                                title: string;
+                                state: string;
+                            } | null;
+                            relatedPromises: {
+                                number: number | null;
+                                title: string;
+                                state: string;
+                                speakerName: string;
+                                statementDate: string;
+                                deadlineDate: string | null;
+                            }[];
+                            votes: {
+                                yes: number;
+                                no: number;
+                            };
+                            publishedAt: string | null;
+                            updatedAt: string | null;
+                        };
                         meta: {
                             number: number | null;
                         };
@@ -16231,10 +16626,10 @@ export interface operations {
                         cityId: string;
                         nameAr: string;
                         nameEn: string | null;
-                        colorIndex: number | null;
-                        priceOld: unknown;
-                        priceNew: unknown;
-                        stopsCount: number;
+                        colorIndex: number;
+                        priceOld: number | null;
+                        priceNew: number | null;
+                        stopsCount: string;
                     }[];
                 };
             };
@@ -17392,10 +17787,7 @@ export interface operations {
                                 threatened: number;
                                 sources: number;
                             };
-                            sources: {
-                                title: string;
-                                url: string;
-                            }[];
+                            sources: unknown[];
                         };
                         meta: {
                             count: number;

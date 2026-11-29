@@ -4,6 +4,8 @@ use App\Models\GovtOfficial;
 use App\Models\Promise;
 use App\Models\PromiseSpeaker;
 use App\Models\User;
+use App\Services\Promises\PromiseEditor;
+use App\Support\Auth\Actor;
 
 /*
 |--------------------------------------------------------------------------
@@ -44,6 +46,28 @@ describe('GovtCvs', function () {
 });
 
 describe('Promises', function () {
+    it('documents the public reads', function (string $url, string $path) {
+        $promise = Promise::factory()->published()->create();
+        // A sourced verdict and a note, so the detail's sources and update
+        // log have rows for their item schemas to be checked against.
+        $editor = app(PromiseEditor::class);
+        $editor->changeStatus(Actor::system(), $promise, 'in_progress', ['happened_on' => now()->format('Y-m-d'), 'source_url' => 'https://example.com/v']);
+        $editor->addUpdate(Actor::system(), $promise, ['type' => 'note', 'happened_on' => now()->format('Y-m-d'), 'body' => 'ملاحظة']);
+        $url = str_replace('{number}', (string) $promise->number, $url);
+
+        $res = $this->getJson($url)->assertOk();
+
+        expect($res->json('data'))->not->toBeEmpty();
+        if ($path === '/v1/promises/{number}') {
+            expect($res->json('data.sources'))->not->toBeEmpty()->and($res->json('data.updates'))->toHaveCount(2);
+        }
+        assertMatchesContract($res, 'GET', $path);
+    })->with([
+        'list' => ['/api/v1/promises', '/v1/promises'],
+        'options' => ['/api/v1/promises/options', '/v1/promises/options'],
+        'one promise' => ['/api/v1/promises/{number}', '/v1/promises/{number}'],
+    ]);
+
     it('documents the vote tally', function () {
         $promise = Promise::factory()->published()->create();
         $res = $this->postJson("/api/v1/promises/{$promise->number}/vote", ['believes' => true, 'device_id' => 'dev-1'])->assertOk();

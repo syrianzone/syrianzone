@@ -89,4 +89,26 @@ final class Actor
 
         return $this->user->hasPermission($capability);
     }
+
+    /**
+     * The same rule, for a capability limited by governorate (transit): the
+     * capability must hold in that governorate, under the user's (and for an
+     * agent, the token's) transit scope.
+     */
+    public function canInCity(string $capability, ?string $cityId): bool
+    {
+        if ($this->channel === self::CHANNEL_SYSTEM) {
+            return true;
+        }
+
+        if ($this->user === null || $this->user->is_banned) {
+            return false;
+        }
+
+        if ($this->agent !== null) {
+            return $this->agent->canInCity($capability, $cityId);
+        }
+
+        return $this->user->hasPermissionInCity($capability, $cityId);
+    }
 }

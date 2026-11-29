@@ -5,6 +5,7 @@ use App\Models\RouteDraft;
 use App\Models\Stop;
 use App\Models\User;
 use App\Services\Transit\TransitAdminService;
+use App\Support\Auth\Actor;
 use Illuminate\Support\Facades\DB;
 
 // Submitting an edit to a published route used to take it off the public map
@@ -78,7 +79,7 @@ test('rejecting a suggestion does not republish a route an admin had withdrawn',
         ->assertCreated()
         ->json('id');
 
-    app(TransitAdminService::class)->rejectDraft(RouteDraft::find($draftId), 'لا', null);
+    app(TransitAdminService::class)->rejectDraft(Actor::system(), RouteDraft::find($draftId), 'لا');
 
     expect($route->fresh()->status)->toBe('disapproved');
 });
@@ -104,7 +105,7 @@ test('withdrawing one suggestion does not undo another editor\'s pending withdra
     $this->actingAs($user)->deleteJson("/api/v1/studio/routes/{$suggestionA}")->assertOk();
     expect($route->fresh()->status)->toBe('disapproved');
 
-    app(TransitAdminService::class)->rejectDraft(RouteDraft::find($editB), 'لا', null);
+    app(TransitAdminService::class)->rejectDraft(Actor::system(), RouteDraft::find($editB), 'لا');
     expect($route->fresh()->status)->toBe('published');
 });
 
@@ -120,10 +121,10 @@ test('an admin status change after a withdrawal is not undone when the edit ends
 
     // An admin hides the route, then disapproves it again for their own reasons.
     $service = app(TransitAdminService::class);
-    $service->setRouteStatus($route->fresh(), 'hidden', null);
-    $service->setRouteStatus($route->fresh(), 'disapproved', null);
+    $service->setRouteStatus(Actor::system(), $route->fresh(), 'hidden');
+    $service->setRouteStatus(Actor::system(), $route->fresh(), 'disapproved');
 
-    $service->rejectDraft(RouteDraft::find($edit), 'لا', null);
+    $service->rejectDraft(Actor::system(), RouteDraft::find($edit), 'لا');
     expect($route->fresh()->status)->toBe('disapproved');
 });
 

@@ -6,6 +6,7 @@ use App\Services\Transit\TransitAdminService;
 use App\Services\Transit\TransitPresenter;
 use App\Services\Transit\TransitRules;
 use App\Support\Agents\AgentContext;
+use App\Support\Auth\Actor;
 use App\Support\Permissions\PermissionCatalogue;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
@@ -86,7 +87,9 @@ class UpdateTransitRouteTool extends TransitTool
             'price_old' => 'nullable|integer',
         ]);
 
-        return $this->attempt(function () use ($request, $validated, $context) {
+        $actor = Actor::fromAgent($context);
+
+        return $this->attempt(function () use ($request, $validated, $context, $actor) {
             $service = app(TransitAdminService::class);
             $route = $service->findRoute($validated['route_id']);
 
@@ -102,7 +105,7 @@ class UpdateTransitRouteTool extends TransitTool
                 }
             }
 
-            $updated = $service->updateRoute($route, $data, $context->id());
+            $updated = $service->updateRoute($actor, $route, $data);
 
             return Response::structured([
                 'updated' => true,

@@ -10,6 +10,7 @@ use App\Models\User;
 use App\Services\Transit\TransitAdminService;
 use App\Services\Transit\TransitCache;
 use App\Services\Transit\TransitRules;
+use App\Support\Auth\Actor;
 use App\Support\Permissions\PermissionCatalogue;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -309,9 +310,11 @@ class TransitStudioController extends Controller
 
         DB::transaction(function () use ($draft, $request) {
             // Withdrawing an edit ends its review, exactly as rejecting it
-            // does, so a route it took offline goes back on the map.
+            // does, so a route it took offline goes back on the map. The
+            // contributor holds no transit capability; canEditDraft() above
+            // is the rule, so this is a trusted call made on their behalf.
             if ($draft->route_id) {
-                app(TransitAdminService::class)->restoreLinkedRoute($draft, $request->user()?->id);
+                app(TransitAdminService::class)->restoreLinkedRoute(Actor::system($request->user()), $draft);
             }
 
             $draft->delete();

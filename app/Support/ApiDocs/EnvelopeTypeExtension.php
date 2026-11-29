@@ -24,9 +24,6 @@ use Illuminate\Http\JsonResponse;
  * `included` and `meta` (optional, present only when non-empty) the types of
  * theirs. For paginated(), `data` is a list of the paginator's items and
  * `meta.pagination` its position.
- *
- * The `legacy` keys are left out on purpose: they are the deprecated shape,
- * kept for one release while clients move, and not part of the contract.
  */
 final class EnvelopeTypeExtension implements StaticMethodReturnTypeExtension
 {
@@ -66,8 +63,7 @@ final class EnvelopeTypeExtension implements StaticMethodReturnTypeExtension
 
     /**
      * Envelope::paginated(): `data` is a list of the paginator's items and
-     * `meta.pagination` its position. The paginator's own keys, kept beside
-     * `data` for one release, are left out like `legacy`.
+     * `meta.pagination` its position.
      */
     private function paginated(StaticMethodCallEvent $event): Type
     {

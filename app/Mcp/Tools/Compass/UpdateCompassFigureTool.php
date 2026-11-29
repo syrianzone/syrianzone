@@ -4,7 +4,9 @@ namespace App\Mcp\Tools\Compass;
 
 use App\Mcp\Tools\AuditedTool;
 use App\Models\CompassFigure;
+use App\Services\Compass\CompassEditor;
 use App\Support\Agents\AgentContext;
+use App\Support\Auth\Actor;
 use App\Support\Compass\CompassStats;
 use App\Support\Permissions\PermissionCatalogue;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
@@ -81,7 +83,7 @@ class UpdateCompassFigureTool extends AuditedTool
             'positions' => ['sometimes', 'array'],
             'positions.*' => ['nullable', 'numeric', 'min:-1', 'max:1'],
             'image_url' => ['sometimes', 'nullable', 'string', 'url:http,https', 'max:2048'],
-            'image_path' => ['sometimes', 'nullable', 'string', 'max:1024', 'regex:/^(?:compass|images\/compass)\/(?!.*\.\.)[A-Za-z0-9._-]+(?:\/[A-Za-z0-9._-]+)*$/'],
+            'image_path' => ['sometimes', 'nullable', 'string', 'max:1024', 'regex:'.CompassEditor::IMAGE_PATH_PATTERN],
             'enabled' => ['sometimes', 'boolean'],
             'sort_order' => ['sometimes', 'integer', 'min:0', 'max:100000'],
         ]);
@@ -94,33 +96,18 @@ class UpdateCompassFigureTool extends AuditedTool
         }
 
         if (array_key_exists('positions', $validated)) {
-            $updates['positions'] = $this->normalizePositions($validated['positions']);
+            $updates['positions'] = CompassEditor::positions($validated['positions']);
         }
 
         if ($updates === []) {
             return Response::error('Provide at least one field to update.');
         }
 
-        $figure->update($updates);
+        $figure = app(CompassEditor::class)->updateFigure(Actor::fromAgent($context), $figure, $updates);
 
         return Response::structured([
             'updated' => true,
-            'figure' => $figure->fresh()->toAdminPayload(),
+            'figure' => $figure->toAdminPayload(),
         ]);
-    }
-
-    /**
-     * @param  array<string, mixed>  $input
-     * @return array<string, float|null>
-     */
-    private function normalizePositions(array $input): array
-    {
-        $positions = [];
-        foreach (CompassStats::AXIS_IDS as $axis) {
-            $value = $input[$axis] ?? null;
-            $positions[$axis] = ($value === '' || $value === null) ? null : round((float) $value, 4);
-        }
-
-        return $positions;
     }
 }

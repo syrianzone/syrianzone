@@ -4,10 +4,11 @@ namespace App\Mcp\Tools\Compass;
 
 use App\Mcp\Tools\AuditedTool;
 use App\Models\CompassFigure;
+use App\Services\Compass\CompassEditor;
 use App\Support\Agents\AgentContext;
+use App\Support\Auth\Actor;
 use App\Support\Permissions\PermissionCatalogue;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
-use Illuminate\Support\Facades\Storage;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
 use Laravel\Mcp\ResponseFactory;
@@ -48,25 +49,8 @@ class DeleteCompassFigureTool extends AuditedTool
             return Response::error("Compass figure #{$validated['id']} was not found. Call list-compass-figures to see valid ids.");
         }
 
-        $imagePath = $figure->image_path;
-        $figure->delete();
-
-        if (
-            is_string($imagePath)
-            && preg_match('/^(?:compass|images\/compass)\/(?!.*\.\.)[A-Za-z0-9._-]+(?:\/[A-Za-z0-9._-]+)*$/', $imagePath) === 1
-            && ! CompassFigure::where('image_path', $imagePath)->exists()
-        ) {
-            try {
-                $useR2 = config('filesystems.media_disk', 'public') === 'r2'
-                    && ! empty(config('filesystems.disks.r2.bucket'));
-                $disk = str_starts_with($imagePath, 'images/compass/')
-                    ? 'public'
-                    : ($useR2 ? 'r2' : 'public');
-                Storage::disk($disk)->delete($imagePath);
-            } catch (\Throwable $e) {
-                report($e);
-            }
-        }
+        // The portrait goes too, when no other figure still uses it.
+        app(CompassEditor::class)->deleteFigure(Actor::fromAgent($context), $figure);
 
         return Response::structured([
             'deleted' => true,

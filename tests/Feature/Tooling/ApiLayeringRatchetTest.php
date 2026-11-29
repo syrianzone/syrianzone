@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Route;
 | API layering ratchets
 |--------------------------------------------------------------------------
 |
-| Two rules from docs/architecture/api-platform-plan.md that the codebase does
+| Rules from docs/architecture/api-platform-plan.md that the codebase does
 | not meet yet. Each keeps an allow-list of today's exceptions in
 | tests/Fixtures/ratchets/, and fails in both directions:
 |
@@ -136,4 +136,60 @@ it('keeps queries and inline validation out of controllers', function () {
 
     assertRatchet('controller-queries-and-validation.json', $current,
         'Controllers stay thin: queries belong in a service, validation in the module\'s Rules class');
+});
+
+/**
+ * Whether a documented response leaves part of its body untyped: a list whose
+ * items are `{}`, or a body that is an empty or property-less object.
+ */
+function hasUntypedSchema(mixed $node): bool
+{
+    if (! is_array($node)) {
+        return false;
+    }
+
+    if (($node['items'] ?? null) === []) {
+        return true;
+    }
+
+    if (array_key_exists('schema', $node) && in_array($node['schema'], [[], ['type' => 'object']], true)) {
+        return true;
+    }
+
+    foreach ($node as $value) {
+        if (hasUntypedSchema($value)) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+it('documents a type for every public response', function () {
+    $spec = json_decode(File::get(base_path('docs/reference/openapi.json')), true);
+    $current = [];
+
+    foreach ($spec['paths'] as $path => $operations) {
+        if (str_contains($path, '/admin/')) {
+            continue;
+        }
+
+        foreach ($operations as $method => $operation) {
+            if (! in_array($method, ['get', 'post', 'put', 'patch', 'delete'], true)) {
+                continue;
+            }
+
+            $success = array_filter($operation['responses'] ?? [], fn ($code) => str_starts_with((string) $code, '2'), ARRAY_FILTER_USE_KEY);
+
+            if ($success === [] || hasUntypedSchema($success)) {
+                $current[strtoupper($method).' '.$path] = 1;
+            }
+        }
+    }
+
+    assertRatchet(
+        'untyped-public-responses.json',
+        $current,
+        'A public response must document its shape: the public docs are generated from the contract (type it, or give the controller a @response)',
+    );
 });

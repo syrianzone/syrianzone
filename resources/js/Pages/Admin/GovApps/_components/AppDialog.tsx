@@ -1,5 +1,4 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { router } from '@inertiajs/react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/Components/ui/dialog';
 import { Button } from '@/Components/ui/button';
 import { Badge } from '@/Components/ui/badge';
@@ -9,6 +8,7 @@ import { Textarea } from '@/Components/ui/textarea';
 import { Switch } from '@/Components/ui/switch';
 import { Plus, Smartphone, Trash2, Upload } from 'lucide-react';
 import { notify } from '@/Lib/notify';
+import { adminWrite } from '@/Lib/useJsonForm';
 import type { GovApp, GovAppFaq, GovAppNoticeTone, OfficialEntityOption } from '@/Domain/govapps/types';
 
 interface AppDialogProps {
@@ -202,24 +202,15 @@ export default function AppDialog({ open, onOpenChange, app, officialEntities = 
             formData.append('icon_file', iconFile);
         }
 
+        // A PUT carrying a file goes as POST with Laravel's `_method` override.
         if (isEdit) {
             formData.append('_method', 'PUT');
-            router.post(`/api/v1/admin/govapps/${app.id}`, formData, {
-                onSuccess: () => {
-                    setProcessing(false);
-                    onOpenChange(false);
-                },
-                onError: handleError,
-            });
-        } else {
-            router.post('/api/v1/admin/govapps', formData, {
-                onSuccess: () => {
-                    setProcessing(false);
-                    onOpenChange(false);
-                },
-                onError: handleError,
-            });
         }
+
+        void adminWrite('post', isEdit ? `/api/v1/admin/govapps/${app.id}` : '/api/v1/admin/govapps', formData, {
+            onSuccess: () => onOpenChange(false),
+            onFieldErrors: handleError,
+        }).finally(() => setProcessing(false));
     };
 
     return (

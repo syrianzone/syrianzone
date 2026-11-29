@@ -22,6 +22,8 @@ type FormData_ = Record<string, FormValue>;
 
 export interface SubmitOptions<R> {
   onSuccess?: (written: R) => void;
+  /** For adminWrite(): receive a 422's field messages instead of a toast. */
+  onFieldErrors?: (errors: Record<string, string>) => void;
   /** Inertia props to reload after a write; all of them by default. */
   only?: string[];
 }
@@ -100,7 +102,10 @@ export function useJsonForm<T extends FormData_>(initial: T) {
   };
 }
 
-/** A one-off admin write with no form behind it (a delete button), answered the same way. */
+/**
+ * A one-off admin write answered the same way: a delete button, or a dialog that
+ * builds its own body (FormData) and shows its own field errors.
+ */
 export async function adminWrite<R = unknown>(method: 'post' | 'put' | 'delete', url: string, body?: unknown, options: SubmitOptions<R> = {}): Promise<boolean> {
   try {
     const res = await api[method]<ApiEnvelope<R, Record<string, never>, { message?: string }>>(url, body);
@@ -110,7 +115,8 @@ export async function adminWrite<R = unknown>(method: 'post' | 'put' | 'delete',
 
     return true;
   } catch (err) {
-    notify.error(apiErrorMessage(err));
+    if (options.onFieldErrors && apiErrorStatus(err) === 422) options.onFieldErrors(apiFieldErrors(err));
+    else notify.error(apiErrorMessage(err));
 
     return false;
   }

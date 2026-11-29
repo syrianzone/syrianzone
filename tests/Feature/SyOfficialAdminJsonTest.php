@@ -94,3 +94,14 @@ it('returns a Phonebook category as data too, since the shared category dialog w
 
     assertMatchesContract($res, 'POST', '/v1/admin/phonebook/categories');
 });
+
+it('sends an entity with no social links as an empty object, never an empty list', function () {
+    $category = OfficialCategory::factory()->create();
+
+    $res = $this->actingAs($this->admin)->postJson("{$this->base}/entities", [
+        'id' => 'gov-empty', 'category_id' => $category->id, 'name' => 'Empty', 'name_ar' => 'فارغة',
+    ])->assertCreated();
+
+    expect($res->getContent())->toContain('"socials":{}');
+    assertMatchesContract($res, 'POST', '/v1/admin/syofficial/entities');
+});

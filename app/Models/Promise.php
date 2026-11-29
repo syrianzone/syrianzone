@@ -308,16 +308,26 @@ class Promise extends Model
             && $this->resolved_at->format('Y-m-d') > $this->deadline_date->format('Y-m-d');
     }
 
-    /** @return array<int, string> */
+    /** @return list<string> */
     public function governorates(): array
     {
-        return $this->governorateRows->pluck('governorate')->all();
+        $values = [];
+        foreach ($this->governorateRows as $row) {
+            $values[] = (string) $row->governorate;
+        }
+
+        return $values;
     }
 
-    /** @return array<int, string> */
+    /** @return list<string> */
     public function tags(): array
     {
-        return $this->tagRows->pluck('tag')->all();
+        $values = [];
+        foreach ($this->tagRows as $row) {
+            $values[] = (string) $row->tag;
+        }
+
+        return $values;
     }
 
     /**

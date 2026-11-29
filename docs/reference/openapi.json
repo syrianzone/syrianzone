@@ -17145,7 +17145,8 @@
                                         "items": {
                                             "type": "string",
                                             "maxLength": 64
-                                        }
+                                        },
+                                        "maxItems": 15
                                     },
                                     "portrait_url": {
                                         "type": [
@@ -17514,7 +17515,8 @@
                                         "items": {
                                             "type": "string",
                                             "maxLength": 64
-                                        }
+                                        },
+                                        "maxItems": 15
                                     },
                                     "portrait_url": {
                                         "type": [

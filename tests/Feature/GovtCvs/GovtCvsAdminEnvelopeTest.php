@@ -108,6 +108,78 @@ it('returns null data and the refreshed official when a record is deleted', func
         ->and($res->json('success'))->toBeTrue();
 });
 
+it('returns an updated tenure with the official carrying the change', function () {
+    $id = $this->actingAs($this->admin)
+        ->postJson("{$this->base}/officials/{$this->official->id}/tenures", ['role_title_ar' => 'وزير', 'tier' => 'minister'])
+        ->json('data.id');
+
+    $res = $this->actingAs($this->admin)
+        ->putJson("{$this->base}/tenures/{$id}", ['role_title_ar' => 'وزير الاقتصاد'])
+        ->assertOk();
+
+    expect($res->json('data.id'))->toBe($id)
+        ->and($res->json('data.role_title_ar'))->toBe('وزير الاقتصاد')
+        ->and(collect($res->json('included.official.tenures'))->firstWhere('id', $id)['role_title_ar'])->toBe('وزير الاقتصاد')
+        ->and($res->json('tenure'))->toBe($res->json('data'))
+        ->and($res->json('official'))->toBe($res->json('included.official'));
+});
+
+it('returns an updated CV entry with the official carrying the change, then drops it on delete', function () {
+    $id = $this->actingAs($this->admin)
+        ->postJson("{$this->base}/officials/{$this->official->id}/cv-entries", ['section' => 'education', 'title_ar' => 'إجازة'])
+        ->json('data.id');
+
+    $updated = $this->actingAs($this->admin)
+        ->putJson("{$this->base}/cv-entries/{$id}", ['title_ar' => 'ماجستير'])
+        ->assertOk();
+
+    expect($updated->json('data.title_ar'))->toBe('ماجستير')
+        ->and(collect($updated->json('included.official.cv_entries'))->firstWhere('id', $id)['title_ar'])->toBe('ماجستير')
+        ->and($updated->json('cv_entry'))->toBe($updated->json('data'));
+
+    $deleted = $this->actingAs($this->admin)->deleteJson("{$this->base}/cv-entries/{$id}")->assertOk();
+
+    expect($deleted->json('data'))->toBeNull()
+        ->and(collect($deleted->json('included.official.cv_entries'))->pluck('id'))->not->toContain($id)
+        ->and($deleted->json('official'))->toBe($deleted->json('included.official'));
+});
+
+it('drops a deleted source from the included official', function () {
+    $id = $this->actingAs($this->admin)
+        ->postJson("{$this->base}/officials/{$this->official->id}/evidence", ['evidence_type' => 'cv_card', 'source_title_ar' => 'بطاقة'])
+        ->json('data.id');
+
+    $res = $this->actingAs($this->admin)->deleteJson("{$this->base}/evidence/{$id}")->assertOk();
+
+    expect($res->json('data'))->toBeNull()
+        ->and(collect($res->json('included.official.evidence_links'))->pluck('id'))->not->toContain($id);
+});
+
+it('returns the reordered official as data, in the new order', function () {
+    $ids = collect(['أ', 'ب'])->map(fn (string $t) => $this->actingAs($this->admin)
+        ->postJson("{$this->base}/officials/{$this->official->id}/cv-entries", ['section' => 'education', 'title_ar' => $t])
+        ->json('data.id'))->all();
+
+    $res = $this->actingAs($this->admin)
+        ->postJson("{$this->base}/officials/{$this->official->id}/cv-entries/reorder", ['ids' => array_reverse($ids)])
+        ->assertOk();
+
+    expect($res->json('data.id'))->toBe($this->official->id)
+        ->and(collect($res->json('data.cv_entries'))->pluck('id')->all())->toBe(array_reverse($ids))
+        ->and($res->json('official'))->toBe($res->json('data'));
+});
+
+it('returns an updated slot as data', function () {
+    $id = $this->actingAs($this->admin)
+        ->postJson("{$this->base}/slots", ['title_ar' => 'وزير المالية', 'tier' => 'minister'])
+        ->json('data.id');
+
+    $res = $this->actingAs($this->admin)->putJson("{$this->base}/slots/{$id}", ['title_ar' => 'وزير المالية والاقتصاد'])->assertOk();
+
+    expect($res->json('data.title_ar'))->toBe('وزير المالية والاقتصاد')
+        ->and($res->json('slot'))->toBe($res->json('data'));
+});
+
 it('wraps office slots', function () {
     $created = $this->actingAs($this->admin)
         ->postJson("{$this->base}/slots", ['title_ar' => 'وزير المالية', 'tier' => 'minister'])

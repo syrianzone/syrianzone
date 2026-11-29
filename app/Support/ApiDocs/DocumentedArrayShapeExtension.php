@@ -59,14 +59,16 @@ final class DocumentedArrayShapeExtension implements MethodReturnTypeExtension
     }
 
     /**
-     * An array shape that types every field down to the leaves. One loose
+     * An array shape, or a list or map of typed values (`list<string>`), that
+     * types every field down to the leaves. One loose
      * part (`mixed`, a bare `array`, `object`) and the documented shape would
      * carry less than inference does for that part, so the method is left to
      * inference as a whole.
      */
     public static function isCompleteShape(string $type): bool
     {
-        return str_contains($type, 'array{')
-            && preg_match('/\b(mixed|object|iterable)\b|\barray\b(?![<{])/', $type) !== 1;
+        $shaped = str_contains($type, 'array{') || preg_match('/^(list|array)</', $type) === 1;
+
+        return $shaped && preg_match('/\b(mixed|object|iterable)\b|\barray\b(?![<{])/', $type) !== 1;
     }
 }

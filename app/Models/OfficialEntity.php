@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Casts\AsJsonMap;
 use App\Models\Concerns\FoldsSearchColumns;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -32,7 +33,7 @@ class OfficialEntity extends Model
     ];
 
     protected $casts = [
-        'socials' => 'array',
+        'socials' => AsJsonMap::class,
         'is_active' => 'boolean',
         'order_column' => 'integer',
     ];

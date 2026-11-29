@@ -16,4 +16,6 @@ it('trusts only shapes that type every field', function (string $type, bool $tru
     'mixed inside' => ['array{suggestions: array<int, array<string, mixed>>, counts: array{total: int}}', false],
     'a bare array field' => ['array{id: int, data: array}', false],
     'no shape at all' => ['array<string, mixed>', false],
+    'a list of strings' => ['list<string>', true],
+    'a map of strings' => ['array<string, string>', true],
 ]);

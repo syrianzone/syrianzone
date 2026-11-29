@@ -2,12 +2,23 @@
 
 namespace App\Models;
 
+use App\Casts\AsJsonMap;
 use App\Models\Concerns\FoldsSearchColumns;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
 
+/**
+ * The JSON columns as GovAppService writes them:
+ *
+ * @property array<string, string> $links download and web links, keyed by channel (official, android, apple)
+ * @property list<string>|null $features
+ * @property list<string>|null $requirements
+ * @property list<array{q: string, a: string}>|null $faqs
+ * @property array{tone: string, title: string, body: string, expires_at: string|null}|null $notice
+ * @property list<string> $images
+ */
 class GovApp extends Model
 {
     use FoldsSearchColumns, HasFactory, SoftDeletes;
@@ -42,7 +53,7 @@ class GovApp extends Model
     {
         return [
             'images' => 'array',
-            'links' => 'array',
+            'links' => AsJsonMap::class,
             'features' => 'array',
             'requirements' => 'array',
             'faqs' => 'array',

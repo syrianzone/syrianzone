@@ -5,6 +5,7 @@ namespace App\Mcp\Tools\GovtCvs;
 use App\Services\GovtCvs\GovtCvPresenter;
 use App\Services\GovtCvs\GovtTenureTracker;
 use App\Support\Agents\AgentContext;
+use App\Support\Auth\Actor;
 use App\Support\Permissions\PermissionCatalogue;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
@@ -45,12 +46,14 @@ class DeleteGovtTenureTool extends GovtCvsTool
             'official_id' => ['nullable', 'string'],
         ]);
 
-        return $this->attempt(function () use ($validated) {
+        $actor = Actor::fromAgent($context);
+
+        return $this->attempt(function () use ($validated, $actor) {
             $official = ! empty($validated['official_id']) ? $this->findOfficial((string) $validated['official_id']) : null;
             $tenure = $this->findTenure((string) $validated['tenure_id'], $official);
             $official ??= $tenure->official;
 
-            app(GovtTenureTracker::class)->deleteTenure($tenure);
+            app(GovtTenureTracker::class)->deleteTenure($actor, $tenure);
 
             return Response::structured([
                 'deleted' => true,

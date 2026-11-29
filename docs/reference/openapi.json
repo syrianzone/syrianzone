@@ -36238,6 +36238,7 @@
         "/v1/navigation": {
             "get": {
                 "operationId": "v1.navigation.show",
+                "summary": "The site navigation: the sections and tools, their order and grouping",
                 "tags": [
                     "SiteNavigationAdmin"
                 ],
@@ -36266,22 +36267,17 @@
                                 "schema": {
                                     "type": "object",
                                     "properties": {
-                                        "navbarTopCount": {},
+                                        "navbarTopCount": {
+                                            "type": "integer"
+                                        },
                                         "useSeparateNavbarOrder": {
                                             "type": "boolean"
                                         },
                                         "navbarOrder": {
-                                            "anyOf": [
-                                                {
-                                                    "type": "array"
-                                                },
-                                                {
-                                                    "type": "array",
-                                                    "items": {
-                                                        "type": "string"
-                                                    }
-                                                }
-                                            ]
+                                            "type": "array",
+                                            "items": {
+                                                "type": "string"
+                                            }
                                         },
                                         "groups": {
                                             "type": "array",
@@ -36303,7 +36299,190 @@
                                         },
                                         "items": {
                                             "type": "array",
-                                            "items": {}
+                                            "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "string"
+                                                    },
+                                                    "title": {
+                                                        "type": "string"
+                                                    },
+                                                    "subtitle": {
+                                                        "type": "string"
+                                                    },
+                                                    "text": {
+                                                        "type": "string"
+                                                    },
+                                                    "href": {
+                                                        "type": "string"
+                                                    },
+                                                    "type": {
+                                                        "type": "string"
+                                                    },
+                                                    "target": {
+                                                        "type": "string"
+                                                    },
+                                                    "iconKey": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "iconUrl": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "iconUrlDark": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "image": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "imageDark": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "group": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "groupOrder": {
+                                                        "type": [
+                                                            "integer",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "isFlag": {
+                                                        "type": "boolean"
+                                                    },
+                                                    "external": {
+                                                        "type": "boolean"
+                                                    },
+                                                    "isInternal": {
+                                                        "type": "boolean"
+                                                    },
+                                                    "enabled": {
+                                                        "type": "boolean"
+                                                    },
+                                                    "showOnHome": {
+                                                        "type": "boolean"
+                                                    },
+                                                    "showInNavbar": {
+                                                        "type": "boolean"
+                                                    },
+                                                    "surfaces": {
+                                                        "type": "array",
+                                                        "items": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "subCategories": {
+                                                        "type": "array",
+                                                        "items": {
+                                                            "type": "object",
+                                                            "properties": {
+                                                                "id": {
+                                                                    "type": "string"
+                                                                },
+                                                                "title": {
+                                                                    "type": "string"
+                                                                },
+                                                                "subtitle": {
+                                                                    "type": "string"
+                                                                },
+                                                                "href": {
+                                                                    "type": "string"
+                                                                },
+                                                                "type": {
+                                                                    "type": "string",
+                                                                    "enum": [
+                                                                        "native",
+                                                                        "web",
+                                                                        "external"
+                                                                    ]
+                                                                },
+                                                                "target": {
+                                                                    "type": "string"
+                                                                },
+                                                                "iconKey": {
+                                                                    "type": [
+                                                                        "string",
+                                                                        "null"
+                                                                    ]
+                                                                },
+                                                                "iconUrl": {
+                                                                    "type": [
+                                                                        "string",
+                                                                        "null"
+                                                                    ]
+                                                                },
+                                                                "iconUrlDark": {
+                                                                    "type": [
+                                                                        "string",
+                                                                        "null"
+                                                                    ]
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "id",
+                                                                "title",
+                                                                "subtitle",
+                                                                "href",
+                                                                "type",
+                                                                "target",
+                                                                "iconKey",
+                                                                "iconUrl",
+                                                                "iconUrlDark"
+                                                            ]
+                                                        }
+                                                    },
+                                                    "sortOrder": {
+                                                        "type": "integer"
+                                                    },
+                                                    "isCustom": {
+                                                        "type": "boolean"
+                                                    }
+                                                },
+                                                "required": [
+                                                    "id",
+                                                    "title",
+                                                    "subtitle",
+                                                    "text",
+                                                    "href",
+                                                    "type",
+                                                    "target",
+                                                    "iconKey",
+                                                    "iconUrl",
+                                                    "iconUrlDark",
+                                                    "image",
+                                                    "imageDark",
+                                                    "group",
+                                                    "groupOrder",
+                                                    "isFlag",
+                                                    "external",
+                                                    "isInternal",
+                                                    "enabled",
+                                                    "showOnHome",
+                                                    "showInNavbar",
+                                                    "surfaces",
+                                                    "subCategories",
+                                                    "sortOrder",
+                                                    "isCustom"
+                                                ]
+                                            }
                                         },
                                         "version": {
                                             "type": "integer"
@@ -36346,6 +36525,7 @@
         "/v1/admin/navigation": {
             "get": {
                 "operationId": "v1.admin.navigation.show",
+                "summary": "The site navigation: the sections and tools, their order and grouping",
                 "tags": [
                     "SiteNavigationAdmin"
                 ],
@@ -36357,22 +36537,17 @@
                                 "schema": {
                                     "type": "object",
                                     "properties": {
-                                        "navbarTopCount": {},
+                                        "navbarTopCount": {
+                                            "type": "integer"
+                                        },
                                         "useSeparateNavbarOrder": {
                                             "type": "boolean"
                                         },
                                         "navbarOrder": {
-                                            "anyOf": [
-                                                {
-                                                    "type": "array"
-                                                },
-                                                {
-                                                    "type": "array",
-                                                    "items": {
-                                                        "type": "string"
-                                                    }
-                                                }
-                                            ]
+                                            "type": "array",
+                                            "items": {
+                                                "type": "string"
+                                            }
                                         },
                                         "groups": {
                                             "type": "array",
@@ -36394,7 +36569,190 @@
                                         },
                                         "items": {
                                             "type": "array",
-                                            "items": {}
+                                            "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "string"
+                                                    },
+                                                    "title": {
+                                                        "type": "string"
+                                                    },
+                                                    "subtitle": {
+                                                        "type": "string"
+                                                    },
+                                                    "text": {
+                                                        "type": "string"
+                                                    },
+                                                    "href": {
+                                                        "type": "string"
+                                                    },
+                                                    "type": {
+                                                        "type": "string"
+                                                    },
+                                                    "target": {
+                                                        "type": "string"
+                                                    },
+                                                    "iconKey": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "iconUrl": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "iconUrlDark": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "image": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "imageDark": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "group": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "groupOrder": {
+                                                        "type": [
+                                                            "integer",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "isFlag": {
+                                                        "type": "boolean"
+                                                    },
+                                                    "external": {
+                                                        "type": "boolean"
+                                                    },
+                                                    "isInternal": {
+                                                        "type": "boolean"
+                                                    },
+                                                    "enabled": {
+                                                        "type": "boolean"
+                                                    },
+                                                    "showOnHome": {
+                                                        "type": "boolean"
+                                                    },
+                                                    "showInNavbar": {
+                                                        "type": "boolean"
+                                                    },
+                                                    "surfaces": {
+                                                        "type": "array",
+                                                        "items": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "subCategories": {
+                                                        "type": "array",
+                                                        "items": {
+                                                            "type": "object",
+                                                            "properties": {
+                                                                "id": {
+                                                                    "type": "string"
+                                                                },
+                                                                "title": {
+                                                                    "type": "string"
+                                                                },
+                                                                "subtitle": {
+                                                                    "type": "string"
+                                                                },
+                                                                "href": {
+                                                                    "type": "string"
+                                                                },
+                                                                "type": {
+                                                                    "type": "string",
+                                                                    "enum": [
+                                                                        "native",
+                                                                        "web",
+                                                                        "external"
+                                                                    ]
+                                                                },
+                                                                "target": {
+                                                                    "type": "string"
+                                                                },
+                                                                "iconKey": {
+                                                                    "type": [
+                                                                        "string",
+                                                                        "null"
+                                                                    ]
+                                                                },
+                                                                "iconUrl": {
+                                                                    "type": [
+                                                                        "string",
+                                                                        "null"
+                                                                    ]
+                                                                },
+                                                                "iconUrlDark": {
+                                                                    "type": [
+                                                                        "string",
+                                                                        "null"
+                                                                    ]
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "id",
+                                                                "title",
+                                                                "subtitle",
+                                                                "href",
+                                                                "type",
+                                                                "target",
+                                                                "iconKey",
+                                                                "iconUrl",
+                                                                "iconUrlDark"
+                                                            ]
+                                                        }
+                                                    },
+                                                    "sortOrder": {
+                                                        "type": "integer"
+                                                    },
+                                                    "isCustom": {
+                                                        "type": "boolean"
+                                                    }
+                                                },
+                                                "required": [
+                                                    "id",
+                                                    "title",
+                                                    "subtitle",
+                                                    "text",
+                                                    "href",
+                                                    "type",
+                                                    "target",
+                                                    "iconKey",
+                                                    "iconUrl",
+                                                    "iconUrlDark",
+                                                    "image",
+                                                    "imageDark",
+                                                    "group",
+                                                    "groupOrder",
+                                                    "isFlag",
+                                                    "external",
+                                                    "isInternal",
+                                                    "enabled",
+                                                    "showOnHome",
+                                                    "showInNavbar",
+                                                    "surfaces",
+                                                    "subCategories",
+                                                    "sortOrder",
+                                                    "isCustom"
+                                                ]
+                                            }
                                         },
                                         "version": {
                                             "type": "integer"
@@ -36438,6 +36796,7 @@
             },
             "put": {
                 "operationId": "v1.admin.navigation.update",
+                "summary": "Save the navigation (or restore the defaults with `reset` or an empty\n`items`), answering with the saved navigation. An Inertia form post\nis redirected back instead",
                 "tags": [
                     "SiteNavigationAdmin"
                 ],
@@ -36723,17 +37082,6 @@
                     }
                 },
                 "responses": {
-                    "302": {
-                        "description": "",
-                        "headers": {
-                            "Location": {
-                                "required": true,
-                                "schema": {
-                                    "type": "string"
-                                }
-                            }
-                        }
-                    },
                     "200": {
                         "description": "",
                         "content": {
@@ -36741,116 +37089,505 @@
                                 "schema": {
                                     "type": "object",
                                     "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "navbarTopCount": {
+                                                    "type": "integer"
+                                                },
+                                                "useSeparateNavbarOrder": {
+                                                    "type": "boolean"
+                                                },
+                                                "navbarOrder": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                "groups": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "string"
+                                                            },
+                                                            "title": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "title"
+                                                        ]
+                                                    }
+                                                },
+                                                "items": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "string"
+                                                            },
+                                                            "title": {
+                                                                "type": "string"
+                                                            },
+                                                            "subtitle": {
+                                                                "type": "string"
+                                                            },
+                                                            "text": {
+                                                                "type": "string"
+                                                            },
+                                                            "href": {
+                                                                "type": "string"
+                                                            },
+                                                            "type": {
+                                                                "type": "string"
+                                                            },
+                                                            "target": {
+                                                                "type": "string"
+                                                            },
+                                                            "iconKey": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "iconUrl": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "iconUrlDark": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "image": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "imageDark": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "group": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "groupOrder": {
+                                                                "type": [
+                                                                    "integer",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "isFlag": {
+                                                                "type": "boolean"
+                                                            },
+                                                            "external": {
+                                                                "type": "boolean"
+                                                            },
+                                                            "isInternal": {
+                                                                "type": "boolean"
+                                                            },
+                                                            "enabled": {
+                                                                "type": "boolean"
+                                                            },
+                                                            "showOnHome": {
+                                                                "type": "boolean"
+                                                            },
+                                                            "showInNavbar": {
+                                                                "type": "boolean"
+                                                            },
+                                                            "surfaces": {
+                                                                "type": "array",
+                                                                "items": {
+                                                                    "type": "string"
+                                                                }
+                                                            },
+                                                            "subCategories": {
+                                                                "type": "array",
+                                                                "items": {
+                                                                    "type": "object",
+                                                                    "properties": {
+                                                                        "id": {
+                                                                            "type": "string"
+                                                                        },
+                                                                        "title": {
+                                                                            "type": "string"
+                                                                        },
+                                                                        "subtitle": {
+                                                                            "type": "string"
+                                                                        },
+                                                                        "href": {
+                                                                            "type": "string"
+                                                                        },
+                                                                        "type": {
+                                                                            "type": "string",
+                                                                            "enum": [
+                                                                                "native",
+                                                                                "web",
+                                                                                "external"
+                                                                            ]
+                                                                        },
+                                                                        "target": {
+                                                                            "type": "string"
+                                                                        },
+                                                                        "iconKey": {
+                                                                            "type": [
+                                                                                "string",
+                                                                                "null"
+                                                                            ]
+                                                                        },
+                                                                        "iconUrl": {
+                                                                            "type": [
+                                                                                "string",
+                                                                                "null"
+                                                                            ]
+                                                                        },
+                                                                        "iconUrlDark": {
+                                                                            "type": [
+                                                                                "string",
+                                                                                "null"
+                                                                            ]
+                                                                        }
+                                                                    },
+                                                                    "required": [
+                                                                        "id",
+                                                                        "title",
+                                                                        "subtitle",
+                                                                        "href",
+                                                                        "type",
+                                                                        "target",
+                                                                        "iconKey",
+                                                                        "iconUrl",
+                                                                        "iconUrlDark"
+                                                                    ]
+                                                                }
+                                                            },
+                                                            "sortOrder": {
+                                                                "type": "integer"
+                                                            },
+                                                            "isCustom": {
+                                                                "type": "boolean"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "title",
+                                                            "subtitle",
+                                                            "text",
+                                                            "href",
+                                                            "type",
+                                                            "target",
+                                                            "iconKey",
+                                                            "iconUrl",
+                                                            "iconUrlDark",
+                                                            "image",
+                                                            "imageDark",
+                                                            "group",
+                                                            "groupOrder",
+                                                            "isFlag",
+                                                            "external",
+                                                            "isInternal",
+                                                            "enabled",
+                                                            "showOnHome",
+                                                            "showInNavbar",
+                                                            "surfaces",
+                                                            "subCategories",
+                                                            "sortOrder",
+                                                            "isCustom"
+                                                        ]
+                                                    }
+                                                },
+                                                "version": {
+                                                    "type": "integer"
+                                                }
+                                            },
+                                            "required": [
+                                                "navbarTopCount",
+                                                "useSeparateNavbarOrder",
+                                                "navbarOrder",
+                                                "groups",
+                                                "items",
+                                                "version"
+                                            ]
+                                        },
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "message": {
+                                                    "type": "string"
+                                                }
+                                            },
+                                            "required": [
+                                                "message"
+                                            ]
+                                        },
                                         "status": {
                                             "type": "string",
                                             "const": "ok"
                                         },
                                         "navigation": {
-                                            "anyOf": [
-                                                {
-                                                    "type": "object",
-                                                    "properties": {
-                                                        "navbarTopCount": {
-                                                            "type": "integer"
-                                                        },
-                                                        "useSeparateNavbarOrder": {
-                                                            "type": "boolean"
-                                                        },
-                                                        "navbarOrder": {
-                                                            "type": "array",
-                                                            "items": {}
-                                                        },
-                                                        "groups": {
-                                                            "type": "array",
-                                                            "items": {
-                                                                "type": "object",
-                                                                "properties": {
-                                                                    "id": {
-                                                                        "type": "string"
-                                                                    },
-                                                                    "title": {
-                                                                        "type": "string"
-                                                                    }
-                                                                },
-                                                                "required": [
-                                                                    "id",
-                                                                    "title"
-                                                                ]
-                                                            }
-                                                        },
-                                                        "items": {
-                                                            "type": "array",
-                                                            "items": {}
-                                                        },
-                                                        "version": {
-                                                            "type": "integer",
-                                                            "const": 1
-                                                        }
-                                                    },
-                                                    "required": [
-                                                        "navbarTopCount",
-                                                        "useSeparateNavbarOrder",
-                                                        "navbarOrder",
-                                                        "groups",
-                                                        "items",
-                                                        "version"
-                                                    ]
+                                            "type": "object",
+                                            "properties": {
+                                                "navbarTopCount": {
+                                                    "type": "integer"
                                                 },
-                                                {
-                                                    "type": "object",
-                                                    "properties": {
-                                                        "navbarTopCount": {},
-                                                        "useSeparateNavbarOrder": {
-                                                            "type": "boolean"
-                                                        },
-                                                        "navbarOrder": {
-                                                            "type": "array",
-                                                            "items": {
+                                                "useSeparateNavbarOrder": {
+                                                    "type": "boolean"
+                                                },
+                                                "navbarOrder": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                "groups": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "string"
+                                                            },
+                                                            "title": {
                                                                 "type": "string"
                                                             }
                                                         },
-                                                        "groups": {
-                                                            "type": "array",
-                                                            "items": {
-                                                                "type": "object",
-                                                                "properties": {
-                                                                    "id": {
-                                                                        "type": "string"
-                                                                    },
-                                                                    "title": {
-                                                                        "type": "string"
-                                                                    }
-                                                                },
-                                                                "required": [
-                                                                    "id",
-                                                                    "title"
+                                                        "required": [
+                                                            "id",
+                                                            "title"
+                                                        ]
+                                                    }
+                                                },
+                                                "items": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "string"
+                                                            },
+                                                            "title": {
+                                                                "type": "string"
+                                                            },
+                                                            "subtitle": {
+                                                                "type": "string"
+                                                            },
+                                                            "text": {
+                                                                "type": "string"
+                                                            },
+                                                            "href": {
+                                                                "type": "string"
+                                                            },
+                                                            "type": {
+                                                                "type": "string"
+                                                            },
+                                                            "target": {
+                                                                "type": "string"
+                                                            },
+                                                            "iconKey": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
                                                                 ]
+                                                            },
+                                                            "iconUrl": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "iconUrlDark": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "image": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "imageDark": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "group": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "groupOrder": {
+                                                                "type": [
+                                                                    "integer",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "isFlag": {
+                                                                "type": "boolean"
+                                                            },
+                                                            "external": {
+                                                                "type": "boolean"
+                                                            },
+                                                            "isInternal": {
+                                                                "type": "boolean"
+                                                            },
+                                                            "enabled": {
+                                                                "type": "boolean"
+                                                            },
+                                                            "showOnHome": {
+                                                                "type": "boolean"
+                                                            },
+                                                            "showInNavbar": {
+                                                                "type": "boolean"
+                                                            },
+                                                            "surfaces": {
+                                                                "type": "array",
+                                                                "items": {
+                                                                    "type": "string"
+                                                                }
+                                                            },
+                                                            "subCategories": {
+                                                                "type": "array",
+                                                                "items": {
+                                                                    "type": "object",
+                                                                    "properties": {
+                                                                        "id": {
+                                                                            "type": "string"
+                                                                        },
+                                                                        "title": {
+                                                                            "type": "string"
+                                                                        },
+                                                                        "subtitle": {
+                                                                            "type": "string"
+                                                                        },
+                                                                        "href": {
+                                                                            "type": "string"
+                                                                        },
+                                                                        "type": {
+                                                                            "type": "string",
+                                                                            "enum": [
+                                                                                "native",
+                                                                                "web",
+                                                                                "external"
+                                                                            ]
+                                                                        },
+                                                                        "target": {
+                                                                            "type": "string"
+                                                                        },
+                                                                        "iconKey": {
+                                                                            "type": [
+                                                                                "string",
+                                                                                "null"
+                                                                            ]
+                                                                        },
+                                                                        "iconUrl": {
+                                                                            "type": [
+                                                                                "string",
+                                                                                "null"
+                                                                            ]
+                                                                        },
+                                                                        "iconUrlDark": {
+                                                                            "type": [
+                                                                                "string",
+                                                                                "null"
+                                                                            ]
+                                                                        }
+                                                                    },
+                                                                    "required": [
+                                                                        "id",
+                                                                        "title",
+                                                                        "subtitle",
+                                                                        "href",
+                                                                        "type",
+                                                                        "target",
+                                                                        "iconKey",
+                                                                        "iconUrl",
+                                                                        "iconUrlDark"
+                                                                    ]
+                                                                }
+                                                            },
+                                                            "sortOrder": {
+                                                                "type": "integer"
+                                                            },
+                                                            "isCustom": {
+                                                                "type": "boolean"
                                                             }
                                                         },
-                                                        "items": {
-                                                            "type": "array",
-                                                            "items": {}
-                                                        },
-                                                        "version": {
-                                                            "type": "integer"
-                                                        }
-                                                    },
-                                                    "required": [
-                                                        "navbarTopCount",
-                                                        "useSeparateNavbarOrder",
-                                                        "navbarOrder",
-                                                        "groups",
-                                                        "items",
-                                                        "version"
-                                                    ]
+                                                        "required": [
+                                                            "id",
+                                                            "title",
+                                                            "subtitle",
+                                                            "text",
+                                                            "href",
+                                                            "type",
+                                                            "target",
+                                                            "iconKey",
+                                                            "iconUrl",
+                                                            "iconUrlDark",
+                                                            "image",
+                                                            "imageDark",
+                                                            "group",
+                                                            "groupOrder",
+                                                            "isFlag",
+                                                            "external",
+                                                            "isInternal",
+                                                            "enabled",
+                                                            "showOnHome",
+                                                            "showInNavbar",
+                                                            "surfaces",
+                                                            "subCategories",
+                                                            "sortOrder",
+                                                            "isCustom"
+                                                        ]
+                                                    }
+                                                },
+                                                "version": {
+                                                    "type": "integer"
                                                 }
+                                            },
+                                            "required": [
+                                                "navbarTopCount",
+                                                "useSeparateNavbarOrder",
+                                                "navbarOrder",
+                                                "groups",
+                                                "items",
+                                                "version"
                                             ]
                                         }
                                     },
                                     "required": [
+                                        "data",
+                                        "meta",
                                         "status",
                                         "navigation"
                                     ]
+                                }
+                            }
+                        }
+                    },
+                    "302": {
+                        "description": "",
+                        "headers": {
+                            "Location": {
+                                "required": true,
+                                "schema": {
+                                    "type": "string"
                                 }
                             }
                         }
@@ -36876,45 +37613,38 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "anyOf": [
-                                        {
-                                            "type": "object",
-                                            "properties": {
-                                                "enabled": {
-                                                    "type": "boolean"
-                                                },
-                                                "title": {
-                                                    "type": "string"
-                                                },
-                                                "description": {
-                                                    "type": "string"
-                                                },
-                                                "buttonText": {
-                                                    "type": "string"
-                                                },
-                                                "dismissText": {
-                                                    "type": "string"
-                                                },
-                                                "link": {
-                                                    "type": "string"
-                                                },
-                                                "version": {
-                                                    "type": "integer"
-                                                }
-                                            },
-                                            "required": [
-                                                "enabled",
-                                                "title",
-                                                "description",
-                                                "buttonText",
-                                                "dismissText",
-                                                "link",
-                                                "version"
-                                            ]
+                                    "type": "object",
+                                    "properties": {
+                                        "enabled": {
+                                            "type": "boolean"
                                         },
-                                        {
-                                            "type": "array"
+                                        "title": {
+                                            "type": "string"
+                                        },
+                                        "description": {
+                                            "type": "string"
+                                        },
+                                        "buttonText": {
+                                            "type": "string"
+                                        },
+                                        "dismissText": {
+                                            "type": "string"
+                                        },
+                                        "link": {
+                                            "type": "string"
+                                        },
+                                        "version": {
+                                            "type": "integer"
                                         }
+                                    },
+                                    "required": [
+                                        "enabled",
+                                        "title",
+                                        "description",
+                                        "buttonText",
+                                        "dismissText",
+                                        "link",
+                                        "version"
                                     ]
                                 }
                             }
@@ -36982,6 +37712,68 @@
                                 "required": true,
                                 "schema": {
                                     "type": "string"
+                                }
+                            }
+                        }
+                    },
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "enabled": {
+                                                    "type": "boolean"
+                                                },
+                                                "title": {
+                                                    "type": "string"
+                                                },
+                                                "description": {
+                                                    "type": "string"
+                                                },
+                                                "buttonText": {
+                                                    "type": "string"
+                                                },
+                                                "dismissText": {
+                                                    "type": "string"
+                                                },
+                                                "link": {
+                                                    "type": "string"
+                                                },
+                                                "version": {
+                                                    "type": "integer"
+                                                }
+                                            },
+                                            "required": [
+                                                "enabled",
+                                                "title",
+                                                "description",
+                                                "buttonText",
+                                                "dismissText",
+                                                "link",
+                                                "version"
+                                            ]
+                                        },
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "message": {
+                                                    "type": "string",
+                                                    "const": "\u062a\u0645 \u062d\u0641\u0638 \u0625\u0639\u062f\u0627\u062f\u0627\u062a \u0627\u0644\u0646\u0627\u0641\u0630\u0629 \u0627\u0644\u0645\u0646\u0628\u062b\u0642\u0629"
+                                                }
+                                            },
+                                            "required": [
+                                                "message"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
                                 }
                             }
                         }

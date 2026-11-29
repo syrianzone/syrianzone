@@ -1,4 +1,4 @@
-import { api as client, API_V1 } from '@/Lib/api'
+import { api as client, API_V1, listOf, type ApiEnvelope } from '@/Lib/api'
 import type { FeatureCollection, RouteProperties, StopProperties } from '../_types'
 import type { ActivityLog, Draft, PublishedRoute, RouteStop, StudioDraftPayload } from '../_types/admin'
 
@@ -96,24 +96,24 @@ export const transitApi = {
     return client.get(`${API_V1}/geo/poi`, { params: { q, city_id: cityId }, signal })
   },
 
-  routeDrafts(): Promise<Draft[]> {
-    return client.get(`${API_V1}/admin/route-drafts`)
+  async routeDrafts(): Promise<Draft[]> {
+    return listOf(await client.get<Draft[] | ApiEnvelope<Draft[]>>(`${API_V1}/admin/route-drafts`))
   },
 
-  adminRoutes(): Promise<PublishedRoute[]> {
-    return client.get(`${API_V1}/admin/routes`)
+  async adminRoutes(): Promise<PublishedRoute[]> {
+    return listOf(await client.get<PublishedRoute[] | ApiEnvelope<PublishedRoute[]>>(`${API_V1}/admin/routes`))
   },
 
-  adminRouteLogs(): Promise<ActivityLog[]> {
-    return client.get(`${API_V1}/admin/routes/logs`)
+  async adminRouteLogs(): Promise<ActivityLog[]> {
+    return listOf(await client.get<ActivityLog[] | ApiEnvelope<ActivityLog[]>>(`${API_V1}/admin/routes/logs`))
   },
 
   routeGeoJson(routeId: string): Promise<unknown> {
     return client.get(`${API_V1}/admin/routes/${routeId}/geojson`)
   },
 
-  routeStops(routeId: string): Promise<RouteStop[]> {
-    return client.get(`${API_V1}/admin/routes/${routeId}/stops`)
+  async routeStops(routeId: string): Promise<RouteStop[]> {
+    return listOf(await client.get<RouteStop[] | ApiEnvelope<RouteStop[]>>(`${API_V1}/admin/routes/${routeId}/stops`))
   },
 
   updateRouteStatus(routeId: string, status: string): Promise<unknown> {
@@ -140,12 +140,22 @@ export const transitApi = {
     return client.delete(`${API_V1}/admin/routes/${routeId}`)
   },
 
-  importPreview(body: FormData | { url: string; city_id?: string }): Promise<ImportPreview> {
-    return client.post(`${API_V1}/admin/routes/import-preview`, body)
+  async importPreview(body: FormData | { url: string; city_id?: string }): Promise<ImportPreview> {
+    const res = await client.post<ApiEnvelope<ImportPreview['routes'], Record<string, never>, { mid: string | null }> & Partial<ImportPreview>>(`${API_V1}/admin/routes/import-preview`, body)
+    return {
+      mid: res.meta?.mid ?? res.mid ?? null,
+      routes: res.data ?? res.routes ?? [],
+    }
   },
 
-  importPublish(payload: ImportPublishPayload): Promise<{ draft_id?: number; route?: { id: string; city_id: string } }> {
-    return client.post(`${API_V1}/admin/routes/import-publish`, payload)
+  // `data` is the pending draft (the default mode) or, with mode=direct, the
+  // published route; the old draft_id / route keys are the fallback.
+  async importPublish(payload: ImportPublishPayload): Promise<{ draft_id?: number; route?: { id: string; city_id: string } }> {
+    const res = await client.post<ApiEnvelope<{ id: number | string; city_id: string }> & { draft_id?: number; route?: { id: string; city_id: string } }>(`${API_V1}/admin/routes/import-publish`, payload)
+    if (payload.mode === 'direct') {
+      return { route: res.route ?? (res.data as { id: string; city_id: string } | undefined) }
+    }
+    return { draft_id: res.draft_id ?? (typeof res.data?.id === 'number' ? res.data.id : undefined) }
   },
 
   studioRoute(id: string): Promise<StudioDraftPayload> {

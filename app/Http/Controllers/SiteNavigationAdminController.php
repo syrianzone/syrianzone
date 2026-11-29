@@ -19,6 +19,11 @@ class SiteNavigationAdminController extends Controller
         ]);
     }
 
+    /**
+     * The site navigation: the sections and tools, their order and grouping.
+     *
+     * @response array{navbarTopCount: int, useSeparateNavbarOrder: bool, navbarOrder: list<string>, groups: list<array{id: string, title: string}>, items: list<array{id: string, title: string, subtitle: string, text: string, href: string, type: string, target: string, iconKey: string|null, iconUrl: string|null, iconUrlDark: string|null, image: string|null, imageDark: string|null, group: string|null, groupOrder: int|null, isFlag: bool, external: bool, isInternal: bool, enabled: bool, showOnHome: bool, showInNavbar: bool, surfaces: list<string>, subCategories: list<array{id: string, title: string, subtitle: string, href: string, type: 'native'|'web'|'external', target: string, iconKey: string|null, iconUrl: string|null, iconUrlDark: string|null}>, sortOrder: int, isCustom: bool}>, version: int}
+     */
     public function show(Request $request)
     {
         $navigation = SiteSetting::getNavigation();
@@ -49,13 +54,19 @@ class SiteNavigationAdminController extends Controller
         ]);
     }
 
+    /**
+     * Save the navigation (or restore the defaults with `reset` or an empty
+     * `items`), answering with the saved navigation. An Inertia form post
+     * is redirected back instead.
+     *
+     * @response array{data: array{navbarTopCount: int, useSeparateNavbarOrder: bool, navbarOrder: list<string>, groups: list<array{id: string, title: string}>, items: list<array{id: string, title: string, subtitle: string, text: string, href: string, type: string, target: string, iconKey: string|null, iconUrl: string|null, iconUrlDark: string|null, image: string|null, imageDark: string|null, group: string|null, groupOrder: int|null, isFlag: bool, external: bool, isInternal: bool, enabled: bool, showOnHome: bool, showInNavbar: bool, surfaces: list<string>, subCategories: list<array{id: string, title: string, subtitle: string, href: string, type: 'native'|'web'|'external', target: string, iconKey: string|null, iconUrl: string|null, iconUrlDark: string|null}>, sortOrder: int, isCustom: bool}>, version: int}, meta: array{message: string}, status: 'ok', navigation: array{navbarTopCount: int, useSeparateNavbarOrder: bool, navbarOrder: list<string>, groups: list<array{id: string, title: string}>, items: list<array{id: string, title: string, subtitle: string, text: string, href: string, type: string, target: string, iconKey: string|null, iconUrl: string|null, iconUrlDark: string|null, image: string|null, imageDark: string|null, group: string|null, groupOrder: int|null, isFlag: bool, external: bool, isInternal: bool, enabled: bool, showOnHome: bool, showInNavbar: bool, surfaces: list<string>, subCategories: list<array{id: string, title: string, subtitle: string, href: string, type: 'native'|'web'|'external', target: string, iconKey: string|null, iconUrl: string|null, iconUrlDark: string|null}>, sortOrder: int, isCustom: bool}>, version: int}}|RedirectResponse
+     */
     public function update(Request $request): JsonResponse|RedirectResponse
     {
         $rawItems = $request->input('items');
         if ($request->boolean('reset') || ($request->has('items') && is_array($rawItems) && count($rawItems) === 0)) {
             SiteSetting::where('key', SiteSetting::SITE_NAVIGATION_KEY)->delete();
             SiteSetting::flushNavigationCache();
-
             $fresh = SiteSetting::getNavigation();
 
             return $this->saved($request, $fresh, 'تمت استعادة الترتيب الافتراضي للأقسام والقوائم');
@@ -171,7 +182,6 @@ class SiteNavigationAdminController extends Controller
         $row->save();
 
         SiteSetting::flushNavigationCache();
-
         $fresh = SiteSetting::getNavigation();
 
         return $this->saved($request, $fresh, 'تم حفظ ترتيب وإعدادات الأقسام والقوائم بنجاح');

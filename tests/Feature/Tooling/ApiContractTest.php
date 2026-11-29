@@ -309,3 +309,45 @@ describe('Account', function () {
         assertMatchesContract($this->withToken($token)->postJson('/api/v1/auth/token/refresh')->assertOk(), 'POST', '/v1/auth/token/refresh');
     });
 });
+
+it('sends empty account settings as an object, never a list', function () {
+    // No endpoint stores an empty map today; a hand-edited row still must not break the contract.
+    $user = User::factory()->create(['settings' => []]);
+
+    // The raw body, since a decoded PHP array cannot tell {} from [].
+    $me = $this->actingAs($user, 'sanctum')->getJson('/api/v1/user')->assertOk();
+    expect($me->getContent())->toContain('"settings":{}');
+    assertMatchesContract($me, 'GET', '/v1/user');
+});
+
+it('stores and returns settings in their documented types, whatever the input spelling', function () {
+    $user = User::factory()->create(['settings' => null]);
+
+    $saved = $this->actingAs($user, 'sanctum')->patchJson('/api/v1/user/settings', ['settings' => [
+        'showWeather' => '1', 'customLat' => '33.51', 'quranLastPage' => '42',
+        'prayerLog' => ['2026-11-28' => [], '2026-11-29' => ['fajr' => '1', 'dhuhr' => 0], '2026-11-30' => null],
+    ]])->assertOk();
+
+    // The raw body, since a decoded PHP array cannot tell {} from [].
+    $body = $saved->getContent();
+    expect($body)->toContain('"showWeather":true')
+        ->toContain('"customLat":33.51')
+        ->toContain('"quranLastPage":42')
+        ->toContain('"2026-11-28":{}')
+        ->toContain('"2026-11-29":{"fajr":true,"dhuhr":false}')
+        ->toContain('"2026-11-30":null');
+    assertMatchesContract($saved, 'PATCH', '/v1/user/settings');
+
+    // Stored typed, so every later read agrees.
+    expect($user->fresh()->settings['showWeather'])->toBeTrue()
+        ->and($user->fresh()->settings['quranLastPage'])->toBe(42);
+    assertMatchesContract($this->actingAs($user, 'sanctum')->getJson('/api/v1/user')->assertOk(), 'GET', '/v1/user');
+});
+
+it('reads settings saved before the cast in their documented types', function () {
+    $user = User::factory()->create(['settings' => ['showEvents' => '0', 'muslimLat' => '36.2', 'prayerLog' => []]]);
+
+    $me = $this->actingAs($user, 'sanctum')->getJson('/api/v1/user')->assertOk();
+    expect($me->getContent())->toContain('"showEvents":false')->toContain('"muslimLat":36.2')->toContain('"prayerLog":{}');
+    assertMatchesContract($me, 'GET', '/v1/user');
+});

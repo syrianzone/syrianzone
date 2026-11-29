@@ -2,11 +2,16 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\AnswersAdminWrites;
 use App\Models\SiteSetting;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Symfony\Component\HttpFoundation\RedirectResponse;
 
 class SitePopupAdminController extends Controller
 {
+    use AnswersAdminWrites;
+
     public function renderIndex()
     {
         return inertia('Admin/SitePopup/Index', [
@@ -19,7 +24,7 @@ class SitePopupAdminController extends Controller
         return response()->json(SiteSetting::getPopup());
     }
 
-    public function update(Request $request)
+    public function update(Request $request): JsonResponse|RedirectResponse
     {
         $validated = $request->validate([
             'title' => 'required|string|max:100',
@@ -39,6 +44,6 @@ class SitePopupAdminController extends Controller
 
         SiteSetting::flushPopupCache();
 
-        return redirect()->back()->with('success', 'تم حفظ إعدادات النافذة المنبثقة');
+        return $this->done($request, 'تم حفظ إعدادات النافذة المنبثقة', SiteSetting::getPopup());
     }
 }

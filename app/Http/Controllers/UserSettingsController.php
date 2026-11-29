@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\User;
 use App\Support\Facts;
+use App\Support\UserSettings;
 use Closure;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -36,12 +37,12 @@ class UserSettingsController extends Controller
 
         $validated = $request->validate($this->rules($user));
 
-        $newSettings = $validated['settings'] ?? [];
+        $newSettings = UserSettings::normalize($validated['settings'] ?? []);
 
         $user->settings = array_merge($user->settings ?? [], $newSettings);
         $user->save();
 
-        return response()->json(['status' => 'ok', 'settings' => $user->settings]);
+        return response()->json(['status' => 'ok', 'settings' => $user->toAuthPayload()['settings']]);
     }
 
     /**

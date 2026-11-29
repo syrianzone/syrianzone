@@ -1,5 +1,4 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { router } from '@inertiajs/react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/Components/ui/dialog';
 import { Button } from '@/Components/ui/button';
 import { Input } from '@/Components/ui/input';
@@ -7,6 +6,7 @@ import { Label } from '@/Components/ui/label';
 import { Switch } from '@/Components/ui/switch';
 import FieldError, { fieldA11y } from '@/Components/ui/field-error';
 import { notify } from '@/Lib/notify';
+import { adminWrite } from '@/Lib/useJsonForm';
 
 export interface GuessWhoCategoryData {
     id: number;
@@ -61,9 +61,8 @@ export default function CategoryDialog({ open, onOpenChange, category }: Categor
         setProcessing(true);
         const payload = { name_ar: nameAr, name_en: nameEn, slug, is_active: isActive };
         const opts = {
-            onSuccess: () => { setProcessing(false); onOpenChange(false); },
-            onError: (errs: Record<string, string>) => {
-                setProcessing(false);
+            onSuccess: () => onOpenChange(false),
+            onFieldErrors: (errs: Record<string, string>) => {
                 setErrors(errs);
                 const shown = ['name_ar', 'name_en', 'slug'];
                 if (!Object.keys(errs).some((key) => shown.includes(key))) {
@@ -72,9 +71,9 @@ export default function CategoryDialog({ open, onOpenChange, category }: Categor
             },
         };
         if (isEdit) {
-            router.put(`/api/v1/admin/guesswho/categories/${category.id}`, payload, opts);
+            void adminWrite('put', `/api/v1/admin/guesswho/categories/${category.id}`, payload, opts).finally(() => setProcessing(false));
         } else {
-            router.post('/api/v1/admin/guesswho/categories', payload, opts);
+            void adminWrite('post', '/api/v1/admin/guesswho/categories', payload, opts).finally(() => setProcessing(false));
         }
     };
 

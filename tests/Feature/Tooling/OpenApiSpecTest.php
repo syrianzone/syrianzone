@@ -1,9 +1,8 @@
 <?php
 
 use App\Models\User;
-use App\Providers\ApiDocumentationServiceProvider;
-use Dedoc\Scramble\Scramble;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Process;
 
 /*
 |--------------------------------------------------------------------------
@@ -74,13 +73,32 @@ it('shows the docs UI to superadmins only outside local', function () {
     $this->actingAs(User::factory()->superadmin()->create())->get('/docs/api.json')->assertOk();
 });
 
+/** The URIs a freshly booted application registers in the given environment. */
+function routeUrisIn(string $environment): array
+{
+    $result = Process::path(base_path())
+        ->env(['APP_ENV' => $environment])
+        ->run([PHP_BINARY, 'artisan', 'route:list', '--json']);
+
+    expect($result->successful())->toBeTrue($result->errorOutput());
+
+    return array_column(json_decode($result->output(), true), 'uri');
+}
+
 it('registers no docs routes in production', function () {
-    $this->app['env'] = 'production';
-    (new ApiDocumentationServiceProvider($this->app))->boot();
+    // Boot a separate application in each environment, so the provider runs
+    // at boot exactly as it does in a real deploy.
+    expect(routeUrisIn('local'))->toContain('docs/api', 'docs/api.json')
+        ->and(routeUrisIn('production'))->not->toContain('docs/api')->not->toContain('docs/api.json');
+});
 
-    $config = Scramble::getGeneratorConfig('default');
+it('marks token-protected operations and leaves public ones open', function () {
+    $spec = json_decode(File::get(base_path('docs/reference/openapi.json')), true);
 
-    expect($config->uiRoute)->toBeNull()
-        ->and($config->documentRoute)->toBeNull()
-        ->and(config('scramble.dev_tools.enabled'))->toBeFalse();
+    expect($spec['components']['securitySchemes']['bearer'])->toMatchArray(['type' => 'http', 'scheme' => 'bearer'])
+        ->and($spec)->not->toHaveKey('security')
+        ->and($spec['paths']['/v1/board']['get']['security'])->toBe([['bearer' => []]])
+        ->and($spec['paths']['/v1/promises']['post']['security'])->toBe([['bearer' => []]])
+        ->and($spec['paths']['/v1/places']['get'])->not->toHaveKey('security')
+        ->and($spec['paths']['/v1/promises/{number}/vote']['post'])->not->toHaveKey('security');
 });

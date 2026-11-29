@@ -7682,7 +7682,8 @@ export interface operations {
                             requirements: unknown[];
                             faqs: unknown[];
                             notice: {
-                                tone: string;
+                                /** @enum {string} */
+                                tone: "destructive" | "warning" | "info";
                                 title: string;
                                 body: string;
                                 expires_at: string | null;

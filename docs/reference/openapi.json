@@ -9739,7 +9739,12 @@
                                                     ],
                                                     "properties": {
                                                         "tone": {
-                                                            "type": "string"
+                                                            "type": "string",
+                                                            "enum": [
+                                                                "destructive",
+                                                                "warning",
+                                                                "info"
+                                                            ]
                                                         },
                                                         "title": {
                                                             "type": "string"

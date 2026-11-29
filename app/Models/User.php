@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\JsonMap;
 use App\Support\Permissions\PermissionCatalogue;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -66,7 +67,8 @@ class User extends Authenticatable
             // and a filled one as `{}`, two shapes for one field.
             'permission_scopes' => (object) ($this->permission_scopes ?? []),
             'transit_scope' => $this->allowedTransitCities(),
-            'settings' => $this->settings ?? null,
+            // A keyed map: always a JSON object, `{}` when empty, never `[]`.
+            'settings' => is_array($this->settings) ? JsonMap::of($this->settings) : null,
         ];
     }
 

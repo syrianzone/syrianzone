@@ -280,3 +280,13 @@ describe('Account', function () {
         assertMatchesContract($this->withToken($token)->postJson('/api/v1/auth/token/refresh')->assertOk(), 'POST', '/v1/auth/token/refresh');
     });
 });
+
+it('sends empty account settings as an object, never a list', function () {
+    // No endpoint stores an empty map today; a hand-edited row still must not break the contract.
+    $user = User::factory()->create(['settings' => []]);
+
+    // The raw body, since a decoded PHP array cannot tell {} from [].
+    $me = $this->actingAs($user, 'sanctum')->getJson('/api/v1/user')->assertOk();
+    expect($me->getContent())->toContain('"settings":{}');
+    assertMatchesContract($me, 'GET', '/v1/user');
+});

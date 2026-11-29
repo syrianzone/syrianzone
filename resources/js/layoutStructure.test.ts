@@ -102,4 +102,28 @@ describe('layout structural guardrails', () => {
       '--sz-navbar-h: calc(4rem + 1px);',
     );
   });
+
+  it('reserves the page scrollbar space so pages without a scrollbar do not shift', () => {
+    // With classic scrollbars, a page that does not scroll (the transit map)
+    // is wider than one that does, so the header jumped on every navigation to
+    // it. The reserved gutter makes the scroll lock's body padding redundant,
+    // so that padding must stay neutralised or opening a dialog shifts the page.
+    const css = readFileSync(path.join(JS_DIR, '../css/app.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+    expect(css).toMatch(/\nhtml\s*\{[^}]*scrollbar-gutter:\s*stable;/);
+    expect(css).toMatch(/html body\[data-scroll-locked\]\s*\{[^}]*margin-right:\s*0 !important;/);
+
+    // `100vw` includes the reserved gutter, so a full-width element sized with
+    // it overflows by the scrollbar width. Use `w-full` / `inset-x-0` instead.
+    const offenders = PAGE_TSX_FILES.concat(
+      ['Components', 'Domain'].flatMap((dir) =>
+        walkTsx(path.join(JS_DIR, dir)).map((file) => ({
+          relative: toRelative(file),
+          source: stripComments(readFileSync(file, 'utf8')),
+        })),
+      ),
+    )
+      .filter(({ source }) => /(?<![\w-])(?:min-)?w-(?:screen|\[100vw\])(?![\w-])/.test(source))
+      .map(({ relative }) => relative);
+    expect(offenders).toEqual([]);
+  });
 });

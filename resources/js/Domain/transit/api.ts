@@ -1,4 +1,4 @@
-import { api as client, API_V1, type ApiEnvelope } from '@/Lib/api';
+import { api as client, API_V1, listOf, type ApiEnvelope } from '@/Lib/api';
 import type { TransitCity } from './types';
 
 /**
@@ -14,7 +14,8 @@ export interface RouteDraftDecision {
 
 /** `GET /api/v1/cities`: the live city list with the published-route counts. */
 export async function transitCities(signal?: AbortSignal): Promise<TransitCity[]> {
-  return (await client.get<ApiEnvelope<TransitCity[]>>(`${API_V1}/cities`, { signal })).data;
+  // listOf: the service worker can serve a cached bare array (see listOf).
+  return listOf(await client.get<TransitCity[] | ApiEnvelope<TransitCity[]>>(`${API_V1}/cities`, { signal }));
 }
 
 export const transitAdminApi = {

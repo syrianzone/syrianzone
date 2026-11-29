@@ -56,6 +56,16 @@ export function pageOf<T>(res: PaginatedEnvelope<T>): Page<T> {
 }
 
 /**
+ * The rows a list endpoint returned: `data` on the envelope, or a bare JSON
+ * array. Only for the lists the service worker serves stale-while-revalidate
+ * (public/sw.js): a visitor's cache can still hold the bare array an earlier
+ * release answered, and it is shown before the refreshed body arrives.
+ */
+export function listOf<T>(res: T[] | ApiEnvelope<T[]>): T[] {
+  return Array.isArray(res) ? res : (res?.data ?? []);
+}
+
+/**
  * The resource an endpoint returned: `data` on the envelope, or the bare
  * object the previous release sends. Only for resources that have no `data`
  * field of their own.

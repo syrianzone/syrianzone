@@ -85,6 +85,9 @@ describe('transit public client', () => {
   it('reads a city\'s routes and the nearby stops from the envelope', async () => {
     get.mockResolvedValueOnce({ data: [{ id: 'r' }] })
     expect(await transitApi.routes('homs')).toEqual([{ id: 'r' }])
+    // The service worker can still serve the bare array an earlier release cached.
+    get.mockResolvedValueOnce([{ id: 'cached' }])
+    expect(await transitApi.routes('homs')).toEqual([{ id: 'cached' }])
     get.mockResolvedValueOnce({ data: [{ id: 's' }] })
     expect(await transitApi.nearbyStops(34.7, 36.7, 500)).toEqual([{ id: 's' }])
   })

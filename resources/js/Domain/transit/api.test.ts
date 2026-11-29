@@ -1,8 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-// The transit client reads each admin response through the envelope first and
-// falls back to the keys the previous release sent, so a blue/green switch in
-// either direction keeps the dashboard working.
+// The transit admin client reads each response through the envelope only; the
+// keys the pre-envelope release sent are gone.
 const post = vi.fn();
 
 vi.mock('@/Lib/api', async (importOriginal) => {

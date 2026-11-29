@@ -4,7 +4,8 @@
 // signed-in route is not covered by the no-cache list. Keep the path literals
 // inside these constants so the test can read them.
 const CACHE_NAME = 'syrian-zone-cache-v4';
-const RUNTIME_CACHE = 'syrian-zone-runtime-v4';
+// v5: drops cached API bodies in the pre-envelope shapes (bare Transit lists).
+const RUNTIME_CACHE = 'syrian-zone-runtime-v5';
 
 // Public pages precached so an offline visit still opens the shell.
 const PRECACHE_PAGES = [

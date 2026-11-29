@@ -1,4 +1,4 @@
-import { api as client, API_V1, dataOf, type ApiEnvelope } from '@/Lib/api'
+import { api as client, API_V1, dataOf, listOf, type ApiEnvelope } from '@/Lib/api'
 import type { FeatureCollection, RouteProperties, StopProperties } from '../_types'
 import type { ActivityLog, Draft, PublishedRoute, RouteStop, StudioDraftPayload } from '../_types/admin'
 
@@ -81,7 +81,8 @@ export const transitApi = {
   },
 
   async routes(cityId: string, signal?: AbortSignal): Promise<RouteProperties[]> {
-    return (await client.get<ApiEnvelope<RouteProperties[]>>(`${API_V1}/cities/${cityId}/routes`, { signal })).data
+    // listOf: the service worker can serve a cached bare array (see listOf).
+    return listOf(await client.get<RouteProperties[] | ApiEnvelope<RouteProperties[]>>(`${API_V1}/cities/${cityId}/routes`, { signal }))
   },
 
   async nearbyStops(lat: number, lng: number, radius: number, signal?: AbortSignal): Promise<NearbyStop[]> {

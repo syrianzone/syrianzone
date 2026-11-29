@@ -1,0 +1,71 @@
+<?php
+
+use App\Models\GovApp;
+use App\Models\User;
+use App\Support\Permissions\PermissionCatalogue;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
+
+/*
+|--------------------------------------------------------------------------
+| GovApps admin writes answer the JSON client in the envelope
+|--------------------------------------------------------------------------
+|
+| The dashboard writes through the JSON client (AnswersAdminWrites): each
+| write returns what it wrote as `data` and its confirmation as
+| `meta.message`, a validation failure is a 422 with field errors, and an
+| Inertia form post still gets its redirect until the routes move.
+|
+*/
+
+beforeEach(function () {
+    Storage::fake('public');
+    $this->admin = User::factory()->create(['permissions' => PermissionCatalogue::forModule('govapps')]);
+});
+
+it('returns a created app as data, multipart with its icon', function () {
+    $res = $this->actingAs($this->admin)
+        ->withHeaders(['Accept' => 'application/json'])
+        ->post('/api/v1/admin/govapps', [
+            'id' => 'sham-cash', 'name' => 'Sham Cash', 'name_ar' => 'شام كاش', 'is_active' => '1',
+            'links' => ['android' => 'https://play.google.com/store/apps/details?id=x'],
+            'icon_file' => UploadedFile::fake()->image('icon.png', 256, 256),
+        ])
+        ->assertCreated();
+
+    expect($res->json('data.id'))->toBe('sham-cash')
+        ->and($res->json('meta.message'))->toBe('تم إضافة التطبيق الحكومي بنجاح');
+});
+
+it('returns an updated app as data through the POST + _method form the dialog sends', function () {
+    $app = GovApp::factory()->create();
+
+    $res = $this->actingAs($this->admin)
+        ->withHeaders(['Accept' => 'application/json'])
+        ->post("/api/v1/admin/govapps/{$app->id}", ['_method' => 'PUT', 'name' => 'Renamed', 'name_ar' => 'اسم جديد', 'is_active' => '1'])
+        ->assertOk();
+
+    expect($res->json('data.name_ar'))->toBe('اسم جديد');
+});
+
+it('returns null data for a delete, and a 422 for a bad create', function () {
+    $app = GovApp::factory()->create();
+
+    $this->actingAs($this->admin)->deleteJson("/api/v1/admin/govapps/{$app->id}")
+        ->assertOk()
+        ->assertJsonPath('data', null)
+        ->assertJsonPath('meta.message', 'تم حذف التطبيق بنجاح');
+
+    $this->actingAs($this->admin)->postJson('/api/v1/admin/govapps', ['name' => 'x'])
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors(['id', 'name_ar']);
+});
+
+it('still redirects an Inertia form post', function () {
+    $app = GovApp::factory()->create();
+
+    $this->actingAs($this->admin)
+        ->withHeaders(['X-Inertia' => 'true'])
+        ->delete("/api/v1/admin/govapps/{$app->id}")
+        ->assertRedirect();
+});

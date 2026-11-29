@@ -8,6 +8,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/Components/ui/tabs';
 import { Card } from '@/Components/ui/card';
 import { Plus, Edit3, Trash2, ArrowUpDown, Inbox } from 'lucide-react';
 import { notify } from '@/Lib/notify';
+import { adminWrite } from '@/Lib/useJsonForm';
 import { confirmDialog } from '@/Lib/confirm';
 import AppDialog from './_components/AppDialog';
 import SortableList from '@/Components/directory/SortableList';
@@ -80,11 +81,7 @@ export default function GovAppsAdminIndex({
     const handleDeleteApp = async (appId: string) => {
         const ok = await confirmDialog({ title: 'حذف هذا التطبيق الحكومي؟', destructive: true, confirmText: 'حذف' });
         if (!ok) return;
-        router.delete(`/api/v1/admin/govapps/${appId}`, {
-            preserveScroll: true,
-            onSuccess: () => notify.success('تم حذف التطبيق'),
-            onError: () => notify.error('تعذر حذف التطبيق'),
-        });
+        await adminWrite('delete', `/api/v1/admin/govapps/${appId}`);
     };
 
     return (

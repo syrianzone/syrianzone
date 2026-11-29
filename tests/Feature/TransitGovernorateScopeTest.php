@@ -76,8 +76,8 @@ test('scoped transit admin only sees drafts in their governorates', function () 
     $this->actingAs(capabilityUser(['transit.review_drafts'], ['homs']))
         ->getJson('/api/v1/admin/route-drafts')
         ->assertOk()
-        ->assertJsonCount(1)
-        ->assertJsonPath('0.city_id', 'homs');
+        ->assertJsonCount(1, 'data')
+        ->assertJsonPath('data.0.city_id', 'homs');
 });
 
 test('unscoped transit admin sees every governorate', function () {
@@ -89,7 +89,7 @@ test('unscoped transit admin sees every governorate', function () {
     $this->actingAs(moduleStaff('transit'))
         ->getJson('/api/v1/admin/route-drafts')
         ->assertOk()
-        ->assertJsonCount(2);
+        ->assertJsonCount(2, 'data');
 });
 
 test('scoped transit admin cannot approve or reject drafts outside scope', function () {
@@ -134,13 +134,13 @@ test('scoped transit admin route list and logs are filtered by governorate', fun
 
     $this->actingAs($user)->getJson('/api/v1/admin/routes')
         ->assertOk()
-        ->assertJsonCount(1)
-        ->assertJsonPath('0.id', 'route-homs-1');
+        ->assertJsonCount(1, 'data')
+        ->assertJsonPath('data.0.id', 'route-homs-1');
 
     $this->actingAs($user)->getJson('/api/v1/admin/routes/logs')
         ->assertOk()
-        ->assertJsonCount(1)
-        ->assertJsonPath('0.description', 'homs');
+        ->assertJsonCount(1, 'data')
+        ->assertJsonPath('data.0.description', 'homs');
 });
 
 test('scoped transit admin cannot edit routes outside scope', function () {
@@ -247,15 +247,15 @@ test('scoped staff import preview only shows candidates in their governorates', 
     $this->actingAs(capabilityUser(['transit.review_drafts'], ['homs']))
         ->postJson('/api/v1/admin/routes/import-preview', ['mid' => $mid])
         ->assertOk()
-        ->assertJsonCount(1, 'routes')
-        ->assertJsonPath('routes.0.suggested_city_id', 'homs')
-        ->assertJsonPath('scope_filtered', 0);
+        ->assertJsonCount(1, 'data')
+        ->assertJsonPath('data.0.suggested_city_id', 'homs')
+        ->assertJsonPath('meta.scope_filtered', 0);
 
     $this->actingAs(capabilityUser(['transit.review_drafts'], ['aleppo']))
         ->postJson('/api/v1/admin/routes/import-preview', ['mid' => $mid])
         ->assertOk()
-        ->assertJsonCount(0, 'routes')
-        ->assertJsonPath('scope_filtered', 1);
+        ->assertJsonCount(0, 'data')
+        ->assertJsonPath('meta.scope_filtered', 1);
 });
 
 test('scoped staff cannot force an out-of-scope import override', function () {

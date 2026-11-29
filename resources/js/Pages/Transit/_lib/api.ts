@@ -81,11 +81,12 @@ export const transitApi = {
   },
 
   async routes(cityId: string, signal?: AbortSignal): Promise<RouteProperties[]> {
+    // listOf: the service worker can serve a cached bare array (see listOf).
     return listOf(await client.get<RouteProperties[] | ApiEnvelope<RouteProperties[]>>(`${API_V1}/cities/${cityId}/routes`, { signal }))
   },
 
   async nearbyStops(lat: number, lng: number, radius: number, signal?: AbortSignal): Promise<NearbyStop[]> {
-    return listOf(await client.get<NearbyStop[] | ApiEnvelope<NearbyStop[]>>(`${API_V1}/stops/nearby`, { params: { lat, lng, radius }, signal }))
+    return (await client.get<ApiEnvelope<NearbyStop[]>>(`${API_V1}/stops/nearby`, { params: { lat, lng, radius }, signal })).data
   },
 
   async search(q: string, cityId: string, signal?: AbortSignal): Promise<{ routes: TransitSearchResult[]; stops: TransitSearchResult[] }> {
@@ -98,15 +99,15 @@ export const transitApi = {
   },
 
   async routeDrafts(): Promise<Draft[]> {
-    return listOf(await client.get<Draft[] | ApiEnvelope<Draft[]>>(`${API_V1}/admin/route-drafts`))
+    return (await client.get<ApiEnvelope<Draft[]>>(`${API_V1}/admin/route-drafts`)).data
   },
 
   async adminRoutes(): Promise<PublishedRoute[]> {
-    return listOf(await client.get<PublishedRoute[] | ApiEnvelope<PublishedRoute[]>>(`${API_V1}/admin/routes`))
+    return (await client.get<ApiEnvelope<PublishedRoute[]>>(`${API_V1}/admin/routes`)).data
   },
 
   async adminRouteLogs(): Promise<ActivityLog[]> {
-    return listOf(await client.get<ActivityLog[] | ApiEnvelope<ActivityLog[]>>(`${API_V1}/admin/routes/logs`))
+    return (await client.get<ApiEnvelope<ActivityLog[]>>(`${API_V1}/admin/routes/logs`)).data
   },
 
   routeGeoJson(routeId: string): Promise<unknown> {
@@ -114,7 +115,7 @@ export const transitApi = {
   },
 
   async routeStops(routeId: string): Promise<RouteStop[]> {
-    return listOf(await client.get<RouteStop[] | ApiEnvelope<RouteStop[]>>(`${API_V1}/admin/routes/${routeId}/stops`))
+    return (await client.get<ApiEnvelope<RouteStop[]>>(`${API_V1}/admin/routes/${routeId}/stops`)).data
   },
 
   updateRouteStatus(routeId: string, status: string): Promise<unknown> {
@@ -142,21 +143,21 @@ export const transitApi = {
   },
 
   async importPreview(body: FormData | { url: string; city_id?: string }): Promise<ImportPreview> {
-    const res = await client.post<ApiEnvelope<ImportPreview['routes'], Record<string, never>, { mid: string | null }> & Partial<ImportPreview>>(`${API_V1}/admin/routes/import-preview`, body)
+    const res = await client.post<ApiEnvelope<ImportPreview['routes'], Record<string, never>, { mid: string | null }>>(`${API_V1}/admin/routes/import-preview`, body)
     return {
-      mid: res.meta?.mid ?? res.mid ?? null,
-      routes: res.data ?? res.routes ?? [],
+      mid: res.meta?.mid ?? null,
+      routes: res.data ?? [],
     }
   },
 
   // `data` is the pending draft (the default mode) or, with mode=direct, the
-  // published route; the old draft_id / route keys are the fallback.
+  // published route.
   async importPublish(payload: ImportPublishPayload): Promise<{ draft_id?: number; route?: { id: string; city_id: string } }> {
-    const res = await client.post<ApiEnvelope<{ id: number | string; city_id: string }> & { draft_id?: number; route?: { id: string; city_id: string } }>(`${API_V1}/admin/routes/import-publish`, payload)
+    const res = await client.post<ApiEnvelope<{ id: number | string; city_id: string }>>(`${API_V1}/admin/routes/import-publish`, payload)
     if (payload.mode === 'direct') {
-      return { route: res.route ?? (res.data as { id: string; city_id: string } | undefined) }
+      return { route: res.data as { id: string; city_id: string } | undefined }
     }
-    return { draft_id: res.draft_id ?? (typeof res.data?.id === 'number' ? res.data.id : undefined) }
+    return { draft_id: typeof res.data?.id === 'number' ? res.data.id : undefined }
   },
 
   async studioRoute(id: string): Promise<StudioDraftPayload> {

@@ -104,11 +104,11 @@ test('import-preview parses a faked google kml response', function () {
             'url' => 'https://www.google.com/maps/d/u/0/edit?mid=1eldQB_s9AbKbJ2-4NITj3DqkzDKQtL4&usp=sharing',
         ])
         ->assertOk()
-        ->assertJsonPath('mid', '1eldQB_s9AbKbJ2-4NITj3DqkzDKQtL4')
-        ->assertJsonPath('routes.0.name_ar', 'خط وعر قصر عدلي (المحكمة) - غوطة - السوق')
-        ->assertJsonPath('routes.0.price', 30)
-        ->assertJsonPath('routes.0.stop_count', 3)
-        ->assertJsonPath('routes.0.suggested_city_id', 'homs');
+        ->assertJsonPath('meta.mid', '1eldQB_s9AbKbJ2-4NITj3DqkzDKQtL4')
+        ->assertJsonPath('data.0.name_ar', 'خط وعر قصر عدلي (المحكمة) - غوطة - السوق')
+        ->assertJsonPath('data.0.price', 30)
+        ->assertJsonPath('data.0.stop_count', 3)
+        ->assertJsonPath('data.0.suggested_city_id', 'homs');
 });
 
 test('import-preview surfaces a private-map error as 422', function () {
@@ -133,7 +133,7 @@ test('import-preview accepts a kml file upload', function () {
     $this->actingAs(transitAdmin())
         ->post('/api/v1/admin/routes/import-preview', ['file' => $file])
         ->assertOk()
-        ->assertJsonPath('routes.0.stop_count', 3);
+        ->assertJsonPath('data.0.stop_count', 3);
 });
 
 test('import-publish rejects guests and non-admins', function () {
@@ -167,10 +167,10 @@ test('import-publish creates a pending draft reusing the studio contract', funct
             'source_mid' => '1eldQB_s9AbKbJ2-4NITj3DqkzDKQtL4',
         ])
         ->assertCreated()
-        ->assertJsonPath('draft_id', fn ($id) => $id > 0);
+        ->assertJsonPath('data.id', fn ($id) => $id > 0);
 
     $this->assertDatabaseHas('route_drafts', [
-        'id' => $res->json('draft_id'),
+        'id' => $res->json('data.id'),
         'city_id' => 'homs',
         'name_ar' => 'خط مستورد تجريبي',
         'status' => 'pending',

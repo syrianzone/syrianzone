@@ -17,7 +17,7 @@ it('lets an editor with a mobile token create an official, and audits it', funct
     $id = $this->withToken($access->plainTextToken)
         ->postJson('/api/v1/admin/govtcvs/officials', ['full_name_ar' => 'مسؤول من التطبيق'])
         ->assertCreated()
-        ->json('official.id');
+        ->json('data.id');
 
     expect(GovtOfficial::find($id))->not->toBeNull();
 

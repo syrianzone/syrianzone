@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Responses\Envelope;
 use App\Models\DailyScore;
 use App\Models\Poll;
 use App\Services\Polls\PollEditor;
@@ -169,7 +170,7 @@ class PollController extends Controller
             'is_active' => 'boolean',
         ]);
 
-        return response()->json($this->editor->createPoll(Actor::fromRequest($request), $data), 201);
+        return Envelope::make($this->editor->createPoll(Actor::fromRequest($request), $data), 201);
     }
 
     public function update(Request $request, $id)
@@ -183,7 +184,7 @@ class PollController extends Controller
         ]);
 
         // Renaming the core poll away is refused inside (it backs /tierlist).
-        return response()->json($this->editor->updatePoll(Actor::fromRequest($request), $poll, $validated));
+        return Envelope::make($this->editor->updatePoll(Actor::fromRequest($request), $poll, $validated));
     }
 
     public function destroy(Request $request, $id)
@@ -191,7 +192,7 @@ class PollController extends Controller
         // Deleting the core poll is refused inside (it backs /tierlist).
         $this->editor->deletePoll(Actor::fromRequest($request), Poll::findOrFail($id));
 
-        return response()->json(null, 204);
+        return Envelope::make(null);
     }
 
     public function show(Request $request, $idOrSlug)

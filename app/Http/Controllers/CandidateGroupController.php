@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Responses\Envelope;
 use App\Models\CandidateGroup;
 use App\Services\Polls\PollEditor;
 use App\Support\Auth\Actor;
@@ -15,7 +16,7 @@ class CandidateGroupController extends Controller
     {
         $request->validate(['poll_id' => 'required|exists:polls,id']);
 
-        return CandidateGroup::where('poll_id', $request->poll_id)->orderBy('sort_order')->get();
+        return Envelope::make(CandidateGroup::where('poll_id', $request->poll_id)->orderBy('sort_order')->get());
     }
 
     public function store(Request $request)
@@ -25,12 +26,12 @@ class CandidateGroupController extends Controller
             'name' => 'required|string|max:255',
         ]);
 
-        return response()->json($this->editor->createGroup(Actor::fromRequest($request), $data), 201);
+        return Envelope::make($this->editor->createGroup(Actor::fromRequest($request), $data), 201);
     }
 
     public function show($id)
     {
-        return CandidateGroup::findOrFail($id);
+        return Envelope::make(CandidateGroup::findOrFail($id));
     }
 
     /**
@@ -45,14 +46,14 @@ class CandidateGroupController extends Controller
             'is_active' => 'sometimes|boolean',
         ]);
 
-        return response()->json($this->editor->updateGroup(Actor::fromRequest($request), $group, $data));
+        return Envelope::make($this->editor->updateGroup(Actor::fromRequest($request), $group, $data));
     }
 
     public function destroy(Request $request, $id)
     {
         $this->editor->deleteGroup(Actor::fromRequest($request), CandidateGroup::findOrFail($id));
 
-        return response()->json(['message' => 'Group deleted']);
+        return Envelope::make(null, meta: ['message' => 'Group deleted']);
     }
 
     public function reorder(Request $request)
@@ -68,11 +69,11 @@ class CandidateGroupController extends Controller
             array_values($data['groups']),
         ));
 
-        return response()->json(['message' => 'Groups reordered']);
+        return Envelope::make(null, meta: ['message' => 'Groups reordered']);
     }
 
     public function setDefault(Request $request, $id)
     {
-        return response()->json($this->editor->setDefaultGroup(Actor::fromRequest($request), CandidateGroup::findOrFail($id)));
+        return Envelope::make($this->editor->setDefaultGroup(Actor::fromRequest($request), CandidateGroup::findOrFail($id)));
     }
 }

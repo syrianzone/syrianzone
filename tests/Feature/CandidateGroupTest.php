@@ -12,7 +12,7 @@ test('can list groups for poll', function () {
     $this->actingAs(User::factory()->withPermissions(['polls.create'])->create())
         ->getJson("/api/v1/admin/polls/candidate-groups?poll_id={$poll->id}")
         ->assertOk()
-        ->assertJsonCount(3);
+        ->assertJsonCount(3, 'data');
 });
 
 test('can create group', function () {
@@ -22,7 +22,7 @@ test('can create group', function () {
     $this->actingAs(User::factory()->withPermissions(['polls.create'])->create())
         ->postJson('/api/v1/admin/polls/candidate-groups', ['poll_id' => $poll->id, 'name' => 'Ministers'])
         ->assertCreated()
-        ->assertJsonPath('name', 'Ministers');
+        ->assertJsonPath('data.name', 'Ministers');
 });
 
 test('can show group', function () {
@@ -32,7 +32,7 @@ test('can show group', function () {
     $this->actingAs(User::factory()->withPermissions(['polls.create'])->create())
         ->getJson("/api/v1/admin/polls/candidate-groups/{$group->id}")
         ->assertOk()
-        ->assertJsonPath('id', $group->id);
+        ->assertJsonPath('data.id', $group->id);
 });
 
 test('can update group', function () {
@@ -42,7 +42,7 @@ test('can update group', function () {
     $this->actingAs(User::factory()->withPermissions(['polls.edit'])->create())
         ->putJson("/api/v1/admin/polls/candidate-groups/{$group->id}", ['name' => 'Governors'])
         ->assertOk()
-        ->assertJsonPath('name', 'Governors');
+        ->assertJsonPath('data.name', 'Governors');
 });
 
 test('can delete group', function () {

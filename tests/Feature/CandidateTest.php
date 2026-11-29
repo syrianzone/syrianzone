@@ -12,7 +12,7 @@ test('authenticated user can create candidate', function () {
     $this->actingAs(User::factory()->withPermissions(['polls.create'])->create())
         ->postJson('/api/v1/admin/polls/candidates', ['poll_id' => $poll->id, 'name' => 'John Doe'])
         ->assertCreated()
-        ->assertJsonPath('name', 'John Doe');
+        ->assertJsonPath('data.name', 'John Doe');
 });
 
 test('unauthenticated user cannot create candidate', function () {
@@ -29,7 +29,7 @@ test('authenticated user can update candidate', function () {
     $this->actingAs(User::factory()->withPermissions(['polls.edit'])->create())
         ->putJson("/api/v1/admin/polls/candidates/{$candidate->id}", ['name' => 'Jane Doe'])
         ->assertOk()
-        ->assertJsonPath('name', 'Jane Doe');
+        ->assertJsonPath('data.name', 'Jane Doe');
 });
 
 test('authenticated user can delete candidate', function () {
@@ -38,7 +38,7 @@ test('authenticated user can delete candidate', function () {
     // delete candidate is gated on polls.delete by its route, so grant exactly that.
     $this->actingAs(User::factory()->withPermissions(['polls.delete'])->create())
         ->deleteJson("/api/v1/admin/polls/candidates/{$candidate->id}")
-        ->assertNoContent();
+        ->assertOk()->assertJsonPath('data', null);
 
     $this->assertDatabaseMissing('candidates', ['id' => $candidate->id]);
 });
@@ -52,5 +52,5 @@ test('can assign candidate to group', function () {
     $this->actingAs(User::factory()->withPermissions(['polls.edit'])->create())
         ->putJson("/api/v1/admin/polls/candidates/{$candidate->id}", ['candidate_group_id' => $group->id])
         ->assertOk()
-        ->assertJsonPath('candidate_group_id', $group->id);
+        ->assertJsonPath('data.candidate_group_id', $group->id);
 });

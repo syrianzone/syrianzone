@@ -5104,7 +5104,9 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Candidate"];
+                    "application/json": {
+                        data: components["schemas"]["Candidate"];
+                    };
                 };
             };
             401: components["responses"]["AuthenticationException"];
@@ -5151,7 +5153,9 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Candidate"];
+                    "application/json": {
+                        data: components["schemas"]["Candidate"];
+                    };
                 };
             };
             401: components["responses"]["AuthenticationException"];
@@ -5181,12 +5185,15 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description No content */
-            204: {
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": {
+                        data: null;
+                    };
+                };
             };
             401: components["responses"]["AuthenticationException"];
             /** @description Too many requests */
@@ -5228,7 +5235,9 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Candidate"];
+                    "application/json": {
+                        data: components["schemas"]["Candidate"];
+                    };
                 };
             };
             401: components["responses"]["AuthenticationException"];
@@ -5263,7 +5272,9 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Candidate"];
+                    "application/json": {
+                        data: components["schemas"]["Candidate"];
+                    };
                 };
             };
             401: components["responses"]["AuthenticationException"];
@@ -5297,7 +5308,9 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["CandidateGroup"][];
+                    "application/json": {
+                        data: components["schemas"]["CandidateGroup"][];
+                    };
                 };
             };
             401: components["responses"]["AuthenticationException"];
@@ -5337,7 +5350,9 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["CandidateGroup"];
+                    "application/json": {
+                        data: components["schemas"]["CandidateGroup"];
+                    };
                 };
             };
             401: components["responses"]["AuthenticationException"];
@@ -5367,13 +5382,14 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description `CandidateGroup` */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["CandidateGroup"];
+                    "application/json": {
+                        data: components["schemas"]["CandidateGroup"];
+                    };
                 };
             };
             401: components["responses"]["AuthenticationException"];
@@ -5415,7 +5431,9 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["CandidateGroup"];
+                    "application/json": {
+                        data: components["schemas"]["CandidateGroup"];
+                    };
                 };
             };
             401: components["responses"]["AuthenticationException"];
@@ -5451,8 +5469,11 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @constant */
-                        message: "Group deleted";
+                        data: null;
+                        meta?: {
+                            /** @constant */
+                            message: "Group deleted";
+                        };
                     };
                 };
             };
@@ -5495,8 +5516,11 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @constant */
-                        message: "Groups reordered";
+                        data: null;
+                        meta?: {
+                            /** @constant */
+                            message: "Groups reordered";
+                        };
                     };
                 };
             };
@@ -5532,7 +5556,9 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["CandidateGroup"];
+                    "application/json": {
+                        data: components["schemas"]["CandidateGroup"];
+                    };
                 };
             };
             401: components["responses"]["AuthenticationException"];
@@ -15220,7 +15246,9 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Poll"];
+                    "application/json": {
+                        data: components["schemas"]["Poll"];
+                    };
                 };
             };
             401: components["responses"]["AuthenticationException"];
@@ -15264,7 +15292,9 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Poll"];
+                    "application/json": {
+                        data: components["schemas"]["Poll"];
+                    };
                 };
             };
             401: components["responses"]["AuthenticationException"];
@@ -15294,12 +15324,15 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description No content */
-            204: {
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": {
+                        data: null;
+                    };
+                };
             };
             401: components["responses"]["AuthenticationException"];
             /** @description Too many requests */

@@ -115,7 +115,7 @@ test('disabling a category keeps its candidates and can be undone', function () 
     $this->actingAs(User::factory()->withPermissions(['polls.edit'])->create())
         ->patchJson("/api/v1/admin/polls/candidate-groups/{$published->id}", ['is_active' => false])
         ->assertOk()
-        ->assertJsonPath('is_active', false);
+        ->assertJsonPath('data.is_active', false);
 
     $this->assertDatabaseHas('candidate_groups', ['id' => $published->id, 'is_active' => false]);
     // The data is retained, not deleted.
@@ -125,7 +125,7 @@ test('disabling a category keeps its candidates and can be undone', function () 
     $this->actingAs(User::factory()->withPermissions(['polls.edit'])->create())
         ->patchJson("/api/v1/admin/polls/candidate-groups/{$published->id}", ['is_active' => true])
         ->assertOk()
-        ->assertJsonPath('is_active', true);
+        ->assertJsonPath('data.is_active', true);
 
     $this->assertDatabaseHas('candidate_groups', ['id' => $published->id, 'is_active' => true]);
     expect($disabled->fresh()->is_active)->toBeFalse();

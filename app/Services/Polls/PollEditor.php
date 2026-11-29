@@ -35,12 +35,13 @@ final class PollEditor
     {
         $this->policy->authorize($actor, PollPolicy::CREATE);
 
+        // fresh(): the row as stored, with the columns the database fills.
         return Poll::create([
             'id' => (string) Str::uuid(),
             'timezone' => Poll::defaultTimezone(),
             'is_active' => true,
             ...$attributes,
-        ]);
+        ])->fresh();
     }
 
     /** @param  array<string, mixed>  $attributes */
@@ -86,7 +87,7 @@ final class PollEditor
 
         $this->forgetLeaderboard($group->poll_id);
 
-        return $group;
+        return $group->fresh();
     }
 
     /**
@@ -179,7 +180,7 @@ final class PollEditor
 
         $this->forgetLeaderboard($candidate->poll_id);
 
-        return $candidate;
+        return $candidate->fresh();
     }
 
     /** @param  array<string, mixed>  $attributes */

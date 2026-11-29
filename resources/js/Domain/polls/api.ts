@@ -1,4 +1,4 @@
-import { api as client, API_ROOT, API_V1 } from '@/Lib/api';
+import { api as client, API_ROOT, API_V1, type ApiEnvelope } from '@/Lib/api';
 import type { TierKey } from './tiers';
 import type {
   CandidateArchiveInput,
@@ -17,7 +17,8 @@ export interface RankingSubmission {
 
 /**
  * Poll resources. Everything the board, the admin editors and the dashboard
- * mutate goes through this one client.
+ * mutate goes through this one client. The admin writes answer in the
+ * envelope; the client hands callers `data`.
  */
 export const pollsApi = {
   /** The public daily ranking from the tier board. */
@@ -29,12 +30,12 @@ export const pollsApi = {
     return client.get(`${API_ROOT}/polls/${id}`, { params: { include_archived: 1 } });
   },
 
-  create(input: { title: string; slug: string; timezone: string; is_active: boolean }): Promise<Poll> {
-    return client.post(`${API_V1}/admin/polls`, input);
+  async create(input: { title: string; slug: string; timezone: string; is_active: boolean }): Promise<Poll> {
+    return (await client.post<ApiEnvelope<Poll>>(`${API_V1}/admin/polls`, input)).data;
   },
 
-  update(id: string, input: { title: string; slug: string; is_active: boolean }): Promise<Poll> {
-    return client.put(`${API_V1}/admin/polls/${id}`, input);
+  async update(id: string, input: { title: string; slug: string; is_active: boolean }): Promise<Poll> {
+    return (await client.put<ApiEnvelope<Poll>>(`${API_V1}/admin/polls/${id}`, input)).data;
   },
 
   remove(id: string): Promise<void> {
@@ -46,8 +47,8 @@ export const pollsApi = {
     return client.get<T>(`${API_ROOT}/polls/${slug}/leaderboard`, { params: { status } });
   },
 
-  createGroup(input: { poll_id: string; name: string }): Promise<PollGroup> {
-    return client.post(`${API_V1}/admin/polls/candidate-groups`, input);
+  async createGroup(input: { poll_id: string; name: string }): Promise<PollGroup> {
+    return (await client.post<ApiEnvelope<PollGroup>>(`${API_V1}/admin/polls/candidate-groups`, input)).data;
   },
 
   removeGroup(id: string): Promise<void> {
@@ -58,8 +59,8 @@ export const pollsApi = {
     return client.post(`${API_V1}/admin/polls/candidate-groups/${id}/default`);
   },
 
-  setGroupActive(id: string, isActive: boolean): Promise<PollGroup> {
-    return client.patch(`${API_V1}/admin/polls/candidate-groups/${id}`, { is_active: isActive });
+  async setGroupActive(id: string, isActive: boolean): Promise<PollGroup> {
+    return (await client.patch<ApiEnvelope<PollGroup>>(`${API_V1}/admin/polls/candidate-groups/${id}`, { is_active: isActive })).data;
   },
 
   reorderGroups(groups: Array<{ id: string; sort_order: number }>): Promise<void> {

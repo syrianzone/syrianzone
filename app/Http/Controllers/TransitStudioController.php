@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Controllers\Concerns\ChecksTransitScope;
+use App\Http\Responses\Envelope;
 use App\Models\Route;
 use App\Models\RouteDraft;
 use App\Models\TransitRouteLog;
@@ -12,6 +13,7 @@ use App\Services\Transit\TransitCache;
 use App\Services\Transit\TransitRules;
 use App\Support\Auth\Actor;
 use App\Support\Permissions\PermissionCatalogue;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -106,7 +108,9 @@ class TransitStudioController extends Controller
             $this->unpublishLinkedRoute($draft->route_id, $draft->id, $user?->id);
         }
 
-        return response()->json($draft, 201);
+        // fresh(): the row as stored, with every column and not only the ones
+        // this request set.
+        return $this->draftResponse($draft->fresh(), 201);
     }
 
     public function show(Request $request, $id)
@@ -117,7 +121,7 @@ class TransitStudioController extends Controller
             abort(403, 'لا تملك صلاحية تنفيذ هذا الإجراء');
         }
 
-        return response()->json($draft);
+        return $this->draftResponse($draft);
     }
 
     public function showForEdit(Request $request, $routeId)
@@ -156,7 +160,7 @@ class TransitStudioController extends Controller
             }
         }
 
-        return response()->json([
+        $payload = [
             'id' => $route->id,
             'route_id' => $route->id,
             'city_id' => $route->city_id,
@@ -170,9 +174,17 @@ class TransitStudioController extends Controller
             ],
             'status' => 'published',
             'user' => ['name' => ''],
-            'city' => $route->city,
+            // Only these three columns were loaded; written out so the contract
+            // documents what is sent, not the whole City model.
+            'city' => $route->city === null ? null : [
+                'id' => $route->city->id,
+                'name_ar' => $route->city->name_ar,
+                'name_en' => $route->city->name_en,
+            ],
             'is_published_route' => true,
-        ]);
+        ];
+
+        return Envelope::make($payload, legacy: $payload);
     }
 
     public function update(Request $request, $id)
@@ -232,7 +244,16 @@ class TransitStudioController extends Controller
 
         $draft->update($updateData);
 
-        return response()->json($draft);
+        return $this->draftResponse($draft);
+    }
+
+    /**
+     * A draft as `data`. For one release its fields also stay at the top
+     * level, where the studio read them before the envelope.
+     */
+    private function draftResponse(RouteDraft $draft, int $status = 200): JsonResponse
+    {
+        return Envelope::make($draft, $status, legacy: $draft->toArray());
     }
 
     /**
@@ -320,7 +341,7 @@ class TransitStudioController extends Controller
             $draft->delete();
         });
 
-        return response()->json(['ok' => true]);
+        return Envelope::make(null, legacy: ['ok' => true]);
     }
 
     /**

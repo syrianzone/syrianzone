@@ -8,6 +8,7 @@ use App\Models\User;
 use App\Services\Promises\PromiseEditor;
 use App\Support\Auth\Actor;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 
@@ -173,5 +174,64 @@ describe('Places', function () {
             ->assertCreated();
 
         assertMatchesContract($res, 'POST', '/v1/places/{id}/report');
+    });
+});
+
+describe('Transit', function () {
+    beforeEach(function () {
+        // SQLite has no spatial functions: geometry is stored as GeoJSON text
+        // and ST_AsGeoJSON passes it through, as the transit tests do.
+        DB::connection()->getPdo()->sqliteCreateFunction('ST_AsGeoJSON', fn ($value) => $value, 1);
+
+        seedCity('homs', ['name_ar' => 'حمص', 'name_en' => 'Homs']);
+        $this->route = transitRoute('route-homs-1', 'homs', ['name_ar' => 'خط الساعة', 'status' => 'published']);
+        DB::table('route_geometries')->insert([
+            'route_id' => $this->route->id,
+            'geometry' => json_encode(['type' => 'LineString', 'coordinates' => [[36.70, 34.72], [36.74, 34.75]]]),
+            'created_at' => now(), 'updated_at' => now(),
+        ]);
+        DB::table('stops')->insert([
+            'id' => 'stop-homs-1', 'city_id' => 'homs', 'name_ar' => 'موقف الساعة',
+            'geometry' => json_encode(['type' => 'Point', 'coordinates' => [36.72, 34.73]]),
+            'created_at' => now(), 'updated_at' => now(),
+        ]);
+        DB::table('route_stop')->insert(['route_id' => $this->route->id, 'stop_id' => 'stop-homs-1', 'order' => 1, 'created_at' => now(), 'updated_at' => now()]);
+    });
+
+    it('documents the public reads', function (string $url, string $path) {
+        $res = $this->getJson($url)->assertOk();
+
+        expect($res->json())->not->toBeEmpty();
+        assertMatchesContract($res, 'GET', $path);
+    })->with([
+        'cities' => ['/api/v1/transit/cities', '/v1/transit/cities'],
+        'a city\'s routes' => ['/api/v1/transit/cities/homs/routes', '/v1/transit/cities/{id}/routes'],
+        'the map' => ['/api/v1/transit/cities/homs/map-data', '/v1/transit/cities/{id}/map-data'],
+        'search' => ['/api/v1/transit/search?q='.urlencode('الساعة').'&city_id=homs', '/v1/transit/search'],
+    ]);
+
+    it('documents a contributor\'s studio drafts', function () {
+        $as = $this->actingAs(User::factory()->create());
+        $payload = [
+            'city_id' => 'homs', 'name_ar' => 'خط مقترح',
+            'geojson' => ['type' => 'FeatureCollection', 'features' => [
+                ['type' => 'Feature', 'properties' => [], 'geometry' => ['type' => 'LineString', 'coordinates' => [[36.70, 34.72], [36.74, 34.75]]]],
+            ]],
+        ];
+
+        $created = $as->postJson('/api/v1/transit/studio/routes', $payload)->assertCreated();
+        assertMatchesContract($created, 'POST', '/v1/transit/studio/routes');
+        $id = $created->json('data.id');
+
+        assertMatchesContract($as->getJson("/api/v1/transit/studio/routes/{$id}")->assertOk(), 'GET', '/v1/transit/studio/routes/{id}');
+        assertMatchesContract($as->putJson("/api/v1/transit/studio/routes/{$id}", ['name_ar' => 'خط مقترح معدّل'] + $payload)->assertOk(), 'PUT', '/v1/transit/studio/routes/{id}');
+        assertMatchesContract($as->getJson('/api/v1/transit/studio/routes')->assertOk(), 'GET', '/v1/transit/studio/routes');
+        assertMatchesContract($as->deleteJson("/api/v1/transit/studio/routes/{$id}")->assertOk(), 'DELETE', '/v1/transit/studio/routes/{id}');
+    });
+
+    it('documents a published route opened for editing in the studio', function () {
+        $res = $this->actingAs(User::factory()->create())->getJson("/api/v1/transit/studio/routes/{$this->route->id}/from-route")->assertOk();
+
+        assertMatchesContract($res, 'GET', '/v1/transit/studio/routes/{routeId}/from-route');
     });
 });

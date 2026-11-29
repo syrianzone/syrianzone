@@ -3722,20 +3722,6 @@ export interface components {
             is_default: boolean;
             is_active: boolean;
         };
-        /** City */
-        City: {
-            id: string;
-            name_ar: string;
-            name_en: string;
-            center: string;
-            bounds: string;
-            zoom: number;
-            status: string;
-            /** Format: date-time */
-            created_at: string | null;
-            /** Format: date-time */
-            updated_at: string | null;
-        };
         /** Contributor */
         Contributor: {
             id: number;
@@ -13290,7 +13276,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        places: unknown[];
+                        data: unknown[];
                     };
                 };
             };
@@ -17097,7 +17083,22 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": unknown[][];
+                    "application/json": {
+                        id: string;
+                        nameAr: string;
+                        nameEn: string;
+                        status: string;
+                        zoom: number;
+                        center: number[];
+                        bounds: number[][] | null;
+                        routeCount: number;
+                        mapGroup: string[];
+                        mapGroupLabel: string | null;
+                        icon?: {
+                            viewBox: string;
+                            path: string;
+                        };
+                    }[];
                 };
             };
             /** @description Too many requests */
@@ -17135,10 +17136,10 @@ export interface operations {
                         cityId: string;
                         nameAr: string;
                         nameEn: string | null;
-                        colorIndex: number;
+                        colorIndex: number | null;
                         priceOld: number | null;
                         priceNew: number | null;
-                        stopsCount: string;
+                        stopsCount: number;
                     }[];
                 };
             };
@@ -17173,32 +17174,44 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        routes: {
-                            /** @constant */
-                            type: "FeatureCollection";
-                            features: {
+                        data: {
+                            routes: {
                                 /** @constant */
-                                type: "Feature";
-                                geometry: unknown;
-                                properties: {
-                                    id: string;
-                                    nameAr: string;
-                                    nameEn: string;
-                                    colorIndex: number;
-                                    priceOld: string;
-                                    priceNew: string;
-                                };
-                            }[];
-                        };
-                        stops: {
-                            /** @constant */
-                            type: "FeatureCollection";
-                            features: {
+                                type: "FeatureCollection";
+                                features: {
+                                    /** @constant */
+                                    type: "Feature";
+                                    geometry: {
+                                        type: string;
+                                        coordinates: number[] | number[][] | number[][][];
+                                    };
+                                    properties: {
+                                        id: string;
+                                        nameAr: string;
+                                        nameEn: string | null;
+                                        colorIndex: number;
+                                        priceOld: number | null;
+                                        priceNew: number | null;
+                                    };
+                                }[];
+                            };
+                            stops: {
                                 /** @constant */
-                                type: "Feature";
-                                geometry: unknown;
-                                properties: unknown[];
-                            }[];
+                                type: "FeatureCollection";
+                                features: {
+                                    /** @constant */
+                                    type: "Feature";
+                                    geometry: {
+                                        type: string;
+                                        coordinates: number[];
+                                    };
+                                    properties: {
+                                        id: string;
+                                        nameAr: string;
+                                        routeIds?: string[];
+                                    };
+                                }[];
+                            };
                         };
                     };
                 };
@@ -17234,32 +17247,44 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        routes: {
-                            /** @constant */
-                            type: "FeatureCollection";
-                            features: {
+                        data: {
+                            routes: {
                                 /** @constant */
-                                type: "Feature";
-                                geometry: unknown;
-                                properties: {
-                                    id: string;
-                                    nameAr: string;
-                                    nameEn: string;
-                                    colorIndex: number;
-                                    priceOld: string;
-                                    priceNew: string;
-                                };
-                            }[];
-                        };
-                        stops: {
-                            /** @constant */
-                            type: "FeatureCollection";
-                            features: {
+                                type: "FeatureCollection";
+                                features: {
+                                    /** @constant */
+                                    type: "Feature";
+                                    geometry: {
+                                        type: string;
+                                        coordinates: number[] | number[][] | number[][][];
+                                    };
+                                    properties: {
+                                        id: string;
+                                        nameAr: string;
+                                        nameEn: string | null;
+                                        colorIndex: number;
+                                        priceOld: number | null;
+                                        priceNew: number | null;
+                                    };
+                                }[];
+                            };
+                            stops: {
                                 /** @constant */
-                                type: "Feature";
-                                geometry: unknown;
-                                properties: unknown[];
-                            }[];
+                                type: "FeatureCollection";
+                                features: {
+                                    /** @constant */
+                                    type: "Feature";
+                                    geometry: {
+                                        type: string;
+                                        coordinates: number[];
+                                    };
+                                    properties: {
+                                        id: string;
+                                        nameAr: string;
+                                        routeIds?: string[];
+                                    };
+                                }[];
+                            };
                         };
                     };
                 };
@@ -17338,25 +17363,29 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        routes: {
-                            /** @constant */
-                            type: "route";
-                            id: string;
-                            nameAr: string;
-                            nameEn: string | null;
-                            cityId: string;
-                        }[];
-                        stops: {
-                            /** @constant */
-                            type: "stop";
-                            id: string;
-                            nameAr: string;
-                            cityId: string;
-                            coordinates: string | null;
-                        }[];
+                        data: {
+                            routes: {
+                                /** @constant */
+                                type: "route";
+                                id: string;
+                                nameAr: string;
+                                nameEn: string | null;
+                                cityId: string;
+                            }[];
+                            stops: {
+                                /** @constant */
+                                type: "stop";
+                                id: string;
+                                nameAr: string;
+                                cityId: string;
+                                coordinates: string | null;
+                            }[];
+                        };
                     } | {
-                        routes: string[];
-                        stops: string[];
+                        data: {
+                            routes: string[];
+                            stops: string[];
+                        };
                     };
                 };
             };
@@ -17581,7 +17610,10 @@ export interface operations {
                         features: ({
                             /** @constant */
                             type: "Feature";
-                            geometry: unknown;
+                            geometry: {
+                                type: string;
+                                coordinates: number[] | number[][] | number[][][];
+                            };
                             properties: {
                                 id: string;
                                 nameAr: string;
@@ -17593,8 +17625,15 @@ export interface operations {
                         } | {
                             /** @constant */
                             type: "Feature";
-                            geometry: unknown;
-                            properties: unknown[];
+                            geometry: {
+                                type: string;
+                                coordinates: number[];
+                            };
+                            properties: {
+                                id: string;
+                                nameAr: string;
+                                routeIds?: string[];
+                            };
                         })[];
                     };
                 };
@@ -18149,7 +18188,9 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["RouteDraft"];
+                    "application/json": {
+                        data: components["schemas"]["RouteDraft"] | null;
+                    };
                 };
             };
             /** @description An error */
@@ -18209,7 +18250,9 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["RouteDraft"];
+                    "application/json": {
+                        data: components["schemas"]["RouteDraft"];
+                    };
                 };
             };
             401: components["responses"]["AuthenticationException"];
@@ -18268,7 +18311,9 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["RouteDraft"];
+                    "application/json": {
+                        data: components["schemas"]["RouteDraft"];
+                    };
                 };
             };
             401: components["responses"]["AuthenticationException"];
@@ -18319,7 +18364,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        ok: boolean;
+                        data: null;
                     };
                 };
             };
@@ -18385,43 +18430,53 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        id: string;
-                        route_id: string;
-                        city_id: string;
-                        name_ar: string;
-                        name_en: string | null;
-                        price: number | null;
-                        notes: null;
-                        geojson: {
-                            /** @constant */
-                            type: "FeatureCollection";
-                            features: ({
+                        data: {
+                            id: string;
+                            route_id: string;
+                            city_id: string;
+                            name_ar: string;
+                            name_en: string | null;
+                            price: number | null;
+                            notes: null;
+                            geojson: {
                                 /** @constant */
-                                type: "Feature";
-                                properties: {
+                                type: "FeatureCollection";
+                                features: ({
                                     /** @constant */
-                                    type: "route";
-                                };
-                                geometry: unknown;
-                            } | {
-                                /** @constant */
-                                type: "Feature";
-                                properties: {
+                                    type: "Feature";
+                                    properties: {
+                                        /** @constant */
+                                        type: "route";
+                                    };
+                                    geometry: unknown;
+                                } | {
                                     /** @constant */
-                                    type: "stop";
-                                    nameAr: string;
-                                };
-                                geometry: unknown;
-                            })[];
-                        };
-                        /** @constant */
-                        status: "published";
-                        user: {
+                                    type: "Feature";
+                                    properties: {
+                                        /** @constant */
+                                        type: "stop";
+                                        nameAr: string;
+                                    };
+                                    geometry: unknown;
+                                })[];
+                            };
                             /** @constant */
-                            name: "";
+                            status: "published";
+                            user: {
+                                /** @constant */
+                                name: "";
+                            };
+                            /**
+                             * @description Only these three columns were loaded; written out so the contract
+                             *     documents what is sent, not the whole City model.
+                             */
+                            city: {
+                                id: string;
+                                name_ar: string;
+                                name_en: string;
+                            } | null;
+                            is_published_route: boolean;
                         };
-                        city: components["schemas"]["City"];
-                        is_published_route: boolean;
                     };
                 };
             };

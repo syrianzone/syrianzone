@@ -100,7 +100,7 @@ test('reset to defaults restores the catalogue', function () {
     $this->actingAs($superadmin)
         ->putJson('/api/v1/admin/navigation', ['reset' => true])
         ->assertOk()
-        ->assertJsonPath('navigation.items.0.id', 'roznama');
+        ->assertJsonPath('data.items.0.id', 'roznama');
 
     expect(SiteSetting::getNavigation()['items'])->toEqual(SiteSetting::defaultNavigationItems());
 });

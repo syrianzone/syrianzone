@@ -7,7 +7,6 @@ use App\Services\Directories\DirectorySuggestionService;
 use App\Services\SyOfficial\SyOfficialDirectoryService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Symfony\Component\HttpFoundation\RedirectResponse;
 
 /**
  * Admin dashboard for the SyOfficial directory.
@@ -33,7 +32,7 @@ class SyOfficialAdminController extends Controller
         ]);
     }
 
-    public function storeCategory(Request $request): JsonResponse|RedirectResponse
+    public function storeCategory(Request $request): JsonResponse
     {
         $validated = $request->validate([
             'id' => 'required|string|max:64|unique:official_categories,id|alpha_dash',
@@ -45,10 +44,10 @@ class SyOfficialAdminController extends Controller
 
         // fresh(): the row as stored, with the columns this request left to
         // their database defaults (icon).
-        return $this->done($request, 'تم إضافة الفئة بنجاح', $this->directory->createCategory($validated)->fresh(), 201);
+        return $this->done('تم إضافة الفئة بنجاح', $this->directory->createCategory($validated)->fresh(), 201);
     }
 
-    public function updateCategory(Request $request, string $id): JsonResponse|RedirectResponse
+    public function updateCategory(Request $request, string $id): JsonResponse
     {
         $validated = $request->validate([
             'label_ar' => 'required|string|max:255',
@@ -57,17 +56,17 @@ class SyOfficialAdminController extends Controller
             'is_active' => 'boolean',
         ]);
 
-        return $this->done($request, 'تم تحديث الفئة بنجاح', $this->directory->updateCategory($id, $validated));
+        return $this->done('تم تحديث الفئة بنجاح', $this->directory->updateCategory($id, $validated));
     }
 
-    public function destroyCategory(Request $request, string $id): JsonResponse|RedirectResponse
+    public function destroyCategory(Request $request, string $id): JsonResponse
     {
         $this->directory->deleteCategory($id);
 
-        return $this->done($request, 'تم حذف الفئة بنجاح');
+        return $this->done('تم حذف الفئة بنجاح');
     }
 
-    public function storeEntity(Request $request): JsonResponse|RedirectResponse
+    public function storeEntity(Request $request): JsonResponse
     {
         $validated = $request->validate([
             'id' => 'required|string|max:128|unique:official_entities,id|alpha_dash',
@@ -88,14 +87,14 @@ class SyOfficialAdminController extends Controller
             $request->file('image_file'),
         );
 
-        return $this->done($request, 'تم إضافة الجهة الرسمية بنجاح', $entity, 201);
+        return $this->done('تم إضافة الجهة الرسمية بنجاح', $entity, 201);
     }
 
     /**
      * Registered for both POST and PUT. The Inertia form posts, the agent-facing
      * convention uses PUT; same handler either way.
      */
-    public function updateEntity(Request $request, string $id): JsonResponse|RedirectResponse
+    public function updateEntity(Request $request, string $id): JsonResponse
     {
         $validated = $request->validate([
             'category_id' => 'required|exists:official_categories,id',
@@ -120,17 +119,17 @@ class SyOfficialAdminController extends Controller
             $request->file('image_file'),
         );
 
-        return $this->done($request, 'تم تحديث البيانات بنجاح', $entity);
+        return $this->done('تم تحديث البيانات بنجاح', $entity);
     }
 
-    public function destroyEntity(Request $request, string $id): JsonResponse|RedirectResponse
+    public function destroyEntity(Request $request, string $id): JsonResponse
     {
         $this->directory->deleteEntity($id);
 
-        return $this->done($request, 'تم حذف الجهة الرسمية بنجاح');
+        return $this->done('تم حذف الجهة الرسمية بنجاح');
     }
 
-    public function reorderCategories(Request $request): JsonResponse|RedirectResponse
+    public function reorderCategories(Request $request): JsonResponse
     {
         $validated = $request->validate([
             'orders' => 'required|array',
@@ -140,10 +139,10 @@ class SyOfficialAdminController extends Controller
 
         $this->directory->reorderCategories($validated['orders']);
 
-        return $this->done($request, 'تم إعادة الترتيب بنجاح');
+        return $this->done('تم إعادة الترتيب بنجاح');
     }
 
-    public function reorderEntities(Request $request): JsonResponse|RedirectResponse
+    public function reorderEntities(Request $request): JsonResponse
     {
         $validated = $request->validate([
             'orders' => 'required|array',
@@ -153,6 +152,6 @@ class SyOfficialAdminController extends Controller
 
         $this->directory->reorderEntities($validated['orders']);
 
-        return $this->done($request, 'تم إعادة الترتيب بنجاح');
+        return $this->done('تم إعادة الترتيب بنجاح');
     }
 }

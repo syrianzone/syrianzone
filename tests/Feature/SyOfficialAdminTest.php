@@ -51,8 +51,8 @@ it('creates a category and flashes the admin toast', function () {
             'label_ar' => 'المحافظات',
             'label_en' => 'Governorates',
         ])
-        ->assertRedirect()
-        ->assertSessionHas('success', 'تم إضافة الفئة بنجاح');
+        ->assertSuccessful()
+        ->assertJsonPath('meta.message', 'تم إضافة الفئة بنجاح');
 
     expect(OfficialCategory::where('id', 'governorates')->exists())->toBeTrue();
 });
@@ -105,8 +105,8 @@ it('creates an entity and defaults its image to the placeholder', function () {
             'name' => 'Damascus Governorate',
             'name_ar' => 'محافظة دمشق',
         ])
-        ->assertRedirect()
-        ->assertSessionHas('success', 'تم إضافة الجهة الرسمية بنجاح');
+        ->assertSuccessful()
+        ->assertJsonPath('meta.message', 'تم إضافة الجهة الرسمية بنجاح');
 
     expect(OfficialEntity::where('id', 'damascus-gov')->first()->image)
         ->toBe(SyOfficialDirectoryService::PLACEHOLDER_IMAGE);
@@ -123,10 +123,10 @@ it('accepts an entity update on both POST and PUT', function () {
     ];
 
     $this->actingAs($this->admin)->post("{$this->routes['entities']}/{$entity->id}", $payload)
-        ->assertRedirect();
+        ->assertSuccessful();
 
     $this->actingAs($this->admin)->put("{$this->routes['entities']}/{$entity->id}", $payload)
-        ->assertRedirect();
+        ->assertSuccessful();
 
     expect($entity->fresh()->name)->toBe('New Name');
 });
@@ -137,8 +137,8 @@ it('deletes a category through the dashboard and cascades', function () {
 
     $this->actingAs($this->admin)
         ->delete($this->routes['categories'].'/'.$category->id)
-        ->assertRedirect()
-        ->assertSessionHas('success', 'تم حذف الفئة بنجاح');
+        ->assertSuccessful()
+        ->assertJsonPath('meta.message', 'تم حذف الفئة بنجاح');
 
     expect(OfficialCategory::where('id', $category->id)->exists())->toBeFalse()
         ->and(OfficialEntity::where('category_id', $category->id)->count())->toBe(0);
@@ -155,8 +155,8 @@ it('reorders categories and flashes the admin toast', function () {
                 ['id' => $first->id, 'order_column' => 2],
             ],
         ])
-        ->assertRedirect()
-        ->assertSessionHas('success', 'تم إعادة الترتيب بنجاح');
+        ->assertSuccessful()
+        ->assertJsonPath('meta.message', 'تم إعادة الترتيب بنجاح');
 
     expect($first->fresh()->order_column)->toBe(2);
 });

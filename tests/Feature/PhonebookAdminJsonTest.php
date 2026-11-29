@@ -11,8 +11,8 @@ use App\Support\Permissions\PermissionCatalogue;
 |--------------------------------------------------------------------------
 |
 | Same contract as SyOfficial and GovApps (AnswersAdminWrites): what was
-| written as `data`, the confirmation as `meta.message`, a 422 with field
-| errors on bad input, and a redirect for an Inertia form post.
+| written as `data`, the confirmation as `meta.message`, and a 422 with field
+| errors on bad input. A form post (no JSON Accept header) gets the same JSON.
 |
 */
 
@@ -55,12 +55,12 @@ it('returns a toggled entry with its new visibility, and null data for deletes',
     expect(PhonebookEntry::find($entry->id))->toBeNull();
 });
 
-it('answers bad input with field errors, and an Inertia post with a redirect', function () {
+it('answers bad input with field errors, and a form post with the envelope too', function () {
     $this->actingAs($this->admin)->postJson('/api/v1/admin/phonebook/entries', ['category_id' => 'emergency'])
         ->assertUnprocessable()
         ->assertJsonValidationErrors(['name_ar', 'number']);
 
     $this->actingAs($this->admin)->withHeaders(['X-Inertia' => 'true'])
         ->post('/api/v1/admin/phonebook/entries', ['category_id' => 'emergency', 'name_ar' => 'الإطفاء', 'number' => '113'])
-        ->assertRedirect();
+        ->assertSuccessful()->assertJsonStructure(['data', 'meta' => ['message']]);
 });

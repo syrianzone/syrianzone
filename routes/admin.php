@@ -4,10 +4,16 @@ use App\Http\Controllers\Admin\CrossingAdminController;
 use App\Http\Controllers\Admin\HouseAdminController;
 use App\Http\Controllers\Admin\SyrianSiteAdminController;
 use App\Http\Controllers\DirectorySuggestionAdminController;
+use App\Http\Controllers\GovAppsAdminController;
 use App\Http\Controllers\GovtCvAdminController;
+use App\Http\Controllers\GuessWhoAdminController;
+use App\Http\Controllers\PhonebookAdminController;
 use App\Http\Controllers\PlaceAdminController;
 use App\Http\Controllers\PlaceReportController;
 use App\Http\Controllers\PromisesAdminController;
+use App\Http\Controllers\SiteNavigationAdminController;
+use App\Http\Controllers\SitePopupAdminController;
+use App\Http\Controllers\SyOfficialAdminController;
 use App\Http\Controllers\TransitAdminController;
 use App\Http\Controllers\TransitImportController;
 use App\Http\Middleware\AuditAdminWrites;
@@ -372,5 +378,180 @@ Route::prefix('v1/admin')
             Route::delete('/sectors/{id}', [PromisesAdminController::class, 'destroySector'])
                 ->middleware('promises_admin:promises.speakers')
                 ->name('api.v1.admin.promises.sectors.destroy');
+        });
+
+        // The former Inertia-form admin areas: SyOfficial, GovApps, Phonebook,
+        // Guess Who and the site settings (popup, navigation).
+        Route::prefix('guesswho')->middleware('guesswho_admin')->group(function () {
+            Route::post('/categories', [GuessWhoAdminController::class, 'storeCategory'])
+                ->middleware('guesswho_admin:guesswho.manage')
+                ->name('api.v1.admin.guesswho.categories.store');
+            Route::post('/categories/{id}', [GuessWhoAdminController::class, 'updateCategory'])
+                ->whereNumber('id')
+                ->middleware('guesswho_admin:guesswho.manage');
+            Route::put('/categories/{id}', [GuessWhoAdminController::class, 'updateCategory'])
+                ->whereNumber('id')
+                ->middleware('guesswho_admin:guesswho.manage')
+                ->name('api.v1.admin.guesswho.categories.update');
+            Route::delete('/categories/{id}', [GuessWhoAdminController::class, 'destroyCategory'])
+                ->whereNumber('id')
+                ->middleware('guesswho_admin:guesswho.manage')
+                ->name('api.v1.admin.guesswho.categories.destroy');
+
+            Route::post('/characters', [GuessWhoAdminController::class, 'storeCharacter'])
+                ->middleware('guesswho_admin:guesswho.manage')
+                ->name('api.v1.admin.guesswho.characters.store');
+            Route::post('/characters/{id}', [GuessWhoAdminController::class, 'updateCharacter'])
+                ->whereNumber('id')
+                ->middleware('guesswho_admin:guesswho.manage');
+            Route::put('/characters/{id}', [GuessWhoAdminController::class, 'updateCharacter'])
+                ->whereNumber('id')
+                ->middleware('guesswho_admin:guesswho.manage')
+                ->name('api.v1.admin.guesswho.characters.update');
+            Route::delete('/characters/{id}', [GuessWhoAdminController::class, 'destroyCharacter'])
+                ->whereNumber('id')
+                ->middleware('guesswho_admin:guesswho.manage')
+                ->name('api.v1.admin.guesswho.characters.destroy');
+        });
+
+        Route::prefix('syofficial')->middleware('syofficial_admin')->group(function () {
+            Route::post('/categories', [SyOfficialAdminController::class, 'storeCategory'])
+                ->middleware('syofficial_admin:syofficial.create')
+                ->name('api.v1.admin.syofficial.categories.store');
+            Route::post('/categories/reorder', [SyOfficialAdminController::class, 'reorderCategories'])
+                ->middleware('syofficial_admin:syofficial.reorder')
+                ->name('api.v1.admin.syofficial.categories.reorder');
+            Route::put('/categories/{id}', [SyOfficialAdminController::class, 'updateCategory'])
+                ->middleware('syofficial_admin:syofficial.edit')
+                ->name('api.v1.admin.syofficial.categories.update');
+            // Cascades to every entity in the category, so it is gated on delete
+            // alone and not on any of the other four.
+            Route::delete('/categories/{id}', [SyOfficialAdminController::class, 'destroyCategory'])
+                ->middleware('syofficial_admin:syofficial.delete')
+                ->name('api.v1.admin.syofficial.categories.destroy');
+
+            Route::post('/entities', [SyOfficialAdminController::class, 'storeEntity'])
+                ->middleware('syofficial_admin:syofficial.create')
+                ->name('api.v1.admin.syofficial.entities.store');
+            // Before {id}: a static segment must not be swallowed by the update
+            // route, which is what made this unreachable.
+            Route::post('/entities/reorder', [SyOfficialAdminController::class, 'reorderEntities'])
+                ->middleware('syofficial_admin:syofficial.reorder')
+                ->name('api.v1.admin.syofficial.entities.reorder');
+            Route::post('/entities/{id}', [SyOfficialAdminController::class, 'updateEntity'])
+                ->middleware('syofficial_admin:syofficial.edit');
+            Route::put('/entities/{id}', [SyOfficialAdminController::class, 'updateEntity'])
+                ->middleware('syofficial_admin:syofficial.edit')
+                ->name('api.v1.admin.syofficial.entities.update');
+            Route::delete('/entities/{id}', [SyOfficialAdminController::class, 'destroyEntity'])
+                ->middleware('syofficial_admin:syofficial.delete')
+                ->name('api.v1.admin.syofficial.entities.destroy');
+
+            Route::get('/suggestions', [DirectorySuggestionAdminController::class, 'index'])
+                ->defaults('module', 'syofficial')
+                ->middleware('syofficial_admin:any')
+                ->name('api.v1.admin.syofficial.suggestions.index');
+            Route::post('/suggestions/{id}/accept', [DirectorySuggestionAdminController::class, 'accept'])
+                ->whereNumber('id')->defaults('module', 'syofficial')
+                ->middleware('syofficial_admin:syofficial.edit')
+                ->name('api.v1.admin.syofficial.suggestions.accept');
+            Route::post('/suggestions/{id}/dismiss', [DirectorySuggestionAdminController::class, 'dismiss'])
+                ->whereNumber('id')->defaults('module', 'syofficial')
+                ->middleware('syofficial_admin:syofficial.edit')
+                ->name('api.v1.admin.syofficial.suggestions.dismiss');
+        });
+
+        Route::prefix('govapps')->middleware('govapps_admin')->group(function () {
+            Route::post('/', [GovAppsAdminController::class, 'store'])
+                ->middleware('govapps_admin:govapps.create')
+                ->name('api.v1.admin.govapps.store');
+            Route::post('/reorder', [GovAppsAdminController::class, 'reorder'])
+                ->middleware('govapps_admin:govapps.reorder')
+                ->name('api.v1.admin.govapps.reorder');
+            Route::get('/suggestions', [DirectorySuggestionAdminController::class, 'index'])
+                ->defaults('module', 'govapps')
+                ->middleware('govapps_admin:any')
+                ->name('api.v1.admin.govapps.suggestions.index');
+            Route::post('/suggestions/{id}/accept', [DirectorySuggestionAdminController::class, 'accept'])
+                ->whereNumber('id')->defaults('module', 'govapps')
+                ->middleware('govapps_admin:govapps.edit')
+                ->name('api.v1.admin.govapps.suggestions.accept');
+            Route::post('/suggestions/{id}/dismiss', [DirectorySuggestionAdminController::class, 'dismiss'])
+                ->whereNumber('id')->defaults('module', 'govapps')
+                ->middleware('govapps_admin:govapps.edit')
+                ->name('api.v1.admin.govapps.suggestions.dismiss');
+            Route::post('/{id}', [GovAppsAdminController::class, 'update'])
+                ->middleware('govapps_admin:govapps.edit');
+            Route::put('/{id}', [GovAppsAdminController::class, 'update'])
+                ->middleware('govapps_admin:govapps.edit')
+                ->name('api.v1.admin.govapps.update');
+            Route::delete('/{id}', [GovAppsAdminController::class, 'destroy'])
+                ->middleware('govapps_admin:govapps.delete')
+                ->name('api.v1.admin.govapps.destroy');
+        });
+
+        Route::prefix('phonebook')->middleware('phonebook_admin')->group(function () {
+            Route::post('/categories', [PhonebookAdminController::class, 'storeCategory'])
+                ->middleware('phonebook_admin:phonebook.create')
+                ->name('api.v1.admin.phonebook.categories.store');
+            Route::post('/categories/reorder', [PhonebookAdminController::class, 'reorderCategories'])
+                ->middleware('phonebook_admin:phonebook.reorder')
+                ->name('api.v1.admin.phonebook.categories.reorder');
+            Route::put('/categories/{id}', [PhonebookAdminController::class, 'updateCategory'])
+                ->middleware('phonebook_admin:phonebook.edit')
+                ->name('api.v1.admin.phonebook.categories.update');
+            Route::delete('/categories/{id}', [PhonebookAdminController::class, 'destroyCategory'])
+                ->middleware('phonebook_admin:phonebook.delete')
+                ->name('api.v1.admin.phonebook.categories.destroy');
+
+            Route::post('/entries', [PhonebookAdminController::class, 'storeEntry'])
+                ->middleware('phonebook_admin:phonebook.create')
+                ->name('api.v1.admin.phonebook.entries.store');
+            // Before {id}: a static segment must not be swallowed by the
+            // update route, which is what made this unreachable.
+            Route::post('/entries/reorder', [PhonebookAdminController::class, 'reorderEntries'])
+                ->middleware('phonebook_admin:phonebook.reorder')
+                ->name('api.v1.admin.phonebook.entries.reorder');
+            Route::post('/entries/{id}', [PhonebookAdminController::class, 'updateEntry'])
+                ->middleware('phonebook_admin:phonebook.edit');
+            Route::put('/entries/{id}', [PhonebookAdminController::class, 'updateEntry'])
+                ->middleware('phonebook_admin:phonebook.edit')
+                ->name('api.v1.admin.phonebook.entries.update');
+            Route::patch('/entries/{id}/toggle', [PhonebookAdminController::class, 'toggleEntryActive'])
+                ->middleware('phonebook_admin:phonebook.toggle')
+                ->name('api.v1.admin.phonebook.entries.toggle');
+            Route::post('/entries/{id}/toggle', [PhonebookAdminController::class, 'toggleEntryActive'])
+                ->middleware('phonebook_admin:phonebook.toggle');
+            Route::delete('/entries/{id}', [PhonebookAdminController::class, 'destroyEntry'])
+                ->middleware('phonebook_admin:phonebook.delete')
+                ->name('api.v1.admin.phonebook.entries.destroy');
+
+            Route::get('/suggestions', [DirectorySuggestionAdminController::class, 'index'])
+                ->defaults('module', 'phonebook')
+                ->middleware('phonebook_admin:any')
+                ->name('api.v1.admin.phonebook.suggestions.index');
+            Route::post('/suggestions/{id}/accept', [DirectorySuggestionAdminController::class, 'accept'])
+                ->whereNumber('id')->defaults('module', 'phonebook')
+                ->middleware('phonebook_admin:phonebook.edit')
+                ->name('api.v1.admin.phonebook.suggestions.accept');
+            Route::post('/suggestions/{id}/dismiss', [DirectorySuggestionAdminController::class, 'dismiss'])
+                ->whereNumber('id')->defaults('module', 'phonebook')
+                ->middleware('phonebook_admin:phonebook.edit')
+                ->name('api.v1.admin.phonebook.suggestions.dismiss');
+        });
+
+        Route::middleware('site_admin')->group(function () {
+            Route::get('/site-popup', [SitePopupAdminController::class, 'show'])
+                ->middleware('site_admin:site.popup')
+                ->name('api.v1.admin.site-popup.show');
+            Route::put('/site-popup', [SitePopupAdminController::class, 'update'])
+                ->middleware('site_admin:site.popup')
+                ->name('api.v1.admin.site-popup.update');
+            Route::get('/navigation', [SiteNavigationAdminController::class, 'show'])
+                ->middleware('site_admin:site.navigation')
+                ->name('api.v1.admin.navigation.show');
+            Route::put('/navigation', [SiteNavigationAdminController::class, 'update'])
+                ->middleware('site_admin:site.navigation')
+                ->name('api.v1.admin.navigation.update');
         });
     });

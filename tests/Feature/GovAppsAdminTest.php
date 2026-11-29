@@ -47,8 +47,8 @@ it('creates an app and flashes the admin toast', function () {
                 'apple' => '',
             ],
         ])
-        ->assertRedirect()
-        ->assertSessionHas('success', 'تم إضافة التطبيق الحكومي بنجاح');
+        ->assertSuccessful()
+        ->assertJsonPath('meta.message', 'تم إضافة التطبيق الحكومي بنجاح');
 
     $app = GovApp::where('id', 'services')->first();
 
@@ -95,8 +95,8 @@ it('accepts an update on both POST and PUT and preserves store link keys', funct
         ],
     ];
 
-    $this->actingAs($this->admin)->post($this->base.'/'.$app->id, $payload)->assertRedirect();
-    $this->actingAs($this->admin)->put($this->base.'/'.$app->id, $payload)->assertRedirect();
+    $this->actingAs($this->admin)->post($this->base.'/'.$app->id, $payload)->assertSuccessful();
+    $this->actingAs($this->admin)->put($this->base.'/'.$app->id, $payload)->assertSuccessful();
 
     expect($app->fresh()->name)->toBe('New Name')
         ->and($app->fresh()->links)->toBe([
@@ -110,8 +110,8 @@ it('soft deletes an app through the dashboard', function () {
 
     $this->actingAs($this->admin)
         ->delete($this->base.'/'.$app->id)
-        ->assertRedirect()
-        ->assertSessionHas('success', 'تم حذف التطبيق بنجاح');
+        ->assertSuccessful()
+        ->assertJsonPath('meta.message', 'تم حذف التطبيق بنجاح');
 
     expect(GovApp::find($app->id))->toBeNull()
         ->and(GovApp::withTrashed()->where('id', $app->id)->exists())->toBeTrue();
@@ -128,8 +128,8 @@ it('reorders apps and flashes the admin toast', function () {
                 ['id' => $first->id, 'order_column' => 2],
             ],
         ])
-        ->assertRedirect()
-        ->assertSessionHas('success', 'تم إعادة الترتيب بنجاح');
+        ->assertSuccessful()
+        ->assertJsonPath('meta.message', 'تم إعادة الترتيب بنجاح');
 
     expect($first->fresh()->order_column)->toBe(2);
 });
@@ -218,8 +218,8 @@ it('persists and clears rich guide SEO fields on store and update', function () 
                 'apple' => '',
             ],
         ])
-        ->assertRedirect()
-        ->assertSessionHas('success', 'تم إضافة التطبيق الحكومي بنجاح');
+        ->assertSuccessful()
+        ->assertJsonPath('meta.message', 'تم إضافة التطبيق الحكومي بنجاح');
 
     $app = GovApp::findOrFail('emergency-guide');
     expect($app->hasRichGuide())->toBeTrue()
@@ -247,8 +247,8 @@ it('persists and clears rich guide SEO fields on store and update', function () 
                 'apple' => '',
             ],
         ])
-        ->assertRedirect()
-        ->assertSessionHas('success', 'تم تحديث بيانات التطبيق بنجاح');
+        ->assertSuccessful()
+        ->assertJsonPath('meta.message', 'تم تحديث بيانات التطبيق بنجاح');
 
     $app->refresh();
     expect($app->hasRichGuide())->toBeFalse()

@@ -6,7 +6,6 @@ use App\Http\Controllers\Concerns\AnswersAdminWrites;
 use App\Models\SiteSetting;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Symfony\Component\HttpFoundation\RedirectResponse;
 
 class SitePopupAdminController extends Controller
 {
@@ -24,7 +23,7 @@ class SitePopupAdminController extends Controller
         return response()->json(SiteSetting::getPopup());
     }
 
-    public function update(Request $request): JsonResponse|RedirectResponse
+    public function update(Request $request): JsonResponse
     {
         $validated = $request->validate([
             'title' => 'required|string|max:100',
@@ -44,6 +43,6 @@ class SitePopupAdminController extends Controller
 
         SiteSetting::flushPopupCache();
 
-        return $this->done($request, 'تم حفظ إعدادات النافذة المنبثقة', SiteSetting::getPopup());
+        return $this->done('تم حفظ إعدادات النافذة المنبثقة', SiteSetting::getPopup());
     }
 }

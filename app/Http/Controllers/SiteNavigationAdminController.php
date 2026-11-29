@@ -7,7 +7,6 @@ use App\Models\SiteSetting;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
-use Symfony\Component\HttpFoundation\RedirectResponse;
 
 class SiteNavigationAdminController extends Controller
 {
@@ -56,12 +55,11 @@ class SiteNavigationAdminController extends Controller
 
     /**
      * Save the navigation (or restore the defaults with `reset` or an empty
-     * `items`), answering with the saved navigation. An Inertia form post
-     * is redirected back instead.
+     * `items`), answering with the saved navigation.
      *
-     * @response array{data: array{navbarTopCount: int, useSeparateNavbarOrder: bool, navbarOrder: list<string>, groups: list<array{id: string, title: string}>, items: list<array{id: string, title: string, subtitle: string, text: string, href: string, type: string, target: string, iconKey: string|null, iconUrl: string|null, iconUrlDark: string|null, image: string|null, imageDark: string|null, group: string|null, groupOrder: int|null, isFlag: bool, external: bool, isInternal: bool, enabled: bool, showOnHome: bool, showInNavbar: bool, surfaces: list<string>, subCategories: list<array{id: string, title: string, subtitle: string, href: string, type: 'native'|'web'|'external', target: string, iconKey: string|null, iconUrl: string|null, iconUrlDark: string|null}>, sortOrder: int, isCustom: bool}>, version: int}, meta: array{message: string}, status: 'ok', navigation: array{navbarTopCount: int, useSeparateNavbarOrder: bool, navbarOrder: list<string>, groups: list<array{id: string, title: string}>, items: list<array{id: string, title: string, subtitle: string, text: string, href: string, type: string, target: string, iconKey: string|null, iconUrl: string|null, iconUrlDark: string|null, image: string|null, imageDark: string|null, group: string|null, groupOrder: int|null, isFlag: bool, external: bool, isInternal: bool, enabled: bool, showOnHome: bool, showInNavbar: bool, surfaces: list<string>, subCategories: list<array{id: string, title: string, subtitle: string, href: string, type: 'native'|'web'|'external', target: string, iconKey: string|null, iconUrl: string|null, iconUrlDark: string|null}>, sortOrder: int, isCustom: bool}>, version: int}}|RedirectResponse
+     * @response array{data: array{navbarTopCount: int, useSeparateNavbarOrder: bool, navbarOrder: list<string>, groups: list<array{id: string, title: string}>, items: list<array{id: string, title: string, subtitle: string, text: string, href: string, type: string, target: string, iconKey: string|null, iconUrl: string|null, iconUrlDark: string|null, image: string|null, imageDark: string|null, group: string|null, groupOrder: int|null, isFlag: bool, external: bool, isInternal: bool, enabled: bool, showOnHome: bool, showInNavbar: bool, surfaces: list<string>, subCategories: list<array{id: string, title: string, subtitle: string, href: string, type: 'native'|'web'|'external', target: string, iconKey: string|null, iconUrl: string|null, iconUrlDark: string|null}>, sortOrder: int, isCustom: bool}>, version: int}, meta: array{message: string}}
      */
-    public function update(Request $request): JsonResponse|RedirectResponse
+    public function update(Request $request): JsonResponse
     {
         $rawItems = $request->input('items');
         if ($request->boolean('reset') || ($request->has('items') && is_array($rawItems) && count($rawItems) === 0)) {
@@ -69,7 +67,7 @@ class SiteNavigationAdminController extends Controller
             SiteSetting::flushNavigationCache();
             $fresh = SiteSetting::getNavigation();
 
-            return $this->saved($request, $fresh, 'تمت استعادة الترتيب الافتراضي للأقسام والقوائم');
+            return $this->saved($fresh, 'تمت استعادة الترتيب الافتراضي للأقسام والقوائم');
         }
 
         $validated = $request->validate([
@@ -184,23 +182,16 @@ class SiteNavigationAdminController extends Controller
         SiteSetting::flushNavigationCache();
         $fresh = SiteSetting::getNavigation();
 
-        return $this->saved($request, $fresh, 'تم حفظ ترتيب وإعدادات الأقسام والقوائم بنجاح');
+        return $this->saved($fresh, 'تم حفظ ترتيب وإعدادات الأقسام والقوائم بنجاح');
     }
 
     /**
-     * A JSON caller gets the saved navigation as `data` and the confirmation
-     * as `meta.message`, with the old `{status, navigation}` keys beside them
-     * for one release. An Inertia form post keeps its redirect until the
-     * routes move to routes/admin.php.
+     * The saved navigation as `data` and the confirmation as `meta.message`.
      *
      * @param  array<string, mixed>  $navigation
      */
-    private function saved(Request $request, array $navigation, string $message): JsonResponse|RedirectResponse
+    private function saved(array $navigation, string $message): JsonResponse
     {
-        if ($request->expectsJson() && ! $request->header('X-Inertia')) {
-            return Envelope::make($navigation, meta: ['message' => $message], legacy: ['status' => 'ok', 'navigation' => $navigation]);
-        }
-
-        return redirect()->back()->with('success', $message);
+        return Envelope::make($navigation, meta: ['message' => $message]);
     }
 }

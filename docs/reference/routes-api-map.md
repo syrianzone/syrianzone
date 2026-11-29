@@ -90,7 +90,7 @@ Every panel below is gated by a single per-route capability, not by module membe
 |---|---|---|
 | Admin Console | `/admin` (`AdminOverviewController@index`), `/admin/suggestions` | `GET /api/v1/admin/suggestions/overview` (capability-scoped) |
 | Polls | `/admin/polls` (`polls_admin:any`, `routes/admin-console.php`) | `/api/polls*`, `/api/candidate-groups*`, `/api/candidates*` |
-| Places | `/admin/places` (`places_admin:any`) | `/api/v1/admin/places*` and `/api/v1/admin/place-photos*` |
+| Places | `/admin/places` (`places_admin:any`) | `/api/v1/admin/places*`, `/api/v1/admin/place-photos*` and `/api/v1/admin/place-reports*` (`routes/admin.php`) |
 | Transit | `/admin/transit`, `/transit/admin` (`transit_admin:any`) | `/api/v1/admin/route-drafts*`, `/api/v1/admin/routes*` |
 | Guess Who | `/admin/guesswho` (`guesswho_admin:guesswho.manage`) | `/api/v1/admin/guesswho/categories*`, `/api/v1/admin/guesswho/characters*` |
 | Site navigation | `/admin/navigation` (`site_admin:site.navigation`) | `GET\|PUT /api/v1/admin/navigation` |

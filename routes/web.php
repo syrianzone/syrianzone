@@ -32,7 +32,6 @@ use App\Http\Controllers\OgCardController;
 use App\Http\Controllers\PhonebookController;
 use App\Http\Controllers\PlaceAdminController;
 use App\Http\Controllers\PlaceHubController;
-use App\Http\Controllers\PlaceReportController;
 use App\Http\Controllers\PlaceController;
 use App\Http\Controllers\PollController;
 use App\Http\Controllers\PromiseController;
@@ -595,46 +594,7 @@ Route::middleware('auth:web,sanctum')->group(function () {
         Route::get('/admin/places', [PlaceAdminController::class, 'renderIndex'])
             ->middleware('places_admin:any');
 
-        Route::prefix('api/v1')->middleware('throttle:60,1')->group(function () {
-            Route::get('/admin/places', [PlaceAdminController::class, 'index'])
-                ->middleware('places_admin:places.review')
-                ->name('api.v1.admin.places.index');
-            Route::post('/admin/places/{id}/approve', [PlaceAdminController::class, 'approve'])->whereNumber('id')
-                ->middleware('places_admin:places.approve')
-                ->name('api.v1.admin.places.approve');
-            Route::post('/admin/places/{id}/reject', [PlaceAdminController::class, 'reject'])->whereNumber('id')
-                ->middleware('places_admin:places.approve')
-                ->name('api.v1.admin.places.reject');
-            Route::patch('/admin/places/{id}', [PlaceAdminController::class, 'update'])->whereNumber('id')
-                ->middleware('places_admin:places.edit')
-                ->name('api.v1.admin.places.update');
-            Route::delete('/admin/places/{id}', [PlaceAdminController::class, 'destroy'])->whereNumber('id')
-                ->middleware('places_admin:places.delete')
-                ->name('api.v1.admin.places.destroy');
-            // Adding a photo creates content on someone else's submission, so it
-            // is an edit of the place, not a photo-moderation action. Rotating,
-            // replacing and deleting operate on photos that already exist, which
-            // is what places.moderate_photos covers.
-            Route::post('/admin/places/{id}/photos', [PlaceAdminController::class, 'addPhoto'])->whereNumber('id')
-                ->middleware('places_admin:places.edit')
-                ->name('api.v1.admin.places.photos.store');
-            Route::post('/admin/place-photos/{id}/rotate', [PlaceAdminController::class, 'rotatePhoto'])->whereNumber('id')
-                ->middleware('places_admin:places.moderate_photos')
-                ->name('api.v1.admin.place-photos.rotate');
-            Route::post('/admin/place-photos/{id}/replace', [PlaceAdminController::class, 'replacePhoto'])->whereNumber('id')
-                ->middleware('places_admin:places.moderate_photos')
-                ->name('api.v1.admin.place-photos.replace');
-            Route::delete('/admin/place-photos/{id}', [PlaceAdminController::class, 'deletePhoto'])->whereNumber('id')
-                ->middleware('places_admin:places.moderate_photos')
-                ->name('api.v1.admin.place-photos.destroy');
-            Route::get('/admin/place-reports', [PlaceReportController::class, 'index'])
-                ->middleware('places_admin:places.review')
-                ->name('api.v1.admin.place-reports.index');
-            // Upholding a report unpublishes the place, which is an approval decision.
-            Route::post('/admin/place-reports/{id}/resolve', [PlaceReportController::class, 'resolve'])->whereNumber('id')
-                ->middleware('places_admin:places.approve')
-                ->name('api.v1.admin.place-reports.resolve');
-        });
+        // The JSON API lives in routes/admin.php.
     });
 
     // 3. Transit Admin Panel. The page shell needs any review capability;

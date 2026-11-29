@@ -14,27 +14,19 @@ import type {
 /** A write to a record that belongs to an official: the official comes back refreshed. */
 type WithOfficial<T> = ApiEnvelope<T, { official: GovtOfficialDetail }>;
 
-/**
- * The keys these responses had before the envelope. The server still sends
- * them for one release, and during a blue/green switch a page loaded from the
- * new release can briefly be answered by the previous one, which sends only
- * these. Remove with the legacy keys (expand, then contract).
- */
-type PreEnvelope = { official?: GovtOfficialDetail | null; url?: string };
-
-/** The official an official endpoint returned (envelope first, then the old key). */
+/** The official an official endpoint returned. */
 export function officialOf(res: ApiEnvelope<GovtOfficialDetail> | undefined): GovtOfficialDetail | undefined {
-    return res?.data ?? (res as PreEnvelope | undefined)?.official ?? undefined;
+    return res?.data ?? undefined;
 }
 
 /** The refreshed official a write to one of its records returned. */
 export function refreshedOfficialOf(res: WithOfficial<unknown> | undefined): GovtOfficialDetail | undefined {
-    return res?.included?.official ?? (res as PreEnvelope | undefined)?.official ?? undefined;
+    return res?.included?.official ?? undefined;
 }
 
 /** The portrait URL an upload returned. */
 export function portraitUrlOf(res: ApiEnvelope<GovtOfficialDetail> | undefined): string {
-    return officialOf(res)?.portrait_url ?? (res as PreEnvelope | undefined)?.url ?? '';
+    return officialOf(res)?.portrait_url ?? '';
 }
 
 /**

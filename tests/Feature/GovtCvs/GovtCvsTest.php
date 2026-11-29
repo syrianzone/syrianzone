@@ -224,7 +224,7 @@ test('public JSON API endpoints return options, movements, details, and filter b
     // Options endpoint
     $this->getJson('/api/v1/govtcvs/options')
         ->assertOk()
-        ->assertJsonStructure([
+        ->assertJsonStructure(['data' => [
             'cutoff_date',
             'office_statuses',
             'tiers',
@@ -241,72 +241,72 @@ test('public JSON API endpoints return options, movements, details, and filter b
             'slot_statuses',
             'institutions',
             'office_slots',
-        ]);
+        ]]);
 
     // Unfiltered index returns only published officials
     $this->getJson('/api/v1/govtcvs')
         ->assertOk()
-        ->assertJsonCount(2, 'officials')
-        ->assertJsonPath('stats.total', 2);
+        ->assertJsonCount(2, 'data')
+        ->assertJsonPath('meta.stats.total', 2);
 
     // Filter by status
     $this->getJson('/api/v1/govtcvs?status=in_office')
         ->assertOk()
-        ->assertJsonCount(1, 'officials')
-        ->assertJsonPath('officials.0.slug', 'asaad-al-shaibani');
+        ->assertJsonCount(1, 'data')
+        ->assertJsonPath('data.0.slug', 'asaad-al-shaibani');
 
     // Filter by tier
     $this->getJson('/api/v1/govtcvs?tier=governor')
         ->assertOk()
-        ->assertJsonCount(1, 'officials')
-        ->assertJsonPath('officials.0.slug', 'maher-marwan');
+        ->assertJsonCount(1, 'data')
+        ->assertJsonPath('data.0.slug', 'maher-marwan');
 
     // Filter by phase
     $this->getJson('/api/v1/govtcvs?phase=caretaker_2024')
         ->assertOk()
-        ->assertJsonCount(1, 'officials')
-        ->assertJsonPath('officials.0.slug', 'maher-marwan');
+        ->assertJsonCount(1, 'data')
+        ->assertJsonPath('data.0.slug', 'maher-marwan');
 
     // Filter by cv_completeness
     $this->getJson('/api/v1/govtcvs?cv_completeness=full_cv')
         ->assertOk()
-        ->assertJsonCount(1, 'officials')
-        ->assertJsonPath('officials.0.slug', 'asaad-al-shaibani');
+        ->assertJsonCount(1, 'data')
+        ->assertJsonPath('data.0.slug', 'asaad-al-shaibani');
 
     // Search q with Arabic hamza folding ('اسعد' matches 'أسعد')
     $this->getJson('/api/v1/govtcvs?'.http_build_query(['q' => 'اسعد']))
         ->assertOk()
-        ->assertJsonCount(1, 'officials')
-        ->assertJsonPath('officials.0.slug', 'asaad-al-shaibani');
+        ->assertJsonCount(1, 'data')
+        ->assertJsonPath('data.0.slug', 'asaad-al-shaibani');
 
     // Search q with ta-marbuta folding ('الخارجيه' matches 'الخارجية')
     $this->getJson('/api/v1/govtcvs?'.http_build_query(['q' => 'الخارجيه']))
         ->assertOk()
-        ->assertJsonCount(1, 'officials')
-        ->assertJsonPath('officials.0.slug', 'asaad-al-shaibani');
+        ->assertJsonCount(1, 'data')
+        ->assertJsonPath('data.0.slug', 'asaad-al-shaibani');
 
     // Search q matching alias ('زيد العطار')
     $this->getJson('/api/v1/govtcvs?'.http_build_query(['q' => 'زيد العطار']))
         ->assertOk()
-        ->assertJsonCount(1, 'officials')
-        ->assertJsonPath('officials.0.slug', 'asaad-al-shaibani');
+        ->assertJsonCount(1, 'data')
+        ->assertJsonPath('data.0.slug', 'asaad-al-shaibani');
 
     // Public detail JSON API
     $this->getJson('/api/v1/govtcvs/asaad-al-shaibani')
         ->assertOk()
-        ->assertJsonPath('official.slug', 'asaad-al-shaibani')
-        ->assertJsonPath('official.aliases.0.alias_ar', 'زيد العطار')
-        ->assertJsonStructure(['official', 'related_promises', 'tierlist_link']);
+        ->assertJsonPath('data.slug', 'asaad-al-shaibani')
+        ->assertJsonPath('data.aliases.0.alias_ar', 'زيد العطار')
+        ->assertJsonStructure(['data' => ['slug', 'related_promises', 'tierlist_link']]);
 
     // Public movements JSON API (officialA has 1 appointment, officialB has 1 appointment + 1 ended = 3 events)
     $this->getJson('/api/v1/govtcvs/movements')
         ->assertOk()
-        ->assertJsonCount(3, 'movements');
+        ->assertJsonCount(3, 'data');
 
     $this->getJson('/api/v1/govtcvs/movements?event_kind=ended')
         ->assertOk()
-        ->assertJsonCount(1, 'movements')
-        ->assertJsonPath('movements.0.official_slug', 'maher-marwan');
+        ->assertJsonCount(1, 'data')
+        ->assertJsonPath('data.0.official_slug', 'maher-marwan');
 });
 
 test('guests and accounts without govtcvs capabilities are denied access to admin routes', function () {
@@ -413,18 +413,18 @@ test('admin can create, update with optimistic version lock, publish, archive, a
         ],
     ])->assertCreated();
 
-    $officialId = $createRes->json('official.id');
-    expect($createRes->json('official.publish_status'))->toBe('draft')
-        ->and($createRes->json('official.version'))->toBe(1)
-        ->and($createRes->json('official.display_name_ar'))->toBe('مروان الحلبي')
-        ->and($createRes->json('official.honorific_ar'))->toBe('الدكتور');
+    $officialId = $createRes->json('data.id');
+    expect($createRes->json('data.publish_status'))->toBe('draft')
+        ->and($createRes->json('data.version'))->toBe(1)
+        ->and($createRes->json('data.display_name_ar'))->toBe('مروان الحلبي')
+        ->and($createRes->json('data.honorific_ar'))->toBe('الدكتور');
 
     // Update with current version (1 -> 2)
     $this->actingAs($staff)->putJson("/api/v1/admin/govtcvs/officials/{$officialId}", [
         'version' => 1,
         'bio_summary_ar' => 'أكاديمي وطبيب سوري تولى وزارة التعليم العالي والبحث العلمي في الحكومة الانتقالية.',
     ])->assertOk()
-        ->assertJsonPath('official.version', 2);
+        ->assertJsonPath('data.version', 2);
 
     // Stale version returns 409 Conflict
     $this->actingAs($staff)->putJson("/api/v1/admin/govtcvs/officials/{$officialId}", [
@@ -435,7 +435,7 @@ test('admin can create, update with optimistic version lock, publish, archive, a
     // Publish official
     $this->actingAs($staff)->patchJson("/api/v1/admin/govtcvs/officials/{$officialId}/publish")
         ->assertOk()
-        ->assertJsonPath('official.publish_status', 'published');
+        ->assertJsonPath('data.publish_status', 'published');
 
     $slug = GovtOfficial::findOrFail($officialId)->slug;
     $this->getJson("/api/v1/govtcvs/{$slug}")->assertOk();
@@ -443,14 +443,14 @@ test('admin can create, update with optimistic version lock, publish, archive, a
     // Archive official
     $this->actingAs($staff)->patchJson("/api/v1/admin/govtcvs/officials/{$officialId}/archive")
         ->assertOk()
-        ->assertJsonPath('official.publish_status', 'archived');
+        ->assertJsonPath('data.publish_status', 'archived');
 
     $this->getJson("/api/v1/govtcvs/{$slug}")->assertNotFound();
 
     // Delete official
     $this->actingAs($staff)->deleteJson("/api/v1/admin/govtcvs/officials/{$officialId}")
         ->assertOk()
-        ->assertJson(['success' => true]);
+        ->assertJsonPath('data', null);
 
     expect(GovtOfficial::find($officialId))->toBeNull();
 });
@@ -493,7 +493,7 @@ test('assigning a new current incumbent to a single-seat slot auto-closes the pr
         'started_at' => '2024-12-20',
     ])->assertCreated();
 
-    $tenureAId = $resA->json('tenure.id');
+    $tenureAId = $resA->json('data.id');
     expect($officialA->fresh()->office_status)->toBe('in_office');
 
     // 2. Assign Official B as current holder of the same slot with auto_close_incumbent: true
@@ -508,7 +508,7 @@ test('assigning a new current incumbent to a single-seat slot auto-closes the pr
         'auto_close_incumbent' => true,
     ])->assertCreated();
 
-    $tenureBId = $resB->json('tenure.id');
+    $tenureBId = $resB->json('data.id');
 
     // Verify Official A's tenure was automatically closed
     $tenureA = GovtTenure::findOrFail($tenureAId);
@@ -522,16 +522,16 @@ test('assigning a new current incumbent to a single-seat slot auto-closes the pr
     // Verify predecessor/successor lineage on GET /api/v1/govtcvs/{slug}
     $this->getJson('/api/v1/govtcvs/official-a')
         ->assertOk()
-        ->assertJsonPath('official.tenures.0.successor.slug', 'official-b')
-        ->assertJsonPath('official.tenures.0.predecessor', null);
+        ->assertJsonPath('data.tenures.0.successor.slug', 'official-b')
+        ->assertJsonPath('data.tenures.0.predecessor', null);
 
     $this->getJson('/api/v1/govtcvs/official-b')
         ->assertOk()
-        ->assertJsonPath('official.tenures.0.predecessor.slug', 'official-a')
-        ->assertJsonPath('official.tenures.0.successor', null);
+        ->assertJsonPath('data.tenures.0.predecessor.slug', 'official-a')
+        ->assertJsonPath('data.tenures.0.successor', null);
 
     // Verify predecessor/successor lineage on GET /api/v1/govtcvs/movements
-    $movements = collect($this->getJson('/api/v1/govtcvs/movements')->assertOk()->json('movements'));
+    $movements = collect($this->getJson('/api/v1/govtcvs/movements')->assertOk()->json('data'));
     $bAppointed = $movements->firstWhere('id', $tenureBId.':appointed');
     $aEnded = $movements->firstWhere('id', $tenureAId.':ended');
 
@@ -542,7 +542,7 @@ test('assigning a new current incumbent to a single-seat slot auto-closes the pr
     $this->actingAs($staff)->putJson("/api/v1/admin/govtcvs/tenures/{$tenureBId}", [
         'notes_ar' => 'تعيين بمرسوم رئاسي',
     ])->assertOk()
-        ->assertJsonPath('tenure.notes_ar', 'تعيين بمرسوم رئاسي');
+        ->assertJsonPath('data.notes_ar', 'تعيين بمرسوم رئاسي');
 
     $this->actingAs($staff)->deleteJson("/api/v1/admin/govtcvs/tenures/{$tenureBId}")
         ->assertOk();
@@ -570,7 +570,7 @@ test('CV entries CRUD, reorder, evidence links CRUD, and office slots CRUD work 
         'end_year' => 2010,
     ])->assertCreated();
 
-    $entry1Id = $entry1Res->json('cv_entry.id');
+    $entry1Id = $entry1Res->json('data.id');
     expect($official->fresh()->cv_completeness)->toBe('partial_bio');
 
     // Adding a 2nd CV entry moves cv_completeness from partial_bio -> full_cv
@@ -582,14 +582,14 @@ test('CV entries CRUD, reorder, evidence links CRUD, and office slots CRUD work 
         'end_year' => 2020,
     ])->assertCreated();
 
-    $entry2Id = $entry2Res->json('cv_entry.id');
+    $entry2Id = $entry2Res->json('data.id');
     expect($official->fresh()->cv_completeness)->toBe('full_cv');
 
     // Update CV entry
     $this->actingAs($staff)->putJson("/api/v1/admin/govtcvs/cv-entries/{$entry1Id}", [
         'title_ar' => 'ماجستير في الهندسة المدنية',
     ])->assertOk()
-        ->assertJsonPath('cv_entry.title_ar', 'ماجستير في الهندسة المدنية');
+        ->assertJsonPath('data.title_ar', 'ماجستير في الهندسة المدنية');
 
     // Reorder CV entries
     $this->actingAs($staff)->postJson("/api/v1/admin/govtcvs/officials/{$official->id}/cv-entries/reorder", [
@@ -615,7 +615,7 @@ test('CV entries CRUD, reorder, evidence links CRUD, and office slots CRUD work 
         'published_date' => '2025-03-29',
     ])->assertCreated();
 
-    $evId = $evRes->json('evidence.id');
+    $evId = $evRes->json('data.id');
     expect(GovtEvidenceLink::find($evId))->not->toBeNull();
 
     $this->actingAs($staff)->deleteJson("/api/v1/admin/govtcvs/evidence/{$evId}")->assertOk();
@@ -630,23 +630,23 @@ test('CV entries CRUD, reorder, evidence links CRUD, and office slots CRUD work 
         'status' => 'active',
     ])->assertCreated();
 
-    $slotId = $slotRes->json('slot.id');
+    $slotId = $slotRes->json('data.id');
 
     $this->actingAs($staff)->getJson('/api/v1/admin/govtcvs/slots')
         ->assertOk()
-        ->assertJsonCount(1, 'slots')
-        ->assertJsonPath('slots.0.slug', 'minister-of-economy');
+        ->assertJsonCount(1, 'data')
+        ->assertJsonPath('data.0.slug', 'minister-of-economy');
 
     $this->actingAs($staff)->putJson("/api/v1/admin/govtcvs/slots/{$slotId}", [
         'title_ar' => 'وزير الاقتصاد والصناعة',
         'status' => 'merged',
     ])->assertOk()
-        ->assertJsonPath('slot.title_ar', 'وزير الاقتصاد والصناعة')
-        ->assertJsonPath('slot.status', 'merged');
+        ->assertJsonPath('data.title_ar', 'وزير الاقتصاد والصناعة')
+        ->assertJsonPath('data.status', 'merged');
 
     $this->actingAs($staff)->deleteJson("/api/v1/admin/govtcvs/slots/{$slotId}")
         ->assertOk()
-        ->assertJson(['success' => true]);
+        ->assertJsonPath('data', null);
 
     expect(GovtOfficeSlot::find($slotId))->toBeNull();
 });
@@ -883,13 +883,13 @@ test('autoLinkKnownRecords matches English names, propagates PromiseSpeaker FKs 
 
     $this->getJson('/api/v1/govtcvs/mohammad-safwat-raslan')
         ->assertOk()
-        ->assertJsonPath('official_entity_link.entity_id', 'pf-safwat-raslan')
-        ->assertJsonPath('official_entity_link.href', '/syofficial?q='.urlencode('صفوت رسلان'))
-        ->assertJsonPath('official_entity_link.label', 'الحسابات الرسمية الموثّقة (صفوت رسلان)')
-        ->assertJsonPath('house_link.href', '/house')
-        ->assertJsonPath('house_link.label', 'عضو في مجلس الشعب 2026')
-        ->assertJsonPath('house_link.member_name', 'محمد رسلان')
-        ->assertJsonPath('tierlist_link.href', '/tierlist');
+        ->assertJsonPath('data.official_entity_link.entity_id', 'pf-safwat-raslan')
+        ->assertJsonPath('data.official_entity_link.href', '/syofficial?q='.urlencode('صفوت رسلان'))
+        ->assertJsonPath('data.official_entity_link.label', 'الحسابات الرسمية الموثّقة (صفوت رسلان)')
+        ->assertJsonPath('data.house_link.href', '/house')
+        ->assertJsonPath('data.house_link.label', 'عضو في مجلس الشعب 2026')
+        ->assertJsonPath('data.house_link.member_name', 'محمد رسلان')
+        ->assertJsonPath('data.tierlist_link.href', '/tierlist');
 });
 
 test('an official\'s languages are a list, as the public contract documents', function () {
@@ -900,5 +900,5 @@ test('an official\'s languages are a list, as the public contract documents', fu
         ->assertUnprocessable()->assertJsonValidationErrors(['languages']);
 
     $this->actingAs($staff)->postJson('/api/v1/admin/govtcvs/officials', $base + ['languages' => ['العربية', 'الفرنسية']])
-        ->assertCreated()->assertJsonPath('official.languages', ['العربية', 'الفرنسية']);
+        ->assertCreated()->assertJsonPath('data.languages', ['العربية', 'الفرنسية']);
 });

@@ -12,9 +12,8 @@ use Illuminate\Support\Facades\Storage;
 |
 | `data` is the resource the URL names; a write to a record that belongs to
 | an official returns the refreshed official in `included.official`; lists
-| put counts in `meta`. For one release every response also keeps its old
-| keys (success, official, tenure, ...) so a page running the previous
-| release's JavaScript keeps working (expand, then contract).
+| put counts in `meta`. The old keys (success, official, tenure, ...) were
+| kept for one release and are gone now (expand, then contract).
 |
 */
 
@@ -37,15 +36,15 @@ it('wraps the officials list with its stats in meta', function () {
     expect($res->json('data'))->toBeArray()->toHaveCount(1)
         ->and($res->json('data.0.id'))->toBe($this->official->id)
         ->and($res->json('meta.stats'))->toHaveKey('total')
-        ->and($res->json('officials'))->toBe($res->json('data'))
-        ->and($res->json('stats'))->toBe($res->json('meta.stats'));
+        ->and($res->json())->not->toHaveKey('officials')
+        ->and($res->json())->not->toHaveKey('stats');
 });
 
 it('wraps the editor options', function () {
     $res = $this->actingAs($this->admin)->getJson("{$this->base}/options")->assertOk();
 
     expect($res->json('data'))->toBeArray()->not->toBeEmpty()
-        ->and($res->json('data.tiers'))->toBe($res->json('tiers'));
+        ->and($res->json())->not->toHaveKey('tiers');
 });
 
 it('returns an official as data on every official endpoint', function (string $method, string $path, array $body, int $status) {
@@ -53,8 +52,8 @@ it('returns an official as data on every official endpoint', function (string $m
     $res = $this->actingAs($this->admin)->json($method, $url, $body)->assertStatus($status);
 
     expect($res->json('data.id'))->not->toBeNull()
-        ->and($res->json('success'))->toBeTrue()
-        ->and($res->json('official'))->toBe($res->json('data'))
+        ->and($res->json())->not->toHaveKey('success')
+        ->and($res->json())->not->toHaveKey('official')
         ->and($res->json())->not->toHaveKey('included');
 })->with([
     'show' => ['GET', '/officials/{id}', [], 200],
@@ -76,7 +75,7 @@ it('returns the uploaded portrait inside the official', function () {
         ->assertOk();
 
     expect($res->json('data.portrait_url'))->not->toBeEmpty()
-        ->and($res->json('url'))->toBe($res->json('data.portrait_url'));
+        ->and($res->json())->not->toHaveKey('url');
 });
 
 it('returns the written record as data and the official in included', function (string $path, array $body, string $legacyKey) {
@@ -86,9 +85,9 @@ it('returns the written record as data and the official in included', function (
 
     expect($res->json('data.id'))->not->toBeNull()
         ->and($res->json('included.official.id'))->toBe($this->official->id)
-        ->and($res->json($legacyKey))->toBe($res->json('data'))
-        ->and($res->json('official'))->toBe($res->json('included.official'))
-        ->and($res->json('success'))->toBeTrue();
+        ->and($res->json())->not->toHaveKey($legacyKey)
+        ->and($res->json())->not->toHaveKey('official')
+        ->and($res->json())->not->toHaveKey('success');
 })->with([
     'tenure' => ['/officials/{id}/tenures', ['role_title_ar' => 'وزير', 'tier' => 'minister'], 'tenure'],
     'CV entry' => ['/officials/{id}/cv-entries', ['section' => 'education', 'title_ar' => 'إجازة جامعية'], 'cv_entry'],
@@ -105,7 +104,7 @@ it('returns null data and the refreshed official when a record is deleted', func
     expect($res->json())->toHaveKey('data')
         ->and($res->json('data'))->toBeNull()
         ->and($res->json('included.official.id'))->toBe($this->official->id)
-        ->and($res->json('success'))->toBeTrue();
+        ->and($res->json())->not->toHaveKey('success');
 });
 
 it('returns an updated tenure with the official carrying the change', function () {
@@ -120,8 +119,8 @@ it('returns an updated tenure with the official carrying the change', function (
     expect($res->json('data.id'))->toBe($id)
         ->and($res->json('data.role_title_ar'))->toBe('وزير الاقتصاد')
         ->and(collect($res->json('included.official.tenures'))->firstWhere('id', $id)['role_title_ar'])->toBe('وزير الاقتصاد')
-        ->and($res->json('tenure'))->toBe($res->json('data'))
-        ->and($res->json('official'))->toBe($res->json('included.official'));
+        ->and($res->json())->not->toHaveKey('tenure')
+        ->and($res->json())->not->toHaveKey('official');
 });
 
 it('returns an updated CV entry with the official carrying the change, then drops it on delete', function () {
@@ -135,13 +134,13 @@ it('returns an updated CV entry with the official carrying the change, then drop
 
     expect($updated->json('data.title_ar'))->toBe('ماجستير')
         ->and(collect($updated->json('included.official.cv_entries'))->firstWhere('id', $id)['title_ar'])->toBe('ماجستير')
-        ->and($updated->json('cv_entry'))->toBe($updated->json('data'));
+        ->and($updated->json())->not->toHaveKey('cv_entry');
 
     $deleted = $this->actingAs($this->admin)->deleteJson("{$this->base}/cv-entries/{$id}")->assertOk();
 
     expect($deleted->json('data'))->toBeNull()
         ->and(collect($deleted->json('included.official.cv_entries'))->pluck('id'))->not->toContain($id)
-        ->and($deleted->json('official'))->toBe($deleted->json('included.official'));
+        ->and($deleted->json())->not->toHaveKey('official');
 });
 
 it('drops a deleted source from the included official', function () {
@@ -166,7 +165,7 @@ it('returns the reordered official as data, in the new order', function () {
 
     expect($res->json('data.id'))->toBe($this->official->id)
         ->and(collect($res->json('data.cv_entries'))->pluck('id')->all())->toBe(array_reverse($ids))
-        ->and($res->json('official'))->toBe($res->json('data'));
+        ->and($res->json())->not->toHaveKey('official');
 });
 
 it('returns an updated slot as data', function () {
@@ -177,7 +176,7 @@ it('returns an updated slot as data', function () {
     $res = $this->actingAs($this->admin)->putJson("{$this->base}/slots/{$id}", ['title_ar' => 'وزير المالية والاقتصاد'])->assertOk();
 
     expect($res->json('data.title_ar'))->toBe('وزير المالية والاقتصاد')
-        ->and($res->json('slot'))->toBe($res->json('data'));
+        ->and($res->json())->not->toHaveKey('slot');
 });
 
 it('wraps office slots', function () {
@@ -186,16 +185,16 @@ it('wraps office slots', function () {
         ->assertCreated();
 
     expect($created->json('data.id'))->not->toBeNull()
-        ->and($created->json('slot'))->toBe($created->json('data'));
+        ->and($created->json())->not->toHaveKey('slot');
 
     $list = $this->actingAs($this->admin)->getJson("{$this->base}/slots")->assertOk();
     expect($list->json('data'))->toHaveCount(1)
-        ->and($list->json('slots'))->toBe($list->json('data'));
+        ->and($list->json())->not->toHaveKey('slots');
 
     $deleted = $this->actingAs($this->admin)->deleteJson("{$this->base}/slots/{$created->json('data.id')}")->assertOk();
     expect($deleted->json())->toHaveKey('data')
         ->and($deleted->json('data'))->toBeNull()
-        ->and($deleted->json('success'))->toBeTrue();
+        ->and($deleted->json())->not->toHaveKey('success');
 });
 
 it('returns null data when an official is deleted', function () {
@@ -203,7 +202,7 @@ it('returns null data when an official is deleted', function () {
 
     expect($res->json())->toHaveKey('data')
         ->and($res->json('data'))->toBeNull()
-        ->and($res->json('success'))->toBeTrue();
+        ->and($res->json())->not->toHaveKey('success');
 });
 
 describe('public API', function () {
@@ -219,7 +218,7 @@ describe('public API', function () {
             ->and($res->json('included'))->toHaveKey('institutions')
             ->and($res->json('meta.stats'))->toHaveKey('total')
             ->and($res->json('meta'))->toHaveKey('filters')
-            ->and($res->json('officials'))->toBe($res->json('data'));
+            ->and($res->json())->not->toHaveKey('officials');
     });
 
     it('wraps movements the same way, with the dated tenure as an event', function () {
@@ -239,7 +238,7 @@ describe('public API', function () {
         expect($event)->not->toBeNull()
             ->and($event['official_slug'])->toBe('envelope-official')
             ->and($event['role_title_ar'])->toBe('وزير المالية')
-            ->and($res->json('data'))->toBe($res->json('movements'))
+            ->and($res->json())->not->toHaveKey('movements')
             ->and($res->json('included'))->toHaveKey('institutions')
             ->and($res->json('meta.stats'))->toHaveKey('total');
     });
@@ -248,13 +247,13 @@ describe('public API', function () {
         $res = $this->getJson('/api/v1/govtcvs/envelope-official')->assertOk();
 
         expect($res->json('data.slug'))->toBe('envelope-official')
-            ->and($res->json('official'))->toBe($res->json('data'));
+            ->and($res->json())->not->toHaveKey('official');
     });
 
     it('wraps the filter options', function () {
         $res = $this->getJson('/api/v1/govtcvs/options')->assertOk();
 
         expect($res->json('data'))->toBeArray()->not->toBeEmpty()
-            ->and($res->json('data.tiers'))->toBe($res->json('tiers'));
+            ->and($res->json())->not->toHaveKey('tiers');
     });
 });

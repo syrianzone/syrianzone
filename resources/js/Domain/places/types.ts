@@ -53,7 +53,21 @@ export interface PlaceDetail extends PlaceListItem {
 
 export interface MyPlace extends PlaceListItem { status: PlaceStatus; rejection_reason: string | null; created_at: string; }
 
-export interface AdminPlace extends PlaceDetail { rejection_reason: string | null; }
+/**
+ * One row of the moderation queue, as `PlacePresenter::item()` builds it for the
+ * admin list, detail and update endpoints. Not a `PlaceDetail`: it carries no
+ * public `url` and no contributor level/points, but adds the moderation fields.
+ */
+export interface AdminPlace {
+  id: number; name: string; category: PlaceCategory; description: string;
+  lat: number; lng: number; thumb_url: string | null; saves_count: number;
+  status: PlaceStatus;
+  user: Pick<PlaceUser, 'id' | 'name' | 'avatar_url'>;
+  photos: PlacePhoto[];
+  saved_by_me: boolean; created_at: string;
+  rejection_reason: string | null;
+  merged_into_id: number | null;
+}
 
 export interface PlaceFeatureProps { id: number; name: string; category: PlaceCategory; user_id: number; thumb_url: string | null; }
 

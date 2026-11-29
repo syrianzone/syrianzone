@@ -1,7 +1,8 @@
 import { api as client, API_V1, type ApiEnvelope, type ApiRequestConfig } from '@/Lib/api';
 import type {
     GovtCvEntryItem,
-    GovtCvsStats,
+    GovtCvsDirectoryIncluded,
+    GovtCvsDirectoryMeta,
     GovtEvidenceItem,
     GovtMovementItem,
     GovtOfficeSlotItem,
@@ -48,13 +49,13 @@ const ADMIN = `${API_V1}/admin/govtcvs`;
 export const govtCvsApi = {
     // Public endpoints
     list(params?: Record<string, unknown>, options?: ApiRequestConfig): Promise<
-        ApiEnvelope<GovtOfficialSummary[], { institutions: unknown[] }, { stats: GovtCvsStats }>
+        ApiEnvelope<GovtOfficialSummary[], GovtCvsDirectoryIncluded, GovtCvsDirectoryMeta>
     > {
         return client.get(PUBLIC, { ...options, params });
     },
 
     movements(params?: Record<string, unknown>, options?: ApiRequestConfig): Promise<
-        ApiEnvelope<GovtMovementItem[], { institutions: unknown[] }, { stats: GovtCvsStats }>
+        ApiEnvelope<GovtMovementItem[], GovtCvsDirectoryIncluded, GovtCvsDirectoryMeta>
     > {
         return client.get(`${PUBLIC}/movements`, { ...options, params });
     },

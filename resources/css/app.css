@@ -337,9 +337,26 @@
     scrollbar-color: var(--sz-scrollbar-thumb) transparent;
 }
 
+/* The page scrollbar's space is always reserved. With classic (space-taking)
+   scrollbars (Windows, or macOS set to always show them), a page that does not
+   scroll (the full-viewport transit map and studio) would otherwise be 15px
+   wider than the rest, and the header and centred content would jump by half
+   of that on every navigation to or from it. Phones and overlay scrollbars
+   reserve nothing, so this only changes anything where the jump happened. */
 html {
     scrollbar-width: auto;
     scrollbar-color: var(--sz-scrollbar-thumb) transparent;
+    scrollbar-gutter: stable;
+}
+
+/* Radix's scroll lock (open dialogs, sheets, selects and modal menus) hides
+   the page scrollbar and pads <body> by its width so nothing moves. With the
+   gutter reserved above, the space is already kept, so that padding would push
+   the page sideways instead. Neutralise it; the higher specificity wins over
+   the lock's own `body[data-scroll-locked]` rule. */
+html body[data-scroll-locked] {
+    margin-left: 0 !important;
+    margin-right: 0 !important;
 }
 
 @supports not (scrollbar-color: auto) {

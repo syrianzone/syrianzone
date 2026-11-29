@@ -26,8 +26,6 @@ final class PhonebookCache
     public static function categories(): Collection
     {
         return Cache::remember(self::CATEGORIES_KEY, 600, function () {
-            self::ensureSeeded();
-
             return PhonebookCategory::where('is_active', true)
                 ->orderBy('order_column')
                 ->get();
@@ -40,8 +38,6 @@ final class PhonebookCache
     public static function entries(): array
     {
         return Cache::remember(self::ENTRIES_KEY, 600, function () {
-            self::ensureSeeded();
-
             return PhonebookEntry::with('category')
                 ->where('is_active', true)
                 ->whereHas('category', fn ($q) => $q->where('is_active', true))
@@ -61,21 +57,6 @@ final class PhonebookCache
                 ->values()
                 ->all();
         });
-    }
-
-    /**
-     * Seed an empty directory on first use. Checked inside the cached read so a
-     * warm page does not count the table on every hit, and shared across Web,
-     * JSON API, and MCP so an unseeded DB never poisons the shared cache keys.
-     */
-    private static function ensureSeeded(): void
-    {
-        if (PhonebookCategory::count() === 0) {
-            try {
-                (new \Database\Seeders\PhonebookSeeder)->run();
-            } catch (\Throwable) {
-            }
-        }
     }
 
     public static function forget(): void

@@ -11697,91 +11697,429 @@
                                                             "type": "array",
                                                             "items": {
                                                                 "type": "object",
-                                                                "additionalProperties": {}
+                                                                "properties": {
+                                                                    "key": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "label": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "glyph": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "rank": {
+                                                                        "type": "integer"
+                                                                    },
+                                                                    "badge_variant": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "card_tone": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "tone": {
+                                                                        "type": "string"
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "key",
+                                                                    "label"
+                                                                ]
                                                             }
                                                         },
                                                         "tiers": {
                                                             "type": "array",
                                                             "items": {
                                                                 "type": "object",
-                                                                "additionalProperties": {}
+                                                                "properties": {
+                                                                    "key": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "label": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "glyph": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "rank": {
+                                                                        "type": "integer"
+                                                                    },
+                                                                    "badge_variant": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "card_tone": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "tone": {
+                                                                        "type": "string"
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "key",
+                                                                    "label"
+                                                                ]
                                                             }
                                                         },
                                                         "government_phases": {
                                                             "type": "array",
                                                             "items": {
                                                                 "type": "object",
-                                                                "additionalProperties": {}
+                                                                "properties": {
+                                                                    "key": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "label": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "glyph": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "rank": {
+                                                                        "type": "integer"
+                                                                    },
+                                                                    "badge_variant": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "card_tone": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "tone": {
+                                                                        "type": "string"
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "key",
+                                                                    "label"
+                                                                ]
                                                             }
                                                         },
                                                         "tenure_statuses": {
                                                             "type": "array",
                                                             "items": {
                                                                 "type": "object",
-                                                                "additionalProperties": {}
+                                                                "properties": {
+                                                                    "key": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "label": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "glyph": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "rank": {
+                                                                        "type": "integer"
+                                                                    },
+                                                                    "badge_variant": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "card_tone": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "tone": {
+                                                                        "type": "string"
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "key",
+                                                                    "label"
+                                                                ]
                                                             }
                                                         },
                                                         "end_reasons": {
                                                             "type": "array",
                                                             "items": {
                                                                 "type": "object",
-                                                                "additionalProperties": {}
+                                                                "properties": {
+                                                                    "key": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "label": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "glyph": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "rank": {
+                                                                        "type": "integer"
+                                                                    },
+                                                                    "badge_variant": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "card_tone": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "tone": {
+                                                                        "type": "string"
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "key",
+                                                                    "label"
+                                                                ]
                                                             }
                                                         },
                                                         "cv_sections": {
                                                             "type": "array",
                                                             "items": {
                                                                 "type": "object",
-                                                                "additionalProperties": {}
+                                                                "properties": {
+                                                                    "key": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "label": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "glyph": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "rank": {
+                                                                        "type": "integer"
+                                                                    },
+                                                                    "badge_variant": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "card_tone": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "tone": {
+                                                                        "type": "string"
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "key",
+                                                                    "label"
+                                                                ]
                                                             }
                                                         },
                                                         "cv_completeness": {
                                                             "type": "array",
                                                             "items": {
                                                                 "type": "object",
-                                                                "additionalProperties": {}
+                                                                "properties": {
+                                                                    "key": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "label": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "glyph": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "rank": {
+                                                                        "type": "integer"
+                                                                    },
+                                                                    "badge_variant": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "card_tone": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "tone": {
+                                                                        "type": "string"
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "key",
+                                                                    "label"
+                                                                ]
                                                             }
                                                         },
                                                         "evidence_types": {
                                                             "type": "array",
                                                             "items": {
                                                                 "type": "object",
-                                                                "additionalProperties": {}
+                                                                "properties": {
+                                                                    "key": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "label": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "glyph": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "rank": {
+                                                                        "type": "integer"
+                                                                    },
+                                                                    "badge_variant": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "card_tone": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "tone": {
+                                                                        "type": "string"
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "key",
+                                                                    "label"
+                                                                ]
                                                             }
                                                         },
                                                         "publish_statuses": {
                                                             "type": "array",
                                                             "items": {
                                                                 "type": "object",
-                                                                "additionalProperties": {}
+                                                                "properties": {
+                                                                    "key": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "label": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "glyph": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "rank": {
+                                                                        "type": "integer"
+                                                                    },
+                                                                    "badge_variant": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "card_tone": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "tone": {
+                                                                        "type": "string"
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "key",
+                                                                    "label"
+                                                                ]
                                                             }
                                                         },
                                                         "verification_levels": {
                                                             "type": "array",
                                                             "items": {
                                                                 "type": "object",
-                                                                "additionalProperties": {}
+                                                                "properties": {
+                                                                    "key": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "label": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "glyph": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "rank": {
+                                                                        "type": "integer"
+                                                                    },
+                                                                    "badge_variant": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "card_tone": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "tone": {
+                                                                        "type": "string"
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "key",
+                                                                    "label"
+                                                                ]
                                                             }
                                                         },
                                                         "alias_types": {
                                                             "type": "array",
                                                             "items": {
                                                                 "type": "object",
-                                                                "additionalProperties": {}
+                                                                "properties": {
+                                                                    "key": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "label": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "glyph": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "rank": {
+                                                                        "type": "integer"
+                                                                    },
+                                                                    "badge_variant": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "card_tone": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "tone": {
+                                                                        "type": "string"
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "key",
+                                                                    "label"
+                                                                ]
                                                             }
                                                         },
                                                         "date_precisions": {
                                                             "type": "array",
                                                             "items": {
                                                                 "type": "object",
-                                                                "additionalProperties": {}
+                                                                "properties": {
+                                                                    "key": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "label": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "glyph": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "rank": {
+                                                                        "type": "integer"
+                                                                    },
+                                                                    "badge_variant": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "card_tone": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "tone": {
+                                                                        "type": "string"
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "key",
+                                                                    "label"
+                                                                ]
                                                             }
                                                         },
                                                         "slot_statuses": {
                                                             "type": "array",
                                                             "items": {
                                                                 "type": "object",
-                                                                "additionalProperties": {}
+                                                                "properties": {
+                                                                    "key": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "label": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "glyph": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "rank": {
+                                                                        "type": "integer"
+                                                                    },
+                                                                    "badge_variant": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "card_tone": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "tone": {
+                                                                        "type": "string"
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "key",
+                                                                    "label"
+                                                                ]
                                                             }
                                                         },
                                                         "institutions": {
@@ -11935,91 +12273,429 @@
                                                     "type": "array",
                                                     "items": {
                                                         "type": "object",
-                                                        "additionalProperties": {}
+                                                        "properties": {
+                                                            "key": {
+                                                                "type": "string"
+                                                            },
+                                                            "label": {
+                                                                "type": "string"
+                                                            },
+                                                            "glyph": {
+                                                                "type": "string"
+                                                            },
+                                                            "rank": {
+                                                                "type": "integer"
+                                                            },
+                                                            "badge_variant": {
+                                                                "type": "string"
+                                                            },
+                                                            "card_tone": {
+                                                                "type": "string"
+                                                            },
+                                                            "tone": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "key",
+                                                            "label"
+                                                        ]
                                                     }
                                                 },
                                                 "tiers": {
                                                     "type": "array",
                                                     "items": {
                                                         "type": "object",
-                                                        "additionalProperties": {}
+                                                        "properties": {
+                                                            "key": {
+                                                                "type": "string"
+                                                            },
+                                                            "label": {
+                                                                "type": "string"
+                                                            },
+                                                            "glyph": {
+                                                                "type": "string"
+                                                            },
+                                                            "rank": {
+                                                                "type": "integer"
+                                                            },
+                                                            "badge_variant": {
+                                                                "type": "string"
+                                                            },
+                                                            "card_tone": {
+                                                                "type": "string"
+                                                            },
+                                                            "tone": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "key",
+                                                            "label"
+                                                        ]
                                                     }
                                                 },
                                                 "government_phases": {
                                                     "type": "array",
                                                     "items": {
                                                         "type": "object",
-                                                        "additionalProperties": {}
+                                                        "properties": {
+                                                            "key": {
+                                                                "type": "string"
+                                                            },
+                                                            "label": {
+                                                                "type": "string"
+                                                            },
+                                                            "glyph": {
+                                                                "type": "string"
+                                                            },
+                                                            "rank": {
+                                                                "type": "integer"
+                                                            },
+                                                            "badge_variant": {
+                                                                "type": "string"
+                                                            },
+                                                            "card_tone": {
+                                                                "type": "string"
+                                                            },
+                                                            "tone": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "key",
+                                                            "label"
+                                                        ]
                                                     }
                                                 },
                                                 "tenure_statuses": {
                                                     "type": "array",
                                                     "items": {
                                                         "type": "object",
-                                                        "additionalProperties": {}
+                                                        "properties": {
+                                                            "key": {
+                                                                "type": "string"
+                                                            },
+                                                            "label": {
+                                                                "type": "string"
+                                                            },
+                                                            "glyph": {
+                                                                "type": "string"
+                                                            },
+                                                            "rank": {
+                                                                "type": "integer"
+                                                            },
+                                                            "badge_variant": {
+                                                                "type": "string"
+                                                            },
+                                                            "card_tone": {
+                                                                "type": "string"
+                                                            },
+                                                            "tone": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "key",
+                                                            "label"
+                                                        ]
                                                     }
                                                 },
                                                 "end_reasons": {
                                                     "type": "array",
                                                     "items": {
                                                         "type": "object",
-                                                        "additionalProperties": {}
+                                                        "properties": {
+                                                            "key": {
+                                                                "type": "string"
+                                                            },
+                                                            "label": {
+                                                                "type": "string"
+                                                            },
+                                                            "glyph": {
+                                                                "type": "string"
+                                                            },
+                                                            "rank": {
+                                                                "type": "integer"
+                                                            },
+                                                            "badge_variant": {
+                                                                "type": "string"
+                                                            },
+                                                            "card_tone": {
+                                                                "type": "string"
+                                                            },
+                                                            "tone": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "key",
+                                                            "label"
+                                                        ]
                                                     }
                                                 },
                                                 "cv_sections": {
                                                     "type": "array",
                                                     "items": {
                                                         "type": "object",
-                                                        "additionalProperties": {}
+                                                        "properties": {
+                                                            "key": {
+                                                                "type": "string"
+                                                            },
+                                                            "label": {
+                                                                "type": "string"
+                                                            },
+                                                            "glyph": {
+                                                                "type": "string"
+                                                            },
+                                                            "rank": {
+                                                                "type": "integer"
+                                                            },
+                                                            "badge_variant": {
+                                                                "type": "string"
+                                                            },
+                                                            "card_tone": {
+                                                                "type": "string"
+                                                            },
+                                                            "tone": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "key",
+                                                            "label"
+                                                        ]
                                                     }
                                                 },
                                                 "cv_completeness": {
                                                     "type": "array",
                                                     "items": {
                                                         "type": "object",
-                                                        "additionalProperties": {}
+                                                        "properties": {
+                                                            "key": {
+                                                                "type": "string"
+                                                            },
+                                                            "label": {
+                                                                "type": "string"
+                                                            },
+                                                            "glyph": {
+                                                                "type": "string"
+                                                            },
+                                                            "rank": {
+                                                                "type": "integer"
+                                                            },
+                                                            "badge_variant": {
+                                                                "type": "string"
+                                                            },
+                                                            "card_tone": {
+                                                                "type": "string"
+                                                            },
+                                                            "tone": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "key",
+                                                            "label"
+                                                        ]
                                                     }
                                                 },
                                                 "evidence_types": {
                                                     "type": "array",
                                                     "items": {
                                                         "type": "object",
-                                                        "additionalProperties": {}
+                                                        "properties": {
+                                                            "key": {
+                                                                "type": "string"
+                                                            },
+                                                            "label": {
+                                                                "type": "string"
+                                                            },
+                                                            "glyph": {
+                                                                "type": "string"
+                                                            },
+                                                            "rank": {
+                                                                "type": "integer"
+                                                            },
+                                                            "badge_variant": {
+                                                                "type": "string"
+                                                            },
+                                                            "card_tone": {
+                                                                "type": "string"
+                                                            },
+                                                            "tone": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "key",
+                                                            "label"
+                                                        ]
                                                     }
                                                 },
                                                 "publish_statuses": {
                                                     "type": "array",
                                                     "items": {
                                                         "type": "object",
-                                                        "additionalProperties": {}
+                                                        "properties": {
+                                                            "key": {
+                                                                "type": "string"
+                                                            },
+                                                            "label": {
+                                                                "type": "string"
+                                                            },
+                                                            "glyph": {
+                                                                "type": "string"
+                                                            },
+                                                            "rank": {
+                                                                "type": "integer"
+                                                            },
+                                                            "badge_variant": {
+                                                                "type": "string"
+                                                            },
+                                                            "card_tone": {
+                                                                "type": "string"
+                                                            },
+                                                            "tone": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "key",
+                                                            "label"
+                                                        ]
                                                     }
                                                 },
                                                 "verification_levels": {
                                                     "type": "array",
                                                     "items": {
                                                         "type": "object",
-                                                        "additionalProperties": {}
+                                                        "properties": {
+                                                            "key": {
+                                                                "type": "string"
+                                                            },
+                                                            "label": {
+                                                                "type": "string"
+                                                            },
+                                                            "glyph": {
+                                                                "type": "string"
+                                                            },
+                                                            "rank": {
+                                                                "type": "integer"
+                                                            },
+                                                            "badge_variant": {
+                                                                "type": "string"
+                                                            },
+                                                            "card_tone": {
+                                                                "type": "string"
+                                                            },
+                                                            "tone": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "key",
+                                                            "label"
+                                                        ]
                                                     }
                                                 },
                                                 "alias_types": {
                                                     "type": "array",
                                                     "items": {
                                                         "type": "object",
-                                                        "additionalProperties": {}
+                                                        "properties": {
+                                                            "key": {
+                                                                "type": "string"
+                                                            },
+                                                            "label": {
+                                                                "type": "string"
+                                                            },
+                                                            "glyph": {
+                                                                "type": "string"
+                                                            },
+                                                            "rank": {
+                                                                "type": "integer"
+                                                            },
+                                                            "badge_variant": {
+                                                                "type": "string"
+                                                            },
+                                                            "card_tone": {
+                                                                "type": "string"
+                                                            },
+                                                            "tone": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "key",
+                                                            "label"
+                                                        ]
                                                     }
                                                 },
                                                 "date_precisions": {
                                                     "type": "array",
                                                     "items": {
                                                         "type": "object",
-                                                        "additionalProperties": {}
+                                                        "properties": {
+                                                            "key": {
+                                                                "type": "string"
+                                                            },
+                                                            "label": {
+                                                                "type": "string"
+                                                            },
+                                                            "glyph": {
+                                                                "type": "string"
+                                                            },
+                                                            "rank": {
+                                                                "type": "integer"
+                                                            },
+                                                            "badge_variant": {
+                                                                "type": "string"
+                                                            },
+                                                            "card_tone": {
+                                                                "type": "string"
+                                                            },
+                                                            "tone": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "key",
+                                                            "label"
+                                                        ]
                                                     }
                                                 },
                                                 "slot_statuses": {
                                                     "type": "array",
                                                     "items": {
                                                         "type": "object",
-                                                        "additionalProperties": {}
+                                                        "properties": {
+                                                            "key": {
+                                                                "type": "string"
+                                                            },
+                                                            "label": {
+                                                                "type": "string"
+                                                            },
+                                                            "glyph": {
+                                                                "type": "string"
+                                                            },
+                                                            "rank": {
+                                                                "type": "integer"
+                                                            },
+                                                            "badge_variant": {
+                                                                "type": "string"
+                                                            },
+                                                            "card_tone": {
+                                                                "type": "string"
+                                                            },
+                                                            "tone": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "key",
+                                                            "label"
+                                                        ]
                                                     }
                                                 },
                                                 "institutions": {
@@ -12239,91 +12915,429 @@
                                                             "type": "array",
                                                             "items": {
                                                                 "type": "object",
-                                                                "additionalProperties": {}
+                                                                "properties": {
+                                                                    "key": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "label": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "glyph": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "rank": {
+                                                                        "type": "integer"
+                                                                    },
+                                                                    "badge_variant": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "card_tone": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "tone": {
+                                                                        "type": "string"
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "key",
+                                                                    "label"
+                                                                ]
                                                             }
                                                         },
                                                         "tiers": {
                                                             "type": "array",
                                                             "items": {
                                                                 "type": "object",
-                                                                "additionalProperties": {}
+                                                                "properties": {
+                                                                    "key": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "label": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "glyph": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "rank": {
+                                                                        "type": "integer"
+                                                                    },
+                                                                    "badge_variant": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "card_tone": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "tone": {
+                                                                        "type": "string"
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "key",
+                                                                    "label"
+                                                                ]
                                                             }
                                                         },
                                                         "government_phases": {
                                                             "type": "array",
                                                             "items": {
                                                                 "type": "object",
-                                                                "additionalProperties": {}
+                                                                "properties": {
+                                                                    "key": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "label": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "glyph": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "rank": {
+                                                                        "type": "integer"
+                                                                    },
+                                                                    "badge_variant": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "card_tone": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "tone": {
+                                                                        "type": "string"
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "key",
+                                                                    "label"
+                                                                ]
                                                             }
                                                         },
                                                         "tenure_statuses": {
                                                             "type": "array",
                                                             "items": {
                                                                 "type": "object",
-                                                                "additionalProperties": {}
+                                                                "properties": {
+                                                                    "key": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "label": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "glyph": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "rank": {
+                                                                        "type": "integer"
+                                                                    },
+                                                                    "badge_variant": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "card_tone": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "tone": {
+                                                                        "type": "string"
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "key",
+                                                                    "label"
+                                                                ]
                                                             }
                                                         },
                                                         "end_reasons": {
                                                             "type": "array",
                                                             "items": {
                                                                 "type": "object",
-                                                                "additionalProperties": {}
+                                                                "properties": {
+                                                                    "key": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "label": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "glyph": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "rank": {
+                                                                        "type": "integer"
+                                                                    },
+                                                                    "badge_variant": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "card_tone": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "tone": {
+                                                                        "type": "string"
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "key",
+                                                                    "label"
+                                                                ]
                                                             }
                                                         },
                                                         "cv_sections": {
                                                             "type": "array",
                                                             "items": {
                                                                 "type": "object",
-                                                                "additionalProperties": {}
+                                                                "properties": {
+                                                                    "key": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "label": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "glyph": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "rank": {
+                                                                        "type": "integer"
+                                                                    },
+                                                                    "badge_variant": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "card_tone": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "tone": {
+                                                                        "type": "string"
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "key",
+                                                                    "label"
+                                                                ]
                                                             }
                                                         },
                                                         "cv_completeness": {
                                                             "type": "array",
                                                             "items": {
                                                                 "type": "object",
-                                                                "additionalProperties": {}
+                                                                "properties": {
+                                                                    "key": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "label": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "glyph": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "rank": {
+                                                                        "type": "integer"
+                                                                    },
+                                                                    "badge_variant": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "card_tone": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "tone": {
+                                                                        "type": "string"
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "key",
+                                                                    "label"
+                                                                ]
                                                             }
                                                         },
                                                         "evidence_types": {
                                                             "type": "array",
                                                             "items": {
                                                                 "type": "object",
-                                                                "additionalProperties": {}
+                                                                "properties": {
+                                                                    "key": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "label": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "glyph": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "rank": {
+                                                                        "type": "integer"
+                                                                    },
+                                                                    "badge_variant": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "card_tone": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "tone": {
+                                                                        "type": "string"
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "key",
+                                                                    "label"
+                                                                ]
                                                             }
                                                         },
                                                         "publish_statuses": {
                                                             "type": "array",
                                                             "items": {
                                                                 "type": "object",
-                                                                "additionalProperties": {}
+                                                                "properties": {
+                                                                    "key": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "label": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "glyph": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "rank": {
+                                                                        "type": "integer"
+                                                                    },
+                                                                    "badge_variant": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "card_tone": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "tone": {
+                                                                        "type": "string"
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "key",
+                                                                    "label"
+                                                                ]
                                                             }
                                                         },
                                                         "verification_levels": {
                                                             "type": "array",
                                                             "items": {
                                                                 "type": "object",
-                                                                "additionalProperties": {}
+                                                                "properties": {
+                                                                    "key": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "label": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "glyph": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "rank": {
+                                                                        "type": "integer"
+                                                                    },
+                                                                    "badge_variant": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "card_tone": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "tone": {
+                                                                        "type": "string"
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "key",
+                                                                    "label"
+                                                                ]
                                                             }
                                                         },
                                                         "alias_types": {
                                                             "type": "array",
                                                             "items": {
                                                                 "type": "object",
-                                                                "additionalProperties": {}
+                                                                "properties": {
+                                                                    "key": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "label": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "glyph": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "rank": {
+                                                                        "type": "integer"
+                                                                    },
+                                                                    "badge_variant": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "card_tone": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "tone": {
+                                                                        "type": "string"
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "key",
+                                                                    "label"
+                                                                ]
                                                             }
                                                         },
                                                         "date_precisions": {
                                                             "type": "array",
                                                             "items": {
                                                                 "type": "object",
-                                                                "additionalProperties": {}
+                                                                "properties": {
+                                                                    "key": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "label": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "glyph": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "rank": {
+                                                                        "type": "integer"
+                                                                    },
+                                                                    "badge_variant": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "card_tone": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "tone": {
+                                                                        "type": "string"
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "key",
+                                                                    "label"
+                                                                ]
                                                             }
                                                         },
                                                         "slot_statuses": {
                                                             "type": "array",
                                                             "items": {
                                                                 "type": "object",
-                                                                "additionalProperties": {}
+                                                                "properties": {
+                                                                    "key": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "label": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "glyph": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "rank": {
+                                                                        "type": "integer"
+                                                                    },
+                                                                    "badge_variant": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "card_tone": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "tone": {
+                                                                        "type": "string"
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "key",
+                                                                    "label"
+                                                                ]
                                                             }
                                                         },
                                                         "institutions": {
@@ -13994,91 +15008,429 @@
                                                     "type": "array",
                                                     "items": {
                                                         "type": "object",
-                                                        "additionalProperties": {}
+                                                        "properties": {
+                                                            "key": {
+                                                                "type": "string"
+                                                            },
+                                                            "label": {
+                                                                "type": "string"
+                                                            },
+                                                            "glyph": {
+                                                                "type": "string"
+                                                            },
+                                                            "rank": {
+                                                                "type": "integer"
+                                                            },
+                                                            "badge_variant": {
+                                                                "type": "string"
+                                                            },
+                                                            "card_tone": {
+                                                                "type": "string"
+                                                            },
+                                                            "tone": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "key",
+                                                            "label"
+                                                        ]
                                                     }
                                                 },
                                                 "tiers": {
                                                     "type": "array",
                                                     "items": {
                                                         "type": "object",
-                                                        "additionalProperties": {}
+                                                        "properties": {
+                                                            "key": {
+                                                                "type": "string"
+                                                            },
+                                                            "label": {
+                                                                "type": "string"
+                                                            },
+                                                            "glyph": {
+                                                                "type": "string"
+                                                            },
+                                                            "rank": {
+                                                                "type": "integer"
+                                                            },
+                                                            "badge_variant": {
+                                                                "type": "string"
+                                                            },
+                                                            "card_tone": {
+                                                                "type": "string"
+                                                            },
+                                                            "tone": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "key",
+                                                            "label"
+                                                        ]
                                                     }
                                                 },
                                                 "government_phases": {
                                                     "type": "array",
                                                     "items": {
                                                         "type": "object",
-                                                        "additionalProperties": {}
+                                                        "properties": {
+                                                            "key": {
+                                                                "type": "string"
+                                                            },
+                                                            "label": {
+                                                                "type": "string"
+                                                            },
+                                                            "glyph": {
+                                                                "type": "string"
+                                                            },
+                                                            "rank": {
+                                                                "type": "integer"
+                                                            },
+                                                            "badge_variant": {
+                                                                "type": "string"
+                                                            },
+                                                            "card_tone": {
+                                                                "type": "string"
+                                                            },
+                                                            "tone": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "key",
+                                                            "label"
+                                                        ]
                                                     }
                                                 },
                                                 "tenure_statuses": {
                                                     "type": "array",
                                                     "items": {
                                                         "type": "object",
-                                                        "additionalProperties": {}
+                                                        "properties": {
+                                                            "key": {
+                                                                "type": "string"
+                                                            },
+                                                            "label": {
+                                                                "type": "string"
+                                                            },
+                                                            "glyph": {
+                                                                "type": "string"
+                                                            },
+                                                            "rank": {
+                                                                "type": "integer"
+                                                            },
+                                                            "badge_variant": {
+                                                                "type": "string"
+                                                            },
+                                                            "card_tone": {
+                                                                "type": "string"
+                                                            },
+                                                            "tone": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "key",
+                                                            "label"
+                                                        ]
                                                     }
                                                 },
                                                 "end_reasons": {
                                                     "type": "array",
                                                     "items": {
                                                         "type": "object",
-                                                        "additionalProperties": {}
+                                                        "properties": {
+                                                            "key": {
+                                                                "type": "string"
+                                                            },
+                                                            "label": {
+                                                                "type": "string"
+                                                            },
+                                                            "glyph": {
+                                                                "type": "string"
+                                                            },
+                                                            "rank": {
+                                                                "type": "integer"
+                                                            },
+                                                            "badge_variant": {
+                                                                "type": "string"
+                                                            },
+                                                            "card_tone": {
+                                                                "type": "string"
+                                                            },
+                                                            "tone": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "key",
+                                                            "label"
+                                                        ]
                                                     }
                                                 },
                                                 "cv_sections": {
                                                     "type": "array",
                                                     "items": {
                                                         "type": "object",
-                                                        "additionalProperties": {}
+                                                        "properties": {
+                                                            "key": {
+                                                                "type": "string"
+                                                            },
+                                                            "label": {
+                                                                "type": "string"
+                                                            },
+                                                            "glyph": {
+                                                                "type": "string"
+                                                            },
+                                                            "rank": {
+                                                                "type": "integer"
+                                                            },
+                                                            "badge_variant": {
+                                                                "type": "string"
+                                                            },
+                                                            "card_tone": {
+                                                                "type": "string"
+                                                            },
+                                                            "tone": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "key",
+                                                            "label"
+                                                        ]
                                                     }
                                                 },
                                                 "cv_completeness": {
                                                     "type": "array",
                                                     "items": {
                                                         "type": "object",
-                                                        "additionalProperties": {}
+                                                        "properties": {
+                                                            "key": {
+                                                                "type": "string"
+                                                            },
+                                                            "label": {
+                                                                "type": "string"
+                                                            },
+                                                            "glyph": {
+                                                                "type": "string"
+                                                            },
+                                                            "rank": {
+                                                                "type": "integer"
+                                                            },
+                                                            "badge_variant": {
+                                                                "type": "string"
+                                                            },
+                                                            "card_tone": {
+                                                                "type": "string"
+                                                            },
+                                                            "tone": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "key",
+                                                            "label"
+                                                        ]
                                                     }
                                                 },
                                                 "evidence_types": {
                                                     "type": "array",
                                                     "items": {
                                                         "type": "object",
-                                                        "additionalProperties": {}
+                                                        "properties": {
+                                                            "key": {
+                                                                "type": "string"
+                                                            },
+                                                            "label": {
+                                                                "type": "string"
+                                                            },
+                                                            "glyph": {
+                                                                "type": "string"
+                                                            },
+                                                            "rank": {
+                                                                "type": "integer"
+                                                            },
+                                                            "badge_variant": {
+                                                                "type": "string"
+                                                            },
+                                                            "card_tone": {
+                                                                "type": "string"
+                                                            },
+                                                            "tone": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "key",
+                                                            "label"
+                                                        ]
                                                     }
                                                 },
                                                 "publish_statuses": {
                                                     "type": "array",
                                                     "items": {
                                                         "type": "object",
-                                                        "additionalProperties": {}
+                                                        "properties": {
+                                                            "key": {
+                                                                "type": "string"
+                                                            },
+                                                            "label": {
+                                                                "type": "string"
+                                                            },
+                                                            "glyph": {
+                                                                "type": "string"
+                                                            },
+                                                            "rank": {
+                                                                "type": "integer"
+                                                            },
+                                                            "badge_variant": {
+                                                                "type": "string"
+                                                            },
+                                                            "card_tone": {
+                                                                "type": "string"
+                                                            },
+                                                            "tone": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "key",
+                                                            "label"
+                                                        ]
                                                     }
                                                 },
                                                 "verification_levels": {
                                                     "type": "array",
                                                     "items": {
                                                         "type": "object",
-                                                        "additionalProperties": {}
+                                                        "properties": {
+                                                            "key": {
+                                                                "type": "string"
+                                                            },
+                                                            "label": {
+                                                                "type": "string"
+                                                            },
+                                                            "glyph": {
+                                                                "type": "string"
+                                                            },
+                                                            "rank": {
+                                                                "type": "integer"
+                                                            },
+                                                            "badge_variant": {
+                                                                "type": "string"
+                                                            },
+                                                            "card_tone": {
+                                                                "type": "string"
+                                                            },
+                                                            "tone": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "key",
+                                                            "label"
+                                                        ]
                                                     }
                                                 },
                                                 "alias_types": {
                                                     "type": "array",
                                                     "items": {
                                                         "type": "object",
-                                                        "additionalProperties": {}
+                                                        "properties": {
+                                                            "key": {
+                                                                "type": "string"
+                                                            },
+                                                            "label": {
+                                                                "type": "string"
+                                                            },
+                                                            "glyph": {
+                                                                "type": "string"
+                                                            },
+                                                            "rank": {
+                                                                "type": "integer"
+                                                            },
+                                                            "badge_variant": {
+                                                                "type": "string"
+                                                            },
+                                                            "card_tone": {
+                                                                "type": "string"
+                                                            },
+                                                            "tone": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "key",
+                                                            "label"
+                                                        ]
                                                     }
                                                 },
                                                 "date_precisions": {
                                                     "type": "array",
                                                     "items": {
                                                         "type": "object",
-                                                        "additionalProperties": {}
+                                                        "properties": {
+                                                            "key": {
+                                                                "type": "string"
+                                                            },
+                                                            "label": {
+                                                                "type": "string"
+                                                            },
+                                                            "glyph": {
+                                                                "type": "string"
+                                                            },
+                                                            "rank": {
+                                                                "type": "integer"
+                                                            },
+                                                            "badge_variant": {
+                                                                "type": "string"
+                                                            },
+                                                            "card_tone": {
+                                                                "type": "string"
+                                                            },
+                                                            "tone": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "key",
+                                                            "label"
+                                                        ]
                                                     }
                                                 },
                                                 "slot_statuses": {
                                                     "type": "array",
                                                     "items": {
                                                         "type": "object",
-                                                        "additionalProperties": {}
+                                                        "properties": {
+                                                            "key": {
+                                                                "type": "string"
+                                                            },
+                                                            "label": {
+                                                                "type": "string"
+                                                            },
+                                                            "glyph": {
+                                                                "type": "string"
+                                                            },
+                                                            "rank": {
+                                                                "type": "integer"
+                                                            },
+                                                            "badge_variant": {
+                                                                "type": "string"
+                                                            },
+                                                            "card_tone": {
+                                                                "type": "string"
+                                                            },
+                                                            "tone": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "key",
+                                                            "label"
+                                                        ]
                                                     }
                                                 },
                                                 "institutions": {

@@ -6,6 +6,7 @@ use App\Services\Transit\TransitAdminService;
 use App\Services\Transit\TransitPresenter;
 use App\Services\Transit\TransitRules;
 use App\Support\Agents\AgentContext;
+use App\Support\Auth\Actor;
 use App\Support\Permissions\PermissionCatalogue;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
@@ -52,7 +53,9 @@ class SetTransitRouteStatusTool extends TransitTool
             'status' => 'required|string|'.TransitRules::statusRule(),
         ]);
 
-        return $this->attempt(function () use ($validated, $context) {
+        $actor = Actor::fromAgent($context);
+
+        return $this->attempt(function () use ($validated, $context, $actor) {
             $service = app(TransitAdminService::class);
             $route = $service->findRoute($validated['route_id']);
 
@@ -60,7 +63,7 @@ class SetTransitRouteStatusTool extends TransitTool
 
             $previous = $route->status;
 
-            $route = $service->setRouteStatus($route, $validated['status'], $context->id());
+            $route = $service->setRouteStatus($actor, $route, $validated['status']);
 
             return Response::structured([
                 'updated' => true,

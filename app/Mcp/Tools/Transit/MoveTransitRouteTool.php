@@ -4,6 +4,7 @@ namespace App\Mcp\Tools\Transit;
 
 use App\Services\Transit\TransitAdminService;
 use App\Support\Agents\AgentContext;
+use App\Support\Auth\Actor;
 use App\Support\Permissions\PermissionCatalogue;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
@@ -55,7 +56,9 @@ class MoveTransitRouteTool extends TransitTool
             'city_id' => 'required|string|max:64',
         ]);
 
-        return $this->attempt(function () use ($validated, $context) {
+        $actor = Actor::fromAgent($context);
+
+        return $this->attempt(function () use ($validated, $context, $actor) {
             $service = app(TransitAdminService::class);
             $route = $service->findRoute($validated['route_id']);
 
@@ -68,7 +71,7 @@ class MoveTransitRouteTool extends TransitTool
             $this->guardCity($context, PermissionCatalogue::TRANSIT_EDIT_ROUTES, $from);
             $this->guardCity($context, PermissionCatalogue::TRANSIT_EDIT_ROUTES, $to);
 
-            $moved = $service->moveRoute($route, $to, $context->id());
+            $moved = $service->moveRoute($actor, $route, $to);
 
             return Response::structured([
                 'moved' => true,

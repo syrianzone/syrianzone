@@ -6,6 +6,7 @@ use App\Models\Route;
 use App\Models\TransitRouteLog;
 use App\Models\User;
 use App\Services\Transit\TransitAdminService;
+use App\Support\Auth\Actor;
 use App\Services\Transit\TransitCache;
 use App\Services\Transit\TransitRouteComposer;
 use Illuminate\Support\Facades\Cache;
@@ -32,7 +33,7 @@ it('approves an original draft into a new published route', function () {
     seedCity('homs', ['name_ar' => 'حمص', 'name_en' => 'Homs']);
     $draft = transitDraft('homs', ['name_ar' => 'خط جديد', 'name_en' => 'New', 'price' => 500]);
 
-    $route = $this->service->approveDraft($draft, null, $this->actor->id);
+    $route = $this->service->approveDraft(Actor::system($this->actor), $draft, null);
 
     expect($route)->not->toBeNull()
         ->and($route->city_id)->toBe('homs')
@@ -47,7 +48,7 @@ it('keeps the contributor colour when the reviewer does not pick one', function 
     seedCity('homs');
     $draft = transitDraft('homs', ['color_index' => 4]);
 
-    $route = $this->service->approveDraft($draft, null, $this->actor->id);
+    $route = $this->service->approveDraft(Actor::system($this->actor), $draft, null);
 
     expect($route->color_index)->toBe(4);
 });
@@ -56,7 +57,7 @@ it('lets the reviewer override the contributor colour', function () {
     seedCity('homs');
     $draft = transitDraft('homs', ['color_index' => 4]);
 
-    $route = $this->service->approveDraft($draft, 9, $this->actor->id);
+    $route = $this->service->approveDraft(Actor::system($this->actor), $draft, 9);
 
     expect($route->color_index)->toBe(9);
 });
@@ -65,7 +66,7 @@ it('refuses to approve a draft that is not pending', function () {
     seedCity('homs');
     $draft = transitDraft('homs', ['status' => 'approved']);
 
-    $this->service->approveDraft($draft, null, $this->actor->id);
+    $this->service->approveDraft(Actor::system($this->actor), $draft, null);
 })->throws(TransitActionException::class, 'is already approved');
 
 /*
@@ -80,7 +81,7 @@ it('republishes a linked route when its edit is approved', function () {
     $route = transitRoute('route-homs-1', 'homs', ['name_ar' => 'القديم', 'status' => 'disapproved']);
     $draft = transitDraft('homs', ['route_id' => 'route-homs-1', 'name_ar' => 'المحدث']);
 
-    $result = $this->service->approveDraft($draft, null, $this->actor->id);
+    $result = $this->service->approveDraft(Actor::system($this->actor), $draft, null);
 
     expect($result->id)->toBe('route-homs-1')
         ->and($result->status)->toBe('published')
@@ -95,7 +96,7 @@ it('rejects a draft and records the reason', function () {
     seedCity('homs');
     $draft = transitDraft('homs');
 
-    $this->service->rejectDraft($draft, 'الاسم غير دقيق', $this->actor->id);
+    $this->service->rejectDraft(Actor::system($this->actor), $draft, 'الاسم غير دقيق');
 
     expect($draft->fresh()->status)->toBe('rejected')
         ->and($draft->fresh()->rejection_reason)->toBe('الاسم غير دقيق');
@@ -108,7 +109,7 @@ it('republishes a linked route when its edit is rejected', function () {
     // The route was taken offline for this edit's review.
     Route::find('route-homs-1')->forceFill(['withdrawn_for_draft_id' => $draft->id])->save();
 
-    $this->service->rejectDraft($draft, 'لا', $this->actor->id);
+    $this->service->rejectDraft(Actor::system($this->actor), $draft, 'لا');
 
     expect(Route::find('route-homs-1')->status)->toBe('published')
         ->and(TransitRouteLog::where('action', 'restored_after_reject')->exists())->toBeTrue();
@@ -119,7 +120,7 @@ it('leaves a route alone on reject when it was not withdrawn for review', functi
     transitRoute('route-homs-1', 'homs', ['status' => 'hidden']);
     $draft = transitDraft('homs', ['route_id' => 'route-homs-1']);
 
-    $this->service->rejectDraft($draft, 'لا', $this->actor->id);
+    $this->service->rejectDraft(Actor::system($this->actor), $draft, 'لا');
 
     // Only 'disapproved' means "withdrawn awaiting review". A route an admin had
     // deliberately hidden must not be silently republished.
@@ -130,14 +131,14 @@ it('refuses to reject a draft that is not pending', function () {
     seedCity('homs');
     $draft = transitDraft('homs', ['status' => 'rejected']);
 
-    $this->service->rejectDraft($draft, null, $this->actor->id);
+    $this->service->rejectDraft(Actor::system($this->actor), $draft, null);
 })->throws(TransitActionException::class, 'is already rejected');
 
 it('changes a route status and logs the change', function () {
     seedCity('homs');
     $route = transitRoute('route-homs-1', 'homs', ['status' => 'published']);
 
-    $this->service->setRouteStatus($route, 'hidden', $this->actor->id);
+    $this->service->setRouteStatus(Actor::system($this->actor), $route, 'hidden');
 
     expect($route->fresh()->status)->toBe('hidden')
         ->and(TransitRouteLog::where('route_id', 'route-homs-1')->where('action', 'hidden')->exists())
@@ -148,7 +149,7 @@ it('refuses a status change that would change nothing', function () {
     seedCity('homs');
     $route = transitRoute('route-homs-1', 'homs', ['status' => 'published']);
 
-    $this->service->setRouteStatus($route, 'published', $this->actor->id);
+    $this->service->setRouteStatus(Actor::system($this->actor), $route, 'published');
 })->throws(TransitActionException::class, 'is already published');
 
 it('updates only the fields it is given', function () {
@@ -157,7 +158,7 @@ it('updates only the fields it is given', function () {
         'name_ar' => 'قديم', 'name_en' => 'Old', 'price_new' => 100, 'price_old' => 90,
     ]);
 
-    $this->service->updateRoute($route, ['name_ar' => 'جديد'], $this->actor->id);
+    $this->service->updateRoute(Actor::system($this->actor), $route, ['name_ar' => 'جديد']);
 
     $fresh = $route->fresh();
     expect($fresh->name_ar)->toBe('جديد')
@@ -171,7 +172,7 @@ it('clears a field when it is explicitly set to null', function () {
     seedCity('homs');
     $route = transitRoute('route-homs-1', 'homs', ['name_en' => 'Old', 'price_old' => 90]);
 
-    $this->service->updateRoute($route, ['name_en' => null, 'price_old' => null], $this->actor->id);
+    $this->service->updateRoute(Actor::system($this->actor), $route, ['name_en' => null, 'price_old' => null]);
 
     expect($route->fresh()->name_en)->toBeNull()
         ->and($route->fresh()->price_old)->toBeNull();
@@ -181,7 +182,7 @@ it('refuses an update carrying no recognised fields', function () {
     seedCity('homs');
     $route = transitRoute('route-homs-1', 'homs');
 
-    $this->service->updateRoute($route, ['status' => 'hidden'], $this->actor->id);
+    $this->service->updateRoute(Actor::system($this->actor), $route, ['status' => 'hidden']);
 })->throws(TransitActionException::class, 'No fields to update');
 
 it('moves a stop-less route to another governorate and clears both caches', function () {
@@ -195,7 +196,7 @@ it('moves a stop-less route to another governorate and clears both caches', func
     Cache::put($cache->routesKey(['homs']), 'stale', 600);
     Cache::put(TransitCache::CITIES, 'stale', 600);
 
-    $this->service->moveRoute($route, 'aleppo', $this->actor->id);
+    $this->service->moveRoute(Actor::system($this->actor), $route, 'aleppo');
 
     expect($route->fresh()->city_id)->toBe('aleppo')
         ->and(Cache::has($cache->mapDataKey('homs')))->toBeFalse()
@@ -208,7 +209,7 @@ it('refuses a move to the governorate the route is already in', function () {
     seedCity('homs');
     $route = transitRoute('route-homs-1', 'homs');
 
-    $this->service->moveRoute($route, 'homs', $this->actor->id);
+    $this->service->moveRoute(Actor::system($this->actor), $route, 'homs');
 })->throws(TransitActionException::class, 'already belongs to governorate homs');
 
 it('deletes a route and prunes the stops nothing references any more', function () {
@@ -224,7 +225,7 @@ it('deletes a route and prunes the stops nothing references any more', function 
         ['route_id' => 'route-homs-1', 'stop_id' => 'stop-b', 'order' => 2, 'created_at' => now(), 'updated_at' => now()],
     ]);
 
-    $removed = $this->service->destroyRoute($route, $this->actor->id);
+    $removed = $this->service->destroyRoute(Actor::system($this->actor), $route);
 
     expect(Route::find('route-homs-1'))->toBeNull()
         ->and(DB::table('route_stop')->where('route_id', 'route-homs-1')->count())->toBe(0)
@@ -246,7 +247,7 @@ it('keeps a stop that another route still references', function () {
         ['route_id' => 'route-homs-2', 'stop_id' => 'shared', 'order' => 1, 'created_at' => now(), 'updated_at' => now()],
     ]);
 
-    $this->service->destroyRoute(Route::find('route-homs-1'), $this->actor->id);
+    $this->service->destroyRoute(Actor::system($this->actor), Route::find('route-homs-1'));
 
     expect(DB::table('stops')->where('id', 'shared')->exists())->toBeTrue();
 });

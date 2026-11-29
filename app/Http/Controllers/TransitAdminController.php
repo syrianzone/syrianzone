@@ -11,6 +11,7 @@ use App\Services\Transit\TransitAdminService;
 use App\Services\Transit\TransitPresenter;
 use App\Services\Transit\TransitRouteComposer;
 use App\Services\Transit\TransitRules;
+use App\Support\Auth\Actor;
 use App\Support\Permissions\PermissionCatalogue;
 use App\Support\RejectionReason;
 use Illuminate\Http\JsonResponse;
@@ -60,9 +61,9 @@ class TransitAdminController extends Controller
         return $this->respond(
             'تعذّر اعتماد المسودة. أعد المحاولة، وإن تكرّر الخطأ أبلغ المشرف.',
             fn () => $this->transit->approveDraft(
+                Actor::fromRequest($request),
                 $draft,
                 $validated['color_index'] ?? null,
-                $request->user()?->getAuthIdentifier(),
             ),
             fn (Route $approved) => response()->json([
                 'message' => $draft->route_id ? 'Draft approved and route updated' : 'Draft approved',
@@ -85,9 +86,9 @@ class TransitAdminController extends Controller
         }
 
         $this->transit->rejectDraft(
+            Actor::fromRequest($request),
             $draft,
             $validated['reason'] ?? null,
-            $request->user()?->getAuthIdentifier(),
         );
 
         return response()->json(['message' => 'Draft rejected']);
@@ -115,9 +116,9 @@ class TransitAdminController extends Controller
 
         try {
             $updated = $this->transit->setRouteStatus(
+                Actor::fromRequest($request),
                 $route,
                 $validated['status'],
-                $request->user()?->getAuthIdentifier(),
             );
         } catch (TransitActionException $e) {
             // "Already <status>" has always answered 200 here, unlike the other
@@ -152,9 +153,9 @@ class TransitAdminController extends Controller
         return $this->respond(
             'تعذّر نقل الخط. أعد المحاولة، وإن تكرّر الخطأ أبلغ المشرف.',
             fn () => $this->transit->moveRoute(
+                Actor::fromRequest($request),
                 $route,
                 $validated['city_id'],
-                $request->user()?->getAuthIdentifier(),
             ),
             fn (Route $moved) => response()->json(['message' => 'Route moved successfully', 'route' => $moved]),
         );
@@ -172,7 +173,7 @@ class TransitAdminController extends Controller
 
         return $this->respond(
             'تعذّر حذف الخط. أعد المحاولة، وإن تكرّر الخطأ أبلغ المشرف.',
-            fn () => $this->transit->destroyRoute($route, $request->user()?->getAuthIdentifier()),
+            fn () => $this->transit->destroyRoute(Actor::fromRequest($request), $route),
             fn () => response()->json(['message' => 'Route deleted']),
         );
     }
@@ -216,9 +217,9 @@ class TransitAdminController extends Controller
         }
 
         $updated = $this->transit->updateRoute(
+            Actor::fromRequest($request),
             $route,
             $updateData,
-            $request->user()?->getAuthIdentifier(),
         );
 
         return response()->json(['message' => 'Route updated', 'route' => $updated->fresh()]);

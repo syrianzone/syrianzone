@@ -4,6 +4,7 @@ namespace App\Mcp\Tools\Transit;
 
 use App\Services\Transit\TransitAdminService;
 use App\Support\Agents\AgentContext;
+use App\Support\Auth\Actor;
 use App\Support\Permissions\PermissionCatalogue;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
@@ -42,13 +43,15 @@ class DeleteTransitRouteTool extends TransitTool
             'route_id' => 'required|string|max:191',
         ]);
 
-        return $this->attempt(function () use ($validated, $context) {
+        $actor = Actor::fromAgent($context);
+
+        return $this->attempt(function () use ($validated, $context, $actor) {
             $service = app(TransitAdminService::class);
             $route = $service->findRoute($validated['route_id']);
 
             $this->guardCity($context, PermissionCatalogue::TRANSIT_DELETE_ROUTES, $route->city_id);
 
-            $stopsRemoved = $service->destroyRoute($route, $context->id());
+            $stopsRemoved = $service->destroyRoute($actor, $route);
 
             return Response::structured([
                 'deleted' => true,

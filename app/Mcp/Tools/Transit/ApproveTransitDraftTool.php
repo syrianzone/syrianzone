@@ -7,6 +7,7 @@ use App\Services\Transit\TransitAdminService;
 use App\Services\Transit\TransitPresenter;
 use App\Services\Transit\TransitRules;
 use App\Support\Agents\AgentContext;
+use App\Support\Auth\Actor;
 use App\Support\Permissions\PermissionCatalogue;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
@@ -58,7 +59,9 @@ class ApproveTransitDraftTool extends TransitTool
             'color_index' => TransitRules::colorIndex(),
         ]);
 
-        return $this->attempt(function () use ($validated, $context) {
+        $actor = Actor::fromAgent($context);
+
+        return $this->attempt(function () use ($validated, $context, $actor) {
             $service = app(TransitAdminService::class);
             $draft = $service->findDraft($validated['draft_id']);
 
@@ -75,9 +78,9 @@ class ApproveTransitDraftTool extends TransitTool
             }
 
             $route = $service->approveDraft(
+                $actor,
                 $draft,
                 $validated['color_index'] ?? null,
-                $context->id(),
             );
 
             $presenter = app(TransitPresenter::class);

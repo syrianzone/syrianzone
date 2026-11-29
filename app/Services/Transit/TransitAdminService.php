@@ -7,6 +7,7 @@ use App\Models\Route;
 use App\Models\RouteDraft;
 use App\Models\TransitRouteLog;
 use App\Support\ArabicSearch;
+use App\Support\Auth\Actor;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -37,7 +38,10 @@ use Illuminate\Support\Str;
  */
 class TransitAdminService
 {
-    public function __construct(private readonly TransitCache $cache) {}
+    public function __construct(
+        private readonly TransitCache $cache,
+        private readonly TransitPolicy $policy,
+    ) {}
 
     /**
      * Pending and reviewed drafts, newest first.
@@ -116,8 +120,12 @@ class TransitAdminService
      *
      * @throws TransitActionException when the draft is no longer pending
      */
-    public function approveDraft(RouteDraft $draft, ?int $colorIndex, ?int $actorId): Route
+    public function approveDraft(Actor $actor, RouteDraft $draft, ?int $colorIndex): Route
     {
+        // A linked edit replaces a live route, so its governorate is checked too.
+        $this->policy->authorizeIn($actor, TransitPolicy::APPROVE, ...$this->draftCities($draft));
+        $actorId = $actor->id();
+
         if ($draft->status !== 'pending') {
             throw TransitActionException::draftNotPending($draft->status, (int) $draft->id);
         }
@@ -217,8 +225,11 @@ class TransitAdminService
      *
      * @throws TransitActionException when the draft is no longer pending
      */
-    public function rejectDraft(RouteDraft $draft, ?string $reason, ?int $actorId): RouteDraft
+    public function rejectDraft(Actor $actor, RouteDraft $draft, ?string $reason): RouteDraft
     {
+        $this->policy->authorizeIn($actor, TransitPolicy::REJECT, ...$this->draftCities($draft));
+        $actorId = $actor->id();
+
         if ($draft->status !== 'pending') {
             throw TransitActionException::draftNotPending($draft->status, (int) $draft->id);
         }
@@ -229,7 +240,7 @@ class TransitAdminService
             $draft->save();
 
             if ($draft->route_id) {
-                $this->restoreLinkedRoute($draft, $actorId);
+                $this->restoreWithdrawnRoute($draft, $actorId);
             }
 
             return $draft;
@@ -245,7 +256,14 @@ class TransitAdminService
      * for its own reasons, or one another pending edit withdrew, stays off the
      * map, or ending one suggestion's review could republish it.
      */
-    public function restoreLinkedRoute(RouteDraft $draft, ?int $actorId): void
+    public function restoreLinkedRoute(Actor $actor, RouteDraft $draft): void
+    {
+        $this->policy->authorizeIn($actor, TransitPolicy::REJECT, ...$this->draftCities($draft));
+
+        $this->restoreWithdrawnRoute($draft, $actor->id());
+    }
+
+    private function restoreWithdrawnRoute(RouteDraft $draft, ?int $actorId): void
     {
         $route = Route::find($draft->route_id);
 
@@ -273,8 +291,11 @@ class TransitAdminService
      *
      * @throws TransitActionException when the route already has that status
      */
-    public function setRouteStatus(Route $route, string $status, ?int $actorId): Route
+    public function setRouteStatus(Actor $actor, Route $route, string $status): Route
     {
+        $this->policy->authorizeIn($actor, TransitPolicy::EDIT_ROUTES, $route->city_id);
+        $actorId = $actor->id();
+
         $oldStatus = $route->status;
 
         if ($oldStatus === $status) {
@@ -306,8 +327,11 @@ class TransitAdminService
      *
      * @throws TransitActionException when $data carries nothing recognisable
      */
-    public function updateRoute(Route $route, array $data, ?int $actorId): Route
+    public function updateRoute(Actor $actor, Route $route, array $data): Route
     {
+        $this->policy->authorizeIn($actor, TransitPolicy::EDIT_ROUTES, $route->city_id);
+        $actorId = $actor->id();
+
         $fields = array_intersect_key($data, array_flip([
             'name_ar', 'name_en', 'color_index', 'price_new', 'price_old',
         ]));
@@ -337,8 +361,12 @@ class TransitAdminService
      *
      * @throws TransitActionException when the route is already in that city
      */
-    public function moveRoute(Route $route, string $targetCityId, ?int $actorId): Route
+    public function moveRoute(Actor $actor, Route $route, string $targetCityId): Route
     {
+        // Moving needs the capability where the route is and where it goes.
+        $this->policy->authorizeIn($actor, TransitPolicy::EDIT_ROUTES, $route->city_id, $targetCityId);
+        $actorId = $actor->id();
+
         $oldCityId = $route->city_id;
 
         if ($oldCityId === $targetCityId) {
@@ -406,8 +434,11 @@ class TransitAdminService
      *
      * @return int Number of orphaned stops removed.
      */
-    public function destroyRoute(Route $route, ?int $actorId): int
+    public function destroyRoute(Actor $actor, Route $route): int
     {
+        $this->policy->authorizeIn($actor, TransitPolicy::DELETE_ROUTES, $route->city_id);
+        $actorId = $actor->id();
+
         $cityId = $route->city_id;
         $nameAr = $route->name_ar;
 
@@ -608,5 +639,20 @@ class TransitAdminService
         } catch (\Exception $e) {
             report($e);
         }
+    }
+
+    /**
+     * The governorates a draft touches: its own, and for a linked edit the
+     * live route's, read from the database rather than trusted from input.
+     *
+     * @return list<string|null>
+     */
+    private function draftCities(RouteDraft $draft): array
+    {
+        if ($draft->route_id === null) {
+            return [$draft->city_id];
+        }
+
+        return [$draft->city_id, Route::whereKey($draft->route_id)->value('city_id')];
     }
 }

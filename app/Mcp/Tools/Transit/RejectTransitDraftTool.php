@@ -5,6 +5,7 @@ namespace App\Mcp\Tools\Transit;
 use App\Models\Route;
 use App\Services\Transit\TransitAdminService;
 use App\Support\Agents\AgentContext;
+use App\Support\Auth\Actor;
 use App\Support\Permissions\PermissionCatalogue;
 use App\Support\RejectionReason;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
@@ -51,7 +52,9 @@ class RejectTransitDraftTool extends TransitTool
             'reason' => RejectionReason::rules(),
         ], RejectionReason::messages());
 
-        return $this->attempt(function () use ($validated, $context) {
+        $actor = Actor::fromAgent($context);
+
+        return $this->attempt(function () use ($validated, $context, $actor) {
             $service = app(TransitAdminService::class);
             $draft = $service->findDraft($validated['draft_id']);
 
@@ -62,7 +65,7 @@ class RejectTransitDraftTool extends TransitTool
                 $this->guardCity($context, PermissionCatalogue::TRANSIT_REJECT, $linkedCityId);
             }
 
-            $service->rejectDraft($draft, $validated['reason'] ?? null, $context->id());
+            $service->rejectDraft($actor, $draft, $validated['reason'] ?? null);
 
             return Response::structured([
                 'rejected' => true,

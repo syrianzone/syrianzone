@@ -3,6 +3,7 @@
 namespace App\Services\GuessWho;
 
 use App\Models\GuessWhoCharacter;
+use App\Support\JsonMap;
 
 /**
  * A Guess Who character as the admin API returns it.
@@ -26,7 +27,8 @@ final class GuessWhoCharacterPresenter
             'name_en' => (string) $character->name_en,
             'image_path' => (string) $character->image_path,
             'image_url' => (string) $character->image_url,
-            'attributes' => $character->getAttribute('attributes'),
+            // A keyed map: always a JSON object, `{}` when every attribute was cleared.
+            'attributes' => is_array($attributes = $character->getAttribute('attributes')) ? JsonMap::of($attributes) : null,
             'is_active' => (bool) $character->is_active,
             'created_at' => $character->created_at?->toJSON(),
             'updated_at' => $character->updated_at?->toJSON(),

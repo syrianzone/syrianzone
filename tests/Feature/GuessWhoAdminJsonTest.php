@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\GuessWhoCategory;
+use App\Models\GuessWhoCharacter;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 
@@ -29,12 +30,14 @@ it('returns created and updated categories as data, and null for a delete', func
     expect($created->json('meta.message'))->toBe('تم إضافة الفئة بنجاح');
     assertMatchesContract($created, 'POST', '/v1/admin/guesswho/categories');
 
-    $this->actingAs($this->admin)->putJson("/api/v1/admin/guesswho/categories/{$id}", [
+    $updated = $this->actingAs($this->admin)->putJson("/api/v1/admin/guesswho/categories/{$id}", [
         'name_ar' => 'رياضيون سوريون', 'name_en' => 'Athletes', 'slug' => 'athletes',
     ])->assertOk()->assertJsonPath('data.name_ar', 'رياضيون سوريون');
+    assertMatchesContract($updated, 'PUT', '/v1/admin/guesswho/categories/{id}');
 
-    $this->actingAs($this->admin)->deleteJson("/api/v1/admin/guesswho/categories/{$id}")
+    $deleted = $this->actingAs($this->admin)->deleteJson("/api/v1/admin/guesswho/categories/{$id}")
         ->assertOk()->assertJsonPath('data', null);
+    assertMatchesContract($deleted, 'DELETE', '/v1/admin/guesswho/categories/{id}');
 });
 
 it('returns a created character as data, multipart with its image', function () {
@@ -62,6 +65,26 @@ it('returns a created character as data, multipart with its image', function () 
 
     expect($updated->json('data.attributes'))->toBe(['نظارة' => 'نعم']);
     assertMatchesContract($updated, 'PUT', '/v1/admin/guesswho/characters/{id}');
+
+    $deleted = $this->actingAs($this->admin)->deleteJson("/api/v1/admin/guesswho/characters/{$res->json('data.id')}")
+        ->assertOk()->assertJsonPath('data', null);
+    assertMatchesContract($deleted, 'DELETE', '/v1/admin/guesswho/characters/{id}');
+});
+
+it('answers a character with every attribute cleared as an empty object, not a list', function () {
+    $category = GuessWhoCategory::create(['name_ar' => 'كتّاب', 'name_en' => 'Writers', 'slug' => 'writers', 'is_active' => true]);
+    $character = GuessWhoCharacter::create([
+        'category_id' => $category->id, 'name_ar' => 'كاتب', 'name_en' => 'Writer',
+        'image_path' => 'guesswho/writer.png', 'attributes' => [], 'is_active' => true,
+    ]);
+
+    $res = $this->actingAs($this->admin)->putJson("/api/v1/admin/guesswho/characters/{$character->id}", [
+        'category_id' => $category->id, 'name_ar' => 'كاتب', 'name_en' => 'Writer', 'attributes' => [],
+    ])->assertOk();
+
+    // The raw body, since a decoded PHP array cannot tell {} from [].
+    expect($res->getContent())->toContain('"attributes":{}');
+    assertMatchesContract($res, 'PUT', '/v1/admin/guesswho/characters/{id}');
 });
 
 it('answers bad input with field errors, and an Inertia post with a redirect', function () {

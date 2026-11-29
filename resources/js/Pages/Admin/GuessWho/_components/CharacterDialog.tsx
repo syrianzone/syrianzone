@@ -1,5 +1,4 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { router } from '@inertiajs/react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/Components/ui/dialog';
 import { Button } from '@/Components/ui/button';
 import { Input } from '@/Components/ui/input';
@@ -9,6 +8,7 @@ import { Switch } from '@/Components/ui/switch';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/Components/ui/select';
 import FieldError, { fieldA11y } from '@/Components/ui/field-error';
 import { notify } from '@/Lib/notify';
+import { adminWrite } from '@/Lib/useJsonForm';
 import { ImagePlus } from 'lucide-react';
 import type { GuessWhoCategoryData } from './CategoryDialog';
 
@@ -145,9 +145,8 @@ export default function CharacterDialog({ open, onOpenChange, character, categor
         }
 
         const opts = {
-            onSuccess: () => { setProcessing(false); onOpenChange(false); },
-            onError: (errs: Record<string, string>) => {
-                setProcessing(false);
+            onSuccess: () => onOpenChange(false),
+            onFieldErrors: (errs: Record<string, string>) => {
                 setErrors(errs);
                 const shown = ['category_id', 'name_ar', 'name_en', 'image_file'];
                 if (!Object.keys(errs).some((key) => shown.includes(key))) {
@@ -156,10 +155,11 @@ export default function CharacterDialog({ open, onOpenChange, character, categor
             },
         };
         if (isEdit) {
+            // A PUT carrying a file goes as POST with Laravel's `_method` override.
             formData.append('_method', 'PUT');
-            router.post(`/api/v1/admin/guesswho/characters/${character.id}`, formData, opts);
+            void adminWrite('post', `/api/v1/admin/guesswho/characters/${character.id}`, formData, opts).finally(() => setProcessing(false));
         } else {
-            router.post('/api/v1/admin/guesswho/characters', formData, opts);
+            void adminWrite('post', '/api/v1/admin/guesswho/characters', formData, opts).finally(() => setProcessing(false));
         }
     };
 

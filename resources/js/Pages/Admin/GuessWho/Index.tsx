@@ -13,6 +13,7 @@ import DirectoryResultCount from '@/Components/directory/DirectoryResultCount';
 import { DirectorySearch } from '@/Components/directory/DirectorySearch';
 import { useDirectory } from '@/Components/directory/useDirectory';
 import { notify } from '@/Lib/notify';
+import { adminWrite } from '@/Lib/useJsonForm';
 import { confirmDialog } from '@/Lib/confirm';
 
 interface AdminGuessWhoProps {
@@ -47,22 +48,14 @@ export default function GuessWhoAdminIndex({ categories, characters }: AdminGues
     const handleDeleteCategory = async (id: number) => {
         const ok = await confirmDialog({ title: 'حذف هذه الفئة؟', description: 'سيتم حذف الفئة وجميع شخصياتها.', destructive: true, confirmText: 'حذف' });
         if (ok) {
-            router.delete(`/api/v1/admin/guesswho/categories/${id}`, {
-                preserveScroll: true,
-                onSuccess: () => notify.success('تم حذف الفئة'),
-                onError: () => notify.error('تعذر حذف الفئة'),
-            });
+            await adminWrite('delete', `/api/v1/admin/guesswho/categories/${id}`);
         }
     };
 
     const handleDeleteCharacter = async (id: number) => {
         const ok = await confirmDialog({ title: 'حذف هذه الشخصية؟', destructive: true, confirmText: 'حذف' });
         if (ok) {
-            router.delete(`/api/v1/admin/guesswho/characters/${id}`, {
-                preserveScroll: true,
-                onSuccess: () => notify.success('تم حذف الشخصية'),
-                onError: () => notify.error('تعذر حذف الشخصية'),
-            });
+            await adminWrite('delete', `/api/v1/admin/guesswho/characters/${id}`);
         }
     };
 

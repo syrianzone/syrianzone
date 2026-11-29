@@ -2,16 +2,24 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\AnswersAdminWrites;
 use App\Models\GuessWhoCategory;
 use App\Models\GuessWhoCharacter;
 use App\Models\GuessWhoGame;
+use App\Services\GuessWho\GuessWhoCharacterPresenter;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Symfony\Component\HttpFoundation\RedirectResponse;
 
 class GuessWhoAdminController extends Controller
 {
+    use AnswersAdminWrites;
+
+    public function __construct(private readonly GuessWhoCharacterPresenter $characters) {}
+
     public function renderIndex()
     {
         $categories = GuessWhoCategory::withCount('characters')->orderBy('id')->get();
@@ -23,7 +31,7 @@ class GuessWhoAdminController extends Controller
         ]);
     }
 
-    public function storeCategory(Request $request)
+    public function storeCategory(Request $request): JsonResponse|RedirectResponse
     {
         $validated = $request->validate([
             'name_ar' => 'required|string|max:255',
@@ -32,17 +40,17 @@ class GuessWhoAdminController extends Controller
             'is_active' => 'boolean',
         ]);
 
-        GuessWhoCategory::create([
+        $category = GuessWhoCategory::create([
             'name_ar' => $validated['name_ar'],
             'name_en' => $validated['name_en'],
             'slug' => $validated['slug'],
             'is_active' => $validated['is_active'] ?? true,
         ]);
 
-        return redirect()->back()->with('success', 'تم إضافة الفئة بنجاح');
+        return $this->done($request, 'تم إضافة الفئة بنجاح', $category->fresh(), 201);
     }
 
-    public function updateCategory(Request $request, int $id)
+    public function updateCategory(Request $request, int $id): JsonResponse|RedirectResponse
     {
         $category = GuessWhoCategory::findOrFail($id);
 
@@ -60,10 +68,10 @@ class GuessWhoAdminController extends Controller
             'is_active' => $validated['is_active'] ?? $category->is_active,
         ]);
 
-        return redirect()->back()->with('success', 'تم تحديث الفئة بنجاح');
+        return $this->done($request, 'تم تحديث الفئة بنجاح', $category->fresh());
     }
 
-    public function destroyCategory(int $id)
+    public function destroyCategory(Request $request, int $id): JsonResponse|RedirectResponse
     {
         $category = GuessWhoCategory::findOrFail($id);
 
@@ -88,10 +96,10 @@ class GuessWhoAdminController extends Controller
             $this->deleteImageIfUnused($imagePath);
         }
 
-        return redirect()->back()->with('success', 'تم حذف الفئة وشخصياتها بنجاح');
+        return $this->done($request, 'تم حذف الفئة وشخصياتها بنجاح');
     }
 
-    public function storeCharacter(Request $request)
+    public function storeCharacter(Request $request): JsonResponse|RedirectResponse
     {
         $validated = $request->validate([
             'category_id' => 'required|exists:guess_who_categories,id',
@@ -102,7 +110,7 @@ class GuessWhoAdminController extends Controller
             'is_active' => 'boolean',
         ]);
 
-        GuessWhoCharacter::create([
+        $character = GuessWhoCharacter::create([
             'category_id' => $validated['category_id'],
             'name_ar' => $validated['name_ar'],
             'name_en' => $validated['name_en'],
@@ -111,10 +119,10 @@ class GuessWhoAdminController extends Controller
             'is_active' => $validated['is_active'] ?? true,
         ]);
 
-        return redirect()->back()->with('success', 'تم إضافة الشخصية بنجاح');
+        return $this->done($request, 'تم إضافة الشخصية بنجاح', $this->characters->present($character->fresh()), 201);
     }
 
-    public function updateCharacter(Request $request, int $id)
+    public function updateCharacter(Request $request, int $id): JsonResponse|RedirectResponse
     {
         $character = GuessWhoCharacter::findOrFail($id);
 
@@ -146,10 +154,10 @@ class GuessWhoAdminController extends Controller
             $this->deleteImageIfUnused($oldImagePath);
         }
 
-        return redirect()->back()->with('success', 'تم تحديث الشخصية بنجاح');
+        return $this->done($request, 'تم تحديث الشخصية بنجاح', $this->characters->present($character->fresh()));
     }
 
-    public function destroyCharacter(int $id)
+    public function destroyCharacter(Request $request, int $id): JsonResponse|RedirectResponse
     {
         $character = GuessWhoCharacter::findOrFail($id);
         $imagePath = $character->image_path;
@@ -164,7 +172,7 @@ class GuessWhoAdminController extends Controller
 
         $this->deleteImageIfUnused($imagePath);
 
-        return redirect()->back()->with('success', 'تم حذف الشخصية بنجاح');
+        return $this->done($request, 'تم حذف الشخصية بنجاح');
     }
 
     /**

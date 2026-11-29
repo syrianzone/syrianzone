@@ -3889,6 +3889,23 @@ export interface components {
             /** Format: date-time */
             updated_at: string | null;
         };
+        /** PhonebookEntry */
+        PhonebookEntry: {
+            id: string;
+            category_id: string;
+            name_ar: string;
+            name_en: string | null;
+            number: string;
+            is_whatsapp: boolean;
+            source_url: string | null;
+            order_column: number;
+            is_active: boolean;
+            /** Format: date-time */
+            created_at: string | null;
+            /** Format: date-time */
+            updated_at: string | null;
+            name_ar_fold: string | null;
+        };
         /** Poll */
         Poll: {
             id: string;
@@ -11550,6 +11567,20 @@ export interface operations {
             };
         };
         responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: null;
+                        meta?: {
+                            /** @constant */
+                            message: "تم إعادة الترتيب بنجاح";
+                        };
+                    };
+                };
+            };
             302: {
                 headers: {
                     Location: string;
@@ -11617,6 +11648,20 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: null;
+                        meta?: {
+                            /** @constant */
+                            message: "تم حذف الفئة بنجاح";
+                        };
+                    };
+                };
+            };
             302: {
                 headers: {
                     Location: string;
@@ -11650,6 +11695,20 @@ export interface operations {
             };
         };
         responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["PhonebookEntry"];
+                        meta?: {
+                            /** @constant */
+                            message: "تم إضافة الرقم بنجاح";
+                        };
+                    };
+                };
+            };
             302: {
                 headers: {
                     Location: string;
@@ -11679,6 +11738,20 @@ export interface operations {
             };
         };
         responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: null;
+                        meta?: {
+                            /** @constant */
+                            message: "تم إعادة الترتيب بنجاح";
+                        };
+                    };
+                };
+            };
             302: {
                 headers: {
                     Location: string;
@@ -11714,6 +11787,20 @@ export interface operations {
             };
         };
         responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["PhonebookEntry"];
+                        meta?: {
+                            /** @constant */
+                            message: "تم تحديث البيانات بنجاح";
+                        };
+                    };
+                };
+            };
             302: {
                 headers: {
                     Location: string;
@@ -11736,6 +11823,20 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: null;
+                        meta?: {
+                            /** @constant */
+                            message: "تم حذف الرقم بنجاح";
+                        };
+                    };
+                };
+            };
             302: {
                 headers: {
                     Location: string;
@@ -11757,6 +11858,20 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["PhonebookEntry"];
+                        meta?: {
+                            /** @enum {string} */
+                            message: "تم إظهار الرقم بنجاح" | "تم إخفاء الرقم بنجاح";
+                        };
+                    };
+                };
+            };
             302: {
                 headers: {
                     Location: string;

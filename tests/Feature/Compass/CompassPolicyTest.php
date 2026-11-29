@@ -54,28 +54,57 @@ function compassPersona(): CompassPersona
 }
 
 dataset('compass writes', [
-    'create a figure' => ['compass.figures', fn (CompassEditor $e, Actor $a) => $e->createFigure($a, ['name' => 'شخصية', 'category' => CompassFigure::CATEGORIES[0], 'positions' => CompassEditor::positions([])])],
-    'update a figure' => ['compass.figures', fn (CompassEditor $e, Actor $a) => $e->updateFigure($a, compassFigure(), ['name' => 'اسم'])],
-    'toggle a figure' => ['compass.figures', fn (CompassEditor $e, Actor $a) => $e->toggleFigure($a, compassFigure())],
-    'delete a figure' => ['compass.figures', fn (CompassEditor $e, Actor $a) => $e->deleteFigure($a, compassFigure())],
-    'upload a portrait' => ['compass.figures', fn (CompassEditor $e, Actor $a) => $e->storeFigureImage($a, UploadedFile::fake()->image('p.png', 50, 50))],
-    'create a persona' => ['compass.personas', fn (CompassEditor $e, Actor $a) => $e->createPersona($a, ['name' => 'نمط', 'icon' => 'Shield', 'short' => '', 'stances' => [], 'factoid' => '', 'center' => CompassEditor::positions([]), 'ranges' => [], 'enabled' => true, 'sort_order' => 1])],
-    'update a persona' => ['compass.personas', fn (CompassEditor $e, Actor $a) => $e->updatePersona($a, compassPersona(), ['name' => 'اسم'])],
-    'toggle a persona' => ['compass.personas', fn (CompassEditor $e, Actor $a) => $e->togglePersona($a, compassPersona())],
-    'delete a persona' => ['compass.personas', fn (CompassEditor $e, Actor $a) => $e->deletePersona($a, compassPersona())],
+    'create a figure' => ['compass.figures', fn (CompassEditor $e, Actor $a, array $f) => $e->createFigure($a, ['name' => 'شخصية جديدة', 'category' => CompassFigure::CATEGORIES[0], 'positions' => CompassEditor::positions([])])],
+    'update a figure' => ['compass.figures', fn (CompassEditor $e, Actor $a, array $f) => $e->updateFigure($a, $f['figure'], ['name' => 'اسم'])],
+    'toggle a figure' => ['compass.figures', fn (CompassEditor $e, Actor $a, array $f) => $e->toggleFigure($a, $f['figure'])],
+    'delete a figure' => ['compass.figures', fn (CompassEditor $e, Actor $a, array $f) => $e->deleteFigure($a, $f['figure'])],
+    'upload a portrait' => ['compass.figures', fn (CompassEditor $e, Actor $a, array $f) => $e->storeFigureImage($a, UploadedFile::fake()->image('p.png', 50, 50))],
+    'create a persona' => ['compass.personas', fn (CompassEditor $e, Actor $a, array $f) => $e->createPersona($a, ['name' => 'نمط جديد', 'icon' => 'Shield', 'short' => '', 'stances' => [], 'factoid' => '', 'center' => CompassEditor::positions([]), 'ranges' => [], 'enabled' => true, 'sort_order' => 9])],
+    'update a persona' => ['compass.personas', fn (CompassEditor $e, Actor $a, array $f) => $e->updatePersona($a, $f['persona'], ['name' => 'اسم'])],
+    'toggle a persona' => ['compass.personas', fn (CompassEditor $e, Actor $a, array $f) => $e->togglePersona($a, $f['persona'])],
+    'delete a persona' => ['compass.personas', fn (CompassEditor $e, Actor $a, array $f) => $e->deletePersona($a, $f['persona'])],
 ]);
 
-beforeEach(fn () => Storage::fake('public'));
+beforeEach(function () {
+    Storage::fake('public');
+    Storage::disk('public')->put('images/compass/figures/portrait.png', 'x');
+    $this->fixtures = [
+        'figure' => compassFigure(['image_path' => 'images/compass/figures/portrait.png']),
+        'persona' => compassPersona(),
+    ];
+});
 
-it('refuses a write to an actor without its capability, inside the service', function (string $capability, Closure $write) {
+/** Everything a Compass write could change: the rows and the stored files. */
+function compassState(array $fixtures): array
+{
+    return [
+        CompassFigure::count(),
+        CompassPersona::count(),
+        CompassFigure::find($fixtures['figure']->id)?->getAttributes(),
+        CompassPersona::find($fixtures['persona']->id)?->getAttributes(),
+        Storage::disk('public')->allFiles(),
+    ];
+}
+
+it('refuses a write to an actor without its capability, inside the service, and changes nothing', function (string $capability, Closure $write) {
     $other = $capability === 'compass.figures' ? 'compass.personas' : 'compass.figures';
+    $actor = compassActor([$other, 'compass.stats']);
+    $before = compassState($this->fixtures);
 
-    expect(fn () => $write(app(CompassEditor::class), compassActor([$other, 'compass.stats'])))
+    expect(fn () => $write(app(CompassEditor::class), $actor, $this->fixtures))
         ->toThrow(ActionNotAllowed::class);
+
+    expect(compassState($this->fixtures))->toBe($before);
 })->with('compass writes');
 
 it('lets an actor holding exactly that capability make the write', function (string $capability, Closure $write) {
-    expect(fn () => $write(app(CompassEditor::class), compassActor([$capability])))->not->toThrow(Throwable::class);
+    $actor = compassActor([$capability]);
+    $before = compassState($this->fixtures);
+
+    expect(fn () => $write(app(CompassEditor::class), $actor, $this->fixtures))->not->toThrow(Throwable::class);
+
+    // And the write did change something.
+    expect(compassState($this->fixtures))->not->toBe($before);
 })->with('compass writes');
 
 it('holds an MCP agent to the token, not only the owner', function () {

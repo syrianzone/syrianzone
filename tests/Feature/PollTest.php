@@ -82,7 +82,7 @@ test('authenticated user can create poll', function () {
     $this->actingAs(User::factory()->withPermissions(['polls.create'])->create())
         ->postJson('/api/v1/admin/polls', ['title' => 'New Poll', 'slug' => 'new-poll'])
         ->assertCreated()
-        ->assertJsonPath('slug', 'new-poll');
+        ->assertJsonPath('data.slug', 'new-poll');
 
     $this->assertDatabaseHas('polls', ['slug' => 'new-poll']);
 });
@@ -99,7 +99,7 @@ test('authenticated user can update poll', function () {
     $this->actingAs(User::factory()->withPermissions(['polls.edit'])->create())
         ->putJson("/api/v1/admin/polls/{$poll->id}", ['title' => 'Updated'])
         ->assertOk()
-        ->assertJsonPath('title', 'Updated');
+        ->assertJsonPath('data.title', 'Updated');
 });
 
 test('authenticated user can delete poll', function () {
@@ -108,7 +108,7 @@ test('authenticated user can delete poll', function () {
     // delete poll is gated on polls.delete by its route, so grant exactly that.
     $this->actingAs(User::factory()->withPermissions(['polls.delete'])->create())
         ->deleteJson("/api/v1/admin/polls/{$poll->id}")
-        ->assertNoContent();
+        ->assertOk()->assertJsonPath('data', null);
 
     $this->assertDatabaseMissing('polls', ['id' => $poll->id]);
 });

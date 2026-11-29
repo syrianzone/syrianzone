@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Responses\Envelope;
 use App\Models\Candidate;
 use App\Services\Polls\PollEditor;
 use App\Support\Auth\Actor;
@@ -23,7 +24,7 @@ class CandidateController extends Controller
             'category' => 'nullable|string',
         ]);
 
-        return response()->json($this->editor->createCandidate(Actor::fromRequest($request), $data), 201);
+        return Envelope::make($this->editor->createCandidate(Actor::fromRequest($request), $data), 201);
     }
 
     public function update(Request $request, $id)
@@ -39,14 +40,14 @@ class CandidateController extends Controller
             'sort' => 'integer',
         ]);
 
-        return response()->json($this->editor->updateCandidate(Actor::fromRequest($request), $candidate, $data));
+        return Envelope::make($this->editor->updateCandidate(Actor::fromRequest($request), $candidate, $data));
     }
 
     public function destroy(Request $request, $id)
     {
         $this->editor->deleteCandidate(Actor::fromRequest($request), Candidate::findOrFail($id));
 
-        return response()->json(null, 204);
+        return Envelope::make(null);
     }
 
     public function archive(Request $request, $id)
@@ -59,7 +60,7 @@ class CandidateController extends Controller
             'successor_id' => 'nullable|exists:candidates,id|different:'.$id,
         ]);
 
-        return response()->json($this->editor->archiveCandidate(
+        return Envelope::make($this->editor->archiveCandidate(
             Actor::fromRequest($request),
             $candidate,
             $data['term_ended_at'] ?? null,
@@ -70,6 +71,6 @@ class CandidateController extends Controller
 
     public function restore(Request $request, $id)
     {
-        return response()->json($this->editor->restoreCandidate(Actor::fromRequest($request), Candidate::findOrFail($id)));
+        return Envelope::make($this->editor->restoreCandidate(Actor::fromRequest($request), Candidate::findOrFail($id)));
     }
 }

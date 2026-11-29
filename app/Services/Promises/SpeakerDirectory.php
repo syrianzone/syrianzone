@@ -42,7 +42,7 @@ class SpeakerDirectory
      * Search every source. Records already linked to a speaker are returned as
      * that speaker, so the same person never shows twice.
      *
-     * @return array<int, array<string, mixed>>
+     * @return list<array{ref: string, name: string, title: string|null, image: string|null, source: 'speaker'|'candidate'|'official'|'house', pending: bool}>
      */
     public function search(string $query, bool $forStaff = false): array
     {

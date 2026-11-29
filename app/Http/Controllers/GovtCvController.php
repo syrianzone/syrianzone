@@ -54,7 +54,9 @@ class GovtCvController extends Controller
 
     public function apiIndex(Request $request): JsonResponse
     {
-        return $this->listEnvelope($this->directory->index($this->extractFilters($request)), 'officials');
+        $payload = $this->directory->index($this->extractFilters($request));
+
+        return $this->listEnvelope($payload['officials'], $payload);
     }
 
     public function apiShow(Request $request, string $slug): JsonResponse
@@ -73,7 +75,9 @@ class GovtCvController extends Controller
 
     public function apiMovements(Request $request): JsonResponse
     {
-        return $this->listEnvelope($this->directory->movements($this->extractFilters($request)), 'movements');
+        $payload = $this->directory->movements($this->extractFilters($request));
+
+        return $this->listEnvelope($payload['movements'], $payload);
     }
 
     public function apiOptions(): JsonResponse
@@ -88,18 +92,24 @@ class GovtCvController extends Controller
      * are `included.institutions`, and stats, filters and options are `meta`.
      * The old top-level payload stays alongside for one release.
      *
+     * The keys are written out (not filtered) so the generated contract can
+     * read the shape of each one.
+     *
+     * @param  array<int, array<string, mixed>>  $rows
      * @param  array<string, mixed>  $payload
      */
-    private function listEnvelope(array $payload, string $rowsKey): JsonResponse
+    private function listEnvelope(array $rows, array $payload): JsonResponse
     {
+        $meta = ['stats' => $payload['stats'], 'filters' => $payload['filters']];
+
+        if (isset($payload['options'])) {
+            $meta['options'] = $payload['options'];
+        }
+
         return Envelope::make(
-            $payload[$rowsKey] ?? [],
-            included: ['institutions' => $payload['institutions'] ?? []],
-            meta: array_filter([
-                'stats' => $payload['stats'] ?? null,
-                'filters' => $payload['filters'] ?? null,
-                'options' => $payload['options'] ?? null,
-            ], fn ($value) => $value !== null),
+            $rows,
+            included: ['institutions' => $payload['institutions']],
+            meta: $meta,
             legacy: $payload,
         );
     }

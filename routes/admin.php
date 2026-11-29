@@ -5,6 +5,8 @@ use App\Http\Controllers\Admin\HouseAdminController;
 use App\Http\Controllers\Admin\SyrianSiteAdminController;
 use App\Http\Controllers\DirectorySuggestionAdminController;
 use App\Http\Controllers\GovtCvAdminController;
+use App\Http\Controllers\PlaceAdminController;
+use App\Http\Controllers\PlaceReportController;
 use App\Http\Controllers\PromisesAdminController;
 use App\Http\Middleware\AuditAdminWrites;
 use App\Http\Middleware\FirstPartyAdminTransport;
@@ -172,6 +174,52 @@ Route::prefix('v1/admin')
                 ->whereNumber('id')->defaults('module', 'govtcvs')
                 ->middleware('govtcvs_admin:govtcvs.edit')
                 ->name('api.v1.admin.govtcvs.suggestions.dismiss');
+        });
+
+        // Community places (مشوار): moderation, edits, photos and reports.
+        // The admin page (/admin/places) stays in routes/web.php. The module
+        // keeps its own 60-per-minute limit inside the group's 120; the prefix
+        // gives it its own counter, since two unprefixed numeric throttles
+        // share one key and would count every request twice.
+        Route::middleware(['places_admin', 'throttle:60,1,places-admin'])->group(function () {
+            Route::get('/places', [PlaceAdminController::class, 'index'])
+                ->middleware('places_admin:places.review')
+                ->name('api.v1.admin.places.index');
+            Route::post('/places/{id}/approve', [PlaceAdminController::class, 'approve'])->whereNumber('id')
+                ->middleware('places_admin:places.approve')
+                ->name('api.v1.admin.places.approve');
+            Route::post('/places/{id}/reject', [PlaceAdminController::class, 'reject'])->whereNumber('id')
+                ->middleware('places_admin:places.approve')
+                ->name('api.v1.admin.places.reject');
+            Route::patch('/places/{id}', [PlaceAdminController::class, 'update'])->whereNumber('id')
+                ->middleware('places_admin:places.edit')
+                ->name('api.v1.admin.places.update');
+            Route::delete('/places/{id}', [PlaceAdminController::class, 'destroy'])->whereNumber('id')
+                ->middleware('places_admin:places.delete')
+                ->name('api.v1.admin.places.destroy');
+            // Adding a photo creates content on someone else's submission, so it
+            // is an edit of the place, not a photo-moderation action. Rotating,
+            // replacing and deleting operate on photos that already exist, which
+            // is what places.moderate_photos covers.
+            Route::post('/places/{id}/photos', [PlaceAdminController::class, 'addPhoto'])->whereNumber('id')
+                ->middleware('places_admin:places.edit')
+                ->name('api.v1.admin.places.photos.store');
+            Route::post('/place-photos/{id}/rotate', [PlaceAdminController::class, 'rotatePhoto'])->whereNumber('id')
+                ->middleware('places_admin:places.moderate_photos')
+                ->name('api.v1.admin.place-photos.rotate');
+            Route::post('/place-photos/{id}/replace', [PlaceAdminController::class, 'replacePhoto'])->whereNumber('id')
+                ->middleware('places_admin:places.moderate_photos')
+                ->name('api.v1.admin.place-photos.replace');
+            Route::delete('/place-photos/{id}', [PlaceAdminController::class, 'deletePhoto'])->whereNumber('id')
+                ->middleware('places_admin:places.moderate_photos')
+                ->name('api.v1.admin.place-photos.destroy');
+            Route::get('/place-reports', [PlaceReportController::class, 'index'])
+                ->middleware('places_admin:places.review')
+                ->name('api.v1.admin.place-reports.index');
+            // Upholding a report unpublishes the place, which is an approval decision.
+            Route::post('/place-reports/{id}/resolve', [PlaceReportController::class, 'resolve'])->whereNumber('id')
+                ->middleware('places_admin:places.approve')
+                ->name('api.v1.admin.place-reports.resolve');
         });
 
         // Promises tracker (عداد الوعود): promises, review queue, speakers,

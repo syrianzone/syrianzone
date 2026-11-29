@@ -57,6 +57,16 @@ return Application::configure(basePath: dirname(__DIR__))
             \App\Http\Middleware\EndBannedSession::class
         );
 
+        // Resolve a Bearer token (`api_user`) before any throttle runs.
+        // ThrottleRequests is in the framework's priority list and would
+        // otherwise be sorted ahead of it, so per-user limiters (promise
+        // votes, studio submissions) counted a mobile user as an anonymous
+        // IP while the action itself saw the account.
+        $middleware->prependToPriorityList(
+            \Illuminate\Routing\Middleware\ThrottleRequests::class,
+            \App\Http\Middleware\ResolveApiUser::class
+        );
+
         // Every module guard alias resolves to the one parameterised guard; the
         // module comes from the alias table on the class and the capability from
         // the route tag. ModuleCapabilityRoutesTest asserts these names.

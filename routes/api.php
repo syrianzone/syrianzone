@@ -268,8 +268,11 @@ Route::prefix('v1')->group(function () use ($pollBallotRoutes, $pollLeaderboardR
         Route::middleware(['auth:sanctum', 'throttle:60,1'])->group(function () {
             Route::get('/results', [CompassResultController::class, 'index'])
                 ->name('api.v1.compass.results.index');
+            // Its own counter (the prefix): inside the group's unprefixed
+            // 60/min, an unprefixed 20/min would share that key and count each
+            // request twice, refusing the 11th instead of the 21st.
             Route::post('/results', [CompassResultController::class, 'store'])
-                ->middleware('throttle:20,1')
+                ->middleware('throttle:20,1,compass-results')
                 ->name('api.v1.compass.results.store');
             Route::delete('/results', [CompassResultController::class, 'destroyAll'])
                 ->name('api.v1.compass.results.destroy-all');

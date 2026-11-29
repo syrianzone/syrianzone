@@ -51,12 +51,12 @@ class PlaceReportController extends Controller
         if (! $report->wasRecentlyCreated) {
             $message = 'تم استلام بلاغك عن هذا المكان مسبقاً';
 
-            return Envelope::make(null, meta: ['message' => $message], legacy: ['message' => $message]);
+            return Envelope::make(null, meta: ['message' => $message]);
         }
 
         $message = 'شكراً لك، سنراجع البلاغ قريباً';
 
-        return Envelope::make(null, 201, meta: ['message' => $message], legacy: ['message' => $message]);
+        return Envelope::make(null, 201, meta: ['message' => $message]);
     }
 
     public function index(Request $request)
@@ -136,6 +136,6 @@ class PlaceReportController extends Controller
 
         $result = ['id' => $report->id, 'status' => $action === 'dismiss' ? 'dismissed' : 'resolved'];
 
-        return Envelope::make($result, legacy: $result);
+        return Envelope::make($result);
     }
 }

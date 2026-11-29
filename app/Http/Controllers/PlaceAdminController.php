@@ -46,7 +46,7 @@ class PlaceAdminController extends Controller
         $places->update(Actor::fromRequest($request), $id, $validated);
         $place = $presenter->item($presenter->present($places->findOrFail($id), $request->user()->id));
 
-        return Envelope::make($place, legacy: $place);
+        return Envelope::make($place);
     }
 
     public function addPhoto(int $id, Request $request, PlaceModerationService $places, PlacePresenter $presenter, PlaceRules $rules)
@@ -55,7 +55,7 @@ class PlaceAdminController extends Controller
 
         $photo = $presenter->photo($places->addPhoto(Actor::fromRequest($request), $id, $request->file('photo')));
 
-        return Envelope::make($photo, 201, legacy: $photo);
+        return Envelope::make($photo, 201);
     }
 
     public function deletePhoto(Request $request, int $id, PlaceModerationService $places)
@@ -70,7 +70,7 @@ class PlaceAdminController extends Controller
         $place = $places->approve(Actor::fromRequest($request), $id);
         $result = ['id' => $place->id, 'status' => 'approved'];
 
-        return Envelope::make($result, legacy: $result);
+        return Envelope::make($result);
     }
 
     public function reject(Request $request, int $id, PlaceModerationService $places)
@@ -80,7 +80,7 @@ class PlaceAdminController extends Controller
         $place = $places->reject(Actor::fromRequest($request), $id, $validated['reason'] ?? null);
         $result = ['id' => $place->id, 'status' => 'rejected'];
 
-        return Envelope::make($result, legacy: $result);
+        return Envelope::make($result);
     }
 
     public function destroy(Request $request, int $id, PlaceModerationService $places)
@@ -94,7 +94,7 @@ class PlaceAdminController extends Controller
     {
         $photo = $presenter->photoUrls($places->rotatePhoto(Actor::fromRequest($request), $id));
 
-        return Envelope::make($photo, legacy: $photo);
+        return Envelope::make($photo);
     }
 
     public function replacePhoto(int $id, Request $request, PlaceModerationService $places, PlacePresenter $presenter, PlaceRules $rules)
@@ -103,6 +103,6 @@ class PlaceAdminController extends Controller
 
         $photo = $presenter->photoUrls($places->replacePhoto(Actor::fromRequest($request), $id, $request->file('photo')));
 
-        return Envelope::make($photo, legacy: $photo);
+        return Envelope::make($photo);
     }
 }

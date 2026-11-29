@@ -1,8 +1,11 @@
 <?php
 
 use App\Models\User;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Storage;
 
 test('POST /api/v1/auth/google/token exchanges a valid Google id_token or access_token into the shared user pool', function () {
     Config::set('services.google.client_id', 'web-client-id.apps.googleusercontent.com');
@@ -308,7 +311,7 @@ test('GET /api/v1/navigation and superadmin PUT /api/v1/admin/navigation manage 
 });
 
 test('user-facing /api/v1/* write routes live in api group without unconditional web CSRF and accept Bearer tokens', function () {
-    \Illuminate\Support\Facades\Storage::fake('public');
+    Storage::fake('public');
 
     $routeNames = [
         'api.v1.places.store',
@@ -337,7 +340,7 @@ test('user-facing /api/v1/* write routes live in api group without unconditional
     ];
 
     foreach ($routeNames as $name) {
-        $route = \Illuminate\Support\Facades\Route::getRoutes()->getByName($name);
+        $route = Route::getRoutes()->getByName($name);
         expect($route)->not->toBeNull("Missing named route {$name}");
         expect($route->middleware())->toContain('api')
             ->not->toContain('web');
@@ -354,10 +357,10 @@ test('user-facing /api/v1/* write routes live in api group without unconditional
             'description' => 'مقهى تاريخي قديم في دمشق القديمة قرب الجامع الأموي',
             'lat' => 33.5104,
             'lng' => 36.2913,
-            'photos' => [\Illuminate\Http\UploadedFile::fake()->image('photo.jpg', 640, 480)],
+            'photos' => [UploadedFile::fake()->image('photo.jpg', 640, 480)],
         ], ['Accept' => 'application/json'])
         ->assertCreated()
-        ->assertJsonPath('status', 'pending');
+        ->assertJsonPath('data.status', 'pending');
 
     // PATCH /api/v1/user/settings with Bearer token
     $this->withHeader('Authorization', 'Bearer '.$token)
@@ -371,4 +374,3 @@ test('user-facing /api/v1/* write routes live in api group without unconditional
         ->assertOk()
         ->assertJsonPath('saved', true);
 });
-

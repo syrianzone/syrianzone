@@ -59,7 +59,7 @@ class PlaceDiscoveryController extends Controller
 
     $guides = array_map(fn ($row, $i) => ['rank' => $i + 1] + $row, $rows, array_keys($rows));
 
-    return Envelope::make($guides, meta: ['sort' => $sort], legacy: ['sort' => $sort, 'guides' => $guides])
+    return Envelope::make($guides, meta: ['sort' => $sort])
       ->header('Cache-Control', 'public, max-age=60');
   }
 

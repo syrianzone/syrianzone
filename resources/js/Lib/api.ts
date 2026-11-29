@@ -42,21 +42,16 @@ export interface Page<T> extends PaginationMeta {
   data: T[];
 }
 
-/**
- * The page a paginated endpoint returned. Reads `meta.pagination`, and falls
- * back to the bare paginator keys (current_page, ...) that the previous
- * release sends during a blue/green switch.
- */
+/** The page a paginated endpoint returned, its position read from `meta.pagination`. */
 export function pageOf<T>(res: PaginatedEnvelope<T>): Page<T> {
-  const legacy = res as unknown as Partial<PaginationMeta>;
   const pagination = res.meta?.pagination;
 
   return {
     data: res.data,
-    current_page: pagination?.current_page ?? legacy.current_page ?? 1,
-    last_page: pagination?.last_page ?? legacy.last_page ?? 1,
-    per_page: pagination?.per_page ?? legacy.per_page ?? res.data.length,
-    total: pagination?.total ?? legacy.total ?? res.data.length,
+    current_page: pagination?.current_page ?? 1,
+    last_page: pagination?.last_page ?? 1,
+    per_page: pagination?.per_page ?? res.data.length,
+    total: pagination?.total ?? res.data.length,
   };
 }
 

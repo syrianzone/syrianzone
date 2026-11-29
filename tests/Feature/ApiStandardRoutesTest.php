@@ -53,8 +53,8 @@ test('canonical /api/v1/transit/pois and legacy /api/v1/geo/poi both validate an
 
     $canonical = $this->getJson('/api/v1/transit/pois?q=جامع')->assertOk()->json();
     $legacy = $this->getJson('/api/v1/geo/poi?q=جامع')->assertOk()->json();
-    expect($canonical['places'])->toHaveCount(1)
-        ->and($legacy['places'])->toHaveCount(1);
+    expect($canonical['data'])->toHaveCount(1)
+        ->and($legacy['data'])->toHaveCount(1);
 });
 
 test('canonical /api/v1/search/global and legacy /api/v1/global-search both serve cross-module results', function () {

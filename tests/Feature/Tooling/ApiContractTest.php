@@ -253,7 +253,7 @@ describe('Transit', function () {
         $res = $this->getJson('/api/v1/transit/pois?q='.urlencode('جامع'))->assertOk();
 
         expect($res->json('data'))->toHaveCount(3)
-            ->and($res->json('places'))->toBe($res->json('data'));
+            ->and($res->json())->not->toHaveKey('places');
         assertMatchesContract($res, 'GET', '/v1/transit/pois');
     });
 

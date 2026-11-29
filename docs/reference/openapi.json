@@ -22124,7 +22124,14 @@
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/components/schemas/PhonebookCategory"
+                                            "anyOf": [
+                                                {
+                                                    "$ref": "#/components/schemas/PhonebookCategory"
+                                                },
+                                                {
+                                                    "type": "null"
+                                                }
+                                            ]
                                         },
                                         "meta": {
                                             "type": "object",
@@ -36691,7 +36698,14 @@
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/components/schemas/OfficialCategory"
+                                            "anyOf": [
+                                                {
+                                                    "$ref": "#/components/schemas/OfficialCategory"
+                                                },
+                                                {
+                                                    "type": "null"
+                                                }
+                                            ]
                                         },
                                         "meta": {
                                             "type": "object",
@@ -43999,10 +44013,12 @@
                     },
                     "socials": {
                         "type": [
-                            "array",
+                            "object",
                             "null"
                         ],
-                        "items": {}
+                        "additionalProperties": {
+                            "type": "string"
+                        }
                     },
                     "order_column": {
                         "type": "integer"

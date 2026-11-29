@@ -43,7 +43,9 @@ class PhonebookAdminController extends Controller
             'is_active' => 'boolean',
         ]);
 
-        return $this->done($request, 'تم إضافة الفئة بنجاح', $this->directory->createCategory($validated), 201);
+        // fresh(): the row as stored, with the columns this request left to
+        // their database defaults (icon).
+        return $this->done($request, 'تم إضافة الفئة بنجاح', $this->directory->createCategory($validated)->fresh(), 201);
     }
 
     public function updateCategory(Request $request, string $id): JsonResponse|RedirectResponse

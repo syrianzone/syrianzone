@@ -30,6 +30,9 @@ it('returns a created and an updated category as data', function () {
     expect($created->json('data.id'))->toBe('governorates')
         ->and($created->json('meta.message'))->toBe('تم إضافة الفئة بنجاح');
 
+    // Created without an icon: the response is the stored row, defaults included.
+    assertMatchesContract($created, 'POST', '/v1/admin/syofficial/categories');
+
     $updated = $this->actingAs($this->admin)
         ->putJson("{$this->base}/categories/governorates", ['label_ar' => 'المحافظات السورية', 'label_en' => 'Governorates'])
         ->assertOk();
@@ -42,9 +45,12 @@ it('returns a created entity as data, and null data for deletes', function () {
 
     $created = $this->actingAs($this->admin)->postJson("{$this->base}/entities", [
         'id' => 'gov-damascus', 'category_id' => $category->id, 'name' => 'Damascus', 'name_ar' => 'دمشق',
+        'socials' => ['facebook' => 'https://facebook.com/damascus'],
     ])->assertCreated();
 
-    expect($created->json('data.id'))->toBe('gov-damascus');
+    expect($created->json('data.id'))->toBe('gov-damascus')
+        ->and($created->json('data.socials'))->toBe(['facebook' => 'https://facebook.com/damascus']);
+    assertMatchesContract($created, 'POST', '/v1/admin/syofficial/entities');
 
     $deleted = $this->actingAs($this->admin)->deleteJson("{$this->base}/entities/gov-damascus")->assertOk();
 
@@ -80,9 +86,11 @@ it('still redirects an Inertia form post', function () {
 it('returns a Phonebook category as data too, since the shared category dialog writes both', function () {
     $phonebook = User::factory()->create(['permissions' => PermissionCatalogue::forModule('phonebook')]);
 
-    $this->actingAs($phonebook)
+    $res = $this->actingAs($phonebook)
         ->postJson('/api/v1/admin/phonebook/categories', ['id' => 'hospitals', 'label_ar' => 'المشافي', 'label_en' => 'Hospitals'])
         ->assertCreated()
         ->assertJsonPath('data.id', 'hospitals')
         ->assertJsonPath('meta.message', 'تم إضافة الفئة بنجاح');
+
+    assertMatchesContract($res, 'POST', '/v1/admin/phonebook/categories');
 });

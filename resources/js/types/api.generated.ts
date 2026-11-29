@@ -3837,7 +3837,9 @@ export interface components {
             description: string | null;
             description_ar: string | null;
             image: string | null;
-            socials: unknown[] | null;
+            socials: {
+                [key: string]: string;
+            } | null;
             order_column: number;
             is_active: boolean;
             /** Format: date-time */
@@ -11428,7 +11430,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        data: components["schemas"]["PhonebookCategory"];
+                        data: components["schemas"]["PhonebookCategory"] | null;
                         meta?: {
                             /** @constant */
                             message: "تم إضافة الفئة بنجاح";
@@ -16633,7 +16635,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        data: components["schemas"]["OfficialCategory"];
+                        data: components["schemas"]["OfficialCategory"] | null;
                         meta?: {
                             /** @constant */
                             message: "تم إضافة الفئة بنجاح";

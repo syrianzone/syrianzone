@@ -7,6 +7,9 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
+/**
+ * @property array<string, string>|null $socials the entity's links, keyed by platform (facebook, x, telegram, website, ...)
+ */
 class OfficialEntity extends Model
 {
     use FoldsSearchColumns, HasFactory;

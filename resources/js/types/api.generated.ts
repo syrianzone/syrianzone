@@ -4350,7 +4350,7 @@ export interface operations {
                                 prayerLog?: {
                                     [key: string]: {
                                         [key: string]: boolean;
-                                    };
+                                    } | null;
                                 } | null;
                                 quranLastPage?: number | null;
                                 quranLastJuz?: number | null;
@@ -4483,7 +4483,7 @@ export interface operations {
                             prayerLog?: {
                                 [key: string]: {
                                     [key: string]: boolean;
-                                };
+                                } | null;
                             } | null;
                             quranLastPage?: number | null;
                             quranLastJuz?: number | null;
@@ -4652,7 +4652,7 @@ export interface operations {
                                 prayerLog?: {
                                     [key: string]: {
                                         [key: string]: boolean;
-                                    };
+                                    } | null;
                                 } | null;
                                 quranLastPage?: number | null;
                                 quranLastJuz?: number | null;
@@ -4745,7 +4745,7 @@ export interface operations {
                             prayerLog?: {
                                 [key: string]: {
                                     [key: string]: boolean;
-                                };
+                                } | null;
                             } | null;
                             quranLastPage?: number | null;
                             quranLastJuz?: number | null;
@@ -6221,7 +6221,7 @@ export interface operations {
                                 prayerLog?: {
                                     [key: string]: {
                                         [key: string]: boolean;
-                                    };
+                                    } | null;
                                 } | null;
                                 quranLastPage?: number | null;
                                 quranLastJuz?: number | null;
@@ -19343,7 +19343,7 @@ export interface operations {
                             prayerLog?: {
                                 [key: string]: {
                                     [key: string]: boolean;
-                                };
+                                } | null;
                             } | null;
                             quranLastPage?: number | null;
                             quranLastJuz?: number | null;

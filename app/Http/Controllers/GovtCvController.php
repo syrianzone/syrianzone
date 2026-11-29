@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Responses\Envelope;
 use App\Models\GovtOfficial;
 use App\Services\GovtCvs\GovtCvPresenter;
 use App\Services\GovtCvs\GovtOfficialDirectory;
@@ -53,7 +54,7 @@ class GovtCvController extends Controller
 
     public function apiIndex(Request $request): JsonResponse
     {
-        return response()->json($this->directory->index($this->extractFilters($request)));
+        return $this->listEnvelope($this->directory->index($this->extractFilters($request)), 'officials');
     }
 
     public function apiShow(Request $request, string $slug): JsonResponse
@@ -61,7 +62,7 @@ class GovtCvController extends Controller
         $official = $this->findPublished($slug);
         $detail = $this->presenter->publicDetail($official);
 
-        return response()->json([
+        return Envelope::make($detail, legacy: [
             'official' => $detail,
             'related_promises' => $detail['related_promises'] ?? [],
             'tierlist_link' => $detail['tierlist_link'] ?? null,
@@ -72,12 +73,35 @@ class GovtCvController extends Controller
 
     public function apiMovements(Request $request): JsonResponse
     {
-        return response()->json($this->directory->movements($this->extractFilters($request)));
+        return $this->listEnvelope($this->directory->movements($this->extractFilters($request)), 'movements');
     }
 
     public function apiOptions(): JsonResponse
     {
-        return response()->json($this->directory->options());
+        $options = $this->directory->options();
+
+        return Envelope::make($options, legacy: $options);
+    }
+
+    /**
+     * A directory listing: the rows are `data`, the institutions they point at
+     * are `included.institutions`, and stats, filters and options are `meta`.
+     * The old top-level payload stays alongside for one release.
+     *
+     * @param  array<string, mixed>  $payload
+     */
+    private function listEnvelope(array $payload, string $rowsKey): JsonResponse
+    {
+        return Envelope::make(
+            $payload[$rowsKey] ?? [],
+            included: ['institutions' => $payload['institutions'] ?? []],
+            meta: array_filter([
+                'stats' => $payload['stats'] ?? null,
+                'filters' => $payload['filters'] ?? null,
+                'options' => $payload['options'] ?? null,
+            ], fn ($value) => $value !== null),
+            legacy: $payload,
+        );
     }
 
     private function findPublished(string $slug): GovtOfficial

@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Storage;
 
 /*
 |--------------------------------------------------------------------------
-| GovtCvs admin API: the {data, included, meta} envelope
+| GovtCvs API (admin and public): the {data, included, meta} envelope
 |--------------------------------------------------------------------------
 |
 | `data` is the resource the URL names; a write to a record that belongs to
@@ -204,4 +204,57 @@ it('returns null data when an official is deleted', function () {
     expect($res->json())->toHaveKey('data')
         ->and($res->json('data'))->toBeNull()
         ->and($res->json('success'))->toBeTrue();
+});
+
+describe('public API', function () {
+    beforeEach(function () {
+        $this->official->update(['publish_status' => 'published']);
+    });
+
+    it('wraps the directory with institutions included and stats in meta', function () {
+        $res = $this->getJson('/api/v1/govtcvs')->assertOk();
+
+        expect($res->json('data'))->toHaveCount(1)
+            ->and($res->json('data.0.slug'))->toBe('envelope-official')
+            ->and($res->json('included'))->toHaveKey('institutions')
+            ->and($res->json('meta.stats'))->toHaveKey('total')
+            ->and($res->json('meta'))->toHaveKey('filters')
+            ->and($res->json('officials'))->toBe($res->json('data'));
+    });
+
+    it('wraps movements the same way, with the dated tenure as an event', function () {
+        $tenureId = $this->actingAs($this->admin)
+            ->postJson("{$this->base}/officials/{$this->official->id}/tenures", [
+                'role_title_ar' => 'وزير المالية',
+                'tier' => 'minister',
+                'started_at' => '2025-03-29',
+            ])
+            ->assertCreated()
+            ->json('data.id');
+        app('auth')->forgetGuards();
+
+        $res = $this->getJson('/api/v1/govtcvs/movements')->assertOk();
+        $event = collect($res->json('data'))->firstWhere('tenure_id', $tenureId);
+
+        expect($event)->not->toBeNull()
+            ->and($event['official_slug'])->toBe('envelope-official')
+            ->and($event['role_title_ar'])->toBe('وزير المالية')
+            ->and($res->json('data'))->toBe($res->json('movements'))
+            ->and($res->json('included'))->toHaveKey('institutions')
+            ->and($res->json('meta.stats'))->toHaveKey('total');
+    });
+
+    it('returns one official as data', function () {
+        $res = $this->getJson('/api/v1/govtcvs/envelope-official')->assertOk();
+
+        expect($res->json('data.slug'))->toBe('envelope-official')
+            ->and($res->json('official'))->toBe($res->json('data'));
+    });
+
+    it('wraps the filter options', function () {
+        $res = $this->getJson('/api/v1/govtcvs/options')->assertOk();
+
+        expect($res->json('data'))->toBeArray()->not->toBeEmpty()
+            ->and($res->json('data.tiers'))->toBe($res->json('tiers'));
+    });
 });

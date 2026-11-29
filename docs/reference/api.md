@@ -115,7 +115,7 @@ Send the current mobile token as `Authorization: Bearer <token>`, no body. The r
 ---
 
 ### 1.2 Success Envelope (migrated endpoints)
-Endpoints move to one success shape module by module (GovtCvs admin first), built by `App\Http\Responses\Envelope`:
+Endpoints move to one success shape module by module (GovtCvs first: admin and public), built by `App\Http\Responses\Envelope`:
 
 ```json
 {

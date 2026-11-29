@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Services\Places\PlaceModerationService;
 use App\Services\Places\PlacePresenter;
 use App\Services\Places\PlaceRules;
+use App\Support\Auth\Actor;
 use App\Support\RejectionReason;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -41,7 +42,7 @@ class PlaceAdminController extends Controller
     {
         $validated = $request->validate($rules->edit(), $rules->messages());
 
-        $places->update($id, $validated);
+        $places->update(Actor::fromRequest($request), $id, $validated);
 
         return response()->json(
             $presenter->item($presenter->present($places->findOrFail($id), $request->user()->id))
@@ -52,21 +53,21 @@ class PlaceAdminController extends Controller
     {
         $request->validate($rules->photo(), $rules->messages());
 
-        $photo = $places->addPhoto($id, $request->file('photo'));
+        $photo = $places->addPhoto(Actor::fromRequest($request), $id, $request->file('photo'));
 
         return response()->json($presenter->photo($photo), 201);
     }
 
-    public function deletePhoto(int $id, PlaceModerationService $places)
+    public function deletePhoto(Request $request, int $id, PlaceModerationService $places)
     {
-        $places->deletePhoto($id);
+        $places->deletePhoto(Actor::fromRequest($request), $id);
 
         return response()->json(null, 204);
     }
 
-    public function approve(int $id, PlaceModerationService $places)
+    public function approve(Request $request, int $id, PlaceModerationService $places)
     {
-        $place = $places->approve($id);
+        $place = $places->approve(Actor::fromRequest($request), $id);
 
         return response()->json(['id' => $place->id, 'status' => 'approved']);
     }
@@ -75,21 +76,21 @@ class PlaceAdminController extends Controller
     {
         $validated = $request->validate(['reason' => RejectionReason::rules()], RejectionReason::messages());
 
-        $place = $places->reject($id, $validated['reason'] ?? null);
+        $place = $places->reject(Actor::fromRequest($request), $id, $validated['reason'] ?? null);
 
         return response()->json(['id' => $place->id, 'status' => 'rejected']);
     }
 
-    public function destroy(int $id, PlaceModerationService $places)
+    public function destroy(Request $request, int $id, PlaceModerationService $places)
     {
-        $places->delete($id);
+        $places->delete(Actor::fromRequest($request), $id);
 
         return response()->json(null, 204);
     }
 
-    public function rotatePhoto(int $id, PlaceModerationService $places, PlacePresenter $presenter)
+    public function rotatePhoto(Request $request, int $id, PlaceModerationService $places, PlacePresenter $presenter)
     {
-        $photo = $places->rotatePhoto($id);
+        $photo = $places->rotatePhoto(Actor::fromRequest($request), $id);
 
         return response()->json($presenter->photoUrls($photo));
     }
@@ -98,7 +99,7 @@ class PlaceAdminController extends Controller
     {
         $request->validate($rules->photo(), $rules->messages());
 
-        $photo = $places->replacePhoto($id, $request->file('photo'));
+        $photo = $places->replacePhoto(Actor::fromRequest($request), $id, $request->file('photo'));
 
         return response()->json($presenter->photoUrls($photo));
     }

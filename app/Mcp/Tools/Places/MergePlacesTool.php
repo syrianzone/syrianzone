@@ -5,6 +5,7 @@ namespace App\Mcp\Tools\Places;
 use App\Services\Places\PlaceMergeService;
 use App\Services\Places\PlaceModerationService;
 use App\Support\Agents\AgentContext;
+use App\Support\Auth\Actor;
 use App\Support\Permissions\PermissionCatalogue;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\Validation\Rule;
@@ -69,8 +70,11 @@ class MergePlacesTool extends PlacesTool
             'keep_description' => ['sometimes', 'string', Rule::in(PlaceMergeService::KEEP_DESCRIPTION_OPTIONS)],
         ]);
 
-        return $this->attempt(function () use ($validated) {
+        $actor = Actor::fromAgent($context);
+
+        return $this->attempt(function () use ($validated, $actor) {
             $result = app(PlaceMergeService::class)->merge(
+                $actor,
                 sourceId: (int) $validated['source_id'],
                 targetId: (int) $validated['target_id'],
                 keepDescription: (string) ($validated['keep_description'] ?? PlaceMergeService::KEEP_TARGET),

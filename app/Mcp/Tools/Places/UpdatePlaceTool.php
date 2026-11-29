@@ -5,6 +5,7 @@ namespace App\Mcp\Tools\Places;
 use App\Services\Places\PlaceModerationService;
 use App\Services\Places\PlaceRules;
 use App\Support\Agents\AgentContext;
+use App\Support\Auth\Actor;
 use App\Support\Permissions\PermissionCatalogue;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
@@ -77,8 +78,10 @@ class UpdatePlaceTool extends PlacesTool
             );
         }
 
-        return $this->attempt(function () use ($validated, $attributes, $context) {
-            $place = app(PlaceModerationService::class)->update($validated['place_id'], $attributes);
+        $actor = Actor::fromAgent($context);
+
+        return $this->attempt(function () use ($validated, $attributes, $context, $actor) {
+            $place = app(PlaceModerationService::class)->update($actor, $validated['place_id'], $attributes);
 
             return Response::structured([
                 'id' => $place->id,

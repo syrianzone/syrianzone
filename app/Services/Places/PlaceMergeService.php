@@ -8,6 +8,7 @@ use App\Models\PlacePhoto;
 use App\Models\PlaceReport;
 use App\Models\PlaceSave;
 use App\Services\IndexNow\IndexNow;
+use App\Support\Auth\Actor;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -52,17 +53,24 @@ final class PlaceMergeService
     public function __construct(
         private readonly PlaceGovernorates $governorates,
         private readonly IndexNow $indexNow,
+        private readonly PlacePolicy $policy,
     ) {}
 
     /**
      * @return array<string, mixed>
      */
     public function merge(
+        Actor $actor,
         int $sourceId,
         int $targetId,
         string $keepDescription = self::KEEP_TARGET,
         bool $dryRun = true,
     ): array {
+        // A merge edits the target and deletes the source, so it needs both,
+        // even as a dry run: the preview shows exactly what would be written.
+        $this->policy->authorize($actor, PlacePolicy::EDIT);
+        $this->policy->authorize($actor, PlacePolicy::DELETE);
+
         if ($sourceId === $targetId) {
             throw PlaceActionException::cannotMergeSamePlace($sourceId);
         }

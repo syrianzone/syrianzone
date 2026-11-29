@@ -18,6 +18,7 @@ use App\Support\ArabicSearch;
 use App\Support\Facts;
 use App\Support\Permissions\PermissionCatalogue;
 use App\Support\Seo\SeoMeta;
+use App\Support\Auth\Actor;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -486,7 +487,7 @@ class PlaceController extends Controller
     $validated = $request->validate($rules->location(), $rules->locationMessages());
 
     // Any moved pin re-enters the moderation queue, whatever its prior status.
-    $places->returnToModeration($place, ['lat' => $validated['lat'], 'lng' => $validated['lng']]);
+    $places->returnToModeration(Actor::fromRequest($request), $place, ['lat' => $validated['lat'], 'lng' => $validated['lng']]);
 
     return response()->json([
       'id' => $place->id,
@@ -507,7 +508,7 @@ class PlaceController extends Controller
     }
 
     // Edited content re-enters the moderation queue with any prior verdict cleared.
-    $places->returnToModeration($place, $validated);
+    $places->returnToModeration(Actor::fromRequest($request), $place, $validated);
 
     return response()->json([
       'id' => $place->id,
@@ -525,7 +526,7 @@ class PlaceController extends Controller
     $request->validate($rules->photo(), $rules->messages());
 
     // The owner surface is the one that sends the place back to review.
-    $photo = $places->addPhoto($place->id, $request->file('photo'), reentersModeration: true);
+    $photo = $places->addPhoto(Actor::fromRequest($request), $place->id, $request->file('photo'), reentersModeration: true);
 
     return response()->json($presenter->photo($photo) + ['place_status' => 'pending'], 201);
   }
@@ -534,7 +535,7 @@ class PlaceController extends Controller
   {
     $photo = PlacePhoto::whereHas('place', fn ($q) => $q->where('user_id', $request->user()->id))->findOrFail($id);
 
-    $places->deletePhoto($photo->id, reentersModeration: true);
+    $places->deletePhoto(Actor::fromRequest($request), $photo->id, reentersModeration: true);
 
     return response()->json(['id' => $photo->id, 'place_status' => 'pending']);
   }
@@ -544,7 +545,7 @@ class PlaceController extends Controller
     $photo = PlacePhoto::whereHas('place', fn ($q) => $q->where('user_id', $request->user()->id))->findOrFail($id);
 
     // pixels only: approval status is deliberately KEPT
-    $photo = $places->rotatePhoto($photo->id, withRecoveryHint: false);
+    $photo = $places->rotatePhoto(Actor::fromRequest($request), $photo->id, withRecoveryHint: false);
 
     return response()->json($presenter->photoUrls($photo));
   }
@@ -553,7 +554,7 @@ class PlaceController extends Controller
   {
     $place = Place::where('user_id', $request->user()->id)->findOrFail($id);
 
-    $places->delete($place->id);
+    $places->delete(Actor::fromRequest($request), $place->id);
 
     return response()->json(null, 204);
   }
@@ -567,7 +568,7 @@ class PlaceController extends Controller
     }
 
     // nothing but the moderation state changes; photos and fields stay as-is
-    $places->returnToModeration($place);
+    $places->returnToModeration(Actor::fromRequest($request), $place);
 
     return response()->json(['id' => $place->id, 'status' => 'pending']);
   }

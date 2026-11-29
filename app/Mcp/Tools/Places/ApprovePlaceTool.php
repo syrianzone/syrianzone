@@ -4,6 +4,7 @@ namespace App\Mcp\Tools\Places;
 
 use App\Services\Places\PlaceModerationService;
 use App\Support\Agents\AgentContext;
+use App\Support\Auth\Actor;
 use App\Support\Permissions\PermissionCatalogue;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
@@ -44,8 +45,10 @@ class ApprovePlaceTool extends PlacesTool
             'place_id' => 'required|integer|min:1',
         ]);
 
-        return $this->attempt(function () use ($validated, $context) {
-            $place = app(PlaceModerationService::class)->approve($validated['place_id']);
+        $actor = Actor::fromAgent($context);
+
+        return $this->attempt(function () use ($validated, $context, $actor) {
+            $place = app(PlaceModerationService::class)->approve($actor, $validated['place_id']);
 
             return Response::structured([
                 'id' => $place->id,

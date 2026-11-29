@@ -3,7 +3,7 @@
 Generated from `routes/web.php`, `routes/api.php`, `routes/ai.php`, and the modular route files:
 - Public APIs: `routes/api-bootstrap.php` (`/api/v1/bootstrap`), `routes/api-public-civic.php` (public read-only civic datasets), `routes/api-civic-crud.php` (public read-only crossings, sites, house members)
 - Admin console & pages: `routes/admin-console.php` (`/admin`, `/admin/polls`), `routes/admin-users.php` (`/admin/users` + users CRUD API), `routes/admin-civic-pages.php` (`/admin/crossings`, `/admin/sites`, `/admin/house`)
-- Admin APIs: `routes/web.php` (module admin JSON under `/api/v1/admin/*`), `routes/admin-api-civic-crud.php` (`/api/v1/admin/{crossings,sites,house/members}`, required from `routes/web.php`)
+- Admin APIs: `routes/admin.php` (the `api` middleware group: Bearer tokens without CSRF, browser sessions with it; today `/api/v1/admin/{crossings,sites,house/members}`) and `routes/web.php` (the module admin JSON still under `/api/v1/admin/*`, moving to `routes/admin.php` module by module)
 
 Grouped by feature area, matching the module docs.
 
@@ -100,7 +100,7 @@ Every panel below is gated by a single per-route capability, not by module membe
 | Phonebook | `/admin/phonebook` (`phonebook_admin:any`) | `/api/v1/admin/phonebook/categories*`, `/api/v1/admin/phonebook/entries*` |
 | Compass | `/admin/compass*` (`compass_admin:compass.*`) | `/api/v1/admin/compass/figures*`, `/api/v1/admin/compass/personas*` |
 | Users & Permissions | `/admin/users` (`users_admin:users.ban`, `routes/admin-users.php`; `/superadmin*` → 301) | `PATCH /api/v1/admin/users/{id}/ban` (`users.ban`), `POST /api/v1/admin/users`, `PUT\|DELETE /api/v1/admin/users/{id}`, `POST /api/v1/admin/users/{id}/restore` (`superadmin`) |
-| Civic Datasets | `/admin/crossings`, `/admin/sites`, `/admin/house` (`superadmin`, `routes/admin-civic-pages.php`) | `GET\|POST\|PUT\|PATCH\|DELETE /api/v1/admin/{crossings,sites,house/members}` (`superadmin`, `routes/admin-api-civic-crud.php`) |
+| Civic Datasets | `/admin/crossings`, `/admin/sites`, `/admin/house` (`superadmin`, `routes/admin-civic-pages.php`) | `GET\|POST\|PUT\|PATCH\|DELETE /api/v1/admin/{crossings,sites,house/members}` (`superadmin`, `routes/admin.php`) |
 | Promises | `/admin/promises`, `/admin/promises/{id}/edit`, `/admin/promises/review`, `/admin/promises/speakers`, `/admin/promises/sectors` (`promises_admin:<capability>`) | `/api/v1/admin/promises*` |
 
 ### Agent / MCP surface (`routes/ai.php`, no session, no CSRF)

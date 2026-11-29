@@ -32,8 +32,8 @@ What blocks "one API":
 - `routes/admin-api.php` (+ `guesswho.php`, `poll-management.php`,
   `promises-reschedule.php`) is a stale copy from the iOS branches (no GovtCvs
   admin routes, no suggestions overview). It must not be switched on as is.
-  Only `routes/admin-api-civic-crud.php` is live, required from
-  `routes/web.php`.
+  Only the civic admin CRUD was live, required from `routes/web.php`; it now
+  lives in `routes/admin.php` (Phase 1).
 - Admin JSON lives in `routes/web.php` in the `web` group: bearer clients can
   read but writes fail CSRF. SyOfficial, Phonebook, GovApps and GuessWho admin
   endpoints answer with `redirect()->back()`.
@@ -110,8 +110,7 @@ its own. The steps are independent and can merge in any order.
 4. Admin route file: `routes/admin.php`, loaded under the `api` middleware
    group (`statefulApi()` keeps CSRF for the browser, bearer clients skip it),
    `auth:sanctum` + `FirstPartyAdminTransport`. Starts with the civic CRUD
-   (`admin-api-civic-crud.php`, today required from the `web` group); modules
-   move into it in Phase 2.
+   (moved out of the `web` group); modules move into it in Phase 2.
 5. Generated TS types (`openapi-typescript`) into
    `resources/js/types/api.generated.ts`; `Domain/<module>/api.ts` imports
    from it. Spec + type generation check added to `scripts/gate.sh`.

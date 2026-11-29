@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
+use App\Http\Responses\Envelope;
 use App\Models\City;
 use App\Services\Places\PlaceRules;
 use App\Support\ArabicSearch;
@@ -119,7 +120,7 @@ class PoiSearchController extends Controller
             Cache::put($cacheKey, $places, self::CACHE_TTL);
         }
 
-        return response()->json(['places' => $places])
+        return Envelope::make($places, legacy: ['places' => $places])
             ->header('Cache-Control', 'public, max-age=3600');
     }
 

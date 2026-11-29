@@ -26495,13 +26495,13 @@
                                 "schema": {
                                     "type": "object",
                                     "properties": {
-                                        "places": {
+                                        "data": {
                                             "type": "array",
                                             "items": {}
                                         }
                                     },
                                     "required": [
-                                        "places"
+                                        "data"
                                     ]
                                 }
                             }
@@ -37749,8 +37749,84 @@
                                 "schema": {
                                     "type": "array",
                                     "items": {
-                                        "type": "array",
-                                        "items": {}
+                                        "type": "object",
+                                        "properties": {
+                                            "id": {
+                                                "type": "string"
+                                            },
+                                            "nameAr": {
+                                                "type": "string"
+                                            },
+                                            "nameEn": {
+                                                "type": "string"
+                                            },
+                                            "status": {
+                                                "type": "string"
+                                            },
+                                            "zoom": {
+                                                "type": "integer"
+                                            },
+                                            "center": {
+                                                "type": "array",
+                                                "items": {
+                                                    "type": "number"
+                                                }
+                                            },
+                                            "bounds": {
+                                                "type": [
+                                                    "array",
+                                                    "null"
+                                                ],
+                                                "items": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "number"
+                                                    }
+                                                }
+                                            },
+                                            "routeCount": {
+                                                "type": "integer"
+                                            },
+                                            "mapGroup": {
+                                                "type": "array",
+                                                "items": {
+                                                    "type": "string"
+                                                }
+                                            },
+                                            "mapGroupLabel": {
+                                                "type": [
+                                                    "string",
+                                                    "null"
+                                                ]
+                                            },
+                                            "icon": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "viewBox": {
+                                                        "type": "string"
+                                                    },
+                                                    "path": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                "required": [
+                                                    "viewBox",
+                                                    "path"
+                                                ]
+                                            }
+                                        },
+                                        "required": [
+                                            "id",
+                                            "nameAr",
+                                            "nameEn",
+                                            "status",
+                                            "zoom",
+                                            "center",
+                                            "bounds",
+                                            "routeCount",
+                                            "mapGroup",
+                                            "mapGroupLabel"
+                                        ]
                                     }
                                 }
                             }
@@ -37820,7 +37896,10 @@
                                                 ]
                                             },
                                             "colorIndex": {
-                                                "type": "integer"
+                                                "type": [
+                                                    "integer",
+                                                    "null"
+                                                ]
                                             },
                                             "priceOld": {
                                                 "type": [
@@ -37835,7 +37914,7 @@
                                                 ]
                                             },
                                             "stopsCount": {
-                                                "type": "string"
+                                                "type": "integer"
                                             }
                                         },
                                         "required": [
@@ -37899,107 +37978,200 @@
                                 "schema": {
                                     "type": "object",
                                     "properties": {
-                                        "routes": {
+                                        "data": {
                                             "type": "object",
                                             "properties": {
-                                                "type": {
-                                                    "type": "string",
-                                                    "const": "FeatureCollection"
-                                                },
-                                                "features": {
-                                                    "type": "array",
-                                                    "items": {
-                                                        "type": "object",
-                                                        "properties": {
-                                                            "type": {
-                                                                "type": "string",
-                                                                "const": "Feature"
-                                                            },
-                                                            "geometry": {},
-                                                            "properties": {
+                                                "routes": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "type": {
+                                                            "type": "string",
+                                                            "const": "FeatureCollection"
+                                                        },
+                                                        "features": {
+                                                            "type": "array",
+                                                            "items": {
                                                                 "type": "object",
                                                                 "properties": {
-                                                                    "id": {
-                                                                        "type": "string"
+                                                                    "type": {
+                                                                        "type": "string",
+                                                                        "const": "Feature"
                                                                     },
-                                                                    "nameAr": {
-                                                                        "type": "string"
+                                                                    "geometry": {
+                                                                        "type": "object",
+                                                                        "properties": {
+                                                                            "type": {
+                                                                                "type": "string"
+                                                                            },
+                                                                            "coordinates": {
+                                                                                "anyOf": [
+                                                                                    {
+                                                                                        "type": "array",
+                                                                                        "items": {
+                                                                                            "type": "number"
+                                                                                        }
+                                                                                    },
+                                                                                    {
+                                                                                        "type": "array",
+                                                                                        "items": {
+                                                                                            "type": "array",
+                                                                                            "items": {
+                                                                                                "type": "number"
+                                                                                            }
+                                                                                        }
+                                                                                    },
+                                                                                    {
+                                                                                        "type": "array",
+                                                                                        "items": {
+                                                                                            "type": "array",
+                                                                                            "items": {
+                                                                                                "type": "array",
+                                                                                                "items": {
+                                                                                                    "type": "number"
+                                                                                                }
+                                                                                            }
+                                                                                        }
+                                                                                    }
+                                                                                ]
+                                                                            }
+                                                                        },
+                                                                        "required": [
+                                                                            "type",
+                                                                            "coordinates"
+                                                                        ]
                                                                     },
-                                                                    "nameEn": {
-                                                                        "type": "string"
-                                                                    },
-                                                                    "colorIndex": {
-                                                                        "type": "integer"
-                                                                    },
-                                                                    "priceOld": {
-                                                                        "type": "string"
-                                                                    },
-                                                                    "priceNew": {
-                                                                        "type": "string"
+                                                                    "properties": {
+                                                                        "type": "object",
+                                                                        "properties": {
+                                                                            "id": {
+                                                                                "type": "string"
+                                                                            },
+                                                                            "nameAr": {
+                                                                                "type": "string"
+                                                                            },
+                                                                            "nameEn": {
+                                                                                "type": [
+                                                                                    "string",
+                                                                                    "null"
+                                                                                ]
+                                                                            },
+                                                                            "colorIndex": {
+                                                                                "type": "integer"
+                                                                            },
+                                                                            "priceOld": {
+                                                                                "type": [
+                                                                                    "integer",
+                                                                                    "null"
+                                                                                ]
+                                                                            },
+                                                                            "priceNew": {
+                                                                                "type": [
+                                                                                    "integer",
+                                                                                    "null"
+                                                                                ]
+                                                                            }
+                                                                        },
+                                                                        "required": [
+                                                                            "id",
+                                                                            "nameAr",
+                                                                            "nameEn",
+                                                                            "colorIndex",
+                                                                            "priceOld",
+                                                                            "priceNew"
+                                                                        ]
                                                                     }
                                                                 },
                                                                 "required": [
-                                                                    "id",
-                                                                    "nameAr",
-                                                                    "nameEn",
-                                                                    "colorIndex",
-                                                                    "priceOld",
-                                                                    "priceNew"
+                                                                    "type",
+                                                                    "geometry",
+                                                                    "properties"
                                                                 ]
                                                             }
-                                                        },
-                                                        "required": [
-                                                            "type",
-                                                            "geometry",
-                                                            "properties"
-                                                        ]
-                                                    }
-                                                }
-                                            },
-                                            "required": [
-                                                "type",
-                                                "features"
-                                            ]
-                                        },
-                                        "stops": {
-                                            "type": "object",
-                                            "properties": {
-                                                "type": {
-                                                    "type": "string",
-                                                    "const": "FeatureCollection"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "type",
+                                                        "features"
+                                                    ]
                                                 },
-                                                "features": {
-                                                    "type": "array",
-                                                    "items": {
-                                                        "type": "object",
-                                                        "properties": {
-                                                            "type": {
-                                                                "type": "string",
-                                                                "const": "Feature"
-                                                            },
-                                                            "geometry": {},
-                                                            "properties": {
-                                                                "type": "array",
-                                                                "items": {}
-                                                            }
+                                                "stops": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "type": {
+                                                            "type": "string",
+                                                            "const": "FeatureCollection"
                                                         },
-                                                        "required": [
-                                                            "type",
-                                                            "geometry",
-                                                            "properties"
-                                                        ]
-                                                    }
+                                                        "features": {
+                                                            "type": "array",
+                                                            "items": {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "type": {
+                                                                        "type": "string",
+                                                                        "const": "Feature"
+                                                                    },
+                                                                    "geometry": {
+                                                                        "type": "object",
+                                                                        "properties": {
+                                                                            "type": {
+                                                                                "type": "string"
+                                                                            },
+                                                                            "coordinates": {
+                                                                                "type": "array",
+                                                                                "items": {
+                                                                                    "type": "number"
+                                                                                }
+                                                                            }
+                                                                        },
+                                                                        "required": [
+                                                                            "type",
+                                                                            "coordinates"
+                                                                        ]
+                                                                    },
+                                                                    "properties": {
+                                                                        "type": "object",
+                                                                        "properties": {
+                                                                            "id": {
+                                                                                "type": "string"
+                                                                            },
+                                                                            "nameAr": {
+                                                                                "type": "string"
+                                                                            },
+                                                                            "routeIds": {
+                                                                                "type": "array",
+                                                                                "items": {
+                                                                                    "type": "string"
+                                                                                }
+                                                                            }
+                                                                        },
+                                                                        "required": [
+                                                                            "id",
+                                                                            "nameAr"
+                                                                        ]
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "type",
+                                                                    "geometry",
+                                                                    "properties"
+                                                                ]
+                                                            }
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "type",
+                                                        "features"
+                                                    ]
                                                 }
                                             },
                                             "required": [
-                                                "type",
-                                                "features"
+                                                "routes",
+                                                "stops"
                                             ]
                                         }
                                     },
                                     "required": [
-                                        "routes",
-                                        "stops"
+                                        "data"
                                     ]
                                 }
                             }
@@ -38051,107 +38223,200 @@
                                 "schema": {
                                     "type": "object",
                                     "properties": {
-                                        "routes": {
+                                        "data": {
                                             "type": "object",
                                             "properties": {
-                                                "type": {
-                                                    "type": "string",
-                                                    "const": "FeatureCollection"
-                                                },
-                                                "features": {
-                                                    "type": "array",
-                                                    "items": {
-                                                        "type": "object",
-                                                        "properties": {
-                                                            "type": {
-                                                                "type": "string",
-                                                                "const": "Feature"
-                                                            },
-                                                            "geometry": {},
-                                                            "properties": {
+                                                "routes": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "type": {
+                                                            "type": "string",
+                                                            "const": "FeatureCollection"
+                                                        },
+                                                        "features": {
+                                                            "type": "array",
+                                                            "items": {
                                                                 "type": "object",
                                                                 "properties": {
-                                                                    "id": {
-                                                                        "type": "string"
+                                                                    "type": {
+                                                                        "type": "string",
+                                                                        "const": "Feature"
                                                                     },
-                                                                    "nameAr": {
-                                                                        "type": "string"
+                                                                    "geometry": {
+                                                                        "type": "object",
+                                                                        "properties": {
+                                                                            "type": {
+                                                                                "type": "string"
+                                                                            },
+                                                                            "coordinates": {
+                                                                                "anyOf": [
+                                                                                    {
+                                                                                        "type": "array",
+                                                                                        "items": {
+                                                                                            "type": "number"
+                                                                                        }
+                                                                                    },
+                                                                                    {
+                                                                                        "type": "array",
+                                                                                        "items": {
+                                                                                            "type": "array",
+                                                                                            "items": {
+                                                                                                "type": "number"
+                                                                                            }
+                                                                                        }
+                                                                                    },
+                                                                                    {
+                                                                                        "type": "array",
+                                                                                        "items": {
+                                                                                            "type": "array",
+                                                                                            "items": {
+                                                                                                "type": "array",
+                                                                                                "items": {
+                                                                                                    "type": "number"
+                                                                                                }
+                                                                                            }
+                                                                                        }
+                                                                                    }
+                                                                                ]
+                                                                            }
+                                                                        },
+                                                                        "required": [
+                                                                            "type",
+                                                                            "coordinates"
+                                                                        ]
                                                                     },
-                                                                    "nameEn": {
-                                                                        "type": "string"
-                                                                    },
-                                                                    "colorIndex": {
-                                                                        "type": "integer"
-                                                                    },
-                                                                    "priceOld": {
-                                                                        "type": "string"
-                                                                    },
-                                                                    "priceNew": {
-                                                                        "type": "string"
+                                                                    "properties": {
+                                                                        "type": "object",
+                                                                        "properties": {
+                                                                            "id": {
+                                                                                "type": "string"
+                                                                            },
+                                                                            "nameAr": {
+                                                                                "type": "string"
+                                                                            },
+                                                                            "nameEn": {
+                                                                                "type": [
+                                                                                    "string",
+                                                                                    "null"
+                                                                                ]
+                                                                            },
+                                                                            "colorIndex": {
+                                                                                "type": "integer"
+                                                                            },
+                                                                            "priceOld": {
+                                                                                "type": [
+                                                                                    "integer",
+                                                                                    "null"
+                                                                                ]
+                                                                            },
+                                                                            "priceNew": {
+                                                                                "type": [
+                                                                                    "integer",
+                                                                                    "null"
+                                                                                ]
+                                                                            }
+                                                                        },
+                                                                        "required": [
+                                                                            "id",
+                                                                            "nameAr",
+                                                                            "nameEn",
+                                                                            "colorIndex",
+                                                                            "priceOld",
+                                                                            "priceNew"
+                                                                        ]
                                                                     }
                                                                 },
                                                                 "required": [
-                                                                    "id",
-                                                                    "nameAr",
-                                                                    "nameEn",
-                                                                    "colorIndex",
-                                                                    "priceOld",
-                                                                    "priceNew"
+                                                                    "type",
+                                                                    "geometry",
+                                                                    "properties"
                                                                 ]
                                                             }
-                                                        },
-                                                        "required": [
-                                                            "type",
-                                                            "geometry",
-                                                            "properties"
-                                                        ]
-                                                    }
-                                                }
-                                            },
-                                            "required": [
-                                                "type",
-                                                "features"
-                                            ]
-                                        },
-                                        "stops": {
-                                            "type": "object",
-                                            "properties": {
-                                                "type": {
-                                                    "type": "string",
-                                                    "const": "FeatureCollection"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "type",
+                                                        "features"
+                                                    ]
                                                 },
-                                                "features": {
-                                                    "type": "array",
-                                                    "items": {
-                                                        "type": "object",
-                                                        "properties": {
-                                                            "type": {
-                                                                "type": "string",
-                                                                "const": "Feature"
-                                                            },
-                                                            "geometry": {},
-                                                            "properties": {
-                                                                "type": "array",
-                                                                "items": {}
-                                                            }
+                                                "stops": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "type": {
+                                                            "type": "string",
+                                                            "const": "FeatureCollection"
                                                         },
-                                                        "required": [
-                                                            "type",
-                                                            "geometry",
-                                                            "properties"
-                                                        ]
-                                                    }
+                                                        "features": {
+                                                            "type": "array",
+                                                            "items": {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "type": {
+                                                                        "type": "string",
+                                                                        "const": "Feature"
+                                                                    },
+                                                                    "geometry": {
+                                                                        "type": "object",
+                                                                        "properties": {
+                                                                            "type": {
+                                                                                "type": "string"
+                                                                            },
+                                                                            "coordinates": {
+                                                                                "type": "array",
+                                                                                "items": {
+                                                                                    "type": "number"
+                                                                                }
+                                                                            }
+                                                                        },
+                                                                        "required": [
+                                                                            "type",
+                                                                            "coordinates"
+                                                                        ]
+                                                                    },
+                                                                    "properties": {
+                                                                        "type": "object",
+                                                                        "properties": {
+                                                                            "id": {
+                                                                                "type": "string"
+                                                                            },
+                                                                            "nameAr": {
+                                                                                "type": "string"
+                                                                            },
+                                                                            "routeIds": {
+                                                                                "type": "array",
+                                                                                "items": {
+                                                                                    "type": "string"
+                                                                                }
+                                                                            }
+                                                                        },
+                                                                        "required": [
+                                                                            "id",
+                                                                            "nameAr"
+                                                                        ]
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "type",
+                                                                    "geometry",
+                                                                    "properties"
+                                                                ]
+                                                            }
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "type",
+                                                        "features"
+                                                    ]
                                                 }
                                             },
                                             "required": [
-                                                "type",
-                                                "features"
+                                                "routes",
+                                                "stops"
                                             ]
                                         }
                                     },
                                     "required": [
-                                        "routes",
-                                        "stops"
+                                        "data"
                                     ]
                                 }
                             }
@@ -38310,103 +38575,119 @@
                                         {
                                             "type": "object",
                                             "properties": {
-                                                "routes": {
-                                                    "type": "array",
-                                                    "items": {
-                                                        "type": "object",
-                                                        "properties": {
-                                                            "type": {
-                                                                "type": "string",
-                                                                "const": "route"
-                                                            },
-                                                            "id": {
-                                                                "type": "string"
-                                                            },
-                                                            "nameAr": {
-                                                                "type": "string"
-                                                            },
-                                                            "nameEn": {
-                                                                "type": [
-                                                                    "string",
-                                                                    "null"
-                                                                ]
-                                                            },
-                                                            "cityId": {
-                                                                "type": "string"
-                                                            }
-                                                        },
-                                                        "required": [
-                                                            "type",
-                                                            "id",
-                                                            "nameAr",
-                                                            "nameEn",
-                                                            "cityId"
-                                                        ]
-                                                    }
-                                                },
-                                                "stops": {
-                                                    "type": "array",
-                                                    "items": {
-                                                        "type": "object",
-                                                        "properties": {
-                                                            "type": {
-                                                                "type": "string",
-                                                                "const": "stop"
-                                                            },
-                                                            "id": {
-                                                                "type": "string"
-                                                            },
-                                                            "nameAr": {
-                                                                "type": "string"
-                                                            },
-                                                            "cityId": {
-                                                                "type": "string"
-                                                            },
-                                                            "coordinates": {
-                                                                "type": [
-                                                                    "string",
-                                                                    "null"
+                                                "data": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "routes": {
+                                                            "type": "array",
+                                                            "items": {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "type": {
+                                                                        "type": "string",
+                                                                        "const": "route"
+                                                                    },
+                                                                    "id": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "nameAr": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "nameEn": {
+                                                                        "type": [
+                                                                            "string",
+                                                                            "null"
+                                                                        ]
+                                                                    },
+                                                                    "cityId": {
+                                                                        "type": "string"
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "type",
+                                                                    "id",
+                                                                    "nameAr",
+                                                                    "nameEn",
+                                                                    "cityId"
                                                                 ]
                                                             }
                                                         },
-                                                        "required": [
-                                                            "type",
-                                                            "id",
-                                                            "nameAr",
-                                                            "cityId",
-                                                            "coordinates"
-                                                        ]
-                                                    }
+                                                        "stops": {
+                                                            "type": "array",
+                                                            "items": {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "type": {
+                                                                        "type": "string",
+                                                                        "const": "stop"
+                                                                    },
+                                                                    "id": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "nameAr": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "cityId": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "coordinates": {
+                                                                        "type": [
+                                                                            "string",
+                                                                            "null"
+                                                                        ]
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "type",
+                                                                    "id",
+                                                                    "nameAr",
+                                                                    "cityId",
+                                                                    "coordinates"
+                                                                ]
+                                                            }
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "routes",
+                                                        "stops"
+                                                    ]
                                                 }
                                             },
                                             "required": [
-                                                "routes",
-                                                "stops"
+                                                "data"
                                             ]
                                         },
                                         {
                                             "type": "object",
                                             "properties": {
-                                                "routes": {
-                                                    "type": "array",
-                                                    "items": {
-                                                        "type": "string"
+                                                "data": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "routes": {
+                                                            "type": "array",
+                                                            "items": {
+                                                                "type": "string"
+                                                            },
+                                                            "minItems": 0,
+                                                            "maxItems": 0
+                                                        },
+                                                        "stops": {
+                                                            "type": "array",
+                                                            "items": {
+                                                                "type": "string"
+                                                            },
+                                                            "minItems": 0,
+                                                            "maxItems": 0
+                                                        }
                                                     },
-                                                    "minItems": 0,
-                                                    "maxItems": 0
-                                                },
-                                                "stops": {
-                                                    "type": "array",
-                                                    "items": {
-                                                        "type": "string"
-                                                    },
-                                                    "minItems": 0,
-                                                    "maxItems": 0
+                                                    "required": [
+                                                        "routes",
+                                                        "stops"
+                                                    ]
                                                 }
                                             },
                                             "required": [
-                                                "routes",
-                                                "stops"
+                                                "data"
                                             ]
                                         }
                                     ]
@@ -38805,7 +39086,49 @@
                                                                 "type": "string",
                                                                 "const": "Feature"
                                                             },
-                                                            "geometry": {},
+                                                            "geometry": {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "type": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "coordinates": {
+                                                                        "anyOf": [
+                                                                            {
+                                                                                "type": "array",
+                                                                                "items": {
+                                                                                    "type": "number"
+                                                                                }
+                                                                            },
+                                                                            {
+                                                                                "type": "array",
+                                                                                "items": {
+                                                                                    "type": "array",
+                                                                                    "items": {
+                                                                                        "type": "number"
+                                                                                    }
+                                                                                }
+                                                                            },
+                                                                            {
+                                                                                "type": "array",
+                                                                                "items": {
+                                                                                    "type": "array",
+                                                                                    "items": {
+                                                                                        "type": "array",
+                                                                                        "items": {
+                                                                                            "type": "number"
+                                                                                        }
+                                                                                    }
+                                                                                }
+                                                                            }
+                                                                        ]
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "type",
+                                                                    "coordinates"
+                                                                ]
+                                                            },
                                                             "properties": {
                                                                 "type": "object",
                                                                 "properties": {
@@ -38860,10 +39183,44 @@
                                                                 "type": "string",
                                                                 "const": "Feature"
                                                             },
-                                                            "geometry": {},
+                                                            "geometry": {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "type": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "coordinates": {
+                                                                        "type": "array",
+                                                                        "items": {
+                                                                            "type": "number"
+                                                                        }
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "type",
+                                                                    "coordinates"
+                                                                ]
+                                                            },
                                                             "properties": {
-                                                                "type": "array",
-                                                                "items": {}
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "id": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "nameAr": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "routeIds": {
+                                                                        "type": "array",
+                                                                        "items": {
+                                                                            "type": "string"
+                                                                        }
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "id",
+                                                                    "nameAr"
+                                                                ]
                                                             }
                                                         },
                                                         "required": [
@@ -40157,7 +40514,22 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/RouteDraft"
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "anyOf": [
+                                                {
+                                                    "$ref": "#/components/schemas/RouteDraft"
+                                                },
+                                                {
+                                                    "type": "null"
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
                                 }
                             }
                         }
@@ -40316,7 +40688,15 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/RouteDraft"
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/RouteDraft"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
                                 }
                             }
                         }
@@ -40488,7 +40868,15 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/RouteDraft"
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/RouteDraft"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
                                 }
                             }
                         }
@@ -40571,12 +40959,12 @@
                                 "schema": {
                                     "type": "object",
                                     "properties": {
-                                        "ok": {
-                                            "type": "boolean"
+                                        "data": {
+                                            "type": "null"
                                         }
                                     },
                                     "required": [
-                                        "ok"
+                                        "data"
                                     ]
                                 }
                             }
@@ -40680,147 +41068,175 @@
                                 "schema": {
                                     "type": "object",
                                     "properties": {
-                                        "id": {
-                                            "type": "string"
-                                        },
-                                        "route_id": {
-                                            "type": "string"
-                                        },
-                                        "city_id": {
-                                            "type": "string"
-                                        },
-                                        "name_ar": {
-                                            "type": "string"
-                                        },
-                                        "name_en": {
-                                            "type": [
-                                                "string",
-                                                "null"
-                                            ]
-                                        },
-                                        "price": {
-                                            "type": [
-                                                "integer",
-                                                "null"
-                                            ]
-                                        },
-                                        "notes": {
-                                            "type": "null"
-                                        },
-                                        "geojson": {
+                                        "data": {
                                             "type": "object",
                                             "properties": {
-                                                "type": {
-                                                    "type": "string",
-                                                    "const": "FeatureCollection"
+                                                "id": {
+                                                    "type": "string"
                                                 },
-                                                "features": {
-                                                    "type": "array",
-                                                    "items": {
-                                                        "anyOf": [
-                                                            {
-                                                                "type": "object",
-                                                                "properties": {
-                                                                    "type": {
-                                                                        "type": "string",
-                                                                        "const": "Feature"
-                                                                    },
-                                                                    "properties": {
+                                                "route_id": {
+                                                    "type": "string"
+                                                },
+                                                "city_id": {
+                                                    "type": "string"
+                                                },
+                                                "name_ar": {
+                                                    "type": "string"
+                                                },
+                                                "name_en": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "price": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "notes": {
+                                                    "type": "null"
+                                                },
+                                                "geojson": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "type": {
+                                                            "type": "string",
+                                                            "const": "FeatureCollection"
+                                                        },
+                                                        "features": {
+                                                            "type": "array",
+                                                            "items": {
+                                                                "anyOf": [
+                                                                    {
                                                                         "type": "object",
                                                                         "properties": {
                                                                             "type": {
                                                                                 "type": "string",
-                                                                                "const": "route"
-                                                                            }
-                                                                        },
-                                                                        "required": [
-                                                                            "type"
-                                                                        ]
-                                                                    },
-                                                                    "geometry": {}
-                                                                },
-                                                                "required": [
-                                                                    "type",
-                                                                    "properties",
-                                                                    "geometry"
-                                                                ]
-                                                            },
-                                                            {
-                                                                "type": "object",
-                                                                "properties": {
-                                                                    "type": {
-                                                                        "type": "string",
-                                                                        "const": "Feature"
-                                                                    },
-                                                                    "properties": {
-                                                                        "type": "object",
-                                                                        "properties": {
-                                                                            "type": {
-                                                                                "type": "string",
-                                                                                "const": "stop"
+                                                                                "const": "Feature"
                                                                             },
-                                                                            "nameAr": {
-                                                                                "type": "string"
-                                                                            }
+                                                                            "properties": {
+                                                                                "type": "object",
+                                                                                "properties": {
+                                                                                    "type": {
+                                                                                        "type": "string",
+                                                                                        "const": "route"
+                                                                                    }
+                                                                                },
+                                                                                "required": [
+                                                                                    "type"
+                                                                                ]
+                                                                            },
+                                                                            "geometry": {}
                                                                         },
                                                                         "required": [
                                                                             "type",
-                                                                            "nameAr"
+                                                                            "properties",
+                                                                            "geometry"
                                                                         ]
                                                                     },
-                                                                    "geometry": {}
-                                                                },
-                                                                "required": [
-                                                                    "type",
-                                                                    "properties",
-                                                                    "geometry"
+                                                                    {
+                                                                        "type": "object",
+                                                                        "properties": {
+                                                                            "type": {
+                                                                                "type": "string",
+                                                                                "const": "Feature"
+                                                                            },
+                                                                            "properties": {
+                                                                                "type": "object",
+                                                                                "properties": {
+                                                                                    "type": {
+                                                                                        "type": "string",
+                                                                                        "const": "stop"
+                                                                                    },
+                                                                                    "nameAr": {
+                                                                                        "type": "string"
+                                                                                    }
+                                                                                },
+                                                                                "required": [
+                                                                                    "type",
+                                                                                    "nameAr"
+                                                                                ]
+                                                                            },
+                                                                            "geometry": {}
+                                                                        },
+                                                                        "required": [
+                                                                            "type",
+                                                                            "properties",
+                                                                            "geometry"
+                                                                        ]
+                                                                    }
                                                                 ]
                                                             }
-                                                        ]
-                                                    }
-                                                }
-                                            },
-                                            "required": [
-                                                "type",
-                                                "features"
-                                            ]
-                                        },
-                                        "status": {
-                                            "type": "string",
-                                            "const": "published"
-                                        },
-                                        "user": {
-                                            "type": "object",
-                                            "properties": {
-                                                "name": {
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "type",
+                                                        "features"
+                                                    ]
+                                                },
+                                                "status": {
                                                     "type": "string",
-                                                    "const": ""
+                                                    "const": "published"
+                                                },
+                                                "user": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "name": {
+                                                            "type": "string",
+                                                            "const": ""
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "name"
+                                                    ]
+                                                },
+                                                "city": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "description": "Only these three columns were loaded; written out so the contract\ndocuments what is sent, not the whole City model.",
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": "string"
+                                                        },
+                                                        "name_ar": {
+                                                            "type": "string"
+                                                        },
+                                                        "name_en": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "name_ar",
+                                                        "name_en"
+                                                    ]
+                                                },
+                                                "is_published_route": {
+                                                    "type": "boolean"
                                                 }
                                             },
                                             "required": [
-                                                "name"
+                                                "id",
+                                                "route_id",
+                                                "city_id",
+                                                "name_ar",
+                                                "name_en",
+                                                "price",
+                                                "notes",
+                                                "geojson",
+                                                "status",
+                                                "user",
+                                                "city",
+                                                "is_published_route"
                                             ]
-                                        },
-                                        "city": {
-                                            "$ref": "#/components/schemas/City"
-                                        },
-                                        "is_published_route": {
-                                            "type": "boolean"
                                         }
                                     },
                                     "required": [
-                                        "id",
-                                        "route_id",
-                                        "city_id",
-                                        "name_ar",
-                                        "name_en",
-                                        "price",
-                                        "notes",
-                                        "geojson",
-                                        "status",
-                                        "user",
-                                        "city",
-                                        "is_published_route"
+                                        "data"
                                     ]
                                 }
                             }
@@ -42759,58 +43175,6 @@
                     "is_active"
                 ],
                 "title": "CandidateGroup"
-            },
-            "City": {
-                "type": "object",
-                "properties": {
-                    "id": {
-                        "type": "string"
-                    },
-                    "name_ar": {
-                        "type": "string"
-                    },
-                    "name_en": {
-                        "type": "string"
-                    },
-                    "center": {
-                        "type": "string"
-                    },
-                    "bounds": {
-                        "type": "string"
-                    },
-                    "zoom": {
-                        "type": "integer"
-                    },
-                    "status": {
-                        "type": "string"
-                    },
-                    "created_at": {
-                        "type": [
-                            "string",
-                            "null"
-                        ],
-                        "format": "date-time"
-                    },
-                    "updated_at": {
-                        "type": [
-                            "string",
-                            "null"
-                        ],
-                        "format": "date-time"
-                    }
-                },
-                "required": [
-                    "id",
-                    "name_ar",
-                    "name_en",
-                    "center",
-                    "bounds",
-                    "zoom",
-                    "status",
-                    "created_at",
-                    "updated_at"
-                ],
-                "title": "City"
             },
             "Contributor": {
                 "type": "object",

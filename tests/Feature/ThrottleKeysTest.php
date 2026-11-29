@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\User;
 use Illuminate\Routing\Route;
 use Illuminate\Support\Facades\Route as Router;
 
@@ -32,7 +33,7 @@ it('gives every stacked numeric throttle its own counter', function () {
 });
 
 it('refuses the 21st compass result in a minute, not the 11th', function () {
-    $user = \App\Models\User::factory()->create();
+    $user = User::factory()->create();
 
     foreach (range(1, 20) as $_) {
         expect($this->actingAs($user)->postJson('/api/v1/compass/results', [])->status())->toBe(422);

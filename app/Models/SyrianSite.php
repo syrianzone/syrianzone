@@ -3,12 +3,15 @@
 namespace App\Models;
 
 use App\Services\ExternalData\ExternalSheetCache;
+use App\Models\Concerns\HasUniqueSlug;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Cache;
 
 class SyrianSite extends Model
 {
+    use HasUniqueSlug;
+
     public const CACHE_KEY = 'syrian_sites:public_v1';
 
     protected $table = 'syrian_sites';

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasUniqueSlug;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Cache;
@@ -10,6 +11,8 @@ use Illuminate\Support\Facades\Schema;
 
 class Crossing extends Model
 {
+    use HasUniqueSlug;
+
     public const CACHE_KEY = 'crossings:public_v1';
 
     protected $fillable = [

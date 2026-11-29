@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Responses\CachedJson;
 use App\Models\Crossing;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -52,7 +53,7 @@ class CrossingApiController extends Controller
             }));
         }
 
-        return $this->cachedJson($request, [
+        return CachedJson::make($request, [
             'meta' => $payload['meta'],
             'crossings' => $items,
             'total' => count($items),
@@ -65,7 +66,7 @@ class CrossingApiController extends Controller
 
         foreach ($payload['crossings'] as $item) {
             if (($item['slug'] ?? null) === $slug) {
-                return $this->cachedJson($request, [
+                return CachedJson::make($request, [
                     'crossing' => $item,
                     'meta' => $payload['meta'],
                 ]);
@@ -73,20 +74,5 @@ class CrossingApiController extends Controller
         }
 
         abort(404);
-    }
-
-    /**
-     * @param  array<string, mixed>  $data
-     */
-    private function cachedJson(Request $request, array $data): JsonResponse
-    {
-        $response = response()->json($data);
-        $response->setEtag(sha1($response->getContent() ?: ''));
-        $response->setPublic();
-        $response->setMaxAge(300);
-        $response->setSharedMaxAge(300);
-        $response->isNotModified($request);
-
-        return $response;
     }
 }

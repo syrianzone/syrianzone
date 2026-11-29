@@ -82,4 +82,48 @@ describe('layout structural guardrails', () => {
 
     expect(offenders).toEqual([]);
   });
+
+  it('keeps the homepage top bar the same height as the shared Navbar', () => {
+    // The homepage draws its own header instead of <Navbar>. If its rows are a
+    // different height, every navigation to or from `/` shifts the page by the
+    // difference, and `--sz-navbar-h` (app.css) stops describing it.
+    const rowHeights = (relative: string) => {
+      const source = stripComments(readFileSync(path.join(JS_DIR, relative), 'utf8'));
+      const header = source.match(/<header\b[\s\S]*?<\/header>/)?.[0] ?? '';
+      // The header's direct rows: the divs that lay out its items.
+      return [...header.matchAll(/<div className="([^"]*\bitems-center\b[^"]*)"/g)]
+        .map((m) => m[1].match(/(?:^|\s)(h-\d+)(?:\s|$)/)?.[1])
+        .filter((h): h is string => h !== undefined && Number(h.slice(2)) >= 12);
+    };
+
+    expect(rowHeights('Components/Navbar.tsx')).toEqual(['h-16']);
+    expect(rowHeights('Pages/Home.tsx')).toEqual(['h-16', 'h-16']);
+    expect(readFileSync(path.join(JS_DIR, '../css/app.css'), 'utf8')).toContain(
+      '--sz-navbar-h: calc(4rem + 1px);',
+    );
+  });
+
+  it('reserves the page scrollbar space so pages without a scrollbar do not shift', () => {
+    // With classic scrollbars, a page that does not scroll (the transit map)
+    // is wider than one that does, so the header jumped on every navigation to
+    // it. The reserved gutter makes the scroll lock's body padding redundant,
+    // so that padding must stay neutralised or opening a dialog shifts the page.
+    const css = readFileSync(path.join(JS_DIR, '../css/app.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+    expect(css).toMatch(/\nhtml\s*\{[^}]*scrollbar-gutter:\s*stable;/);
+    expect(css).toMatch(/html body\[data-scroll-locked\]\s*\{[^}]*margin-right:\s*0 !important;/);
+
+    // `100vw` includes the reserved gutter, so a full-width element sized with
+    // it overflows by the scrollbar width. Use `w-full` / `inset-x-0` instead.
+    const offenders = PAGE_TSX_FILES.concat(
+      ['Components', 'Domain'].flatMap((dir) =>
+        walkTsx(path.join(JS_DIR, dir)).map((file) => ({
+          relative: toRelative(file),
+          source: stripComments(readFileSync(file, 'utf8')),
+        })),
+      ),
+    )
+      .filter(({ source }) => /(?<![\w-])(?:min-)?w-(?:screen|\[100vw\])(?![\w-])/.test(source))
+      .map(({ relative }) => relative);
+    expect(offenders).toEqual([]);
+  });
 });

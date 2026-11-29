@@ -72,16 +72,21 @@ final class Actor
 
     public function can(string $capability): bool
     {
+        // A trusted internal caller decided under its own rule (see system()).
         if ($this->channel === self::CHANNEL_SYSTEM) {
             return true;
+        }
+
+        // A banned or missing user can do nothing, whichever transport they
+        // came in on: an agent token's abilities never outrank its owner's ban.
+        if ($this->user === null || $this->user->is_banned) {
+            return false;
         }
 
         if ($this->agent !== null) {
             return $this->agent->can($capability);
         }
 
-        return $this->user !== null
-            && ! $this->user->is_banned
-            && $this->user->hasPermission($capability);
+        return $this->user->hasPermission($capability);
     }
 }

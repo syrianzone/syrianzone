@@ -3,6 +3,7 @@
 use App\Exceptions\ActionNotAllowed;
 use App\Models\Promise;
 use App\Models\PromiseReport;
+use App\Models\PromiseSector;
 use App\Models\PromiseSpeaker;
 use App\Models\User;
 use App\Services\Promises\PromiseEditor;
@@ -12,6 +13,7 @@ use App\Services\Promises\PromiseSpeakerService;
 use App\Support\Agents\AgentContext;
 use App\Support\Auth\Actor;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 
 /*
 |--------------------------------------------------------------------------
@@ -44,6 +46,34 @@ function anyReport(): PromiseReport
     ]);
 }
 
+function anySector(): PromiseSector
+{
+    return PromiseSector::create([
+        'id' => 'sector-'.Str::lower(Str::random(6)), 'label' => 'قطاع', 'order_column' => 99, 'is_active' => true,
+    ]);
+}
+
+/** An unpublished promise with one verdict on it, and that verdict's id. */
+function promiseWithVerdict(): array
+{
+    $promise = app(PromiseEditor::class)->changeStatus(Actor::system(), Promise::factory()->create(), 'in_progress', [
+        'happened_on' => now()->format('Y-m-d'), 'source_url' => 'https://example.com/v',
+    ]);
+
+    return [$promise, (int) $promise->updates()->where('type', 'status_change')->value('id')];
+}
+
+/** A promise with one removable note on it, and that note's id. */
+function promiseWithNote(): array
+{
+    $promise = Promise::factory()->published()->create();
+    $note = app(PromiseEditor::class)->addUpdate(Actor::system(), $promise, [
+        'type' => 'note', 'happened_on' => now()->format('Y-m-d'), 'body' => 'ملاحظة',
+    ]);
+
+    return [$promise, $note->id];
+}
+
 dataset('promise writes', [
     'create' => ['promises.create', fn (Actor $a) => app(PromiseEditor::class)->save($a, null, promisePayload())],
     'edit' => ['promises.edit', fn (Actor $a) => app(PromiseEditor::class)->save($a, Promise::factory()->create(), promisePayload())],
@@ -56,6 +86,33 @@ dataset('promise writes', [
     'dismiss a report' => ['promises.review', fn (Actor $a) => app(PromiseModerationService::class)->dismissReport($a, anyReport())],
     'create a speaker' => ['promises.speakers', fn (Actor $a) => app(PromiseSpeakerService::class)->create($a, ['name' => 'متحدث'])],
     'create a sector' => ['promises.speakers', fn (Actor $a) => app(PromiseSectorService::class)->create($a, ['id' => 'test-sector', 'label' => 'قطاع'])],
+    'edit if unchanged' => ['promises.edit', function (Actor $a) {
+        $promise = Promise::factory()->create()->fresh();
+
+        return app(PromiseEditor::class)->saveIfUnchanged($a, $promise, $promise->version, promisePayload());
+    }],
+    'remove an update' => ['promises.edit', function (Actor $a) {
+        [$promise, $noteId] = promiseWithNote();
+
+        app(PromiseEditor::class)->removeUpdate($a, $promise, $noteId);
+    }],
+    'reschedule a deadline' => ['promises.rule', fn (Actor $a) => app(PromiseEditor::class)->rescheduleDeadline($a, Promise::factory()->published()->create(), [
+        'deadline_date' => now()->addYear()->format('Y-m-d'), 'happened_on' => now()->format('Y-m-d'), 'source_url' => 'https://example.com/d',
+    ])],
+    'undo a verdict' => ['promises.rule', function (Actor $a) {
+        [$promise, $verdictId] = promiseWithVerdict();
+
+        return app(PromiseEditor::class)->undoStatusChange($a, $promise, $verdictId);
+    }],
+    'unpublish' => ['promises.review', fn (Actor $a) => app(PromiseModerationService::class)->unpublish($a, Promise::factory()->published()->create())],
+    'reject a speaker' => ['promises.review', fn (Actor $a) => app(PromiseModerationService::class)->rejectSpeaker($a, PromiseSpeaker::factory()->pending()->create(), 'سبب')],
+    'accept a report' => ['promises.review', fn (Actor $a) => app(PromiseModerationService::class)->acceptReport($a, anyReport(), 'مقبول')],
+    'edit a speaker' => ['promises.speakers', fn (Actor $a) => app(PromiseSpeakerService::class)->update($a, PromiseSpeaker::factory()->create(), ['name' => 'متحدث آخر'])],
+    'delete a speaker' => ['promises.speakers', fn (Actor $a) => app(PromiseSpeakerService::class)->delete($a, PromiseSpeaker::factory()->create())],
+    'edit a sector' => ['promises.speakers', fn (Actor $a) => app(PromiseSectorService::class)->update($a, anySector(), ['label' => 'قطاع آخر'])],
+    'hide a sector' => ['promises.speakers', fn (Actor $a) => app(PromiseSectorService::class)->setActive($a, anySector(), false)],
+    'delete a sector' => ['promises.speakers', fn (Actor $a) => app(PromiseSectorService::class)->delete($a, anySector())],
+    'reorder sectors' => ['promises.speakers', fn (Actor $a) => app(PromiseSectorService::class)->reorder($a, [anySector()->id])],
 ]);
 
 it('refuses a write without its capability', function (string $capability, Closure $write) {
@@ -99,3 +156,15 @@ it('lets a trusted internal caller write on a visitor\'s behalf and records them
     expect($promise->submitted_by)->toBe($visitor->id)
         ->and(Actor::system()->channel)->toBe(Actor::CHANNEL_SYSTEM);
 });
+
+it('postpones a restated original only when the actor may rule', function (array $capabilities, bool $postponed) {
+    $original = Promise::factory()->published()->create();
+    $restated = Promise::factory()->published()->create(['restates_promise_id' => $original->id]);
+
+    app(PromiseEditor::class)->postponeRestatedOriginal(promisesActor($capabilities), $restated);
+
+    expect($original->fresh()->status === 'postponed')->toBe($postponed);
+})->with([
+    'without promises.rule' => [['promises.edit', 'promises.review'], false],
+    'with promises.rule' => [['promises.rule'], true],
+]);

@@ -4,7 +4,9 @@ namespace App\Mcp\Tools\Compass;
 
 use App\Mcp\Tools\AuditedTool;
 use App\Models\CompassFigure;
+use App\Services\Compass\CompassEditor;
 use App\Support\Agents\AgentContext;
+use App\Support\Auth\Actor;
 use App\Support\Compass\CompassStats;
 use App\Support\Permissions\PermissionCatalogue;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
@@ -73,40 +75,19 @@ class CreateCompassFigureTool extends AuditedTool
             'positions' => ['required', 'array'],
             'positions.*' => ['nullable', 'numeric', 'min:-1', 'max:1'],
             'image_url' => ['sometimes', 'nullable', 'string', 'url:http,https', 'max:2048'],
-            'image_path' => ['sometimes', 'nullable', 'string', 'max:1024', 'regex:/^(?:compass|images\/compass)\/(?!.*\.\.)[A-Za-z0-9._-]+(?:\/[A-Za-z0-9._-]+)*$/'],
+            'image_path' => ['sometimes', 'nullable', 'string', 'max:1024', 'regex:'.CompassEditor::IMAGE_PATH_PATTERN],
             'enabled' => ['sometimes', 'boolean'],
             'sort_order' => ['sometimes', 'nullable', 'integer', 'min:0', 'max:100000'],
         ]);
 
-        $figure = CompassFigure::create([
-            'name' => $validated['name'],
-            'category' => $validated['category'],
-            'align' => $validated['align'] ?? 'neutral',
-            'positions' => $this->normalizePositions($validated['positions']),
-            'image_url' => $validated['image_url'] ?? null,
-            'image_path' => $validated['image_path'] ?? null,
-            'enabled' => (bool) ($validated['enabled'] ?? false),
-            'sort_order' => (int) ($validated['sort_order'] ?? ((int) CompassFigure::max('sort_order')) + 1),
+        $figure = app(CompassEditor::class)->createFigure(Actor::fromAgent($context), [
+            ...$validated,
+            'positions' => CompassEditor::positions($validated['positions']),
         ]);
 
         return Response::structured([
             'created' => true,
             'figure' => $figure->toAdminPayload(),
         ]);
-    }
-
-    /**
-     * @param  array<string, mixed>  $input
-     * @return array<string, float|null>
-     */
-    private function normalizePositions(array $input): array
-    {
-        $positions = [];
-        foreach (CompassStats::AXIS_IDS as $axis) {
-            $value = $input[$axis] ?? null;
-            $positions[$axis] = ($value === '' || $value === null) ? null : round((float) $value, 4);
-        }
-
-        return $positions;
     }
 }

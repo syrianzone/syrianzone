@@ -25,7 +25,7 @@
     "app/Http/Controllers/BoardController.php": 3,
     "app/Http/Controllers/CandidateController.php": 7,
     "app/Http/Controllers/CandidateGroupController.php": 9,
-    "app/Http/Controllers/CompassAdminController.php": 21,
+    "app/Http/Controllers/CompassAdminController.php": 17,
     "app/Http/Controllers/CompassController.php": 4,
     "app/Http/Controllers/ContributorController.php": 2,
     "app/Http/Controllers/DashboardController.php": 13,

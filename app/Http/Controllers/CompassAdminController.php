@@ -5,12 +5,13 @@ namespace App\Http\Controllers;
 use App\Models\CompassFigure;
 use App\Models\CompassPersona;
 use App\Models\CompassResult;
+use App\Services\Compass\CompassEditor;
+use App\Support\Auth\Actor;
 use App\Support\Compass\CompassStats;
 use App\Support\Permissions\PermissionCatalogue;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 /**
@@ -23,6 +24,8 @@ use Illuminate\Validation\Rule;
  */
 class CompassAdminController extends Controller
 {
+    public function __construct(private readonly CompassEditor $editor) {}
+
     private const BLOCS = ['west', 'gulf', 'turkish', 'east', 'neutral'];
 
     /** Selectable persona icons. Mirrors the map in components/SpectrumIcon.tsx. */
@@ -64,15 +67,9 @@ class CompassAdminController extends Controller
     {
         $data = $request->validate($this->figureRules());
 
-        $figure = CompassFigure::create([
-            'name' => $data['name'],
-            'category' => $data['category'],
-            'align' => $data['align'] ?? 'neutral',
-            'positions' => $this->positionsFromInput($data['positions'] ?? []),
-            'image_url' => $data['image_url'] ?? null,
-            'image_path' => $data['image_path'] ?? null,
-            'enabled' => (bool) ($data['enabled'] ?? false),
-            'sort_order' => (int) ($data['sort_order'] ?? ((int) CompassFigure::max('sort_order')) + 1),
+        $figure = $this->editor->createFigure(Actor::fromRequest($request), [
+            ...$data,
+            'positions' => CompassEditor::positions($data['positions'] ?? []),
         ]);
 
         return response()->json(['success' => true, 'figure' => $figure->toAdminPayload()]);
@@ -83,46 +80,31 @@ class CompassAdminController extends Controller
         $figure = CompassFigure::findOrFail($id);
         $data = $request->validate($this->figureRules($figure));
 
-        $figure->update([
+        $figure = $this->editor->updateFigure(Actor::fromRequest($request), $figure, [
             'name' => $data['name'],
             'category' => $data['category'],
             'align' => $data['align'] ?? 'neutral',
-            'positions' => $this->positionsFromInput($data['positions'] ?? []),
+            'positions' => CompassEditor::positions($data['positions'] ?? []),
             'image_url' => $data['image_url'] ?? null,
             'image_path' => $data['image_path'] ?? null,
             'enabled' => (bool) ($data['enabled'] ?? $figure->enabled),
             'sort_order' => (int) ($data['sort_order'] ?? $figure->sort_order),
         ]);
 
-        return response()->json(['success' => true, 'figure' => $figure->fresh()->toAdminPayload()]);
+        return response()->json(['success' => true, 'figure' => $figure->toAdminPayload()]);
     }
 
-    public function destroyFigure($id)
+    public function destroyFigure(Request $request, $id)
     {
-        $figure = CompassFigure::findOrFail($id);
-
-        // Best-effort cleanup of the uploaded portrait, but only under our own
-        // prefix so a tampered value can never delete an unrelated object.
-        if ($figure->image_path && (str_starts_with($figure->image_path, 'compass/') || str_starts_with($figure->image_path, 'images/compass/'))) {
-            try {
-                $disk = str_starts_with($figure->image_path, 'images/compass/')
-                    ? 'public'
-                    : ($this->usesR2() ? 'r2' : 'public');
-                Storage::disk($disk)->delete($figure->image_path);
-            } catch (\Throwable $e) {
-                report($e);
-            }
-        }
-
-        $figure->delete();
+        // The portrait goes too, when no other figure still uses it.
+        $this->editor->deleteFigure(Actor::fromRequest($request), CompassFigure::findOrFail($id));
 
         return response()->json(['success' => true]);
     }
 
-    public function toggleFigure($id)
+    public function toggleFigure(Request $request, $id)
     {
-        $figure = CompassFigure::findOrFail($id);
-        $figure->update(['enabled' => ! $figure->enabled]);
+        $figure = $this->editor->toggleFigure(Actor::fromRequest($request), CompassFigure::findOrFail($id));
 
         return response()->json(['success' => true, 'enabled' => $figure->enabled]);
     }
@@ -137,29 +119,9 @@ class CompassAdminController extends Controller
             'image' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:8192', 'dimensions:max_width=4800,max_height=4800'],
         ]);
 
-        $file = $request->file('image');
-        $base = Str::slug(pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME)) ?: 'figure';
-        $filename = $base.'-'.Str::random(8).'.'.strtolower($file->getClientOriginalExtension());
+        $stored = $this->editor->storeFigureImage(Actor::fromRequest($request), $request->file('image'));
 
-        if ($this->usesR2()) {
-            $path = 'compass/figures/'.$filename;
-            $disk = Storage::disk('r2');
-            $disk->putFileAs('compass/figures', $file, $filename, 'public');
-
-            return response()->json(['success' => true, 'path' => $path, 'url' => $disk->url($path)]);
-        }
-
-        // Local fallback (no R2 configured): stored under the public disk.
-        $rel = 'images/compass/figures/'.$filename;
-        Storage::disk('public')->putFileAs('images/compass/figures', $file, $filename);
-
-        return response()->json(['success' => true, 'path' => $rel, 'url' => '/storage/'.$rel]);
-    }
-
-    private function usesR2(): bool
-    {
-        return config('filesystems.media_disk', 'public') === 'r2'
-            && ! empty(config('filesystems.disks.r2.bucket'));
+        return response()->json(['success' => true, ...$stored]);
     }
 
     /**
@@ -193,23 +155,6 @@ class CompassAdminController extends Controller
         ];
     }
 
-    /**
-     * Normalise the submitted positions to exactly the known axes.
-     *
-     * @param  array<string, mixed>  $input
-     * @return array<string, float|null>
-     */
-    private function positionsFromInput(array $input): array
-    {
-        $positions = [];
-        foreach (CompassStats::AXIS_IDS as $axis) {
-            $value = $input[$axis] ?? null;
-            $positions[$axis] = ($value === '' || $value === null) ? null : round((float) $value, 4);
-        }
-
-        return $positions;
-    }
-
     public function renderPersonas(Request $request)
     {
         return inertia('Admin/Compass/Personas', [
@@ -228,14 +173,13 @@ class CompassAdminController extends Controller
     {
         $data = $request->validate($this->personaRules());
 
-        $persona = CompassPersona::create([
-            'slug' => $this->uniqueSlug($data['name']),
+        $persona = $this->editor->createPersona(Actor::fromRequest($request), [
             'name' => $data['name'],
             'icon' => $data['icon'] ?? 'Shield',
             'short' => $data['short'] ?? '',
             'stances' => $this->cleanStances($data['stances'] ?? []),
             'factoid' => $data['factoid'] ?? '',
-            'center' => $this->positionsFromInput($data['center'] ?? []),
+            'center' => CompassEditor::positions($data['center'] ?? []),
             'ranges' => $this->rangesFromInput($data['ranges'] ?? []),
             'enabled' => (bool) ($data['enabled'] ?? true),
             'sort_order' => (int) ($data['sort_order'] ?? ((int) CompassPersona::max('sort_order')) + 1),
@@ -250,32 +194,31 @@ class CompassAdminController extends Controller
         $data = $request->validate($this->personaRules());
 
         // `slug` is deliberately immutable: it is written onto stored results.
-        $persona->update([
+        $persona = $this->editor->updatePersona(Actor::fromRequest($request), $persona, [
             'name' => $data['name'],
             'icon' => $data['icon'] ?? 'Shield',
             'short' => $data['short'] ?? '',
             'stances' => $this->cleanStances($data['stances'] ?? []),
             'factoid' => $data['factoid'] ?? '',
-            'center' => $this->positionsFromInput($data['center'] ?? []),
+            'center' => CompassEditor::positions($data['center'] ?? []),
             'ranges' => $this->rangesFromInput($data['ranges'] ?? []),
             'enabled' => (bool) ($data['enabled'] ?? $persona->enabled),
             'sort_order' => (int) ($data['sort_order'] ?? $persona->sort_order),
         ]);
 
-        return response()->json(['success' => true, 'persona' => $persona->fresh()->toAdminPayload()]);
+        return response()->json(['success' => true, 'persona' => $persona->toAdminPayload()]);
     }
 
-    public function destroyPersona($id)
+    public function destroyPersona(Request $request, $id)
     {
-        CompassPersona::findOrFail($id)->delete();
+        $this->editor->deletePersona(Actor::fromRequest($request), CompassPersona::findOrFail($id));
 
         return response()->json(['success' => true]);
     }
 
-    public function togglePersona($id)
+    public function togglePersona(Request $request, $id)
     {
-        $persona = CompassPersona::findOrFail($id);
-        $persona->update(['enabled' => ! $persona->enabled]);
+        $persona = $this->editor->togglePersona(Actor::fromRequest($request), CompassPersona::findOrFail($id));
 
         return response()->json(['success' => true, 'enabled' => $persona->enabled]);
     }
@@ -354,18 +297,6 @@ class CompassAdminController extends Controller
         ));
     }
 
-    private function uniqueSlug(string $name): string
-    {
-        $base = Str::slug($name) ?: 'persona';
-        $slug = $base;
-        $i = 2;
-        while (CompassPersona::where('slug', $slug)->exists()) {
-            $slug = $base.'-'.$i++;
-        }
-
-        return $slug;
-    }
-
     /**
      * @return array<string, mixed>
      */
@@ -438,7 +369,7 @@ class CompassAdminController extends Controller
      * A zero-filled daily series for the trailing 30 days, so the chart has a
      * point for quiet days too.
      *
-     * @param  callable(): \Illuminate\Database\Eloquent\Builder  $base
+     * @param  callable(): Builder  $base
      * @return array<int, array{date: string, count: int}>
      */
     private function daily(callable $base): array

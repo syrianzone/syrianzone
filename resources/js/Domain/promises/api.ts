@@ -9,32 +9,24 @@ import { api as client, API_V1, type ApiEnvelope } from '@/Lib/api';
 const PUBLIC = `${API_V1}/promises`;
 const ADMIN = `${API_V1}/admin/promises`;
 
-/**
- * The keys the admin responses had before the envelope. The server still
- * sends them for one release, and during a blue/green switch a page loaded
- * from the new release can briefly be answered by the previous one, which
- * sends only these. Remove with the legacy keys (expand, then contract).
- */
-type PreEnvelope<T> = { promise?: T; url?: string };
-
-/** The promise an admin promise endpoint returned (envelope first, then the old key). */
+/** The promise an admin promise endpoint returned. */
 export function promiseOf<T>(res: ApiEnvelope<T> | undefined): T | undefined {
-  return res?.data ?? (res as PreEnvelope<T> | undefined)?.promise;
+  return res?.data ?? undefined;
 }
 
 /** A vote's new tally. */
 export function votesOf(res: ApiEnvelope<PromiseVoteCounts> | undefined): PromiseVoteCounts | undefined {
-  return res?.data ?? (res as { votes?: PromiseVoteCounts } | undefined)?.votes;
+  return res?.data ?? undefined;
 }
 
 /** The thank-you message a visitor submission returned. */
 export function messageOf(res: ApiEnvelope<null, Record<string, never>, { message?: string }> | undefined): string | undefined {
-  return res?.meta?.message ?? (res as { message?: string } | undefined)?.message;
+  return res?.meta?.message;
 }
 
 /** The URL an image upload returned. */
 export function uploadedUrlOf(res: ApiEnvelope<{ url: string }> | undefined): string {
-  return res?.data?.url ?? (res as PreEnvelope<unknown> | undefined)?.url ?? '';
+  return res?.data?.url ?? '';
 }
 
 export interface PromiseVoteCounts {

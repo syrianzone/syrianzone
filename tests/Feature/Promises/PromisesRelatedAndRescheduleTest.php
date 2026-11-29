@@ -251,8 +251,7 @@ test('admin reschedule endpoint enforces promises.rule capability and validates 
 
     $response->assertOk()
         ->assertJson([
-            'success' => true,
-            'promise' => [
+            'data' => [
                 'deadlineDate' => '2026-06-30',
                 'originalDeadlineDate' => '2025-12-31',
                 'postponedCount' => 1,

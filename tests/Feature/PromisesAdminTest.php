@@ -433,13 +433,13 @@ test('links staff enter must be web addresses', function () {
 
     $this->actingAs($staff)->postJson('/api/v1/admin/promises/speakers', [
         'name' => 'متحدث', 'image_url' => '/storage/images/promises/speakers/a.webp', 'x_handle' => '@spokes_person',
-    ])->assertCreated()->assertJsonPath('speaker.xHandle', 'spokes_person');
+    ])->assertCreated()->assertJsonPath('data.xHandle', 'spokes_person');
 });
 
 test('sectors can be toggled and reordered', function () {
     $staff = moduleStaff('promises');
 
-    $this->actingAs($staff)->patchJson('/api/v1/admin/promises/sectors/health/toggle')->assertOk()->assertJson(['isActive' => false]);
+    $this->actingAs($staff)->patchJson('/api/v1/admin/promises/sectors/health/toggle')->assertOk()->assertJsonPath('data.isActive', false);
     $this->actingAs($staff)->postJson('/api/v1/admin/promises/sectors/reorder', ['ids' => ['other', 'electricity']])->assertOk();
 
     expect(PromiseSector::find('other')->order_column)->toBe(0)
@@ -490,7 +490,7 @@ test('an editor\'s save is refused once someone else has saved the promise since
 
     $this->actingAs($staff)->putJson("/api/v1/admin/promises/{$promise->id}", $payload('أول حفظ', 0))
         ->assertOk()
-        ->assertJsonPath('promise.version', 1);
+        ->assertJsonPath('data.version', 1);
     $this->actingAs($staff)->putJson("/api/v1/admin/promises/{$promise->id}", $payload('حفظ قديم', 0))
         ->assertStatus(409);
 

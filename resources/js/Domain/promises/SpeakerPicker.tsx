@@ -41,10 +41,8 @@ export default function SpeakerPicker({ endpoint, value, onChange, id, invalid, 
             setLoading(true);
             setFailed(false);
             try {
-                // The envelope's data, or the old `speakers` key while a
-                // blue/green switch can still answer from the previous release.
-                const res = await api.get<{ data?: SpeakerOption[]; speakers?: SpeakerOption[] }>(endpoint, { params: { q: query } });
-                if (!cancelled) setOptions(res.data ?? res.speakers ?? []);
+                const res = await api.get<{ data?: SpeakerOption[] }>(endpoint, { params: { q: query } });
+                if (!cancelled) setOptions(res.data ?? []);
             } catch {
                 if (!cancelled) {
                     setOptions([]);

@@ -92,11 +92,9 @@ class TransitImportController extends Controller
             $scopeFiltered = $before - count($candidates);
         }
 
-        $preview = ['mid' => $mid ?? null, 'routes' => $candidates, 'scope_filtered' => $scopeFiltered];
-
         // The candidates are `data`; where they came from and how many the
-        // governorate scope hid are `meta`. The old keys stay for one release.
-        return Envelope::make($candidates, meta: ['mid' => $preview['mid'], 'scope_filtered' => $scopeFiltered], legacy: $preview);
+        // governorate scope hid are `meta`.
+        return Envelope::make($candidates, meta: ['mid' => $mid ?? null, 'scope_filtered' => $scopeFiltered]);
     }
 
     /**
@@ -160,11 +158,7 @@ class TransitImportController extends Controller
         // rejection_reason) and not only the attributes set here.
         $draft = $draft->fresh();
 
-        return Envelope::make($draft, 201, meta: ['message' => $message], legacy: [
-            'message' => $message,
-            'draft_id' => $draft->id,
-            'draft' => $draft,
-        ]);
+        return Envelope::make($draft, 201, meta: ['message' => $message]);
     }
 
     /**
@@ -319,7 +313,7 @@ class TransitImportController extends Controller
 
             $message = 'تم نشر الخط المستورد';
 
-            return Envelope::make($route, 201, meta: ['message' => $message], legacy: ['message' => $message, 'route' => $route]);
+            return Envelope::make($route, 201, meta: ['message' => $message]);
         } catch (\Exception $e) {
             DB::rollBack();
             report($e);

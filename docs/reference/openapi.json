@@ -42786,87 +42786,95 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "type": "array",
-                                    "items": {
-                                        "type": "object",
-                                        "properties": {
-                                            "id": {
-                                                "type": "string"
-                                            },
-                                            "nameAr": {
-                                                "type": "string"
-                                            },
-                                            "nameEn": {
-                                                "type": "string"
-                                            },
-                                            "status": {
-                                                "type": "string"
-                                            },
-                                            "zoom": {
-                                                "type": "integer"
-                                            },
-                                            "center": {
-                                                "type": "array",
-                                                "items": {
-                                                    "type": "number"
-                                                }
-                                            },
-                                            "bounds": {
-                                                "type": [
-                                                    "array",
-                                                    "null"
-                                                ],
-                                                "items": {
-                                                    "type": "array",
-                                                    "items": {
-                                                        "type": "number"
-                                                    }
-                                                }
-                                            },
-                                            "routeCount": {
-                                                "type": "integer"
-                                            },
-                                            "mapGroup": {
-                                                "type": "array",
-                                                "items": {
-                                                    "type": "string"
-                                                }
-                                            },
-                                            "mapGroupLabel": {
-                                                "type": [
-                                                    "string",
-                                                    "null"
-                                                ]
-                                            },
-                                            "icon": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
                                                 "type": "object",
                                                 "properties": {
-                                                    "viewBox": {
+                                                    "id": {
                                                         "type": "string"
                                                     },
-                                                    "path": {
+                                                    "nameAr": {
                                                         "type": "string"
+                                                    },
+                                                    "nameEn": {
+                                                        "type": "string"
+                                                    },
+                                                    "status": {
+                                                        "type": "string"
+                                                    },
+                                                    "zoom": {
+                                                        "type": "integer"
+                                                    },
+                                                    "center": {
+                                                        "type": "array",
+                                                        "items": {
+                                                            "type": "number"
+                                                        }
+                                                    },
+                                                    "bounds": {
+                                                        "type": [
+                                                            "array",
+                                                            "null"
+                                                        ],
+                                                        "items": {
+                                                            "type": "array",
+                                                            "items": {
+                                                                "type": "number"
+                                                            }
+                                                        }
+                                                    },
+                                                    "routeCount": {
+                                                        "type": "integer"
+                                                    },
+                                                    "mapGroup": {
+                                                        "type": "array",
+                                                        "items": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "mapGroupLabel": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "icon": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "viewBox": {
+                                                                "type": "string"
+                                                            },
+                                                            "path": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "viewBox",
+                                                            "path"
+                                                        ]
                                                     }
                                                 },
                                                 "required": [
-                                                    "viewBox",
-                                                    "path"
+                                                    "id",
+                                                    "nameAr",
+                                                    "nameEn",
+                                                    "status",
+                                                    "zoom",
+                                                    "center",
+                                                    "bounds",
+                                                    "routeCount",
+                                                    "mapGroup",
+                                                    "mapGroupLabel"
                                                 ]
                                             }
-                                        },
-                                        "required": [
-                                            "id",
-                                            "nameAr",
-                                            "nameEn",
-                                            "status",
-                                            "zoom",
-                                            "center",
-                                            "bounds",
-                                            "routeCount",
-                                            "mapGroup",
-                                            "mapGroupLabel"
-                                        ]
-                                    }
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
                                 }
                             }
                         }
@@ -42915,58 +42923,66 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "type": "array",
-                                    "items": {
-                                        "type": "object",
-                                        "properties": {
-                                            "id": {
-                                                "type": "string"
-                                            },
-                                            "cityId": {
-                                                "type": "string"
-                                            },
-                                            "nameAr": {
-                                                "type": "string"
-                                            },
-                                            "nameEn": {
-                                                "type": [
-                                                    "string",
-                                                    "null"
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "string"
+                                                    },
+                                                    "cityId": {
+                                                        "type": "string"
+                                                    },
+                                                    "nameAr": {
+                                                        "type": "string"
+                                                    },
+                                                    "nameEn": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "colorIndex": {
+                                                        "type": [
+                                                            "integer",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "priceOld": {
+                                                        "type": [
+                                                            "integer",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "priceNew": {
+                                                        "type": [
+                                                            "integer",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "stopsCount": {
+                                                        "type": "integer"
+                                                    }
+                                                },
+                                                "required": [
+                                                    "id",
+                                                    "cityId",
+                                                    "nameAr",
+                                                    "nameEn",
+                                                    "colorIndex",
+                                                    "priceOld",
+                                                    "priceNew",
+                                                    "stopsCount"
                                                 ]
-                                            },
-                                            "colorIndex": {
-                                                "type": [
-                                                    "integer",
-                                                    "null"
-                                                ]
-                                            },
-                                            "priceOld": {
-                                                "type": [
-                                                    "integer",
-                                                    "null"
-                                                ]
-                                            },
-                                            "priceNew": {
-                                                "type": [
-                                                    "integer",
-                                                    "null"
-                                                ]
-                                            },
-                                            "stopsCount": {
-                                                "type": "integer"
                                             }
-                                        },
-                                        "required": [
-                                            "id",
-                                            "cityId",
-                                            "nameAr",
-                                            "nameEn",
-                                            "colorIndex",
-                                            "priceOld",
-                                            "priceNew",
-                                            "stopsCount"
-                                        ]
-                                    }
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
                                 }
                             }
                         }
@@ -43525,34 +43541,42 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "type": "array",
-                                    "items": {
-                                        "type": "object",
-                                        "properties": {
-                                            "id": {
-                                                "type": "string"
-                                            },
-                                            "nameAr": {
-                                                "type": "string"
-                                            },
-                                            "cityId": {
-                                                "type": "string"
-                                            },
-                                            "coordinates": {
-                                                "type": "string"
-                                            },
-                                            "routes": {
-                                                "type": "string"
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "string"
+                                                    },
+                                                    "nameAr": {
+                                                        "type": "string"
+                                                    },
+                                                    "cityId": {
+                                                        "type": "string"
+                                                    },
+                                                    "coordinates": {
+                                                        "type": "string"
+                                                    },
+                                                    "routes": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                "required": [
+                                                    "id",
+                                                    "nameAr",
+                                                    "cityId",
+                                                    "coordinates",
+                                                    "routes"
+                                                ]
                                             }
-                                        },
-                                        "required": [
-                                            "id",
-                                            "nameAr",
-                                            "cityId",
-                                            "coordinates",
-                                            "routes"
-                                        ]
-                                    }
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
                                 }
                             }
                         }
@@ -43768,10 +43792,18 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "type": "array",
-                                    "items": {
-                                        "$ref": "#/components/schemas/RouteDraft"
-                                    }
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/RouteDraft"
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
                                 }
                             }
                         }
@@ -43998,10 +44030,18 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "type": "array",
-                                    "items": {
-                                        "$ref": "#/components/schemas/Route"
-                                    }
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/Route"
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
                                 }
                             }
                         }
@@ -44048,10 +44088,18 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "type": "array",
-                                    "items": {
-                                        "$ref": "#/components/schemas/TransitRouteLog"
-                                    }
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/TransitRouteLog"
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
                                 }
                             }
                         }
@@ -44954,36 +45002,44 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "type": "array",
-                                    "items": {
-                                        "type": "object",
-                                        "properties": {
-                                            "id": {
-                                                "type": "string"
-                                            },
-                                            "name_ar": {
-                                                "type": "string"
-                                            },
-                                            "coordinates": {
-                                                "type": "array",
-                                                "prefixItems": [
-                                                    {
-                                                        "type": "number"
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "string"
                                                     },
-                                                    {
-                                                        "type": "number"
+                                                    "name_ar": {
+                                                        "type": "string"
+                                                    },
+                                                    "coordinates": {
+                                                        "type": "array",
+                                                        "prefixItems": [
+                                                            {
+                                                                "type": "number"
+                                                            },
+                                                            {
+                                                                "type": "number"
+                                                            }
+                                                        ],
+                                                        "minItems": 2,
+                                                        "maxItems": 2
                                                     }
-                                                ],
-                                                "minItems": 2,
-                                                "maxItems": 2
+                                                },
+                                                "required": [
+                                                    "id",
+                                                    "name_ar",
+                                                    "coordinates"
+                                                ]
                                             }
-                                        },
-                                        "required": [
-                                            "id",
-                                            "name_ar",
-                                            "coordinates"
-                                        ]
-                                    }
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
                                 }
                             }
                         }

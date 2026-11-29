@@ -184,7 +184,7 @@ class TransitStudioController extends Controller
             'is_published_route' => true,
         ];
 
-        return Envelope::make($payload, legacy: $payload);
+        return Envelope::make($payload);
     }
 
     public function update(Request $request, $id)
@@ -248,12 +248,11 @@ class TransitStudioController extends Controller
     }
 
     /**
-     * A draft as `data`. For one release its fields also stay at the top
-     * level, where the studio read them before the envelope.
+     * A draft as `data`.
      */
     private function draftResponse(RouteDraft $draft, int $status = 200): JsonResponse
     {
-        return Envelope::make($draft, $status, legacy: $draft->toArray());
+        return Envelope::make($draft, $status);
     }
 
     /**
@@ -341,7 +340,7 @@ class TransitStudioController extends Controller
             $draft->delete();
         });
 
-        return Envelope::make(null, legacy: ['ok' => true]);
+        return Envelope::make(null);
     }
 
     /**

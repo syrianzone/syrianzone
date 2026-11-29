@@ -135,7 +135,7 @@ describe('dataOf', () => {
 });
 
 describe('listOf', () => {
-  it('reads rows from the envelope, and from the bare array a list answered before', () => {
+  it('reads data, and the bare array a service-worker cache can still hold', () => {
     expect(listOf({ data: [1, 2] })).toEqual([1, 2]);
     expect(listOf([3])).toEqual([3]);
   });

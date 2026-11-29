@@ -12,8 +12,8 @@ test('city routes list reports integer stop counts, never null', function () {
 
     $this->getJson('/api/v1/cities/homs/routes')
         ->assertOk()
-        ->assertJsonPath('0.id', 'route-homs-test')
-        ->assertJsonPath('0.stopsCount', 0);
+        ->assertJsonPath('data.0.id', 'route-homs-test')
+        ->assertJsonPath('data.0.stopsCount', 0);
 
     DB::table('stops')->insert([
         'id' => 'stop-homs-test',
@@ -36,7 +36,7 @@ test('city routes list reports integer stop counts, never null', function () {
 
     $this->getJson('/api/v1/cities/homs/routes')
         ->assertOk()
-        ->assertJsonPath('0.stopsCount', 1);
+        ->assertJsonPath('data.0.stopsCount', 1);
 });
 
 test('cities list exposes name, route count and governorate icon', function () {
@@ -50,7 +50,7 @@ test('cities list exposes name, route count and governorate icon', function () {
     seedCity('homs', ['name_ar' => 'حمص', 'name_en' => 'Homs']);
     Cache::forget(TransitCache::CITIES_API);
 
-    $cities = $this->getJson('/api/v1/cities')->assertOk()->json();
+    $cities = $this->getJson('/api/v1/cities')->assertOk()->json('data');
 
     $homs = collect($cities)->firstWhere('id', 'homs');
 
@@ -98,7 +98,7 @@ test('the city page carries the same route list as the api', function () {
         ->assertInertia(fn ($page) => $page
             ->component('Transit/city/[id]/Index')
             ->where('id', 'homs')
-            ->where('routes', $this->getJson('/api/v1/cities/homs/routes')->json())
+            ->where('routes', $this->getJson('/api/v1/cities/homs/routes')->json('data'))
             ->has('routes', 1)
             ->where('routes.0.nameAr', 'خط الصفحة'));
 });
@@ -113,7 +113,7 @@ test('the city page carries the city payload the api serves', function () {
     Cache::forget(TransitCache::CITIES);
     Cache::forget(TransitCache::CITIES_API);
 
-    $api = collect($this->getJson('/api/v1/cities')->assertOk()->json())->keyBy('id');
+    $api = collect($this->getJson('/api/v1/cities')->assertOk()->json('data'))->keyBy('id');
     $served = $api->get('rif-dimashq');
 
     $this->get('/transit/city/rif-dimashq')
@@ -173,7 +173,7 @@ test('the map payload carries one colour key and no phantom stop fields', functi
     ]);
     Cache::forget(app(TransitCache::class)->mapDataKey('homs'));
 
-    $map = $this->getJson('/api/v1/cities/homs/map-data')->assertOk()->json();
+    $map = $this->getJson('/api/v1/cities/homs/map-data')->assertOk()->json('data');
 
     $routeProperties = $map['routes']['features'][0]['properties'];
     $stopProperties = $map['stops']['features'][0]['properties'];

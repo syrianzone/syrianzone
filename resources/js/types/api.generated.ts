@@ -18422,21 +18422,23 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        id: string;
-                        nameAr: string;
-                        nameEn: string;
-                        status: string;
-                        zoom: number;
-                        center: number[];
-                        bounds: number[][] | null;
-                        routeCount: number;
-                        mapGroup: string[];
-                        mapGroupLabel: string | null;
-                        icon?: {
-                            viewBox: string;
-                            path: string;
-                        };
-                    }[];
+                        data: {
+                            id: string;
+                            nameAr: string;
+                            nameEn: string;
+                            status: string;
+                            zoom: number;
+                            center: number[];
+                            bounds: number[][] | null;
+                            routeCount: number;
+                            mapGroup: string[];
+                            mapGroupLabel: string | null;
+                            icon?: {
+                                viewBox: string;
+                                path: string;
+                            };
+                        }[];
+                    };
                 };
             };
             /** @description Too many requests */
@@ -18470,15 +18472,17 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        id: string;
-                        cityId: string;
-                        nameAr: string;
-                        nameEn: string | null;
-                        colorIndex: number | null;
-                        priceOld: number | null;
-                        priceNew: number | null;
-                        stopsCount: number;
-                    }[];
+                        data: {
+                            id: string;
+                            cityId: string;
+                            nameAr: string;
+                            nameEn: string | null;
+                            colorIndex: number | null;
+                            priceOld: number | null;
+                            priceNew: number | null;
+                            stopsCount: number;
+                        }[];
+                    };
                 };
             };
             /** @description Too many requests */
@@ -18660,12 +18664,14 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        id: string;
-                        nameAr: string;
-                        cityId: string;
-                        coordinates: string;
-                        routes: string;
-                    }[];
+                        data: {
+                            id: string;
+                            nameAr: string;
+                            cityId: string;
+                            coordinates: string;
+                            routes: string;
+                        }[];
+                    };
                 };
             };
             422: components["responses"]["ValidationException"];
@@ -18755,7 +18761,9 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["RouteDraft"][];
+                    "application/json": {
+                        data: components["schemas"]["RouteDraft"][];
+                    };
                 };
             };
             401: components["responses"]["AuthenticationException"];
@@ -18876,7 +18884,9 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Route"][];
+                    "application/json": {
+                        data: components["schemas"]["Route"][];
+                    };
                 };
             };
             401: components["responses"]["AuthenticationException"];
@@ -18908,7 +18918,9 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["TransitRouteLog"][];
+                    "application/json": {
+                        data: components["schemas"]["TransitRouteLog"][];
+                    };
                 };
             };
             401: components["responses"]["AuthenticationException"];
@@ -19298,13 +19310,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        id: string;
-                        name_ar: string;
-                        coordinates: [
-                            number,
-                            number
-                        ];
-                    }[];
+                        data: {
+                            id: string;
+                            name_ar: string;
+                            coordinates: [
+                                number,
+                                number
+                            ];
+                        }[];
+                    };
                 };
             };
             401: components["responses"]["AuthenticationException"];

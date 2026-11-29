@@ -1,8 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-// The transit client reads each admin response through the envelope first and
-// falls back to the keys the previous release sent, so a blue/green switch in
-// either direction keeps the dashboard working.
+// The transit admin client reads each response through the envelope only; the
+// keys the pre-envelope release sent are gone.
 const post = vi.fn();
 
 vi.mock('@/Lib/api', async (importOriginal) => {
@@ -17,11 +16,11 @@ beforeEach(() => post.mockReset());
 describe('transit admin client', () => {
   const route = { id: 'route-homs-1', city_id: 'homs' };
 
-  it('reads the approved route from data, then the old key', async () => {
+  it('reads the approved route from data', async () => {
     post.mockResolvedValueOnce({ data: route, meta: { message: 'Draft approved' } });
     expect(await transitAdminApi.approveDraft(1)).toEqual({ route });
 
     post.mockResolvedValueOnce({ message: 'Draft approved', route });
-    expect(await transitAdminApi.approveDraft(1)).toEqual({ route });
+    expect(await transitAdminApi.approveDraft(1)).toEqual({ route: undefined });
   });
 });

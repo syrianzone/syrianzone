@@ -122,10 +122,10 @@ test('transit search folds route and stop names', function () {
     DB::table('route_stop')->insert(['route_id' => $route->id, 'stop_id' => 'stop-test', 'order' => 1]);
 
     $response = $this->getJson('/api/v1/transit/search?q='.urlencode('احمد'))->assertOk();
-    expect($response->json('routes.0.id'))->toBe($route->id);
+    expect($response->json('data.routes.0.id'))->toBe($route->id);
 
     $response = $this->getJson('/api/v1/transit/search?q='.urlencode('موسسه'))->assertOk();
-    expect($response->json('stops.0.id'))->toBe('stop-test');
+    expect($response->json('data.stops.0.id'))->toBe('stop-test');
 });
 
 test('the backfill folds rows written before the columns existed', function () {

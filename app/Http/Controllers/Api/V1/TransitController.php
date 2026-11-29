@@ -29,7 +29,7 @@ class TransitController extends Controller
 
     public function getCities(TransitCities $cities)
     {
-        return response()->json($cities->forApi());
+        return Envelope::make($cities->forApi());
     }
 
     /**
@@ -53,7 +53,7 @@ class TransitController extends Controller
     {
         $this->cityIdsFor($id);
 
-        return response()->json($routes->forCity($id));
+        return Envelope::make($routes->forCity($id));
     }
 
     public function getMapData($id)
@@ -107,7 +107,7 @@ class TransitController extends Controller
         });
 
         // Two GeoJSON FeatureCollections, routes and stops, as `data`.
-        return Envelope::make($data, legacy: $data)->header('Cache-Control', 'public, max-age=600');
+        return Envelope::make($data)->header('Cache-Control', 'public, max-age=600');
     }
 
     public function getNearbyStops(Request $request)
@@ -164,7 +164,7 @@ class TransitController extends Controller
             ->get()
             ->groupBy('stop_id');
 
-        return response()->json($stops->map(function ($s) use ($routesByStop) {
+        return Envelope::make($stops->map(function ($s) use ($routesByStop) {
             return [
                 'id' => $s->id,
                 'nameAr' => $s->name_ar,
@@ -175,14 +175,14 @@ class TransitController extends Controller
                     'name_ar' => $r->name_ar,
                 ])->values(),
             ];
-        }));
+        })->values());
     }
 
     public function search(Request $request)
     {
         $query = $request->input('q');
         if (empty($query)) {
-            return Envelope::make(['routes' => [], 'stops' => []], legacy: ['routes' => [], 'stops' => []]);
+            return Envelope::make(['routes' => [], 'stops' => []]);
         }
 
         $cityId = $request->input('city_id');
@@ -264,6 +264,6 @@ class TransitController extends Controller
 
         $results = ['routes' => $routes, 'stops' => $stops];
 
-        return Envelope::make($results, legacy: $results);
+        return Envelope::make($results);
     }
 }

@@ -59,7 +59,7 @@ test('a transit editor\'s edit withdraws the route, and withdrawing the edit res
     $draftId = $this->actingAs($editor)
         ->postJson('/api/v1/studio/routes', editPayload($route))
         ->assertCreated()
-        ->json('id');
+        ->json('data.id');
 
     expect($route->fresh()->status)->toBe('disapproved');
 
@@ -77,7 +77,7 @@ test('rejecting a suggestion does not republish a route an admin had withdrawn',
     $draftId = $this->actingAs($user)
         ->postJson('/api/v1/studio/routes', editPayload($route))
         ->assertCreated()
-        ->json('id');
+        ->json('data.id');
 
     app(TransitAdminService::class)->rejectDraft(Actor::system(), RouteDraft::find($draftId), 'لا');
 
@@ -95,11 +95,11 @@ test('withdrawing one suggestion does not undo another editor\'s pending withdra
     $suggestionA = $this->actingAs($user)
         ->postJson('/api/v1/studio/routes', editPayload($route))
         ->assertCreated()
-        ->json('id');
+        ->json('data.id');
     $editB = $this->actingAs($editor)
         ->postJson('/api/v1/studio/routes', editPayload($route))
         ->assertCreated()
-        ->json('id');
+        ->json('data.id');
     expect($route->fresh()->status)->toBe('disapproved');
 
     $this->actingAs($user)->deleteJson("/api/v1/studio/routes/{$suggestionA}")->assertOk();
@@ -117,7 +117,7 @@ test('an admin status change after a withdrawal is not undone when the edit ends
     $edit = $this->actingAs($editor)
         ->postJson('/api/v1/studio/routes', editPayload($route))
         ->assertCreated()
-        ->json('id');
+        ->json('data.id');
 
     // An admin hides the route, then disapproves it again for their own reasons.
     $service = app(TransitAdminService::class);
@@ -148,8 +148,8 @@ test('public transit search returns only published routes and their stops', func
         DB::table('route_stop')->insert(['route_id' => $routeId, 'stop_id' => $stopId, 'order' => 1]);
     }
 
-    $routes = collect($this->getJson('/api/v1/transit/search?q='.urlencode('خط'))->assertOk()->json('routes'))->pluck('id');
-    $stops = collect($this->getJson('/api/v1/transit/search?q='.urlencode('محطة'))->assertOk()->json('stops'))->pluck('id');
+    $routes = collect($this->getJson('/api/v1/transit/search?q='.urlencode('خط'))->assertOk()->json('data.routes'))->pluck('id');
+    $stops = collect($this->getJson('/api/v1/transit/search?q='.urlencode('محطة'))->assertOk()->json('data.stops'))->pluck('id');
 
     expect($routes->all())->toBe([$live->id])
         ->and($stops->all())->toBe(['stop-live']);

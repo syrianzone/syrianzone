@@ -7480,6 +7480,7 @@ export interface operations {
                             description: string | null;
                             icon: string | null;
                             images: string[];
+                            /** @description A keyed map: always a JSON object, `{}` when every link was cleared. */
                             links: {
                                 [key: string]: string;
                             };
@@ -7525,6 +7526,7 @@ export interface operations {
                                 description: string | null;
                                 icon: string | null;
                                 images: string[];
+                                /** @description A keyed map: always a JSON object, `{}` when every link was cleared. */
                                 links: {
                                     [key: string]: string;
                                 };

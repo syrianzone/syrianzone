@@ -8721,6 +8721,7 @@
                                                 },
                                                 "links": {
                                                     "type": "object",
+                                                    "description": "A keyed map: always a JSON object, `{}` when every link was cleared.",
                                                     "additionalProperties": {
                                                         "type": "string"
                                                     }
@@ -8950,6 +8951,7 @@
                                                             },
                                                             "links": {
                                                                 "type": "object",
+                                                                "description": "A keyed map: always a JSON object, `{}` when every link was cleared.",
                                                                 "additionalProperties": {
                                                                     "type": "string"
                                                                 }

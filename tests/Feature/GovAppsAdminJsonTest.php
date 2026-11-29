@@ -87,3 +87,11 @@ it('sends an app with no links as an empty object, never an empty list', functio
     expect($res->getContent())->toContain('"links":{}');
     assertMatchesContract($res, 'POST', '/v1/admin/govapps');
 });
+
+it('sends a public app with no links as an empty object too', function () {
+    $app = GovApp::factory()->create(['links' => [], 'is_active' => true]);
+
+    $res = $this->getJson("/api/v1/govapps/{$app->id}")->assertOk();
+
+    expect($res->getContent())->toContain('"links":{}');
+});

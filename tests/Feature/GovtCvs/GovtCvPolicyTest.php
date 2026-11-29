@@ -102,7 +102,7 @@ it('still lets a publisher take an official back to draft over HTTP', function (
     $this->actingAs(capabilityUser(['govtcvs.view', 'govtcvs.publish']))
         ->patchJson("/api/v1/admin/govtcvs/officials/{$official->id}/publish", ['publish_status' => 'draft'])
         ->assertOk()
-        ->assertJsonPath('official.publish_status', 'draft');
+        ->assertJsonPath('data.publish_status', 'draft');
 });
 
 it('needs the publish capability to change the publish state through a save', function () {

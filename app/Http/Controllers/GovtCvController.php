@@ -64,13 +64,7 @@ class GovtCvController extends Controller
         $official = $this->findPublished($slug);
         $detail = $this->presenter->publicDetail($official);
 
-        return Envelope::make($detail, legacy: [
-            'official' => $detail,
-            'related_promises' => $detail['related_promises'] ?? [],
-            'tierlist_link' => $detail['tierlist_link'] ?? null,
-            'official_entity_link' => $detail['official_entity_link'] ?? null,
-            'house_link' => $detail['house_link'] ?? null,
-        ]);
+        return Envelope::make($detail);
     }
 
     public function apiMovements(Request $request): JsonResponse
@@ -84,13 +78,12 @@ class GovtCvController extends Controller
     {
         $options = $this->directory->options();
 
-        return Envelope::make($options, legacy: $options);
+        return Envelope::make($options);
     }
 
     /**
      * A directory listing: the rows are `data`, the institutions they point at
      * are `included.institutions`, and stats, filters and options are `meta`.
-     * The old top-level payload stays alongside for one release.
      *
      * The keys are written out (not filtered) so the generated contract can
      * read the shape of each one.
@@ -110,7 +103,6 @@ class GovtCvController extends Controller
             $rows,
             included: ['institutions' => $payload['institutions']],
             meta: $meta,
-            legacy: $payload,
         );
     }
 

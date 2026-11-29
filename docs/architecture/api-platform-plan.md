@@ -142,10 +142,11 @@ Each module PR does all of this, so the module is "done" when it merges:
 5. **Reshape (expand, then contract):** the module's endpoints move to
    `{data, meta}` + `snake_case` + pagination. **Every caller is updated in the
    same PR**: `Domain/<module>/api.ts`, pages and components, MCP tools, and
-   any `docs/reference/api.md` examples. For one release the response also
-   keeps the old keys next to `data` (e.g. `{ data, official }`), marked
-   deprecated in the spec, so a tab still running the previous release's
-   JavaScript keeps working; a follow-up PR in the next release drops them.
+   any `docs/reference/api.md` examples. GovtCvs, Promises, Places and
+   Transit first kept the old keys next to `data` for a release and then
+   dropped them. With only first-party callers, that window was waived on
+   2026-11-29, so the remaining modules reshape in one step, as long as no
+   deployed frontend still reads the old shape.
 6. **MCP:** tools call the same actions and resources; input schemas
    generated from the Rules class.
 7. **Tests:** exact-shape contract tests for each endpoint, a bearer-token
@@ -192,10 +193,14 @@ phases above are the groundwork for it.
   with their frontend callers in one release. Two windows need covering:
   requests the previous container still serves, and pages already open in a
   browser, whose JavaScript keeps calling the same URLs after the switch.
-  Old routes stay as deprecated aliases for at least one release, and a
-  reshaped response keeps its old keys for one release (expand, then
-  contract), because an alias does not help a client that calls the same URL
-  and expects the old shape. Inertia page visits are already covered by its
+  Old routes stay as deprecated aliases for at least one release. A reshaped
+  response no longer keeps its old keys (see step 5), so the brief switch
+  window is accepted. Inertia page visits are already covered by its
   asset-version check; plain `api.ts` calls are not.
+- **The service worker's runtime cache.** `public/sw.js` serves some public
+  GET endpoints stale-while-revalidate (`OFFLINE_API_PATHS`), so a visitor
+  can be shown a body an earlier release cached. When one of those endpoints
+  changes shape, read it with a tolerant reader (`listOf()` for lists), and
+  bump `RUNTIME_CACHE` so the activating worker drops the old bodies.
 - **Scramble accuracy** depends on rules and resources being typed; modules
   not yet migrated will show loose schemas until their PR lands.

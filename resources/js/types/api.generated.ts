@@ -12016,7 +12016,43 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["LengthAwarePaginator"];
+                    "application/json": {
+                        data: {
+                            id: number;
+                            name: string;
+                            category: string;
+                            description: string;
+                            lat: number;
+                            lng: number;
+                            thumb_url: string | null;
+                            saves_count: number;
+                            status: string;
+                            user: {
+                                id: number;
+                                name: string;
+                                avatar_url: string | null;
+                            };
+                            photos: {
+                                id: number;
+                                thumb_url: string;
+                                display_url: string;
+                                sort: number;
+                            }[];
+                            saved_by_me: boolean;
+                            /** Format: date-time */
+                            created_at: string | null;
+                            rejection_reason: string | null;
+                            merged_into_id: number | null;
+                        }[];
+                        meta: {
+                            pagination: {
+                                current_page: number;
+                                last_page: number;
+                                per_page: number;
+                                total: number;
+                            };
+                        };
+                    };
                 };
             };
             401: components["responses"]["AuthenticationException"];
@@ -12052,9 +12088,11 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        id: number;
-                        /** @constant */
-                        status: "approved";
+                        data: {
+                            id: number;
+                            /** @constant */
+                            status: "approved";
+                        };
                     };
                 };
             };
@@ -12096,9 +12134,11 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        id: number;
-                        /** @constant */
-                        status: "rejected";
+                        data: {
+                            id: number;
+                            /** @constant */
+                            status: "rejected";
+                        };
                     };
                 };
             };
@@ -12179,31 +12219,33 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        id: number;
-                        name: string;
-                        category: string;
-                        description: string;
-                        lat: number;
-                        lng: number;
-                        thumb_url: string | null;
-                        saves_count: number;
-                        status: string;
-                        user: {
+                        data: {
                             id: number;
                             name: string;
-                            avatar_url: string | null;
+                            category: string;
+                            description: string;
+                            lat: number;
+                            lng: number;
+                            thumb_url: string | null;
+                            saves_count: number;
+                            status: string;
+                            user: {
+                                id: number;
+                                name: string;
+                                avatar_url: string | null;
+                            };
+                            photos: {
+                                id: number;
+                                thumb_url: string;
+                                display_url: string;
+                                sort: number;
+                            }[];
+                            saved_by_me: boolean;
+                            /** Format: date-time */
+                            created_at: string | null;
+                            rejection_reason: string | null;
+                            merged_into_id: number | null;
                         };
-                        photos: {
-                            id: number;
-                            thumb_url: string;
-                            display_url: string;
-                            sort: number;
-                        }[];
-                        saved_by_me: boolean;
-                        /** Format: date-time */
-                        created_at: string | null;
-                        rejection_reason: string | null;
-                        merged_into_id: number | null;
                     };
                 };
             };
@@ -12250,10 +12292,12 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        id: number;
-                        thumb_url: string;
-                        display_url: string;
-                        sort: number;
+                        data: {
+                            id: number;
+                            thumb_url: string;
+                            display_url: string;
+                            sort: number;
+                        };
                     };
                 };
             };
@@ -12290,9 +12334,11 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        id: number;
-                        thumb_url: string;
-                        display_url: string;
+                        data: {
+                            id: number;
+                            thumb_url: string;
+                            display_url: string;
+                        };
                     };
                 };
             };
@@ -12338,9 +12384,11 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        id: number;
-                        thumb_url: string;
-                        display_url: string;
+                        data: {
+                            id: number;
+                            thumb_url: string;
+                            display_url: string;
+                        };
                     };
                 };
             };
@@ -12687,7 +12735,33 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["LengthAwarePaginator"];
+                    "application/json": {
+                        data: {
+                            id: number;
+                            reason: string;
+                            details: string | null;
+                            status: string;
+                            /** Format: date-time */
+                            created_at: string | null;
+                            user: {
+                                id: number;
+                                name: string;
+                            };
+                            place: {
+                                id: number;
+                                name: string;
+                                status: string;
+                            };
+                        }[];
+                        meta: {
+                            pagination: {
+                                current_page: number;
+                                last_page: number;
+                                per_page: number;
+                                total: number;
+                            };
+                        };
+                    };
                 };
             };
             401: components["responses"]["AuthenticationException"];
@@ -12730,9 +12804,11 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        id: number;
-                        /** @enum {string} */
-                        status: "dismissed" | "resolved";
+                        data: {
+                            id: number;
+                            /** @enum {string} */
+                            status: "dismissed" | "resolved";
+                        };
                     };
                 };
             };

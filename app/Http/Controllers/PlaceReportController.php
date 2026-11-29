@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Responses\Envelope;
 use App\Models\Place;
 use App\Models\PlaceReport;
 use App\Services\Places\PlaceModerationService;
@@ -65,7 +66,7 @@ class PlaceReportController extends Controller
             $query->where('status', $status);
         }
 
-        return response()->json($query->paginate(20)->through(fn (PlaceReport $r) => [
+        return Envelope::paginated($query->paginate(20)->through(fn (PlaceReport $r) => [
             'id' => $r->id,
             'reason' => $r->reason,
             'details' => $r->details,
@@ -128,9 +129,8 @@ class PlaceReportController extends Controller
             $places->unpublish($actor, $report->place_id);
         }
 
-        return response()->json([
-            'id' => $report->id,
-            'status' => $action === 'dismiss' ? 'dismissed' : 'resolved',
-        ]);
+        $result = ['id' => $report->id, 'status' => $action === 'dismiss' ? 'dismissed' : 'resolved'];
+
+        return Envelope::make($result, legacy: $result);
     }
 }

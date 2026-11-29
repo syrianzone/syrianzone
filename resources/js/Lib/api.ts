@@ -26,6 +26,49 @@ export interface ApiEnvelope<T, I = Record<string, never>, M = Record<string, un
   meta?: M;
 }
 
+/** Where a page sits in its list: `meta.pagination` on a paginated envelope. */
+export interface PaginationMeta {
+  current_page: number;
+  last_page: number;
+  per_page: number;
+  total: number;
+}
+
+/** A page of rows in the envelope: rows are `data`, the position is `meta.pagination`. */
+export type PaginatedEnvelope<T> = ApiEnvelope<T[], Record<string, never>, { pagination: PaginationMeta }>;
+
+/** A page of rows with its position, as callers read it. */
+export interface Page<T> extends PaginationMeta {
+  data: T[];
+}
+
+/**
+ * The page a paginated endpoint returned. Reads `meta.pagination`, and falls
+ * back to the bare paginator keys (current_page, ...) that the previous
+ * release sends during a blue/green switch.
+ */
+export function pageOf<T>(res: PaginatedEnvelope<T>): Page<T> {
+  const legacy = res as unknown as Partial<PaginationMeta>;
+  const pagination = res.meta?.pagination;
+
+  return {
+    data: res.data,
+    current_page: pagination?.current_page ?? legacy.current_page ?? 1,
+    last_page: pagination?.last_page ?? legacy.last_page ?? 1,
+    per_page: pagination?.per_page ?? legacy.per_page ?? res.data.length,
+    total: pagination?.total ?? legacy.total ?? res.data.length,
+  };
+}
+
+/**
+ * The resource an endpoint returned: `data` on the envelope, or the bare
+ * object the previous release sends. Only for resources that have no `data`
+ * field of their own.
+ */
+export function dataOf<T extends object>(res: ApiEnvelope<T> | T): T {
+  return 'data' in res && res.data !== null && typeof res.data === 'object' ? (res as ApiEnvelope<T>).data : (res as T);
+}
+
 export interface ApiRequestConfig {
   params?: Record<string, unknown>;
   signal?: AbortSignal;

@@ -2901,7 +2901,8 @@ export interface paths {
         get: operations["v1.admin.navigation.show"];
         /**
          * Save the navigation (or restore the defaults with `reset` or an empty
-         *     `items`), answering with the saved navigation
+         *     `items`), answering with the saved navigation. An Inertia form post
+         *     is redirected back instead
          */
         put: operations["v1.admin.navigation.update"];
         post?: never;
@@ -16855,6 +16856,13 @@ export interface operations {
                         };
                     };
                 };
+            };
+            302: {
+                headers: {
+                    Location: string;
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             401: components["responses"]["AuthenticationException"];
             422: components["responses"]["ValidationException"];

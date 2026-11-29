@@ -36796,7 +36796,7 @@
             },
             "put": {
                 "operationId": "v1.admin.navigation.update",
-                "summary": "Save the navigation (or restore the defaults with `reset` or an empty\n`items`), answering with the saved navigation",
+                "summary": "Save the navigation (or restore the defaults with `reset` or an empty\n`items`), answering with the saved navigation. An Inertia form post\nis redirected back instead",
                 "tags": [
                     "SiteNavigationAdmin"
                 ],
@@ -37577,6 +37577,17 @@
                                         "status",
                                         "navigation"
                                     ]
+                                }
+                            }
+                        }
+                    },
+                    "302": {
+                        "description": "",
+                        "headers": {
+                            "Location": {
+                                "required": true,
+                                "schema": {
+                                    "type": "string"
                                 }
                             }
                         }

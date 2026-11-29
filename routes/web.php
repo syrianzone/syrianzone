@@ -551,46 +551,6 @@ Route::middleware('auth:web,sanctum')->group(function () {
             ->middleware('compass_admin:compass.figures');
         Route::get('/admin/compass/personas', [CompassAdminController::class, 'renderPersonas'])
             ->middleware('compass_admin:compass.personas');
-
-        Route::prefix('api/v1/admin/compass/figures')
-            ->middleware('compass_admin:compass.figures')
-            ->group(function () {
-                Route::get('/', [CompassAdminController::class, 'figuresList'])
-                    ->name('api.v1.admin.compass.figures.index');
-                Route::post('/', [CompassAdminController::class, 'storeFigure'])
-                    ->name('api.v1.admin.compass.figures.store');
-                Route::post('/upload-image', [CompassAdminController::class, 'uploadFigureImage'])
-                    ->name('api.v1.admin.compass.figures.upload-image');
-                Route::put('/{id}', [CompassAdminController::class, 'updateFigure'])
-                    ->whereNumber('id')
-                    ->name('api.v1.admin.compass.figures.update');
-                Route::delete('/{id}', [CompassAdminController::class, 'destroyFigure'])
-                    ->whereNumber('id')
-                    ->name('api.v1.admin.compass.figures.destroy');
-                Route::patch('/{id}/toggle', [CompassAdminController::class, 'toggleFigure'])
-                    ->whereNumber('id')
-                    ->name('api.v1.admin.compass.figures.toggle');
-                Route::post('/{id}/toggle', [CompassAdminController::class, 'toggleFigure'])->whereNumber('id');
-            });
-
-        Route::prefix('api/v1/admin/compass/personas')
-            ->middleware('compass_admin:compass.personas')
-            ->group(function () {
-                Route::get('/', [CompassAdminController::class, 'personasList'])
-                    ->name('api.v1.admin.compass.personas.index');
-                Route::post('/', [CompassAdminController::class, 'storePersona'])
-                    ->name('api.v1.admin.compass.personas.store');
-                Route::put('/{id}', [CompassAdminController::class, 'updatePersona'])
-                    ->whereNumber('id')
-                    ->name('api.v1.admin.compass.personas.update');
-                Route::delete('/{id}', [CompassAdminController::class, 'destroyPersona'])
-                    ->whereNumber('id')
-                    ->name('api.v1.admin.compass.personas.destroy');
-                Route::patch('/{id}/toggle', [CompassAdminController::class, 'togglePersona'])
-                    ->whereNumber('id')
-                    ->name('api.v1.admin.compass.personas.toggle');
-                Route::post('/{id}/toggle', [CompassAdminController::class, 'togglePersona'])->whereNumber('id');
-            });
     });
 
     // 8. Promises Admin Panel (عداد الوعود): promises, review queue, speakers

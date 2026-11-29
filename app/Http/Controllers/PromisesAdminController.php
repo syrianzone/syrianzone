@@ -127,7 +127,7 @@ class PromisesAdminController extends Controller
     {
         $this->editor->delete(Actor::fromRequest($request), $this->findPromise($id));
 
-        return Envelope::make(null, legacy: ['success' => true]);
+        return Envelope::make(null);
     }
 
     public function changeStatus(Request $request, string $id): JsonResponse
@@ -223,7 +223,7 @@ class PromisesAdminController extends Controller
 
             $url = $disk->url($path);
 
-            return Envelope::make(['url' => $url], legacy: ['success' => true, 'url' => $url]);
+            return Envelope::make(['url' => $url]);
         }
 
         $rel = "images/promises/{$folder}/{$filename}";
@@ -231,7 +231,7 @@ class PromisesAdminController extends Controller
 
         $url = '/storage/'.$rel;
 
-        return Envelope::make(['url' => $url], legacy: ['success' => true, 'url' => $url]);
+        return Envelope::make(['url' => $url]);
     }
 
     // ── Review queue ───────────────────────────────────────────────────
@@ -240,7 +240,7 @@ class PromisesAdminController extends Controller
     {
         $this->moderation->approveSpeaker(Actor::fromRequest($request), $this->speakers->find($id));
 
-        return Envelope::make(null, legacy: ['success' => true]);
+        return Envelope::make(null);
     }
 
     public function rejectSpeaker(Request $request, string $id): JsonResponse
@@ -248,7 +248,7 @@ class PromisesAdminController extends Controller
         $data = $request->validate($this->rules->reason(), $this->rules->messages());
         $this->moderation->rejectSpeaker(Actor::fromRequest($request), $this->speakers->find($id), $data['reason'] ?? null);
 
-        return Envelope::make(null, legacy: ['success' => true]);
+        return Envelope::make(null);
     }
 
     public function acceptReport(Request $request, int $id): JsonResponse
@@ -256,7 +256,7 @@ class PromisesAdminController extends Controller
         $data = $request->validate($this->rules->note(), $this->rules->messages());
         $this->moderation->acceptReport(Actor::fromRequest($request), $this->moderation->findReport($id), $data['note'] ?? null);
 
-        return Envelope::make(null, legacy: ['success' => true]);
+        return Envelope::make(null);
     }
 
     public function dismissReport(Request $request, int $id): JsonResponse
@@ -264,7 +264,7 @@ class PromisesAdminController extends Controller
         $data = $request->validate($this->rules->note(), $this->rules->messages());
         $this->moderation->dismissReport(Actor::fromRequest($request), $this->moderation->findReport($id), $data['note'] ?? null);
 
-        return Envelope::make(null, legacy: ['success' => true]);
+        return Envelope::make(null);
     }
 
     // ── Speakers ───────────────────────────────────────────────────────
@@ -275,7 +275,7 @@ class PromisesAdminController extends Controller
 
         $speakers = $this->directory->search($q, forStaff: true);
 
-        return Envelope::make($speakers, legacy: ['speakers' => $speakers]);
+        return Envelope::make($speakers);
     }
 
     /**
@@ -289,7 +289,7 @@ class PromisesAdminController extends Controller
 
         $payload = $speaker->toAdminPayload();
 
-        return Envelope::make($payload, 201, legacy: ['success' => true, 'speaker' => $payload]);
+        return Envelope::make($payload, 201);
     }
 
     public function updateSpeaker(Request $request, string $id): JsonResponse
@@ -301,14 +301,14 @@ class PromisesAdminController extends Controller
 
         $payload = $speaker->toAdminPayload();
 
-        return Envelope::make($payload, legacy: ['success' => true, 'speaker' => $payload]);
+        return Envelope::make($payload);
     }
 
     public function destroySpeaker(Request $request, string $id): JsonResponse
     {
         $this->speakers->delete(Actor::fromRequest($request), $this->speakers->find($id));
 
-        return Envelope::make(null, legacy: ['success' => true]);
+        return Envelope::make(null);
     }
 
     // ── Sectors ────────────────────────────────────────────────────────
@@ -337,14 +337,14 @@ class PromisesAdminController extends Controller
         $sector = $this->sectors->find($id);
         $sector = $this->sectors->setActive(Actor::fromRequest($request), $sector, ! $sector->is_active);
 
-        return $this->sectorResponse($sector, legacy: ['isActive' => $sector->is_active]);
+        return $this->sectorResponse($sector);
     }
 
     public function destroySector(Request $request, string $id): JsonResponse
     {
         $this->sectors->delete(Actor::fromRequest($request), $this->sectors->find($id));
 
-        return Envelope::make(null, legacy: ['success' => true]);
+        return Envelope::make(null);
     }
 
     public function reorderSectors(Request $request): JsonResponse
@@ -353,37 +353,30 @@ class PromisesAdminController extends Controller
 
         $this->sectors->reorder(Actor::fromRequest($request), $data['ids']);
 
-        return Envelope::make(null, legacy: ['success' => true]);
+        return Envelope::make(null);
     }
 
     // ── Helpers ────────────────────────────────────────────────────────
 
     /**
-     * One shape for every admin write that returns a promise, so the admin UI
-     * reads `{ success, promise }` from one place.
+     * One shape for every admin write that returns a promise: the promise as `data`.
      */
     private function promiseResponse(Promise $promise, int $status = 200): JsonResponse
     {
         $detail = $this->presenter->adminDetail($promise);
 
-        return Envelope::make($detail, $status, legacy: ['success' => true, 'promise' => $detail]);
+        return Envelope::make($detail, $status);
     }
 
     /**
      * A sector as the admin pages and MCP tools see it (adminSector: with its
-     * active flag and promise count). The old body is kept for one release.
-     *
-     * @param  array<string, mixed>|null  $legacy  the old body, when it was not {success, sector}
+     * active flag and promise count).
      */
-    private function sectorResponse(PromiseSector $sector, int $status = 200, ?array $legacy = null): JsonResponse
+    private function sectorResponse(PromiseSector $sector, int $status = 200): JsonResponse
     {
         $sector->loadCount('promises');
 
-        return Envelope::make(
-            $this->presenter->adminSector($sector),
-            $status,
-            legacy: ['success' => true] + ($legacy ?? ['sector' => $sector->toOption()]),
-        );
+        return Envelope::make($this->presenter->adminSector($sector), $status);
     }
 
     private function findPromise(string $id): Promise

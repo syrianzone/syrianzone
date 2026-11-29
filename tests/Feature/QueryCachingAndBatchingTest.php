@@ -135,9 +135,9 @@ it('keeps one vote row per voter when they change their mind', function () {
     $url = "/api/v1/promises/{$promise->number}/vote";
 
     $this->postJson($url, ['believes' => true, 'device_id' => 'device-a'])
-        ->assertOk()->assertJson(['votes' => ['yes' => 1, 'no' => 0]]);
+        ->assertOk()->assertJson(['data' => ['yes' => 1, 'no' => 0]]);
     $this->postJson($url, ['believes' => false, 'device_id' => 'device-a'])
-        ->assertOk()->assertJson(['votes' => ['yes' => 0, 'no' => 1]]);
+        ->assertOk()->assertJson(['data' => ['yes' => 0, 'no' => 1]]);
 
     $rows = DB::table('promise_votes')->where('promise_id', $promise->id)->get();
 

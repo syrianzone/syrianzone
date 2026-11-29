@@ -12018,10 +12018,40 @@ export interface operations {
                 content: {
                     "application/json": {
                         data: {
-                            [key: string]: string;
+                            id: number;
+                            name: string;
+                            category: string;
+                            description: string;
+                            lat: number;
+                            lng: number;
+                            thumb_url: string | null;
+                            saves_count: number;
+                            status: string;
+                            user: {
+                                id: number;
+                                name: string;
+                                avatar_url: string | null;
+                            };
+                            photos: {
+                                id: number;
+                                thumb_url: string;
+                                display_url: string;
+                                sort: number;
+                            }[];
+                            saved_by_me: boolean;
+                            /** Format: date-time */
+                            created_at: string | null;
+                            rejection_reason: string | null;
+                            merged_into_id: number | null;
+                        }[];
+                        meta: {
+                            pagination: {
+                                current_page: number;
+                                last_page: number;
+                                per_page: number;
+                                total: number;
+                            };
                         };
-                        included?: string;
-                        meta?: unknown[];
                     };
                 };
             };
@@ -12707,10 +12737,30 @@ export interface operations {
                 content: {
                     "application/json": {
                         data: {
-                            [key: string]: string;
+                            id: number;
+                            reason: string;
+                            details: string | null;
+                            status: string;
+                            /** Format: date-time */
+                            created_at: string | null;
+                            user: {
+                                id: number;
+                                name: string;
+                            };
+                            place: {
+                                id: number;
+                                name: string;
+                                status: string;
+                            };
+                        }[];
+                        meta: {
+                            pagination: {
+                                current_page: number;
+                                last_page: number;
+                                per_page: number;
+                                total: number;
+                            };
                         };
-                        included?: string;
-                        meta?: unknown[];
                     };
                 };
             };

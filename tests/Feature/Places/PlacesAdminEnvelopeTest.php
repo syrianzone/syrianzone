@@ -35,6 +35,27 @@ it('pages the moderation queue with its position in meta', function () {
         ->and($res->json('total'))->toBe(3);
 });
 
+it('documents both lists and every write in the contract', function () {
+    $place = Place::factory()->create(['status' => 'pending']);
+    $photo = placePhoto($place->id, 0, 'a.jpg');
+    placePhoto($place->id, 1, 'b.jpg');
+    $reported = Place::factory()->approved()->create();
+    $report = $reported->reports()->create(['reason' => 'spam', 'status' => 'open', 'user_id' => User::factory()->create()->id]);
+    $as = $this->actingAs($this->staff);
+
+    assertMatchesContract($as->getJson('/api/v1/admin/places?status=all')->assertOk(), 'GET', '/v1/admin/places');
+    assertMatchesContract($as->getJson('/api/v1/admin/place-reports')->assertOk(), 'GET', '/v1/admin/place-reports');
+    assertMatchesContract($as->patchJson("/api/v1/admin/places/{$place->id}", ['name' => 'اسم جديد'])->assertOk(), 'PATCH', '/v1/admin/places/{id}');
+    assertMatchesContract($as->postJson("/api/v1/admin/places/{$place->id}/photos", ['photo' => UploadedFile::fake()->image('c.jpg', 800, 600)])->assertCreated(), 'POST', '/v1/admin/places/{id}/photos');
+    assertMatchesContract($as->postJson("/api/v1/admin/place-photos/{$photo->id}/rotate")->assertOk(), 'POST', '/v1/admin/place-photos/{id}/rotate');
+    assertMatchesContract($as->postJson("/api/v1/admin/place-photos/{$photo->id}/replace", ['photo' => UploadedFile::fake()->image('d.jpg', 800, 600)])->assertOk(), 'POST', '/v1/admin/place-photos/{id}/replace');
+    assertMatchesContract($as->postJson("/api/v1/admin/places/{$place->id}/approve")->assertOk(), 'POST', '/v1/admin/places/{id}/approve');
+    assertMatchesContract($as->postJson("/api/v1/admin/place-reports/{$report->id}/resolve", ['action' => 'dismiss'])->assertOk(), 'POST', '/v1/admin/place-reports/{id}/resolve');
+
+    $other = Place::factory()->create(['status' => 'pending']);
+    assertMatchesContract($as->postJson("/api/v1/admin/places/{$other->id}/reject", ['reason' => 'مكرر'])->assertOk(), 'POST', '/v1/admin/places/{id}/reject');
+});
+
 it('pages the reports the same way', function () {
     $place = Place::factory()->approved()->create();
     $place->reports()->create(['reason' => 'spam', 'status' => 'open', 'user_id' => User::factory()->create()->id]);

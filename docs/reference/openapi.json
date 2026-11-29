@@ -8158,7 +8158,14 @@
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/components/schemas/GovApp"
+                                            "anyOf": [
+                                                {
+                                                    "$ref": "#/components/schemas/GovApp"
+                                                },
+                                                {
+                                                    "type": "null"
+                                                }
+                                            ]
                                         },
                                         "meta": {
                                             "type": "object",
@@ -8708,33 +8715,15 @@
                                                 },
                                                 "images": {
                                                     "type": "array",
-                                                    "items": {}
+                                                    "items": {
+                                                        "type": "string"
+                                                    }
                                                 },
                                                 "links": {
-                                                    "anyOf": [
-                                                        {
-                                                            "type": "array"
-                                                        },
-                                                        {
-                                                            "type": "object",
-                                                            "properties": {
-                                                                "official": {
-                                                                    "type": "null"
-                                                                },
-                                                                "android": {
-                                                                    "type": "null"
-                                                                },
-                                                                "apple": {
-                                                                    "type": "null"
-                                                                }
-                                                            },
-                                                            "required": [
-                                                                "official",
-                                                                "android",
-                                                                "apple"
-                                                            ]
-                                                        }
-                                                    ]
+                                                    "type": "object",
+                                                    "additionalProperties": {
+                                                        "type": "string"
+                                                    }
                                                 },
                                                 "publisher_name": {
                                                     "type": "null"
@@ -8955,33 +8944,15 @@
                                                             },
                                                             "images": {
                                                                 "type": "array",
-                                                                "items": {}
+                                                                "items": {
+                                                                    "type": "string"
+                                                                }
                                                             },
                                                             "links": {
-                                                                "anyOf": [
-                                                                    {
-                                                                        "type": "array"
-                                                                    },
-                                                                    {
-                                                                        "type": "object",
-                                                                        "properties": {
-                                                                            "official": {
-                                                                                "type": "null"
-                                                                            },
-                                                                            "android": {
-                                                                                "type": "null"
-                                                                            },
-                                                                            "apple": {
-                                                                                "type": "null"
-                                                                            }
-                                                                        },
-                                                                        "required": [
-                                                                            "official",
-                                                                            "android",
-                                                                            "apple"
-                                                                        ]
-                                                                    }
-                                                                ]
+                                                                "type": "object",
+                                                                "additionalProperties": {
+                                                                    "type": "string"
+                                                                }
                                                             },
                                                             "publisher_name": {
                                                                 "type": "null"
@@ -22024,7 +21995,12 @@
                                                                     }
                                                                 ]
                                                             },
-                                                            "website": {}
+                                                            "website": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            }
                                                         },
                                                         "required": [
                                                             "id",
@@ -44043,18 +44019,16 @@
                         ]
                     },
                     "images": {
-                        "type": [
-                            "array",
-                            "null"
-                        ],
-                        "items": {}
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
                     },
                     "links": {
-                        "type": [
-                            "array",
-                            "null"
-                        ],
-                        "items": {}
+                        "type": "object",
+                        "additionalProperties": {
+                            "type": "string"
+                        }
                     },
                     "order_column": {
                         "type": "integer"
@@ -44112,21 +44086,39 @@
                             "array",
                             "null"
                         ],
-                        "items": {}
+                        "items": {
+                            "type": "string"
+                        }
                     },
                     "requirements": {
                         "type": [
                             "array",
                             "null"
                         ],
-                        "items": {}
+                        "items": {
+                            "type": "string"
+                        }
                     },
                     "faqs": {
                         "type": [
                             "array",
                             "null"
                         ],
-                        "items": {}
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "q": {
+                                    "type": "string"
+                                },
+                                "a": {
+                                    "type": "string"
+                                }
+                            },
+                            "required": [
+                                "q",
+                                "a"
+                            ]
+                        }
                     },
                     "verified_at": {
                         "type": [
@@ -44137,10 +44129,32 @@
                     },
                     "notice": {
                         "type": [
-                            "array",
+                            "object",
                             "null"
                         ],
-                        "items": {}
+                        "properties": {
+                            "tone": {
+                                "type": "string"
+                            },
+                            "title": {
+                                "type": "string"
+                            },
+                            "body": {
+                                "type": "string"
+                            },
+                            "expires_at": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            }
+                        },
+                        "required": [
+                            "tone",
+                            "title",
+                            "body",
+                            "expires_at"
+                        ]
                     }
                 },
                 "required": [

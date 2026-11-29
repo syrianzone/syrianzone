@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Casts\AsJsonMap;
 use App\Models\Concerns\FoldsSearchColumns;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -52,7 +53,7 @@ class GovApp extends Model
     {
         return [
             'images' => 'array',
-            'links' => 'array',
+            'links' => AsJsonMap::class,
             'features' => 'array',
             'requirements' => 'array',
             'faqs' => 'array',

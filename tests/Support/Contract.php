@@ -101,16 +101,18 @@ function contractViolations(mixed $value, array $schema, string $at = '$'): arra
         $actual = contractJsonType($value);
 
         $matches = in_array($actual, $types, true)
-            || ($actual === 'integer' && in_array('number', $types, true))
-            // json_decode turns {} into [], so an empty array is either.
-            || ($value === [] && (in_array('object', $types, true) || in_array('array', $types, true)));
+            || ($actual === 'integer' && in_array('number', $types, true));
 
         if (! $matches) {
             return [...$violations, "{$at}: is {$actual}, documented as ".implode('|', $types)];
         }
     }
 
-    if (is_array($value) && ($value === [] || ! array_is_list($value))) {
+    if (contractJsonType($value) === 'object') {
+        // A response is decoded with objects as stdClass (assertMatchesContract),
+        // so `{}` and `[]` stay distinct; a hand-built PHP map works too.
+        $value = (array) $value;
+
         foreach ($schema['required'] ?? [] as $key) {
             if (! array_key_exists($key, $value)) {
                 $violations[] = "{$at}: missing required key \"{$key}\"";
@@ -147,6 +149,9 @@ function contractJsonType(mixed $value): string
         is_int($value), is_float($value) && floor($value) === $value => 'integer',
         is_float($value) => 'number',
         is_string($value) => 'string',
+        $value instanceof stdClass => 'object',
+        // A PHP list is a JSON array, the empty one included: a JSON object
+        // arrives here as stdClass, never as an empty PHP array.
         is_array($value) && array_is_list($value) => 'array',
         default => 'object',
     };
@@ -160,7 +165,9 @@ function contractJsonType(mixed $value): string
 function assertMatchesContract(TestResponse $response, string $method, string $path): void
 {
     $schema = contractResponseSchema($method, $path, $response->status());
-    $violations = contractViolations($response->json(), $schema);
+    // Objects decode as stdClass, so an empty object (`{}`) is not mistaken
+    // for an empty list (`[]`): the two are different contracts.
+    $violations = contractViolations(json_decode((string) $response->getContent(), false, flags: JSON_THROW_ON_ERROR), $schema);
 
     expect($violations)->toBe([], "{$method} {$path} breaks its documented schema:\n".implode("\n", $violations));
 }

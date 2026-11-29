@@ -10,6 +10,7 @@ use App\Models\GovtOfficialAlias;
 use App\Models\GovtTenure;
 use App\Models\Promise;
 use App\Services\Ministries\MinistryDirectoryService;
+use App\Support\JsonMap;
 use Illuminate\Support\Collection;
 
 /**
@@ -254,7 +255,7 @@ final class GovtCvPresenter
         return [
             ...$this->publicCard($official),
             'languages' => $official->languages ?? [],
-            'socials' => $official->resolvedSocials(),
+            'socials' => JsonMap::of($official->resolvedSocials()),
             'aliases' => $official->aliases->map(fn (GovtOfficialAlias $a) => $this->aliasItem($a))->values()->all(),
             'tenures' => $tenures,
             'cv_entries' => $cvEntries,

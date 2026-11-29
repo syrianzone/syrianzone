@@ -28880,12 +28880,16 @@
                                                     "type": "boolean"
                                                 },
                                                 "governorates": {
-                                                    "type": "object",
-                                                    "additionalProperties": {}
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "string"
+                                                    }
                                                 },
                                                 "tags": {
-                                                    "type": "object",
-                                                    "additionalProperties": {}
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "string"
+                                                    }
                                                 },
                                                 "statementDate": {
                                                     "type": "string"
@@ -29573,12 +29577,16 @@
                                                     "type": "boolean"
                                                 },
                                                 "governorates": {
-                                                    "type": "object",
-                                                    "additionalProperties": {}
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "string"
+                                                    }
                                                 },
                                                 "tags": {
-                                                    "type": "object",
-                                                    "additionalProperties": {}
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "string"
+                                                    }
                                                 },
                                                 "statementDate": {
                                                     "type": "string"
@@ -30092,12 +30100,16 @@
                                                     "type": "boolean"
                                                 },
                                                 "governorates": {
-                                                    "type": "object",
-                                                    "additionalProperties": {}
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "string"
+                                                    }
                                                 },
                                                 "tags": {
-                                                    "type": "object",
-                                                    "additionalProperties": {}
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "string"
+                                                    }
                                                 },
                                                 "statementDate": {
                                                     "type": "string"
@@ -30512,12 +30524,16 @@
                                                     "type": "boolean"
                                                 },
                                                 "governorates": {
-                                                    "type": "object",
-                                                    "additionalProperties": {}
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "string"
+                                                    }
                                                 },
                                                 "tags": {
-                                                    "type": "object",
-                                                    "additionalProperties": {}
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "string"
+                                                    }
                                                 },
                                                 "statementDate": {
                                                     "type": "string"
@@ -30980,12 +30996,16 @@
                                                     "type": "boolean"
                                                 },
                                                 "governorates": {
-                                                    "type": "object",
-                                                    "additionalProperties": {}
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "string"
+                                                    }
                                                 },
                                                 "tags": {
-                                                    "type": "object",
-                                                    "additionalProperties": {}
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "string"
+                                                    }
                                                 },
                                                 "statementDate": {
                                                     "type": "string"
@@ -31451,12 +31471,16 @@
                                                     "type": "boolean"
                                                 },
                                                 "governorates": {
-                                                    "type": "object",
-                                                    "additionalProperties": {}
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "string"
+                                                    }
                                                 },
                                                 "tags": {
-                                                    "type": "object",
-                                                    "additionalProperties": {}
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "string"
+                                                    }
                                                 },
                                                 "statementDate": {
                                                     "type": "string"
@@ -31871,12 +31895,16 @@
                                                     "type": "boolean"
                                                 },
                                                 "governorates": {
-                                                    "type": "object",
-                                                    "additionalProperties": {}
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "string"
+                                                    }
                                                 },
                                                 "tags": {
-                                                    "type": "object",
-                                                    "additionalProperties": {}
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "string"
+                                                    }
                                                 },
                                                 "statementDate": {
                                                     "type": "string"
@@ -32280,12 +32308,16 @@
                                                     "type": "boolean"
                                                 },
                                                 "governorates": {
-                                                    "type": "object",
-                                                    "additionalProperties": {}
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "string"
+                                                    }
                                                 },
                                                 "tags": {
-                                                    "type": "object",
-                                                    "additionalProperties": {}
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "string"
+                                                    }
                                                 },
                                                 "statementDate": {
                                                     "type": "string"
@@ -32689,12 +32721,16 @@
                                                     "type": "boolean"
                                                 },
                                                 "governorates": {
-                                                    "type": "object",
-                                                    "additionalProperties": {}
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "string"
+                                                    }
                                                 },
                                                 "tags": {
-                                                    "type": "object",
-                                                    "additionalProperties": {}
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "string"
+                                                    }
                                                 },
                                                 "statementDate": {
                                                     "type": "string"
@@ -33116,12 +33152,16 @@
                                                     "type": "boolean"
                                                 },
                                                 "governorates": {
-                                                    "type": "object",
-                                                    "additionalProperties": {}
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "string"
+                                                    }
                                                 },
                                                 "tags": {
-                                                    "type": "object",
-                                                    "additionalProperties": {}
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "string"
+                                                    }
                                                 },
                                                 "statementDate": {
                                                     "type": "string"
@@ -34751,12 +34791,16 @@
                                                     "type": "boolean"
                                                 },
                                                 "governorates": {
-                                                    "type": "object",
-                                                    "additionalProperties": {}
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "string"
+                                                    }
                                                 },
                                                 "tags": {
-                                                    "type": "object",
-                                                    "additionalProperties": {}
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "string"
+                                                    }
                                                 },
                                                 "statementDate": {
                                                     "type": "string"

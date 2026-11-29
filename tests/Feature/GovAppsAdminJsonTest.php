@@ -77,3 +77,13 @@ it('still redirects an Inertia form post', function () {
         ->delete("/api/v1/admin/govapps/{$app->id}")
         ->assertRedirect();
 });
+
+it('sends an app with no links as an empty object, never an empty list', function () {
+    $res = $this->actingAs($this->admin)
+        ->postJson('/api/v1/admin/govapps', ['id' => 'no-links', 'name' => 'No links', 'name_ar' => 'بلا روابط', 'is_active' => true])
+        ->assertCreated();
+
+    // The raw body, since a decoded PHP array cannot tell {} from [].
+    expect($res->getContent())->toContain('"links":{}');
+    assertMatchesContract($res, 'POST', '/v1/admin/govapps');
+});

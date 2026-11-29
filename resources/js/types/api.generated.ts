@@ -14272,12 +14272,8 @@ export interface operations {
                             institutionId: string | null;
                             sectorId: string | null;
                             isNational: boolean;
-                            governorates: {
-                                [key: string]: unknown;
-                            };
-                            tags: {
-                                [key: string]: unknown;
-                            };
+                            governorates: string[];
+                            tags: string[];
                             statementDate: string;
                             statementVenue: string;
                             deadlineWording: string | null;
@@ -14429,12 +14425,8 @@ export interface operations {
                             institutionId: string | null;
                             sectorId: string | null;
                             isNational: boolean;
-                            governorates: {
-                                [key: string]: unknown;
-                            };
-                            tags: {
-                                [key: string]: unknown;
-                            };
+                            governorates: string[];
+                            tags: string[];
                             statementDate: string;
                             statementVenue: string;
                             deadlineWording: string | null;
@@ -14584,12 +14576,8 @@ export interface operations {
                             institutionId: string | null;
                             sectorId: string | null;
                             isNational: boolean;
-                            governorates: {
-                                [key: string]: unknown;
-                            };
-                            tags: {
-                                [key: string]: unknown;
-                            };
+                            governorates: string[];
+                            tags: string[];
                             statementDate: string;
                             statementVenue: string;
                             deadlineWording: string | null;
@@ -14691,12 +14679,8 @@ export interface operations {
                             institutionId: string | null;
                             sectorId: string | null;
                             isNational: boolean;
-                            governorates: {
-                                [key: string]: unknown;
-                            };
-                            tags: {
-                                [key: string]: unknown;
-                            };
+                            governorates: string[];
+                            tags: string[];
                             statementDate: string;
                             statementVenue: string;
                             deadlineWording: string | null;
@@ -14812,12 +14796,8 @@ export interface operations {
                             institutionId: string | null;
                             sectorId: string | null;
                             isNational: boolean;
-                            governorates: {
-                                [key: string]: unknown;
-                            };
-                            tags: {
-                                [key: string]: unknown;
-                            };
+                            governorates: string[];
+                            tags: string[];
                             statementDate: string;
                             statementVenue: string;
                             deadlineWording: string | null;
@@ -14933,12 +14913,8 @@ export interface operations {
                             institutionId: string | null;
                             sectorId: string | null;
                             isNational: boolean;
-                            governorates: {
-                                [key: string]: unknown;
-                            };
-                            tags: {
-                                [key: string]: unknown;
-                            };
+                            governorates: string[];
+                            tags: string[];
                             statementDate: string;
                             statementVenue: string;
                             deadlineWording: string | null;
@@ -15040,12 +15016,8 @@ export interface operations {
                             institutionId: string | null;
                             sectorId: string | null;
                             isNational: boolean;
-                            governorates: {
-                                [key: string]: unknown;
-                            };
-                            tags: {
-                                [key: string]: unknown;
-                            };
+                            governorates: string[];
+                            tags: string[];
                             statementDate: string;
                             statementVenue: string;
                             deadlineWording: string | null;
@@ -15145,12 +15117,8 @@ export interface operations {
                             institutionId: string | null;
                             sectorId: string | null;
                             isNational: boolean;
-                            governorates: {
-                                [key: string]: unknown;
-                            };
-                            tags: {
-                                [key: string]: unknown;
-                            };
+                            governorates: string[];
+                            tags: string[];
                             statementDate: string;
                             statementVenue: string;
                             deadlineWording: string | null;
@@ -15250,12 +15218,8 @@ export interface operations {
                             institutionId: string | null;
                             sectorId: string | null;
                             isNational: boolean;
-                            governorates: {
-                                [key: string]: unknown;
-                            };
-                            tags: {
-                                [key: string]: unknown;
-                            };
+                            governorates: string[];
+                            tags: string[];
                             statementDate: string;
                             statementVenue: string;
                             deadlineWording: string | null;
@@ -15361,12 +15325,8 @@ export interface operations {
                             institutionId: string | null;
                             sectorId: string | null;
                             isNational: boolean;
-                            governorates: {
-                                [key: string]: unknown;
-                            };
-                            tags: {
-                                [key: string]: unknown;
-                            };
+                            governorates: string[];
+                            tags: string[];
                             statementDate: string;
                             statementVenue: string;
                             deadlineWording: string | null;
@@ -16037,12 +15997,8 @@ export interface operations {
                                 icon: string | null;
                             } | null;
                             isNational: boolean;
-                            governorates: {
-                                [key: string]: unknown;
-                            };
-                            tags: {
-                                [key: string]: unknown;
-                            };
+                            governorates: string[];
+                            tags: string[];
                             statementDate: string;
                             deadlineDate: string | null;
                             deadlineWording: string | null;

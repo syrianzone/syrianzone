@@ -12232,8 +12232,7 @@
                                                                 },
                                                                 "required": [
                                                                     "id",
-                                                                    "name_ar",
-                                                                    "category_id"
+                                                                    "name_ar"
                                                                 ]
                                                             }
                                                         },
@@ -12808,8 +12807,7 @@
                                                         },
                                                         "required": [
                                                             "id",
-                                                            "name_ar",
-                                                            "category_id"
+                                                            "name_ar"
                                                         ]
                                                     }
                                                 },
@@ -12927,7 +12925,533 @@
                                     "properties": {
                                         "data": {
                                             "type": "array",
-                                            "items": {}
+                                            "items": {
+                                                "anyOf": [
+                                                    {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "string"
+                                                            },
+                                                            "tenure_id": {
+                                                                "type": "string"
+                                                            },
+                                                            "event_kind": {
+                                                                "type": "string",
+                                                                "enum": [
+                                                                    "appointed",
+                                                                    "ended"
+                                                                ]
+                                                            },
+                                                            "movement_kind": {
+                                                                "type": "string",
+                                                                "enum": [
+                                                                    "appointment",
+                                                                    "transition",
+                                                                    "exit"
+                                                                ]
+                                                            },
+                                                            "event_date": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "date": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "event_precision": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "date_precision": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "decree_ref": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "end_reason": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "end_reason_label": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "role_title_ar": {
+                                                                "type": "string"
+                                                            },
+                                                            "tier": {
+                                                                "type": "string"
+                                                            },
+                                                            "tier_label": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "government_phase": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "government_phase_label": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "status": {
+                                                                "type": "string"
+                                                            },
+                                                            "status_label": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "is_acting": {
+                                                                "type": "boolean"
+                                                            },
+                                                            "started_at": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "ended_at": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "institution_id": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "institution_name_ar": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "office_slot_id": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "office_slot_slug": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "office_slot_title_ar": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "notes_ar": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "official_slug": {
+                                                                "type": "string"
+                                                            },
+                                                            "official_name_ar": {
+                                                                "type": "string"
+                                                            },
+                                                            "official_honorific_ar": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "official_portrait_url": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "official_office_status": {
+                                                                "type": "string"
+                                                            },
+                                                            "source_url": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "official": {
+                                                                "type": [
+                                                                    "object",
+                                                                    "null"
+                                                                ],
+                                                                "properties": {
+                                                                    "id": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "slug": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "full_name_ar": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "display_name_ar": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "honorific_ar": {
+                                                                        "type": [
+                                                                            "string",
+                                                                            "null"
+                                                                        ]
+                                                                    },
+                                                                    "office_status": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "portrait_url": {
+                                                                        "type": [
+                                                                            "string",
+                                                                            "null"
+                                                                        ]
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "id",
+                                                                    "slug",
+                                                                    "full_name_ar",
+                                                                    "display_name_ar",
+                                                                    "honorific_ar",
+                                                                    "office_status",
+                                                                    "portrait_url"
+                                                                ]
+                                                            },
+                                                            "predecessor": {
+                                                                "type": [
+                                                                    "object",
+                                                                    "null"
+                                                                ],
+                                                                "properties": {
+                                                                    "tenure_id": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "official_id": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "slug": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "official_slug": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "display_name_ar": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "official_name_ar": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "role_title_ar": {
+                                                                        "type": [
+                                                                            "string",
+                                                                            "null"
+                                                                        ]
+                                                                    },
+                                                                    "started_at": {
+                                                                        "type": [
+                                                                            "string",
+                                                                            "null"
+                                                                        ]
+                                                                    },
+                                                                    "ended_at": {
+                                                                        "type": [
+                                                                            "string",
+                                                                            "null"
+                                                                        ]
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "tenure_id",
+                                                                    "official_id",
+                                                                    "slug",
+                                                                    "official_slug",
+                                                                    "display_name_ar",
+                                                                    "official_name_ar",
+                                                                    "role_title_ar",
+                                                                    "started_at",
+                                                                    "ended_at"
+                                                                ]
+                                                            },
+                                                            "successor": {
+                                                                "type": [
+                                                                    "object",
+                                                                    "null"
+                                                                ],
+                                                                "properties": {
+                                                                    "tenure_id": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "official_id": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "slug": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "official_slug": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "display_name_ar": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "official_name_ar": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "role_title_ar": {
+                                                                        "type": [
+                                                                            "string",
+                                                                            "null"
+                                                                        ]
+                                                                    },
+                                                                    "started_at": {
+                                                                        "type": [
+                                                                            "string",
+                                                                            "null"
+                                                                        ]
+                                                                    },
+                                                                    "ended_at": {
+                                                                        "type": [
+                                                                            "string",
+                                                                            "null"
+                                                                        ]
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "tenure_id",
+                                                                    "official_id",
+                                                                    "slug",
+                                                                    "official_slug",
+                                                                    "display_name_ar",
+                                                                    "official_name_ar",
+                                                                    "role_title_ar",
+                                                                    "started_at",
+                                                                    "ended_at"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "tenure_id",
+                                                            "event_kind",
+                                                            "movement_kind",
+                                                            "event_date",
+                                                            "date",
+                                                            "event_precision",
+                                                            "date_precision",
+                                                            "decree_ref",
+                                                            "end_reason",
+                                                            "end_reason_label",
+                                                            "role_title_ar",
+                                                            "tier",
+                                                            "tier_label",
+                                                            "government_phase",
+                                                            "government_phase_label",
+                                                            "status",
+                                                            "status_label",
+                                                            "is_acting",
+                                                            "started_at",
+                                                            "ended_at",
+                                                            "institution_id",
+                                                            "institution_name_ar",
+                                                            "office_slot_id",
+                                                            "office_slot_slug",
+                                                            "office_slot_title_ar",
+                                                            "notes_ar",
+                                                            "official_slug",
+                                                            "official_name_ar",
+                                                            "official_honorific_ar",
+                                                            "official_portrait_url",
+                                                            "official_office_status",
+                                                            "source_url",
+                                                            "official",
+                                                            "predecessor",
+                                                            "successor"
+                                                        ]
+                                                    },
+                                                    {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "string"
+                                                            },
+                                                            "tenure_id": {
+                                                                "type": "string"
+                                                            },
+                                                            "movement_kind": {
+                                                                "type": "string",
+                                                                "enum": [
+                                                                    "appointment",
+                                                                    "transition",
+                                                                    "exit"
+                                                                ]
+                                                            },
+                                                            "date": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "date_precision": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "decree_ref": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "end_reason": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "role_title_ar": {
+                                                                "type": "string"
+                                                            },
+                                                            "tier": {
+                                                                "type": "string"
+                                                            },
+                                                            "government_phase": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "institution_id": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "institution_name_ar": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "official_slug": {
+                                                                "type": "string"
+                                                            },
+                                                            "official_name_ar": {
+                                                                "type": "string"
+                                                            },
+                                                            "official_honorific_ar": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "official_portrait_url": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "official_office_status": {
+                                                                "type": "string"
+                                                            },
+                                                            "source_url": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "predecessor": {
+                                                                "type": [
+                                                                    "object",
+                                                                    "null"
+                                                                ],
+                                                                "properties": {
+                                                                    "official_slug": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "official_name_ar": {
+                                                                        "type": "string"
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "official_slug",
+                                                                    "official_name_ar"
+                                                                ]
+                                                            },
+                                                            "successor": {
+                                                                "type": [
+                                                                    "object",
+                                                                    "null"
+                                                                ],
+                                                                "properties": {
+                                                                    "official_slug": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "official_name_ar": {
+                                                                        "type": "string"
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "official_slug",
+                                                                    "official_name_ar"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "tenure_id",
+                                                            "movement_kind",
+                                                            "date",
+                                                            "date_precision",
+                                                            "decree_ref",
+                                                            "end_reason",
+                                                            "role_title_ar",
+                                                            "tier",
+                                                            "government_phase",
+                                                            "institution_id",
+                                                            "institution_name_ar",
+                                                            "official_slug",
+                                                            "official_name_ar",
+                                                            "official_honorific_ar",
+                                                            "official_portrait_url",
+                                                            "official_office_status",
+                                                            "source_url",
+                                                            "predecessor",
+                                                            "successor"
+                                                        ]
+                                                    }
+                                                ]
+                                            }
                                         },
                                         "included": {
                                             "type": "object",
@@ -12941,6 +13465,9 @@
                                                                 "type": "string"
                                                             },
                                                             "name_ar": {
+                                                                "type": "string"
+                                                            },
+                                                            "category_id": {
                                                                 "type": "string"
                                                             }
                                                         },
@@ -13450,8 +13977,7 @@
                                                                 },
                                                                 "required": [
                                                                     "id",
-                                                                    "name_ar",
-                                                                    "category_id"
+                                                                    "name_ar"
                                                                 ]
                                                             }
                                                         },
@@ -14113,7 +14639,9 @@
                                                 },
                                                 "languages": {
                                                     "type": "array",
-                                                    "items": {}
+                                                    "items": {
+                                                        "type": "string"
+                                                    }
                                                 },
                                                 "socials": {
                                                     "type": "object",
@@ -14358,14 +14886,110 @@
                                                                     "object",
                                                                     "null"
                                                                 ],
-                                                                "additionalProperties": {}
+                                                                "properties": {
+                                                                    "tenure_id": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "official_id": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "slug": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "official_slug": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "display_name_ar": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "official_name_ar": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "role_title_ar": {
+                                                                        "type": [
+                                                                            "string",
+                                                                            "null"
+                                                                        ]
+                                                                    },
+                                                                    "started_at": {
+                                                                        "type": [
+                                                                            "string",
+                                                                            "null"
+                                                                        ]
+                                                                    },
+                                                                    "ended_at": {
+                                                                        "type": [
+                                                                            "string",
+                                                                            "null"
+                                                                        ]
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "tenure_id",
+                                                                    "official_id",
+                                                                    "slug",
+                                                                    "official_slug",
+                                                                    "display_name_ar",
+                                                                    "official_name_ar",
+                                                                    "role_title_ar",
+                                                                    "started_at",
+                                                                    "ended_at"
+                                                                ]
                                                             },
                                                             "successor": {
                                                                 "type": [
                                                                     "object",
                                                                     "null"
                                                                 ],
-                                                                "additionalProperties": {}
+                                                                "properties": {
+                                                                    "tenure_id": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "official_id": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "slug": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "official_slug": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "display_name_ar": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "official_name_ar": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "role_title_ar": {
+                                                                        "type": [
+                                                                            "string",
+                                                                            "null"
+                                                                        ]
+                                                                    },
+                                                                    "started_at": {
+                                                                        "type": [
+                                                                            "string",
+                                                                            "null"
+                                                                        ]
+                                                                    },
+                                                                    "ended_at": {
+                                                                        "type": [
+                                                                            "string",
+                                                                            "null"
+                                                                        ]
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "tenure_id",
+                                                                    "official_id",
+                                                                    "slug",
+                                                                    "official_slug",
+                                                                    "display_name_ar",
+                                                                    "official_name_ar",
+                                                                    "role_title_ar",
+                                                                    "started_at",
+                                                                    "ended_at"
+                                                                ]
                                                             },
                                                             "evidence_links": {
                                                                 "type": "array",
@@ -14596,7 +15220,79 @@
                                                             },
                                                             "entries": {
                                                                 "type": "array",
-                                                                "items": {}
+                                                                "items": {
+                                                                    "type": "object",
+                                                                    "properties": {
+                                                                        "id": {
+                                                                            "type": "string"
+                                                                        },
+                                                                        "official_id": {
+                                                                            "type": "string"
+                                                                        },
+                                                                        "section": {
+                                                                            "type": "string"
+                                                                        },
+                                                                        "section_label": {
+                                                                            "type": [
+                                                                                "string",
+                                                                                "null"
+                                                                            ]
+                                                                        },
+                                                                        "title_ar": {
+                                                                            "type": "string"
+                                                                        },
+                                                                        "organization_ar": {
+                                                                            "type": [
+                                                                                "string",
+                                                                                "null"
+                                                                            ]
+                                                                        },
+                                                                        "location_ar": {
+                                                                            "type": [
+                                                                                "string",
+                                                                                "null"
+                                                                            ]
+                                                                        },
+                                                                        "start_year": {
+                                                                            "type": [
+                                                                                "integer",
+                                                                                "null"
+                                                                            ]
+                                                                        },
+                                                                        "end_year": {
+                                                                            "type": [
+                                                                                "integer",
+                                                                                "null"
+                                                                            ]
+                                                                        },
+                                                                        "is_ongoing": {
+                                                                            "type": "boolean"
+                                                                        },
+                                                                        "details_ar": {
+                                                                            "type": [
+                                                                                "string",
+                                                                                "null"
+                                                                            ]
+                                                                        },
+                                                                        "sort_order": {
+                                                                            "type": "integer"
+                                                                        }
+                                                                    },
+                                                                    "required": [
+                                                                        "id",
+                                                                        "official_id",
+                                                                        "section",
+                                                                        "section_label",
+                                                                        "title_ar",
+                                                                        "organization_ar",
+                                                                        "location_ar",
+                                                                        "start_year",
+                                                                        "end_year",
+                                                                        "is_ongoing",
+                                                                        "details_ar",
+                                                                        "sort_order"
+                                                                    ]
+                                                                }
                                                             }
                                                         },
                                                         "required": [
@@ -15543,8 +16239,7 @@
                                                         },
                                                         "required": [
                                                             "id",
-                                                            "name_ar",
-                                                            "category_id"
+                                                            "name_ar"
                                                         ]
                                                     }
                                                 },
@@ -31251,7 +31946,9 @@
                                                 },
                                                 "relatedPromiseIds": {
                                                     "type": "array",
-                                                    "items": {}
+                                                    "items": {
+                                                        "type": "string"
+                                                    }
                                                 },
                                                 "targetValue": {
                                                     "type": [
@@ -31948,7 +32645,9 @@
                                                 },
                                                 "relatedPromiseIds": {
                                                     "type": "array",
-                                                    "items": {}
+                                                    "items": {
+                                                        "type": "string"
+                                                    }
                                                 },
                                                 "targetValue": {
                                                     "type": [
@@ -32471,7 +33170,9 @@
                                                 },
                                                 "relatedPromiseIds": {
                                                     "type": "array",
-                                                    "items": {}
+                                                    "items": {
+                                                        "type": "string"
+                                                    }
                                                 },
                                                 "targetValue": {
                                                     "type": [
@@ -32895,7 +33596,9 @@
                                                 },
                                                 "relatedPromiseIds": {
                                                     "type": "array",
-                                                    "items": {}
+                                                    "items": {
+                                                        "type": "string"
+                                                    }
                                                 },
                                                 "targetValue": {
                                                     "type": [
@@ -33367,7 +34070,9 @@
                                                 },
                                                 "relatedPromiseIds": {
                                                     "type": "array",
-                                                    "items": {}
+                                                    "items": {
+                                                        "type": "string"
+                                                    }
                                                 },
                                                 "targetValue": {
                                                     "type": [
@@ -33842,7 +34547,9 @@
                                                 },
                                                 "relatedPromiseIds": {
                                                     "type": "array",
-                                                    "items": {}
+                                                    "items": {
+                                                        "type": "string"
+                                                    }
                                                 },
                                                 "targetValue": {
                                                     "type": [
@@ -34266,7 +34973,9 @@
                                                 },
                                                 "relatedPromiseIds": {
                                                     "type": "array",
-                                                    "items": {}
+                                                    "items": {
+                                                        "type": "string"
+                                                    }
                                                 },
                                                 "targetValue": {
                                                     "type": [
@@ -34679,7 +35388,9 @@
                                                 },
                                                 "relatedPromiseIds": {
                                                     "type": "array",
-                                                    "items": {}
+                                                    "items": {
+                                                        "type": "string"
+                                                    }
                                                 },
                                                 "targetValue": {
                                                     "type": [
@@ -35092,7 +35803,9 @@
                                                 },
                                                 "relatedPromiseIds": {
                                                     "type": "array",
-                                                    "items": {}
+                                                    "items": {
+                                                        "type": "string"
+                                                    }
                                                 },
                                                 "targetValue": {
                                                     "type": [
@@ -35523,7 +36236,9 @@
                                                 },
                                                 "relatedPromiseIds": {
                                                     "type": "array",
-                                                    "items": {}
+                                                    "items": {
+                                                        "type": "string"
+                                                    }
                                                 },
                                                 "targetValue": {
                                                     "type": [
@@ -44493,7 +45208,9 @@
                                                 },
                                                 "effective_permissions": {
                                                     "type": "array",
-                                                    "items": {}
+                                                    "items": {
+                                                        "type": "string"
+                                                    }
                                                 },
                                                 "permission_scopes": {
                                                     "type": [
@@ -44699,7 +45416,9 @@
                                                 },
                                                 "effective_permissions": {
                                                     "type": "array",
-                                                    "items": {}
+                                                    "items": {
+                                                        "type": "string"
+                                                    }
                                                 },
                                                 "permission_scopes": {
                                                     "type": [
@@ -44960,7 +45679,9 @@
                                                 },
                                                 "effective_permissions": {
                                                     "type": "array",
-                                                    "items": {}
+                                                    "items": {
+                                                        "type": "string"
+                                                    }
                                                 },
                                                 "permission_scopes": {
                                                     "type": [

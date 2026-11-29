@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\GovtOfficeSlot;
 use App\Models\GovtOfficial;
 use App\Models\Place;
 use App\Models\Promise;
@@ -29,16 +30,35 @@ use Illuminate\Support\Facades\Storage;
 
 describe('GovtCvs', function () {
     beforeEach(function () {
+        // Two officials in one single-seat slot, so each tenure has a
+        // predecessor or a successor; a CV entry and languages, so every
+        // part of an official's detail has something to check.
+        $slot = GovtOfficeSlot::create([
+            'slug' => 'minister-of-finance', 'title_ar' => 'وزير المالية', 'institution_name_ar' => 'وزارة المالية',
+            'tier' => 'minister', 'is_single_seat' => true, 'status' => 'active',
+        ]);
         $official = GovtOfficial::create([
             'slug' => 'contract-official', 'full_name_ar' => 'مسؤول', 'display_name_ar' => 'مسؤول',
             'publish_status' => 'published', 'office_status' => 'in_office', 'highest_tier' => 'minister',
+            'languages' => ['العربية', 'الإنكليزية'], 'published_at' => now(),
         ]);
+        $previous = GovtOfficial::create([
+            'slug' => 'previous-official', 'full_name_ar' => 'مسؤول سابق', 'display_name_ar' => 'مسؤول سابق',
+            'publish_status' => 'published', 'office_status' => 'out_of_office', 'highest_tier' => 'minister', 'published_at' => now(),
+        ]);
+        $admin = $this->actingAs(User::factory()->superadmin()->create());
 
-        $this->actingAs(User::factory()->superadmin()->create())
-            ->postJson("/api/v1/admin/govtcvs/officials/{$official->id}/tenures", [
-                'role_title_ar' => 'وزير المالية', 'tier' => 'minister', 'started_at' => '2025-03-29',
-            ])
-            ->assertCreated();
+        $admin->postJson("/api/v1/admin/govtcvs/officials/{$previous->id}/tenures", [
+            'office_slot_id' => $slot->id, 'role_title_ar' => 'وزير المالية', 'tier' => 'minister',
+            'status' => 'current', 'started_at' => '2024-12-20',
+        ])->assertCreated();
+        $admin->postJson("/api/v1/admin/govtcvs/officials/{$official->id}/tenures", [
+            'office_slot_id' => $slot->id, 'role_title_ar' => 'وزير المالية', 'tier' => 'minister',
+            'status' => 'current', 'started_at' => '2025-03-29', 'auto_close_incumbent' => true,
+        ])->assertCreated();
+        $admin->postJson("/api/v1/admin/govtcvs/officials/{$official->id}/cv-entries", [
+            'section' => 'education', 'title_ar' => 'إجازة في الاقتصاد', 'organization_ar' => 'جامعة دمشق', 'start_year' => 2001, 'end_year' => 2005,
+        ])->assertCreated();
         app('auth')->forgetGuards();
     });
 
@@ -50,6 +70,15 @@ describe('GovtCvs', function () {
         'options' => ['/api/v1/govtcvs/options', '/v1/govtcvs/options'],
         'official' => ['/api/v1/govtcvs/contract-official', '/v1/govtcvs/{slug}'],
     ]);
+
+    it('checks an official with a predecessor, a CV entry and languages', function () {
+        // Guards the fixture: without these, those parts of the shape go unchecked.
+        $detail = $this->getJson('/api/v1/govtcvs/contract-official')->assertOk();
+
+        expect($detail->json('data.tenures.0.predecessor.official_slug'))->toBe('previous-official')
+            ->and($detail->json('data.cv_sections.0.entries'))->toHaveCount(1)
+            ->and($detail->json('data.languages'))->toBe(['العربية', 'الإنكليزية']);
+    });
 });
 
 describe('Promises', function () {

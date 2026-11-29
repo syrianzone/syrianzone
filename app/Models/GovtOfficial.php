@@ -14,6 +14,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 /**
  * A Syrian government official tracked in the Government CVs & Tenure Tracker
  * (`السير الذاتية للمسؤولين`) since 8 December 2024.
+ *
+ * @property list<string>|null $languages languages the official speaks, in Arabic
  */
 class GovtOfficial extends Model
 {

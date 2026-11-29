@@ -29,7 +29,7 @@ class TransitPresenter
      * route count as `routeCount`. The icon is the API-only extra.
      *
      * @param  array{viewBox: string, path: string}|null  $icon
-     * @return array<string, mixed>
+     * @return array{id: string, nameAr: string, nameEn: string, status: string, zoom: int, center: list<float>, bounds: list<list<float>>|null, routeCount: int, mapGroup: list<string>, mapGroupLabel: string|null, icon?: array{viewBox: string, path: string}}
      */
     public function city(City $city, ?array $icon = null): array
     {
@@ -44,18 +44,24 @@ class TransitPresenter
             ? [[$southWest[0], $southWest[1]], [$northEast[0], $northEast[1]]]
             : null;
 
-        return [
-            'id' => $city->id,
-            'nameAr' => $city->name_ar,
-            'nameEn' => $city->name_en,
-            'status' => $city->status,
-            'zoom' => $city->zoom,
+        $row = [
+            'id' => (string) $city->id,
+            'nameAr' => (string) $city->name_ar,
+            'nameEn' => (string) $city->name_en,
+            'status' => (string) $city->status,
+            'zoom' => (int) $city->zoom,
             'center' => $center,
             'bounds' => $bounds,
-            'routeCount' => $city->routeCount ?? 0,
+            'routeCount' => (int) ($city->routeCount ?? 0),
             'mapGroup' => City::mapGroup((string) $city->id),
             'mapGroupLabel' => City::mapGroupLabel((string) $city->id),
-        ] + ($icon === null ? [] : ['icon' => $icon]);
+        ];
+
+        if ($icon !== null) {
+            $row['icon'] = $icon;
+        }
+
+        return $row;
     }
 
     /**
@@ -71,7 +77,7 @@ class TransitPresenter
      *
      * @param  object{id: string, name_ar: string, name_en: string|null, color_index: int|null, price_old: int|null, price_new: int|null}  $route
      * @param  array<string, mixed>  $geometry
-     * @return array<string, mixed>
+     * @return array{type: 'Feature', geometry: array{type: string, coordinates: list<float>|list<list<float>>|list<list<list<float>>>}, properties: array{id: string, nameAr: string, nameEn: string|null, colorIndex: int, priceOld: int|null, priceNew: int|null}}
      */
     public function routeFeature(object $route, array $geometry): array
     {
@@ -79,12 +85,12 @@ class TransitPresenter
             'type' => 'Feature',
             'geometry' => $geometry,
             'properties' => [
-                'id' => $route->id,
-                'nameAr' => $route->name_ar,
+                'id' => (string) $route->id,
+                'nameAr' => (string) $route->name_ar,
                 'nameEn' => $route->name_en,
                 'colorIndex' => (int) ($route->color_index ?? 0),
-                'priceOld' => $route->price_old,
-                'priceNew' => $route->price_new,
+                'priceOld' => $route->price_old === null ? null : (int) $route->price_old,
+                'priceNew' => $route->price_new === null ? null : (int) $route->price_new,
             ],
         ];
     }
@@ -96,18 +102,17 @@ class TransitPresenter
      *
      * @param  array<string, mixed>  $geometry
      * @param  array<int, string>|null  $routeIds
-     * @return array<string, mixed>
+     * @return array{type: 'Feature', geometry: array{type: string, coordinates: list<float>}, properties: array{id: string, nameAr: string, routeIds?: list<string>}}
      */
     public function stopFeature(mixed $stop, array $geometry, ?array $routeIds = null): array
     {
-        return [
-            'type' => 'Feature',
-            'geometry' => $geometry,
-            'properties' => [
-                'id' => $stop->id,
-                'nameAr' => $stop->name_ar,
-            ] + ($routeIds === null ? [] : ['routeIds' => $routeIds]),
-        ];
+        $properties = ['id' => (string) $stop->id, 'nameAr' => (string) $stop->name_ar];
+
+        if ($routeIds !== null) {
+            $properties['routeIds'] = array_values($routeIds);
+        }
+
+        return ['type' => 'Feature', 'geometry' => $geometry, 'properties' => $properties];
     }
 
     /**

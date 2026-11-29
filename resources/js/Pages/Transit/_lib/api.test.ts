@@ -58,3 +58,46 @@ describe('transit import client', () => {
     expect(await transitApi.routeDrafts()).toEqual([{ id: 2 }])
   })
 })
+
+describe('transit public client', () => {
+  const map = { routes: { type: 'FeatureCollection', features: [] }, stops: { type: 'FeatureCollection', features: [] } }
+
+  it('reads the map from data, then the bare payload', async () => {
+    get.mockResolvedValueOnce({ data: map })
+    expect(await transitApi.mapData('homs')).toEqual(map)
+
+    get.mockResolvedValueOnce(map)
+    expect(await transitApi.mapData('homs')).toEqual(map)
+  })
+
+  it('reads search results and POIs from data, then the old keys', async () => {
+    const results = { routes: [{ id: 'r' }], stops: [] }
+    get.mockResolvedValueOnce({ data: results })
+    expect(await transitApi.search('q', 'homs')).toEqual(results)
+    get.mockResolvedValueOnce(results)
+    expect(await transitApi.search('q', 'homs')).toEqual(results)
+
+    get.mockResolvedValueOnce({ data: [{ name: 'جامع' }] })
+    expect(await transitApi.geocoderPois('q', 'homs')).toEqual({ places: [{ name: 'جامع' }] })
+    get.mockResolvedValueOnce({ places: [{ name: 'مقهى' }] })
+    expect(await transitApi.geocoderPois('q', 'homs')).toEqual({ places: [{ name: 'مقهى' }] })
+  })
+
+  it('reads a city\'s routes from the envelope and from the bare array they answer today', async () => {
+    get.mockResolvedValueOnce({ data: [{ id: 'r' }] })
+    expect(await transitApi.routes('homs')).toEqual([{ id: 'r' }])
+    get.mockResolvedValueOnce([{ id: 's' }])
+    expect(await transitApi.routes('homs')).toEqual([{ id: 's' }])
+  })
+
+  it('reads a studio draft from data, then the bare draft', async () => {
+    const draft = { id: 7, city_id: 'homs', name_ar: 'خط' }
+    get.mockResolvedValueOnce({ data: draft })
+    expect(await transitApi.studioRoute('7')).toEqual(draft)
+    get.mockResolvedValueOnce(draft)
+    expect(await transitApi.studioRoute('7')).toEqual(draft)
+
+    post.mockResolvedValueOnce({ data: { id: 8 } })
+    expect(await transitApi.saveStudioRoute(null, {})).toEqual({ id: 8 })
+  })
+})

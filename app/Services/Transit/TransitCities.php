@@ -38,7 +38,7 @@ class TransitCities
      * The API's copy: the same rows, each with the governorate outline an
      * external client cannot draw by itself.
      *
-     * @return array<int, array<string, mixed>>
+     * @return list<array{id: string, nameAr: string, nameEn: string, status: string, zoom: int, center: list<float>, bounds: list<list<float>>|null, routeCount: int, mapGroup: list<string>, mapGroupLabel: string|null, icon?: array{viewBox: string, path: string}}>
      */
     public function forApi(): array
     {

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
+use App\Http\Responses\Envelope;
 use App\Models\City;
 use App\Models\Route;
 use App\Models\Stop;
@@ -105,7 +106,8 @@ class TransitController extends Controller
             ];
         });
 
-        return response()->json($data)->header('Cache-Control', 'public, max-age=600');
+        // Two GeoJSON FeatureCollections, routes and stops, as `data`.
+        return Envelope::make($data, legacy: $data)->header('Cache-Control', 'public, max-age=600');
     }
 
     public function getNearbyStops(Request $request)
@@ -180,7 +182,7 @@ class TransitController extends Controller
     {
         $query = $request->input('q');
         if (empty($query)) {
-            return response()->json(['routes' => [], 'stops' => []]);
+            return Envelope::make(['routes' => [], 'stops' => []], legacy: ['routes' => [], 'stops' => []]);
         }
 
         $cityId = $request->input('city_id');
@@ -260,9 +262,8 @@ class TransitController extends Controller
             ];
         });
 
-        return response()->json([
-            'routes' => $routes,
-            'stops' => $stops,
-        ]);
+        $results = ['routes' => $routes, 'stops' => $stops];
+
+        return Envelope::make($results, legacy: $results);
     }
 }

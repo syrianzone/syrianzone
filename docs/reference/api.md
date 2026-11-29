@@ -114,7 +114,24 @@ Send the current mobile token as `Authorization: Bearer <token>`, no body. The r
 
 ---
 
-### 1.2 Standard Error Response Envelope
+### 1.2 Success Envelope (migrated endpoints)
+Endpoints move to one success shape module by module (GovtCvs admin first), built by `App\Http\Responses\Envelope`:
+
+```json
+{
+  "data": { "id": "…", "role_title_ar": "وزير المالية" },
+  "included": { "official": { "id": "…", "tenures": [] } },
+  "meta": { "stats": { "total": 42 } }
+}
+```
+
+- `data` is always the resource the URL names: an object, a list, or `null` after a delete.
+- `included` holds related records the client should refresh, keyed by type. For example, a tenure write returns the refreshed official the editor redraws.
+- `meta` holds counts, pagination and filters. `included` and `meta` appear only when they are not empty.
+- **Expand, then contract.** For one release after an endpoint moves, its response also keeps its old top-level keys (`success`, `official`, `tenure`, …) next to `data`, so a page still running the previous release keeps working. A later release removes them. Read `data` and `included`, never the old keys.
+- On the frontend, type these responses with `ApiEnvelope<T, I, M>` from `Lib/api.ts`.
+
+### 1.3 Standard Error Response Envelope
 Every JSON error response (`HTTP >= 400`) returns a standardized JSON object with a top-level `message` string and, on `422` validation failures, a field-keyed `errors` object:
 
 ```json

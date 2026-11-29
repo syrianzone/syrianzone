@@ -11523,8 +11523,8 @@ export interface operations {
                         data: {
                             name: string;
                             address: string;
-                            lat: string;
-                            lng: string;
+                            lat: number;
+                            lng: number;
                         }[];
                     } | {
                         data: string[];

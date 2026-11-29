@@ -352,14 +352,17 @@ class PlaceController extends Controller
         // failures are not cached so a transient error does not stick for a day
         return Envelope::make([], legacy: ['suggestions' => []]);
       }
+      // Keep only results with a name and a position, then type each field:
+      // Google's coordinates are numbers, and the contract says so.
       $suggestions = collect($response->json('places') ?? [])
+        ->filter(fn ($p) => ($p['displayName']['text'] ?? '') !== ''
+          && isset($p['location']['latitude'], $p['location']['longitude']))
         ->map(fn ($p) => [
-          'name' => $p['displayName']['text'] ?? '',
-          'address' => $p['formattedAddress'] ?? '',
-          'lat' => $p['location']['latitude'] ?? null,
-          'lng' => $p['location']['longitude'] ?? null,
+          'name' => (string) $p['displayName']['text'],
+          'address' => (string) ($p['formattedAddress'] ?? ''),
+          'lat' => (float) $p['location']['latitude'],
+          'lng' => (float) $p['location']['longitude'],
         ])
-        ->filter(fn ($p) => $p['name'] !== '' && $p['lat'] !== null && $p['lng'] !== null)
         ->values()
         ->all();
       Cache::put($cacheKey, $suggestions, 86400);

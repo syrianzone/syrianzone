@@ -23022,10 +23022,10 @@
                                                                 "type": "string"
                                                             },
                                                             "lat": {
-                                                                "type": "string"
+                                                                "type": "number"
                                                             },
                                                             "lng": {
-                                                                "type": "string"
+                                                                "type": "number"
                                                             }
                                                         },
                                                         "required": [

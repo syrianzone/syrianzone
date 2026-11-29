@@ -8,6 +8,7 @@ use App\Models\User;
 use App\Services\Promises\PromiseEditor;
 use App\Support\Auth\Actor;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 
 /*
@@ -124,9 +125,19 @@ describe('Places', function () {
         'guides' => [fn () => '/api/v1/guides', '/v1/guides'],
     ]);
 
-    it('documents geocoding, which answers an empty list without a key', function () {
-        config(['services.google_places.key' => null]);
+    it('documents geocoding, with results and without a key', function () {
+        config(['services.google_places.key' => 'test-key']);
+        Http::fake(['places.googleapis.com/*' => Http::response(['places' => [
+            ['displayName' => ['text' => 'الجامع الأموي'], 'formattedAddress' => 'دمشق القديمة', 'location' => ['latitude' => 33.5116, 'longitude' => 36.3065]],
+            ['displayName' => ['text' => ''], 'location' => ['latitude' => 1, 'longitude' => 2]],
+        ]])]);
 
+        $res = $this->getJson('/api/v1/places/geocode?q='.urlencode('الأموي'))->assertOk();
+
+        expect($res->json('data'))->toBe([['name' => 'الجامع الأموي', 'address' => 'دمشق القديمة', 'lat' => 33.5116, 'lng' => 36.3065]]);
+        assertMatchesContract($res, 'GET', '/v1/places/geocode');
+
+        config(['services.google_places.key' => null]);
         assertMatchesContract($this->getJson('/api/v1/places/geocode?q='.urlencode('دمشق'))->assertOk(), 'GET', '/v1/places/geocode');
     });
 

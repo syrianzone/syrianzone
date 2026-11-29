@@ -40,7 +40,7 @@ final class GovtCvRules
             'birth_year' => ['nullable', 'integer', 'between:1920,2015'],
             'birth_place_ar' => ['nullable', 'string', 'max:255'],
             'gender' => ['nullable', 'string', 'max:16', Rule::in(['male', 'female', 'M', 'F'])],
-            'languages' => ['nullable', 'array', 'max:15'],
+            'languages' => ['nullable', 'list', 'max:15'],
             'languages.*' => ['string', 'max:64'],
             'portrait_url' => ['nullable', 'string', 'max:500', 'regex:'.self::LINK_PATTERN],
             'cv_completeness' => ['nullable', Rule::in(GovtCvVocabulary::cvCompleteness())],

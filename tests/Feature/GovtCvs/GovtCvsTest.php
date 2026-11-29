@@ -891,3 +891,14 @@ test('autoLinkKnownRecords matches English names, propagates PromiseSpeaker FKs 
         ->assertJsonPath('house_link.member_name', 'محمد رسلان')
         ->assertJsonPath('tierlist_link.href', '/tierlist');
 });
+
+test('an official\'s languages are a list, as the public contract documents', function () {
+    $staff = moduleStaff('govtcvs');
+    $base = ['full_name_ar' => 'الدكتورة ريم الشامي', 'highest_tier' => 'minister'];
+
+    $this->actingAs($staff)->postJson('/api/v1/admin/govtcvs/officials', $base + ['languages' => ['ar' => 'العربية']])
+        ->assertUnprocessable()->assertJsonValidationErrors(['languages']);
+
+    $this->actingAs($staff)->postJson('/api/v1/admin/govtcvs/officials', $base + ['languages' => ['العربية', 'الفرنسية']])
+        ->assertCreated()->assertJsonPath('official.languages', ['العربية', 'الفرنسية']);
+});

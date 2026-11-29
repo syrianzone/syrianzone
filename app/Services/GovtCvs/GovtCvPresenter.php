@@ -221,6 +221,12 @@ final class GovtCvPresenter
             ->values()
             ->all();
 
+        // A list, whatever keys a stored row has (the contract documents a list).
+        $languages = [];
+        foreach ($official->languages ?? [] as $language) {
+            $languages[] = (string) $language;
+        }
+
         $cvEntries = [];
         foreach ($official->cvEntries as $entry) {
             $cvEntries[] = $this->cvEntryItem($entry);
@@ -259,7 +265,7 @@ final class GovtCvPresenter
 
         return [
             ...$this->publicCard($official),
-            'languages' => $official->languages ?? [],
+            'languages' => $languages,
             'socials' => JsonMap::of($official->resolvedSocials()),
             'aliases' => $official->aliases->map(fn (GovtOfficialAlias $a) => $this->aliasItem($a))->values()->all(),
             'tenures' => $tenures,

@@ -8169,7 +8169,14 @@ export interface operations {
                                 total_movements: number;
                             };
                             filters: {
-                                [key: string]: string | null;
+                                q: string | null;
+                                status: string | null;
+                                tier: string | null;
+                                institution_id: string | null;
+                                phase: string | null;
+                                cv_completeness: string | null;
+                                end_reason: string | null;
+                                event_kind: string | null;
                             };
                             options: {
                                 cutoff_date: string;
@@ -8619,7 +8626,14 @@ export interface operations {
                                 total_movements: number;
                             };
                             filters: {
-                                [key: string]: string | null;
+                                q: string | null;
+                                status: string | null;
+                                tier: string | null;
+                                institution_id: string | null;
+                                phase: string | null;
+                                cv_completeness: string | null;
+                                end_reason: string | null;
+                                event_kind: string | null;
                             };
                             options: {
                                 cutoff_date: string;

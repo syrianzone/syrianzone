@@ -11793,12 +11793,66 @@
                                                 },
                                                 "filters": {
                                                     "type": "object",
-                                                    "additionalProperties": {
-                                                        "type": [
-                                                            "string",
-                                                            "null"
-                                                        ]
-                                                    }
+                                                    "properties": {
+                                                        "q": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "status": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "tier": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "institution_id": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "phase": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "cv_completeness": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "end_reason": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "event_kind": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "q",
+                                                        "status",
+                                                        "tier",
+                                                        "institution_id",
+                                                        "phase",
+                                                        "cv_completeness",
+                                                        "end_reason",
+                                                        "event_kind"
+                                                    ]
                                                 },
                                                 "options": {
                                                     "type": "object",
@@ -13538,12 +13592,66 @@
                                                 },
                                                 "filters": {
                                                     "type": "object",
-                                                    "additionalProperties": {
-                                                        "type": [
-                                                            "string",
-                                                            "null"
-                                                        ]
-                                                    }
+                                                    "properties": {
+                                                        "q": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "status": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "tier": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "institution_id": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "phase": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "cv_completeness": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "end_reason": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "event_kind": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "q",
+                                                        "status",
+                                                        "tier",
+                                                        "institution_id",
+                                                        "phase",
+                                                        "cv_completeness",
+                                                        "end_reason",
+                                                        "event_kind"
+                                                    ]
                                                 },
                                                 "options": {
                                                     "type": "object",
@@ -17037,8 +17145,7 @@
                                         "items": {
                                             "type": "string",
                                             "maxLength": 64
-                                        },
-                                        "maxItems": 15
+                                        }
                                     },
                                     "portrait_url": {
                                         "type": [
@@ -17407,8 +17514,7 @@
                                         "items": {
                                             "type": "string",
                                             "maxLength": 64
-                                        },
-                                        "maxItems": 15
+                                        }
                                     },
                                     "portrait_url": {
                                         "type": [

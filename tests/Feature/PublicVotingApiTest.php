@@ -13,10 +13,10 @@ test('lists only active polls without user_id', function () {
     Poll::factory()->create(['is_active' => true, 'user_id' => $user->id, 'slug' => 'visible']);
     Poll::factory()->create(['is_active' => false, 'slug' => 'hidden']);
 
-    $response = $this->getJson('/api/v1/polls')->assertOk()->assertJsonCount(1);
+    $response = $this->getJson('/api/v1/polls')->assertOk()->assertJsonCount(1, 'data');
 
-    expect($response->json('0.slug'))->toBe('visible');
-    expect($response->json('0'))->not->toHaveKey('user_id');
+    expect($response->json('data.0.slug'))->toBe('visible');
+    expect($response->json('data.0'))->not->toHaveKey('user_id');
 });
 
 test('shows poll with groups and candidates by slug or id', function () {
@@ -26,13 +26,13 @@ test('shows poll with groups and candidates by slug or id', function () {
 
     $this->getJson('/api/v1/polls/test-poll')
         ->assertOk()
-        ->assertJsonPath('poll.slug', 'test-poll')
-        ->assertJsonCount(1, 'groups')
-        ->assertJsonCount(1, 'candidates');
+        ->assertJsonPath('data.slug', 'test-poll')
+        ->assertJsonCount(1, 'included.groups')
+        ->assertJsonCount(1, 'included.candidates');
 
     $this->getJson("/api/v1/polls/{$poll->id}")
         ->assertOk()
-        ->assertJsonPath('poll.id', $poll->id);
+        ->assertJsonPath('data.id', $poll->id);
 });
 
 test('unknown poll returns 404', function () {
@@ -44,9 +44,9 @@ test('candidates can be filtered by status', function () {
     Candidate::factory()->create(['poll_id' => $poll->id, 'status' => 'active']);
     Candidate::factory()->create(['poll_id' => $poll->id, 'status' => 'archived']);
 
-    $this->getJson('/api/v1/polls/test-poll/candidates')->assertOk()->assertJsonCount(2);
-    $this->getJson('/api/v1/polls/test-poll/candidates?status=active')->assertOk()->assertJsonCount(1);
-    $this->getJson('/api/v1/polls/test-poll/candidates?status=archived')->assertOk()->assertJsonCount(1);
+    $this->getJson('/api/v1/polls/test-poll/candidates')->assertOk()->assertJsonCount(2, 'data');
+    $this->getJson('/api/v1/polls/test-poll/candidates?status=active')->assertOk()->assertJsonCount(1, 'data');
+    $this->getJson('/api/v1/polls/test-poll/candidates?status=archived')->assertOk()->assertJsonCount(1, 'data');
 });
 
 test('scores are scoped to the poll and filterable by date and candidate', function () {
@@ -106,11 +106,11 @@ test('per_page is capped at 1000', function () {
 
     $this->getJson('/api/v1/polls/test-poll/ballots?per_page=5000')
         ->assertOk()
-        ->assertJsonPath('per_page', 1000);
+        ->assertJsonPath('meta.pagination.per_page', 1000);
 
     $this->getJson('/api/v1/polls/test-poll/scores?per_page=0')
         ->assertOk()
-        ->assertJsonPath('per_page', 1);
+        ->assertJsonPath('meta.pagination.per_page', 1);
 });
 
 test('public api is rate limited', function () {

@@ -3837,20 +3837,6 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
-        /** Ballot */
-        Ballot: {
-            id: string;
-            poll_id: string;
-            /** Format: date-time */
-            vote_day: string;
-            voter_key: string;
-            ip_hash: string | null;
-            user_agent: string | null;
-            /** Format: date-time */
-            created_at: string | null;
-            /** Format: date-time */
-            updated_at: string | null;
-        };
         /** Candidate */
         Candidate: {
             id: string;
@@ -3923,17 +3909,6 @@ export interface components {
             created_at: string | null;
             /** Format: date-time */
             updated_at: string | null;
-        };
-        /** DailyScore */
-        DailyScore: {
-            poll_id: string;
-            candidate_id: string;
-            /** Format: date-time */
-            day: string;
-            votes: number;
-            score: number;
-            /** Format: date-time */
-            updated_at: string;
         };
         /** GovApp */
         GovApp: {
@@ -4103,7 +4078,7 @@ export interface components {
             slug: string;
             title: string;
             timezone: string;
-            is_active: number;
+            is_active: boolean;
             /** Format: date-time */
             created_at: string | null;
             /** Format: date-time */
@@ -15094,13 +15069,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        poll: components["schemas"]["Poll"] | unknown;
-                        groups: unknown;
-                        status: unknown;
-                        generated_at: string | unknown;
-                        history: unknown[];
-                    } & {
-                        [key: string]: unknown;
+                        data: {
+                            poll: components["schemas"]["Poll"] | unknown;
+                            groups: unknown;
+                            status: unknown;
+                            generated_at: string | unknown;
+                            history: unknown[];
+                        } & {
+                            [key: string]: unknown;
+                        };
                     };
                 };
             };
@@ -15139,28 +15116,27 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        current_page: number;
-                        data: components["schemas"]["Ballot"][];
-                        first_page_url: string | null;
-                        from: number | null;
-                        last_page_url: string | null;
-                        last_page: number;
-                        /** @description Generated paginator links. */
-                        links: {
-                            url: string | null;
-                            label: string;
-                            active: boolean;
+                        data: {
+                            id: string;
+                            poll_id: string;
+                            vote_day: string;
+                            created_at: string | null;
+                            items: {
+                                id: string;
+                                ballot_id: string;
+                                candidate_id: string;
+                                tier: string;
+                                position: number;
+                            }[];
                         }[];
-                        next_page_url: string | null;
-                        /** @description Base path for paginator generated URLs. */
-                        path: string | null;
-                        /** @description Number of items shown per page. */
-                        per_page: number;
-                        prev_page_url: string | null;
-                        /** @description Number of the last item in the slice. */
-                        to: number | null;
-                        /** @description Total number of items being paginated. */
-                        total: number;
+                        meta: {
+                            pagination: {
+                                current_page: number;
+                                last_page: number;
+                                per_page: number;
+                                total: number;
+                            };
+                        };
                     };
                 };
             };
@@ -15204,7 +15180,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        ok: boolean;
+                        data: null;
                     };
                 };
             };
@@ -20993,7 +20969,17 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Poll"][];
+                    "application/json": {
+                        data: {
+                            id: string;
+                            slug: string;
+                            title: string;
+                            timezone: string | null;
+                            is_active: boolean;
+                            created_at: string | null;
+                            updated_at: string | null;
+                        }[];
+                    };
                 };
             };
             /** @description Too many requests */
@@ -21027,9 +21013,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        poll: components["schemas"]["Poll"];
-                        groups: components["schemas"]["CandidateGroup"][];
-                        candidates: components["schemas"]["Candidate"][];
+                        data: {
+                            id: string;
+                            slug: string;
+                            title: string;
+                            timezone: string | null;
+                            is_active: boolean;
+                            created_at: string | null;
+                            updated_at: string | null;
+                        };
+                        included: {
+                            groups: {
+                                id: string;
+                                poll_id: string;
+                                name: string;
+                                key: string | null;
+                                sort_order: number;
+                                is_default: boolean;
+                            }[];
+                            candidates: {
+                                id: string;
+                                poll_id: string;
+                                candidate_group_id: string | null;
+                                name: string;
+                                title: string | null;
+                                x_handle: string | null;
+                                image_url: string | null;
+                                category: string | null;
+                                sort: number;
+                                status: string;
+                                term_started_at: string | null;
+                                term_ended_at: string | null;
+                                archive_reason: string | null;
+                                successor_id: string | null;
+                            }[];
+                        };
                     };
                 };
             };
@@ -21065,7 +21083,24 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Candidate"][];
+                    "application/json": {
+                        data: {
+                            id: string;
+                            poll_id: string;
+                            candidate_group_id: string | null;
+                            name: string;
+                            title: string | null;
+                            x_handle: string | null;
+                            image_url: string | null;
+                            category: string | null;
+                            sort: number;
+                            status: string;
+                            term_started_at: string | null;
+                            term_ended_at: string | null;
+                            archive_reason: string | null;
+                            successor_id: string | null;
+                        }[];
+                    };
                 };
             };
             422: components["responses"]["ValidationException"];
@@ -21104,28 +21139,20 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        current_page: number;
-                        data: components["schemas"]["DailyScore"][];
-                        first_page_url: string | null;
-                        from: number | null;
-                        last_page_url: string | null;
-                        last_page: number;
-                        /** @description Generated paginator links. */
-                        links: {
-                            url: string | null;
-                            label: string;
-                            active: boolean;
+                        data: {
+                            candidate_id: string;
+                            day: string;
+                            votes: number;
+                            score: number;
                         }[];
-                        next_page_url: string | null;
-                        /** @description Base path for paginator generated URLs. */
-                        path: string | null;
-                        /** @description Number of items shown per page. */
-                        per_page: number;
-                        prev_page_url: string | null;
-                        /** @description Number of the last item in the slice. */
-                        to: number | null;
-                        /** @description Total number of items being paginated. */
-                        total: number;
+                        meta: {
+                            pagination: {
+                                current_page: number;
+                                last_page: number;
+                                per_page: number;
+                                total: number;
+                            };
+                        };
                     };
                 };
             };

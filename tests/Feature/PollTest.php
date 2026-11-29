@@ -9,7 +9,7 @@ test('can list active polls', function () {
     Poll::factory()->create(['is_active' => true]);
     Poll::factory()->create(['is_active' => false]);
 
-    $this->getJson('/api/polls')->assertOk()->assertJsonCount(1);
+    $this->getJson('/api/polls')->assertOk()->assertJsonCount(1, 'data');
 });
 
 test('an authenticated user without polls.edit sees only active polls', function () {
@@ -25,7 +25,7 @@ test('an authenticated user without polls.edit sees only active polls', function
     $this->actingAs(User::factory()->create(['role' => 'user', 'permissions' => []]))
         ->getJson('/api/polls')
         ->assertOk()
-        ->assertJsonCount(1);
+        ->assertJsonCount(1, 'data');
 });
 
 test('a polls editor sees unlaunched polls in the json list', function () {
@@ -35,13 +35,13 @@ test('a polls editor sees unlaunched polls in the json list', function () {
     $this->actingAs(User::factory()->create(['role' => 'user', 'permissions' => ['polls.edit']]))
         ->getJson('/api/polls')
         ->assertOk()
-        ->assertJsonCount(2);
+        ->assertJsonCount(2, 'data');
 });
 
 test('the json list and the page agree on who sees unlaunched polls', function () {
     // The two endpoints serve one list, so assert the agreement directly. They
-    // disagreed until both used canViewInactive(). index() returns a bare array,
-    // not a `data` envelope, hence assertJsonCount rather than ->json('data').
+    // disagreed until both used canViewInactive(). index() answers the list as
+    // `data` (it was a bare array before the envelope).
     Poll::factory()->create(['is_active' => true]);
     Poll::factory()->create(['is_active' => false]);
 
@@ -50,12 +50,12 @@ test('the json list and the page agree on who sees unlaunched polls', function (
     $reader = User::factory()->create(['role' => 'user', 'permissions' => []]);
     $editor = User::factory()->create(['role' => 'user', 'permissions' => ['polls.edit']]);
 
-    $this->actingAs($reader)->getJson('/api/polls')->assertJsonCount(1);
+    $this->actingAs($reader)->getJson('/api/polls')->assertJsonCount(1, 'data');
     $this->actingAs($reader)->get('/polls')->assertInertia(
         fn ($page) => $page->component('Polls/Index')->count('polls', 1)
     );
 
-    $this->actingAs($editor)->getJson('/api/polls')->assertJsonCount(2);
+    $this->actingAs($editor)->getJson('/api/polls')->assertJsonCount(2, 'data');
     $this->actingAs($editor)->get('/polls')->assertInertia(
         fn ($page) => $page->component('Polls/Index')->count('polls', 2)
     );
@@ -66,7 +66,7 @@ test('can show poll by slug', function () {
 
     $this->getJson('/api/polls/test-poll')
         ->assertOk()
-        ->assertJsonPath('poll.slug', 'test-poll');
+        ->assertJsonPath('data.slug', 'test-poll');
 });
 
 test('can show poll by id', function () {
@@ -74,7 +74,7 @@ test('can show poll by id', function () {
 
     $this->getJson("/api/polls/{$poll->id}")
         ->assertOk()
-        ->assertJsonPath('poll.id', $poll->id);
+        ->assertJsonPath('data.id', $poll->id);
 });
 
 test('authenticated user can create poll', function () {
@@ -120,7 +120,7 @@ test('can get leaderboard', function () {
 
     $this->getJson('/api/polls/test/leaderboard')
         ->assertOk()
-        ->assertJsonPath('poll.slug', 'test');
+        ->assertJsonPath('data.poll.slug', 'test');
 });
 
 test('can submit vote', function () {
@@ -137,7 +137,7 @@ test('can submit vote', function () {
             'A' => [['candidateId' => $candidate2->id, 'pos' => 0]],
             'B' => [['candidateId' => $candidate3->id, 'pos' => 0]],
         ],
-    ])->assertOk()->assertJsonPath('ok', true);
+    ])->assertOk()->assertExactJson(['data' => null]);
 
     $this->assertDatabaseHas('ballots', ['poll_id' => $poll->id]);
 });

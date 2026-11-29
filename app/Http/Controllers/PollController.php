@@ -158,7 +158,7 @@ class PollController extends Controller
     {
         // Same gate as renderIndex(): the capability decides the same way
         // wherever the list is served.
-        return $this->canViewInactive($request) ? Poll::all() : Poll::where('is_active', true)->get();
+        return Envelope::make($this->canViewInactive($request) ? Poll::all() : Poll::where('is_active', true)->get());
     }
 
     public function store(Request $request)
@@ -216,13 +216,19 @@ class PollController extends Controller
             $candidatesQuery->where('status', 'active');
         }
 
-        return response()->json([
-            'poll' => $poll,
-            'groups' => $isEditor ? $groups : $groups->where('is_active', true)->values(),
-            'candidates' => $candidatesQuery->get(),
-            'todayScores' => DailyScore::where('poll_id', $poll->id)->where('day', $today)->get(),
-            'voteDay' => $today->toIso8601String(),
-        ]);
+        // The poll is `data`; its categories and candidates are `included`, and
+        // today's scores and the vote day the board counts toward are `meta`.
+        return Envelope::make(
+            $poll,
+            included: [
+                'groups' => $isEditor ? $groups : $groups->where('is_active', true)->values(),
+                'candidates' => $candidatesQuery->get(),
+            ],
+            meta: [
+                'today_scores' => DailyScore::where('poll_id', $poll->id)->where('day', $today)->get(),
+                'vote_day' => $today->toIso8601String(),
+            ],
+        );
     }
 
     public function leaderboard(Request $request, $slug)
@@ -235,7 +241,7 @@ class PollController extends Controller
         $status = PollRules::normalizeStatus($validated['status'] ?? 'active');
         $results = $this->leaderboardPayload($poll, $status);
 
-        $response = response()->json($results);
+        $response = Envelope::make($results);
         // generated_at is part of the cached payload, so the ETag is stable
         // for the cache TTL and a second viewer within 60s gets a 304.
         $response->setEtag(sha1($response->getContent() ?: ''));
@@ -297,7 +303,7 @@ class PollController extends Controller
             $request->header('User-Agent')
         );
 
-        return response()->json(['ok' => true]);
+        return Envelope::make(null);
     }
 
     private function getHistory($pollId, $candidates = null): array

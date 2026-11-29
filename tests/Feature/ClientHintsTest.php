@@ -53,6 +53,10 @@ test('the theme and font come from their cookies, validated against the registry
     expect(hintsFor(cookies: [$theme => 'not-a-theme', $font => 'comic-sans']))
         ->toMatchArray(['theme' => 'system', 'font' => $facts['font']['defaults']['other']]);
 
+    // a cookie the browser could not decode either is the default, not an error
+    expect(hintsFor(cookies: [$theme => '%', $font => '%']))
+        ->toMatchArray(['theme' => 'system', 'font' => $facts['font']['defaults']['other']]);
+
     expect(hintsFor(['CF-IPCountry' => 'SY']))
         ->toMatchArray(['theme' => 'system', 'font' => $facts['font']['defaults']['syrian'], 'syrianIp' => true]);
 });

@@ -116,12 +116,21 @@
                 // The value is what getThemePreference()/getFontPreference()
                 // read (the storage key alone, not the legacy blob); nothing
                 // stored clears the cookie, and the server uses the default.
+                // Never lets the theme and font below go unapplied: a cookie it
+                // cannot decode (`sz_font=%`) counts as unset and is rewritten,
+                // and any other failure only skips the mirroring.
                 function mirrorCookie(name, value) {
-                    var current = document.cookie.match(new RegExp('(?:^|; )' + name + '=([^;]*)'));
-                    if ((current ? decodeURIComponent(current[1]) : null) === value) return;
-                    document.cookie = name + '=' + (value === null ? '' : encodeURIComponent(value)) + '; path=/; samesite=lax'
-                        + (value === null ? '; max-age=0' : '; max-age=31536000')
-                        + (location.protocol === 'https:' ? '; secure' : '');
+                    try {
+                        var current = document.cookie.match(new RegExp('(?:^|; )' + name + '=([^;]*)'));
+                        var stored = null;
+                        if (current) {
+                            try { stored = decodeURIComponent(current[1]); } catch (e) { stored = undefined; }
+                        }
+                        if (stored === value) return;
+                        document.cookie = name + '=' + (value === null ? '' : encodeURIComponent(value)) + '; path=/; samesite=lax'
+                            + (value === null ? '; max-age=0' : '; max-age=31536000')
+                            + (location.protocol === 'https:' ? '; secure' : '');
+                    } catch (e) {}
                 }
                 var root = document.documentElement;
 

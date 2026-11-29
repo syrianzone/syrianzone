@@ -8,6 +8,8 @@ use App\Http\Controllers\GovtCvAdminController;
 use App\Http\Controllers\PlaceAdminController;
 use App\Http\Controllers\PlaceReportController;
 use App\Http\Controllers\PromisesAdminController;
+use App\Http\Controllers\TransitAdminController;
+use App\Http\Controllers\TransitImportController;
 use App\Http\Middleware\AuditAdminWrites;
 use App\Http\Middleware\FirstPartyAdminTransport;
 use Illuminate\Support\Facades\Route;
@@ -220,6 +222,67 @@ Route::prefix('v1/admin')
             Route::post('/place-reports/{id}/resolve', [PlaceReportController::class, 'resolve'])->whereNumber('id')
                 ->middleware('places_admin:places.approve')
                 ->name('api.v1.admin.place-reports.resolve');
+        });
+
+        // Transit (المواصلات): route drafts, published routes, their stops
+        // and geometry, and the import tool. The admin pages (/admin/transit,
+        // /transit/admin) stay in routes/web.php. Writes outside a moderator's
+        // governorate scope are refused by the controller.
+        Route::middleware('transit_admin')->group(function () {
+            Route::get('/route-drafts', [TransitAdminController::class, 'index'])
+                ->middleware('transit_admin:transit.review_drafts')
+                ->name('api.v1.admin.transit.drafts.index');
+            Route::post('/route-drafts/{id}/approve', [TransitAdminController::class, 'approve'])
+                ->middleware('transit_admin:transit.approve')
+                ->name('api.v1.admin.transit.drafts.approve');
+            Route::post('/route-drafts/{id}/reject', [TransitAdminController::class, 'reject'])
+                ->middleware('transit_admin:transit.reject')
+                ->name('api.v1.admin.transit.drafts.reject');
+
+            Route::get('/routes', [TransitAdminController::class, 'getPublishedRoutes'])
+                ->middleware('transit_admin:transit.review_drafts')
+                ->name('api.v1.admin.transit.routes.index');
+            Route::get('/routes/logs', [TransitAdminController::class, 'getLogs'])
+                ->middleware('transit_admin:transit.review_drafts')
+                ->name('api.v1.admin.transit.routes.logs');
+            Route::get('/routes/{id}/geojson', [TransitAdminController::class, 'getRouteGeoJson'])
+                ->middleware('transit_admin:transit.review_drafts')
+                ->name('api.v1.admin.transit.routes.geojson');
+            Route::patch('/routes/{id}/status', [TransitAdminController::class, 'updateRouteStatus'])
+                ->middleware('transit_admin:transit.edit_routes')
+                ->name('api.v1.admin.transit.routes.status');
+            // The POST twin is what the dashboard calls; it stays unnamed, like
+            // every alias, so the contract documents the PATCH.
+            Route::post('/routes/{id}/status', [TransitAdminController::class, 'updateRouteStatus'])
+                ->middleware('transit_admin:transit.edit_routes');
+            Route::put('/routes/{id}', [TransitAdminController::class, 'updateRoute'])
+                ->middleware('transit_admin:transit.edit_routes')
+                ->name('api.v1.admin.transit.routes.update');
+            Route::delete('/routes/{id}', [TransitAdminController::class, 'destroy'])
+                ->middleware('transit_admin:transit.delete_routes')
+                ->name('api.v1.admin.transit.routes.destroy');
+            Route::post('/routes/{id}/move', [TransitAdminController::class, 'moveRoute'])
+                ->middleware('transit_admin:transit.edit_routes')
+                ->name('api.v1.admin.transit.routes.move');
+            Route::post('/routes/combine', [TransitAdminController::class, 'combineRoutes'])
+                ->middleware('transit_admin:transit.edit_routes')
+                ->name('api.v1.admin.transit.routes.combine');
+            Route::post('/routes/split', [TransitAdminController::class, 'splitRoute'])
+                ->middleware('transit_admin:transit.edit_routes')
+                ->name('api.v1.admin.transit.routes.split');
+            Route::get('/routes/{id}/stops', [TransitAdminController::class, 'getRouteStops'])
+                ->middleware('transit_admin:transit.review_drafts')
+                ->name('api.v1.admin.transit.routes.stops');
+            // Preview responses are cached per-mid for an hour, so repeated
+            // reviews are cheap: allow an admin-friendly rate instead of
+            // blocking legitimate retry loops with 429s. The prefix gives the
+            // limit its own counter, apart from the group's.
+            Route::post('/routes/import-preview', [TransitImportController::class, 'preview'])
+                ->middleware(['transit_admin:transit.review_drafts', 'throttle:30,1,transit-import'])
+                ->name('api.v1.admin.transit.import.preview');
+            Route::post('/routes/import-publish', [TransitImportController::class, 'publish'])
+                ->middleware(['transit_admin:transit.edit_routes', 'throttle:30,1,transit-import'])
+                ->name('api.v1.admin.transit.import.publish');
         });
 
         // Promises tracker (عداد الوعود): promises, review queue, speakers,

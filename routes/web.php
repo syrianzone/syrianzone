@@ -42,8 +42,6 @@ use App\Http\Controllers\SiteNavigationAdminController;
 use App\Http\Controllers\SitePopupAdminController;
 use App\Http\Controllers\SyOfficialAdminController;
 use App\Http\Controllers\SyOfficialController;
-use App\Http\Controllers\TransitAdminController;
-use App\Http\Controllers\TransitImportController;
 use App\Http\Controllers\UserSettingsController;
 use App\Models\City;
 use Illuminate\Support\Facades\Route;
@@ -610,46 +608,7 @@ Route::middleware('auth:web,sanctum')->group(function () {
             return Inertia::render('Transit/admin/Index');
         })->middleware('transit_admin:any');
 
-        // Transit admin API. The dashboard and the studio call the
-        // /api/v1/admin/* paths, so that is the only mount.
-        Route::prefix('api/v1/admin')->group(function () {
-            Route::get('/route-drafts', [TransitAdminController::class, 'index'])
-                ->middleware('transit_admin:transit.review_drafts');
-            Route::post('/route-drafts/{id}/approve', [TransitAdminController::class, 'approve'])
-                ->middleware('transit_admin:transit.approve');
-            Route::post('/route-drafts/{id}/reject', [TransitAdminController::class, 'reject'])
-                ->middleware('transit_admin:transit.reject');
-
-            Route::get('/routes', [TransitAdminController::class, 'getPublishedRoutes'])
-                ->middleware('transit_admin:transit.review_drafts');
-            Route::get('/routes/logs', [TransitAdminController::class, 'getLogs'])
-                ->middleware('transit_admin:transit.review_drafts');
-            Route::get('/routes/{id}/geojson', [TransitAdminController::class, 'getRouteGeoJson'])
-                ->middleware('transit_admin:transit.review_drafts');
-            Route::patch('/routes/{id}/status', [TransitAdminController::class, 'updateRouteStatus'])
-                ->middleware('transit_admin:transit.edit_routes');
-            Route::post('/routes/{id}/status', [TransitAdminController::class, 'updateRouteStatus'])
-                ->middleware('transit_admin:transit.edit_routes');
-            Route::put('/routes/{id}', [TransitAdminController::class, 'updateRoute'])
-                ->middleware('transit_admin:transit.edit_routes');
-            Route::delete('/routes/{id}', [TransitAdminController::class, 'destroy'])
-                ->middleware('transit_admin:transit.delete_routes');
-            Route::post('/routes/{id}/move', [TransitAdminController::class, 'moveRoute'])
-                ->middleware('transit_admin:transit.edit_routes');
-            Route::post('/routes/combine', [TransitAdminController::class, 'combineRoutes'])
-                ->middleware('transit_admin:transit.edit_routes');
-            Route::post('/routes/split', [TransitAdminController::class, 'splitRoute'])
-                ->middleware('transit_admin:transit.edit_routes');
-            Route::get('/routes/{id}/stops', [TransitAdminController::class, 'getRouteStops'])
-                ->middleware('transit_admin:transit.review_drafts');
-            // Preview responses are cached per-mid for an hour, so repeated
-            // reviews are cheap: allow an admin-friendly rate instead of
-            // blocking legitimate retry loops with 429s.
-            Route::post('/routes/import-preview', [TransitImportController::class, 'preview'])
-                ->middleware(['transit_admin:transit.review_drafts', 'throttle:30,1']);
-            Route::post('/routes/import-publish', [TransitImportController::class, 'publish'])
-                ->middleware(['transit_admin:transit.edit_routes', 'throttle:30,1']);
-        });
+        // The JSON API lives in routes/admin.php.
     });
 
     // Banning a user is a dashboard action, not a transit one: it is called from

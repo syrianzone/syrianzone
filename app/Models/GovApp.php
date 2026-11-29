@@ -83,7 +83,7 @@ class GovApp extends Model
     /**
      * Return the active public notice banner payload if present and unexpired.
      *
-     * @return array{tone: string, title: string, body: string, expires_at: ?string}|null
+     * @return array{tone: 'destructive'|'warning'|'info', title: string, body: string, expires_at: ?string}|null
      */
     public function activeNotice(): ?array
     {

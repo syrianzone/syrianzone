@@ -262,7 +262,7 @@ class Promise extends Model
      * how long after the statement (`took`). A closed promise with no verdict
      * date shows its state alone (`closed`).
      *
-     * @return array{mode: string, value: int|null}
+     * @return array{mode: 'since'|'left'|'today'|'overdue'|'closed'|'took'|'early'|'ontime'|'late', value: int|null}
      */
     public function counter(?CarbonImmutable $today = null): array
     {

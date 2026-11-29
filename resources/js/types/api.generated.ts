@@ -4324,15 +4324,48 @@ export interface operations {
                             role: string;
                             is_banned: boolean;
                             avatar_url: string | null;
-                            permissions: unknown[];
-                            effective_permissions: unknown[];
-                            /**
-                             * @description Always a JSON object: an empty PHP array would encode as `[]`
-                             *     and a filled one as `{}`, two shapes for one field.
-                             */
-                            permission_scopes: string;
-                            transit_scope: unknown[] | null;
-                            settings: unknown[] | null;
+                            permissions: string[];
+                            effective_permissions: string[];
+                            permission_scopes: {
+                                [key: string]: string[];
+                            };
+                            transit_scope: string[] | null;
+                            settings: {
+                                theme?: string | null;
+                                /** @enum {string|null} */
+                                fontFamily?: "ibm-plex" | "system" | null;
+                                governorate?: string | null;
+                                eventsGovernorate?: string | null;
+                                showWeather?: boolean | null;
+                                showPrayerTimes?: boolean | null;
+                                showEvents?: boolean | null;
+                                useCustomCoords?: boolean | null;
+                                customLat?: number | null;
+                                customLon?: number | null;
+                                muslimCity?: string | null;
+                                muslimMethod?: number | null;
+                                muslimUseCustomCoords?: boolean | null;
+                                muslimLat?: number | null;
+                                muslimLon?: number | null;
+                                prayerLog?: {
+                                    [key: string]: {
+                                        [key: string]: boolean;
+                                    } | null;
+                                } | null;
+                                quranLastPage?: number | null;
+                                quranLastJuz?: number | null;
+                                quranPageAt?: number | null;
+                                quranReciterId?: string | null;
+                                quranRadioBytes?: number | null;
+                                quranRadioSeconds?: number | null;
+                                customLinks?: {
+                                    id: string;
+                                    label?: string | null;
+                                    name?: string | null;
+                                    title?: string | null;
+                                    url: string;
+                                }[] | null;
+                            } | null;
                         };
                     };
                 };
@@ -4424,15 +4457,48 @@ export interface operations {
                         role: string;
                         is_banned: boolean;
                         avatar_url: string | null;
-                        permissions: unknown[];
-                        effective_permissions: unknown[];
-                        /**
-                         * @description Always a JSON object: an empty PHP array would encode as `[]`
-                         *     and a filled one as `{}`, two shapes for one field.
-                         */
-                        permission_scopes: string;
-                        transit_scope: unknown[] | null;
-                        settings: unknown[] | null;
+                        permissions: string[];
+                        effective_permissions: string[];
+                        permission_scopes: {
+                            [key: string]: string[];
+                        };
+                        transit_scope: string[] | null;
+                        settings: {
+                            theme?: string | null;
+                            /** @enum {string|null} */
+                            fontFamily?: "ibm-plex" | "system" | null;
+                            governorate?: string | null;
+                            eventsGovernorate?: string | null;
+                            showWeather?: boolean | null;
+                            showPrayerTimes?: boolean | null;
+                            showEvents?: boolean | null;
+                            useCustomCoords?: boolean | null;
+                            customLat?: number | null;
+                            customLon?: number | null;
+                            muslimCity?: string | null;
+                            muslimMethod?: number | null;
+                            muslimUseCustomCoords?: boolean | null;
+                            muslimLat?: number | null;
+                            muslimLon?: number | null;
+                            prayerLog?: {
+                                [key: string]: {
+                                    [key: string]: boolean;
+                                } | null;
+                            } | null;
+                            quranLastPage?: number | null;
+                            quranLastJuz?: number | null;
+                            quranPageAt?: number | null;
+                            quranReciterId?: string | null;
+                            quranRadioBytes?: number | null;
+                            quranRadioSeconds?: number | null;
+                            customLinks?: {
+                                id: string;
+                                label?: string | null;
+                                name?: string | null;
+                                title?: string | null;
+                                url: string;
+                            }[] | null;
+                        } | null;
                     };
                 };
             };
@@ -4560,15 +4626,48 @@ export interface operations {
                             role: string;
                             is_banned: boolean;
                             avatar_url: string | null;
-                            permissions: unknown[];
-                            effective_permissions: unknown[];
-                            /**
-                             * @description Always a JSON object: an empty PHP array would encode as `[]`
-                             *     and a filled one as `{}`, two shapes for one field.
-                             */
-                            permission_scopes: string;
-                            transit_scope: unknown[] | null;
-                            settings: unknown[] | null;
+                            permissions: string[];
+                            effective_permissions: string[];
+                            permission_scopes: {
+                                [key: string]: string[];
+                            };
+                            transit_scope: string[] | null;
+                            settings: {
+                                theme?: string | null;
+                                /** @enum {string|null} */
+                                fontFamily?: "ibm-plex" | "system" | null;
+                                governorate?: string | null;
+                                eventsGovernorate?: string | null;
+                                showWeather?: boolean | null;
+                                showPrayerTimes?: boolean | null;
+                                showEvents?: boolean | null;
+                                useCustomCoords?: boolean | null;
+                                customLat?: number | null;
+                                customLon?: number | null;
+                                muslimCity?: string | null;
+                                muslimMethod?: number | null;
+                                muslimUseCustomCoords?: boolean | null;
+                                muslimLat?: number | null;
+                                muslimLon?: number | null;
+                                prayerLog?: {
+                                    [key: string]: {
+                                        [key: string]: boolean;
+                                    } | null;
+                                } | null;
+                                quranLastPage?: number | null;
+                                quranLastJuz?: number | null;
+                                quranPageAt?: number | null;
+                                quranReciterId?: string | null;
+                                quranRadioBytes?: number | null;
+                                quranRadioSeconds?: number | null;
+                                customLinks?: {
+                                    id: string;
+                                    label?: string | null;
+                                    name?: string | null;
+                                    title?: string | null;
+                                    url: string;
+                                }[] | null;
+                            } | null;
                         };
                     };
                 };
@@ -4620,15 +4719,48 @@ export interface operations {
                         role: string;
                         is_banned: boolean;
                         avatar_url: string | null;
-                        permissions: unknown[];
-                        effective_permissions: unknown[];
-                        /**
-                         * @description Always a JSON object: an empty PHP array would encode as `[]`
-                         *     and a filled one as `{}`, two shapes for one field.
-                         */
-                        permission_scopes: string;
-                        transit_scope: unknown[] | null;
-                        settings: unknown[] | null;
+                        permissions: string[];
+                        effective_permissions: string[];
+                        permission_scopes: {
+                            [key: string]: string[];
+                        };
+                        transit_scope: string[] | null;
+                        settings: {
+                            theme?: string | null;
+                            /** @enum {string|null} */
+                            fontFamily?: "ibm-plex" | "system" | null;
+                            governorate?: string | null;
+                            eventsGovernorate?: string | null;
+                            showWeather?: boolean | null;
+                            showPrayerTimes?: boolean | null;
+                            showEvents?: boolean | null;
+                            useCustomCoords?: boolean | null;
+                            customLat?: number | null;
+                            customLon?: number | null;
+                            muslimCity?: string | null;
+                            muslimMethod?: number | null;
+                            muslimUseCustomCoords?: boolean | null;
+                            muslimLat?: number | null;
+                            muslimLon?: number | null;
+                            prayerLog?: {
+                                [key: string]: {
+                                    [key: string]: boolean;
+                                } | null;
+                            } | null;
+                            quranLastPage?: number | null;
+                            quranLastJuz?: number | null;
+                            quranPageAt?: number | null;
+                            quranReciterId?: string | null;
+                            quranRadioBytes?: number | null;
+                            quranRadioSeconds?: number | null;
+                            customLinks?: {
+                                id: string;
+                                label?: string | null;
+                                name?: string | null;
+                                title?: string | null;
+                                url: string;
+                            }[] | null;
+                        } | null;
                     };
                 };
             };
@@ -6063,15 +6195,48 @@ export interface operations {
                             role: string;
                             is_banned: boolean;
                             avatar_url: string | null;
-                            permissions: unknown[];
-                            effective_permissions: unknown[];
-                            /**
-                             * @description Always a JSON object: an empty PHP array would encode as `[]`
-                             *     and a filled one as `{}`, two shapes for one field.
-                             */
-                            permission_scopes: string;
-                            transit_scope: unknown[] | null;
-                            settings: unknown[] | null;
+                            permissions: string[];
+                            effective_permissions: string[];
+                            permission_scopes: {
+                                [key: string]: string[];
+                            };
+                            transit_scope: string[] | null;
+                            settings: {
+                                theme?: string | null;
+                                /** @enum {string|null} */
+                                fontFamily?: "ibm-plex" | "system" | null;
+                                governorate?: string | null;
+                                eventsGovernorate?: string | null;
+                                showWeather?: boolean | null;
+                                showPrayerTimes?: boolean | null;
+                                showEvents?: boolean | null;
+                                useCustomCoords?: boolean | null;
+                                customLat?: number | null;
+                                customLon?: number | null;
+                                muslimCity?: string | null;
+                                muslimMethod?: number | null;
+                                muslimUseCustomCoords?: boolean | null;
+                                muslimLat?: number | null;
+                                muslimLon?: number | null;
+                                prayerLog?: {
+                                    [key: string]: {
+                                        [key: string]: boolean;
+                                    } | null;
+                                } | null;
+                                quranLastPage?: number | null;
+                                quranLastJuz?: number | null;
+                                quranPageAt?: number | null;
+                                quranReciterId?: string | null;
+                                quranRadioBytes?: number | null;
+                                quranRadioSeconds?: number | null;
+                                customLinks?: {
+                                    id: string;
+                                    label?: string | null;
+                                    name?: string | null;
+                                    title?: string | null;
+                                    url: string;
+                                }[] | null;
+                            } | null;
                         } | null;
                     };
                 };
@@ -7529,12 +7694,11 @@ export interface operations {
                             requirements: unknown[];
                             faqs: unknown[];
                             notice: {
-                                /** @constant */
-                                tone: "warning";
+                                /** @enum {string} */
+                                tone: "destructive" | "warning" | "info";
                                 title: string;
                                 body: string;
-                                /** @enum {string|null} */
-                                expires_at: "" | null;
+                                expires_at: string | null;
                             } | null;
                             verified_at: string | null;
                             updated_at: string | null;
@@ -14528,7 +14692,7 @@ export interface operations {
                             originalDeadlineDate: string | null;
                             originalDeadlineWording: string | null;
                             postponedCount: number;
-                            relatedPromiseIds: unknown[];
+                            relatedPromiseIds: string[];
                             targetValue: number | null;
                             targetUnit: string | null;
                             baselineValue: number | null;
@@ -14681,7 +14845,7 @@ export interface operations {
                             originalDeadlineDate: string | null;
                             originalDeadlineWording: string | null;
                             postponedCount: number;
-                            relatedPromiseIds: unknown[];
+                            relatedPromiseIds: string[];
                             targetValue: number | null;
                             targetUnit: string | null;
                             baselineValue: number | null;
@@ -14832,7 +14996,7 @@ export interface operations {
                             originalDeadlineDate: string | null;
                             originalDeadlineWording: string | null;
                             postponedCount: number;
-                            relatedPromiseIds: unknown[];
+                            relatedPromiseIds: string[];
                             targetValue: number | null;
                             targetUnit: string | null;
                             baselineValue: number | null;
@@ -14935,7 +15099,7 @@ export interface operations {
                             originalDeadlineDate: string | null;
                             originalDeadlineWording: string | null;
                             postponedCount: number;
-                            relatedPromiseIds: unknown[];
+                            relatedPromiseIds: string[];
                             targetValue: number | null;
                             targetUnit: string | null;
                             baselineValue: number | null;
@@ -15052,7 +15216,7 @@ export interface operations {
                             originalDeadlineDate: string | null;
                             originalDeadlineWording: string | null;
                             postponedCount: number;
-                            relatedPromiseIds: unknown[];
+                            relatedPromiseIds: string[];
                             targetValue: number | null;
                             targetUnit: string | null;
                             baselineValue: number | null;
@@ -15169,7 +15333,7 @@ export interface operations {
                             originalDeadlineDate: string | null;
                             originalDeadlineWording: string | null;
                             postponedCount: number;
-                            relatedPromiseIds: unknown[];
+                            relatedPromiseIds: string[];
                             targetValue: number | null;
                             targetUnit: string | null;
                             baselineValue: number | null;
@@ -15272,7 +15436,7 @@ export interface operations {
                             originalDeadlineDate: string | null;
                             originalDeadlineWording: string | null;
                             postponedCount: number;
-                            relatedPromiseIds: unknown[];
+                            relatedPromiseIds: string[];
                             targetValue: number | null;
                             targetUnit: string | null;
                             baselineValue: number | null;
@@ -15373,7 +15537,7 @@ export interface operations {
                             originalDeadlineDate: string | null;
                             originalDeadlineWording: string | null;
                             postponedCount: number;
-                            relatedPromiseIds: unknown[];
+                            relatedPromiseIds: string[];
                             targetValue: number | null;
                             targetUnit: string | null;
                             baselineValue: number | null;
@@ -15474,7 +15638,7 @@ export interface operations {
                             originalDeadlineDate: string | null;
                             originalDeadlineWording: string | null;
                             postponedCount: number;
-                            relatedPromiseIds: unknown[];
+                            relatedPromiseIds: string[];
                             targetValue: number | null;
                             targetUnit: string | null;
                             baselineValue: number | null;
@@ -15581,7 +15745,7 @@ export interface operations {
                             originalDeadlineDate: string | null;
                             originalDeadlineWording: string | null;
                             postponedCount: number;
-                            relatedPromiseIds: unknown[];
+                            relatedPromiseIds: string[];
                             targetValue: number | null;
                             targetUnit: string | null;
                             baselineValue: number | null;
@@ -16256,42 +16420,9 @@ export interface operations {
                             daysLeft: number | null;
                             daysSince: number;
                             counter: {
-                                /** @constant */
-                                mode: "early";
-                                value: number;
-                            } | {
-                                /** @constant */
-                                mode: "ontime";
-                                value: null;
-                            } | {
-                                /** @constant */
-                                mode: "late";
-                                value: number;
-                            } | {
-                                /** @constant */
-                                mode: "took";
-                                value: unknown;
-                            } | {
-                                /** @constant */
-                                mode: "closed";
-                                value: null;
-                            } | {
-                                /** @constant */
-                                mode: "since";
-                                value: number;
-                            } | {
-                                /** @constant */
-                                mode: "left";
+                                /** @enum {string} */
+                                mode: "since" | "left" | "today" | "overdue" | "closed" | "took" | "early" | "ontime" | "late";
                                 value: number | null;
-                            } | {
-                                /** @constant */
-                                mode: "today";
-                                /** @constant */
-                                value: 0;
-                            } | {
-                                /** @constant */
-                                mode: "overdue";
-                                value: number;
                             };
                             keptLate: boolean;
                             resolvedAt: string | null;
@@ -19192,7 +19323,42 @@ export interface operations {
                     "application/json": {
                         /** @constant */
                         status: "ok";
-                        settings: unknown[] | null;
+                        settings: {
+                            theme?: string | null;
+                            /** @enum {string|null} */
+                            fontFamily?: "ibm-plex" | "system" | null;
+                            governorate?: string | null;
+                            eventsGovernorate?: string | null;
+                            showWeather?: boolean | null;
+                            showPrayerTimes?: boolean | null;
+                            showEvents?: boolean | null;
+                            useCustomCoords?: boolean | null;
+                            customLat?: number | null;
+                            customLon?: number | null;
+                            muslimCity?: string | null;
+                            muslimMethod?: number | null;
+                            muslimUseCustomCoords?: boolean | null;
+                            muslimLat?: number | null;
+                            muslimLon?: number | null;
+                            prayerLog?: {
+                                [key: string]: {
+                                    [key: string]: boolean;
+                                } | null;
+                            } | null;
+                            quranLastPage?: number | null;
+                            quranLastJuz?: number | null;
+                            quranPageAt?: number | null;
+                            quranReciterId?: string | null;
+                            quranRadioBytes?: number | null;
+                            quranRadioSeconds?: number | null;
+                            customLinks?: {
+                                id: string;
+                                label?: string | null;
+                                name?: string | null;
+                                title?: string | null;
+                                url: string;
+                            }[] | null;
+                        } | null;
                     };
                 };
             };
@@ -19250,8 +19416,10 @@ export interface operations {
                             is_banned: boolean;
                             avatar_url: string | null;
                             permissions: unknown[];
-                            effective_permissions: unknown[];
-                            permission_scopes: unknown[] | null;
+                            effective_permissions: string[];
+                            permission_scopes: {
+                                [key: string]: string[];
+                            } | null;
                             transit_scope: unknown[];
                             created_at: string | null;
                             deleted_at: string | null;
@@ -19317,8 +19485,10 @@ export interface operations {
                             is_banned: boolean;
                             avatar_url: string | null;
                             permissions: unknown[];
-                            effective_permissions: unknown[];
-                            permission_scopes: unknown[] | null;
+                            effective_permissions: string[];
+                            permission_scopes: {
+                                [key: string]: string[];
+                            } | null;
                             transit_scope: unknown[];
                             created_at: string | null;
                             deleted_at: string | null;
@@ -19424,8 +19594,10 @@ export interface operations {
                             is_banned: boolean;
                             avatar_url: string | null;
                             permissions: unknown[];
-                            effective_permissions: unknown[];
-                            permission_scopes: unknown[] | null;
+                            effective_permissions: string[];
+                            permission_scopes: {
+                                [key: string]: string[];
+                            } | null;
                             transit_scope: unknown[];
                             created_at: string | null;
                             deleted_at: string | null;

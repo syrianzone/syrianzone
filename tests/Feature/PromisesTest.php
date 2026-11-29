@@ -197,6 +197,37 @@ test('voting closes once a verdict is set', function () {
         ->assertStatus(409);
 });
 
+test('a mobile token votes as its account, not as a guest device', function () {
+    $user = User::factory()->create();
+    $promise = Promise::factory()->published()->create();
+    $token = $user->createToken('Phone', ['mobile'])->plainTextToken;
+
+    // No device id: a guest would be refused, the account is enough.
+    $this->withToken($token)
+        ->postJson("/api/v1/promises/{$promise->number}/vote", ['believes' => true])
+        ->assertOk()->assertJson(['votes' => ['yes' => 1, 'no' => 0]]);
+
+    // The same account on the web changes the same vote instead of adding one.
+    app('auth')->forgetGuards();
+    $this->withoutToken()->actingAs($user)
+        ->postJson("/api/v1/promises/{$promise->number}/vote", ['believes' => false, 'device_id' => 'browser-1'])
+        ->assertOk()->assertJson(['votes' => ['yes' => 0, 'no' => 1]]);
+
+    expect(PromiseVote::count())->toBe(1);
+});
+
+test('a mobile token is throttled per account, not by the shared guest IP limit', function () {
+    $promise = Promise::factory()->published()->create();
+    $token = User::factory()->create()->createToken('Phone', ['mobile'])->plainTextToken;
+
+    // Guests get 30 votes a minute per IP; an account gets 60.
+    foreach (range(1, 31) as $i) {
+        $this->withToken($token)
+            ->postJson("/api/v1/promises/{$promise->number}/vote", ['believes' => $i % 2 === 0])
+            ->assertOk();
+    }
+});
+
 test('the list carries each promise\'s tally, and a vote shows up despite the cached index', function () {
     $open = Promise::factory()->published()->create();
     $settled = Promise::factory()->published()->create(['status' => 'fulfilled']);

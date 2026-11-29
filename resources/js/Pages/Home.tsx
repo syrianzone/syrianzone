@@ -272,13 +272,16 @@ export default function Home() {
         <MainLayout>
             <h1 className="sr-only">المساحة السورية</h1>
             <div className="text-foreground transition-colors" dir="rtl">
-                {/* Single Unified Top Bar (h-14) — Desktop + Mobile */}
-                <header className="sticky top-0 z-40 border-b border-border/70 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80">
+                {/* Single Unified Top Bar — Desktop + Mobile. Its rows and logo
+                    match the shared Navbar (h-16 row + border = `--sz-navbar-h`,
+                    logo h-8 sm:h-10), so going between the homepage and any
+                    other page does not resize the header or move the content. */}
+                <header className="sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80">
                     {/* Desktop row */}
-                    <div className="mx-auto hidden h-14 max-w-[76rem] items-center justify-between gap-3 px-4 md:px-8 lg:flex">
+                    <div className="mx-auto hidden h-16 max-w-[76rem] items-center justify-between gap-3 px-4 md:px-8 lg:flex">
                         <div className="flex min-w-0 flex-1 items-center gap-3">
                             <Link href="/" className="flex shrink-0 items-center">
-                                <Logo className="h-8 w-auto" title="المساحة السورية" />
+                                <Logo className="h-10 w-auto" title="المساحة السورية" />
                             </Link>
 
                             {/* Lightweight search trigger — opens GlobalCommandPalette lazily */}
@@ -344,26 +347,32 @@ export default function Home() {
                             )}
                         </div>
 
-                        <div className="flex shrink-0 items-center gap-1">
+                        {/* Same controls, sizes and spacing as the Navbar's (page
+                            settings button, divider, account), so they stay put. */}
+                        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
                             <AppearanceMenu />
                             <Button
                                 variant="ghost"
                                 size="icon"
-                                className="h-9 w-9"
+                                className="h-9 w-9 sm:h-10 sm:w-10"
                                 onClick={() => setSettingsOpen(true)}
                                 title="الإعدادات"
                                 aria-label="الإعدادات"
                             >
-                                <Settings className="h-4.5 w-4.5" aria-hidden="true" />
+                                <Settings className="h-5 w-5" aria-hidden="true" />
                             </Button>
-                            <div className="mx-0.5 h-5 w-px shrink-0 bg-border" aria-hidden="true" />
+                            <div className="h-6 w-px shrink-0 bg-border" aria-hidden="true" />
                             {user ? (
                                 <UserNav />
                             ) : (
-                                <Button variant="outline" size="sm" asChild className="h-9 gap-2">
-                                    <a href="/auth/google" className="flex items-center gap-2">
+                                <Button
+                                    variant="outline"
+                                    asChild
+                                    className="h-9 w-9 gap-2 px-0 sm:h-10 sm:w-10 xl:w-auto xl:px-4"
+                                >
+                                    <a href="/auth/google" aria-label="تسجيل الدخول" className="flex items-center gap-2">
                                         <GoogleMark />
-                                        <span>تسجيل الدخول</span>
+                                        <span className="sr-only xl:not-sr-only">تسجيل الدخول</span>
                                     </a>
                                 </Button>
                             )}
@@ -371,16 +380,16 @@ export default function Home() {
                     </div>
 
                     {/* Mobile row: [Settings] · [Logo] · [AppearanceMenu · UserNav] */}
-                    <div className="relative mx-auto flex h-14 items-center justify-between px-4 md:px-8 lg:hidden">
+                    <div className="relative mx-auto flex h-16 items-center justify-between px-4 md:px-8 lg:hidden">
                         <Button
                             variant="ghost"
                             size="icon"
-                            className="h-9 w-9"
+                            className="h-9 w-9 sm:h-10 sm:w-10"
                             onClick={() => setSettingsOpen(true)}
                             title="الإعدادات"
                             aria-label="الإعدادات"
                         >
-                            <Settings className="h-5 w-5" aria-hidden="true" />
+                            <Settings className="h-5 w-5 sm:h-6 sm:w-6" aria-hidden="true" />
                         </Button>
 
                         <div className="pointer-events-none absolute inset-x-0 flex justify-center">
@@ -388,16 +397,17 @@ export default function Home() {
                                 href="/"
                                 className="pointer-events-auto flex items-center"
                             >
-                                <Logo className="h-7 w-auto" title="المساحة السورية" />
+                                <Logo className="h-8 w-auto sm:h-10" title="المساحة السورية" />
                             </Link>
                         </div>
 
-                        <div className="flex items-center gap-1">
+                        <div className="flex items-center gap-1.5 sm:gap-2">
                             <AppearanceMenu />
+                            <div className="h-6 w-px shrink-0 bg-border" aria-hidden="true" />
                             {user ? (
                                 <UserNav />
                             ) : (
-                                <Button variant="outline" size="icon" asChild className="h-9 w-9">
+                                <Button variant="outline" size="icon" asChild className="h-9 w-9 sm:h-10 sm:w-10">
                                     <a href="/auth/google" aria-label="تسجيل الدخول">
                                         <GoogleMark />
                                     </a>

@@ -1,6 +1,7 @@
 <?php
 
 use App\Exceptions\ActionNotAllowed;
+use App\Http\Middleware\ModuleCapabilityGuard;
 use App\Models\Place;
 use App\Models\User;
 use App\Services\Places\PlaceMergeService;
@@ -115,7 +116,10 @@ it('refuses an unpublish before it resolves the reports', function () {
     $place = ownedPlace(status: 'approved');
     $report = $place->reports()->create(['reason' => 'closed', 'status' => 'open', 'user_id' => User::factory()->create()->id]);
 
-    $this->actingAs(capabilityUser('places.review'))
+    // The route's own capability tag would refuse first; lift it so the
+    // controller's check is the one under test.
+    $this->withoutMiddleware(ModuleCapabilityGuard::class)
+        ->actingAs(capabilityUser('places.review'))
         ->postJson("/api/v1/admin/place-reports/{$report->id}/resolve", ['action' => 'unpublish'])
         ->assertForbidden();
 

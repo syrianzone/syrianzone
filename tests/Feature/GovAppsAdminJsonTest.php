@@ -28,6 +28,8 @@ it('returns a created app as data, multipart with its icon', function () {
         ->withHeaders(['Accept' => 'application/json'])
         ->post('/api/v1/admin/govapps', [
             'id' => 'sham-cash', 'name' => 'Sham Cash', 'name_ar' => 'شام كاش', 'is_active' => '1',
+            'features' => ['تحويل', 'دفع'], 'faqs' => [['q' => 'سؤال؟', 'a' => 'جواب.']],
+            'notice' => ['tone' => 'warning', 'title' => 'تنبيه', 'body' => 'نص التنبيه'],
             'links' => ['android' => 'https://play.google.com/store/apps/details?id=x'],
             'icon_file' => UploadedFile::fake()->image('icon.png', 256, 256),
         ])
@@ -35,6 +37,10 @@ it('returns a created app as data, multipart with its icon', function () {
 
     expect($res->json('data.id'))->toBe('sham-cash')
         ->and($res->json('meta.message'))->toBe('تم إضافة التطبيق الحكومي بنجاح');
+
+    // The stored row, with its keyed links, matches the documented contract.
+    expect($res->json('data.links'))->toBe(['android' => 'https://play.google.com/store/apps/details?id=x']);
+    assertMatchesContract($res, 'POST', '/v1/admin/govapps');
 });
 
 it('returns an updated app as data through the POST + _method form the dialog sends', function () {
@@ -46,6 +52,8 @@ it('returns an updated app as data through the POST + _method form the dialog se
         ->assertOk();
 
     expect($res->json('data.name_ar'))->toBe('اسم جديد');
+    // The POST + _method form lands on the documented PUT.
+    assertMatchesContract($res, 'PUT', '/v1/admin/govapps/{id}');
 });
 
 it('returns null data for a delete, and a 422 for a bad create', function () {

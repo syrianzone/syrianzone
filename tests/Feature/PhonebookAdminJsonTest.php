@@ -28,10 +28,15 @@ it('returns a created and an updated entry as data', function () {
 
     $id = $created->json('data.id');
     expect($id)->not->toBeNull()->and($created->json('meta.message'))->toBe('تم إضافة الرقم بنجاح');
+    assertMatchesContract($created, 'POST', '/v1/admin/phonebook/entries');
 
     $this->actingAs($this->admin)->postJson("/api/v1/admin/phonebook/entries/{$id}", [
         'category_id' => 'emergency', 'name_ar' => 'الإسعاف السريع', 'number' => '110',
     ])->assertOk()->assertJsonPath('data.name_ar', 'الإسعاف السريع');
+
+    $toggled = $this->actingAs($this->admin)->postJson("/api/v1/admin/phonebook/entries/{$id}/toggle")->assertOk();
+    // The POST the page sends is the twin of the documented PATCH.
+    assertMatchesContract($toggled, 'PATCH', '/v1/admin/phonebook/entries/{id}/toggle');
 });
 
 it('returns a toggled entry with its new visibility, and null data for deletes', function () {

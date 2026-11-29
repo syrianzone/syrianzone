@@ -78,7 +78,8 @@ class PhonebookAdminController extends Controller
             'is_active' => 'boolean',
         ]);
 
-        return $this->done($request, 'تم إضافة الرقم بنجاح', $this->directory->createEntry($validated), 201);
+        // fresh(): the row as stored, defaults included.
+        return $this->done($request, 'تم إضافة الرقم بنجاح', $this->directory->createEntry($validated)->fresh(), 201);
     }
 
     /**

@@ -68,7 +68,9 @@ class GovAppsAdminController extends Controller
             $request->file('icon_file'),
         );
 
-        return $this->done($request, 'تم إضافة التطبيق الحكومي بنجاح', $app, 201);
+        // fresh(): the row as stored, with the columns this request left to
+        // their database defaults.
+        return $this->done($request, 'تم إضافة التطبيق الحكومي بنجاح', $app->fresh(), 201);
     }
 
     public function update(Request $request, string $id): JsonResponse|RedirectResponse

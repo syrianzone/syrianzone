@@ -2,6 +2,7 @@
 
 namespace App\Http\Responses;
 
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Http\JsonResponse;
 
 /**
@@ -45,5 +46,34 @@ final class Envelope
         }
 
         return response()->json($body + $legacy, $status);
+    }
+
+    /**
+     * A page of a list: the rows are `data` and the position is
+     * `meta.pagination`.
+     *
+     * Laravel's paginator JSON already put the rows under `data`, so the old
+     * top-level keys (current_page, last_page, per_page, total, links, ...)
+     * stay beside it for one release, as `legacy` does for other endpoints.
+     *
+     * @param  array<string, mixed>  $included
+     * @param  array<string, mixed>  $meta
+     */
+    public static function paginated(LengthAwarePaginator $page, array $included = [], array $meta = []): JsonResponse
+    {
+        $legacy = $page->toArray();
+        unset($legacy['data']);
+
+        return self::make(
+            $page->items(),
+            included: $included,
+            meta: ['pagination' => [
+                'current_page' => $page->currentPage(),
+                'last_page' => $page->lastPage(),
+                'per_page' => $page->perPage(),
+                'total' => $page->total(),
+            ]] + $meta,
+            legacy: $legacy,
+        );
     }
 }

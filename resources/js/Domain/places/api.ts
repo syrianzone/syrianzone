@@ -1,4 +1,4 @@
-import { api as client, API_V1 } from '@/Lib/api';
+import { api as client, API_V1, dataOf, pageOf, type ApiEnvelope, type PaginatedEnvelope } from '@/Lib/api';
 import type {
   GeoSuggestion,
   AdminPlace,
@@ -114,23 +114,23 @@ export const api = {
   },
 
   async adminListReports(status: PlaceReportStatus | 'all', page?: number): Promise<Paginated<AdminPlaceReport>> {
-    return client.get(`${API_V1}/admin/place-reports`, { params: { status, page } });
+    return pageOf(await client.get<PaginatedEnvelope<AdminPlaceReport>>(`${API_V1}/admin/place-reports`, { params: { status, page } }));
   },
 
   async adminResolveReport(id: number, action: 'dismiss' | 'unpublish'): Promise<{ id: number; status: PlaceReportStatus }> {
-    return client.post(`${API_V1}/admin/place-reports/${id}/resolve`, { action });
+    return dataOf(await client.post<ApiEnvelope<{ id: number; status: PlaceReportStatus }>>(`${API_V1}/admin/place-reports/${id}/resolve`, { action }));
   },
 
   async adminListPlaces(status: 'pending' | 'approved' | 'rejected' | 'all', page?: number): Promise<Paginated<AdminPlace>> {
-    return client.get(`${API_V1}/admin/places`, { params: { status, page } });
+    return pageOf(await client.get<PaginatedEnvelope<AdminPlace>>(`${API_V1}/admin/places`, { params: { status, page } }));
   },
 
   async adminApprove(id: number): Promise<{ id: number; status: string }> {
-    return client.post(`${API_V1}/admin/places/${id}/approve`);
+    return dataOf(await client.post<ApiEnvelope<{ id: number; status: string }>>(`${API_V1}/admin/places/${id}/approve`));
   },
 
   async adminReject(id: number, reason: string | null): Promise<{ id: number; status: string }> {
-    return client.post(`${API_V1}/admin/places/${id}/reject`, { reason });
+    return dataOf(await client.post<ApiEnvelope<{ id: number; status: string }>>(`${API_V1}/admin/places/${id}/reject`, { reason }));
   },
 
   async adminDeletePlace(id: number): Promise<void> {
@@ -138,13 +138,13 @@ export const api = {
   },
 
   async adminUpdatePlace(id: number, data: Partial<Pick<AdminPlace, 'name' | 'category' | 'description' | 'lat' | 'lng'>>): Promise<AdminPlace> {
-    return client.patch(`${API_V1}/admin/places/${id}`, data);
+    return dataOf(await client.patch<ApiEnvelope<AdminPlace>>(`${API_V1}/admin/places/${id}`, data));
   },
 
   async adminAddPhoto(placeId: number, file: File): Promise<{ id: number; thumb_url: string; display_url: string; sort: number }> {
     const form = new FormData();
     form.append('photo', file);
-    return client.post(`${API_V1}/admin/places/${placeId}/photos`, form);
+    return dataOf(await client.post<ApiEnvelope<{ id: number; thumb_url: string; display_url: string; sort: number }>>(`${API_V1}/admin/places/${placeId}/photos`, form));
   },
 
   async adminDeletePhoto(photoId: number): Promise<void> {
@@ -152,13 +152,13 @@ export const api = {
   },
 
   async adminRotatePhoto(photoId: number): Promise<{ id: number; thumb_url: string; display_url: string }> {
-    return client.post(`${API_V1}/admin/place-photos/${photoId}/rotate`);
+    return dataOf(await client.post<ApiEnvelope<{ id: number; thumb_url: string; display_url: string }>>(`${API_V1}/admin/place-photos/${photoId}/rotate`));
   },
 
   async adminReplacePhoto(photoId: number, file: File): Promise<{ id: number; thumb_url: string; display_url: string }> {
     const form = new FormData();
     form.append('photo', file);
-    return client.post(`${API_V1}/admin/place-photos/${photoId}/replace`, form);
+    return dataOf(await client.post<ApiEnvelope<{ id: number; thumb_url: string; display_url: string }>>(`${API_V1}/admin/place-photos/${photoId}/replace`, form));
   },
 
   // Hotels (HalaSyria)

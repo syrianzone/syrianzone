@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { apiErrorMessage, apiErrorStatus, apiFieldErrors } from './api';
+import { apiErrorMessage, apiErrorStatus, apiFieldErrors, dataOf, pageOf, type PaginatedEnvelope } from './api';
 
 function axiosError(status: number, data: unknown, headers: Record<string, string> = {}) {
   return {
@@ -108,4 +108,28 @@ describe('apiFieldErrors', () => {
         expect(apiFieldErrors(axiosError(500, { message: 'خطأ' }))).toEqual({});
         expect(apiFieldErrors(null)).toEqual({});
     });
+});
+
+describe('pageOf', () => {
+  it('reads the position from meta.pagination', () => {
+    const page = pageOf({ data: [1, 2], meta: { pagination: { current_page: 2, last_page: 5, per_page: 2, total: 9 } } });
+
+    expect(page).toEqual({ data: [1, 2], current_page: 2, last_page: 5, per_page: 2, total: 9 });
+  });
+
+  it('falls back to the bare paginator keys an older release sends', () => {
+    const legacy = { data: ['a'], current_page: 3, last_page: 3, per_page: 20, total: 41 } as unknown as PaginatedEnvelope<string>;
+
+    expect(pageOf(legacy)).toEqual({ data: ['a'], current_page: 3, last_page: 3, per_page: 20, total: 41 });
+  });
+});
+
+describe('dataOf', () => {
+  it('unwraps the envelope', () => {
+    expect(dataOf({ data: { id: 1, status: 'approved' } })).toEqual({ id: 1, status: 'approved' });
+  });
+
+  it('passes through the bare object an older release sends', () => {
+    expect(dataOf({ id: 1, status: 'approved' })).toEqual({ id: 1, status: 'approved' });
+  });
 });

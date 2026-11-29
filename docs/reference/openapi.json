@@ -23989,7 +23989,25 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/LengthAwarePaginator"
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "additionalProperties": {
+                                                "type": "string"
+                                            }
+                                        },
+                                        "included": {
+                                            "type": "string"
+                                        },
+                                        "meta": {
+                                            "type": "array",
+                                            "items": {}
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
                                 }
                             }
                         }
@@ -24051,17 +24069,25 @@
                                 "schema": {
                                     "type": "object",
                                     "properties": {
-                                        "id": {
-                                            "type": "integer"
-                                        },
-                                        "status": {
-                                            "type": "string",
-                                            "const": "approved"
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "id": {
+                                                    "type": "integer"
+                                                },
+                                                "status": {
+                                                    "type": "string",
+                                                    "const": "approved"
+                                                }
+                                            },
+                                            "required": [
+                                                "id",
+                                                "status"
+                                            ]
                                         }
                                     },
                                     "required": [
-                                        "id",
-                                        "status"
+                                        "data"
                                     ]
                                 }
                             }
@@ -24139,17 +24165,25 @@
                                 "schema": {
                                     "type": "object",
                                     "properties": {
-                                        "id": {
-                                            "type": "integer"
-                                        },
-                                        "status": {
-                                            "type": "string",
-                                            "const": "rejected"
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "id": {
+                                                    "type": "integer"
+                                                },
+                                                "status": {
+                                                    "type": "string",
+                                                    "const": "rejected"
+                                                }
+                                            },
+                                            "required": [
+                                                "id",
+                                                "status"
+                                            ]
                                         }
                                     },
                                     "required": [
-                                        "id",
-                                        "status"
+                                        "data"
                                     ]
                                 }
                             }
@@ -24256,37 +24290,7 @@
                                 "schema": {
                                     "type": "object",
                                     "properties": {
-                                        "id": {
-                                            "type": "integer"
-                                        },
-                                        "name": {
-                                            "type": "string"
-                                        },
-                                        "category": {
-                                            "type": "string"
-                                        },
-                                        "description": {
-                                            "type": "string"
-                                        },
-                                        "lat": {
-                                            "type": "number"
-                                        },
-                                        "lng": {
-                                            "type": "number"
-                                        },
-                                        "thumb_url": {
-                                            "type": [
-                                                "string",
-                                                "null"
-                                            ]
-                                        },
-                                        "saves_count": {
-                                            "type": "integer"
-                                        },
-                                        "status": {
-                                            "type": "string"
-                                        },
-                                        "user": {
+                                        "data": {
                                             "type": "object",
                                             "properties": {
                                                 "id": {
@@ -24295,9 +24299,97 @@
                                                 "name": {
                                                     "type": "string"
                                                 },
-                                                "avatar_url": {
+                                                "category": {
+                                                    "type": "string"
+                                                },
+                                                "description": {
+                                                    "type": "string"
+                                                },
+                                                "lat": {
+                                                    "type": "number"
+                                                },
+                                                "lng": {
+                                                    "type": "number"
+                                                },
+                                                "thumb_url": {
                                                     "type": [
                                                         "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "saves_count": {
+                                                    "type": "integer"
+                                                },
+                                                "status": {
+                                                    "type": "string"
+                                                },
+                                                "user": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": "integer"
+                                                        },
+                                                        "name": {
+                                                            "type": "string"
+                                                        },
+                                                        "avatar_url": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "name",
+                                                        "avatar_url"
+                                                    ]
+                                                },
+                                                "photos": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "integer"
+                                                            },
+                                                            "thumb_url": {
+                                                                "type": "string"
+                                                            },
+                                                            "display_url": {
+                                                                "type": "string"
+                                                            },
+                                                            "sort": {
+                                                                "type": "integer"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "thumb_url",
+                                                            "display_url",
+                                                            "sort"
+                                                        ]
+                                                    }
+                                                },
+                                                "saved_by_me": {
+                                                    "type": "boolean"
+                                                },
+                                                "created_at": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ],
+                                                    "format": "date-time"
+                                                },
+                                                "rejection_reason": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "merged_into_id": {
+                                                    "type": [
+                                                        "integer",
                                                         "null"
                                                     ]
                                                 }
@@ -24305,74 +24397,24 @@
                                             "required": [
                                                 "id",
                                                 "name",
-                                                "avatar_url"
-                                            ]
-                                        },
-                                        "photos": {
-                                            "type": "array",
-                                            "items": {
-                                                "type": "object",
-                                                "properties": {
-                                                    "id": {
-                                                        "type": "integer"
-                                                    },
-                                                    "thumb_url": {
-                                                        "type": "string"
-                                                    },
-                                                    "display_url": {
-                                                        "type": "string"
-                                                    },
-                                                    "sort": {
-                                                        "type": "integer"
-                                                    }
-                                                },
-                                                "required": [
-                                                    "id",
-                                                    "thumb_url",
-                                                    "display_url",
-                                                    "sort"
-                                                ]
-                                            }
-                                        },
-                                        "saved_by_me": {
-                                            "type": "boolean"
-                                        },
-                                        "created_at": {
-                                            "type": [
-                                                "string",
-                                                "null"
-                                            ],
-                                            "format": "date-time"
-                                        },
-                                        "rejection_reason": {
-                                            "type": [
-                                                "string",
-                                                "null"
-                                            ]
-                                        },
-                                        "merged_into_id": {
-                                            "type": [
-                                                "integer",
-                                                "null"
+                                                "category",
+                                                "description",
+                                                "lat",
+                                                "lng",
+                                                "thumb_url",
+                                                "saves_count",
+                                                "status",
+                                                "user",
+                                                "photos",
+                                                "saved_by_me",
+                                                "created_at",
+                                                "rejection_reason",
+                                                "merged_into_id"
                                             ]
                                         }
                                     },
                                     "required": [
-                                        "id",
-                                        "name",
-                                        "category",
-                                        "description",
-                                        "lat",
-                                        "lng",
-                                        "thumb_url",
-                                        "saves_count",
-                                        "status",
-                                        "user",
-                                        "photos",
-                                        "saved_by_me",
-                                        "created_at",
-                                        "rejection_reason",
-                                        "merged_into_id"
+                                        "data"
                                     ]
                                 }
                             }
@@ -24504,24 +24546,32 @@
                                 "schema": {
                                     "type": "object",
                                     "properties": {
-                                        "id": {
-                                            "type": "integer"
-                                        },
-                                        "thumb_url": {
-                                            "type": "string"
-                                        },
-                                        "display_url": {
-                                            "type": "string"
-                                        },
-                                        "sort": {
-                                            "type": "integer"
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "id": {
+                                                    "type": "integer"
+                                                },
+                                                "thumb_url": {
+                                                    "type": "string"
+                                                },
+                                                "display_url": {
+                                                    "type": "string"
+                                                },
+                                                "sort": {
+                                                    "type": "integer"
+                                                }
+                                            },
+                                            "required": [
+                                                "id",
+                                                "thumb_url",
+                                                "display_url",
+                                                "sort"
+                                            ]
                                         }
                                     },
                                     "required": [
-                                        "id",
-                                        "thumb_url",
-                                        "display_url",
-                                        "sort"
+                                        "data"
                                     ]
                                 }
                             }
@@ -24584,20 +24634,28 @@
                                 "schema": {
                                     "type": "object",
                                     "properties": {
-                                        "id": {
-                                            "type": "integer"
-                                        },
-                                        "thumb_url": {
-                                            "type": "string"
-                                        },
-                                        "display_url": {
-                                            "type": "string"
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "id": {
+                                                    "type": "integer"
+                                                },
+                                                "thumb_url": {
+                                                    "type": "string"
+                                                },
+                                                "display_url": {
+                                                    "type": "string"
+                                                }
+                                            },
+                                            "required": [
+                                                "id",
+                                                "thumb_url",
+                                                "display_url"
+                                            ]
                                         }
                                     },
                                     "required": [
-                                        "id",
-                                        "thumb_url",
-                                        "display_url"
+                                        "data"
                                     ]
                                 }
                             }
@@ -24678,20 +24736,28 @@
                                 "schema": {
                                     "type": "object",
                                     "properties": {
-                                        "id": {
-                                            "type": "integer"
-                                        },
-                                        "thumb_url": {
-                                            "type": "string"
-                                        },
-                                        "display_url": {
-                                            "type": "string"
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "id": {
+                                                    "type": "integer"
+                                                },
+                                                "thumb_url": {
+                                                    "type": "string"
+                                                },
+                                                "display_url": {
+                                                    "type": "string"
+                                                }
+                                            },
+                                            "required": [
+                                                "id",
+                                                "thumb_url",
+                                                "display_url"
+                                            ]
                                         }
                                     },
                                     "required": [
-                                        "id",
-                                        "thumb_url",
-                                        "display_url"
+                                        "data"
                                     ]
                                 }
                             }
@@ -25318,7 +25384,25 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/LengthAwarePaginator"
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "additionalProperties": {
+                                                "type": "string"
+                                            }
+                                        },
+                                        "included": {
+                                            "type": "string"
+                                        },
+                                        "meta": {
+                                            "type": "array",
+                                            "items": {}
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
                                 }
                             }
                         }
@@ -25404,20 +25488,28 @@
                                 "schema": {
                                     "type": "object",
                                     "properties": {
-                                        "id": {
-                                            "type": "integer"
-                                        },
-                                        "status": {
-                                            "type": "string",
-                                            "enum": [
-                                                "dismissed",
-                                                "resolved"
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "id": {
+                                                    "type": "integer"
+                                                },
+                                                "status": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "dismissed",
+                                                        "resolved"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "id",
+                                                "status"
                                             ]
                                         }
                                     },
                                     "required": [
-                                        "id",
-                                        "status"
+                                        "data"
                                     ]
                                 }
                             }

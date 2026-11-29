@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Responses\Envelope;
 use App\Services\Places\PlaceModerationService;
 use App\Services\Places\PlacePresenter;
 use App\Services\Places\PlaceRules;
@@ -35,7 +36,7 @@ class PlaceAdminController extends Controller
             ->paginate($status, 20, $request->user()->id)
             ->through(fn ($p) => $presenter->item($p));
 
-        return response()->json($page);
+        return Envelope::paginated($page);
     }
 
     public function update(int $id, Request $request, PlaceModerationService $places, PlacePresenter $presenter, PlaceRules $rules)
@@ -43,19 +44,18 @@ class PlaceAdminController extends Controller
         $validated = $request->validate($rules->edit(), $rules->messages());
 
         $places->update(Actor::fromRequest($request), $id, $validated);
+        $place = $presenter->item($presenter->present($places->findOrFail($id), $request->user()->id));
 
-        return response()->json(
-            $presenter->item($presenter->present($places->findOrFail($id), $request->user()->id))
-        );
+        return Envelope::make($place, legacy: $place);
     }
 
     public function addPhoto(int $id, Request $request, PlaceModerationService $places, PlacePresenter $presenter, PlaceRules $rules)
     {
         $request->validate($rules->photo(), $rules->messages());
 
-        $photo = $places->addPhoto(Actor::fromRequest($request), $id, $request->file('photo'));
+        $photo = $presenter->photo($places->addPhoto(Actor::fromRequest($request), $id, $request->file('photo')));
 
-        return response()->json($presenter->photo($photo), 201);
+        return Envelope::make($photo, 201, legacy: $photo);
     }
 
     public function deletePhoto(Request $request, int $id, PlaceModerationService $places)
@@ -68,8 +68,9 @@ class PlaceAdminController extends Controller
     public function approve(Request $request, int $id, PlaceModerationService $places)
     {
         $place = $places->approve(Actor::fromRequest($request), $id);
+        $result = ['id' => $place->id, 'status' => 'approved'];
 
-        return response()->json(['id' => $place->id, 'status' => 'approved']);
+        return Envelope::make($result, legacy: $result);
     }
 
     public function reject(Request $request, int $id, PlaceModerationService $places)
@@ -77,8 +78,9 @@ class PlaceAdminController extends Controller
         $validated = $request->validate(['reason' => RejectionReason::rules()], RejectionReason::messages());
 
         $place = $places->reject(Actor::fromRequest($request), $id, $validated['reason'] ?? null);
+        $result = ['id' => $place->id, 'status' => 'rejected'];
 
-        return response()->json(['id' => $place->id, 'status' => 'rejected']);
+        return Envelope::make($result, legacy: $result);
     }
 
     public function destroy(Request $request, int $id, PlaceModerationService $places)
@@ -90,17 +92,17 @@ class PlaceAdminController extends Controller
 
     public function rotatePhoto(Request $request, int $id, PlaceModerationService $places, PlacePresenter $presenter)
     {
-        $photo = $places->rotatePhoto(Actor::fromRequest($request), $id);
+        $photo = $presenter->photoUrls($places->rotatePhoto(Actor::fromRequest($request), $id));
 
-        return response()->json($presenter->photoUrls($photo));
+        return Envelope::make($photo, legacy: $photo);
     }
 
     public function replacePhoto(int $id, Request $request, PlaceModerationService $places, PlacePresenter $presenter, PlaceRules $rules)
     {
         $request->validate($rules->photo(), $rules->messages());
 
-        $photo = $places->replacePhoto(Actor::fromRequest($request), $id, $request->file('photo'));
+        $photo = $presenter->photoUrls($places->replacePhoto(Actor::fromRequest($request), $id, $request->file('photo')));
 
-        return response()->json($presenter->photoUrls($photo));
+        return Envelope::make($photo, legacy: $photo);
     }
 }

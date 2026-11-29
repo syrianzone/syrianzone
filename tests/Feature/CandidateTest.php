@@ -10,7 +10,7 @@ test('authenticated user can create candidate', function () {
 
     // create candidate is gated on polls.create by its route, so grant exactly that.
     $this->actingAs(User::factory()->withPermissions(['polls.create'])->create())
-        ->postJson('/api/candidates', ['poll_id' => $poll->id, 'name' => 'John Doe'])
+        ->postJson('/api/v1/admin/polls/candidates', ['poll_id' => $poll->id, 'name' => 'John Doe'])
         ->assertCreated()
         ->assertJsonPath('name', 'John Doe');
 });
@@ -18,7 +18,7 @@ test('authenticated user can create candidate', function () {
 test('unauthenticated user cannot create candidate', function () {
     $poll = Poll::factory()->create();
 
-    $this->postJson('/api/candidates', ['poll_id' => $poll->id, 'name' => 'John'])
+    $this->postJson('/api/v1/admin/polls/candidates', ['poll_id' => $poll->id, 'name' => 'John'])
         ->assertUnauthorized();
 });
 
@@ -27,7 +27,7 @@ test('authenticated user can update candidate', function () {
 
     // update candidate is gated on polls.edit by its route, so grant exactly that.
     $this->actingAs(User::factory()->withPermissions(['polls.edit'])->create())
-        ->putJson("/api/candidates/{$candidate->id}", ['name' => 'Jane Doe'])
+        ->putJson("/api/v1/admin/polls/candidates/{$candidate->id}", ['name' => 'Jane Doe'])
         ->assertOk()
         ->assertJsonPath('name', 'Jane Doe');
 });
@@ -37,7 +37,7 @@ test('authenticated user can delete candidate', function () {
 
     // delete candidate is gated on polls.delete by its route, so grant exactly that.
     $this->actingAs(User::factory()->withPermissions(['polls.delete'])->create())
-        ->deleteJson("/api/candidates/{$candidate->id}")
+        ->deleteJson("/api/v1/admin/polls/candidates/{$candidate->id}")
         ->assertNoContent();
 
     $this->assertDatabaseMissing('candidates', ['id' => $candidate->id]);
@@ -50,7 +50,7 @@ test('can assign candidate to group', function () {
 
     // assign candidate to group is gated on polls.edit by its route, so grant exactly that.
     $this->actingAs(User::factory()->withPermissions(['polls.edit'])->create())
-        ->putJson("/api/candidates/{$candidate->id}", ['candidate_group_id' => $group->id])
+        ->putJson("/api/v1/admin/polls/candidates/{$candidate->id}", ['candidate_group_id' => $group->id])
         ->assertOk()
         ->assertJsonPath('candidate_group_id', $group->id);
 });

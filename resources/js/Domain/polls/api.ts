@@ -30,15 +30,15 @@ export const pollsApi = {
   },
 
   create(input: { title: string; slug: string; timezone: string; is_active: boolean }): Promise<Poll> {
-    return client.post(`${API_ROOT}/polls`, input);
+    return client.post(`${API_V1}/admin/polls`, input);
   },
 
   update(id: string, input: { title: string; slug: string; is_active: boolean }): Promise<Poll> {
-    return client.put(`${API_ROOT}/polls/${id}`, input);
+    return client.put(`${API_V1}/admin/polls/${id}`, input);
   },
 
   remove(id: string): Promise<void> {
-    return client.delete(`${API_ROOT}/polls/${id}`);
+    return client.delete(`${API_V1}/admin/polls/${id}`);
   },
 
   /** The public ranking; the page owns the shape because it renders it. */
@@ -47,43 +47,43 @@ export const pollsApi = {
   },
 
   createGroup(input: { poll_id: string; name: string }): Promise<PollGroup> {
-    return client.post(`${API_ROOT}/candidate-groups`, input);
+    return client.post(`${API_V1}/admin/polls/candidate-groups`, input);
   },
 
   removeGroup(id: string): Promise<void> {
-    return client.delete(`${API_ROOT}/candidate-groups/${id}`);
+    return client.delete(`${API_V1}/admin/polls/candidate-groups/${id}`);
   },
 
   setDefaultGroup(id: string): Promise<void> {
-    return client.post(`${API_ROOT}/candidate-groups/${id}/default`);
+    return client.post(`${API_V1}/admin/polls/candidate-groups/${id}/default`);
   },
 
   setGroupActive(id: string, isActive: boolean): Promise<PollGroup> {
-    return client.patch(`${API_ROOT}/candidate-groups/${id}`, { is_active: isActive });
+    return client.patch(`${API_V1}/admin/polls/candidate-groups/${id}`, { is_active: isActive });
   },
 
   reorderGroups(groups: Array<{ id: string; sort_order: number }>): Promise<void> {
-    return client.post(`${API_ROOT}/candidate-groups/reorder`, { groups });
+    return client.post(`${API_V1}/admin/polls/candidate-groups/reorder`, { groups });
   },
 
   createCandidate(input: CandidateInput): Promise<void> {
-    return client.post(`${API_ROOT}/candidates`, input);
+    return client.post(`${API_V1}/admin/polls/candidates`, input);
   },
 
   updateCandidate(id: string, input: CandidateInput): Promise<void> {
-    return client.put(`${API_ROOT}/candidates/${id}`, input);
+    return client.put(`${API_V1}/admin/polls/candidates/${id}`, input);
   },
 
   removeCandidate(id: string): Promise<void> {
-    return client.delete(`${API_ROOT}/candidates/${id}`);
+    return client.delete(`${API_V1}/admin/polls/candidates/${id}`);
   },
 
   archiveCandidate(id: string, input: CandidateArchiveInput): Promise<void> {
-    return client.patch(`${API_ROOT}/candidates/${id}/archive`, input);
+    return client.patch(`${API_V1}/admin/polls/candidates/${id}/archive`, input);
   },
 
   restoreCandidate(id: string): Promise<void> {
-    return client.patch(`${API_ROOT}/candidates/${id}/restore`);
+    return client.patch(`${API_V1}/admin/polls/candidates/${id}/restore`);
   },
 
   /** Candidate images go to the shared asset store, not to a poll endpoint. */

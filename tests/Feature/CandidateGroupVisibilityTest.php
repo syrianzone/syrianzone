@@ -113,7 +113,7 @@ test('disabling a category keeps its candidates and can be undone', function () 
         disabledCategoryFixture();
 
     $this->actingAs(User::factory()->withPermissions(['polls.edit'])->create())
-        ->patchJson("/api/candidate-groups/{$published->id}", ['is_active' => false])
+        ->patchJson("/api/v1/admin/polls/candidate-groups/{$published->id}", ['is_active' => false])
         ->assertOk()
         ->assertJsonPath('is_active', false);
 
@@ -123,7 +123,7 @@ test('disabling a category keeps its candidates and can be undone', function () 
     $this->assertDatabaseHas('candidates', ['id' => $hidden->id]);
 
     $this->actingAs(User::factory()->withPermissions(['polls.edit'])->create())
-        ->patchJson("/api/candidate-groups/{$published->id}", ['is_active' => true])
+        ->patchJson("/api/v1/admin/polls/candidate-groups/{$published->id}", ['is_active' => true])
         ->assertOk()
         ->assertJsonPath('is_active', true);
 
@@ -136,7 +136,7 @@ test('disabling the default category clears the default flag', function () {
     $published->update(['is_default' => true]);
 
     $this->actingAs(User::factory()->withPermissions(['polls.edit'])->create())
-        ->patchJson("/api/candidate-groups/{$published->id}", ['is_active' => false])
+        ->patchJson("/api/v1/admin/polls/candidate-groups/{$published->id}", ['is_active' => false])
         ->assertOk();
 
     $fresh = $published->fresh();
@@ -148,7 +148,7 @@ test('a disabled category cannot be made the default one', function () {
     ['disabled' => $disabled] = disabledCategoryFixture();
 
     $this->actingAs(User::factory()->withPermissions(['polls.edit'])->create())
-        ->postJson("/api/candidate-groups/{$disabled->id}/default")
+        ->postJson("/api/v1/admin/polls/candidate-groups/{$disabled->id}/default")
         ->assertStatus(422);
 
     expect($disabled->fresh()->is_default)->toBeFalse();
@@ -163,7 +163,7 @@ test('disabling a category drops the cached leaderboard payload', function () {
         ->assertJsonCount(1, 'groups');
 
     $this->actingAs(User::factory()->withPermissions(['polls.edit'])->create())
-        ->patchJson("/api/candidate-groups/{$published->id}", ['is_active' => false])
+        ->patchJson("/api/v1/admin/polls/candidate-groups/{$published->id}", ['is_active' => false])
         ->assertOk();
 
     // Without cache invalidation this would still carry the old tab and ranks

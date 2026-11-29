@@ -114,7 +114,7 @@ it('refuses a polls.create holder from deleting a poll', function () {
     $poll = Poll::factory()->create();
 
     $this->actingAs(capabilityUser('polls.create'))
-        ->deleteJson("/api/polls/{$poll->id}")
+        ->deleteJson("/api/v1/admin/polls/{$poll->id}")
         ->assertForbidden();
 
     expect(Poll::find($poll->id))->not->toBeNull();
@@ -125,7 +125,7 @@ it('refuses a polls.create holder from deleting a candidate', function () {
     $candidate = Candidate::factory()->create(['poll_id' => $poll->id]);
 
     $this->actingAs(capabilityUser('polls.create'))
-        ->deleteJson("/api/candidates/{$candidate->id}")
+        ->deleteJson("/api/v1/admin/polls/candidates/{$candidate->id}")
         ->assertForbidden();
 
     expect(Candidate::find($candidate->id))->not->toBeNull();
@@ -133,7 +133,7 @@ it('refuses a polls.create holder from deleting a candidate', function () {
 
 it('refuses a polls.delete holder from creating a poll', function () {
     $this->actingAs(capabilityUser('polls.delete'))
-        ->postJson('/api/polls', ['title' => 'New Poll', 'type' => 'single'])
+        ->postJson('/api/v1/admin/polls', ['title' => 'New Poll', 'type' => 'single'])
         ->assertForbidden();
 
     expect(Poll::count())->toBe(0);

@@ -74,6 +74,25 @@ test('can reorder groups', function () {
     expect($g2->fresh()->sort_order)->toBe(0);
 });
 
+test('refuses to reorder groups from different polls with a field error', function () {
+    $g1 = CandidateGroup::factory()->create(['poll_id' => Poll::factory()->create()->id, 'sort_order' => 0]);
+    $g2 = CandidateGroup::factory()->create(['poll_id' => Poll::factory()->create()->id, 'sort_order' => 1]);
+
+    // Same shape as every other 422: a message and the field errors.
+    $this->actingAs(User::factory()->withPermissions(['polls.edit'])->create())
+        ->postJson('/api/v1/admin/polls/candidate-groups/reorder', [
+            'groups' => [
+                ['id' => $g1->id, 'sort_order' => 1],
+                ['id' => $g2->id, 'sort_order' => 0],
+            ],
+        ])
+        ->assertUnprocessable()
+        ->assertJsonPath('message', 'All groups must belong to the same poll.')
+        ->assertJsonValidationErrors(['groups']);
+
+    expect($g1->fresh()->sort_order)->toBe(0);
+});
+
 test('can set default group', function () {
     $poll = Poll::factory()->create();
     $g1 = CandidateGroup::factory()->create(['poll_id' => $poll->id, 'is_default' => true]);

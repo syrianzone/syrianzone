@@ -36,6 +36,10 @@ class SeoMeta
         'user',
         'dev',
         'mcp/admin',
+        // The generated API reference (Scramble): internal, never shared.
+        'docs/api',
+        'docs/api.json',
+        '_scramble',
         'guesswho/room',
         'compass/s',
     ];

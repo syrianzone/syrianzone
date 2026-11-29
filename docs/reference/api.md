@@ -11,6 +11,15 @@ This document is the single canonical reference for all JSON API endpoints in **
 - All canonical endpoints are versioned under `/api/v1/*` and have named Laravel routes (`api.v1.*`).
 - Legacy unversioned (`/api/*`) and un-nested (`/api/v1/cities`, `/api/v1/search`, `/api/v1/global-search`, `/api/v1/geo/poi`, `/api/v1/studio/routes*`, etc.) endpoints remain active as backwards-compatible aliases (see [§11 Legacy & Alias Map](#11-legacy--deprecated-endpoint-aliases)).
 
+### Machine-Readable Contract (OpenAPI)
+- [`docs/reference/openapi.json`](openapi.json) is the OpenAPI 3.1 description of every canonical route: the named routes under `/api/v1`. Legacy aliases are deliberately left out.
+- It is generated from the code (routes, validation rules, return types) by [Scramble](https://scramble.dedoc.co), never edited by hand. `tests/Feature/Tooling/OpenApiSpecTest.php` fails the gate when it no longer matches the code. To regenerate it after an API change, run:
+  ```bash
+  UPDATE_OPENAPI=1 vendor/bin/pest tests/Feature/Tooling/OpenApiSpecTest.php
+  ```
+- On a development machine, `/docs/api` serves a browsable reference of the same spec. The deployed images (production and staging) install without dev dependencies, so they have no docs routes; production also refuses to register them as a second guard.
+- The spec describes request parameters and validation precisely. Response bodies are only as precise as the code's return types; Phase 1 of the [API platform plan](../architecture/api-platform-plan.md) adds typed resources to sharpen them.
+
 ### Required Headers
 Always send:
 ```http

@@ -73,8 +73,58 @@ it('keeps /api routes out of the web middleware group', function () {
         'A JSON route in the web group needs browser CSRF, so a Bearer client cannot write to it. Add admin routes to routes/admin.php, other JSON routes to routes/api.php');
 });
 
+/**
+ * The pattern that finds a query or inline validation in controller code:
+ * DB::, ->validate(, Validator::make, and any static call on an App\Models
+ * class to an Eloquent query method or to one of the models' own scopes
+ * (Promise::published(), Place::where(), Official::findOrFail(), ...).
+ */
+function controllerQueryPattern(): string
+{
+    $models = collect(File::files(app_path('Models')))
+        ->map(fn ($file) => $file->getFilenameWithoutExtension())
+        ->all();
+
+    $scopes = collect(File::files(app_path('Models')))
+        ->flatMap(fn ($file) => preg_match_all('/function scope([A-Z]\w*)\(/', $file->getContents(), $m) ? $m[1] : [])
+        ->map(fn (string $name) => lcfirst($name))
+        ->all();
+
+    $builder = [
+        'query', 'where\w*', 'orWhere\w*', 'find', 'findOrFail', 'findMany', 'first', 'firstOrFail', 'firstWhere',
+        'firstOrCreate', 'firstOrNew', 'updateOrCreate', 'create', 'forceCreate', 'insert', 'insertOrIgnore', 'upsert',
+        'destroy', 'all', 'get', 'pluck', 'value', 'count', 'exists', 'doesntExist', 'sum', 'max', 'min', 'avg',
+        'with', 'withCount', 'withSum', 'without', 'has', 'whereHas', 'doesntHave', 'orderBy\w*', 'latest', 'oldest',
+        'select\w*', 'join', 'leftJoin', 'groupBy', 'having', 'limit', 'take', 'skip', 'offset', 'paginate',
+        'simplePaginate', 'cursorPaginate', 'chunk\w*', 'cursor', 'lazy\w*', 'each', 'withTrashed', 'onlyTrashed',
+        'lockForUpdate', 'sharedLock', 'increment', 'decrement',
+    ];
+
+    $methods = array_merge($builder, array_map('preg_quote', array_unique($scopes)));
+
+    return '/DB::|->validate\(|Validator::make|\b(?:'.implode('|', array_map('preg_quote', $models)).')::(?:'.implode('|', $methods).')\(/';
+}
+
+it('counts every common form of controller query', function () {
+    $code = <<<'PHP'
+        Promise::published()->get();
+        GovtOfficial::findOrFail($id);
+        Place::with('photos')->orderBy('id')->first();
+        Contributor::orderBy('order_column')->get();
+        Poll::query()->where('a', 1);
+        DB::table('x');
+        $request->validate([]);
+        Validator::make([], []);
+        Promise::timezone();
+        Cache::get('key');
+        Str::slug('x');
+        PHP;
+
+    expect(preg_match_all(controllerQueryPattern(), $code))->toBe(8);
+});
+
 it('keeps queries and inline validation out of controllers', function () {
-    $pattern = '/DB::|::where\(|::query\(\)|->validate\(|Validator::make/';
+    $pattern = controllerQueryPattern();
     $current = [];
 
     foreach (File::allFiles(app_path('Http/Controllers')) as $file) {

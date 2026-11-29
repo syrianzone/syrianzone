@@ -1,6 +1,7 @@
 {
   "theme": {
     "key": "sz-theme",
+    "cookie": "sz_theme",
     "system": "system",
     "defaults": {
       "light": "nili",
@@ -9,6 +10,7 @@
   },
   "font": {
     "key": "sz-font",
+    "cookie": "sz_font",
     "defaults": {
       "syrian": "system",
       "other": "ibm-plex"

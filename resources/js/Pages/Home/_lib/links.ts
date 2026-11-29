@@ -16,6 +16,16 @@ export type CustomLink = AccountCustomLink;
 const LINKS_KEY = 'customLinks';
 
 /**
+ * The first render's links: the account's, which the server sends too, so SSR
+ * and hydration agree and a signed-in visitor's links do not replace the empty
+ * state a moment after load. A guest's device copy arrives with the mount effect.
+ */
+export function initialCustomLinks(settings: Record<string, unknown> | null | undefined): CustomLink[] {
+  const fromAccount = settings?.[LINKS_KEY];
+  return Array.isArray(fromAccount) ? (fromAccount as CustomLink[]) : [];
+}
+
+/**
  * The account's links when it holds the key, else the device's. A corrupt device
  * value is no links: the page starts empty rather than failing.
  */

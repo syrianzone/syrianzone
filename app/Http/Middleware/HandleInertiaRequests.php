@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Models\SiteSetting;
+use App\Support\ClientHints;
 use App\Support\Seo\SeoMeta;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -43,6 +44,10 @@ class HandleInertiaRequests extends Middleware
             'auth' => [
                 'user' => $request->user()?->toAuthPayload(),
             ],
+            // What the browser will render with (platform, theme, font), so the
+            // server renders the same thing and nothing changes on hydration.
+            // Only the first page's value is read (Lib/clientHints.tsx).
+            'client' => ClientHints::fromRequest($request),
             'dev' => [
                 'enabled' => $devMode,
                 'roles' => $devMode ? AutoLoginDevUser::presets() : [],

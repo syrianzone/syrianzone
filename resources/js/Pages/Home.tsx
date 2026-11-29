@@ -12,9 +12,9 @@ import AppearanceMenu from '@/Components/AppearanceMenu';
 import { Logo } from '@/Components/brand/Logo';
 import { Node } from '@/Components/brand/Node';
 import type { CustomLink } from '@/Pages/Home/_lib/links';
-import { readCustomLinks, saveCustomLinks } from '@/Pages/Home/_lib/links';
+import { initialCustomLinks, readCustomLinks, saveCustomLinks } from '@/Pages/Home/_lib/links';
 import {
-    DEFAULT_HOME_DISPLAY_PREFS,
+    initialHomeDisplayPrefs,
     persistHomeDisplayPrefs,
     readEventsGovernorate,
     readHomeDisplayPrefs,
@@ -78,7 +78,7 @@ export default function Home() {
     const setSearchOpen = useAppShell((s) => s.setSearchOpen);
     const shortcutLabel = useIsMac() ? '⌘K' : 'Ctrl K';
 
-    const [customLinks, setCustomLinks] = useState<CustomLink[]>([]);
+    const [customLinks, setCustomLinks] = useState<CustomLink[]>(() => initialCustomLinks(user?.settings));
     const [editingLink, setEditingLink] = useState<CustomLink | null>(null);
     const [settingsOpen, setSettingsOpen] = usePageDialog('home-settings');
     const [addLinkOpen, setAddLinkOpen] = useState(false);
@@ -91,7 +91,7 @@ export default function Home() {
 
     const [eventsGovernorate, setEventsGovernorateState] = useState('all');
 
-    const [displayPrefs, setDisplayPrefs] = useState<HomeDisplayPrefs>(DEFAULT_HOME_DISPLAY_PREFS);
+    const [displayPrefs, setDisplayPrefs] = useState<HomeDisplayPrefs>(() => initialHomeDisplayPrefs(user?.settings));
     const { showWeather, showPrayerTimes, showEvents } = displayPrefs;
 
     const { weather } = useWeather(location, { enabled: mounted && showWeather, sessionCache: true });

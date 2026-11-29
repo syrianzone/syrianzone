@@ -51,11 +51,7 @@
     @endisset
     
     @php
-        $country = request()->header('CF-IPCountry')
-            ?: (request()->header('X-Country-Code')
-            ?: (request()->server('HTTP_CF_IPCOUNTRY')
-            ?: ''));
-        $isSyrianIp = strtoupper($country) === 'SY';
+        $isSyrianIp = \App\Support\ClientHints::isSyrianIp(request());
 
         // The theme record shared with Lib/theme.ts and Lib/font.ts. Everything
         // the pre-paint script may name (storage keys, the system preference id,
@@ -65,7 +61,9 @@
         $systemTheme = $themeFacts['theme']['system'];
         $lightDefaultTheme = $themeFacts['theme']['defaults']['light'];
         $darkDefaultTheme = $themeFacts['theme']['defaults']['dark'];
+        $themeCookie = $themeFacts['theme']['cookie'];
         $fontKey = $themeFacts['font']['key'];
+        $fontCookie = $themeFacts['font']['cookie'];
         $legacySettingsKey = $themeFacts['legacySettingsKey'];
         $syrianDefaultFont = $themeFacts['font']['defaults']['syrian'];
         $otherDefaultFont = $themeFacts['font']['defaults']['other'];
@@ -111,7 +109,33 @@
                         return null;
                     }
                 }
+                // Mirror a stored preference into its cookie, so the server
+                // renders the next page with it (App\Support\ClientHints) and
+                // nothing changes when React hydrates. Covers preferences saved
+                // before the cookies existed and ones changed in another tab.
+                // The value is what getThemePreference()/getFontPreference()
+                // read (the storage key alone, not the legacy blob); nothing
+                // stored clears the cookie, and the server uses the default.
+                // Never lets the theme and font below go unapplied: a cookie it
+                // cannot decode (`sz_font=%`) counts as unset and is rewritten,
+                // and any other failure only skips the mirroring.
+                function mirrorCookie(name, value) {
+                    try {
+                        var current = document.cookie.match(new RegExp('(?:^|; )' + name + '=([^;]*)'));
+                        var stored = null;
+                        if (current) {
+                            try { stored = decodeURIComponent(current[1]); } catch (e) { stored = undefined; }
+                        }
+                        if (stored === value) return;
+                        document.cookie = name + '=' + (value === null ? '' : encodeURIComponent(value)) + '; path=/; samesite=lax'
+                            + (value === null ? '; max-age=0' : '; max-age=31536000')
+                            + (location.protocol === 'https:' ? '; secure' : '');
+                    } catch (e) {}
+                }
                 var root = document.documentElement;
+
+                mirrorCookie(@json($themeCookie), localStorage.getItem(@json($themeKey)));
+                mirrorCookie(@json($fontCookie), localStorage.getItem(@json($fontKey)));
 
                 var theme = localStorage.getItem(@json($themeKey)) || legacySetting('theme');
                 if (!theme || theme === @json($systemTheme)) {

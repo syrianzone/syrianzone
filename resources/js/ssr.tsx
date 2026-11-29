@@ -4,6 +4,7 @@ import { createInertiaApp } from '@inertiajs/react';
 import createServer from '@inertiajs/react/server';
 import { pageResolver } from '@/Lib/pages';
 import { AppRoot } from '@/Providers/AppRoot';
+import { clientHintsFrom } from '@/Lib/clientHints';
 
 // Page modules only, as in app.tsx: `_`-prefixed folders are page internals.
 const pages = import.meta.glob<{ default: ComponentType }>(['./Pages/**/*.tsx', '!./Pages/**/_*/**']);
@@ -18,7 +19,7 @@ createServer((page) =>
         title: (title) => title,
         resolve: pageResolver(pages, { deferred: false }),
         setup: ({ App, props }) => (
-            <AppRoot>
+            <AppRoot hints={clientHintsFrom(props.initialPage.props)}>
                 <App {...props} />
             </AppRoot>
         ),

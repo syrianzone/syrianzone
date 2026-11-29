@@ -1,4 +1,5 @@
 import '@inertiajs/core';
+import type { ClientHints } from '@/Lib/clientHints';
 
 /** One dev-only identity preset, as `AutoLoginDevUser` sends it. */
 interface DevRole {
@@ -22,5 +23,7 @@ interface DevProps {
 declare module '@inertiajs/core' {
     interface PageProps {
         dev?: DevProps;
+        /** App\\Support\\ClientHints; read through Lib/clientHints.tsx. */
+        client?: ClientHints;
     }
 }

@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react';
+import { useClientHints } from '@/Lib/clientHints';
 import { Monitor, Sun, Moon, Palette, type LucideIcon } from 'lucide-react';
 import themeData from '../../data/themes.json';
 import ogTokens from '../../og/tokens.json';
@@ -35,6 +36,8 @@ export interface ThemeConfig {
 }
 
 export const THEME_KEY = themeData.theme.key;
+/** The cookie that mirrors THEME_KEY for the server (App\\Support\\ClientHints). */
+export const THEME_COOKIE = themeData.theme.cookie;
 export const SYSTEM_THEME = themeData.theme.system;
 export const SYSTEM_THEME_DEFAULTS = themeData.theme.defaults;
 
@@ -219,8 +222,20 @@ function applyThemeAttributes(themeId: string) {
   if (meta) meta.setAttribute('content', scheme);
 }
 
+/**
+ * Mirror a stored preference into its cookie, so the server renders the next
+ * page with it (App\\Support\\ClientHints) and hydration changes nothing. The
+ * pre-paint script in app.blade.php does the same on every load.
+ */
+export function writePreferenceCookie(name: string, value: string): void {
+  if (typeof document === 'undefined') return;
+  const secure = typeof location !== 'undefined' && location.protocol === 'https:' ? '; secure' : '';
+  document.cookie = `${name}=${encodeURIComponent(value)}; path=/; max-age=31536000; samesite=lax${secure}`;
+}
+
 export function applyTheme(pref: string) {
   try { localStorage.setItem(THEME_KEY, pref); } catch {}
+  writePreferenceCookie(THEME_COOKIE, pref);
   applyThemeAttributes(resolveTheme(pref));
   notifyThemeChanged();
 }
@@ -262,12 +277,24 @@ function subscribeToScheme(onChange: () => void): () => void {
 }
 
 /**
+ * The theme id the server expects the page to render with: the stored
+ * preference it read from the cookie, or the light default under `'system'`
+ * (the device scheme never reaches the server). React re-reads the document
+ * right after hydration, so a wrong guess only costs a re-render.
+ */
+function useServerThemeId(): string {
+  const { theme } = useClientHints();
+  return theme !== SYSTEM_THEME && getThemeById(theme) ? theme : SYSTEM_THEME_DEFAULTS.light;
+}
+
+/**
  * The scheme currently applied to the document, re-rendering on every theme
- * change. The server snapshot is light so SSR markup hydrates unchanged; React
- * re-reads the document scheme right after hydration.
+ * change. The server snapshot is the scheme of the theme the server expects
+ * (`useServerThemeId`), so SSR markup hydrates unchanged.
  */
 export function useColorScheme(): ColorScheme {
-  return useSyncExternalStore(subscribeToScheme, getColorScheme, () => 'light');
+  const serverScheme = colorSchemeOf(useServerThemeId());
+  return useSyncExternalStore(subscribeToScheme, getColorScheme, () => serverScheme);
 }
 
 /** The theme id currently applied to the document (`data-theme`). */
@@ -300,20 +327,24 @@ function subscribeToTheme(onChange: () => void): () => void {
 /**
  * The theme id the page is rendering with, reactive. Use it instead of reading
  * `data-theme` yourself: a share card, a palette lookup or a preview all want
- * the applied theme, and the server snapshot is the registry's light default so
- * SSR markup hydrates unchanged.
+ * the applied theme, and the server snapshot is the theme the server expects
+ * (`useServerThemeId`) so SSR markup hydrates unchanged.
  */
 export function useThemeId(): string {
-  return useSyncExternalStore(subscribeToTheme, getThemeId, () => SYSTEM_THEME_DEFAULTS.light);
+  const serverThemeId = useServerThemeId();
+  return useSyncExternalStore(subscribeToTheme, getThemeId, () => serverThemeId);
 }
 
 /**
  * The stored theme preference (`'system'` or a registry id), reactive — the
  * appearance menu's pressed state. Distinct from `useThemeId()`: under
- * `'system'` the applied id is whatever the device scheme resolved to.
+ * `'system'` the applied id is whatever the device scheme resolved to. The
+ * server snapshot is the preference the server read from the theme cookie, so
+ * the navbar swatch the server renders is the one the browser keeps.
  */
 export function useThemePreference(): string {
-  return useSyncExternalStore(subscribeToTheme, getThemePreference, () => SYSTEM_THEME);
+  const serverPreference = useClientHints().theme;
+  return useSyncExternalStore(subscribeToTheme, getThemePreference, () => serverPreference);
 }
 
 interface Rgba {

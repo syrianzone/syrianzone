@@ -24,6 +24,11 @@ return Application::configure(basePath: dirname(__DIR__))
         // edge. Trusting '*' would let any client spoof X-Forwarded-For and
         // bypass IP-keyed throttles (voting, public-api) and ip_hash fraud
         // signals, so public ranges are deliberately not trusted.
+        // The theme and font preferences mirrored from localStorage by the
+        // browser (Lib/theme.ts, Lib/font.ts, app.blade.php), read by
+        // App\Support\ClientHints. Written by JavaScript, so never encrypted.
+        $middleware->encryptCookies(except: ['sz_theme', 'sz_font']);
+
         $middleware->trustProxies(at: ['127.0.0.1', '10.0.0.0/8', '172.16.0.0/12', '192.168.0.0/16']);
         $middleware->prepend(\App\Http\Middleware\RedirectTrailingSlash::class);
         $middleware->append(\App\Http\Middleware\NoindexApiResponses::class);

@@ -123,7 +123,7 @@ test('canonical /api/v1/polls/{idOrSlug}/ballots and /api/v1/polls/{idOrSlug}/le
 
     $this->getJson("/api/v1/polls/{$poll->slug}/leaderboard")
         ->assertOk()
-        ->assertJsonPath('poll.slug', 'standard-poll');
+        ->assertJsonPath('data.poll.slug', 'standard-poll');
 
     $this->postJson("/api/v1/polls/{$poll->slug}/ballots", [
         'tiers' => ['S' => ['c1']],

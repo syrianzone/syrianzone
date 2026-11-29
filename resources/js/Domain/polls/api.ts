@@ -4,6 +4,7 @@ import type {
   CandidateArchiveInput,
   CandidateInput,
   Poll,
+  PollCandidate,
   PollDetails,
   PollGroup,
 } from './types';
@@ -17,8 +18,8 @@ export interface RankingSubmission {
 
 /**
  * Poll resources. Everything the board, the admin editors and the dashboard
- * mutate goes through this one client. The admin writes answer in the
- * envelope; the client hands callers `data`.
+ * mutate goes through this one client. Every endpoint answers in the
+ * envelope; the client hands callers the shapes they always had.
  */
 export const pollsApi = {
   /** The public daily ranking from the tier board. */
@@ -26,8 +27,13 @@ export const pollsApi = {
     return client.post(`${API_ROOT}/submit`, payload);
   },
 
-  details(id: string): Promise<PollDetails> {
-    return client.get(`${API_ROOT}/polls/${id}`, { params: { include_archived: 1 } });
+  /** A poll with its categories and candidates (`data` + `included`). */
+  async details(id: string): Promise<PollDetails> {
+    const res = await client.get<ApiEnvelope<Poll, { groups: PollGroup[]; candidates: PollCandidate[] }>>(
+      `${API_ROOT}/polls/${id}`,
+      { params: { include_archived: 1 } },
+    );
+    return { poll: res.data, groups: res.included?.groups ?? [], candidates: res.included?.candidates ?? [] };
   },
 
   async create(input: { title: string; slug: string; timezone: string; is_active: boolean }): Promise<Poll> {
@@ -43,8 +49,8 @@ export const pollsApi = {
   },
 
   /** The public ranking; the page owns the shape because it renders it. */
-  leaderboard<T>(slug: string, status: string): Promise<T> {
-    return client.get<T>(`${API_ROOT}/polls/${slug}/leaderboard`, { params: { status } });
+  async leaderboard<T>(slug: string, status: string): Promise<T> {
+    return (await client.get<ApiEnvelope<T>>(`${API_ROOT}/polls/${slug}/leaderboard`, { params: { status } })).data;
   },
 
   async createGroup(input: { poll_id: string; name: string }): Promise<PollGroup> {

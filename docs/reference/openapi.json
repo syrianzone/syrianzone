@@ -31708,37 +31708,45 @@
                                 "schema": {
                                     "type": "object",
                                     "properties": {
-                                        "poll": {
-                                            "anyOf": [
-                                                {
-                                                    "$ref": "#/components/schemas/Poll"
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "poll": {
+                                                    "anyOf": [
+                                                        {
+                                                            "$ref": "#/components/schemas/Poll"
+                                                        },
+                                                        {}
+                                                    ]
                                                 },
-                                                {}
-                                            ]
-                                        },
-                                        "groups": {},
-                                        "status": {},
-                                        "generated_at": {
-                                            "anyOf": [
-                                                {
-                                                    "type": "string"
+                                                "groups": {},
+                                                "status": {},
+                                                "generated_at": {
+                                                    "anyOf": [
+                                                        {
+                                                            "type": "string"
+                                                        },
+                                                        {}
+                                                    ]
                                                 },
-                                                {}
-                                            ]
-                                        },
-                                        "history": {
-                                            "type": "array",
-                                            "items": {}
+                                                "history": {
+                                                    "type": "array",
+                                                    "items": {}
+                                                }
+                                            },
+                                            "required": [
+                                                "poll",
+                                                "groups",
+                                                "status",
+                                                "generated_at",
+                                                "history"
+                                            ],
+                                            "additionalProperties": {}
                                         }
                                     },
                                     "required": [
-                                        "poll",
-                                        "groups",
-                                        "status",
-                                        "generated_at",
-                                        "history"
-                                    ],
-                                    "additionalProperties": {}
+                                        "data"
+                                    ]
                                 }
                             }
                         }
@@ -31827,12 +31835,12 @@
                                 "schema": {
                                     "type": "object",
                                     "properties": {
-                                        "ok": {
-                                            "type": "boolean"
+                                        "data": {
+                                            "type": "null"
                                         }
                                     },
                                     "required": [
-                                        "ok"
+                                        "data"
                                     ]
                                 }
                             }
@@ -31907,117 +31915,101 @@
                                 "schema": {
                                     "type": "object",
                                     "properties": {
-                                        "current_page": {
-                                            "type": "integer",
-                                            "minimum": 1
-                                        },
                                         "data": {
                                             "type": "array",
                                             "items": {
-                                                "$ref": "#/components/schemas/Ballot"
-                                            }
-                                        },
-                                        "first_page_url": {
-                                            "type": [
-                                                "string",
-                                                "null"
-                                            ]
-                                        },
-                                        "from": {
-                                            "type": [
-                                                "integer",
-                                                "null"
-                                            ],
-                                            "minimum": 1
-                                        },
-                                        "last_page_url": {
-                                            "type": [
-                                                "string",
-                                                "null"
-                                            ]
-                                        },
-                                        "last_page": {
-                                            "type": "integer",
-                                            "minimum": 1
-                                        },
-                                        "links": {
-                                            "type": "array",
-                                            "description": "Generated paginator links.",
-                                            "items": {
                                                 "type": "object",
                                                 "properties": {
-                                                    "url": {
+                                                    "id": {
+                                                        "type": "string"
+                                                    },
+                                                    "poll_id": {
+                                                        "type": "string"
+                                                    },
+                                                    "vote_day": {
+                                                        "type": "string"
+                                                    },
+                                                    "created_at": {
                                                         "type": [
                                                             "string",
                                                             "null"
                                                         ]
                                                     },
-                                                    "label": {
-                                                        "type": "string"
-                                                    },
-                                                    "active": {
-                                                        "type": "boolean"
+                                                    "items": {
+                                                        "type": "array",
+                                                        "items": {
+                                                            "type": "object",
+                                                            "properties": {
+                                                                "id": {
+                                                                    "type": "string"
+                                                                },
+                                                                "ballot_id": {
+                                                                    "type": "string"
+                                                                },
+                                                                "candidate_id": {
+                                                                    "type": "string"
+                                                                },
+                                                                "tier": {
+                                                                    "type": "string"
+                                                                },
+                                                                "position": {
+                                                                    "type": "integer"
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "id",
+                                                                "ballot_id",
+                                                                "candidate_id",
+                                                                "tier",
+                                                                "position"
+                                                            ]
+                                                        }
                                                     }
                                                 },
                                                 "required": [
-                                                    "url",
-                                                    "label",
-                                                    "active"
+                                                    "id",
+                                                    "poll_id",
+                                                    "vote_day",
+                                                    "created_at",
+                                                    "items"
                                                 ]
                                             }
                                         },
-                                        "next_page_url": {
-                                            "type": [
-                                                "string",
-                                                "null"
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "pagination": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "current_page": {
+                                                            "type": "integer"
+                                                        },
+                                                        "last_page": {
+                                                            "type": "integer"
+                                                        },
+                                                        "per_page": {
+                                                            "type": "integer"
+                                                        },
+                                                        "total": {
+                                                            "type": "integer"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "current_page",
+                                                        "last_page",
+                                                        "per_page",
+                                                        "total"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "pagination"
                                             ]
-                                        },
-                                        "path": {
-                                            "type": [
-                                                "string",
-                                                "null"
-                                            ],
-                                            "description": "Base path for paginator generated URLs."
-                                        },
-                                        "per_page": {
-                                            "type": "integer",
-                                            "description": "Number of items shown per page.",
-                                            "minimum": 0
-                                        },
-                                        "prev_page_url": {
-                                            "type": [
-                                                "string",
-                                                "null"
-                                            ]
-                                        },
-                                        "to": {
-                                            "type": [
-                                                "integer",
-                                                "null"
-                                            ],
-                                            "description": "Number of the last item in the slice.",
-                                            "minimum": 1
-                                        },
-                                        "total": {
-                                            "type": "integer",
-                                            "description": "Total number of items being paginated.",
-                                            "minimum": 0
                                         }
                                     },
                                     "required": [
-                                        "current_page",
                                         "data",
-                                        "first_page_url",
-                                        "from",
-                                        "last_page_url",
-                                        "last_page",
-                                        "links",
-                                        "next_page_url",
-                                        "path",
-                                        "per_page",
-                                        "prev_page_url",
-                                        "to",
-                                        "total"
+                                        "meta"
                                     ]
                                 }
                             }
@@ -48767,10 +48759,59 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "type": "array",
-                                    "items": {
-                                        "$ref": "#/components/schemas/Poll"
-                                    }
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "string"
+                                                    },
+                                                    "slug": {
+                                                        "type": "string"
+                                                    },
+                                                    "title": {
+                                                        "type": "string"
+                                                    },
+                                                    "timezone": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "is_active": {
+                                                        "type": "boolean"
+                                                    },
+                                                    "created_at": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "updated_at": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    }
+                                                },
+                                                "required": [
+                                                    "id",
+                                                    "slug",
+                                                    "title",
+                                                    "timezone",
+                                                    "is_active",
+                                                    "created_at",
+                                                    "updated_at"
+                                                ]
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
                                 }
                             }
                         }
@@ -48821,26 +48862,193 @@
                                 "schema": {
                                     "type": "object",
                                     "properties": {
-                                        "poll": {
-                                            "$ref": "#/components/schemas/Poll"
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "id": {
+                                                    "type": "string"
+                                                },
+                                                "slug": {
+                                                    "type": "string"
+                                                },
+                                                "title": {
+                                                    "type": "string"
+                                                },
+                                                "timezone": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "is_active": {
+                                                    "type": "boolean"
+                                                },
+                                                "created_at": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "updated_at": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "id",
+                                                "slug",
+                                                "title",
+                                                "timezone",
+                                                "is_active",
+                                                "created_at",
+                                                "updated_at"
+                                            ]
                                         },
-                                        "groups": {
-                                            "type": "array",
-                                            "items": {
-                                                "$ref": "#/components/schemas/CandidateGroup"
-                                            }
-                                        },
-                                        "candidates": {
-                                            "type": "array",
-                                            "items": {
-                                                "$ref": "#/components/schemas/Candidate"
-                                            }
+                                        "included": {
+                                            "type": "object",
+                                            "properties": {
+                                                "groups": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "string"
+                                                            },
+                                                            "poll_id": {
+                                                                "type": "string"
+                                                            },
+                                                            "name": {
+                                                                "type": "string"
+                                                            },
+                                                            "key": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "sort_order": {
+                                                                "type": "integer"
+                                                            },
+                                                            "is_default": {
+                                                                "type": "boolean"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "poll_id",
+                                                            "name",
+                                                            "key",
+                                                            "sort_order",
+                                                            "is_default"
+                                                        ]
+                                                    }
+                                                },
+                                                "candidates": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "string"
+                                                            },
+                                                            "poll_id": {
+                                                                "type": "string"
+                                                            },
+                                                            "candidate_group_id": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "name": {
+                                                                "type": "string"
+                                                            },
+                                                            "title": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "x_handle": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "image_url": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "category": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "sort": {
+                                                                "type": "integer"
+                                                            },
+                                                            "status": {
+                                                                "type": "string"
+                                                            },
+                                                            "term_started_at": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "term_ended_at": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "archive_reason": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "successor_id": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "poll_id",
+                                                            "candidate_group_id",
+                                                            "name",
+                                                            "title",
+                                                            "x_handle",
+                                                            "image_url",
+                                                            "category",
+                                                            "sort",
+                                                            "status",
+                                                            "term_started_at",
+                                                            "term_ended_at",
+                                                            "archive_reason",
+                                                            "successor_id"
+                                                        ]
+                                                    }
+                                                }
+                                            },
+                                            "required": [
+                                                "groups",
+                                                "candidates"
+                                            ]
                                         }
                                     },
                                     "required": [
-                                        "poll",
-                                        "groups",
-                                        "candidates"
+                                        "data",
+                                        "included"
                                     ]
                                 }
                             }
@@ -48903,10 +49111,105 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "type": "array",
-                                    "items": {
-                                        "$ref": "#/components/schemas/Candidate"
-                                    }
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "string"
+                                                    },
+                                                    "poll_id": {
+                                                        "type": "string"
+                                                    },
+                                                    "candidate_group_id": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "name": {
+                                                        "type": "string"
+                                                    },
+                                                    "title": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "x_handle": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "image_url": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "category": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "sort": {
+                                                        "type": "integer"
+                                                    },
+                                                    "status": {
+                                                        "type": "string"
+                                                    },
+                                                    "term_started_at": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "term_ended_at": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "archive_reason": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "successor_id": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    }
+                                                },
+                                                "required": [
+                                                    "id",
+                                                    "poll_id",
+                                                    "candidate_group_id",
+                                                    "name",
+                                                    "title",
+                                                    "x_handle",
+                                                    "image_url",
+                                                    "category",
+                                                    "sort",
+                                                    "status",
+                                                    "term_started_at",
+                                                    "term_ended_at",
+                                                    "archive_reason",
+                                                    "successor_id"
+                                                ]
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
                                 }
                             }
                         }
@@ -48993,117 +49296,67 @@
                                 "schema": {
                                     "type": "object",
                                     "properties": {
-                                        "current_page": {
-                                            "type": "integer",
-                                            "minimum": 1
-                                        },
                                         "data": {
                                             "type": "array",
                                             "items": {
-                                                "$ref": "#/components/schemas/DailyScore"
-                                            }
-                                        },
-                                        "first_page_url": {
-                                            "type": [
-                                                "string",
-                                                "null"
-                                            ]
-                                        },
-                                        "from": {
-                                            "type": [
-                                                "integer",
-                                                "null"
-                                            ],
-                                            "minimum": 1
-                                        },
-                                        "last_page_url": {
-                                            "type": [
-                                                "string",
-                                                "null"
-                                            ]
-                                        },
-                                        "last_page": {
-                                            "type": "integer",
-                                            "minimum": 1
-                                        },
-                                        "links": {
-                                            "type": "array",
-                                            "description": "Generated paginator links.",
-                                            "items": {
                                                 "type": "object",
                                                 "properties": {
-                                                    "url": {
-                                                        "type": [
-                                                            "string",
-                                                            "null"
-                                                        ]
-                                                    },
-                                                    "label": {
+                                                    "candidate_id": {
                                                         "type": "string"
                                                     },
-                                                    "active": {
-                                                        "type": "boolean"
+                                                    "day": {
+                                                        "type": "string"
+                                                    },
+                                                    "votes": {
+                                                        "type": "integer"
+                                                    },
+                                                    "score": {
+                                                        "type": "integer"
                                                     }
                                                 },
                                                 "required": [
-                                                    "url",
-                                                    "label",
-                                                    "active"
+                                                    "candidate_id",
+                                                    "day",
+                                                    "votes",
+                                                    "score"
                                                 ]
                                             }
                                         },
-                                        "next_page_url": {
-                                            "type": [
-                                                "string",
-                                                "null"
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "pagination": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "current_page": {
+                                                            "type": "integer"
+                                                        },
+                                                        "last_page": {
+                                                            "type": "integer"
+                                                        },
+                                                        "per_page": {
+                                                            "type": "integer"
+                                                        },
+                                                        "total": {
+                                                            "type": "integer"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "current_page",
+                                                        "last_page",
+                                                        "per_page",
+                                                        "total"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "pagination"
                                             ]
-                                        },
-                                        "path": {
-                                            "type": [
-                                                "string",
-                                                "null"
-                                            ],
-                                            "description": "Base path for paginator generated URLs."
-                                        },
-                                        "per_page": {
-                                            "type": "integer",
-                                            "description": "Number of items shown per page.",
-                                            "minimum": 0
-                                        },
-                                        "prev_page_url": {
-                                            "type": [
-                                                "string",
-                                                "null"
-                                            ]
-                                        },
-                                        "to": {
-                                            "type": [
-                                                "integer",
-                                                "null"
-                                            ],
-                                            "description": "Number of the last item in the slice.",
-                                            "minimum": 1
-                                        },
-                                        "total": {
-                                            "type": "integer",
-                                            "description": "Total number of items being paginated.",
-                                            "minimum": 0
                                         }
                                     },
                                     "required": [
-                                        "current_page",
                                         "data",
-                                        "first_page_url",
-                                        "from",
-                                        "last_page_url",
-                                        "last_page",
-                                        "links",
-                                        "next_page_url",
-                                        "path",
-                                        "per_page",
-                                        "prev_page_url",
-                                        "to",
-                                        "total"
+                                        "meta"
                                     ]
                                 }
                             }
@@ -49508,61 +49761,6 @@
             }
         },
         "schemas": {
-            "Ballot": {
-                "type": "object",
-                "properties": {
-                    "id": {
-                        "type": "string"
-                    },
-                    "poll_id": {
-                        "type": "string"
-                    },
-                    "vote_day": {
-                        "type": "string",
-                        "format": "date-time"
-                    },
-                    "voter_key": {
-                        "type": "string"
-                    },
-                    "ip_hash": {
-                        "type": [
-                            "string",
-                            "null"
-                        ]
-                    },
-                    "user_agent": {
-                        "type": [
-                            "string",
-                            "null"
-                        ]
-                    },
-                    "created_at": {
-                        "type": [
-                            "string",
-                            "null"
-                        ],
-                        "format": "date-time"
-                    },
-                    "updated_at": {
-                        "type": [
-                            "string",
-                            "null"
-                        ],
-                        "format": "date-time"
-                    }
-                },
-                "required": [
-                    "id",
-                    "poll_id",
-                    "vote_day",
-                    "voter_key",
-                    "ip_hash",
-                    "user_agent",
-                    "created_at",
-                    "updated_at"
-                ],
-                "title": "Ballot"
-            },
             "Candidate": {
                 "type": "object",
                 "properties": {
@@ -49896,40 +50094,6 @@
                     "updated_at"
                 ],
                 "title": "Crossing"
-            },
-            "DailyScore": {
-                "type": "object",
-                "properties": {
-                    "poll_id": {
-                        "type": "string"
-                    },
-                    "candidate_id": {
-                        "type": "string"
-                    },
-                    "day": {
-                        "type": "string",
-                        "format": "date-time"
-                    },
-                    "votes": {
-                        "type": "integer"
-                    },
-                    "score": {
-                        "type": "integer"
-                    },
-                    "updated_at": {
-                        "type": "string",
-                        "format": "date-time"
-                    }
-                },
-                "required": [
-                    "poll_id",
-                    "candidate_id",
-                    "day",
-                    "votes",
-                    "score",
-                    "updated_at"
-                ],
-                "title": "DailyScore"
             },
             "GovApp": {
                 "type": "object",
@@ -50694,7 +50858,7 @@
                         "type": "string"
                     },
                     "is_active": {
-                        "type": "integer"
+                        "type": "boolean"
                     },
                     "created_at": {
                         "type": [

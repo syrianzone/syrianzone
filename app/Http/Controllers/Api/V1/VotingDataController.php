@@ -3,15 +3,18 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
+use App\Http\Responses\Envelope;
 use App\Models\Poll;
 use App\Services\Polls\PollRules;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 
 /**
  * Public read-only voting data API (issue #53).
  *
- * Exposes raw voting data for power users. Voter-identifying columns
+ * Exposes raw voting data for power users, in the API's envelope (lists as
+ * `data`, pages with `meta.pagination`). Voter-identifying columns
  * (voter_key, ip_hash, user_agent) and user-specific columns (polls.user_id)
  * are never selected here; keep it that way when extending this controller.
  */
@@ -39,24 +42,32 @@ class VotingDataController extends Controller
      */
     private const MAX_DATE_SPAN_DAYS = 31;
 
+    /**
+     * @response array{data: list<array{id: string, slug: string, title: string, timezone: string|null, is_active: bool, created_at: string|null, updated_at: string|null}>}
+     */
     public function index()
     {
-        return response()->json(
+        return Envelope::make(
             Poll::where('is_active', true)->orderBy('created_at')->get(self::POLL_COLUMNS)
         );
     }
 
+    /**
+     * @response array{data: array{id: string, slug: string, title: string, timezone: string|null, is_active: bool, created_at: string|null, updated_at: string|null}, included: array{groups: list<array{id: string, poll_id: string, name: string, key: string|null, sort_order: int, is_default: bool}>, candidates: list<array{id: string, poll_id: string, candidate_group_id: string|null, name: string, title: string|null, x_handle: string|null, image_url: string|null, category: string|null, sort: int, status: string, term_started_at: string|null, term_ended_at: string|null, archive_reason: string|null, successor_id: string|null}>}}
+     */
     public function show($idOrSlug)
     {
         $poll = $this->findPoll($idOrSlug);
 
-        return response()->json([
-            'poll' => $poll,
+        return Envelope::make($poll, included: [
             'groups' => $poll->groups()->get(self::GROUP_COLUMNS),
             'candidates' => $poll->candidates()->orderBy('sort')->get(self::CANDIDATE_COLUMNS),
         ]);
     }
 
+    /**
+     * @response array{data: list<array{id: string, poll_id: string, candidate_group_id: string|null, name: string, title: string|null, x_handle: string|null, image_url: string|null, category: string|null, sort: int, status: string, term_started_at: string|null, term_ended_at: string|null, archive_reason: string|null, successor_id: string|null}>}
+     */
     public function candidates(Request $request, $idOrSlug)
     {
         $poll = $this->findPoll($idOrSlug);
@@ -73,9 +84,12 @@ class VotingDataController extends Controller
             $query->where('status', $status === 'former' ? 'archived' : $status);
         }
 
-        return response()->json($query->get(self::CANDIDATE_COLUMNS));
+        return Envelope::make($query->get(self::CANDIDATE_COLUMNS));
     }
 
+    /**
+     * @response array{data: list<array{candidate_id: string, day: string, votes: int, score: int}>, meta: array{pagination: array{current_page: int, last_page: int, per_page: int, total: int}}}
+     */
     public function scores(Request $request, $idOrSlug)
     {
         $poll = $this->findPoll($idOrSlug);
@@ -101,9 +115,12 @@ class VotingDataController extends Controller
             $query->where('candidate_id', $filters['candidate_id']);
         }
 
-        return response()->json($query->paginate($this->perPage($request)));
+        return Envelope::paginated($query->paginate($this->perPage($request)));
     }
 
+    /**
+     * @response array{data: list<array{id: string, poll_id: string, vote_day: string, created_at: string|null, items: list<array{id: string, ballot_id: string, candidate_id: string, tier: string, position: int}>}>, meta: array{pagination: array{current_page: int, last_page: int, per_page: int, total: int}}}
+     */
     public function ballots(Request $request, $idOrSlug)
     {
         $poll = $this->findPoll($idOrSlug);
@@ -126,7 +143,7 @@ class VotingDataController extends Controller
             $query->where('vote_day', '<', Carbon::parse($filters['to'])->addDay()->toDateString());
         }
 
-        return response()->json($query->paginate($this->perPage($request)));
+        return Envelope::paginated($query->paginate($this->perPage($request)));
     }
 
     private function findPoll($idOrSlug): Poll
@@ -145,8 +162,8 @@ class VotingDataController extends Controller
             ->diffInDays(Carbon::parse($to)->startOfDay(), true);
 
         if ($span > self::MAX_DATE_SPAN_DAYS) {
-            throw \Illuminate\Validation\ValidationException::withMessages([
-                'to' => 'Date range must not exceed ' . self::MAX_DATE_SPAN_DAYS . ' days.',
+            throw ValidationException::withMessages([
+                'to' => 'Date range must not exceed '.self::MAX_DATE_SPAN_DAYS.' days.',
             ]);
         }
     }

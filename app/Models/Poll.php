@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Support\Facts;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -30,6 +31,8 @@ class Poll extends Model
 
     protected $fillable = ['slug', 'title', 'timezone', 'is_active', 'user_id'];
 
+    protected $casts = ['is_active' => 'boolean'];
+
     // Owner id is an internal delegation key (see DashboardController account
     // deletion). It must never leak on public poll reads.
     protected $hidden = ['user_id'];
@@ -51,16 +54,35 @@ class Poll extends Model
      * slug. Every public poll endpoint accepts both; this is the one place that
      * says how.
      *
-     * @param  \Illuminate\Database\Eloquent\Builder<Poll>  $query
+     * @param  Builder<Poll>  $query
      */
     public function scopeIdOrSlug($query, string $idOrSlug)
     {
         return $query->where(fn ($q) => $q->where('id', $idOrSlug)->orWhere('slug', $idOrSlug));
     }
 
-    public function user() { return $this->belongsTo(User::class); }
-    public function candidates() { return $this->hasMany(Candidate::class); }
-    public function ballots() { return $this->hasMany(Ballot::class); }
-    public function dailyScores() { return $this->hasMany(DailyScore::class); }
-    public function groups() { return $this->hasMany(CandidateGroup::class)->orderBy('sort_order'); }
+    public function user()
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    public function candidates()
+    {
+        return $this->hasMany(Candidate::class);
+    }
+
+    public function ballots()
+    {
+        return $this->hasMany(Ballot::class);
+    }
+
+    public function dailyScores()
+    {
+        return $this->hasMany(DailyScore::class);
+    }
+
+    public function groups()
+    {
+        return $this->hasMany(CandidateGroup::class)->orderBy('sort_order');
+    }
 }

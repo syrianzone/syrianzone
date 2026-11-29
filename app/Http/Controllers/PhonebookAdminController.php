@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\AnswersAdminWrites;
 use App\Services\Directories\DirectorySuggestionService;
 use App\Services\Phonebook\PhonebookDirectoryService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 
@@ -18,6 +20,8 @@ use Symfony\Component\HttpFoundation\RedirectResponse;
  */
 class PhonebookAdminController extends Controller
 {
+    use AnswersAdminWrites;
+
     public function __construct(private readonly PhonebookDirectoryService $directory) {}
 
     public function renderIndex()
@@ -29,7 +33,7 @@ class PhonebookAdminController extends Controller
         ]);
     }
 
-    public function storeCategory(Request $request): RedirectResponse
+    public function storeCategory(Request $request): JsonResponse|RedirectResponse
     {
         $validated = $request->validate([
             'id' => 'required|string|max:64|unique:phonebook_categories,id|alpha_dash',
@@ -39,12 +43,12 @@ class PhonebookAdminController extends Controller
             'is_active' => 'boolean',
         ]);
 
-        $this->directory->createCategory($validated);
-
-        return redirect()->back()->with('success', 'تم إضافة الفئة بنجاح');
+        // fresh(): the row as stored, with the columns this request left to
+        // their database defaults (icon).
+        return $this->done($request, 'تم إضافة الفئة بنجاح', $this->directory->createCategory($validated)->fresh(), 201);
     }
 
-    public function updateCategory(Request $request, string $id): RedirectResponse
+    public function updateCategory(Request $request, string $id): JsonResponse|RedirectResponse
     {
         $validated = $request->validate([
             'label_ar' => 'required|string|max:255',
@@ -53,9 +57,7 @@ class PhonebookAdminController extends Controller
             'is_active' => 'boolean',
         ]);
 
-        $this->directory->updateCategory($id, $validated);
-
-        return redirect()->back()->with('success', 'تم تحديث الفئة بنجاح');
+        return $this->done($request, 'تم تحديث الفئة بنجاح', $this->directory->updateCategory($id, $validated));
     }
 
     public function destroyCategory(string $id): RedirectResponse

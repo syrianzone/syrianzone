@@ -1,11 +1,14 @@
 <?php
 
 use App\Models\GovtOfficial;
+use App\Models\Place;
 use App\Models\Promise;
 use App\Models\PromiseSpeaker;
 use App\Models\User;
 use App\Services\Promises\PromiseEditor;
 use App\Support\Auth\Actor;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 
 /*
 |--------------------------------------------------------------------------
@@ -96,5 +99,68 @@ describe('Promises', function () {
             'quote' => 'سنفتتح الجسر قبل حلول الشتاء', 'statement_date' => '2025-09-01',
             'source_urls' => ['https://example.com/news/1'],
         ])->assertCreated(), 'POST', '/v1/promises');
+    });
+});
+
+describe('Places', function () {
+    beforeEach(function () {
+        Storage::fake('public');
+        $this->owner = User::factory()->create();
+        $this->place = Place::factory()->approved()->create(['user_id' => $this->owner->id, 'lat' => 33.51, 'lng' => 36.29]);
+        placePhoto($this->place->id, 0, 'a.jpg');
+        placePhoto($this->place->id, 1, 'b.jpg');
+    });
+
+    it('documents the public reads', function (Closure $url, string $path) {
+        $res = $this->getJson($url($this->place))->assertOk();
+
+        expect($res->json('data'))->not->toBeEmpty();
+        assertMatchesContract($res, 'GET', $path);
+    })->with([
+        'list' => [fn () => '/api/v1/places', '/v1/places'],
+        'nearby' => [fn () => '/api/v1/places/nearby?lat=33.51&lng=36.29', '/v1/places/nearby'],
+        'one place' => [fn (Place $p) => "/api/v1/places/{$p->id}", '/v1/places/{id}'],
+        'photo wall' => [fn () => '/api/v1/places/photos', '/v1/places/photos'],
+        'guides' => [fn () => '/api/v1/guides', '/v1/guides'],
+    ]);
+
+    it('documents geocoding, which answers an empty list without a key', function () {
+        config(['services.google_places.key' => null]);
+
+        assertMatchesContract($this->getJson('/api/v1/places/geocode?q='.urlencode('دمشق'))->assertOk(), 'GET', '/v1/places/geocode');
+    });
+
+    it('documents the owner\'s lists and writes', function () {
+        $as = $this->actingAs($this->owner);
+        $id = $this->place->id;
+        $photoId = $this->place->photos()->first()->id;
+
+        assertMatchesContract($as->getJson('/api/v1/my/places')->assertOk(), 'GET', '/v1/my/places');
+        assertMatchesContract($as->postJson("/api/v1/places/{$id}/save")->assertOk(), 'POST', '/v1/places/{id}/save');
+        assertMatchesContract($as->getJson('/api/v1/my/saves')->assertOk(), 'GET', '/v1/my/saves');
+        assertMatchesContract($as->deleteJson("/api/v1/places/{$id}/save")->assertOk(), 'DELETE', '/v1/places/{id}/save');
+        assertMatchesContract($as->postJson("/api/v1/my/place-photos/{$photoId}/rotate")->assertOk(), 'POST', '/v1/my/place-photos/{id}/rotate');
+        assertMatchesContract($as->postJson("/api/v1/my/places/{$id}/photos", ['photo' => UploadedFile::fake()->image('c.jpg', 800, 600)])->assertCreated(), 'POST', '/v1/my/places/{id}/photos');
+        assertMatchesContract($as->deleteJson("/api/v1/my/place-photos/{$photoId}")->assertOk(), 'DELETE', '/v1/my/place-photos/{id}');
+        assertMatchesContract($as->patchJson("/api/v1/my/places/{$id}", ['name' => 'اسم جديد'])->assertOk(), 'PATCH', '/v1/my/places/{id}');
+        assertMatchesContract($as->patchJson("/api/v1/my/places/{$id}/location", ['lat' => 33.52, 'lng' => 36.3])->assertOk(), 'PATCH', '/v1/my/places/{id}/location');
+
+        $this->place->update(['status' => 'rejected']);
+        assertMatchesContract($as->postJson("/api/v1/my/places/{$id}/resubmit")->assertOk(), 'POST', '/v1/my/places/{id}/resubmit');
+
+        assertMatchesContract($as->post('/api/v1/places', [
+            'name' => 'مقهى النوفرة', 'category' => 'cultural',
+            'description' => 'مقهى تاريخي قديم في دمشق القديمة قرب الجامع الأموي',
+            'lat' => 33.5104, 'lng' => 36.2913,
+            'photos' => [UploadedFile::fake()->image('n.jpg', 800, 600)],
+        ], ['Accept' => 'application/json'])->assertCreated(), 'POST', '/v1/places');
+    });
+
+    it('documents a report', function () {
+        $res = $this->actingAs(User::factory()->create())
+            ->postJson("/api/v1/places/{$this->place->id}/report", ['reason' => 'spam'])
+            ->assertCreated();
+
+        assertMatchesContract($res, 'POST', '/v1/places/{id}/report');
     });
 });

@@ -29,19 +29,21 @@ export const api = {
   },
 
   async listPlaces(params: { category?: PlaceCategory; q?: string; sort?: 'newest' | 'popular'; page?: number; user_id?: number }): Promise<Paginated<PlaceListItem>> {
-    return client.get(base, { params });
+    return pageOf(await client.get<PaginatedEnvelope<PlaceListItem>>(base, { params }));
   },
 
   async geocode(q: string): Promise<{ suggestions: GeoSuggestion[] }> {
-    return client.get(`${base}/geocode`, { params: { q } });
+    const res = await client.get<ApiEnvelope<GeoSuggestion[]> & { suggestions?: GeoSuggestion[] }>(`${base}/geocode`, { params: { q } });
+    return { suggestions: res.data ?? res.suggestions ?? [] };
   },
 
   async nearby(params: { lat: number; lng: number; radius_km?: number; include_pending?: boolean }): Promise<{ places: NearbyPlace[] }> {
-    return client.get(`${base}/nearby`, { params });
+    const res = await client.get<ApiEnvelope<NearbyPlace[]> & { places?: NearbyPlace[] }>(`${base}/nearby`, { params });
+    return { places: res.data ?? res.places ?? [] };
   },
 
   async getPlace(id: number): Promise<PlaceDetail> {
-    return client.get(`${base}/${id}`);
+    return dataOf(await client.get<ApiEnvelope<PlaceDetail>>(`${base}/${id}`));
   },
 
   async submitPlace(data: { name: string; category: PlaceCategory; description: string; lat: number; lng: number; photos: File[] }): Promise<{ id: number; status: 'pending' }> {
@@ -52,33 +54,33 @@ export const api = {
     form.append('lat', String(data.lat));
     form.append('lng', String(data.lng));
     data.photos.forEach((photo) => form.append('photos[]', photo));
-    return client.post(base, form);
+    return dataOf(await client.post<ApiEnvelope<{ id: number; status: 'pending' }>>(base, form));
   },
 
   async myPlaces(page?: number): Promise<Paginated<MyPlace>> {
-    return client.get(`${API_V1}/my/places`, { params: { page } });
+    return pageOf(await client.get<PaginatedEnvelope<MyPlace>>(`${API_V1}/my/places`, { params: { page } }));
   },
 
   async updateMyPlaceLocation(id: number, coords: LatLng): Promise<{ id: number; lat: number; lng: number; status: 'pending' }> {
-    return client.patch(`${API_V1}/my/places/${id}/location`, coords);
+    return dataOf(await client.patch<ApiEnvelope<{ id: number; lat: number; lng: number; status: 'pending' }>>(`${API_V1}/my/places/${id}/location`, coords));
   },
 
   async updateMyPlace(id: number, data: Partial<{ name: string; category: PlaceCategory; description: string }>): Promise<{ id: number; name: string; category: PlaceCategory; description: string; status: 'pending' }> {
-    return client.patch(`${API_V1}/my/places/${id}`, data);
+    return dataOf(await client.patch<ApiEnvelope<{ id: number; name: string; category: PlaceCategory; description: string; status: 'pending' }>>(`${API_V1}/my/places/${id}`, data));
   },
 
   async addMyPhoto(id: number, file: File): Promise<{ id: number; thumb_url: string; display_url: string; sort: number; place_status: 'pending' }> {
     const form = new FormData();
     form.append('photo', file);
-    return client.post(`${API_V1}/my/places/${id}/photos`, form);
+    return dataOf(await client.post<ApiEnvelope<{ id: number; thumb_url: string; display_url: string; sort: number; place_status: 'pending' }>>(`${API_V1}/my/places/${id}/photos`, form));
   },
 
   async deleteMyPhoto(photoId: number): Promise<{ id: number; place_status: 'pending' }> {
-    return client.delete(`${API_V1}/my/place-photos/${photoId}`);
+    return dataOf(await client.delete<ApiEnvelope<{ id: number; place_status: 'pending' }>>(`${API_V1}/my/place-photos/${photoId}`));
   },
 
   async rotateMyPhoto(photoId: number): Promise<{ id: number; thumb_url: string; display_url: string }> {
-    return client.post(`${API_V1}/my/place-photos/${photoId}/rotate`);
+    return dataOf(await client.post<ApiEnvelope<{ id: number; thumb_url: string; display_url: string }>>(`${API_V1}/my/place-photos/${photoId}/rotate`));
   },
 
   async deleteMyPlace(id: number): Promise<void> {
@@ -86,31 +88,33 @@ export const api = {
   },
 
   async resubmitMyPlace(id: number): Promise<{ id: number; status: 'pending' }> {
-    return client.post(`${API_V1}/my/places/${id}/resubmit`);
+    return dataOf(await client.post<ApiEnvelope<{ id: number; status: 'pending' }>>(`${API_V1}/my/places/${id}/resubmit`));
   },
 
   async guides(sort: GuidesSort): Promise<{ sort: GuidesSort; guides: Guide[] }> {
-    return client.get(`${API_V1}/guides`, { params: { sort } });
+    const res = await client.get<ApiEnvelope<Guide[], Record<string, never>, { sort: GuidesSort }> & { sort?: GuidesSort; guides?: Guide[] }>(`${API_V1}/guides`, { params: { sort } });
+    return { sort: res.meta?.sort ?? res.sort ?? sort, guides: res.data ?? res.guides ?? [] };
   },
 
   async gridPhotos(page: number, userId?: number): Promise<Paginated<GridPhoto>> {
-    return client.get(`${base}/photos`, { params: { page, user_id: userId } });
+    return pageOf(await client.get<PaginatedEnvelope<GridPhoto>>(`${base}/photos`, { params: { page, user_id: userId } }));
   },
 
   async mySaves(page?: number): Promise<Paginated<PlaceListItem>> {
-    return client.get(`${API_V1}/my/saves`, { params: { page } });
+    return pageOf(await client.get<PaginatedEnvelope<PlaceListItem>>(`${API_V1}/my/saves`, { params: { page } }));
   },
 
   async save(id: number): Promise<{ saved: boolean; saves_count: number }> {
-    return client.post(`${base}/${id}/save`);
+    return dataOf(await client.post<ApiEnvelope<{ saved: boolean; saves_count: number }>>(`${base}/${id}/save`));
   },
 
   async unsave(id: number): Promise<{ saved: boolean; saves_count: number }> {
-    return client.delete(`${base}/${id}/save`);
+    return dataOf(await client.delete<ApiEnvelope<{ saved: boolean; saves_count: number }>>(`${base}/${id}/save`));
   },
 
   async report(id: number, reason: PlaceReportReason, details?: string): Promise<{ message: string }> {
-    return client.post(`${base}/${id}/report`, { reason, details });
+    const res = await client.post<ApiEnvelope<null, Record<string, never>, { message: string }> & { message?: string }>(`${base}/${id}/report`, { reason, details });
+    return { message: res.meta?.message ?? res.message ?? '' };
   },
 
   async adminListReports(status: PlaceReportStatus | 'all', page?: number): Promise<Paginated<AdminPlaceReport>> {

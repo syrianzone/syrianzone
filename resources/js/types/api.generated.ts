@@ -11473,7 +11473,18 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        places: unknown[][];
+                        data: {
+                            id: number;
+                            name: string;
+                            category: string;
+                            description: string;
+                            lat: number;
+                            lng: number;
+                            thumb_url: string | null;
+                            saves_count: number;
+                            url: string;
+                            distance_m: number;
+                        }[];
                     };
                 };
             };
@@ -11509,14 +11520,14 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        suggestions: {
+                        data: {
                             name: string;
                             address: string;
                             lat: string;
                             lng: string;
                         }[];
                     } | {
-                        suggestions: string[];
+                        data: string[];
                     };
                 };
             };
@@ -11554,7 +11565,27 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["LengthAwarePaginator"];
+                    "application/json": {
+                        data: {
+                            id: number;
+                            name: string;
+                            category: string;
+                            description: string;
+                            lat: number;
+                            lng: number;
+                            thumb_url: string | null;
+                            saves_count: number;
+                            url: string;
+                        }[];
+                        meta: {
+                            pagination: {
+                                current_page: number;
+                                last_page: number;
+                                per_page: number;
+                                total: number;
+                            };
+                        };
+                    };
                 };
             };
             422: components["responses"]["ValidationException"];
@@ -11599,9 +11630,11 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        id: number;
-                        /** @constant */
-                        status: "pending";
+                        data: {
+                            id: number;
+                            /** @constant */
+                            status: "pending";
+                        };
                     };
                 };
             };
@@ -11648,7 +11681,36 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": unknown[];
+                    "application/json": {
+                        data: {
+                            id: number;
+                            name: string;
+                            category: string;
+                            description: string;
+                            lat: number;
+                            lng: number;
+                            thumb_url: string | null;
+                            saves_count: number;
+                            url: string;
+                            status: string;
+                            user: {
+                                id: number;
+                                name: string;
+                                avatar_url: string | null;
+                                level: number;
+                                points: number;
+                            };
+                            photos: {
+                                id: number;
+                                thumb_url: string;
+                                display_url: string;
+                                sort: number;
+                            }[];
+                            saved_by_me: boolean;
+                            /** Format: date-time */
+                            created_at: string | null;
+                        };
+                    };
                 };
             };
             404: components["responses"]["ModelNotFoundException"];
@@ -11680,7 +11742,31 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["LengthAwarePaginator"];
+                    "application/json": {
+                        data: {
+                            id: number;
+                            name: string;
+                            category: string;
+                            description: string;
+                            lat: number;
+                            lng: number;
+                            thumb_url: string | null;
+                            saves_count: number;
+                            url: string;
+                            status: string;
+                            rejection_reason: string | null;
+                            /** Format: date-time */
+                            created_at: string | null;
+                        }[];
+                        meta: {
+                            pagination: {
+                                current_page: number;
+                                last_page: number;
+                                per_page: number;
+                                total: number;
+                            };
+                        };
+                    };
                 };
             };
             401: components["responses"]["AuthenticationException"];
@@ -11722,11 +11808,13 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        id: number;
-                        lat: number;
-                        lng: number;
-                        /** @constant */
-                        status: "pending";
+                        data: {
+                            id: number;
+                            lat: number;
+                            lng: number;
+                            /** @constant */
+                            status: "pending";
+                        };
                     };
                 };
             };
@@ -11805,12 +11893,14 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        id: number;
-                        name: string;
-                        category: string;
-                        description: string;
-                        /** @constant */
-                        status: "pending";
+                        data: {
+                            id: number;
+                            name: string;
+                            category: string;
+                            description: string;
+                            /** @constant */
+                            status: "pending";
+                        };
                     };
                 };
             };
@@ -11856,7 +11946,16 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": unknown[];
+                    "application/json": {
+                        data: {
+                            id: number;
+                            thumb_url: string;
+                            display_url: string;
+                            sort: number;
+                            /** @constant */
+                            place_status: "pending";
+                        };
+                    };
                 };
             };
             401: components["responses"]["AuthenticationException"];
@@ -11892,9 +11991,11 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        id: number;
-                        /** @constant */
-                        status: "pending";
+                        data: {
+                            id: number;
+                            /** @constant */
+                            status: "pending";
+                        };
                     };
                 };
             };
@@ -11941,9 +12042,11 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        id: number;
-                        /** @constant */
-                        place_status: "pending";
+                        data: {
+                            id: number;
+                            /** @constant */
+                            place_status: "pending";
+                        };
                     };
                 };
             };
@@ -11979,9 +12082,11 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        id: number;
-                        thumb_url: string;
-                        display_url: string;
+                        data: {
+                            id: number;
+                            thumb_url: string;
+                            display_url: string;
+                        };
                     };
                 };
             };
@@ -12457,7 +12562,28 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["LengthAwarePaginator"];
+                    "application/json": {
+                        data: {
+                            id: number;
+                            thumb_url: string;
+                            display_url: string;
+                            place: {
+                                id: number;
+                                name: string;
+                                category: string;
+                                lat: number;
+                                lng: number;
+                            };
+                        }[];
+                        meta: {
+                            pagination: {
+                                current_page: number;
+                                last_page: number;
+                                per_page: number;
+                                total: number;
+                            };
+                        };
+                    };
                 };
             };
             422: components["responses"]["ValidationException"];
@@ -12492,8 +12618,10 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        sort: string | "points";
-                        guides: unknown[];
+                        data: unknown[];
+                        meta?: {
+                            sort: string | "points";
+                        };
                     };
                 };
             };
@@ -12526,7 +12654,27 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["LengthAwarePaginator"];
+                    "application/json": {
+                        data: {
+                            id: number;
+                            name: string;
+                            category: string;
+                            description: string;
+                            lat: number;
+                            lng: number;
+                            thumb_url: string | null;
+                            saves_count: number;
+                            url: string;
+                        }[];
+                        meta: {
+                            pagination: {
+                                current_page: number;
+                                last_page: number;
+                                per_page: number;
+                                total: number;
+                            };
+                        };
+                    };
                 };
             };
             401: components["responses"]["AuthenticationException"];
@@ -12561,8 +12709,10 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        saved: boolean;
-                        saves_count: number;
+                        data: {
+                            saved: boolean;
+                            saves_count: number;
+                        };
                     };
                 };
             };
@@ -12609,8 +12759,10 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        saved: boolean;
-                        saves_count: number;
+                        data: {
+                            saved: boolean;
+                            saves_count: number;
+                        };
                     };
                 };
             };
@@ -12665,8 +12817,11 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @constant */
-                        message: "تم استلام بلاغك عن هذا المكان مسبقاً";
+                        data: null;
+                        meta?: {
+                            /** @constant */
+                            message: "تم استلام بلاغك عن هذا المكان مسبقاً";
+                        };
                     };
                 };
             };
@@ -12676,8 +12831,11 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @constant */
-                        message: "شكراً لك، سنراجع البلاغ قريباً";
+                        data: null;
+                        meta?: {
+                            /** @constant */
+                            message: "شكراً لك، سنراجع البلاغ قريباً";
+                        };
                     };
                 };
             };

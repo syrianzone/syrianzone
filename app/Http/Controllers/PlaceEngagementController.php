@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Responses\Envelope;
 use App\Models\Place;
 use App\Models\PlaceSave;
 use App\Services\Places\PlacePresenter;
@@ -21,7 +22,9 @@ class PlaceEngagementController extends Controller
       $place->increment('saves_count');
     }
 
-    return response()->json(['saved' => true, 'saves_count' => $place->saves_count]);
+    $result = ['saved' => true, 'saves_count' => $place->saves_count];
+
+    return Envelope::make($result, legacy: $result);
   }
 
   public function unsave(Request $request, int $id)
@@ -36,7 +39,9 @@ class PlaceEngagementController extends Controller
       $place->decrement('saves_count');
     }
 
-    return response()->json(['saved' => false, 'saves_count' => $place->saves_count]);
+    $result = ['saved' => false, 'saves_count' => $place->saves_count];
+
+    return Envelope::make($result, legacy: $result);
   }
 
   public function mySaves(Request $request, PlacePresenter $presenter)
@@ -52,7 +57,7 @@ class PlaceEngagementController extends Controller
       ->paginate(20)
       ->through(fn ($p) => $presenter->publicListItem($p));
 
-    return response()->json($places);
+    return Envelope::paginated($places);
   }
 
   private function approvedPlace(int $id): ?Place

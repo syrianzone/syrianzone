@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Responses\Envelope;
 use App\Models\Place;
 use App\Models\PlacePhoto;
 use App\Services\GuideLevelService;
@@ -58,7 +59,7 @@ class PlaceDiscoveryController extends Controller
 
     $guides = array_map(fn ($row, $i) => ['rank' => $i + 1] + $row, $rows, array_keys($rows));
 
-    return response()->json(['sort' => $sort, 'guides' => $guides])
+    return Envelope::make($guides, meta: ['sort' => $sort], legacy: ['sort' => $sort, 'guides' => $guides])
       ->header('Cache-Control', 'public, max-age=60');
   }
 
@@ -82,6 +83,6 @@ class PlaceDiscoveryController extends Controller
 
     $page->through(fn ($photo) => $presenter->photoWallItem($photo));
 
-    return response()->json($page)->header('Cache-Control', 'public, max-age=60');
+    return Envelope::paginated($page)->header('Cache-Control', 'public, max-age=60');
   }
 }

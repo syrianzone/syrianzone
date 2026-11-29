@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { useForm } from '@inertiajs/react';
+import { useJsonForm } from '@/Lib/useJsonForm';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogFooter } from '@/Components/ui/dialog';
 import { Input } from '@/Components/ui/input';
 import { Textarea } from '@/Components/ui/textarea';
@@ -36,7 +36,7 @@ export default function EntityDialog({ open, onOpenChange, entity, categories }:
     }, [imagePreview]);
     const imageInputRef = useRef<HTMLInputElement>(null);
 
-    const { data, setData, post, processing, errors, reset } = useForm({
+    const { data, setData, post, processing, errors, reset } = useJsonForm({
         id: entity?.id || '',
         category_id: entity?.category_id || (categories[0]?.id || ''),
         name: entity?.name || '',
@@ -90,7 +90,6 @@ export default function EntityDialog({ open, onOpenChange, entity, categories }:
             : '/api/v1/admin/syofficial/entities';
 
         post(endpoint, {
-            forceFormData: true,
             onSuccess: () => {
                 onOpenChange(false);
                 reset();

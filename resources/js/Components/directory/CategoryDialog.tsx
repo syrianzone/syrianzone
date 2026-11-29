@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { useForm } from '@inertiajs/react';
+import { useJsonForm } from '@/Lib/useJsonForm';
 import { Button } from '@/Components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/Components/ui/dialog';
 import FieldError, { fieldA11y } from '@/Components/ui/field-error';
@@ -45,7 +45,7 @@ export default function CategoryDialog({
     deleteLabel = 'حذف الفئة',
 }: Props) {
     const isEditing = category !== null;
-    const form = useForm({
+    const form = useJsonForm({
         id: category?.id ?? '',
         label_ar: category?.label_ar ?? '',
         label_en: category?.label_en ?? '',

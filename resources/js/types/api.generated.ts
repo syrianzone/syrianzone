@@ -3815,6 +3815,51 @@ export interface components {
             /** @description Total number of items being paginated. */
             total: number;
         };
+        /** OfficialCategory */
+        OfficialCategory: {
+            id: string;
+            label_ar: string;
+            label_en: string;
+            icon: string | null;
+            order_column: number;
+            is_active: boolean;
+            /** Format: date-time */
+            created_at: string | null;
+            /** Format: date-time */
+            updated_at: string | null;
+        };
+        /** OfficialEntity */
+        OfficialEntity: {
+            id: string;
+            category_id: string;
+            name: string;
+            name_ar: string;
+            description: string | null;
+            description_ar: string | null;
+            image: string | null;
+            socials: unknown[] | null;
+            order_column: number;
+            is_active: boolean;
+            /** Format: date-time */
+            created_at: string | null;
+            /** Format: date-time */
+            updated_at: string | null;
+            name_ar_fold: string | null;
+            description_ar_fold: string | null;
+        };
+        /** PhonebookCategory */
+        PhonebookCategory: {
+            id: string;
+            label_ar: string;
+            label_en: string;
+            icon: string | null;
+            order_column: number;
+            is_active: boolean;
+            /** Format: date-time */
+            created_at: string | null;
+            /** Format: date-time */
+            updated_at: string | null;
+        };
         /** Poll */
         Poll: {
             id: string;
@@ -11377,6 +11422,20 @@ export interface operations {
             };
         };
         responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["PhonebookCategory"];
+                        meta?: {
+                            /** @constant */
+                            message: "تم إضافة الفئة بنجاح";
+                        };
+                    };
+                };
+            };
             302: {
                 headers: {
                     Location: string;
@@ -11437,6 +11496,20 @@ export interface operations {
             };
         };
         responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["PhonebookCategory"];
+                        meta?: {
+                            /** @constant */
+                            message: "تم تحديث الفئة بنجاح";
+                        };
+                    };
+                };
+            };
             302: {
                 headers: {
                     Location: string;
@@ -16554,6 +16627,20 @@ export interface operations {
             };
         };
         responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["OfficialCategory"];
+                        meta?: {
+                            /** @constant */
+                            message: "تم إضافة الفئة بنجاح";
+                        };
+                    };
+                };
+            };
             302: {
                 headers: {
                     Location: string;
@@ -16583,6 +16670,20 @@ export interface operations {
             };
         };
         responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: null;
+                        meta?: {
+                            /** @constant */
+                            message: "تم إعادة الترتيب بنجاح";
+                        };
+                    };
+                };
+            };
             302: {
                 headers: {
                     Location: string;
@@ -16614,6 +16715,20 @@ export interface operations {
             };
         };
         responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["OfficialCategory"];
+                        meta?: {
+                            /** @constant */
+                            message: "تم تحديث الفئة بنجاح";
+                        };
+                    };
+                };
+            };
             302: {
                 headers: {
                     Location: string;
@@ -16636,6 +16751,20 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: null;
+                        meta?: {
+                            /** @constant */
+                            message: "تم حذف الفئة بنجاح";
+                        };
+                    };
+                };
+            };
             302: {
                 headers: {
                     Location: string;
@@ -16674,6 +16803,20 @@ export interface operations {
             };
         };
         responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["OfficialEntity"];
+                        meta?: {
+                            /** @constant */
+                            message: "تم إضافة الجهة الرسمية بنجاح";
+                        };
+                    };
+                };
+            };
             302: {
                 headers: {
                     Location: string;
@@ -16703,6 +16846,20 @@ export interface operations {
             };
         };
         responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: null;
+                        meta?: {
+                            /** @constant */
+                            message: "تم إعادة الترتيب بنجاح";
+                        };
+                    };
+                };
+            };
             302: {
                 headers: {
                     Location: string;
@@ -16742,6 +16899,20 @@ export interface operations {
             };
         };
         responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["OfficialEntity"];
+                        meta?: {
+                            /** @constant */
+                            message: "تم تحديث البيانات بنجاح";
+                        };
+                    };
+                };
+            };
             302: {
                 headers: {
                     Location: string;
@@ -16764,6 +16935,20 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: null;
+                        meta?: {
+                            /** @constant */
+                            message: "تم حذف الجهة الرسمية بنجاح";
+                        };
+                    };
+                };
+            };
             302: {
                 headers: {
                     Location: string;

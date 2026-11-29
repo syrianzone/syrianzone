@@ -173,7 +173,10 @@ it('reorders entities through the sortable list endpoint', function () {
                 ['id' => $first->id, 'order_column' => 2],
             ],
         ])
-        ->assertRedirect();
+        // The sortable list posts JSON, so it gets the JSON answer, not a
+        // redirect it would have followed to the whole dashboard page.
+        ->assertOk()
+        ->assertJsonPath('meta.message', 'تم إعادة الترتيب بنجاح');
 
     expect($first->fresh()->order_column)->toBe(2)
         ->and($second->fresh()->order_column)->toBe(1);
@@ -181,7 +184,7 @@ it('reorders entities through the sortable list endpoint', function () {
 
 it('rejects a reorder naming a category that does not exist', function () {
     // The sortable list posts JSON, so a bad payload comes back as the 422
-    // envelope rather than a redirect (the success path redirects).
+    // envelope.
     $this->actingAs($this->admin)
         ->postJson($this->routes['reorderCategories'], [
             'orders' => [['id' => 'ghost', 'order_column' => 1]],

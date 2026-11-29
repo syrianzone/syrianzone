@@ -18,6 +18,7 @@ import type { AdminOfficialEntity, OfficialCategory } from '@/Domain/syofficial/
 import { formatEntityImage } from '@/Lib/entityImage';
 import { useCan } from '@/Lib/useCan';
 import { notify } from '@/Lib/notify';
+import { adminWrite } from '@/Lib/useJsonForm';
 import { confirmDialog } from '@/Lib/confirm';
 
 interface AdminSyOfficialProps {
@@ -98,21 +99,13 @@ export default function SyOfficialAdminIndex({
     const handleDeleteCategory = async (catId: string) => {
         const ok = await confirmDialog({ title: 'حذف هذه الفئة؟', description: 'سيتم حذف جميع الحسابات التابعة لها.', destructive: true, confirmText: 'حذف' });
         if (!ok) return;
-        router.delete(`/api/v1/admin/syofficial/categories/${catId}`, {
-            preserveScroll: true,
-            onSuccess: () => notify.success('تم حذف الفئة'),
-            onError: () => notify.error('تعذر حذف الفئة'),
-        });
+        await adminWrite('delete', `/api/v1/admin/syofficial/categories/${catId}`);
     };
 
     const handleDeleteEntity = async (entId: string) => {
         const ok = await confirmDialog({ title: 'حذف هذه الجهة الرسمية؟', destructive: true, confirmText: 'حذف' });
         if (!ok) return;
-        router.delete(`/api/v1/admin/syofficial/entities/${entId}`, {
-            preserveScroll: true,
-            onSuccess: () => notify.success('تم حذف الجهة'),
-            onError: () => notify.error('تعذر حذف الجهة'),
-        });
+        await adminWrite('delete', `/api/v1/admin/syofficial/entities/${entId}`);
     };
 
     return (

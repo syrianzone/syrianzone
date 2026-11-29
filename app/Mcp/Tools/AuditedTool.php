@@ -2,6 +2,7 @@
 
 namespace App\Mcp\Tools;
 
+use App\Exceptions\ActionNotAllowed;
 use App\Exceptions\DomainActionException;
 use App\Support\Agents\AgentAudit;
 use App\Support\Agents\AgentContext;
@@ -101,6 +102,12 @@ abstract class AuditedTool extends Tool
             $this->audit($context, $http, $request, $started, AgentAudit::OUTCOME_INVALID, $e->getMessage());
 
             return Response::error($this->describeValidation($e));
+        } catch (ActionNotAllowed $e) {
+            // A service refused the write for a missing capability: a denial,
+            // not a failure, so the trail tells the two apart.
+            $this->audit($context, $http, $request, $started, AgentAudit::OUTCOME_DENIED, $e->getMessage());
+
+            return Response::error($e->getMessage());
         } catch (DomainActionException $e) {
             $this->audit($context, $http, $request, $started, AgentAudit::OUTCOME_ERROR, $e->getMessage());
 

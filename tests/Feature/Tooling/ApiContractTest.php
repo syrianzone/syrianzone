@@ -8,6 +8,7 @@ use App\Models\User;
 use App\Services\Promises\PromiseEditor;
 use App\Support\Auth\Actor;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
@@ -209,6 +210,22 @@ describe('Transit', function () {
         'the map' => ['/api/v1/transit/cities/homs/map-data', '/v1/transit/cities/{id}/map-data'],
         'search' => ['/api/v1/transit/search?q='.urlencode('الساعة').'&city_id=homs', '/v1/transit/search'],
     ]);
+
+    it('documents point-of-interest search', function () {
+        Cache::flush();
+        Http::preventStrayRequests();
+        Http::fake(['photon.komoot.io*' => Http::response(['features' => [
+            photonFeature('جامع الأموي', 'place_of_worship', 36.29, 33.51),
+            photonFeature('مقهى الروضة', 'cafe', 36.28, 33.52),
+            photonFeature('مطعم بيت ورد', 'restaurant', 36.27, 33.53),
+        ]], 200)]);
+
+        $res = $this->getJson('/api/v1/transit/pois?q='.urlencode('جامع'))->assertOk();
+
+        expect($res->json('data'))->toHaveCount(3)
+            ->and($res->json('places'))->toBe($res->json('data'));
+        assertMatchesContract($res, 'GET', '/v1/transit/pois');
+    });
 
     it('documents a contributor\'s studio drafts', function () {
         $as = $this->actingAs(User::factory()->create());

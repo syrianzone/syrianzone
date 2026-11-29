@@ -22587,7 +22587,14 @@
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/components/schemas/PhonebookEntry"
+                                            "anyOf": [
+                                                {
+                                                    "$ref": "#/components/schemas/PhonebookEntry"
+                                                },
+                                                {
+                                                    "type": "null"
+                                                }
+                                            ]
                                         },
                                         "meta": {
                                             "type": "object",

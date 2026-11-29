@@ -11707,7 +11707,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        data: components["schemas"]["PhonebookEntry"];
+                        data: components["schemas"]["PhonebookEntry"] | null;
                         meta?: {
                             /** @constant */
                             message: "تم إضافة الرقم بنجاح";

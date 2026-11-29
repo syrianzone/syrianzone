@@ -9,6 +9,7 @@ use App\Services\Promises\PromiseEditor;
 use App\Support\Auth\Actor;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
@@ -250,5 +251,32 @@ describe('Transit', function () {
         $res = $this->actingAs(User::factory()->create())->getJson("/api/v1/transit/studio/routes/{$this->route->id}/from-route")->assertOk();
 
         assertMatchesContract($res, 'GET', '/v1/transit/studio/routes/{routeId}/from-route');
+    });
+});
+
+describe('Account', function () {
+    it('documents Google sign-in, the signed-in user, token refresh and the settings', function () {
+        Config::set('services.google.client_id', 'web-client-id.apps.googleusercontent.com');
+        Config::set('services.google.allowed_client_ids', ['web-client-id.apps.googleusercontent.com']);
+        Http::fake(['https://oauth2.googleapis.com/tokeninfo?id_token=valid-id-token' => Http::response([
+            'aud' => 'web-client-id.apps.googleusercontent.com', 'sub' => 'google-sub-1',
+            'email' => 'contract@syrian.zone', 'email_verified' => 'true', 'name' => 'Contract User',
+        ], 200)]);
+
+        $signedIn = $this->postJson('/api/v1/auth/google/token', ['id_token' => 'valid-id-token', 'device_name' => 'contract'])->assertOk();
+        assertMatchesContract($signedIn, 'POST', '/v1/auth/google/token');
+
+        $token = $signedIn->json('token');
+        $settings = [
+            'theme' => 'dark', 'fontFamily' => 'system', 'showWeather' => true, 'customLat' => 33.51, 'muslimMethod' => 4,
+            'prayerLog' => ['2026-11-29' => ['fajr' => true, 'dhuhr' => false]],
+            'customLinks' => [['id' => 'l1', 'label' => 'رابط', 'url' => 'https://syrian.zone']],
+        ];
+
+        assertMatchesContract($this->withToken($token)->patchJson('/api/v1/user/settings', ['settings' => $settings])->assertOk(), 'PATCH', '/v1/user/settings');
+        assertMatchesContract($this->withToken($token)->getJson('/api/v1/user')->assertOk(), 'GET', '/v1/user');
+        assertMatchesContract($this->withToken($token)->getJson('/api/v1/auth/user')->assertOk(), 'GET', '/v1/auth/user');
+        assertMatchesContract($this->withToken($token)->patchJson('/api/v1/account', ['name' => 'اسم جديد'])->assertOk(), 'PATCH', '/v1/account');
+        assertMatchesContract($this->withToken($token)->postJson('/api/v1/auth/token/refresh')->assertOk(), 'POST', '/v1/auth/token/refresh');
     });
 });

@@ -9,6 +9,11 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
 
+/**
+ * @property list<string>|null $permissions capabilities granted directly
+ * @property array<string, list<string>>|null $permission_scopes per-module scope, e.g. `transit` => governorate ids
+ * @property array{theme?: string|null, fontFamily?: 'ibm-plex'|'system'|null, governorate?: string|null, eventsGovernorate?: string|null, showWeather?: bool|null, showPrayerTimes?: bool|null, showEvents?: bool|null, useCustomCoords?: bool|null, customLat?: float|null, customLon?: float|null, muslimCity?: string|null, muslimMethod?: int|null, muslimUseCustomCoords?: bool|null, muslimLat?: float|null, muslimLon?: float|null, prayerLog?: array<string, array<string, bool>>|null, quranLastPage?: int|null, quranLastJuz?: int|null, quranPageAt?: int|null, quranReciterId?: string|null, quranRadioBytes?: int|null, quranRadioSeconds?: int|null, customLinks?: list<array{id: string, label?: string|null, name?: string|null, title?: string|null, url: string}>|null}|null $settings the account's device settings (UserSettingsController lists the accepted keys)
+ */
 class User extends Authenticatable
 {
     use HasApiTokens, HasFactory, Notifiable, SoftDeletes;
@@ -44,7 +49,7 @@ class User extends Authenticatable
      * `allowedTransitCities()` does; `permission_scopes` stays for the raw
      * editor.
      *
-     * @return array<string, mixed>
+     * @return array{id: int, name: string, email: string, role: string, is_banned: bool, avatar_url: string|null, permissions: list<string>, effective_permissions: list<string>, permission_scopes: array<string, list<string>>, transit_scope: list<string>|null, settings: array{theme?: string|null, fontFamily?: 'ibm-plex'|'system'|null, governorate?: string|null, eventsGovernorate?: string|null, showWeather?: bool|null, showPrayerTimes?: bool|null, showEvents?: bool|null, useCustomCoords?: bool|null, customLat?: float|null, customLon?: float|null, muslimCity?: string|null, muslimMethod?: int|null, muslimUseCustomCoords?: bool|null, muslimLat?: float|null, muslimLon?: float|null, prayerLog?: array<string, array<string, bool>>|null, quranLastPage?: int|null, quranLastJuz?: int|null, quranPageAt?: int|null, quranReciterId?: string|null, quranRadioBytes?: int|null, quranRadioSeconds?: int|null, customLinks?: list<array{id: string, label?: string|null, name?: string|null, title?: string|null, url: string}>|null}|null}
      */
     public function toAuthPayload(): array
     {
@@ -95,7 +100,7 @@ class User extends Authenticatable
      * in Phase D and the `admin` alias in Phase G, once Phase A had materialised
      * what each of them granted.
      *
-     * @return array<int, string>
+     * @return list<string>
      */
     public function effectivePermissions(): array
     {
@@ -133,7 +138,7 @@ class User extends Authenticatable
      * adopt the same pattern later:
      *   {"transit": ["damascus", "aleppo"]}
      *
-     * @return array<int, string>|null
+     * @return list<string>|null
      */
     public function allowedTransitCities(): ?array
     {

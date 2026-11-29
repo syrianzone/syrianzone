@@ -17,7 +17,8 @@ use Throwable;
  *
  * Scramble infers what a method returns by reading its body, and loses the
  * thread on loops that patch an array in place or on `+` unions, which
- * documents some fields with the wrong type. When an App\Services method
+ * documents some fields with the wrong type. When an App\Services or
+ * App\Models method
  * already states its exact shape (`@return array{...}` or
  * `@return list<array{...}>`) with every field typed, that statement is the
  * contract, so it wins. A shape with any loose part (`mixed`, a bare
@@ -31,7 +32,7 @@ final class DocumentedArrayShapeExtension implements MethodReturnTypeExtension
 {
     public function shouldHandle(ObjectType $type): bool
     {
-        return str_starts_with($type->name, 'App\\Services\\');
+        return str_starts_with($type->name, 'App\\Services\\') || str_starts_with($type->name, 'App\\Models\\');
     }
 
     public function getMethodReturnType(MethodCallEvent $event): ?Type

@@ -222,10 +222,23 @@ describe('public API', function () {
             ->and($res->json('officials'))->toBe($res->json('data'));
     });
 
-    it('wraps movements the same way', function () {
-        $res = $this->getJson('/api/v1/govtcvs/movements')->assertOk();
+    it('wraps movements the same way, with the dated tenure as an event', function () {
+        $tenureId = $this->actingAs($this->admin)
+            ->postJson("{$this->base}/officials/{$this->official->id}/tenures", [
+                'role_title_ar' => 'وزير المالية',
+                'tier' => 'minister',
+                'started_at' => '2025-03-29',
+            ])
+            ->assertCreated()
+            ->json('data.id');
+        app('auth')->forgetGuards();
 
-        expect($res->json())->toHaveKey('data')
+        $res = $this->getJson('/api/v1/govtcvs/movements')->assertOk();
+        $event = collect($res->json('data'))->firstWhere('tenure_id', $tenureId);
+
+        expect($event)->not->toBeNull()
+            ->and($event['official_slug'])->toBe('envelope-official')
+            ->and($event['role_title_ar'])->toBe('وزير المالية')
             ->and($res->json('data'))->toBe($res->json('movements'))
             ->and($res->json('included'))->toHaveKey('institutions')
             ->and($res->json('meta.stats'))->toHaveKey('total');

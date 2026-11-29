@@ -367,3 +367,55 @@ export interface InstitutionOption {
     name_ar: string;
     category_id?: string;
 }
+
+/** One entry of a GovtCvs vocabulary (tiers, office statuses, …), as `GovtCvVocabulary::list()` returns it. */
+export interface GovtVocabularyItem {
+    key: string;
+    label: string;
+    [presentation: string]: unknown;
+}
+
+/** A government office slot as the directory options list it. */
+export interface GovtOfficeSlotOption {
+    id: string;
+    slug: string;
+    title_ar: string;
+    institution_id: string | null;
+    institution_name_ar: string | null;
+    tier: string;
+    is_single_seat: boolean;
+    status: string;
+}
+
+/** The vocabularies and reference lists a directory listing returns in `meta.options`. */
+export interface GovtCvsOptions {
+    cutoff_date: string;
+    office_statuses: GovtVocabularyItem[];
+    tiers: GovtVocabularyItem[];
+    government_phases: GovtVocabularyItem[];
+    tenure_statuses: GovtVocabularyItem[];
+    end_reasons: GovtVocabularyItem[];
+    cv_sections: GovtVocabularyItem[];
+    cv_completeness: GovtVocabularyItem[];
+    evidence_types: GovtVocabularyItem[];
+    publish_statuses: GovtVocabularyItem[];
+    verification_levels: GovtVocabularyItem[];
+    alias_types: GovtVocabularyItem[];
+    date_precisions: GovtVocabularyItem[];
+    slot_statuses: GovtVocabularyItem[];
+    institutions: InstitutionOption[];
+    office_slots: GovtOfficeSlotOption[];
+}
+
+/** The `meta` of the public directory listings (`/govtcvs`, `/govtcvs/movements`). */
+export interface GovtCvsDirectoryMeta {
+    stats: GovtCvsStats;
+    /** The filters the server applied, normalised; unset filters are absent or null. */
+    filters: Record<string, string | null>;
+    options?: GovtCvsOptions;
+}
+
+/** The `included` of the public directory listings: the institutions their rows point at. */
+export interface GovtCvsDirectoryIncluded {
+    institutions: InstitutionOption[];
+}

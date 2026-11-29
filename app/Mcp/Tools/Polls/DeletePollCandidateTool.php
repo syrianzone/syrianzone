@@ -3,7 +3,9 @@
 namespace App\Mcp\Tools\Polls;
 
 use App\Models\Candidate;
+use App\Services\Polls\PollEditor;
 use App\Support\Agents\AgentContext;
+use App\Support\Auth\Actor;
 use App\Support\Permissions\PermissionCatalogue;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
@@ -45,10 +47,7 @@ class DeletePollCandidateTool extends PollTool
             return Response::error("No candidate exists with id {$validated['id']}.");
         }
 
-        $poll = $candidate->poll;
-        $candidate->delete();
-
-        $this->forgetLeaderboard($poll);
+        app(PollEditor::class)->deleteCandidate(Actor::fromAgent($context), $candidate);
 
         return Response::structured([
             'deleted' => true,

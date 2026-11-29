@@ -4,9 +4,11 @@ namespace App\Http\Controllers;
 
 use App\Models\DailyScore;
 use App\Models\Poll;
+use App\Services\Polls\PollEditor;
 use App\Services\Polls\PollRules;
 use App\Services\TierlistLeaderboard;
 use App\Services\VotingService;
+use App\Support\Auth\Actor;
 use App\Support\Permissions\PermissionCatalogue;
 use App\Support\Seo\SeoMeta;
 use Carbon\Carbon;
@@ -14,12 +16,14 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 use Inertia\Inertia;
 
 class PollController extends Controller
 {
-    public function __construct(private readonly TierlistLeaderboard $tierlistLeaderboard) {}
+    public function __construct(
+        private readonly TierlistLeaderboard $tierlistLeaderboard,
+        private readonly PollEditor $editor,
+    ) {}
 
     public function renderIndex(Request $request)
     {
@@ -165,12 +169,7 @@ class PollController extends Controller
             'is_active' => 'boolean',
         ]);
 
-        return response()->json(Poll::create([
-            'id' => (string) Str::uuid(),
-            'timezone' => Poll::defaultTimezone(),
-            'is_active' => true,
-            ...$data,
-        ]), 201);
+        return response()->json($this->editor->createPoll(Actor::fromRequest($request), $data), 201);
     }
 
     public function update(Request $request, $id)
@@ -183,26 +182,14 @@ class PollController extends Controller
             'is_active' => 'boolean',
         ]);
 
-        // Renaming the core poll away breaks /tierlist (renderTierList looks
-        // it up by slug), the same way deleting it would.
-        if ($poll->slug === Poll::coreSlug()
-            && isset($validated['slug'])
-            && $validated['slug'] !== Poll::coreSlug()) {
-            return response()->json(['message' => 'لا يمكن إعادة تسمية الاستطلاع الأساسي.'], 403);
-        }
-
-        $poll->update($validated);
-
-        return response()->json($poll);
+        // Renaming the core poll away is refused inside (it backs /tierlist).
+        return response()->json($this->editor->updatePoll(Actor::fromRequest($request), $poll, $validated));
     }
 
-    public function destroy($id)
+    public function destroy(Request $request, $id)
     {
-        $poll = Poll::findOrFail($id);
-        if ($poll->slug === Poll::coreSlug()) {
-            return response()->json(['message' => 'لا يمكن حذف الاستطلاع الأساسي.'], 403);
-        }
-        $poll->delete();
+        // Deleting the core poll is refused inside (it backs /tierlist).
+        $this->editor->deletePoll(Actor::fromRequest($request), Poll::findOrFail($id));
 
         return response()->json(null, 204);
     }

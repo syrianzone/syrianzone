@@ -173,6 +173,36 @@ test('disabling a category drops the cached leaderboard payload', function () {
         ->assertJsonCount(0, 'groups');
 });
 
+test('a dashboard candidate edit drops the cached leaderboard, for every status filter', function () {
+    ['poll' => $poll, 'published' => $published, 'visible' => $current] = disabledCategoryFixture();
+    $former = Candidate::factory()->create([
+        'poll_id' => $poll->id,
+        'candidate_group_id' => $published->id,
+        'name' => 'وزير سابق',
+        'status' => 'archived',
+    ]);
+    DailyScore::create(['poll_id' => $poll->id, 'candidate_id' => $current->id, 'day' => '2026-10-01', 'votes' => 4, 'score' => 16]);
+    DailyScore::create(['poll_id' => $poll->id, 'candidate_id' => $former->id, 'day' => '2026-10-01', 'votes' => 2, 'score' => 8]);
+
+    $names = fn (string $status) => collect($this->getJson("/api/polls/best-ministers/leaderboard?status={$status}")
+        ->assertOk()->json('ministers'))->pluck('name')->sort()->values()->all();
+
+    // Prime the payload cache for each filter.
+    expect($names('active'))->toBe(['مرشح ظاهر'])
+        ->and($names('former'))->toBe(['وزير سابق'])
+        ->and($names('all'))->toBe(['مرشح ظاهر', 'وزير سابق']);
+
+    $editor = User::factory()->withPermissions(['polls.edit'])->create();
+    $this->actingAs($editor)->putJson("/api/v1/admin/polls/candidates/{$current->id}", ['name' => 'اسم جديد'])->assertOk();
+    $this->actingAs($editor)->putJson("/api/v1/admin/polls/candidates/{$former->id}", ['name' => 'اسم سابق جديد'])->assertOk();
+
+    // Without cache invalidation each would still show the old names for up
+    // to a minute.
+    expect($names('active'))->toBe(['اسم جديد'])
+        ->and($names('former'))->toBe(['اسم سابق جديد'])
+        ->and($names('all'))->toBe(['اسم جديد', 'اسم سابق جديد']);
+});
+
 test('the poll editor JSON shows every category to editors and only published ones to guests', function () {
     ['disabled' => $disabled, 'published' => $published, 'visible' => $visible, 'hidden' => $hidden] =
         disabledCategoryFixture();

@@ -328,14 +328,7 @@ export interface paths {
             cookie?: never;
         };
         get: operations["v1.admin.polls.candidate-groups.show"];
-        /**
-         * Rename, reorder, or enable/disable a category
-         * @description `is_active = false` is the non-destructive alternative to DELETE: the
-         *     category and its candidates stay in the database, but it leaves the
-         *     public tierlist, the leaderboard and the vote path. A disabled category
-         *     also stops being the default one, since "default" means "what a guest
-         *          * lands on".
-         */
+        /** Rename, reorder, or enable/disable a category (see PollEditor::updateGroup) */
         put: operations["v1.admin.polls.candidate-groups.update"];
         post?: never;
         delete: operations["v1.admin.polls.candidate-groups.destroy"];
@@ -5235,7 +5228,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Candidate"] | null;
+                    "application/json": components["schemas"]["Candidate"];
                 };
             };
             401: components["responses"]["AuthenticationException"];
@@ -5270,7 +5263,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Candidate"] | null;
+                    "application/json": components["schemas"]["Candidate"];
                 };
             };
             401: components["responses"]["AuthenticationException"];
@@ -5543,17 +5536,6 @@ export interface operations {
                 };
             };
             401: components["responses"]["AuthenticationException"];
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** @constant */
-                        message: "A disabled category cannot be the default one.";
-                    };
-                };
-            };
             /** @description Too many requests */
             429: {
                 headers: {
@@ -15286,17 +15268,6 @@ export interface operations {
                 };
             };
             401: components["responses"]["AuthenticationException"];
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** @constant */
-                        message: "لا يمكن إعادة تسمية الاستطلاع الأساسي.";
-                    };
-                };
-            };
             422: components["responses"]["ValidationException"];
             /** @description Too many requests */
             429: {
@@ -15331,17 +15302,6 @@ export interface operations {
                 content?: never;
             };
             401: components["responses"]["AuthenticationException"];
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** @constant */
-                        message: "لا يمكن حذف الاستطلاع الأساسي.";
-                    };
-                };
-            };
             /** @description Too many requests */
             429: {
                 headers: {

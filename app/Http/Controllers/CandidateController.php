@@ -3,11 +3,14 @@
 namespace App\Http\Controllers;
 
 use App\Models\Candidate;
+use App\Services\Polls\PollEditor;
+use App\Support\Auth\Actor;
 use Illuminate\Http\Request;
-use Illuminate\Support\Str;
 
 class CandidateController extends Controller
 {
+    public function __construct(private readonly PollEditor $editor) {}
+
     public function store(Request $request)
     {
         $data = $request->validate([
@@ -20,18 +23,13 @@ class CandidateController extends Controller
             'category' => 'nullable|string',
         ]);
 
-        return response()->json(Candidate::create([
-            'id' => (string) Str::uuid(),
-            'category' => 'minister',
-            'sort' => 0,
-            ...$data,
-        ]), 201);
+        return response()->json($this->editor->createCandidate(Actor::fromRequest($request), $data), 201);
     }
 
     public function update(Request $request, $id)
     {
         $candidate = Candidate::findOrFail($id);
-        $candidate->update($request->validate([
+        $data = $request->validate([
             'candidate_group_id' => 'nullable|exists:candidate_groups,id',
             'name' => 'string|max:255',
             'title' => 'nullable|string|max:255',
@@ -39,14 +37,14 @@ class CandidateController extends Controller
             'image_url' => 'nullable|string',
             'category' => 'nullable|string',
             'sort' => 'integer',
-        ]));
+        ]);
 
-        return response()->json($candidate);
+        return response()->json($this->editor->updateCandidate(Actor::fromRequest($request), $candidate, $data));
     }
 
-    public function destroy($id)
+    public function destroy(Request $request, $id)
     {
-        Candidate::findOrFail($id)->delete();
+        $this->editor->deleteCandidate(Actor::fromRequest($request), Candidate::findOrFail($id));
 
         return response()->json(null, 204);
     }
@@ -61,35 +59,17 @@ class CandidateController extends Controller
             'successor_id' => 'nullable|exists:candidates,id|different:'.$id,
         ]);
 
-        $termEnd = $data['term_ended_at'] ?? now()->toDateString();
-
-        $candidate->update([
-            'status' => 'archived',
-            'term_ended_at' => $termEnd,
-            'archive_reason' => $data['archive_reason'] ?? null,
-            'successor_id' => $data['successor_id'] ?? null,
-        ]);
-
-        if (! empty($data['successor_id'])) {
-            $successor = Candidate::find($data['successor_id']);
-            if ($successor && ! $successor->term_started_at) {
-                $successor->update(['term_started_at' => $termEnd]);
-            }
-        }
-
-        return response()->json($candidate->fresh());
+        return response()->json($this->editor->archiveCandidate(
+            Actor::fromRequest($request),
+            $candidate,
+            $data['term_ended_at'] ?? null,
+            $data['archive_reason'] ?? null,
+            $data['successor_id'] ?? null,
+        ));
     }
 
-    public function restore($id)
+    public function restore(Request $request, $id)
     {
-        $candidate = Candidate::findOrFail($id);
-        $candidate->update([
-            'status' => 'active',
-            'term_ended_at' => null,
-            'archive_reason' => null,
-            'successor_id' => null,
-        ]);
-
-        return response()->json($candidate->fresh());
+        return response()->json($this->editor->restoreCandidate(Actor::fromRequest($request), Candidate::findOrFail($id)));
     }
 }

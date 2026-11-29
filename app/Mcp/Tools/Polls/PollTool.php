@@ -6,7 +6,6 @@ use App\Mcp\Tools\AuditedTool;
 use App\Models\Candidate;
 use App\Models\Poll;
 use App\Services\Directories\SquareWebpImageService;
-use App\Services\TierlistLeaderboard;
 use App\Support\Security\SafeRemoteImageFetcher;
 
 /**
@@ -19,13 +18,6 @@ abstract class PollTool extends AuditedTool
     protected function resolvePoll(string $idOrSlug): ?Poll
     {
         return Poll::idOrSlug($idOrSlug)->first();
-    }
-
-    protected function forgetLeaderboard(?Poll $poll): void
-    {
-        if ($poll !== null) {
-            app(TierlistLeaderboard::class)->forgetCache($poll);
-        }
     }
 
     /**

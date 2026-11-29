@@ -1,0 +1,274 @@
+<?php
+
+namespace App\Services\Polls;
+
+use App\Exceptions\Polls\PollActionException;
+use App\Models\Candidate;
+use App\Models\CandidateGroup;
+use App\Models\Poll;
+use App\Services\TierlistLeaderboard;
+use App\Support\Auth\Actor;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
+
+/**
+ * Every write to a poll, its candidate groups (categories) and its
+ * candidates, whichever caller makes it: the dashboard's poll editor (HTTP)
+ * or the MCP tools. Each write checks the actor's capability through
+ * PollPolicy first, and every change that can move a ranking drops the
+ * poll's cached leaderboard.
+ *
+ * Callers validate their own input; the attributes reaching here are already
+ * checked and shaped.
+ */
+final class PollEditor
+{
+    public function __construct(
+        private readonly PollPolicy $policy,
+        private readonly TierlistLeaderboard $leaderboard,
+    ) {}
+
+    // ── Polls ──────────────────────────────────────────────────────────
+
+    /** @param  array<string, mixed>  $attributes */
+    public function createPoll(Actor $actor, array $attributes): Poll
+    {
+        $this->policy->authorize($actor, PollPolicy::CREATE);
+
+        return Poll::create([
+            'id' => (string) Str::uuid(),
+            'timezone' => Poll::defaultTimezone(),
+            'is_active' => true,
+            ...$attributes,
+        ]);
+    }
+
+    /** @param  array<string, mixed>  $attributes */
+    public function updatePoll(Actor $actor, Poll $poll, array $attributes): Poll
+    {
+        $this->policy->authorize($actor, PollPolicy::EDIT);
+
+        // Renaming the core poll away breaks /tierlist (it is looked up by
+        // slug), the same way deleting it would.
+        if ($poll->slug === Poll::coreSlug()
+            && isset($attributes['slug'])
+            && $attributes['slug'] !== Poll::coreSlug()) {
+            throw PollActionException::corePollRename();
+        }
+
+        $poll->update($attributes);
+
+        return $poll;
+    }
+
+    public function deletePoll(Actor $actor, Poll $poll): void
+    {
+        $this->policy->authorize($actor, PollPolicy::DELETE);
+
+        if ($poll->slug === Poll::coreSlug()) {
+            throw PollActionException::corePollDelete();
+        }
+
+        $poll->delete();
+    }
+
+    // ── Candidate groups (categories) ──────────────────────────────────
+
+    /** @param  array{poll_id: string, name: string}  $attributes */
+    public function createGroup(Actor $actor, array $attributes): CandidateGroup
+    {
+        $this->policy->authorize($actor, PollPolicy::CREATE);
+
+        $group = CandidateGroup::create([
+            ...$attributes,
+            'sort_order' => (CandidateGroup::where('poll_id', $attributes['poll_id'])->max('sort_order') ?? -1) + 1,
+        ]);
+
+        $this->forgetLeaderboard($group->poll_id);
+
+        return $group;
+    }
+
+    /**
+     * Rename, reorder, or enable/disable a category.
+     *
+     * `is_active = false` is the non-destructive alternative to deleting it:
+     * the category and its candidates stay, but it leaves the public tierlist,
+     * the leaderboard and the vote path. A disabled category also stops being
+     * the default one, since "default" means "what a guest lands on".
+     *
+     * @param  array<string, mixed>  $attributes
+     */
+    public function updateGroup(Actor $actor, CandidateGroup $group, array $attributes): CandidateGroup
+    {
+        $this->policy->authorize($actor, PollPolicy::EDIT);
+
+        if (array_key_exists('is_active', $attributes) && $attributes['is_active'] === false) {
+            $attributes['is_default'] = false;
+        }
+
+        $group->update($attributes);
+
+        $this->forgetLeaderboard($group->poll_id);
+
+        return $group;
+    }
+
+    public function deleteGroup(Actor $actor, CandidateGroup $group): void
+    {
+        $this->policy->authorize($actor, PollPolicy::DELETE);
+
+        $pollId = $group->poll_id;
+        $group->delete();
+
+        $this->forgetLeaderboard($pollId);
+    }
+
+    /** @param  list<array{id: string, sort_order: int}>  $order */
+    public function reorderGroups(Actor $actor, array $order): void
+    {
+        $this->policy->authorize($actor, PollPolicy::EDIT);
+
+        $pollIds = CandidateGroup::whereIn('id', array_column($order, 'id'))->pluck('poll_id')->unique();
+
+        if ($pollIds->count() > 1) {
+            throw ValidationException::withMessages(['groups' => 'All groups must belong to the same poll.']);
+        }
+
+        foreach ($order as $item) {
+            CandidateGroup::where('id', $item['id'])->update(['sort_order' => $item['sort_order']]);
+        }
+
+        $this->forgetLeaderboard($pollIds->first());
+    }
+
+    public function setDefaultGroup(Actor $actor, CandidateGroup $group): CandidateGroup
+    {
+        $this->policy->authorize($actor, PollPolicy::EDIT);
+
+        if (! $group->isActive()) {
+            throw PollActionException::inactiveDefault();
+        }
+
+        CandidateGroup::where('poll_id', $group->poll_id)->update(['is_default' => false]);
+        $group->update(['is_default' => true]);
+
+        $this->forgetLeaderboard($group->poll_id);
+
+        return $group;
+    }
+
+    // ── Candidates ─────────────────────────────────────────────────────
+
+    /**
+     * A candidate, with the defaults every caller has always used unless it
+     * passes its own (`id`, `category`, `sort`).
+     *
+     * @param  array<string, mixed>  $attributes  must include `poll_id`
+     */
+    public function createCandidate(Actor $actor, array $attributes): Candidate
+    {
+        $this->policy->authorize($actor, PollPolicy::CREATE);
+
+        $candidate = Candidate::create([
+            'id' => (string) Str::uuid(),
+            'category' => 'minister',
+            'sort' => 0,
+            ...$attributes,
+        ]);
+
+        $this->forgetLeaderboard($candidate->poll_id);
+
+        return $candidate;
+    }
+
+    /** @param  array<string, mixed>  $attributes */
+    public function updateCandidate(Actor $actor, Candidate $candidate, array $attributes): Candidate
+    {
+        $this->policy->authorize($actor, PollPolicy::EDIT);
+
+        $candidate->update($attributes);
+
+        $this->forgetLeaderboard($candidate->poll_id);
+
+        return $candidate;
+    }
+
+    public function deleteCandidate(Actor $actor, Candidate $candidate): void
+    {
+        $this->policy->authorize($actor, PollPolicy::DELETE);
+
+        $pollId = $candidate->poll_id;
+        $candidate->delete();
+
+        $this->forgetLeaderboard($pollId);
+    }
+
+    /**
+     * Archive a candidate who left office. The term ends today unless given,
+     * and a named successor whose term has no start yet starts it that day.
+     */
+    public function archiveCandidate(
+        Actor $actor,
+        Candidate $candidate,
+        ?string $termEndedAt = null,
+        ?string $reason = null,
+        ?string $successorId = null,
+    ): Candidate {
+        $this->policy->authorize($actor, PollPolicy::EDIT);
+
+        $termEnd = $termEndedAt ?? now()->toDateString();
+
+        $candidate->update([
+            'status' => 'archived',
+            'term_ended_at' => $termEnd,
+            'archive_reason' => $reason,
+            'successor_id' => $successorId,
+        ]);
+
+        if ($successorId !== null && $successorId !== '') {
+            $successor = Candidate::find($successorId);
+            if ($successor !== null && ! $successor->term_started_at) {
+                $successor->update(['term_started_at' => $termEnd]);
+            }
+        }
+
+        $this->forgetLeaderboard($candidate->poll_id);
+
+        return $candidate->fresh();
+    }
+
+    public function restoreCandidate(Actor $actor, Candidate $candidate): Candidate
+    {
+        $this->policy->authorize($actor, PollPolicy::EDIT);
+
+        $candidate->update([
+            'status' => 'active',
+            'term_ended_at' => null,
+            'archive_reason' => null,
+            'successor_id' => null,
+        ]);
+
+        $this->forgetLeaderboard($candidate->poll_id);
+
+        return $candidate->fresh();
+    }
+
+    /**
+     * The leaderboard payload is cached per poll and status for a minute. A
+     * change to a category or a candidate has to drop it, or the old ranks
+     * would show until the TTL expires.
+     */
+    private function forgetLeaderboard(?string $pollId): void
+    {
+        if ($pollId === null) {
+            return;
+        }
+
+        $poll = Poll::find($pollId);
+
+        if ($poll !== null) {
+            $this->leaderboard->forgetCache($poll);
+        }
+    }
+}

@@ -3,7 +3,9 @@
 namespace App\Mcp\Tools\Polls;
 
 use App\Models\Candidate;
+use App\Services\Polls\PollEditor;
 use App\Support\Agents\AgentContext;
+use App\Support\Auth\Actor;
 use App\Support\Permissions\PermissionCatalogue;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
@@ -61,27 +63,17 @@ class ArchivePollCandidateTool extends PollTool
             return Response::error('A candidate cannot be their own successor.');
         }
 
-        $termEnd = $validated['term_ended_at'] ?? now()->toDateString();
-
-        $candidate->update([
-            'status' => 'archived',
-            'term_ended_at' => $termEnd,
-            'archive_reason' => $validated['archive_reason'] ?? null,
-            'successor_id' => $validated['successor_id'] ?? null,
-        ]);
-
-        if (! empty($validated['successor_id'])) {
-            $successor = Candidate::find($validated['successor_id']);
-            if ($successor !== null && ! $successor->term_started_at) {
-                $successor->update(['term_started_at' => $termEnd]);
-            }
-        }
-
-        $this->forgetLeaderboard($candidate->poll);
+        $candidate = app(PollEditor::class)->archiveCandidate(
+            Actor::fromAgent($context),
+            $candidate,
+            $validated['term_ended_at'] ?? null,
+            $validated['archive_reason'] ?? null,
+            $validated['successor_id'] ?? null,
+        );
 
         return Response::structured([
             'archived' => true,
-            'candidate' => $this->formatCandidate($candidate->fresh()),
+            'candidate' => $this->formatCandidate($candidate),
         ]);
     }
 }

@@ -2688,14 +2688,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "anyOf": [
-                                        {
-                                            "$ref": "#/components/schemas/Candidate"
-                                        },
-                                        {
-                                            "type": "null"
-                                        }
-                                    ]
+                                    "$ref": "#/components/schemas/Candidate"
                                 }
                             }
                         }
@@ -2755,14 +2748,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "anyOf": [
-                                        {
-                                            "$ref": "#/components/schemas/Candidate"
-                                        },
-                                        {
-                                            "type": "null"
-                                        }
-                                    ]
+                                    "$ref": "#/components/schemas/Candidate"
                                 }
                             }
                         }
@@ -2989,8 +2975,7 @@
             },
             "put": {
                 "operationId": "v1.admin.polls.candidate-groups.update",
-                "description": "`is_active = false` is the non-destructive alternative to DELETE: the\ncategory and its candidates stay in the database, but it leaves the\npublic tierlist, the leaderboard and the vote path. A disabled category\nalso stops being the default one, since \"default\" means \"what a guest\n     * lands on\".",
-                "summary": "Rename, reorder, or enable/disable a category",
+                "summary": "Rename, reorder, or enable/disable a category (see PollEditor::updateGroup)",
                 "tags": [
                     "CandidateGroup"
                 ],
@@ -3249,25 +3234,6 @@
                             "application/json": {
                                 "schema": {
                                     "$ref": "#/components/schemas/CandidateGroup"
-                                }
-                            }
-                        }
-                    },
-                    "422": {
-                        "description": "",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "message": {
-                                            "type": "string",
-                                            "const": "A disabled category cannot be the default one."
-                                        }
-                                    },
-                                    "required": [
-                                        "message"
-                                    ]
                                 }
                             }
                         }
@@ -32112,25 +32078,6 @@
                             }
                         }
                     },
-                    "403": {
-                        "description": "",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "message": {
-                                            "type": "string",
-                                            "const": "\u0644\u0627 \u064a\u0645\u0643\u0646 \u0625\u0639\u0627\u062f\u0629 \u062a\u0633\u0645\u064a\u0629 \u0627\u0644\u0627\u0633\u062a\u0637\u0644\u0627\u0639 \u0627\u0644\u0623\u0633\u0627\u0633\u064a."
-                                        }
-                                    },
-                                    "required": [
-                                        "message"
-                                    ]
-                                }
-                            }
-                        }
-                    },
                     "429": {
                         "description": "Too many requests",
                         "content": {
@@ -32181,25 +32128,6 @@
                 "responses": {
                     "204": {
                         "description": "No content"
-                    },
-                    "403": {
-                        "description": "",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "message": {
-                                            "type": "string",
-                                            "const": "\u0644\u0627 \u064a\u0645\u0643\u0646 \u062d\u0630\u0641 \u0627\u0644\u0627\u0633\u062a\u0637\u0644\u0627\u0639 \u0627\u0644\u0623\u0633\u0627\u0633\u064a."
-                                        }
-                                    },
-                                    "required": [
-                                        "message"
-                                    ]
-                                }
-                            }
-                        }
                     },
                     "429": {
                         "description": "Too many requests",

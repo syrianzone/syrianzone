@@ -29,6 +29,7 @@ Route `/phonebook` · Pages/Phonebook · Controllers: `PhonebookController`, `Ph
 - **phonebook_entries** — category_id, name_ar/en, number, is_whatsapp flag, source_url citation, order_column, is_active
 - Admin: CRUD + toggle active + reorder under `/api/v1/admin/phonebook/*`; capability middleware alias `phonebook_admin`
 - Every entry carries a `source_url` so numbers remain verifiable
+- Initial data comes from `PhonebookSeeder` (the published sheet, or a built-in default when it is unreachable), run by `db:seed` locally and by `StagingSeeder` on staging. Reads never seed: an empty table renders an empty directory, so a deleted category stays deleted.
 
 ## Gov Apps
 

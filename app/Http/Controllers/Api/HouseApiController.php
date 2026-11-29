@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Responses\CachedJson;
 use App\Models\HouseMember2026;
 use App\Support\Facts;
 use App\Support\HouseMembers;
@@ -54,7 +55,7 @@ class HouseApiController extends Controller
             }));
         }
 
-        return $this->cachedJson($request, [
+        return CachedJson::make($request, [
             'members' => $members,
             'total' => count($members),
             'source_url' => HouseMembers::sourceUrl(),
@@ -65,7 +66,7 @@ class HouseApiController extends Controller
     {
         foreach ($this->loadMembers() as $member) {
             if ((string) ($member['member_number'] ?? '') === $memberNumber) {
-                return $this->cachedJson($request, [
+                return CachedJson::make($request, [
                     'member' => $member,
                     'source_url' => HouseMembers::sourceUrl(),
                 ]);
@@ -122,20 +123,5 @@ class HouseApiController extends Controller
             'governorate_id' => $gov !== null ? (string) $gov['id'] : null,
             'status' => ($row['status'] ?? 'active') ?: 'active',
         ]);
-    }
-
-    /**
-     * @param  array<string, mixed>  $data
-     */
-    private function cachedJson(Request $request, array $data): JsonResponse
-    {
-        $response = response()->json($data);
-        $response->setEtag(sha1($response->getContent() ?: ''));
-        $response->setPublic();
-        $response->setMaxAge(300);
-        $response->setSharedMaxAge(300);
-        $response->isNotModified($request);
-
-        return $response;
     }
 }

@@ -5,17 +5,6 @@ use App\Models\PhonebookCategory;
 use App\Models\PhonebookEntry;
 use App\Models\User;
 
-test('phonebook page auto seeds database when empty and displays entries', function () {
-    PhonebookEntry::query()->delete();
-    PhonebookCategory::query()->delete();
-
-    $response = $this->get('/phonebook');
-    $response->assertStatus(200);
-
-    expect(PhonebookCategory::count())->toBeGreaterThan(0);
-    expect(PhonebookEntry::count())->toBeGreaterThan(0);
-});
-
 test('unauthorized users cannot access phonebook admin panel', function () {
     $user = User::factory()->create(['role' => 'user', 'permissions' => []]);
 

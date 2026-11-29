@@ -8,8 +8,8 @@ use Illuminate\Support\Facades\Storage;
 
 /*
 | Promises admin API: the {data, included, meta} envelope. `data` is the
-| resource the URL names (null for commands with nothing to return); for one
-| release every response also keeps its old keys (expand, then contract).
+| resource the URL names (null for commands with nothing to return). The old
+| keys were kept for one release and are gone now (expand, then contract).
 */
 
 beforeEach(function () {
@@ -24,8 +24,8 @@ it('returns the promise as data on every promise endpoint', function (string $me
     $res = $this->actingAs($this->staff)->json($method, $url, $body($promise))->assertStatus($status);
 
     expect($res->json('data.id'))->not->toBeNull()
-        ->and($res->json('promise'))->toBe($res->json('data'))
-        ->and($res->json('success'))->toBeTrue();
+        ->and($res->json())->not->toHaveKey('promise')
+        ->and($res->json())->not->toHaveKey('success');
 })->with([
     'create' => ['POST', '', fn () => promisePayload(), 201],
     'update' => ['PUT', '/{id}', fn (Promise $p) => promisePayload(['version' => $p->fresh()->version]), 200],
@@ -40,7 +40,7 @@ it('answers commands with null data', function () {
 
     expect($res->json())->toHaveKey('data')
         ->and($res->json('data'))->toBeNull()
-        ->and($res->json('success'))->toBeTrue();
+        ->and($res->json())->not->toHaveKey('success');
 });
 
 it('returns a sector in its admin shape, with its count and active flag', function () {
@@ -49,11 +49,11 @@ it('returns a sector in its admin shape, with its count and active flag', functi
         ->assertCreated();
 
     expect($created->json('data'))->toMatchArray(['id' => 'energy', 'label' => 'الطاقة', 'isActive' => true, 'promisesCount' => 0])
-        ->and($created->json('sector'))->toBe(['id' => 'energy', 'label' => 'الطاقة', 'icon' => null]);
+        ->and($created->json())->not->toHaveKey('sector');
 
     $toggled = $this->actingAs($this->staff)->patchJson("{$this->base}/sectors/energy/toggle")->assertOk();
     expect($toggled->json('data.isActive'))->toBeFalse()
-        ->and($toggled->json('isActive'))->toBeFalse()
+        ->and($toggled->json())->not->toHaveKey('isActive')
         ->and(PromiseSector::find('energy')->is_active)->toBeFalse();
 });
 
@@ -63,10 +63,10 @@ it('returns a speaker and the speaker search as data', function () {
         ->assertCreated();
 
     expect($created->json('data.id'))->not->toBeNull()
-        ->and($created->json('speaker'))->toBe($created->json('data'));
+        ->and($created->json())->not->toHaveKey('speaker');
 
     $search = $this->actingAs($this->staff)->getJson("{$this->base}/speakers/search?q=متحدث")->assertOk();
-    expect($search->json('data'))->toBe($search->json('speakers'));
+    expect($search->json())->toHaveKey('data')->not->toHaveKey('speakers');
 });
 
 it('returns an uploaded image url as data', function () {
@@ -78,5 +78,5 @@ it('returns an uploaded image url as data', function () {
         ->assertOk();
 
     expect($res->json('data.url'))->not->toBeEmpty()
-        ->and($res->json('url'))->toBe($res->json('data.url'));
+        ->and($res->json())->not->toHaveKey('url');
 });

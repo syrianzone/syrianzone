@@ -169,12 +169,12 @@ test('guests can vote once per device and change their answer', function () {
     $promise = Promise::factory()->published()->create();
 
     $this->postJson("/api/v1/promises/{$promise->number}/vote", ['believes' => true, 'device_id' => 'device-a'])
-        ->assertOk()->assertJson(['votes' => ['yes' => 1, 'no' => 0]]);
+        ->assertOk()->assertJson(['data' => ['yes' => 1, 'no' => 0]]);
     $this->postJson("/api/v1/promises/{$promise->number}/vote", ['believes' => false, 'device_id' => 'device-b'])
-        ->assertOk()->assertJson(['votes' => ['yes' => 1, 'no' => 1]]);
+        ->assertOk()->assertJson(['data' => ['yes' => 1, 'no' => 1]]);
     // Same device changes its mind: still two votes.
     $this->postJson("/api/v1/promises/{$promise->number}/vote", ['believes' => false, 'device_id' => 'device-a'])
-        ->assertOk()->assertJson(['votes' => ['yes' => 0, 'no' => 2]]);
+        ->assertOk()->assertJson(['data' => ['yes' => 0, 'no' => 2]]);
 
     expect(PromiseVote::count())->toBe(2);
 
@@ -205,13 +205,13 @@ test('a mobile token votes as its account, not as a guest device', function () {
     // No device id: a guest would be refused, the account is enough.
     $this->withToken($token)
         ->postJson("/api/v1/promises/{$promise->number}/vote", ['believes' => true])
-        ->assertOk()->assertJson(['votes' => ['yes' => 1, 'no' => 0]]);
+        ->assertOk()->assertJson(['data' => ['yes' => 1, 'no' => 0]]);
 
     // The same account on the web changes the same vote instead of adding one.
     app('auth')->forgetGuards();
     $this->withoutToken()->actingAs($user)
         ->postJson("/api/v1/promises/{$promise->number}/vote", ['believes' => false, 'device_id' => 'browser-1'])
-        ->assertOk()->assertJson(['votes' => ['yes' => 0, 'no' => 1]]);
+        ->assertOk()->assertJson(['data' => ['yes' => 0, 'no' => 1]]);
 
     expect(PromiseVote::count())->toBe(1);
 });
@@ -267,7 +267,7 @@ test('public speaker search offers approved speakers and publicly listed officia
     $category = OfficialCategory::create(['id' => 'ministers', 'label_ar' => 'الوزراء', 'label_en' => 'Ministers', 'is_active' => true]);
     OfficialEntity::create(['id' => 'min-off', 'category_id' => $category->id, 'name' => 'Samer Off', 'name_ar' => 'سامر الموقوف', 'is_active' => false]);
 
-    $names = collect($this->getJson('/api/v1/promises/speakers?'.http_build_query(['q' => 'سامر']))->assertOk()->json('speakers'))->pluck('name');
+    $names = collect($this->getJson('/api/v1/promises/speakers?'.http_build_query(['q' => 'سامر']))->assertOk()->json('data'))->pluck('name');
 
     expect($names)->toContain('سامر المعتمد')
         ->toContain('سامر الوزير')
@@ -275,7 +275,7 @@ test('public speaker search offers approved speakers and publicly listed officia
         ->not->toContain('سامر المخفي')
         ->not->toContain('سامر الموقوف');
 
-    $initialNames = collect($this->getJson('/api/v1/promises/speakers?q=')->assertOk()->json('speakers'))->pluck('name');
+    $initialNames = collect($this->getJson('/api/v1/promises/speakers?q=')->assertOk()->json('data'))->pluck('name');
     expect($initialNames)->toContain('سامر المعتمد')
         ->toContain('سامر الوزير')
         ->not->toContain('سامر المقترح')
@@ -349,7 +349,7 @@ test('a signed-in visitor has one vote across devices', function () {
 
     $this->actingAs($user)->postJson("/api/v1/promises/{$promise->number}/vote", ['believes' => true, 'device_id' => 'phone']);
     $this->actingAs($user)->postJson("/api/v1/promises/{$promise->number}/vote", ['believes' => true, 'device_id' => 'laptop'])
-        ->assertOk()->assertJson(['votes' => ['yes' => 1, 'no' => 0]]);
+        ->assertOk()->assertJson(['data' => ['yes' => 1, 'no' => 0]]);
 });
 
 test('public validation messages are in Arabic', function () {

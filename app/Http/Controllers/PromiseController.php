@@ -68,7 +68,7 @@ class PromiseController extends Controller
 
         $speakers = $this->speakers->search($q);
 
-        return Envelope::make($speakers, legacy: ['speakers' => $speakers]);
+        return Envelope::make($speakers);
     }
 
     public function storeSuggestion(Request $request): JsonResponse
@@ -117,7 +117,7 @@ class PromiseController extends Controller
 
         $message = 'شكراً لك، وصل اقتراحك وسيُراجَع قبل نشره';
 
-        return Envelope::make(null, 201, meta: ['message' => $message], legacy: ['message' => $message]);
+        return Envelope::make(null, 201, meta: ['message' => $message]);
     }
 
     public function storeReport(Request $request, int $number): JsonResponse
@@ -146,7 +146,7 @@ class PromiseController extends Controller
 
         $message = 'شكراً لك، سيراجع المحررون ما أرسلته';
 
-        return Envelope::make(null, 201, meta: ['message' => $message], legacy: ['message' => $message]);
+        return Envelope::make(null, 201, meta: ['message' => $message]);
     }
 
     public function vote(Request $request, int $number): JsonResponse
@@ -171,7 +171,7 @@ class PromiseController extends Controller
             $request->ip(),
         );
 
-        return Envelope::make($tally, legacy: ['votes' => $tally]);
+        return Envelope::make($tally);
     }
 
     private function findPublished(int $number): Promise

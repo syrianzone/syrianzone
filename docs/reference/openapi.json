@@ -39502,6 +39502,7 @@
         "/v1/admin/routes/{id}/stops": {
             "get": {
                 "operationId": "v1.admin.transit.routes.stops",
+                "summary": "The stops along a route, in order, each with its `[longitude, latitude]`",
                 "tags": [
                     "TransitAdmin"
                 ],
@@ -39532,26 +39533,17 @@
                                                 "type": "string"
                                             },
                                             "coordinates": {
-                                                "anyOf": [
+                                                "type": "array",
+                                                "prefixItems": [
                                                     {
-                                                        "type": "string"
+                                                        "type": "number"
                                                     },
                                                     {
-                                                        "type": "array",
-                                                        "prefixItems": [
-                                                            {
-                                                                "type": "integer",
-                                                                "const": 0
-                                                            },
-                                                            {
-                                                                "type": "integer",
-                                                                "const": 0
-                                                            }
-                                                        ],
-                                                        "minItems": 2,
-                                                        "maxItems": 2
+                                                        "type": "number"
                                                     }
-                                                ]
+                                                ],
+                                                "minItems": 2,
+                                                "maxItems": 2
                                             }
                                         },
                                         "required": [
@@ -39794,11 +39786,42 @@
                                                                     ]
                                                                 },
                                                                 "coordinates": {
-                                                                    "type": "array",
-                                                                    "items": {
-                                                                        "type": "string"
-                                                                    },
-                                                                    "minItems": 1
+                                                                    "description": "GeoJSON positions, each `[longitude, latitude]`: one for a `Point`, a list for a `LineString`, a list of lists for a `MultiLineString`.",
+                                                                    "anyOf": [
+                                                                        {
+                                                                            "type": "array",
+                                                                            "items": {
+                                                                                "type": "number"
+                                                                            },
+                                                                            "minItems": 2,
+                                                                            "maxItems": 2
+                                                                        },
+                                                                        {
+                                                                            "type": "array",
+                                                                            "items": {
+                                                                                "type": "array",
+                                                                                "items": {
+                                                                                    "type": "number"
+                                                                                },
+                                                                                "minItems": 2,
+                                                                                "maxItems": 2
+                                                                            }
+                                                                        },
+                                                                        {
+                                                                            "type": "array",
+                                                                            "items": {
+                                                                                "type": "array",
+                                                                                "items": {
+                                                                                    "type": "array",
+                                                                                    "items": {
+                                                                                        "type": "number"
+                                                                                    },
+                                                                                    "minItems": 2,
+                                                                                    "maxItems": 2
+                                                                                }
+                                                                            }
+                                                                        }
+                                                                    ]
                                                                 }
                                                             },
                                                             "required": [
@@ -40002,11 +40025,42 @@
                                                                     ]
                                                                 },
                                                                 "coordinates": {
-                                                                    "type": "array",
-                                                                    "items": {
-                                                                        "type": "string"
-                                                                    },
-                                                                    "minItems": 1
+                                                                    "description": "GeoJSON positions, each `[longitude, latitude]`: one for a `Point`, a list for a `LineString`, a list of lists for a `MultiLineString`.",
+                                                                    "anyOf": [
+                                                                        {
+                                                                            "type": "array",
+                                                                            "items": {
+                                                                                "type": "number"
+                                                                            },
+                                                                            "minItems": 2,
+                                                                            "maxItems": 2
+                                                                        },
+                                                                        {
+                                                                            "type": "array",
+                                                                            "items": {
+                                                                                "type": "array",
+                                                                                "items": {
+                                                                                    "type": "number"
+                                                                                },
+                                                                                "minItems": 2,
+                                                                                "maxItems": 2
+                                                                            }
+                                                                        },
+                                                                        {
+                                                                            "type": "array",
+                                                                            "items": {
+                                                                                "type": "array",
+                                                                                "items": {
+                                                                                    "type": "array",
+                                                                                    "items": {
+                                                                                        "type": "number"
+                                                                                    },
+                                                                                    "minItems": 2,
+                                                                                    "maxItems": 2
+                                                                                }
+                                                                            }
+                                                                        }
+                                                                    ]
                                                                 }
                                                             },
                                                             "required": [
@@ -40317,11 +40371,42 @@
                                                                     ]
                                                                 },
                                                                 "coordinates": {
-                                                                    "type": "array",
-                                                                    "items": {
-                                                                        "type": "string"
-                                                                    },
-                                                                    "minItems": 1
+                                                                    "description": "GeoJSON positions, each `[longitude, latitude]`: one for a `Point`, a list for a `LineString`, a list of lists for a `MultiLineString`.",
+                                                                    "anyOf": [
+                                                                        {
+                                                                            "type": "array",
+                                                                            "items": {
+                                                                                "type": "number"
+                                                                            },
+                                                                            "minItems": 2,
+                                                                            "maxItems": 2
+                                                                        },
+                                                                        {
+                                                                            "type": "array",
+                                                                            "items": {
+                                                                                "type": "array",
+                                                                                "items": {
+                                                                                    "type": "number"
+                                                                                },
+                                                                                "minItems": 2,
+                                                                                "maxItems": 2
+                                                                            }
+                                                                        },
+                                                                        {
+                                                                            "type": "array",
+                                                                            "items": {
+                                                                                "type": "array",
+                                                                                "items": {
+                                                                                    "type": "array",
+                                                                                    "items": {
+                                                                                        "type": "number"
+                                                                                    },
+                                                                                    "minItems": 2,
+                                                                                    "maxItems": 2
+                                                                                }
+                                                                            }
+                                                                        }
+                                                                    ]
                                                                 }
                                                             }
                                                         }

@@ -282,6 +282,11 @@ class TransitAdminController extends Controller
         );
     }
 
+    /**
+     * The stops along a route, in order, each with its `[longitude, latitude]`.
+     *
+     * @response list<array{id: string, name_ar: string, coordinates: array{float, float}}>
+     */
     public function getRouteStops(Request $request, $id): SymfonyResponse
     {
         $route = Route::findOrFail($id);

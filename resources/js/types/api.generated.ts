@@ -3384,6 +3384,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** The stops along a route, in order, each with its `[longitude, latitude]` */
         get: operations["v1.admin.transit.routes.stops"];
         put?: never;
         post?: never;
@@ -17907,9 +17908,9 @@ export interface operations {
                     "application/json": {
                         id: string;
                         name_ar: string;
-                        coordinates: string | [
-                            0,
-                            0
+                        coordinates: [
+                            number,
+                            number
                         ];
                     }[];
                 };
@@ -18003,7 +18004,8 @@ export interface operations {
                             geometry: {
                                 /** @enum {string} */
                                 type: "LineString" | "MultiLineString" | "Point";
-                                coordinates: string[];
+                                /** @description GeoJSON positions, each `[longitude, latitude]`: one for a `Point`, a list for a `LineString`, a list of lists for a `MultiLineString`. */
+                                coordinates: number[] | number[][] | number[][][];
                             };
                         }[];
                     };
@@ -18113,7 +18115,8 @@ export interface operations {
                             geometry: {
                                 /** @enum {string} */
                                 type: "LineString" | "MultiLineString" | "Point";
-                                coordinates: string[];
+                                /** @description GeoJSON positions, each `[longitude, latitude]`: one for a `Point`, a list for a `LineString`, a list of lists for a `MultiLineString`. */
+                                coordinates: number[] | number[][] | number[][][];
                             };
                         }[];
                     };
@@ -18231,7 +18234,8 @@ export interface operations {
                             geometry?: {
                                 /** @enum {string} */
                                 type?: "LineString" | "MultiLineString" | "Point";
-                                coordinates?: string[];
+                                /** @description GeoJSON positions, each `[longitude, latitude]`: one for a `Point`, a list for a `LineString`, a list of lists for a `MultiLineString`. */
+                                coordinates?: number[] | number[][] | number[][][];
                             };
                         }[];
                     };

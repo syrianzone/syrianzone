@@ -66,8 +66,10 @@ it('keeps the POST status alias the dashboard calls', function () {
 it('counts each import request once against its limit of 30 a minute', function () {
     $token = moduleStaff('transit')->createToken('Phone', ['mobile'])->plainTextToken;
 
+    // An empty preview is a 422: each of these reached the controller, so the
+    // caller is allowed and only the limit can refuse the next one.
     foreach (range(1, 30) as $_) {
-        expect($this->withToken($token)->postJson('/api/v1/admin/routes/import-preview', [])->status())->not->toBe(429);
+        $this->withToken($token)->postJson('/api/v1/admin/routes/import-preview', [])->assertStatus(422);
     }
 
     $this->withToken($token)->postJson('/api/v1/admin/routes/import-preview', [])->assertTooManyRequests();

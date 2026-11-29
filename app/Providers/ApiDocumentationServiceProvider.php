@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Models\User;
 use App\Support\ApiDocs\DocumentedArrayShapeExtension;
 use App\Support\ApiDocs\EnvelopeTypeExtension;
+use App\Support\ApiDocs\GeoJsonCoordinates;
 use App\Support\ApiDocs\RequiredWithoutRule;
 use Dedoc\Scramble\Scramble;
 use Dedoc\Scramble\Support\Generator\InfoObject;
@@ -76,6 +77,7 @@ final class ApiDocumentationServiceProvider extends ServiceProvider
             // operation stays open (no security requirement), including the
             // ones that read an optional signed-in user.
             ->withRuleTransformers(RequiredWithoutRule::class)
+            ->withOperationTransformers(new GeoJsonCoordinates)
             ->withOperationTransformers(function (Operation $operation, RouteInfo $routeInfo): void {
                 if (in_array('auth:sanctum', $routeInfo->route->gatherMiddleware(), true)) {
                     $operation->addSecurity(new SecurityRequirement([self::BEARER => []]));

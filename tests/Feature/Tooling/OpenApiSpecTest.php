@@ -110,3 +110,16 @@ it('documents a required_without pair on each of its fields', function () {
     expect($fields['id_token']['description'])->toBe('Required when `access_token` is not sent.')
         ->and($fields['access_token']['description'])->toBe('Required when `id_token` is not sent.');
 });
+
+it('documents GeoJSON coordinates as positions, not strings', function () {
+    $spec = json_decode(File::get(base_path('docs/reference/openapi.json')), true);
+    $body = $spec['paths']['/v1/admin/routes/import-publish']['post']['requestBody']['content']['application/json']['schema'];
+    $geometry = $body['properties']['geojson']['properties']['features']['items']['properties']['geometry']['properties'];
+    $position = ['type' => 'array', 'items' => ['type' => 'number'], 'minItems' => 2, 'maxItems' => 2];
+
+    expect($geometry['coordinates']['anyOf'])->toBe([
+        $position,
+        ['type' => 'array', 'items' => $position],
+        ['type' => 'array', 'items' => ['type' => 'array', 'items' => $position]],
+    ]);
+});

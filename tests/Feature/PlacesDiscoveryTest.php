@@ -29,8 +29,11 @@ test('guides aggregates approved places per user with the exact shape', function
     ->assertJsonPath('guides.0.points', 37)
     ->assertJsonPath('guides.0.level', 2);
 
-  expect(array_keys($response->json()))->toBe(['sort', 'guides']);
-  expect(array_keys($response->json('guides.0')))
+  // The envelope: guides are `data`, the sort is `meta.sort`; the old keys stay for one release.
+  expect(array_keys($response->json()))->toBe(['data', 'meta', 'sort', 'guides'])
+    ->and($response->json('data'))->toBe($response->json('guides'))
+    ->and($response->json('meta.sort'))->toBe('points');
+  expect(array_keys($response->json('data.0')))
     ->toBe(['rank', 'user_id', 'name', 'avatar_url', 'approved_count', 'saves_total', 'recent_count', 'points', 'level']);
 });
 

@@ -106,7 +106,8 @@ class PlacePresenter
      */
     public function publicDetail(Place $p, array $guide, bool $savedByMe): array
     {
-        return $this->publicListItem($p) + [
+        return [
+            ...$this->publicListItem($p),
             'status' => $p->status,
             'user' => [
                 'id' => $p->user->id,
@@ -128,7 +129,8 @@ class PlacePresenter
      */
     public function ownerListItem(Place $p): array
     {
-        return $this->publicListItem($p) + [
+        return [
+            ...$this->publicListItem($p),
             'status' => $p->status,
             'rejection_reason' => $p->rejection_reason,
             'created_at' => $p->created_at,

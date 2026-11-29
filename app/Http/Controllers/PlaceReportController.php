@@ -47,11 +47,16 @@ class PlaceReportController extends Controller
             ['reason' => $validated['reason'], 'details' => $validated['details'] ?? null],
         );
 
+        // Nothing to return but the thank-you text, which is `meta.message`.
         if (! $report->wasRecentlyCreated) {
-            return response()->json(['message' => 'تم استلام بلاغك عن هذا المكان مسبقاً']);
+            $message = 'تم استلام بلاغك عن هذا المكان مسبقاً';
+
+            return Envelope::make(null, meta: ['message' => $message], legacy: ['message' => $message]);
         }
 
-        return response()->json(['message' => 'شكراً لك، سنراجع البلاغ قريباً'], 201);
+        $message = 'شكراً لك، سنراجع البلاغ قريباً';
+
+        return Envelope::make(null, 201, meta: ['message' => $message], legacy: ['message' => $message]);
     }
 
     public function index(Request $request)

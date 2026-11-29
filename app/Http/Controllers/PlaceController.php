@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Responses\Envelope;
 use App\Models\Place;
 use App\Models\PlacePhoto;
 use App\Services\Governorates\GovernorateGeometry;
@@ -312,7 +313,7 @@ class PlaceController extends Controller
       $query->latest();
     }
 
-    return response()->json($query->paginate(20)->through(fn ($p) => $presenter->publicListItem($p)));
+    return Envelope::paginated($query->paginate(20)->through(fn ($p) => $presenter->publicListItem($p)));
   }
 
   // Google Places text search, proxied so the key stays server side. Results are
@@ -322,7 +323,7 @@ class PlaceController extends Controller
     $validated = $request->validate($rules->geocode());
     $key = config('services.google_places.key');
     if (!$key) {
-      return response()->json(['suggestions' => []]);
+      return Envelope::make([], legacy: ['suggestions' => []]);
     }
 
     $cacheKey = 'places:geo:' . md5($validated['q']);
@@ -345,26 +346,29 @@ class PlaceController extends Controller
             'maxResultCount' => 5,
           ]);
       } catch (\Throwable $e) {
-        return response()->json(['suggestions' => []]);
+        return Envelope::make([], legacy: ['suggestions' => []]);
       }
       if (!$response->successful()) {
         // failures are not cached so a transient error does not stick for a day
-        return response()->json(['suggestions' => []]);
+        return Envelope::make([], legacy: ['suggestions' => []]);
       }
+      // Keep only results with a name and a position, then type each field:
+      // Google's coordinates are numbers, and the contract says so.
       $suggestions = collect($response->json('places') ?? [])
+        ->filter(fn ($p) => ($p['displayName']['text'] ?? '') !== ''
+          && isset($p['location']['latitude'], $p['location']['longitude']))
         ->map(fn ($p) => [
-          'name' => $p['displayName']['text'] ?? '',
-          'address' => $p['formattedAddress'] ?? '',
-          'lat' => $p['location']['latitude'] ?? null,
-          'lng' => $p['location']['longitude'] ?? null,
+          'name' => (string) $p['displayName']['text'],
+          'address' => (string) ($p['formattedAddress'] ?? ''),
+          'lat' => (float) $p['location']['latitude'],
+          'lng' => (float) $p['location']['longitude'],
         ])
-        ->filter(fn ($p) => $p['name'] !== '' && $p['lat'] !== null && $p['lng'] !== null)
         ->values()
         ->all();
       Cache::put($cacheKey, $suggestions, 86400);
     }
 
-    return response()->json(['suggestions' => $suggestions])->header('Cache-Control', 'public, max-age=3600');
+    return Envelope::make($suggestions, legacy: ['suggestions' => $suggestions])->header('Cache-Control', 'public, max-age=3600');
   }
 
   public function nearby(Request $request, PlacePresenter $presenter, PlaceRules $rules)
@@ -406,9 +410,10 @@ class PlaceController extends Controller
       ->sortBy('distance_m')
       ->take(20)
       ->values()
-      ->map(fn ($p) => $presenter->publicListItem($p) + ['distance_m' => $p->distance_m]);
+      ->map(fn ($p) => [...$presenter->publicListItem($p), 'distance_m' => $p->distance_m])
+      ->all();
 
-    return response()->json(['places' => $places]);
+    return Envelope::make($places, legacy: ['places' => $places]);
   }
 
   public function show(Request $request, GuideLevelService $levels, PlacePresenter $presenter, int $id)
@@ -429,7 +434,9 @@ class PlaceController extends Controller
     $guide = $levels->forUser($place->user_id);
     $savedByMe = $user ? $place->saves()->where('user_id', $user->id)->exists() : false;
 
-    return response()->json($presenter->publicDetail($place, $guide, $savedByMe));
+    $detail = $presenter->publicDetail($place, $guide, $savedByMe);
+
+    return Envelope::make($detail, legacy: $detail);
   }
 
   public function store(Request $request, PlaceImageService $images, PlaceRules $rules)
@@ -465,7 +472,9 @@ class PlaceController extends Controller
       throw $e;
     }
 
-    return response()->json(['id' => $place->id, 'status' => 'pending'], 201);
+    $result = ['id' => $place->id, 'status' => 'pending'];
+
+    return Envelope::make($result, 201, legacy: $result);
   }
 
   public function mine(Request $request, PlacePresenter $presenter)
@@ -476,7 +485,7 @@ class PlaceController extends Controller
       ->paginate(20)
       ->through(fn ($p) => $presenter->ownerListItem($p));
 
-    return response()->json($places);
+    return Envelope::paginated($places);
   }
 
   public function updateLocation(Request $request, PlaceRules $rules, PlaceModerationService $places, int $id)
@@ -489,12 +498,9 @@ class PlaceController extends Controller
     // Any moved pin re-enters the moderation queue, whatever its prior status.
     $places->returnToModeration(Actor::fromRequest($request), $place, ['lat' => $validated['lat'], 'lng' => $validated['lng']]);
 
-    return response()->json([
-      'id' => $place->id,
-      'lat' => $place->lat,
-      'lng' => $place->lng,
-      'status' => 'pending',
-    ]);
+    $result = ['id' => $place->id, 'lat' => $place->lat, 'lng' => $place->lng, 'status' => 'pending'];
+
+    return Envelope::make($result, legacy: $result);
   }
 
   public function updateDetails(Request $request, PlaceRules $rules, PlaceModerationService $places, int $id)
@@ -510,13 +516,15 @@ class PlaceController extends Controller
     // Edited content re-enters the moderation queue with any prior verdict cleared.
     $places->returnToModeration(Actor::fromRequest($request), $place, $validated);
 
-    return response()->json([
+    $result = [
       'id' => $place->id,
       'name' => $place->name,
       'category' => $place->category,
       'description' => $place->description,
       'status' => 'pending',
-    ]);
+    ];
+
+    return Envelope::make($result, legacy: $result);
   }
 
   public function addPhoto(Request $request, PlaceRules $rules, PlaceModerationService $places, PlacePresenter $presenter, int $id)
@@ -528,7 +536,9 @@ class PlaceController extends Controller
     // The owner surface is the one that sends the place back to review.
     $photo = $places->addPhoto(Actor::fromRequest($request), $place->id, $request->file('photo'), reentersModeration: true);
 
-    return response()->json($presenter->photo($photo) + ['place_status' => 'pending'], 201);
+    $result = [...$presenter->photo($photo), 'place_status' => 'pending'];
+
+    return Envelope::make($result, 201, legacy: $result);
   }
 
   public function deletePhoto(Request $request, PlaceModerationService $places, int $id)
@@ -537,7 +547,9 @@ class PlaceController extends Controller
 
     $places->deletePhoto(Actor::fromRequest($request), $photo->id, reentersModeration: true);
 
-    return response()->json(['id' => $photo->id, 'place_status' => 'pending']);
+    $result = ['id' => $photo->id, 'place_status' => 'pending'];
+
+    return Envelope::make($result, legacy: $result);
   }
 
   public function rotatePhoto(Request $request, PlaceModerationService $places, PlacePresenter $presenter, int $id)
@@ -545,9 +557,9 @@ class PlaceController extends Controller
     $photo = PlacePhoto::whereHas('place', fn ($q) => $q->where('user_id', $request->user()->id))->findOrFail($id);
 
     // pixels only: approval status is deliberately KEPT
-    $photo = $places->rotatePhoto(Actor::fromRequest($request), $photo->id, withRecoveryHint: false);
+    $result = $presenter->photoUrls($places->rotatePhoto(Actor::fromRequest($request), $photo->id, withRecoveryHint: false));
 
-    return response()->json($presenter->photoUrls($photo));
+    return Envelope::make($result, legacy: $result);
   }
 
   public function destroy(Request $request, PlaceModerationService $places, int $id)
@@ -570,6 +582,8 @@ class PlaceController extends Controller
     // nothing but the moderation state changes; photos and fields stay as-is
     $places->returnToModeration(Actor::fromRequest($request), $place);
 
-    return response()->json(['id' => $place->id, 'status' => 'pending']);
+    $result = ['id' => $place->id, 'status' => 'pending'];
+
+    return Envelope::make($result, legacy: $result);
   }
 }

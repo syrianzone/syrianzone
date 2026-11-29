@@ -21,7 +21,6 @@
     "GET /v1/house/members": 1,
     "GET /v1/ministries": 1,
     "GET /v1/ministries/{slug}": 1,
-    "GET /v1/navigation": 1,
     "GET /v1/phonebook": 1,
     "GET /v1/polls/{slug}/leaderboard": 1,
     "GET /v1/prayer-times": 1,

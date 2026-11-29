@@ -2,10 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\AnswersAdminWrites;
 use App\Models\OfficialEntity;
 use App\Services\Directories\DirectorySuggestionService;
 use App\Services\GovApps\GovAppPresenter;
 use App\Services\GovApps\GovAppService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 
@@ -18,6 +20,8 @@ use Symfony\Component\HttpFoundation\RedirectResponse;
  */
 class GovAppsAdminController extends Controller
 {
+    use AnswersAdminWrites;
+
     public function __construct(private readonly GovAppService $apps) {}
 
     public function renderIndex(GovAppPresenter $presenter)
@@ -29,7 +33,7 @@ class GovAppsAdminController extends Controller
         ]);
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(Request $request): JsonResponse|RedirectResponse
     {
         $validated = $request->validate([
             'id' => 'required|string|max:128|unique:gov_apps,id|alpha_dash',
@@ -58,16 +62,18 @@ class GovAppsAdminController extends Controller
             'is_active' => 'boolean',
         ]);
 
-        $this->apps->create(
+        $app = $this->apps->create(
             $validated,
             $validated['links'] ?? [],
             $request->file('icon_file'),
         );
 
-        return redirect()->back()->with('success', 'تم إضافة التطبيق الحكومي بنجاح');
+        // fresh(): the row as stored, with the columns this request left to
+        // their database defaults.
+        return $this->done($request, 'تم إضافة التطبيق الحكومي بنجاح', $app->fresh(), 201);
     }
 
-    public function update(Request $request, string $id): RedirectResponse
+    public function update(Request $request, string $id): JsonResponse|RedirectResponse
     {
         $validated = $request->validate([
             'name' => 'required|string|max:255',
@@ -95,7 +101,7 @@ class GovAppsAdminController extends Controller
             'is_active' => 'boolean',
         ]);
 
-        $this->apps->update(
+        $app = $this->apps->update(
             $id,
             $validated,
             // null means "leave the existing links alone". The dashboard
@@ -105,17 +111,17 @@ class GovAppsAdminController extends Controller
             $request->file('icon_file'),
         );
 
-        return redirect()->back()->with('success', 'تم تحديث بيانات التطبيق بنجاح');
+        return $this->done($request, 'تم تحديث بيانات التطبيق بنجاح', $app);
     }
 
-    public function destroy(string $id): RedirectResponse
+    public function destroy(Request $request, string $id): JsonResponse|RedirectResponse
     {
         $this->apps->delete($id);
 
-        return redirect()->back()->with('success', 'تم حذف التطبيق بنجاح');
+        return $this->done($request, 'تم حذف التطبيق بنجاح');
     }
 
-    public function reorder(Request $request): RedirectResponse
+    public function reorder(Request $request): JsonResponse|RedirectResponse
     {
         $validated = $request->validate([
             'orders' => 'required|array',
@@ -125,6 +131,6 @@ class GovAppsAdminController extends Controller
 
         $this->apps->reorder($validated['orders']);
 
-        return redirect()->back()->with('success', 'تم إعادة الترتيب بنجاح');
+        return $this->done($request, 'تم إعادة الترتيب بنجاح');
     }
 }

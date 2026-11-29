@@ -2880,6 +2880,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** The site navigation: the sections and tools, their order and grouping */
         get: operations["v1.navigation.show"];
         put?: never;
         post?: never;
@@ -2896,7 +2897,13 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** The site navigation: the sections and tools, their order and grouping */
         get: operations["v1.admin.navigation.show"];
+        /**
+         * Save the navigation (or restore the defaults with `reset` or an empty
+         *     `items`), answering with the saved navigation. An Inertia form post
+         *     is redirected back instead
+         */
         put: operations["v1.admin.navigation.update"];
         post?: never;
         delete?: never;
@@ -3768,6 +3775,45 @@ export interface components {
             /** Format: date-time */
             updated_at: string;
         };
+        /** GovApp */
+        GovApp: {
+            id: string;
+            name: string;
+            name_ar: string | null;
+            description: string | null;
+            description_ar: string | null;
+            icon: string | null;
+            images: string[];
+            links: {
+                [key: string]: string;
+            };
+            order_column: number;
+            is_active: boolean;
+            /** Format: date-time */
+            created_at: string | null;
+            /** Format: date-time */
+            updated_at: string | null;
+            /** Format: date-time */
+            deleted_at: string | null;
+            name_ar_fold: string | null;
+            description_ar_fold: string | null;
+            official_entity_id: string | null;
+            overview_ar: string | null;
+            features: string[] | null;
+            requirements: string[] | null;
+            faqs: {
+                q: string;
+                a: string;
+            }[] | null;
+            /** Format: date-time */
+            verified_at: string | null;
+            notice: {
+                tone: string;
+                title: string;
+                body: string;
+                expires_at: string | null;
+            } | null;
+        };
         /** HouseMember2026 */
         HouseMember2026: {
             id: number;
@@ -3861,6 +3907,23 @@ export interface components {
             created_at: string | null;
             /** Format: date-time */
             updated_at: string | null;
+        };
+        /** PhonebookEntry */
+        PhonebookEntry: {
+            id: string;
+            category_id: string;
+            name_ar: string;
+            name_en: string | null;
+            number: string;
+            is_whatsapp: boolean;
+            source_url: string | null;
+            order_column: number;
+            is_active: boolean;
+            /** Format: date-time */
+            created_at: string | null;
+            /** Format: date-time */
+            updated_at: string | null;
+            name_ar_fold: string | null;
         };
         /** Poll */
         Poll: {
@@ -7370,6 +7433,20 @@ export interface operations {
             };
         };
         responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["GovApp"] | null;
+                        meta?: {
+                            /** @constant */
+                            message: "تم إضافة التطبيق الحكومي بنجاح";
+                        };
+                    };
+                };
+            };
             302: {
                 headers: {
                     Location: string;
@@ -7399,6 +7476,20 @@ export interface operations {
             };
         };
         responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: null;
+                        meta?: {
+                            /** @constant */
+                            message: "تم إعادة الترتيب بنجاح";
+                        };
+                    };
+                };
+            };
             302: {
                 headers: {
                     Location: string;
@@ -7455,6 +7546,20 @@ export interface operations {
             };
         };
         responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["GovApp"];
+                        meta?: {
+                            /** @constant */
+                            message: "تم تحديث بيانات التطبيق بنجاح";
+                        };
+                    };
+                };
+            };
             302: {
                 headers: {
                     Location: string;
@@ -7477,6 +7582,20 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: null;
+                        meta?: {
+                            /** @constant */
+                            message: "تم حذف التطبيق بنجاح";
+                        };
+                    };
+                };
+            };
             302: {
                 headers: {
                     Location: string;
@@ -7549,11 +7668,10 @@ export interface operations {
                             name_en: string;
                             description: string | null;
                             icon: string | null;
-                            images: unknown[];
-                            links: unknown[] | {
-                                official: null;
-                                android: null;
-                                apple: null;
+                            images: string[];
+                            /** @description A keyed map: always a JSON object, `{}` when every link was cleared. */
+                            links: {
+                                [key: string]: string;
                             };
                             publisher_name: null;
                             has_rich_guide: boolean;
@@ -7594,11 +7712,10 @@ export interface operations {
                                 name_en: string;
                                 description: string | null;
                                 icon: string | null;
-                                images: unknown[];
-                                links: unknown[] | {
-                                    official: null;
-                                    android: null;
-                                    apple: null;
+                                images: string[];
+                                /** @description A keyed map: always a JSON object, `{}` when every link was cleared. */
+                                links: {
+                                    [key: string]: string;
                                 };
                                 publisher_name: null;
                                 has_rich_guide: boolean;
@@ -11526,7 +11643,7 @@ export interface operations {
                                 icon: string | null;
                                 has_guide: boolean;
                                 url: string | "/govapps";
-                                website: unknown;
+                                website: string | null;
                             }[];
                             promises: {
                                 id: string;
@@ -11630,6 +11747,20 @@ export interface operations {
             };
         };
         responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: null;
+                        meta?: {
+                            /** @constant */
+                            message: "تم إعادة الترتيب بنجاح";
+                        };
+                    };
+                };
+            };
             302: {
                 headers: {
                     Location: string;
@@ -11697,6 +11828,20 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: null;
+                        meta?: {
+                            /** @constant */
+                            message: "تم حذف الفئة بنجاح";
+                        };
+                    };
+                };
+            };
             302: {
                 headers: {
                     Location: string;
@@ -11730,6 +11875,20 @@ export interface operations {
             };
         };
         responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["PhonebookEntry"] | null;
+                        meta?: {
+                            /** @constant */
+                            message: "تم إضافة الرقم بنجاح";
+                        };
+                    };
+                };
+            };
             302: {
                 headers: {
                     Location: string;
@@ -11759,6 +11918,20 @@ export interface operations {
             };
         };
         responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: null;
+                        meta?: {
+                            /** @constant */
+                            message: "تم إعادة الترتيب بنجاح";
+                        };
+                    };
+                };
+            };
             302: {
                 headers: {
                     Location: string;
@@ -11794,6 +11967,20 @@ export interface operations {
             };
         };
         responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["PhonebookEntry"];
+                        meta?: {
+                            /** @constant */
+                            message: "تم تحديث البيانات بنجاح";
+                        };
+                    };
+                };
+            };
             302: {
                 headers: {
                     Location: string;
@@ -11816,6 +12003,20 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: null;
+                        meta?: {
+                            /** @constant */
+                            message: "تم حذف الرقم بنجاح";
+                        };
+                    };
+                };
+            };
             302: {
                 headers: {
                     Location: string;
@@ -11837,6 +12038,20 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["PhonebookEntry"];
+                        meta?: {
+                            /** @enum {string} */
+                            message: "تم إظهار الرقم بنجاح" | "تم إخفاء الرقم بنجاح";
+                        };
+                    };
+                };
+            };
             302: {
                 headers: {
                     Location: string;
@@ -14344,12 +14559,8 @@ export interface operations {
                             institutionId: string | null;
                             sectorId: string | null;
                             isNational: boolean;
-                            governorates: {
-                                [key: string]: unknown;
-                            };
-                            tags: {
-                                [key: string]: unknown;
-                            };
+                            governorates: string[];
+                            tags: string[];
                             statementDate: string;
                             statementVenue: string;
                             deadlineWording: string | null;
@@ -14501,12 +14712,8 @@ export interface operations {
                             institutionId: string | null;
                             sectorId: string | null;
                             isNational: boolean;
-                            governorates: {
-                                [key: string]: unknown;
-                            };
-                            tags: {
-                                [key: string]: unknown;
-                            };
+                            governorates: string[];
+                            tags: string[];
                             statementDate: string;
                             statementVenue: string;
                             deadlineWording: string | null;
@@ -14656,12 +14863,8 @@ export interface operations {
                             institutionId: string | null;
                             sectorId: string | null;
                             isNational: boolean;
-                            governorates: {
-                                [key: string]: unknown;
-                            };
-                            tags: {
-                                [key: string]: unknown;
-                            };
+                            governorates: string[];
+                            tags: string[];
                             statementDate: string;
                             statementVenue: string;
                             deadlineWording: string | null;
@@ -14763,12 +14966,8 @@ export interface operations {
                             institutionId: string | null;
                             sectorId: string | null;
                             isNational: boolean;
-                            governorates: {
-                                [key: string]: unknown;
-                            };
-                            tags: {
-                                [key: string]: unknown;
-                            };
+                            governorates: string[];
+                            tags: string[];
                             statementDate: string;
                             statementVenue: string;
                             deadlineWording: string | null;
@@ -14884,12 +15083,8 @@ export interface operations {
                             institutionId: string | null;
                             sectorId: string | null;
                             isNational: boolean;
-                            governorates: {
-                                [key: string]: unknown;
-                            };
-                            tags: {
-                                [key: string]: unknown;
-                            };
+                            governorates: string[];
+                            tags: string[];
                             statementDate: string;
                             statementVenue: string;
                             deadlineWording: string | null;
@@ -15005,12 +15200,8 @@ export interface operations {
                             institutionId: string | null;
                             sectorId: string | null;
                             isNational: boolean;
-                            governorates: {
-                                [key: string]: unknown;
-                            };
-                            tags: {
-                                [key: string]: unknown;
-                            };
+                            governorates: string[];
+                            tags: string[];
                             statementDate: string;
                             statementVenue: string;
                             deadlineWording: string | null;
@@ -15112,12 +15303,8 @@ export interface operations {
                             institutionId: string | null;
                             sectorId: string | null;
                             isNational: boolean;
-                            governorates: {
-                                [key: string]: unknown;
-                            };
-                            tags: {
-                                [key: string]: unknown;
-                            };
+                            governorates: string[];
+                            tags: string[];
                             statementDate: string;
                             statementVenue: string;
                             deadlineWording: string | null;
@@ -15217,12 +15404,8 @@ export interface operations {
                             institutionId: string | null;
                             sectorId: string | null;
                             isNational: boolean;
-                            governorates: {
-                                [key: string]: unknown;
-                            };
-                            tags: {
-                                [key: string]: unknown;
-                            };
+                            governorates: string[];
+                            tags: string[];
                             statementDate: string;
                             statementVenue: string;
                             deadlineWording: string | null;
@@ -15322,12 +15505,8 @@ export interface operations {
                             institutionId: string | null;
                             sectorId: string | null;
                             isNational: boolean;
-                            governorates: {
-                                [key: string]: unknown;
-                            };
-                            tags: {
-                                [key: string]: unknown;
-                            };
+                            governorates: string[];
+                            tags: string[];
                             statementDate: string;
                             statementVenue: string;
                             deadlineWording: string | null;
@@ -15433,12 +15612,8 @@ export interface operations {
                             institutionId: string | null;
                             sectorId: string | null;
                             isNational: boolean;
-                            governorates: {
-                                [key: string]: unknown;
-                            };
-                            tags: {
-                                [key: string]: unknown;
-                            };
+                            governorates: string[];
+                            tags: string[];
                             statementDate: string;
                             statementVenue: string;
                             deadlineWording: string | null;
@@ -16109,12 +16284,8 @@ export interface operations {
                                 icon: string | null;
                             } | null;
                             isNational: boolean;
-                            governorates: {
-                                [key: string]: unknown;
-                            };
-                            tags: {
-                                [key: string]: unknown;
-                            };
+                            governorates: string[];
+                            tags: string[];
                             statementDate: string;
                             deadlineDate: string | null;
                             deadlineWording: string | null;
@@ -16515,14 +16686,50 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        navbarTopCount: unknown;
+                        navbarTopCount: number;
                         useSeparateNavbarOrder: boolean;
-                        navbarOrder: unknown[] | string[];
+                        navbarOrder: string[];
                         groups: {
                             id: string;
                             title: string;
                         }[];
-                        items: unknown[];
+                        items: {
+                            id: string;
+                            title: string;
+                            subtitle: string;
+                            text: string;
+                            href: string;
+                            type: string;
+                            target: string;
+                            iconKey: string | null;
+                            iconUrl: string | null;
+                            iconUrlDark: string | null;
+                            image: string | null;
+                            imageDark: string | null;
+                            group: string | null;
+                            groupOrder: number | null;
+                            isFlag: boolean;
+                            external: boolean;
+                            isInternal: boolean;
+                            enabled: boolean;
+                            showOnHome: boolean;
+                            showInNavbar: boolean;
+                            surfaces: string[];
+                            subCategories: {
+                                id: string;
+                                title: string;
+                                subtitle: string;
+                                href: string;
+                                /** @enum {string} */
+                                type: "native" | "web" | "external";
+                                target: string;
+                                iconKey: string | null;
+                                iconUrl: string | null;
+                                iconUrlDark: string | null;
+                            }[];
+                            sortOrder: number;
+                            isCustom: boolean;
+                        }[];
                         version: number;
                     };
                 };
@@ -16556,14 +16763,50 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        navbarTopCount: unknown;
+                        navbarTopCount: number;
                         useSeparateNavbarOrder: boolean;
-                        navbarOrder: unknown[] | string[];
+                        navbarOrder: string[];
                         groups: {
                             id: string;
                             title: string;
                         }[];
-                        items: unknown[];
+                        items: {
+                            id: string;
+                            title: string;
+                            subtitle: string;
+                            text: string;
+                            href: string;
+                            type: string;
+                            target: string;
+                            iconKey: string | null;
+                            iconUrl: string | null;
+                            iconUrlDark: string | null;
+                            image: string | null;
+                            imageDark: string | null;
+                            group: string | null;
+                            groupOrder: number | null;
+                            isFlag: boolean;
+                            external: boolean;
+                            isInternal: boolean;
+                            enabled: boolean;
+                            showOnHome: boolean;
+                            showInNavbar: boolean;
+                            surfaces: string[];
+                            subCategories: {
+                                id: string;
+                                title: string;
+                                subtitle: string;
+                                href: string;
+                                /** @enum {string} */
+                                type: "native" | "web" | "external";
+                                target: string;
+                                iconKey: string | null;
+                                iconUrl: string | null;
+                                iconUrlDark: string | null;
+                            }[];
+                            sortOrder: number;
+                            isCustom: boolean;
+                        }[];
                         version: number;
                     };
                 };
@@ -16642,28 +16885,103 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @constant */
-                        status: "ok";
-                        navigation: {
+                        data: {
                             navbarTopCount: number;
-                            useSeparateNavbarOrder: boolean;
-                            navbarOrder: unknown[];
-                            groups: {
-                                id: string;
-                                title: string;
-                            }[];
-                            items: unknown[];
-                            /** @constant */
-                            version: 1;
-                        } | {
-                            navbarTopCount: unknown;
                             useSeparateNavbarOrder: boolean;
                             navbarOrder: string[];
                             groups: {
                                 id: string;
                                 title: string;
                             }[];
-                            items: unknown[];
+                            items: {
+                                id: string;
+                                title: string;
+                                subtitle: string;
+                                text: string;
+                                href: string;
+                                type: string;
+                                target: string;
+                                iconKey: string | null;
+                                iconUrl: string | null;
+                                iconUrlDark: string | null;
+                                image: string | null;
+                                imageDark: string | null;
+                                group: string | null;
+                                groupOrder: number | null;
+                                isFlag: boolean;
+                                external: boolean;
+                                isInternal: boolean;
+                                enabled: boolean;
+                                showOnHome: boolean;
+                                showInNavbar: boolean;
+                                surfaces: string[];
+                                subCategories: {
+                                    id: string;
+                                    title: string;
+                                    subtitle: string;
+                                    href: string;
+                                    /** @enum {string} */
+                                    type: "native" | "web" | "external";
+                                    target: string;
+                                    iconKey: string | null;
+                                    iconUrl: string | null;
+                                    iconUrlDark: string | null;
+                                }[];
+                                sortOrder: number;
+                                isCustom: boolean;
+                            }[];
+                            version: number;
+                        };
+                        meta: {
+                            message: string;
+                        };
+                        /** @constant */
+                        status: "ok";
+                        navigation: {
+                            navbarTopCount: number;
+                            useSeparateNavbarOrder: boolean;
+                            navbarOrder: string[];
+                            groups: {
+                                id: string;
+                                title: string;
+                            }[];
+                            items: {
+                                id: string;
+                                title: string;
+                                subtitle: string;
+                                text: string;
+                                href: string;
+                                type: string;
+                                target: string;
+                                iconKey: string | null;
+                                iconUrl: string | null;
+                                iconUrlDark: string | null;
+                                image: string | null;
+                                imageDark: string | null;
+                                group: string | null;
+                                groupOrder: number | null;
+                                isFlag: boolean;
+                                external: boolean;
+                                isInternal: boolean;
+                                enabled: boolean;
+                                showOnHome: boolean;
+                                showInNavbar: boolean;
+                                surfaces: string[];
+                                subCategories: {
+                                    id: string;
+                                    title: string;
+                                    subtitle: string;
+                                    href: string;
+                                    /** @enum {string} */
+                                    type: "native" | "web" | "external";
+                                    target: string;
+                                    iconKey: string | null;
+                                    iconUrl: string | null;
+                                    iconUrlDark: string | null;
+                                }[];
+                                sortOrder: number;
+                                isCustom: boolean;
+                            }[];
                             version: number;
                         };
                     };
@@ -16702,7 +17020,7 @@ export interface operations {
                         dismissText: string;
                         link: string;
                         version: number;
-                    } | unknown[];
+                    };
                 };
             };
             401: components["responses"]["AuthenticationException"];
@@ -16729,6 +17047,28 @@ export interface operations {
             };
         };
         responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            enabled: boolean;
+                            title: string;
+                            description: string;
+                            buttonText: string;
+                            dismissText: string;
+                            link: string;
+                            version: number;
+                        };
+                        meta?: {
+                            /** @constant */
+                            message: "تم حفظ إعدادات النافذة المنبثقة";
+                        };
+                    };
+                };
+            };
             302: {
                 headers: {
                     Location: string;

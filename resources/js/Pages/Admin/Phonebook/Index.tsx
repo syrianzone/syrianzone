@@ -20,6 +20,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import AdminLayout from '@/Components/admin/AdminLayout';
 import { useCan } from '@/Lib/useCan';
 import { notify } from '@/Lib/notify';
+import { adminWrite } from '@/Lib/useJsonForm';
 import { confirmDialog } from '@/Lib/confirm';
 import type { PhonebookCategory, PhonebookEntry } from '@/Domain/phonebook/types';
 
@@ -106,13 +107,8 @@ export default function PhonebookAdminIndex({
     const handleDeleteCategory = async (id: string) => {
         const ok = await confirmDialog({ title: 'حذف هذه الفئة بالكامل؟', destructive: true, confirmText: 'حذف' });
         if (!ok) return;
-        router.delete(`/api/v1/admin/phonebook/categories/${id}`, {
-            preserveScroll: true,
-            onSuccess: () => {
-                notify.success('تم حذف الفئة');
-                setCategoryModalOpen(false);
-            },
-            onError: () => notify.error('تعذر حذف الفئة'),
+        await adminWrite('delete', `/api/v1/admin/phonebook/categories/${id}`, undefined, {
+            onSuccess: () => setCategoryModalOpen(false),
         });
     };
 
@@ -161,14 +157,12 @@ export default function PhonebookAdminIndex({
     const handleSaveEntry = (e: React.FormEvent) => {
         e.preventDefault();
         if (entrySaving) return;
-        const options = {
-            onStart: () => {
-                setEntrySaving(true);
-                setEntryErrors({});
-            },
-            onFinish: () => setEntrySaving(false),
+        setEntrySaving(true);
+        setEntryErrors({});
+        const url = editingEntry ? `/api/v1/admin/phonebook/entries/${editingEntry.id}` : '/api/v1/admin/phonebook/entries';
+        void adminWrite('post', url, entryForm, {
             onSuccess: () => setEntryModalOpen(false),
-            onError: (errors: Record<string, string>) => {
+            onFieldErrors: (errors) => {
                 setEntryErrors(errors);
                 // Errors on fields the form shows are rendered inline; anything
                 // else still needs a visible outcome.
@@ -177,28 +171,17 @@ export default function PhonebookAdminIndex({
                     notify.error(Object.values(errors)[0] ?? 'تعذر حفظ البيانات');
                 }
             },
-        };
-        if (editingEntry) {
-            router.post(`/api/v1/admin/phonebook/entries/${editingEntry.id}`, entryForm, options);
-        } else {
-            router.post('/api/v1/admin/phonebook/entries', entryForm, options);
-        }
+        }).finally(() => setEntrySaving(false));
     };
 
     const handleToggleActive = (id: string) => {
-        router.post(`/api/v1/admin/phonebook/entries/${id}/toggle`, {}, {
-            onError: () => notify.error('تعذر تغيير حالة الرقم'),
-        });
+        void adminWrite('post', `/api/v1/admin/phonebook/entries/${id}/toggle`);
     };
 
     const handleDeleteEntry = async (id: string) => {
         const ok = await confirmDialog({ title: 'حذف هذا الرقم؟', destructive: true, confirmText: 'حذف' });
         if (!ok) return;
-        router.delete(`/api/v1/admin/phonebook/entries/${id}`, {
-            preserveScroll: true,
-            onSuccess: () => notify.success('تم حذف الرقم'),
-            onError: () => notify.error('تعذر حذف الرقم'),
-        });
+        await adminWrite('delete', `/api/v1/admin/phonebook/entries/${id}`);
     };
 
     return (

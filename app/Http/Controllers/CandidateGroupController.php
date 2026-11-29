@@ -3,14 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\Models\CandidateGroup;
-use App\Models\Poll;
-use App\Services\TierlistLeaderboard;
+use App\Services\Polls\PollEditor;
+use App\Support\Auth\Actor;
 use Illuminate\Http\Request;
-use Illuminate\Validation\ValidationException;
 
 class CandidateGroupController extends Controller
 {
-    public function __construct(private readonly TierlistLeaderboard $leaderboard) {}
+    public function __construct(private readonly PollEditor $editor) {}
 
     public function index(Request $request)
     {
@@ -26,14 +25,7 @@ class CandidateGroupController extends Controller
             'name' => 'required|string|max:255',
         ]);
 
-        $group = CandidateGroup::create([
-            ...$data,
-            'sort_order' => (CandidateGroup::where('poll_id', $data['poll_id'])->max('sort_order') ?? -1) + 1,
-        ]);
-
-        $this->forgetLeaderboard($group->poll_id);
-
-        return response()->json($group, 201);
+        return response()->json($this->editor->createGroup(Actor::fromRequest($request), $data), 201);
     }
 
     public function show($id)
@@ -42,13 +34,7 @@ class CandidateGroupController extends Controller
     }
 
     /**
-     * Rename, reorder, or enable/disable a category.
-     *
-     * `is_active = false` is the non-destructive alternative to DELETE: the
-     * category and its candidates stay in the database, but it leaves the
-     * public tierlist, the leaderboard and the vote path. A disabled category
-     * also stops being the default one, since "default" means "what a guest
-     * lands on".
+     * Rename, reorder, or enable/disable a category (see PollEditor::updateGroup).
      */
     public function update(Request $request, $id)
     {
@@ -59,24 +45,12 @@ class CandidateGroupController extends Controller
             'is_active' => 'sometimes|boolean',
         ]);
 
-        if (array_key_exists('is_active', $data) && $data['is_active'] === false) {
-            $data['is_default'] = false;
-        }
-
-        $group->update($data);
-
-        $this->forgetLeaderboard($group->poll_id);
-
-        return response()->json($group);
+        return response()->json($this->editor->updateGroup(Actor::fromRequest($request), $group, $data));
     }
 
-    public function destroy($id)
+    public function destroy(Request $request, $id)
     {
-        $group = CandidateGroup::findOrFail($id);
-        $pollId = $group->poll_id;
-        $group->delete();
-
-        $this->forgetLeaderboard($pollId);
+        $this->editor->deleteGroup(Actor::fromRequest($request), CandidateGroup::findOrFail($id));
 
         return response()->json(['message' => 'Group deleted']);
     }
@@ -89,55 +63,16 @@ class CandidateGroupController extends Controller
             'groups.*.sort_order' => 'required|integer',
         ]);
 
-        $groupIds = collect($data['groups'])->pluck('id');
-        $pollIds = CandidateGroup::whereIn('id', $groupIds)->pluck('poll_id')->unique();
-
-        if ($pollIds->count() > 1) {
-            throw ValidationException::withMessages(['groups' => 'All groups must belong to the same poll.']);
-        }
-
-        foreach ($data['groups'] as $item) {
-            CandidateGroup::where('id', $item['id'])->update(['sort_order' => $item['sort_order']]);
-        }
-
-        $this->forgetLeaderboard($pollIds->first());
+        $this->editor->reorderGroups(Actor::fromRequest($request), array_map(
+            fn (array $item) => ['id' => (string) $item['id'], 'sort_order' => (int) $item['sort_order']],
+            array_values($data['groups']),
+        ));
 
         return response()->json(['message' => 'Groups reordered']);
     }
 
-    public function setDefault($id)
+    public function setDefault(Request $request, $id)
     {
-        $group = CandidateGroup::findOrFail($id);
-
-        if (! $group->isActive()) {
-            return response()->json([
-                'message' => 'A disabled category cannot be the default one.',
-            ], 422);
-        }
-
-        CandidateGroup::where('poll_id', $group->poll_id)->update(['is_default' => false]);
-        $group->update(['is_default' => true]);
-
-        $this->forgetLeaderboard($group->poll_id);
-
-        return response()->json($group);
-    }
-
-    /**
-     * The leaderboard payload is cached per poll + status for a minute. A
-     * category change has to drop it, or a disabled category would keep its
-     * tab (and its ranks) until the TTL expires.
-     */
-    private function forgetLeaderboard(?string $pollId): void
-    {
-        if ($pollId === null) {
-            return;
-        }
-
-        $poll = Poll::find($pollId);
-
-        if ($poll !== null) {
-            $this->leaderboard->forgetCache($poll);
-        }
+        return response()->json($this->editor->setDefaultGroup(Actor::fromRequest($request), CandidateGroup::findOrFail($id)));
     }
 }

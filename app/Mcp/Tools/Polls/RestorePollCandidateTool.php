@@ -3,7 +3,9 @@
 namespace App\Mcp\Tools\Polls;
 
 use App\Models\Candidate;
+use App\Services\Polls\PollEditor;
 use App\Support\Agents\AgentContext;
+use App\Support\Auth\Actor;
 use App\Support\Permissions\PermissionCatalogue;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
@@ -46,18 +48,11 @@ class RestorePollCandidateTool extends PollTool
             return Response::error("No candidate exists with id {$validated['id']}.");
         }
 
-        $candidate->update([
-            'status' => 'active',
-            'term_ended_at' => null,
-            'archive_reason' => null,
-            'successor_id' => null,
-        ]);
-
-        $this->forgetLeaderboard($candidate->poll);
+        $candidate = app(PollEditor::class)->restoreCandidate(Actor::fromAgent($context), $candidate);
 
         return Response::structured([
             'restored' => true,
-            'candidate' => $this->formatCandidate($candidate->fresh()),
+            'candidate' => $this->formatCandidate($candidate),
         ]);
     }
 }

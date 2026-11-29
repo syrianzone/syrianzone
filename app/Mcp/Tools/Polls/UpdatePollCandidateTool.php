@@ -4,7 +4,9 @@ namespace App\Mcp\Tools\Polls;
 
 use App\Models\Candidate;
 use App\Models\CandidateGroup;
+use App\Services\Polls\PollEditor;
 use App\Support\Agents\AgentContext;
+use App\Support\Auth\Actor;
 use App\Support\Permissions\PermissionCatalogue;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
@@ -90,9 +92,7 @@ class UpdatePollCandidateTool extends PollTool
             $updates['image_url'] = $this->resolveImageUrl($updates['image_url'], $candidate->id);
         }
 
-        $candidate->update($updates);
-
-        $this->forgetLeaderboard($candidate->poll);
+        app(PollEditor::class)->updateCandidate(Actor::fromAgent($context), $candidate, $updates);
 
         return Response::structured([
             'updated' => true,

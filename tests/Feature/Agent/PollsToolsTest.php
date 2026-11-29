@@ -93,8 +93,15 @@ test('poll candidate write tools create, update, archive, restore, and delete wi
         'is_active' => true,
     ]);
 
-    $editor = agentUser(['permissions' => ['polls.edit']]);
-    agentToken($editor, ['polls.edit']);
+    // Creating a candidate is part of building a poll: polls.create, as on
+    // the dashboard. polls.edit alone cannot create one.
+    $editOnly = agentUser(['permissions' => ['polls.edit']]);
+    agentToken($editOnly, ['polls.edit']);
+    expect(callTool(CreatePollCandidateTool::class, ['poll' => 'best-ministers', 'name' => 'مرشح'])->isError())->toBeTrue()
+        ->and(Candidate::where('name', 'مرشح')->exists())->toBeFalse();
+
+    $editor = agentUser(['permissions' => ['polls.create', 'polls.edit']]);
+    agentToken($editor, ['polls.create', 'polls.edit']);
 
     $created = toolPayload(callTool(CreatePollCandidateTool::class, [
         'poll' => 'best-ministers',

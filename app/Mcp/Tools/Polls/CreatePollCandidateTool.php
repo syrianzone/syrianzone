@@ -2,9 +2,10 @@
 
 namespace App\Mcp\Tools\Polls;
 
-use App\Models\Candidate;
 use App\Models\CandidateGroup;
+use App\Services\Polls\PollEditor;
 use App\Support\Agents\AgentContext;
+use App\Support\Auth\Actor;
 use App\Support\Permissions\PermissionCatalogue;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\Support\Str;
@@ -25,7 +26,7 @@ use Laravel\Mcp\Server\Tools\Annotations\IsDestructive;
 #[IsDestructive]
 class CreatePollCandidateTool extends PollTool
 {
-    protected array $permissions = [PermissionCatalogue::POLLS_EDIT];
+    protected array $permissions = [PermissionCatalogue::POLLS_CREATE];
 
     public function schema(JsonSchema $schema): array
     {
@@ -83,7 +84,7 @@ class CreatePollCandidateTool extends PollTool
         $id = (string) Str::uuid();
         $resolvedImage = $this->resolveImageUrl($validated['image_url'] ?? null, $id);
 
-        $candidate = Candidate::create([
+        $candidate = app(PollEditor::class)->createCandidate(Actor::fromAgent($context), [
             'id' => $id,
             'poll_id' => $poll->id,
             'candidate_group_id' => $validated['candidate_group_id'] ?? null,
@@ -96,8 +97,6 @@ class CreatePollCandidateTool extends PollTool
             'status' => 'active',
             'term_started_at' => $validated['term_started_at'] ?? null,
         ]);
-
-        $this->forgetLeaderboard($poll);
 
         return Response::structured([
             'created' => true,

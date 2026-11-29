@@ -38610,13 +38610,24 @@
                                 "schema": {
                                     "type": "object",
                                     "properties": {
-                                        "message": {
-                                            "type": "string",
-                                            "const": "Draft rejected"
+                                        "data": {
+                                            "type": "null"
+                                        },
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "message": {
+                                                    "type": "string",
+                                                    "const": "Draft rejected"
+                                                }
+                                            },
+                                            "required": [
+                                                "message"
+                                            ]
                                         }
                                     },
                                     "required": [
-                                        "message"
+                                        "data"
                                     ]
                                 }
                             }
@@ -38952,28 +38963,46 @@
                                         {
                                             "type": "object",
                                             "properties": {
-                                                "message": {
-                                                    "type": "string",
-                                                    "const": "Route status updated successfully"
-                                                },
-                                                "route": {
+                                                "data": {
                                                     "$ref": "#/components/schemas/Route"
+                                                },
+                                                "meta": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "message": {
+                                                            "type": "string",
+                                                            "const": "Route status updated successfully"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "message"
+                                                    ]
                                                 }
                                             },
                                             "required": [
-                                                "message",
-                                                "route"
+                                                "data"
                                             ]
                                         },
                                         {
                                             "type": "object",
                                             "properties": {
-                                                "message": {
-                                                    "type": "string"
+                                                "data": {
+                                                    "$ref": "#/components/schemas/Route"
+                                                },
+                                                "meta": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "message": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "message"
+                                                    ]
                                                 }
                                             },
                                             "required": [
-                                                "message"
+                                                "data"
                                             ]
                                         }
                                     ]
@@ -39104,11 +39133,7 @@
                                 "schema": {
                                     "type": "object",
                                     "properties": {
-                                        "message": {
-                                            "type": "string",
-                                            "const": "Route updated"
-                                        },
-                                        "route": {
+                                        "data": {
                                             "anyOf": [
                                                 {
                                                     "$ref": "#/components/schemas/Route"
@@ -39117,11 +39142,22 @@
                                                     "type": "null"
                                                 }
                                             ]
+                                        },
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "message": {
+                                                    "type": "string",
+                                                    "const": "Route updated"
+                                                }
+                                            },
+                                            "required": [
+                                                "message"
+                                            ]
                                         }
                                     },
                                     "required": [
-                                        "message",
-                                        "route"
+                                        "data"
                                     ]
                                 }
                             }
@@ -39641,24 +39677,31 @@
                                 "schema": {
                                     "type": "object",
                                     "properties": {
-                                        "mid": {
-                                            "type": [
-                                                "string",
-                                                "null"
-                                            ]
-                                        },
-                                        "routes": {
+                                        "data": {
                                             "type": "array",
                                             "items": {}
                                         },
-                                        "scope_filtered": {
-                                            "type": "integer"
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "mid": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "scope_filtered": {
+                                                    "type": "integer"
+                                                }
+                                            },
+                                            "required": [
+                                                "mid",
+                                                "scope_filtered"
+                                            ]
                                         }
                                     },
                                     "required": [
-                                        "mid",
-                                        "routes",
-                                        "scope_filtered"
+                                        "data"
                                     ]
                                 }
                             }
@@ -39862,37 +39905,54 @@
                                         {
                                             "type": "object",
                                             "properties": {
-                                                "message": {
-                                                    "type": "string",
-                                                    "const": "\u062a\u0645 \u0625\u0646\u0634\u0627\u0621 \u0627\u0644\u0645\u0633\u0648\u062f\u0629 \u2014 \u0631\u0627\u062c\u0639\u0647\u0627 \u0641\u064a \u062a\u0628\u0648\u064a\u0628 \u0627\u0644\u0645\u0633\u0648\u062f\u0627\u062a \u062b\u0645 \u0648\u0627\u0641\u0642 \u0644\u0644\u0646\u0634\u0631"
+                                                "data": {
+                                                    "anyOf": [
+                                                        {
+                                                            "$ref": "#/components/schemas/RouteDraft"
+                                                        },
+                                                        {
+                                                            "type": "null"
+                                                        }
+                                                    ]
                                                 },
-                                                "draft_id": {
-                                                    "type": "integer"
-                                                },
-                                                "draft": {
-                                                    "$ref": "#/components/schemas/RouteDraft"
+                                                "meta": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "message": {
+                                                            "type": "string",
+                                                            "const": "\u062a\u0645 \u0625\u0646\u0634\u0627\u0621 \u0627\u0644\u0645\u0633\u0648\u062f\u0629 \u2014 \u0631\u0627\u062c\u0639\u0647\u0627 \u0641\u064a \u062a\u0628\u0648\u064a\u0628 \u0627\u0644\u0645\u0633\u0648\u062f\u0627\u062a \u062b\u0645 \u0648\u0627\u0641\u0642 \u0644\u0644\u0646\u0634\u0631"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "message"
+                                                    ]
                                                 }
                                             },
                                             "required": [
-                                                "message",
-                                                "draft_id",
-                                                "draft"
+                                                "data"
                                             ]
                                         },
                                         {
                                             "type": "object",
                                             "properties": {
-                                                "message": {
-                                                    "type": "string",
-                                                    "const": "\u062a\u0645 \u0646\u0634\u0631 \u0627\u0644\u062e\u0637 \u0627\u0644\u0645\u0633\u062a\u0648\u0631\u062f"
-                                                },
-                                                "route": {
+                                                "data": {
                                                     "$ref": "#/components/schemas/Route"
+                                                },
+                                                "meta": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "message": {
+                                                            "type": "string",
+                                                            "const": "\u062a\u0645 \u0646\u0634\u0631 \u0627\u0644\u062e\u0637 \u0627\u0644\u0645\u0633\u062a\u0648\u0631\u062f"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "message"
+                                                    ]
                                                 }
                                             },
                                             "required": [
-                                                "message",
-                                                "route"
+                                                "data"
                                             ]
                                         }
                                     ]
@@ -43404,8 +43464,23 @@
                         ]
                     },
                     "geojson": {
-                        "type": "array",
-                        "items": {}
+                        "type": "object",
+                        "properties": {
+                            "type": {
+                                "type": "string"
+                            },
+                            "features": {
+                                "type": "array",
+                                "items": {
+                                    "type": "object",
+                                    "additionalProperties": {}
+                                }
+                            }
+                        },
+                        "required": [
+                            "type",
+                            "features"
+                        ]
                     },
                     "status": {
                         "type": "string"

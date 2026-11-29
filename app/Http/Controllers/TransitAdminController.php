@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Exceptions\DomainActionException;
 use App\Exceptions\Transit\TransitActionException;
 use App\Http\Controllers\Concerns\ChecksTransitScope;
+use App\Http\Responses\Envelope;
 use App\Models\Route;
 use App\Models\RouteDraft;
 use App\Services\Transit\TransitAdminService;
@@ -65,10 +66,7 @@ class TransitAdminController extends Controller
                 $draft,
                 $validated['color_index'] ?? null,
             ),
-            fn (Route $approved) => response()->json([
-                'message' => $draft->route_id ? 'Draft approved and route updated' : 'Draft approved',
-                'route' => $approved,
-            ]),
+            fn (Route $approved) => $this->routeWritten($approved, $draft->route_id ? 'Draft approved and route updated' : 'Draft approved'),
         );
     }
 
@@ -91,7 +89,7 @@ class TransitAdminController extends Controller
             $validated['reason'] ?? null,
         );
 
-        return response()->json(['message' => 'Draft rejected']);
+        return $this->done('Draft rejected');
     }
 
     public function getPublishedRoutes(Request $request): SymfonyResponse
@@ -125,7 +123,7 @@ class TransitAdminController extends Controller
             // refusals. The admin form treats it as a no-op success, so it is
             // preserved rather than normalised.
             if ($e->kind === TransitActionException::STATUS_UNCHANGED) {
-                return response()->json(['message' => $e->getMessage()]);
+                return $this->routeWritten($route, $e->getMessage(), legacyRoute: false);
             }
 
             throw $e;
@@ -133,7 +131,7 @@ class TransitAdminController extends Controller
             return $this->failure('تعذّر تحديث حالة الخط. أعد المحاولة، وإن تكرّر الخطأ أبلغ المشرف.', $e);
         }
 
-        return response()->json(['message' => 'Route status updated successfully', 'route' => $updated]);
+        return $this->routeWritten($updated, 'Route status updated successfully');
     }
 
     public function moveRoute(Request $request, $id): SymfonyResponse
@@ -157,7 +155,7 @@ class TransitAdminController extends Controller
                 $route,
                 $validated['city_id'],
             ),
-            fn (Route $moved) => response()->json(['message' => 'Route moved successfully', 'route' => $moved]),
+            fn (Route $moved) => $this->routeWritten($moved, 'Route moved successfully'),
         );
     }
 
@@ -174,7 +172,7 @@ class TransitAdminController extends Controller
         return $this->respond(
             'تعذّر حذف الخط. أعد المحاولة، وإن تكرّر الخطأ أبلغ المشرف.',
             fn () => $this->transit->destroyRoute(Actor::fromRequest($request), $route),
-            fn () => response()->json(['message' => 'Route deleted']),
+            fn () => $this->done('Route deleted'),
         );
     }
 
@@ -222,7 +220,7 @@ class TransitAdminController extends Controller
             $updateData,
         );
 
-        return response()->json(['message' => 'Route updated', 'route' => $updated->fresh()]);
+        return $this->routeWritten($updated->fresh(), 'Route updated');
     }
 
     public function combineRoutes(Request $request): SymfonyResponse
@@ -248,7 +246,7 @@ class TransitAdminController extends Controller
                 $validated,
                 $request->user()?->getAuthIdentifier(),
             ),
-            fn ($result) => response()->json(['message' => 'Routes combined successfully', 'route' => $result->route]),
+            fn ($result) => $this->routeWritten($result->route, 'Routes combined successfully'),
         );
     }
 
@@ -275,11 +273,11 @@ class TransitAdminController extends Controller
                 $validated,
                 $request->user()?->getAuthIdentifier(),
             ),
-            fn ($result) => response()->json([
-                'message' => 'Route split successfully',
-                'route_a' => $result->routeA,
-                'route_b' => $result->routeB,
-            ]),
+            fn ($result) => Envelope::make(
+                ['route_a' => $result->routeA, 'route_b' => $result->routeB],
+                meta: ['message' => 'Route split successfully'],
+                legacy: ['message' => 'Route split successfully', 'route_a' => $result->routeA, 'route_b' => $result->routeB],
+            ),
         );
     }
 
@@ -331,6 +329,26 @@ class TransitAdminController extends Controller
             'type' => 'FeatureCollection',
             'features' => $features,
         ]);
+    }
+
+    /**
+     * A write's answer: the route it wrote is `data` and the confirmation is
+     * `meta.message`. For one release the old `{message, route}` keys stay
+     * beside them (the "already <status>" no-op never carried `route`).
+     */
+    private function routeWritten(Route $route, string $message, bool $legacyRoute = true): JsonResponse
+    {
+        return Envelope::make(
+            $route,
+            meta: ['message' => $message],
+            legacy: $legacyRoute ? ['message' => $message, 'route' => $route] : ['message' => $message],
+        );
+    }
+
+    /** A write with nothing to return but its confirmation, `meta.message`. */
+    private function done(string $message): JsonResponse
+    {
+        return Envelope::make(null, meta: ['message' => $message], legacy: ['message' => $message]);
     }
 
     /**

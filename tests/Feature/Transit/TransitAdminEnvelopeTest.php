@@ -1,0 +1,84 @@
+<?php
+
+/*
+|--------------------------------------------------------------------------
+| Transit admin API: the {data, meta} envelope
+|--------------------------------------------------------------------------
+|
+| A write returns the record it wrote as `data` and its confirmation as
+| `meta.message`; a write with nothing to return answers `data: null`. For
+| one release the old top-level keys (message, route, draft_id, ...) stay
+| beside them (expand, then contract). The lists still answer a bare array
+| until the client that reads both shapes is live.
+|
+*/
+
+beforeEach(function () {
+    seedCity('homs');
+    $this->staff = moduleStaff('transit');
+});
+
+it('returns an approved draft\'s route as data, with the old keys beside it', function () {
+    $draft = transitDraft('homs');
+
+    $res = $this->actingAs($this->staff)->postJson("/api/v1/admin/route-drafts/{$draft->id}/approve")->assertOk();
+
+    expect($res->json('data.id'))->not->toBeNull()
+        ->and($res->json('meta.message'))->toBe('Draft approved')
+        ->and($res->json('route'))->toBe($res->json('data'))
+        ->and($res->json('message'))->toBe('Draft approved');
+    assertMatchesContract($res, 'POST', '/v1/admin/route-drafts/{id}/approve');
+});
+
+it('returns null data for a rejection and a delete', function (string $method, Closure $url, string $path, string $message) {
+    $route = transitRoute('r-1', 'homs');
+    $draft = transitDraft('homs');
+
+    $res = $this->actingAs($this->staff)->json($method, $url($draft, $route), ['reason' => 'لا'])->assertOk();
+
+    expect($res->json())->toHaveKey('data')
+        ->and($res->json('data'))->toBeNull()
+        ->and($res->json('meta.message'))->toBe($message)
+        ->and($res->json('message'))->toBe($message);
+    assertMatchesContract($res, $method, $path);
+})->with([
+    'reject' => ['POST', fn ($d) => "/api/v1/admin/route-drafts/{$d->id}/reject", '/v1/admin/route-drafts/{id}/reject', 'Draft rejected'],
+    'delete' => ['DELETE', fn ($d, $r) => "/api/v1/admin/routes/{$r->id}", '/v1/admin/routes/{id}', 'Route deleted'],
+]);
+
+it('returns the written route as data for status changes and edits', function (string $method, string $url, array $body, string $path) {
+    transitRoute('r-1', 'homs', ['status' => 'published']);
+
+    $res = $this->actingAs($this->staff)->json($method, $url, $body)->assertOk();
+
+    expect($res->json('data.id'))->toBe('r-1')
+        ->and($res->json('route'))->toBe($res->json('data'));
+    assertMatchesContract($res, $method, $path);
+})->with([
+    'status' => ['PATCH', '/api/v1/admin/routes/r-1/status', ['status' => 'hidden'], '/v1/admin/routes/{id}/status'],
+    'edit' => ['PUT', '/api/v1/admin/routes/r-1', ['name_ar' => 'اسم جديد'], '/v1/admin/routes/{id}'],
+]);
+
+it('keeps the old no-op answer for a status that is already set, with the route as data', function () {
+    transitRoute('r-1', 'homs', ['status' => 'published']);
+
+    $res = $this->actingAs($this->staff)->patchJson('/api/v1/admin/routes/r-1/status', ['status' => 'published'])->assertOk();
+
+    expect($res->json('data.id'))->toBe('r-1')
+        ->and($res->json('message'))->toBe('Route r-1 is already published.')
+        ->and($res->json())->not->toHaveKey('route');
+});
+
+it('returns an imported draft as data', function () {
+    $res = $this->actingAs($this->staff)->postJson('/api/v1/admin/routes/import-publish', [
+        'city_id' => 'homs', 'name_ar' => 'خط مستورد', 'mode' => 'draft',
+        'geojson' => ['type' => 'FeatureCollection', 'features' => [
+            ['type' => 'Feature', 'properties' => [], 'geometry' => ['type' => 'LineString', 'coordinates' => [[36.66, 34.73], [36.68, 34.735], [36.71, 34.732]]]],
+        ]],
+    ])->assertCreated();
+
+    expect($res->json('data.id'))->toBe($res->json('draft_id'))
+        ->and($res->json('draft'))->toBe($res->json('data'))
+        ->and($res->json('meta.message'))->not->toBeEmpty();
+    assertMatchesContract($res, 'POST', '/v1/admin/routes/import-publish');
+});

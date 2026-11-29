@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Controllers\Concerns\ChecksTransitScope;
+use App\Http\Responses\Envelope;
 use App\Models\Route;
 use App\Models\RouteDraft;
 use App\Models\TransitRouteLog;
@@ -91,11 +92,11 @@ class TransitImportController extends Controller
             $scopeFiltered = $before - count($candidates);
         }
 
-        return response()->json([
-            'mid' => $mid ?? null,
-            'routes' => $candidates,
-            'scope_filtered' => $scopeFiltered,
-        ]);
+        $preview = ['mid' => $mid ?? null, 'routes' => $candidates, 'scope_filtered' => $scopeFiltered];
+
+        // The candidates are `data`; where they came from and how many the
+        // governorate scope hid are `meta`. The old keys stay for one release.
+        return Envelope::make($candidates, meta: ['mid' => $preview['mid'], 'scope_filtered' => $scopeFiltered], legacy: $preview);
     }
 
     /**
@@ -153,11 +154,17 @@ class TransitImportController extends Controller
             'status' => 'pending',
         ]);
 
-        return response()->json([
-            'message' => 'تم إنشاء المسودة — راجعها في تبويب المسودات ثم وافق للنشر',
+        $message = 'تم إنشاء المسودة — راجعها في تبويب المسودات ثم وافق للنشر';
+
+        // fresh(): the row as stored, with every column (route_id,
+        // rejection_reason) and not only the attributes set here.
+        $draft = $draft->fresh();
+
+        return Envelope::make($draft, 201, meta: ['message' => $message], legacy: [
+            'message' => $message,
             'draft_id' => $draft->id,
             'draft' => $draft,
-        ], 201);
+        ]);
     }
 
     /**
@@ -310,10 +317,9 @@ class TransitImportController extends Controller
 
             $this->cache->forgetCity($validated['city_id']);
 
-            return response()->json([
-                'message' => 'تم نشر الخط المستورد',
-                'route' => $route,
-            ], 201);
+            $message = 'تم نشر الخط المستورد';
+
+            return Envelope::make($route, 201, meta: ['message' => $message], legacy: ['message' => $message, 'route' => $route]);
         } catch (\Exception $e) {
             DB::rollBack();
             report($e);

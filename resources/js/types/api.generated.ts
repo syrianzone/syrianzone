@@ -3881,7 +3881,12 @@ export interface components {
             name_en: string | null;
             price: number | null;
             notes: string | null;
-            geojson: unknown[];
+            geojson: {
+                type: string;
+                features: {
+                    [key: string]: unknown;
+                }[];
+            };
             status: string;
             /** Format: date-time */
             created_at: string | null;
@@ -17466,8 +17471,11 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @constant */
-                        message: "Draft rejected";
+                        data: null;
+                        meta?: {
+                            /** @constant */
+                            message: "Draft rejected";
+                        };
                     };
                 };
             };
@@ -17630,11 +17638,16 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @constant */
-                        message: "Route status updated successfully";
-                        route: components["schemas"]["Route"];
+                        data: components["schemas"]["Route"];
+                        meta?: {
+                            /** @constant */
+                            message: "Route status updated successfully";
+                        };
                     } | {
-                        message: string;
+                        data: components["schemas"]["Route"];
+                        meta?: {
+                            message: string;
+                        };
                     };
                 };
             };
@@ -17694,9 +17707,11 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @constant */
-                        message: "Route updated";
-                        route: components["schemas"]["Route"] | null;
+                        data: components["schemas"]["Route"] | null;
+                        meta?: {
+                            /** @constant */
+                            message: "Route updated";
+                        };
                     };
                 };
             };
@@ -17958,9 +17973,11 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        mid: string | null;
-                        routes: unknown[];
-                        scope_filtered: number;
+                        data: unknown[];
+                        meta?: {
+                            mid: string | null;
+                            scope_filtered: number;
+                        };
                     };
                 };
             };
@@ -18019,14 +18036,17 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @constant */
-                        message: "تم إنشاء المسودة — راجعها في تبويب المسودات ثم وافق للنشر";
-                        draft_id: number;
-                        draft: components["schemas"]["RouteDraft"];
+                        data: components["schemas"]["RouteDraft"] | null;
+                        meta?: {
+                            /** @constant */
+                            message: "تم إنشاء المسودة — راجعها في تبويب المسودات ثم وافق للنشر";
+                        };
                     } | {
-                        /** @constant */
-                        message: "تم نشر الخط المستورد";
-                        route: components["schemas"]["Route"];
+                        data: components["schemas"]["Route"];
+                        meta?: {
+                            /** @constant */
+                            message: "تم نشر الخط المستورد";
+                        };
                     };
                 };
             };

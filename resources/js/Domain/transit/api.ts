@@ -1,4 +1,4 @@
-import { api as client, API_V1 } from '@/Lib/api';
+import { api as client, API_V1, type ApiEnvelope } from '@/Lib/api';
 import type { TransitCity } from './types';
 
 /**
@@ -18,12 +18,16 @@ export function transitCities(signal?: AbortSignal): Promise<TransitCity[]> {
 }
 
 export const transitAdminApi = {
-  approveDraft(id: number, colorIndex?: number): Promise<RouteDraftDecision> {
-    return client.post(`${API_V1}/admin/route-drafts/${id}/approve`, { color_index: colorIndex });
+  // `data` is the published route; the old `route` key is the fallback.
+  async approveDraft(id: number, colorIndex?: number): Promise<RouteDraftDecision> {
+    const res = await client.post<ApiEnvelope<RouteDraftDecision['route']> & RouteDraftDecision>(`${API_V1}/admin/route-drafts/${id}/approve`, { color_index: colorIndex });
+    return { route: res.data ?? res.route };
   },
 
-  rejectDraft(id: number, reason: string | null): Promise<RouteDraftDecision> {
-    return client.post(`${API_V1}/admin/route-drafts/${id}/reject`, { reason });
+  // A rejection returns no record (`data: null`).
+  async rejectDraft(id: number, reason: string | null): Promise<RouteDraftDecision> {
+    await client.post(`${API_V1}/admin/route-drafts/${id}/reject`, { reason });
+    return {};
   },
 
   deleteStudioRoute(id: number): Promise<unknown> {

@@ -111,3 +111,27 @@ it('lets a contributor\'s own withdrawal restore the route their edit took offli
 
     expect($route->fresh()->status)->toBe('published');
 });
+
+it('refuses to restore a withdrawn route without the reject capability in both governorates', function (array $capabilities, array $cities, string $draftCity) {
+    $route = transitRoute('r-aleppo', 'aleppo', ['status' => 'published']);
+    $draft = transitDraft($draftCity, ['route_id' => $route->id]);
+    $route->forceFill(['status' => 'disapproved', 'withdrawn_for_draft_id' => $draft->id])->save();
+
+    expect(fn () => app(TransitAdminService::class)->restoreLinkedRoute(transitActor($capabilities, $cities), $draft))
+        ->toThrow(ActionNotAllowed::class)
+        ->and($route->fresh()->status)->toBe('disapproved');
+})->with([
+    'without transit.reject' => [array_values(array_diff(PermissionCatalogue::forModule('transit'), ['transit.reject'])), ['aleppo'], 'aleppo'],
+    'the draft out of scope' => [['transit.reject'], ['aleppo'], 'homs'],
+    'the linked route out of scope' => [['transit.reject'], ['homs'], 'homs'],
+]);
+
+it('restores a withdrawn route for a moderator holding reject in both governorates', function () {
+    $route = transitRoute('r-aleppo', 'aleppo', ['status' => 'published']);
+    $draft = transitDraft('homs', ['route_id' => $route->id]);
+    $route->forceFill(['status' => 'disapproved', 'withdrawn_for_draft_id' => $draft->id])->save();
+
+    app(TransitAdminService::class)->restoreLinkedRoute(transitActor(['transit.reject'], ['homs', 'aleppo']), $draft);
+
+    expect($route->fresh()->status)->toBe('published');
+});

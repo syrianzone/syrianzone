@@ -16710,9 +16710,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @constant */
-                        status: "ok";
-                        navigation: {
+                        data: {
                             navbarTopCount: number;
                             useSeparateNavbarOrder: boolean;
                             navbarOrder: unknown[];
@@ -16733,6 +16731,37 @@ export interface operations {
                             }[];
                             items: unknown[];
                             version: number;
+                        };
+                        meta?: {
+                            /** @constant */
+                            message: "تم حفظ ترتيب وإعدادات الأقسام والقوائم بنجاح";
+                        };
+                    } | {
+                        data: {
+                            navbarTopCount: number;
+                            useSeparateNavbarOrder: boolean;
+                            navbarOrder: unknown[];
+                            groups: {
+                                id: string;
+                                title: string;
+                            }[];
+                            items: unknown[];
+                            /** @constant */
+                            version: 1;
+                        } | {
+                            navbarTopCount: unknown;
+                            useSeparateNavbarOrder: boolean;
+                            navbarOrder: string[];
+                            groups: {
+                                id: string;
+                                title: string;
+                            }[];
+                            items: unknown[];
+                            version: number;
+                        };
+                        meta?: {
+                            /** @constant */
+                            message: "تمت استعادة الترتيب الافتراضي للأقسام والقوائم";
                         };
                     };
                 };
@@ -16797,6 +16826,28 @@ export interface operations {
             };
         };
         responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            enabled: boolean;
+                            title: string;
+                            description: string;
+                            buttonText: string;
+                            dismissText: string;
+                            link: string;
+                            version: number;
+                        } | unknown[];
+                        meta?: {
+                            /** @constant */
+                            message: "تم حفظ إعدادات النافذة المنبثقة";
+                        };
+                    };
+                };
+            };
             302: {
                 headers: {
                     Location: string;

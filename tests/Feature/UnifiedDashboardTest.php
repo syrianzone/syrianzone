@@ -9,7 +9,7 @@ test('cannot delete best-ministers poll', function () {
     $admin = User::factory()->withPermissions(PermissionCatalogue::all())->create();
 
     $this->actingAs($admin)
-        ->deleteJson("/api/polls/{$poll->id}")
+        ->deleteJson("/api/v1/admin/polls/{$poll->id}")
         ->assertStatus(403)
         ->assertJsonPath('message', 'لا يمكن حذف الاستطلاع الأساسي.');
 

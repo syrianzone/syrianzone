@@ -3,6 +3,8 @@
 use App\Http\Controllers\Admin\CrossingAdminController;
 use App\Http\Controllers\Admin\HouseAdminController;
 use App\Http\Controllers\Admin\SyrianSiteAdminController;
+use App\Http\Controllers\CandidateController;
+use App\Http\Controllers\CandidateGroupController;
 use App\Http\Controllers\DirectorySuggestionAdminController;
 use App\Http\Controllers\GovAppsAdminController;
 use App\Http\Controllers\GovtCvAdminController;
@@ -10,6 +12,7 @@ use App\Http\Controllers\GuessWhoAdminController;
 use App\Http\Controllers\PhonebookAdminController;
 use App\Http\Controllers\PlaceAdminController;
 use App\Http\Controllers\PlaceReportController;
+use App\Http\Controllers\PollController;
 use App\Http\Controllers\PromisesAdminController;
 use App\Http\Controllers\SiteNavigationAdminController;
 use App\Http\Controllers\SitePopupAdminController;
@@ -553,5 +556,85 @@ Route::prefix('v1/admin')
             Route::put('/navigation', [SiteNavigationAdminController::class, 'update'])
                 ->middleware('site_admin:site.navigation')
                 ->name('api.v1.admin.navigation.update');
+        });
+
+        // Polls, candidate groups and candidates: one editable surface, the
+        // dashboard's poll editor. Each write names its own capability.
+        Route::prefix('polls')->middleware('polls_admin')->group(function () {
+            Route::post('/', [PollController::class, 'store'])
+                ->middleware('polls_admin:polls.create')
+                ->name('api.v1.admin.polls.store');
+            Route::put('/{id}', [PollController::class, 'update'])
+                ->whereUuid('id')
+                ->middleware('polls_admin:polls.edit')
+                ->name('api.v1.admin.polls.update');
+            Route::delete('/{id}', [PollController::class, 'destroy'])
+                ->whereUuid('id')
+                ->middleware('polls_admin:polls.delete')
+                ->name('api.v1.admin.polls.destroy');
+
+            // Candidates and candidate groups are the editable content of a
+            // poll. Creating them is part of building a poll, so it takes
+            // polls.create; changing them takes polls.edit; removing them takes
+            // polls.delete. That is what makes polls.create sufficient to
+            // assemble a poll and no more.
+            //
+            // These are spelled out rather than declared with apiResource
+            // because apiResource attaches one middleware string to the whole
+            // resource, and `any` here would let a create-only user delete.
+            // Read-only, and tagged `any` to keep the previous breadth: any
+            // single polls capability could read these before, and reads are
+            // not the risk writes are. Only mutating actions are separated.
+            Route::get('/candidate-groups', [CandidateGroupController::class, 'index'])
+                ->middleware('polls_admin:any')
+                ->name('api.v1.admin.polls.candidate-groups.index');
+            Route::get('/candidate-groups/{id}', [CandidateGroupController::class, 'show'])
+                ->whereUuid('id')
+                ->middleware('polls_admin:any')
+                ->name('api.v1.admin.polls.candidate-groups.show');
+            Route::post('/candidate-groups', [CandidateGroupController::class, 'store'])
+                ->middleware('polls_admin:polls.create')
+                ->name('api.v1.admin.polls.candidate-groups.store');
+            Route::put('/candidate-groups/{id}', [CandidateGroupController::class, 'update'])
+                ->whereUuid('id')
+                ->middleware('polls_admin:polls.edit')
+                ->name('api.v1.admin.polls.candidate-groups.update');
+            Route::patch('/candidate-groups/{id}', [CandidateGroupController::class, 'update'])
+                ->whereUuid('id')
+                ->middleware('polls_admin:polls.edit');
+            Route::delete('/candidate-groups/{id}', [CandidateGroupController::class, 'destroy'])
+                ->whereUuid('id')
+                ->middleware('polls_admin:polls.delete')
+                ->name('api.v1.admin.polls.candidate-groups.destroy');
+            Route::post('/candidate-groups/reorder', [CandidateGroupController::class, 'reorder'])
+                ->middleware('polls_admin:polls.edit')
+                ->name('api.v1.admin.polls.candidate-groups.reorder');
+            Route::post('/candidate-groups/{id}/default', [CandidateGroupController::class, 'setDefault'])
+                ->whereUuid('id')
+                ->middleware('polls_admin:polls.edit')
+                ->name('api.v1.admin.polls.candidate-groups.default');
+
+            Route::post('/candidates', [CandidateController::class, 'store'])
+                ->middleware('polls_admin:polls.create')
+                ->name('api.v1.admin.polls.candidates.store');
+            Route::put('/candidates/{id}', [CandidateController::class, 'update'])
+                ->whereUuid('id')
+                ->middleware('polls_admin:polls.edit')
+                ->name('api.v1.admin.polls.candidates.update');
+            Route::patch('/candidates/{id}', [CandidateController::class, 'update'])
+                ->whereUuid('id')
+                ->middleware('polls_admin:polls.edit');
+            Route::delete('/candidates/{id}', [CandidateController::class, 'destroy'])
+                ->whereUuid('id')
+                ->middleware('polls_admin:polls.delete')
+                ->name('api.v1.admin.polls.candidates.destroy');
+            Route::patch('/candidates/{id}/archive', [CandidateController::class, 'archive'])
+                ->whereUuid('id')
+                ->middleware('polls_admin:polls.edit')
+                ->name('api.v1.admin.polls.candidates.archive');
+            Route::patch('/candidates/{id}/restore', [CandidateController::class, 'restore'])
+                ->whereUuid('id')
+                ->middleware('polls_admin:polls.edit')
+                ->name('api.v1.admin.polls.candidates.restore');
         });
     });

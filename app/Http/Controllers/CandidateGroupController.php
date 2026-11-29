@@ -6,6 +6,7 @@ use App\Models\CandidateGroup;
 use App\Models\Poll;
 use App\Services\TierlistLeaderboard;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 
 class CandidateGroupController extends Controller
 {
@@ -92,7 +93,7 @@ class CandidateGroupController extends Controller
         $pollIds = CandidateGroup::whereIn('id', $groupIds)->pluck('poll_id')->unique();
 
         if ($pollIds->count() > 1) {
-            return response()->json(['message' => 'All groups must belong to the same poll.'], 422);
+            throw ValidationException::withMessages(['groups' => 'All groups must belong to the same poll.']);
         }
 
         foreach ($data['groups'] as $item) {

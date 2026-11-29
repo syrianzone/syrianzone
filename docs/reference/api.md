@@ -871,29 +871,31 @@ These endpoints accept either a stateful Web session cookie + CSRF token (`web` 
 Every admin endpoint is protected by `auth:web,sanctum` and a per-route capability middleware (`<module>_admin:<capability>`) enforced by `ModuleCapabilityGuard` and verified at test time by `ModuleCapabilityRoutesTest`. Only `superadmin` bypasses individual capability checks.
 
 ### 10.1 Polls Admin (`polls_admin`)
-The dashboard's poll editor calls these paths unversioned (`/api/*`), like the
-account and settings endpoints. The `/api/v1/admin/polls|candidate-groups|candidates`
-twins that no client requested are gone: one route tree per module.
+The dashboard's poll editor writes under `/api/v1/admin/polls`, in the `api`
+middleware group with the other admin APIs (Sanctum session or first-party
+token, audited). The unversioned `/api/polls|candidate-groups|candidates`
+write paths are gone; the public reads (`GET /api/polls`, `/api/polls/{idOrSlug}`
+and its leaderboard) stay where they are.
 
 | Method & Path | Required Capability |
 |---|---|
-| `POST /api/polls` | `polls.create` |
-| `PUT /api/polls/{id}` | `polls.edit` |
-| `DELETE /api/polls/{id}` | `polls.delete` |
-| `GET /api/candidate-groups` | `any` (`polls.*`) |
-| `GET /api/candidate-groups/{id}` | `any` (`polls.*`) |
-| `POST /api/candidate-groups` | `polls.create` |
-| `PUT\|PATCH /api/candidate-groups/{id}` | `polls.edit` |
-| `DELETE /api/candidate-groups/{id}` | `polls.delete` |
-| `POST /api/candidate-groups/reorder` | `polls.edit` |
-| `POST /api/candidate-groups/{id}/default` | `polls.edit` |
-| `POST /api/candidates` | `polls.create` |
-| `PUT\|PATCH /api/candidates/{id}` | `polls.edit` |
-| `DELETE /api/candidates/{id}` | `polls.delete` |
-| `PATCH /api/candidates/{id}/archive` | `polls.edit` |
-| `PATCH /api/candidates/{id}/restore` | `polls.edit` |
+| `POST /api/v1/admin/polls` | `polls.create` |
+| `PUT /api/v1/admin/polls/{id}` | `polls.edit` |
+| `DELETE /api/v1/admin/polls/{id}` | `polls.delete` |
+| `GET /api/v1/admin/polls/candidate-groups` | `any` (`polls.*`) |
+| `GET /api/v1/admin/polls/candidate-groups/{id}` | `any` (`polls.*`) |
+| `POST /api/v1/admin/polls/candidate-groups` | `polls.create` |
+| `PUT\|PATCH /api/v1/admin/polls/candidate-groups/{id}` | `polls.edit` |
+| `DELETE /api/v1/admin/polls/candidate-groups/{id}` | `polls.delete` |
+| `POST /api/v1/admin/polls/candidate-groups/reorder` | `polls.edit` |
+| `POST /api/v1/admin/polls/candidate-groups/{id}/default` | `polls.edit` |
+| `POST /api/v1/admin/polls/candidates` | `polls.create` |
+| `PUT\|PATCH /api/v1/admin/polls/candidates/{id}` | `polls.edit` |
+| `DELETE /api/v1/admin/polls/candidates/{id}` | `polls.delete` |
+| `PATCH /api/v1/admin/polls/candidates/{id}/archive` | `polls.edit` |
+| `PATCH /api/v1/admin/polls/candidates/{id}/restore` | `polls.edit` |
 
-`PUT|PATCH /candidate-groups/{id}` also accepts `is_active` (boolean). Setting it
+`PUT|PATCH .../candidate-groups/{id}` also accepts `is_active` (boolean). Setting it
 to `false` disables the category without deleting it: the row, its candidates,
 images and scores stay, but the category leaves `/tierlist` and `/polls/{slug}`,
 its ranks and history drop out of the leaderboard and its X snapshots, and

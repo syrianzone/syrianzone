@@ -18,6 +18,7 @@ This document is the single canonical reference for all JSON API endpoints in **
   UPDATE_OPENAPI=1 vendor/bin/pest tests/Feature/Tooling/OpenApiSpecTest.php
   ```
 - On a development machine, `/docs/api` serves a browsable reference of the same spec. The deployed images (production and staging) install without dev dependencies, so they have no docs routes; production also refuses to register them as a second guard.
+- `resources/js/types/api.generated.ts` holds TypeScript types generated from the spec (`npm run api:types`, never edited by hand). The gate runs `npm run api:types:check`, which fails when the file does not match the spec. Frontend code reads a response type as `paths['/v1/places']['get']['responses'][200]['content']['application/json']`. `Domain/<module>/api.ts` switches to these types module by module.
 - The spec describes request parameters and validation precisely. Response bodies come from what Scramble can infer, with three project rules on top (`app/Support/ApiDocs/`):
   - `Envelope::make()` is documented as `{data, included?, meta?}`, with `data` typed from its first argument. The deprecated `legacy` keys are left out.
   - A service method that states its exact array shape (`@return array{...}` or `list<array{...}>`) is documented with that shape, not with Scramble's guess.

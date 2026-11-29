@@ -17,6 +17,9 @@ step() {
 step 'typecheck — npx tsc --noEmit'
 npx tsc --noEmit
 
+step 'API types freshness — npm run api:types:check'
+npm run api:types:check
+
 step 'lint — npm run lint (hooks, no-alert, no-console, api boundary)'
 npm run lint
 

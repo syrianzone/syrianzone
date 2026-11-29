@@ -8169,53 +8169,138 @@ export interface operations {
                                 total_movements: number;
                             };
                             filters: {
-                                [key: string]: string | null;
+                                q: string | null;
+                                status: string | null;
+                                tier: string | null;
+                                institution_id: string | null;
+                                phase: string | null;
+                                cv_completeness: string | null;
+                                end_reason: string | null;
+                                event_kind: string | null;
                             };
                             options: {
                                 cutoff_date: string;
                                 office_statuses: {
-                                    [key: string]: unknown;
+                                    key: string;
+                                    label: string;
+                                    glyph?: string;
+                                    rank?: number;
+                                    badge_variant?: string;
+                                    card_tone?: string;
+                                    tone?: string;
                                 }[];
                                 tiers: {
-                                    [key: string]: unknown;
+                                    key: string;
+                                    label: string;
+                                    glyph?: string;
+                                    rank?: number;
+                                    badge_variant?: string;
+                                    card_tone?: string;
+                                    tone?: string;
                                 }[];
                                 government_phases: {
-                                    [key: string]: unknown;
+                                    key: string;
+                                    label: string;
+                                    glyph?: string;
+                                    rank?: number;
+                                    badge_variant?: string;
+                                    card_tone?: string;
+                                    tone?: string;
                                 }[];
                                 tenure_statuses: {
-                                    [key: string]: unknown;
+                                    key: string;
+                                    label: string;
+                                    glyph?: string;
+                                    rank?: number;
+                                    badge_variant?: string;
+                                    card_tone?: string;
+                                    tone?: string;
                                 }[];
                                 end_reasons: {
-                                    [key: string]: unknown;
+                                    key: string;
+                                    label: string;
+                                    glyph?: string;
+                                    rank?: number;
+                                    badge_variant?: string;
+                                    card_tone?: string;
+                                    tone?: string;
                                 }[];
                                 cv_sections: {
-                                    [key: string]: unknown;
+                                    key: string;
+                                    label: string;
+                                    glyph?: string;
+                                    rank?: number;
+                                    badge_variant?: string;
+                                    card_tone?: string;
+                                    tone?: string;
                                 }[];
                                 cv_completeness: {
-                                    [key: string]: unknown;
+                                    key: string;
+                                    label: string;
+                                    glyph?: string;
+                                    rank?: number;
+                                    badge_variant?: string;
+                                    card_tone?: string;
+                                    tone?: string;
                                 }[];
                                 evidence_types: {
-                                    [key: string]: unknown;
+                                    key: string;
+                                    label: string;
+                                    glyph?: string;
+                                    rank?: number;
+                                    badge_variant?: string;
+                                    card_tone?: string;
+                                    tone?: string;
                                 }[];
                                 publish_statuses: {
-                                    [key: string]: unknown;
+                                    key: string;
+                                    label: string;
+                                    glyph?: string;
+                                    rank?: number;
+                                    badge_variant?: string;
+                                    card_tone?: string;
+                                    tone?: string;
                                 }[];
                                 verification_levels: {
-                                    [key: string]: unknown;
+                                    key: string;
+                                    label: string;
+                                    glyph?: string;
+                                    rank?: number;
+                                    badge_variant?: string;
+                                    card_tone?: string;
+                                    tone?: string;
                                 }[];
                                 alias_types: {
-                                    [key: string]: unknown;
+                                    key: string;
+                                    label: string;
+                                    glyph?: string;
+                                    rank?: number;
+                                    badge_variant?: string;
+                                    card_tone?: string;
+                                    tone?: string;
                                 }[];
                                 date_precisions: {
-                                    [key: string]: unknown;
+                                    key: string;
+                                    label: string;
+                                    glyph?: string;
+                                    rank?: number;
+                                    badge_variant?: string;
+                                    card_tone?: string;
+                                    tone?: string;
                                 }[];
                                 slot_statuses: {
-                                    [key: string]: unknown;
+                                    key: string;
+                                    label: string;
+                                    glyph?: string;
+                                    rank?: number;
+                                    badge_variant?: string;
+                                    card_tone?: string;
+                                    tone?: string;
                                 }[];
                                 institutions: {
                                     id: string;
                                     name_ar: string;
-                                    category_id: string;
+                                    category_id?: string;
                                 }[];
                                 office_slots: {
                                     id: string;
@@ -8264,48 +8349,126 @@ export interface operations {
                         data: {
                             cutoff_date: string;
                             office_statuses: {
-                                [key: string]: unknown;
+                                key: string;
+                                label: string;
+                                glyph?: string;
+                                rank?: number;
+                                badge_variant?: string;
+                                card_tone?: string;
+                                tone?: string;
                             }[];
                             tiers: {
-                                [key: string]: unknown;
+                                key: string;
+                                label: string;
+                                glyph?: string;
+                                rank?: number;
+                                badge_variant?: string;
+                                card_tone?: string;
+                                tone?: string;
                             }[];
                             government_phases: {
-                                [key: string]: unknown;
+                                key: string;
+                                label: string;
+                                glyph?: string;
+                                rank?: number;
+                                badge_variant?: string;
+                                card_tone?: string;
+                                tone?: string;
                             }[];
                             tenure_statuses: {
-                                [key: string]: unknown;
+                                key: string;
+                                label: string;
+                                glyph?: string;
+                                rank?: number;
+                                badge_variant?: string;
+                                card_tone?: string;
+                                tone?: string;
                             }[];
                             end_reasons: {
-                                [key: string]: unknown;
+                                key: string;
+                                label: string;
+                                glyph?: string;
+                                rank?: number;
+                                badge_variant?: string;
+                                card_tone?: string;
+                                tone?: string;
                             }[];
                             cv_sections: {
-                                [key: string]: unknown;
+                                key: string;
+                                label: string;
+                                glyph?: string;
+                                rank?: number;
+                                badge_variant?: string;
+                                card_tone?: string;
+                                tone?: string;
                             }[];
                             cv_completeness: {
-                                [key: string]: unknown;
+                                key: string;
+                                label: string;
+                                glyph?: string;
+                                rank?: number;
+                                badge_variant?: string;
+                                card_tone?: string;
+                                tone?: string;
                             }[];
                             evidence_types: {
-                                [key: string]: unknown;
+                                key: string;
+                                label: string;
+                                glyph?: string;
+                                rank?: number;
+                                badge_variant?: string;
+                                card_tone?: string;
+                                tone?: string;
                             }[];
                             publish_statuses: {
-                                [key: string]: unknown;
+                                key: string;
+                                label: string;
+                                glyph?: string;
+                                rank?: number;
+                                badge_variant?: string;
+                                card_tone?: string;
+                                tone?: string;
                             }[];
                             verification_levels: {
-                                [key: string]: unknown;
+                                key: string;
+                                label: string;
+                                glyph?: string;
+                                rank?: number;
+                                badge_variant?: string;
+                                card_tone?: string;
+                                tone?: string;
                             }[];
                             alias_types: {
-                                [key: string]: unknown;
+                                key: string;
+                                label: string;
+                                glyph?: string;
+                                rank?: number;
+                                badge_variant?: string;
+                                card_tone?: string;
+                                tone?: string;
                             }[];
                             date_precisions: {
-                                [key: string]: unknown;
+                                key: string;
+                                label: string;
+                                glyph?: string;
+                                rank?: number;
+                                badge_variant?: string;
+                                card_tone?: string;
+                                tone?: string;
                             }[];
                             slot_statuses: {
-                                [key: string]: unknown;
+                                key: string;
+                                label: string;
+                                glyph?: string;
+                                rank?: number;
+                                badge_variant?: string;
+                                card_tone?: string;
+                                tone?: string;
                             }[];
                             institutions: {
                                 id: string;
                                 name_ar: string;
-                                category_id: string;
+                                category_id?: string;
                             }[];
                             office_slots: {
                                 id: string;
@@ -8350,11 +8513,107 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        data: unknown[];
+                        data: ({
+                            id: string;
+                            tenure_id: string;
+                            /** @enum {string} */
+                            event_kind: "appointed" | "ended";
+                            /** @enum {string} */
+                            movement_kind: "appointment" | "transition" | "exit";
+                            event_date: string | null;
+                            date: string | null;
+                            event_precision: string | null;
+                            date_precision: string | null;
+                            decree_ref: string | null;
+                            end_reason: string | null;
+                            end_reason_label: string | null;
+                            role_title_ar: string;
+                            tier: string;
+                            tier_label: string | null;
+                            government_phase: string | null;
+                            government_phase_label: string | null;
+                            status: string;
+                            status_label: string | null;
+                            is_acting: boolean;
+                            started_at: string | null;
+                            ended_at: string | null;
+                            institution_id: string | null;
+                            institution_name_ar: string | null;
+                            office_slot_id: string | null;
+                            office_slot_slug: string | null;
+                            office_slot_title_ar: string | null;
+                            notes_ar: string | null;
+                            official_slug: string;
+                            official_name_ar: string;
+                            official_honorific_ar: string | null;
+                            official_portrait_url: string | null;
+                            official_office_status: string;
+                            source_url: string | null;
+                            official: {
+                                id: string;
+                                slug: string;
+                                full_name_ar: string;
+                                display_name_ar: string;
+                                honorific_ar: string | null;
+                                office_status: string;
+                                portrait_url: string | null;
+                            } | null;
+                            predecessor: {
+                                tenure_id: string;
+                                official_id: string;
+                                slug: string;
+                                official_slug: string;
+                                display_name_ar: string;
+                                official_name_ar: string;
+                                role_title_ar: string | null;
+                                started_at: string | null;
+                                ended_at: string | null;
+                            } | null;
+                            successor: {
+                                tenure_id: string;
+                                official_id: string;
+                                slug: string;
+                                official_slug: string;
+                                display_name_ar: string;
+                                official_name_ar: string;
+                                role_title_ar: string | null;
+                                started_at: string | null;
+                                ended_at: string | null;
+                            } | null;
+                        } | {
+                            id: string;
+                            tenure_id: string;
+                            /** @enum {string} */
+                            movement_kind: "appointment" | "transition" | "exit";
+                            date: string | null;
+                            date_precision: string | null;
+                            decree_ref: string | null;
+                            end_reason: string | null;
+                            role_title_ar: string;
+                            tier: string;
+                            government_phase: string | null;
+                            institution_id: string | null;
+                            institution_name_ar: string | null;
+                            official_slug: string;
+                            official_name_ar: string;
+                            official_honorific_ar: string | null;
+                            official_portrait_url: string | null;
+                            official_office_status: string;
+                            source_url: string | null;
+                            predecessor: {
+                                official_slug: string;
+                                official_name_ar: string;
+                            } | null;
+                            successor: {
+                                official_slug: string;
+                                official_name_ar: string;
+                            } | null;
+                        })[];
                         included?: {
                             institutions: {
                                 id: string;
                                 name_ar: string;
+                                category_id?: string;
                             }[];
                         };
                         meta?: {
@@ -8367,53 +8626,138 @@ export interface operations {
                                 total_movements: number;
                             };
                             filters: {
-                                [key: string]: string | null;
+                                q: string | null;
+                                status: string | null;
+                                tier: string | null;
+                                institution_id: string | null;
+                                phase: string | null;
+                                cv_completeness: string | null;
+                                end_reason: string | null;
+                                event_kind: string | null;
                             };
                             options: {
                                 cutoff_date: string;
                                 office_statuses: {
-                                    [key: string]: unknown;
+                                    key: string;
+                                    label: string;
+                                    glyph?: string;
+                                    rank?: number;
+                                    badge_variant?: string;
+                                    card_tone?: string;
+                                    tone?: string;
                                 }[];
                                 tiers: {
-                                    [key: string]: unknown;
+                                    key: string;
+                                    label: string;
+                                    glyph?: string;
+                                    rank?: number;
+                                    badge_variant?: string;
+                                    card_tone?: string;
+                                    tone?: string;
                                 }[];
                                 government_phases: {
-                                    [key: string]: unknown;
+                                    key: string;
+                                    label: string;
+                                    glyph?: string;
+                                    rank?: number;
+                                    badge_variant?: string;
+                                    card_tone?: string;
+                                    tone?: string;
                                 }[];
                                 tenure_statuses: {
-                                    [key: string]: unknown;
+                                    key: string;
+                                    label: string;
+                                    glyph?: string;
+                                    rank?: number;
+                                    badge_variant?: string;
+                                    card_tone?: string;
+                                    tone?: string;
                                 }[];
                                 end_reasons: {
-                                    [key: string]: unknown;
+                                    key: string;
+                                    label: string;
+                                    glyph?: string;
+                                    rank?: number;
+                                    badge_variant?: string;
+                                    card_tone?: string;
+                                    tone?: string;
                                 }[];
                                 cv_sections: {
-                                    [key: string]: unknown;
+                                    key: string;
+                                    label: string;
+                                    glyph?: string;
+                                    rank?: number;
+                                    badge_variant?: string;
+                                    card_tone?: string;
+                                    tone?: string;
                                 }[];
                                 cv_completeness: {
-                                    [key: string]: unknown;
+                                    key: string;
+                                    label: string;
+                                    glyph?: string;
+                                    rank?: number;
+                                    badge_variant?: string;
+                                    card_tone?: string;
+                                    tone?: string;
                                 }[];
                                 evidence_types: {
-                                    [key: string]: unknown;
+                                    key: string;
+                                    label: string;
+                                    glyph?: string;
+                                    rank?: number;
+                                    badge_variant?: string;
+                                    card_tone?: string;
+                                    tone?: string;
                                 }[];
                                 publish_statuses: {
-                                    [key: string]: unknown;
+                                    key: string;
+                                    label: string;
+                                    glyph?: string;
+                                    rank?: number;
+                                    badge_variant?: string;
+                                    card_tone?: string;
+                                    tone?: string;
                                 }[];
                                 verification_levels: {
-                                    [key: string]: unknown;
+                                    key: string;
+                                    label: string;
+                                    glyph?: string;
+                                    rank?: number;
+                                    badge_variant?: string;
+                                    card_tone?: string;
+                                    tone?: string;
                                 }[];
                                 alias_types: {
-                                    [key: string]: unknown;
+                                    key: string;
+                                    label: string;
+                                    glyph?: string;
+                                    rank?: number;
+                                    badge_variant?: string;
+                                    card_tone?: string;
+                                    tone?: string;
                                 }[];
                                 date_precisions: {
-                                    [key: string]: unknown;
+                                    key: string;
+                                    label: string;
+                                    glyph?: string;
+                                    rank?: number;
+                                    badge_variant?: string;
+                                    card_tone?: string;
+                                    tone?: string;
                                 }[];
                                 slot_statuses: {
-                                    [key: string]: unknown;
+                                    key: string;
+                                    label: string;
+                                    glyph?: string;
+                                    rank?: number;
+                                    badge_variant?: string;
+                                    card_tone?: string;
+                                    tone?: string;
                                 }[];
                                 institutions: {
                                     id: string;
                                     name_ar: string;
-                                    category_id: string;
+                                    category_id?: string;
                                 }[];
                                 office_slots: {
                                     id: string;
@@ -8559,7 +8903,7 @@ export interface operations {
                             has_tierlist: boolean;
                             version: number;
                             updated_at: string | null;
-                            languages: unknown[];
+                            languages: string[];
                             socials: {
                                 [key: string]: string;
                             };
@@ -8610,10 +8954,26 @@ export interface operations {
                                     replaced_by_slot_id: string | null;
                                 } | null;
                                 predecessor: {
-                                    [key: string]: unknown;
+                                    tenure_id: string;
+                                    official_id: string;
+                                    slug: string;
+                                    official_slug: string;
+                                    display_name_ar: string;
+                                    official_name_ar: string;
+                                    role_title_ar: string | null;
+                                    started_at: string | null;
+                                    ended_at: string | null;
                                 } | null;
                                 successor: {
-                                    [key: string]: unknown;
+                                    tenure_id: string;
+                                    official_id: string;
+                                    slug: string;
+                                    official_slug: string;
+                                    display_name_ar: string;
+                                    official_name_ar: string;
+                                    role_title_ar: string | null;
+                                    started_at: string | null;
+                                    ended_at: string | null;
                                 } | null;
                                 evidence_links: {
                                     id: string;
@@ -8650,7 +9010,20 @@ export interface operations {
                                 section: string;
                                 label: string;
                                 glyph: string | null;
-                                entries: unknown[];
+                                entries: {
+                                    id: string;
+                                    official_id: string;
+                                    section: string;
+                                    section_label: string | null;
+                                    title_ar: string;
+                                    organization_ar: string | null;
+                                    location_ar: string | null;
+                                    start_year: number | null;
+                                    end_year: number | null;
+                                    is_ongoing: boolean;
+                                    details_ar: string | null;
+                                    sort_order: number;
+                                }[];
                             }[];
                             evidence_links: {
                                 id: string;
@@ -8763,48 +9136,126 @@ export interface operations {
                         data: {
                             cutoff_date: string;
                             office_statuses: {
-                                [key: string]: unknown;
+                                key: string;
+                                label: string;
+                                glyph?: string;
+                                rank?: number;
+                                badge_variant?: string;
+                                card_tone?: string;
+                                tone?: string;
                             }[];
                             tiers: {
-                                [key: string]: unknown;
+                                key: string;
+                                label: string;
+                                glyph?: string;
+                                rank?: number;
+                                badge_variant?: string;
+                                card_tone?: string;
+                                tone?: string;
                             }[];
                             government_phases: {
-                                [key: string]: unknown;
+                                key: string;
+                                label: string;
+                                glyph?: string;
+                                rank?: number;
+                                badge_variant?: string;
+                                card_tone?: string;
+                                tone?: string;
                             }[];
                             tenure_statuses: {
-                                [key: string]: unknown;
+                                key: string;
+                                label: string;
+                                glyph?: string;
+                                rank?: number;
+                                badge_variant?: string;
+                                card_tone?: string;
+                                tone?: string;
                             }[];
                             end_reasons: {
-                                [key: string]: unknown;
+                                key: string;
+                                label: string;
+                                glyph?: string;
+                                rank?: number;
+                                badge_variant?: string;
+                                card_tone?: string;
+                                tone?: string;
                             }[];
                             cv_sections: {
-                                [key: string]: unknown;
+                                key: string;
+                                label: string;
+                                glyph?: string;
+                                rank?: number;
+                                badge_variant?: string;
+                                card_tone?: string;
+                                tone?: string;
                             }[];
                             cv_completeness: {
-                                [key: string]: unknown;
+                                key: string;
+                                label: string;
+                                glyph?: string;
+                                rank?: number;
+                                badge_variant?: string;
+                                card_tone?: string;
+                                tone?: string;
                             }[];
                             evidence_types: {
-                                [key: string]: unknown;
+                                key: string;
+                                label: string;
+                                glyph?: string;
+                                rank?: number;
+                                badge_variant?: string;
+                                card_tone?: string;
+                                tone?: string;
                             }[];
                             publish_statuses: {
-                                [key: string]: unknown;
+                                key: string;
+                                label: string;
+                                glyph?: string;
+                                rank?: number;
+                                badge_variant?: string;
+                                card_tone?: string;
+                                tone?: string;
                             }[];
                             verification_levels: {
-                                [key: string]: unknown;
+                                key: string;
+                                label: string;
+                                glyph?: string;
+                                rank?: number;
+                                badge_variant?: string;
+                                card_tone?: string;
+                                tone?: string;
                             }[];
                             alias_types: {
-                                [key: string]: unknown;
+                                key: string;
+                                label: string;
+                                glyph?: string;
+                                rank?: number;
+                                badge_variant?: string;
+                                card_tone?: string;
+                                tone?: string;
                             }[];
                             date_precisions: {
-                                [key: string]: unknown;
+                                key: string;
+                                label: string;
+                                glyph?: string;
+                                rank?: number;
+                                badge_variant?: string;
+                                card_tone?: string;
+                                tone?: string;
                             }[];
                             slot_statuses: {
-                                [key: string]: unknown;
+                                key: string;
+                                label: string;
+                                glyph?: string;
+                                rank?: number;
+                                badge_variant?: string;
+                                card_tone?: string;
+                                tone?: string;
                             }[];
                             institutions: {
                                 id: string;
                                 name_ar: string;
-                                category_id: string;
+                                category_id?: string;
                             }[];
                             office_slots: {
                                 id: string;

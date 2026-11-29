@@ -221,15 +221,26 @@ final class GovtCvPresenter
             ->values()
             ->all();
 
-        $cvEntries = $official->cvEntries
-            ->map(fn (GovtCvEntry $e) => $this->cvEntryItem($e))
-            ->values()
-            ->all();
+        // A list, whatever keys a stored row has (the contract documents a list).
+        $languages = [];
+        foreach ($official->languages ?? [] as $language) {
+            $languages[] = (string) $language;
+        }
+
+        $cvEntries = [];
+        foreach ($official->cvEntries as $entry) {
+            $cvEntries[] = $this->cvEntryItem($entry);
+        }
 
         $cvBySection = [];
         foreach (GovtCvVocabulary::list('cv_sections') as $sectionMeta) {
             $key = (string) $sectionMeta['key'];
-            $items = array_values(array_filter($cvEntries, fn (array $e) => $e['section'] === $key));
+            $items = [];
+            foreach ($official->cvEntries as $entry) {
+                if ($entry->section === $key) {
+                    $items[] = $this->cvEntryItem($entry);
+                }
+            }
             if ($items !== []) {
                 $cvBySection[] = [
                     'section' => $key,
@@ -254,7 +265,7 @@ final class GovtCvPresenter
 
         return [
             ...$this->publicCard($official),
-            'languages' => $official->languages ?? [],
+            'languages' => $languages,
             'socials' => JsonMap::of($official->resolvedSocials()),
             'aliases' => $official->aliases->map(fn (GovtOfficialAlias $a) => $this->aliasItem($a))->values()->all(),
             'tenures' => $tenures,
@@ -397,7 +408,7 @@ final class GovtCvPresenter
      * A chronological movement item (appointment or departure/end of tenure)
      * for `/govtcvs/movements`.
      *
-     * @return array<string, mixed>
+     * @return array{id: string, tenure_id: string, event_kind: 'appointed'|'ended', movement_kind: 'appointment'|'transition'|'exit', event_date: string|null, date: string|null, event_precision: string|null, date_precision: string|null, decree_ref: string|null, end_reason: string|null, end_reason_label: string|null, role_title_ar: string, tier: string, tier_label: string|null, government_phase: string|null, government_phase_label: string|null, status: string, status_label: string|null, is_acting: bool, started_at: string|null, ended_at: string|null, institution_id: string|null, institution_name_ar: string|null, office_slot_id: string|null, office_slot_slug: string|null, office_slot_title_ar: string|null, notes_ar: string|null, official_slug: string, official_name_ar: string, official_honorific_ar: string|null, official_portrait_url: string|null, official_office_status: string, source_url: string|null, official: array{id: string, slug: string, full_name_ar: string, display_name_ar: string, honorific_ar: string|null, office_status: string, portrait_url: string|null}|null, predecessor: array{tenure_id: string, official_id: string, slug: string, official_slug: string, display_name_ar: string, official_name_ar: string, role_title_ar: string|null, started_at: string|null, ended_at: string|null}|null, successor: array{tenure_id: string, official_id: string, slug: string, official_slug: string, display_name_ar: string, official_name_ar: string, role_title_ar: string|null, started_at: string|null, ended_at: string|null}|null}|array{id: string, tenure_id: string, movement_kind: 'appointment'|'transition'|'exit', date: string|null, date_precision: string|null, decree_ref: string|null, end_reason: string|null, role_title_ar: string, tier: string, government_phase: string|null, institution_id: string|null, institution_name_ar: string|null, official_slug: string, official_name_ar: string, official_honorific_ar: string|null, official_portrait_url: string|null, official_office_status: string, source_url: string|null, predecessor: array{official_slug: string, official_name_ar: string}|null, successor: array{official_slug: string, official_name_ar: string}|null}
      */
     public function movementItem(GovtTenure $tenure, ?string $eventKind = null, ?array $lineage = null, bool $compact = false): array
     {
@@ -646,7 +657,7 @@ final class GovtCvPresenter
     }
 
     /**
-     * @return array<string, mixed>
+     * @return array{id: string, official_id: string, section: string, section_label: string|null, title_ar: string, organization_ar: string|null, location_ar: string|null, start_year: int|null, end_year: int|null, is_ongoing: bool, details_ar: string|null, sort_order: int}
      */
     public function cvEntryItem(GovtCvEntry $entry): array
     {
@@ -709,7 +720,7 @@ final class GovtCvPresenter
      * ordered chronologically by `(started_at ?? first_operational_seen_at ?? created_at, id)`.
      *
      * @param  Collection<int, GovtTenure>  $tenures
-     * @return array<string, array{predecessor: array<string, mixed>|null, successor: array<string, mixed>|null}>
+     * @return array<string, array{predecessor: array{tenure_id: string, official_id: string, slug: string, official_slug: string, display_name_ar: string, official_name_ar: string, role_title_ar: string|null, started_at: string|null, ended_at: string|null}|null, successor: array{tenure_id: string, official_id: string, slug: string, official_slug: string, display_name_ar: string, official_name_ar: string, role_title_ar: string|null, started_at: string|null, ended_at: string|null}|null}>
      */
     public function resolveSlotLineage(Collection $tenures, bool $publishedOnly = true): array
     {

@@ -27,11 +27,14 @@ final class GovtCvVocabulary
     }
 
     /**
-     * @return array<int, array<string, mixed>>
+     * One vocabulary's entries, in display order. Every entry has a `key` and
+     * an Arabic `label`; the presentation hints are optional.
+     *
+     * @return list<array{key: string, label: string, glyph?: string, rank?: int, badge_variant?: string, card_tone?: string, tone?: string}>
      */
     public static function list(string $name): array
     {
-        /** @var array<int, array<string, mixed>> $items */
+        /** @var list<array{key: string, label: string, glyph?: string, rank?: int, badge_variant?: string, card_tone?: string, tone?: string}> $items */
         $items = self::all()[$name] ?? [];
 
         return $items;

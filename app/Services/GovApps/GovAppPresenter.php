@@ -3,6 +3,7 @@
 namespace App\Services\GovApps;
 
 use App\Models\GovApp;
+use App\Support\JsonMap;
 use Illuminate\Database\Eloquent\Collection;
 
 /**
@@ -38,11 +39,12 @@ class GovAppPresenter
             'description' => $app->description_ar ?: $app->description,
             'icon' => $app->icon,
             'images' => $app->images ?? [],
-            'links' => $app->links ?? [
+            // A keyed map: always a JSON object, `{}` when every link was cleared.
+            'links' => JsonMap::of($app->links ?? [
                 'official' => null,
                 'android' => null,
                 'apple' => null,
-            ],
+            ]),
             'publisher_name' => $entity?->name_ar ?: $entity?->name,
             'has_rich_guide' => $app->hasRichGuide(),
         ];

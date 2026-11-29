@@ -2,11 +2,15 @@
 
 namespace App\Models;
 
+use App\Casts\AsJsonMap;
 use App\Models\Concerns\FoldsSearchColumns;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
+/**
+ * @property array<string, string>|null $socials the entity's links, keyed by platform (facebook, x, telegram, website, ...)
+ */
 class OfficialEntity extends Model
 {
     use FoldsSearchColumns, HasFactory;
@@ -29,7 +33,7 @@ class OfficialEntity extends Model
     ];
 
     protected $casts = [
-        'socials' => 'array',
+        'socials' => AsJsonMap::class,
         'is_active' => 'boolean',
         'order_column' => 'integer',
     ];

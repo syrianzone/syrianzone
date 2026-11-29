@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Route;
 | API layering ratchets
 |--------------------------------------------------------------------------
 |
-| Two rules from docs/architecture/api-platform-plan.md that the codebase does
+| Rules from docs/architecture/api-platform-plan.md that the codebase does
 | not meet yet. Each keeps an allow-list of today's exceptions in
 | tests/Fixtures/ratchets/, and fails in both directions:
 |
@@ -136,4 +136,165 @@ it('keeps queries and inline validation out of controllers', function () {
 
     assertRatchet('controller-queries-and-validation.json', $current,
         'Controllers stay thin: queries belong in a service, validation in the module\'s Rules class');
+});
+
+/**
+ * Whether a schema leaves any part untyped, walking it as a schema: object
+ * properties, `additionalProperties`, array `items`, `anyOf`/`oneOf`/`allOf`
+ * branches, and local `$ref`s into `components`, each followed once.
+ *
+ * Untyped means: an empty schema (`{}`), an object with neither properties
+ * nor a typed `additionalProperties`, or an array without typed `items`.
+ *
+ * @param  array<string, mixed>  $spec
+ * @param  array<string, true>  $seen  refs already followed
+ */
+function hasUntypedSchema(mixed $schema, array $spec, array &$seen = []): bool
+{
+    if (! is_array($schema) || $schema === []) {
+        return true;
+    }
+
+    if (isset($schema['$ref'])) {
+        if (isset($seen[$schema['$ref']])) {
+            return false;
+        }
+        $seen[$schema['$ref']] = true;
+
+        return hasUntypedSchema(contractResolve($schema), $spec, $seen);
+    }
+
+    foreach (['anyOf', 'oneOf', 'allOf'] as $keyword) {
+        if (isset($schema[$keyword])) {
+            foreach ($schema[$keyword] as $branch) {
+                if (hasUntypedSchema($branch, $spec, $seen)) {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+    }
+
+    $types = (array) ($schema['type'] ?? []);
+
+    if (in_array('array', $types, true) || array_key_exists('items', $schema) || array_key_exists('prefixItems', $schema)) {
+        if (isset($schema['prefixItems'])) {
+            foreach ($schema['prefixItems'] as $item) {
+                if (hasUntypedSchema($item, $spec, $seen)) {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        return hasUntypedSchema($schema['items'] ?? [], $spec, $seen);
+    }
+
+    if (in_array('object', $types, true) || array_key_exists('properties', $schema) || array_key_exists('additionalProperties', $schema)) {
+        $properties = $schema['properties'] ?? [];
+        $additional = $schema['additionalProperties'] ?? null;
+
+        if ($properties === [] && ! is_array($additional)) {
+            return true;
+        }
+
+        foreach ($properties as $property) {
+            if (hasUntypedSchema($property, $spec, $seen)) {
+                return true;
+            }
+        }
+
+        return is_array($additional) && hasUntypedSchema($additional, $spec, $seen);
+    }
+
+    // A scalar, an enum or a const: typed.
+    return $types === [] && ! isset($schema['enum']) && ! array_key_exists('const', $schema);
+}
+
+/**
+ * Whether any success response of an operation documents an untyped body.
+ *
+ * @param  array<string, mixed>  $responses
+ * @param  array<string, mixed>  $spec
+ */
+function hasUntypedResponse(array $responses, array $spec): bool
+{
+    foreach ($responses as $response) {
+        $response = contractResolve($response);
+
+        if (! isset($response['content'])) {
+            continue;
+        }
+
+        foreach ($response['content'] as $media) {
+            $seen = [];
+            if (hasUntypedSchema($media['schema'] ?? [], $spec, $seen)) {
+                return true;
+            }
+        }
+    }
+
+    return false;
+}
+
+it('finds every way a schema can be untyped', function (array $schema, bool $untyped) {
+    $seen = [];
+
+    expect(hasUntypedSchema($schema, contractSpec(), $seen))->toBe($untyped);
+})->with([
+    'an empty schema' => [[], true],
+    'a typed scalar' => [['type' => 'string'], false],
+    'an enum' => [['enum' => ['a', 'b']], false],
+    'an object with no properties' => [['type' => 'object'], true],
+    'an object whose map values are untyped' => [['type' => 'object', 'additionalProperties' => []], true],
+    'a typed map' => [['type' => 'object', 'additionalProperties' => ['type' => 'integer']], false],
+    'an untyped nested property' => [['type' => 'object', 'properties' => ['a' => ['type' => 'object', 'additionalProperties' => []]]], true],
+    'an array with untyped items' => [['type' => 'array', 'items' => []], true],
+    'an array of untyped objects' => [['type' => 'array', 'items' => ['type' => 'object']], true],
+    'a typed tuple' => [['type' => 'array', 'prefixItems' => [['type' => 'number'], ['type' => 'number']]], false],
+    'an untyped anyOf branch' => [['anyOf' => [['type' => 'string'], []]], true],
+    'a fully typed object' => [['type' => 'object', 'properties' => ['a' => ['type' => 'string'], 'b' => ['type' => 'array', 'items' => ['type' => 'integer']]]], false],
+]);
+
+it('follows $ref into the shared component schemas', function () {
+    $refs = collect(contractSpec()['components']['schemas'] ?? [])->keys()
+        ->filter(fn (string $name) => hasUntypedSchema(contractSpec()['components']['schemas'][$name], contractSpec()));
+
+    // A component with an untyped part makes any response that points at it untyped.
+    $name = $refs->first();
+    expect($name)->not->toBeNull();
+
+    $seen = [];
+    expect(hasUntypedSchema(['$ref' => "#/components/schemas/{$name}"], contractSpec(), $seen))->toBeTrue();
+});
+
+it('documents a type for every public response', function () {
+    $spec = json_decode(File::get(base_path('docs/reference/openapi.json')), true);
+    $current = [];
+
+    foreach ($spec['paths'] as $path => $operations) {
+        if (str_contains($path, '/admin/')) {
+            continue;
+        }
+
+        foreach ($operations as $method => $operation) {
+            if (! in_array($method, ['get', 'post', 'put', 'patch', 'delete'], true)) {
+                continue;
+            }
+
+            $success = array_filter($operation['responses'] ?? [], fn ($code) => str_starts_with((string) $code, '2'), ARRAY_FILTER_USE_KEY);
+
+            if ($success === [] || hasUntypedResponse($success, $spec)) {
+                $current[strtoupper($method).' '.$path] = 1;
+            }
+        }
+    }
+
+    assertRatchet(
+        'untyped-public-responses.json',
+        $current,
+        'A public response must document its shape: the public docs are generated from the contract (type it, or give the controller a @response)',
+    );
 });

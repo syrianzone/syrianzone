@@ -29,7 +29,16 @@ it('reports each way a value can break its schema', function (mixed $value, arra
     'an undocumented key on a closed object' => [['a' => 1, 'b' => 2], ['type' => 'object', 'properties' => ['a' => ['type' => 'integer']], 'additionalProperties' => false], '$: undocumented key "b"'],
 ]);
 
-it('treats an empty JSON array as either an empty object or an empty list', function () {
-    expect(contractViolations([], ['type' => 'object']))->toBe([])
-        ->and(contractViolations([], ['type' => 'array']))->toBe([]);
+it('tells an empty object from an empty list', function () {
+    expect(contractViolations(new stdClass, ['type' => 'object']))->toBe([])
+        ->and(contractViolations([], ['type' => 'array']))->toBe([])
+        ->and(contractViolations([], ['type' => 'object']))->toBe(['$: is array, documented as object'])
+        ->and(contractViolations(new stdClass, ['type' => 'array']))->toBe(['$: is object, documented as array']);
+});
+
+it('checks the properties of an object decoded as stdClass', function () {
+    $value = json_decode('{"a":"x","b":{"c":1}}', false);
+    $schema = ['type' => 'object', 'required' => ['a', 'z'], 'properties' => ['b' => ['type' => 'object', 'properties' => ['c' => ['type' => 'string']]]]];
+
+    expect(contractViolations($value, $schema))->toBe(['$: missing required key "z"', '$.b.c: is integer, documented as string']);
 });

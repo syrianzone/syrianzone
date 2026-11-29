@@ -24,7 +24,7 @@ class PlaceEngagementController extends Controller
 
     $result = ['saved' => true, 'saves_count' => $place->saves_count];
 
-    return Envelope::make($result, legacy: $result);
+    return Envelope::make($result);
   }
 
   public function unsave(Request $request, int $id)
@@ -41,7 +41,7 @@ class PlaceEngagementController extends Controller
 
     $result = ['saved' => false, 'saves_count' => $place->saves_count];
 
-    return Envelope::make($result, legacy: $result);
+    return Envelope::make($result);
   }
 
   public function mySaves(Request $request, PlacePresenter $presenter)

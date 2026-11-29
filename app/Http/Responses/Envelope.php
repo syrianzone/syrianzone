@@ -50,20 +50,13 @@ final class Envelope
 
     /**
      * A page of a list: the rows are `data` and the position is
-     * `meta.pagination`.
-     *
-     * Laravel's paginator JSON already put the rows under `data`, so the old
-     * top-level keys (current_page, last_page, per_page, total, links, ...)
-     * stay beside it for one release, as `legacy` does for other endpoints.
+     * `meta.pagination` (not Laravel's top-level paginator keys).
      *
      * @param  array<string, mixed>  $included
      * @param  array<string, mixed>  $meta
      */
     public static function paginated(LengthAwarePaginator $page, array $included = [], array $meta = []): JsonResponse
     {
-        $legacy = $page->toArray();
-        unset($legacy['data']);
-
         return self::make(
             $page->items(),
             included: $included,
@@ -73,7 +66,6 @@ final class Envelope
                 'per_page' => $page->perPage(),
                 'total' => $page->total(),
             ]] + $meta,
-            legacy: $legacy,
         );
     }
 }

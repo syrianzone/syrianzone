@@ -117,10 +117,10 @@ describe('pageOf', () => {
     expect(page).toEqual({ data: [1, 2], current_page: 2, last_page: 5, per_page: 2, total: 9 });
   });
 
-  it('falls back to the bare paginator keys an older release sends', () => {
+  it('ignores the bare paginator keys the pre-envelope responses had', () => {
     const legacy = { data: ['a'], current_page: 3, last_page: 3, per_page: 20, total: 41 } as unknown as PaginatedEnvelope<string>;
 
-    expect(pageOf(legacy)).toEqual({ data: ['a'], current_page: 3, last_page: 3, per_page: 20, total: 41 });
+    expect(pageOf(legacy)).toEqual({ data: ['a'], current_page: 1, last_page: 1, per_page: 1, total: 1 });
   });
 });
 

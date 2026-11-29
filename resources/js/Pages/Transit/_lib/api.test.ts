@@ -70,7 +70,7 @@ describe('transit public client', () => {
     expect(await transitApi.mapData('homs')).toEqual(map)
   })
 
-  it('reads search results and POIs from data, then the old keys', async () => {
+  it('reads search results from data, then the old keys, and POIs from data only', async () => {
     const results = { routes: [{ id: 'r' }], stops: [] }
     get.mockResolvedValueOnce({ data: results })
     expect(await transitApi.search('q', 'homs')).toEqual(results)
@@ -79,8 +79,9 @@ describe('transit public client', () => {
 
     get.mockResolvedValueOnce({ data: [{ name: 'جامع' }] })
     expect(await transitApi.geocoderPois('q', 'homs')).toEqual({ places: [{ name: 'جامع' }] })
+    // The POI search is a Places endpoint, and its old `places` key is gone.
     get.mockResolvedValueOnce({ places: [{ name: 'مقهى' }] })
-    expect(await transitApi.geocoderPois('q', 'homs')).toEqual({ places: [{ name: 'مقهى' }] })
+    expect(await transitApi.geocoderPois('q', 'homs')).toEqual({ places: [] })
   })
 
   it('reads a city\'s routes from the envelope and from the bare array they answer today', async () => {

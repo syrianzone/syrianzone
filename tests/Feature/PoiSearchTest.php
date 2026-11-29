@@ -28,11 +28,11 @@ test('poi search returns photon results without touching google', function () {
 
     $response = $this->getJson('/api/v1/geo/poi?q=جامع')->assertOk();
 
-    expect($response->json('places'))->toHaveCount(4)
-        ->and($response->json('places.0'))->toMatchArray([
+    expect($response->json('data'))->toHaveCount(4)
+        ->and($response->json('data.0'))->toMatchArray([
             'name' => 'جامع الأموي', 'category' => 'دار عبادة', 'source' => 'osm',
         ])
-        ->and($response->json('places.1.category'))->toBe('مقهى');
+        ->and($response->json('data.1.category'))->toBe('مقهى');
 
     // 4 Photon hits >= 3, so Google must never be called.
     Http::assertNotSent(fn ($request) => str_contains((string) $request->url(), 'places.googleapis.com'));
@@ -57,7 +57,7 @@ test('poi search falls back to google on thin photon results', function () {
     ]);
 
     $response = $this->getJson('/api/v1/geo/poi?q=جامع')->assertOk();
-    $places = $response->json('places');
+    $places = $response->json('data');
 
     expect($places)->toHaveCount(2)
         ->and($places[0]['source'])->toBe('osm')
@@ -70,7 +70,7 @@ test('poi search skips google when no key is configured', function () {
         'photon.komoot.io*' => Http::response(['features' => []], 200),
     ]);
 
-    $this->getJson('/api/v1/geo/poi?q=مقهى')->assertOk()->assertJsonPath('places', []);
+    $this->getJson('/api/v1/geo/poi?q=مقهى')->assertOk()->assertJsonPath('data', []);
     Http::assertNotSent(fn ($request) => str_contains((string) $request->url(), 'places.googleapis.com'));
 });
 
@@ -81,7 +81,7 @@ test('poi search never 500s when upstreams fail', function () {
         'places.googleapis.com*' => Http::response(null, 500),
     ]);
 
-    $this->getJson('/api/v1/geo/poi?q=مقهى')->assertOk()->assertJsonPath('places', []);
+    $this->getJson('/api/v1/geo/poi?q=مقهى')->assertOk()->assertJsonPath('data', []);
 });
 
 test('poi search never 500s when photon is unreachable', function () {
@@ -92,7 +92,7 @@ test('poi search never 500s when photon is unreachable', function () {
         throw new ConnectionException('connection refused');
     });
 
-    $this->getJson('/api/v1/geo/poi?q=مقهى')->assertOk()->assertJsonPath('places', []);
+    $this->getJson('/api/v1/geo/poi?q=مقهى')->assertOk()->assertJsonPath('data', []);
 });
 
 test('poi search caches repeat queries', function () {
@@ -138,7 +138,7 @@ test('poi search dedupes google rows matching photon coordinates', function () {
         ], 200),
     ]);
 
-    $places = $this->getJson('/api/v1/geo/poi?q=مقهى')->assertOk()->json('places');
+    $places = $this->getJson('/api/v1/geo/poi?q=مقهى')->assertOk()->json('data');
 
     expect($places)->toHaveCount(2)
         ->and($places[0]['name'])->toBe('مقهى الروضة')
@@ -251,7 +251,7 @@ test('poi search merges variant hits original-first and keeps districts', functi
         return Http::response(['features' => []], 200);
     });
 
-    $places = $this->getJson('/api/v1/geo/poi?q=جامع السلام')->assertOk()->json('places');
+    $places = $this->getJson('/api/v1/geo/poi?q=جامع السلام')->assertOk()->json('data');
 
     expect($places)->toHaveCount(2)
         ->and($places[0]['name'])->toBe('جامع السلام')

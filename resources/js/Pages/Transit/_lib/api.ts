@@ -93,8 +93,8 @@ export const transitApi = {
   },
 
   async geocoderPois(q: string, cityId: string, signal?: AbortSignal): Promise<{ places: GeocoderPoi[] }> {
-    const res = await client.get<ApiEnvelope<GeocoderPoi[]> & { places?: GeocoderPoi[] }>(`${API_V1}/geo/poi`, { params: { q, city_id: cityId }, signal })
-    return { places: res.data ?? res.places ?? [] }
+    const res = await client.get<ApiEnvelope<GeocoderPoi[]>>(`${API_V1}/geo/poi`, { params: { q, city_id: cityId }, signal })
+    return { places: res.data ?? [] }
   },
 
   async routeDrafts(): Promise<Draft[]> {

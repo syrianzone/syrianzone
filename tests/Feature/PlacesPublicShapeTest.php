@@ -33,8 +33,8 @@ test('detail exposes exactly the public detail keys', function () {
     ]);
     expect(array_keys($response->json('data.user')))->toBe(['id', 'name', 'avatar_url', 'level', 'points']);
     expect(array_keys($response->json('data.photos.0')))->toBe(['id', 'thumb_url', 'display_url', 'sort']);
-    // The old top-level keys stay beside `data` for one release.
-    expect(array_diff_key($response->json(), ['data' => true]))->toBe($response->json('data'));
+    // The old top-level keys stayed beside `data` for one release; they are gone now.
+    expect(array_keys($response->json()))->toBe(['data']);
 });
 
 test('owner rows expose exactly the my-places keys', function () {
@@ -54,7 +54,7 @@ test('nearby rows are the public list row plus the distance', function () {
 
     $response = $this->getJson('/api/v1/places/nearby?lat=33.5&lng=36.3')->assertOk();
 
-    expect(array_keys($response->json('places.0')))->toBe([
+    expect(array_keys($response->json('data.0')))->toBe([
         'id', 'name', 'category', 'description', 'lat', 'lng', 'thumb_url', 'saves_count', 'url',
         'distance_m',
     ]);

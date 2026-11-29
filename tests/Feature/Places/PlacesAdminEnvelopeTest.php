@@ -12,10 +12,10 @@ use Illuminate\Support\Facades\Storage;
 |--------------------------------------------------------------------------
 |
 | Lists put their rows in `data` and their position in `meta.pagination`;
-| a write returns what it wrote as `data`. For one release every response
-| also keeps its old keys (the paginator's current_page, ...; a write's own
-| fields at the top level) so a page running the previous release's
-| JavaScript keeps working (expand, then contract).
+| a write returns what it wrote as `data`. The old keys (the paginator's
+| current_page, ...; a write's own fields at the top level) were kept beside
+| them for one release so a page running the previous release's JavaScript
+| kept working (expand, then contract); they are gone now.
 |
 */
 
@@ -31,8 +31,8 @@ it('pages the moderation queue with its position in meta', function () {
 
     expect($res->json('data'))->toHaveCount(3)
         ->and($res->json('meta.pagination'))->toBe(['current_page' => 1, 'last_page' => 1, 'per_page' => 20, 'total' => 3])
-        ->and($res->json('current_page'))->toBe(1)
-        ->and($res->json('total'))->toBe(3);
+        ->and($res->json())->not->toHaveKey('current_page')
+        ->and($res->json())->not->toHaveKey('total');
 });
 
 it('documents both lists and every write in the contract', function () {
@@ -64,10 +64,10 @@ it('pages the reports the same way', function () {
 
     expect($res->json('data.0.place.id'))->toBe($place->id)
         ->and($res->json('meta.pagination.total'))->toBe(1)
-        ->and($res->json('total'))->toBe(1);
+        ->and($res->json())->not->toHaveKey('total');
 });
 
-it('returns what each write wrote as data, with the old keys beside it', function (string $method, Closure $url, Closure $body, int $status, string $key) {
+it('returns what each write wrote as data, without the old keys beside it', function (string $method, Closure $url, Closure $body, int $status, string $key) {
     $place = Place::factory()->create(['status' => 'pending']);
     $photo = placePhoto($place->id, 0, 'a.jpg');
     placePhoto($place->id, 1, 'b.jpg');
@@ -75,7 +75,7 @@ it('returns what each write wrote as data, with the old keys beside it', functio
     $res = $this->actingAs($this->staff)->json($method, $url($place, $photo), $body())->assertStatus($status);
 
     expect($res->json('data'))->toBeArray()->toHaveKey($key)
-        ->and($res->json($key))->toBe($res->json("data.{$key}"));
+        ->and($res->json())->not->toHaveKey($key);
 })->with([
     'approve' => ['POST', fn (Place $p) => "/api/v1/admin/places/{$p->id}/approve", fn () => [], 200, 'status'],
     'reject' => ['POST', fn (Place $p) => "/api/v1/admin/places/{$p->id}/reject", fn () => ['reason' => 'مكرر'], 200, 'status'],
@@ -94,7 +94,7 @@ it('returns a resolved report as data', function () {
         ->assertOk();
 
     expect($res->json('data'))->toBe(['id' => $report->id, 'status' => 'dismissed'])
-        ->and($res->json('status'))->toBe('dismissed');
+        ->and($res->json())->not->toHaveKey('status');
 });
 
 it('still answers a delete with no content', function () {

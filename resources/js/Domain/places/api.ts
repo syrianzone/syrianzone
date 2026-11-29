@@ -33,13 +33,13 @@ export const api = {
   },
 
   async geocode(q: string): Promise<{ suggestions: GeoSuggestion[] }> {
-    const res = await client.get<ApiEnvelope<GeoSuggestion[]> & { suggestions?: GeoSuggestion[] }>(`${base}/geocode`, { params: { q } });
-    return { suggestions: res.data ?? res.suggestions ?? [] };
+    const res = await client.get<ApiEnvelope<GeoSuggestion[]>>(`${base}/geocode`, { params: { q } });
+    return { suggestions: res.data ?? [] };
   },
 
   async nearby(params: { lat: number; lng: number; radius_km?: number; include_pending?: boolean }): Promise<{ places: NearbyPlace[] }> {
-    const res = await client.get<ApiEnvelope<NearbyPlace[]> & { places?: NearbyPlace[] }>(`${base}/nearby`, { params });
-    return { places: res.data ?? res.places ?? [] };
+    const res = await client.get<ApiEnvelope<NearbyPlace[]>>(`${base}/nearby`, { params });
+    return { places: res.data ?? [] };
   },
 
   async getPlace(id: number): Promise<PlaceDetail> {
@@ -92,8 +92,8 @@ export const api = {
   },
 
   async guides(sort: GuidesSort): Promise<{ sort: GuidesSort; guides: Guide[] }> {
-    const res = await client.get<ApiEnvelope<Guide[], Record<string, never>, { sort: GuidesSort }> & { sort?: GuidesSort; guides?: Guide[] }>(`${API_V1}/guides`, { params: { sort } });
-    return { sort: res.meta?.sort ?? res.sort ?? sort, guides: res.data ?? res.guides ?? [] };
+    const res = await client.get<ApiEnvelope<Guide[], Record<string, never>, { sort: GuidesSort }>>(`${API_V1}/guides`, { params: { sort } });
+    return { sort: res.meta?.sort ?? sort, guides: res.data ?? [] };
   },
 
   async gridPhotos(page: number, userId?: number): Promise<Paginated<GridPhoto>> {
@@ -113,8 +113,8 @@ export const api = {
   },
 
   async report(id: number, reason: PlaceReportReason, details?: string): Promise<{ message: string }> {
-    const res = await client.post<ApiEnvelope<null, Record<string, never>, { message: string }> & { message?: string }>(`${base}/${id}/report`, { reason, details });
-    return { message: res.meta?.message ?? res.message ?? '' };
+    const res = await client.post<ApiEnvelope<null, Record<string, never>, { message: string }>>(`${base}/${id}/report`, { reason, details });
+    return { message: res.meta?.message ?? '' };
   },
 
   async adminListReports(status: PlaceReportStatus | 'all', page?: number): Promise<Paginated<AdminPlaceReport>> {

@@ -323,7 +323,7 @@ class PlaceController extends Controller
     $validated = $request->validate($rules->geocode());
     $key = config('services.google_places.key');
     if (!$key) {
-      return Envelope::make([], legacy: ['suggestions' => []]);
+      return Envelope::make([]);
     }
 
     $cacheKey = 'places:geo:' . md5($validated['q']);
@@ -346,11 +346,11 @@ class PlaceController extends Controller
             'maxResultCount' => 5,
           ]);
       } catch (\Throwable $e) {
-        return Envelope::make([], legacy: ['suggestions' => []]);
+        return Envelope::make([]);
       }
       if (!$response->successful()) {
         // failures are not cached so a transient error does not stick for a day
-        return Envelope::make([], legacy: ['suggestions' => []]);
+        return Envelope::make([]);
       }
       // Keep only results with a name and a position, then type each field:
       // Google's coordinates are numbers, and the contract says so.
@@ -368,7 +368,7 @@ class PlaceController extends Controller
       Cache::put($cacheKey, $suggestions, 86400);
     }
 
-    return Envelope::make($suggestions, legacy: ['suggestions' => $suggestions])->header('Cache-Control', 'public, max-age=3600');
+    return Envelope::make($suggestions)->header('Cache-Control', 'public, max-age=3600');
   }
 
   public function nearby(Request $request, PlacePresenter $presenter, PlaceRules $rules)
@@ -413,7 +413,7 @@ class PlaceController extends Controller
       ->map(fn ($p) => [...$presenter->publicListItem($p), 'distance_m' => $p->distance_m])
       ->all();
 
-    return Envelope::make($places, legacy: ['places' => $places]);
+    return Envelope::make($places);
   }
 
   public function show(Request $request, GuideLevelService $levels, PlacePresenter $presenter, int $id)
@@ -436,7 +436,7 @@ class PlaceController extends Controller
 
     $detail = $presenter->publicDetail($place, $guide, $savedByMe);
 
-    return Envelope::make($detail, legacy: $detail);
+    return Envelope::make($detail);
   }
 
   public function store(Request $request, PlaceImageService $images, PlaceRules $rules)
@@ -474,7 +474,7 @@ class PlaceController extends Controller
 
     $result = ['id' => $place->id, 'status' => 'pending'];
 
-    return Envelope::make($result, 201, legacy: $result);
+    return Envelope::make($result, 201);
   }
 
   public function mine(Request $request, PlacePresenter $presenter)
@@ -500,7 +500,7 @@ class PlaceController extends Controller
 
     $result = ['id' => $place->id, 'lat' => $place->lat, 'lng' => $place->lng, 'status' => 'pending'];
 
-    return Envelope::make($result, legacy: $result);
+    return Envelope::make($result);
   }
 
   public function updateDetails(Request $request, PlaceRules $rules, PlaceModerationService $places, int $id)
@@ -524,7 +524,7 @@ class PlaceController extends Controller
       'status' => 'pending',
     ];
 
-    return Envelope::make($result, legacy: $result);
+    return Envelope::make($result);
   }
 
   public function addPhoto(Request $request, PlaceRules $rules, PlaceModerationService $places, PlacePresenter $presenter, int $id)
@@ -538,7 +538,7 @@ class PlaceController extends Controller
 
     $result = [...$presenter->photo($photo), 'place_status' => 'pending'];
 
-    return Envelope::make($result, 201, legacy: $result);
+    return Envelope::make($result, 201);
   }
 
   public function deletePhoto(Request $request, PlaceModerationService $places, int $id)
@@ -549,7 +549,7 @@ class PlaceController extends Controller
 
     $result = ['id' => $photo->id, 'place_status' => 'pending'];
 
-    return Envelope::make($result, legacy: $result);
+    return Envelope::make($result);
   }
 
   public function rotatePhoto(Request $request, PlaceModerationService $places, PlacePresenter $presenter, int $id)
@@ -559,7 +559,7 @@ class PlaceController extends Controller
     // pixels only: approval status is deliberately KEPT
     $result = $presenter->photoUrls($places->rotatePhoto(Actor::fromRequest($request), $photo->id, withRecoveryHint: false));
 
-    return Envelope::make($result, legacy: $result);
+    return Envelope::make($result);
   }
 
   public function destroy(Request $request, PlaceModerationService $places, int $id)
@@ -584,6 +584,6 @@ class PlaceController extends Controller
 
     $result = ['id' => $place->id, 'status' => 'pending'];
 
-    return Envelope::make($result, legacy: $result);
+    return Envelope::make($result);
   }
 }

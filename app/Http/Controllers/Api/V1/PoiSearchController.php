@@ -120,7 +120,7 @@ class PoiSearchController extends Controller
             Cache::put($cacheKey, $places, self::CACHE_TTL);
         }
 
-        return Envelope::make($places, legacy: ['places' => $places])
+        return Envelope::make($places)
             ->header('Cache-Control', 'public, max-age=3600');
     }
 

@@ -19539,7 +19539,11 @@
                                             "null"
                                         ],
                                         "items": {
-                                            "type": "string"
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ],
+                                            "maxLength": 255
                                         }
                                     },
                                     "is_active": {
@@ -19602,7 +19606,10 @@
                                                         "null"
                                                     ],
                                                     "additionalProperties": {
-                                                        "type": "string"
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
                                                     }
                                                 },
                                                 "is_active": {
@@ -19712,7 +19719,11 @@
                                             "null"
                                         ],
                                         "items": {
-                                            "type": "string"
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ],
+                                            "maxLength": 255
                                         }
                                     },
                                     "is_active": {
@@ -19774,7 +19785,10 @@
                                                         "null"
                                                     ],
                                                     "additionalProperties": {
-                                                        "type": "string"
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
                                                     }
                                                 },
                                                 "is_active": {

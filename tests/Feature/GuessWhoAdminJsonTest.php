@@ -96,3 +96,23 @@ it('answers bad input with field errors, and an Inertia post with a redirect', f
         ->post('/api/v1/admin/guesswho/categories', ['name_ar' => 'علماء', 'name_en' => 'Scientists', 'slug' => 'scientists'])
         ->assertRedirect();
 });
+
+it('accepts traits only as a keyed map of strings', function () {
+    $category = GuessWhoCategory::create(['name_ar' => 'رسامون', 'name_en' => 'Painters', 'slug' => 'painters', 'is_active' => true]);
+    $character = GuessWhoCharacter::create([
+        'category_id' => $category->id, 'name_ar' => 'رسام', 'name_en' => 'Painter',
+        'image_path' => 'guesswho/painter.png', 'attributes' => ['نظارة' => 'نعم'], 'is_active' => true,
+    ]);
+    $put = fn (mixed $attributes) => $this->actingAs($this->admin)->putJson("/api/v1/admin/guesswho/characters/{$character->id}", [
+        'category_id' => $category->id, 'name_ar' => 'رسام', 'name_en' => 'Painter', 'attributes' => $attributes,
+    ]);
+
+    $put(['glasses' => true])->assertUnprocessable()->assertJsonValidationErrors(['attributes.glasses']);
+    $put(['yes', 'no'])->assertUnprocessable()->assertJsonValidationErrors(['attributes']);
+    expect($character->fresh()->getAttribute('attributes'))->toBe(['نظارة' => 'نعم']);
+
+    // A trait with no value is kept, as the seeded characters have.
+    $res = $put(['title' => null, 'نظارة' => 'لا'])->assertOk();
+    expect($res->json('data.attributes'))->toBe(['title' => null, 'نظارة' => 'لا']);
+    assertMatchesContract($res, 'PUT', '/v1/admin/guesswho/characters/{id}');
+});

@@ -16,7 +16,7 @@ use App\Support\JsonMap;
 final class GuessWhoCharacterPresenter
 {
     /**
-     * @return array{id: int, category_id: int, name_ar: string, name_en: string, image_path: string, image_url: string, attributes: array<string, string>|null, is_active: bool, created_at: string|null, updated_at: string|null}
+     * @return array{id: int, category_id: int, name_ar: string, name_en: string, image_path: string, image_url: string, attributes: array<string, string|null>|null, is_active: bool, created_at: string|null, updated_at: string|null}
      */
     public function present(GuessWhoCharacter $character): array
     {
@@ -28,10 +28,30 @@ final class GuessWhoCharacterPresenter
             'image_path' => (string) $character->image_path,
             'image_url' => (string) $character->image_url,
             // A keyed map: always a JSON object, `{}` when every attribute was cleared.
-            'attributes' => is_array($attributes = $character->getAttribute('attributes')) ? JsonMap::of($attributes) : null,
+            'attributes' => $this->attributes($character->getAttribute('attributes')),
             'is_active' => (bool) $character->is_active,
             'created_at' => $character->created_at?->toJSON(),
             'updated_at' => $character->updated_at?->toJSON(),
         ];
+    }
+
+    /**
+     * The traits as stored, with every value a string or null: writes are
+     * validated that way, and this keeps a hand-edited row to the contract.
+     *
+     * @return array<string, string|null>|null
+     */
+    private function attributes(mixed $stored): array|\stdClass|null
+    {
+        if (! is_array($stored)) {
+            return null;
+        }
+
+        $traits = [];
+        foreach ($stored as $name => $value) {
+            $traits[(string) $name] = is_scalar($value) ? (string) $value : null;
+        }
+
+        return JsonMap::of($traits);
     }
 }

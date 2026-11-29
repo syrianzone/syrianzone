@@ -10642,7 +10642,7 @@ export interface operations {
                      * @description Maximum file size: 5120 kilobytes.
                      */
                     image_file: string;
-                    attributes?: string[] | null;
+                    attributes?: (string | null)[] | null;
                     is_active?: boolean;
                 };
             };
@@ -10662,7 +10662,7 @@ export interface operations {
                             image_path: string;
                             image_url: string;
                             attributes: {
-                                [key: string]: string;
+                                [key: string]: string | null;
                             } | null;
                             is_active: boolean;
                             created_at: string | null;
@@ -10706,7 +10706,7 @@ export interface operations {
                      * @description Maximum file size: 5120 kilobytes.
                      */
                     image_file?: string | null;
-                    attributes?: string[] | null;
+                    attributes?: (string | null)[] | null;
                     is_active?: boolean;
                 };
             };
@@ -10726,7 +10726,7 @@ export interface operations {
                             image_path: string;
                             image_url: string;
                             attributes: {
-                                [key: string]: string;
+                                [key: string]: string | null;
                             } | null;
                             is_active: boolean;
                             created_at: string | null;

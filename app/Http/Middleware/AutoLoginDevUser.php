@@ -124,9 +124,19 @@ class AutoLoginDevUser
         return array_keys(self::DEV_USERS);
     }
 
+    /**
+     * The environments that may turn this on. An allow-list, not "anything but
+     * production": a misnamed or new environment (`prod`, `preview`, `demo`)
+     * must not log every visitor in as a superadmin because the flag was left
+     * set. Staging is listed because it has no Google OAuth client and sits
+     * behind basic auth (docs/getting-started/staging.md).
+     */
+    public const ENVIRONMENTS = ['local', 'staging'];
+
     public static function isDevMode(): bool
     {
-        return config('app.env') !== 'production' && env('AUTO_LOGIN_DEV', false) === true;
+        return in_array(config('app.env'), self::ENVIRONMENTS, true)
+            && env('AUTO_LOGIN_DEV', false) === true;
     }
 
     public function handle(Request $request, Closure $next)

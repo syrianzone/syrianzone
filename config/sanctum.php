@@ -23,6 +23,13 @@ return [
 
     'expiration' => env('SANCTUM_EXPIRATION'),
 
+    // Days a mobile session token (ability `mobile`, minted by the Google
+    // token exchange) stays valid. The app extends it before then with
+    // POST /api/v1/auth/token/refresh. Applied per token as "expires_at", so
+    // agent tokens keep the lifetime their minting admin chose.
+
+    'mobile_token_ttl_days' => (int) env('SANCTUM_MOBILE_TOKEN_TTL_DAYS', 90),
+
     'token_prefix' => env('SANCTUM_TOKEN_PREFIX', 'sz_'),
 
     'middleware' => [

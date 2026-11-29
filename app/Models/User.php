@@ -57,7 +57,9 @@ class User extends Authenticatable
             'avatar_url' => $this->avatar_url,
             'permissions' => $this->permissions ?? [],
             'effective_permissions' => $this->effectivePermissions(),
-            'permission_scopes' => $this->permission_scopes ?? [],
+            // Always a JSON object: an empty PHP array would encode as `[]`
+            // and a filled one as `{}`, two shapes for one field.
+            'permission_scopes' => (object) ($this->permission_scopes ?? []),
             'transit_scope' => $this->allowedTransitCities(),
             'settings' => $this->settings ?? null,
         ];

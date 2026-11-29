@@ -19,6 +19,7 @@ class DatabaseSeeder extends Seeder
             \Database\Seeders\PopulationAtlasSeeder::class,
             \Database\Seeders\GuessWhoSeeder::class,
             \Database\Seeders\HouseMembers2026Seeder::class,
+            \Database\Seeders\PhonebookSeeder::class,
         ]);
     }
 }

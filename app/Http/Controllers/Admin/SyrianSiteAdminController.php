@@ -46,13 +46,13 @@ class SyrianSiteAdminController extends Controller
         $data = $request->validate($this->rules());
 
         $slug = trim((string) ($data['slug'] ?? ''));
-        if ($slug === '') {
+        $generated = $slug === '';
+        if ($generated) {
             $base = Str::slug((string) $data['name']) ?: 'site';
             $slug = $base.'-'.substr(sha1($data['name'].'|'.$data['url']), 0, 8);
         }
 
-        $site = SyrianSite::create([
-            'slug' => $slug,
+        $site = SyrianSite::createWithUniqueSlug($slug, $generated, [
             'name' => $data['name'],
             'description' => $data['description'] ?? null,
             'url' => $data['url'],

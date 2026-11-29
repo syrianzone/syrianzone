@@ -2880,6 +2880,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** The site navigation: the sections and tools, their order and grouping */
         get: operations["v1.navigation.show"];
         put?: never;
         post?: never;
@@ -2896,7 +2897,12 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** The site navigation: the sections and tools, their order and grouping */
         get: operations["v1.admin.navigation.show"];
+        /**
+         * Save the navigation (or restore the defaults with `reset` or an empty
+         *     `items`), answering with the saved navigation
+         */
         put: operations["v1.admin.navigation.update"];
         post?: never;
         delete?: never;
@@ -16549,14 +16555,50 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        navbarTopCount: unknown;
+                        navbarTopCount: number;
                         useSeparateNavbarOrder: boolean;
-                        navbarOrder: unknown[] | string[];
+                        navbarOrder: string[];
                         groups: {
                             id: string;
                             title: string;
                         }[];
-                        items: unknown[];
+                        items: {
+                            id: string;
+                            title: string;
+                            subtitle: string;
+                            text: string;
+                            href: string;
+                            type: string;
+                            target: string;
+                            iconKey: string | null;
+                            iconUrl: string | null;
+                            iconUrlDark: string | null;
+                            image: string | null;
+                            imageDark: string | null;
+                            group: string | null;
+                            groupOrder: number | null;
+                            isFlag: boolean;
+                            external: boolean;
+                            isInternal: boolean;
+                            enabled: boolean;
+                            showOnHome: boolean;
+                            showInNavbar: boolean;
+                            surfaces: string[];
+                            subCategories: {
+                                id: string;
+                                title: string;
+                                subtitle: string;
+                                href: string;
+                                /** @enum {string} */
+                                type: "native" | "web" | "external";
+                                target: string;
+                                iconKey: string | null;
+                                iconUrl: string | null;
+                                iconUrlDark: string | null;
+                            }[];
+                            sortOrder: number;
+                            isCustom: boolean;
+                        }[];
                         version: number;
                     };
                 };
@@ -16590,14 +16632,50 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        navbarTopCount: unknown;
+                        navbarTopCount: number;
                         useSeparateNavbarOrder: boolean;
-                        navbarOrder: unknown[] | string[];
+                        navbarOrder: string[];
                         groups: {
                             id: string;
                             title: string;
                         }[];
-                        items: unknown[];
+                        items: {
+                            id: string;
+                            title: string;
+                            subtitle: string;
+                            text: string;
+                            href: string;
+                            type: string;
+                            target: string;
+                            iconKey: string | null;
+                            iconUrl: string | null;
+                            iconUrlDark: string | null;
+                            image: string | null;
+                            imageDark: string | null;
+                            group: string | null;
+                            groupOrder: number | null;
+                            isFlag: boolean;
+                            external: boolean;
+                            isInternal: boolean;
+                            enabled: boolean;
+                            showOnHome: boolean;
+                            showInNavbar: boolean;
+                            surfaces: string[];
+                            subCategories: {
+                                id: string;
+                                title: string;
+                                subtitle: string;
+                                href: string;
+                                /** @enum {string} */
+                                type: "native" | "web" | "external";
+                                target: string;
+                                iconKey: string | null;
+                                iconUrl: string | null;
+                                iconUrlDark: string | null;
+                            }[];
+                            sortOrder: number;
+                            isCustom: boolean;
+                        }[];
                         version: number;
                     };
                 };
@@ -16679,65 +16757,104 @@ export interface operations {
                         data: {
                             navbarTopCount: number;
                             useSeparateNavbarOrder: boolean;
-                            navbarOrder: unknown[];
-                            groups: {
-                                id: string;
-                                title: string;
-                            }[];
-                            items: unknown[];
-                            /** @constant */
-                            version: 1;
-                        } | {
-                            navbarTopCount: unknown;
-                            useSeparateNavbarOrder: boolean;
                             navbarOrder: string[];
                             groups: {
                                 id: string;
                                 title: string;
                             }[];
-                            items: unknown[];
+                            items: {
+                                id: string;
+                                title: string;
+                                subtitle: string;
+                                text: string;
+                                href: string;
+                                type: string;
+                                target: string;
+                                iconKey: string | null;
+                                iconUrl: string | null;
+                                iconUrlDark: string | null;
+                                image: string | null;
+                                imageDark: string | null;
+                                group: string | null;
+                                groupOrder: number | null;
+                                isFlag: boolean;
+                                external: boolean;
+                                isInternal: boolean;
+                                enabled: boolean;
+                                showOnHome: boolean;
+                                showInNavbar: boolean;
+                                surfaces: string[];
+                                subCategories: {
+                                    id: string;
+                                    title: string;
+                                    subtitle: string;
+                                    href: string;
+                                    /** @enum {string} */
+                                    type: "native" | "web" | "external";
+                                    target: string;
+                                    iconKey: string | null;
+                                    iconUrl: string | null;
+                                    iconUrlDark: string | null;
+                                }[];
+                                sortOrder: number;
+                                isCustom: boolean;
+                            }[];
                             version: number;
                         };
-                        meta?: {
-                            /** @constant */
-                            message: "تم حفظ ترتيب وإعدادات الأقسام والقوائم بنجاح";
+                        meta: {
+                            message: string;
                         };
-                    } | {
-                        data: {
+                        /** @constant */
+                        status: "ok";
+                        navigation: {
                             navbarTopCount: number;
                             useSeparateNavbarOrder: boolean;
-                            navbarOrder: unknown[];
-                            groups: {
-                                id: string;
-                                title: string;
-                            }[];
-                            items: unknown[];
-                            /** @constant */
-                            version: 1;
-                        } | {
-                            navbarTopCount: unknown;
-                            useSeparateNavbarOrder: boolean;
                             navbarOrder: string[];
                             groups: {
                                 id: string;
                                 title: string;
                             }[];
-                            items: unknown[];
+                            items: {
+                                id: string;
+                                title: string;
+                                subtitle: string;
+                                text: string;
+                                href: string;
+                                type: string;
+                                target: string;
+                                iconKey: string | null;
+                                iconUrl: string | null;
+                                iconUrlDark: string | null;
+                                image: string | null;
+                                imageDark: string | null;
+                                group: string | null;
+                                groupOrder: number | null;
+                                isFlag: boolean;
+                                external: boolean;
+                                isInternal: boolean;
+                                enabled: boolean;
+                                showOnHome: boolean;
+                                showInNavbar: boolean;
+                                surfaces: string[];
+                                subCategories: {
+                                    id: string;
+                                    title: string;
+                                    subtitle: string;
+                                    href: string;
+                                    /** @enum {string} */
+                                    type: "native" | "web" | "external";
+                                    target: string;
+                                    iconKey: string | null;
+                                    iconUrl: string | null;
+                                    iconUrlDark: string | null;
+                                }[];
+                                sortOrder: number;
+                                isCustom: boolean;
+                            }[];
                             version: number;
-                        };
-                        meta?: {
-                            /** @constant */
-                            message: "تمت استعادة الترتيب الافتراضي للأقسام والقوائم";
                         };
                     };
                 };
-            };
-            302: {
-                headers: {
-                    Location: string;
-                    [name: string]: unknown;
-                };
-                content?: never;
             };
             401: components["responses"]["AuthenticationException"];
             422: components["responses"]["ValidationException"];
@@ -16765,7 +16882,7 @@ export interface operations {
                         dismissText: string;
                         link: string;
                         version: number;
-                    } | unknown[];
+                    };
                 };
             };
             401: components["responses"]["AuthenticationException"];
@@ -16806,7 +16923,7 @@ export interface operations {
                             dismissText: string;
                             link: string;
                             version: number;
-                        } | unknown[];
+                        };
                         meta?: {
                             /** @constant */
                             message: "تم حفظ إعدادات النافذة المنبثقة";

@@ -122,12 +122,19 @@ class SiteSetting extends Model
      * The copy the site ships with. The row in `site_settings` overrides it;
      * the browser falls back to the same file (resources/data/site-popup.json)
      * when the shared prop is absent, so the two can never disagree.
+     *
+     * @return array{enabled: bool, title: string, description: string, buttonText: string, dismissText: string, link: string, version: int}
      */
     public static function defaults(): array
     {
         return Facts::sitePopup();
     }
 
+    /**
+     * The homepage popup as it is shown: the stored copy over the defaults.
+     *
+     * @return array{enabled: bool, title: string, description: string, buttonText: string, dismissText: string, link: string, version: int}
+     */
     public static function getPopup(): array
     {
         return Cache::remember('site_popup', 300, function () {
@@ -173,7 +180,7 @@ class SiteSetting extends Model
      * browser reads, so the server defaults and the client's fallback cannot
      * disagree.
      *
-     * @return array<int, array<string, mixed>>
+     * @return list<array{id: string, title: string, subtitle: string, text: string, href: string, type: string, target: string, iconKey: string|null, iconUrl: string|null, iconUrlDark: string|null, image: string|null, imageDark: string|null, group: string|null, groupOrder: int|null, isFlag: bool, external: bool, isInternal: bool, enabled: bool, showOnHome: bool, showInNavbar: bool, surfaces: list<string>, subCategories: list<array{id: string, title: string, subtitle: string, href: string, type: 'native'|'web'|'external', target: string, iconKey: string|null, iconUrl: string|null, iconUrlDark: string|null}>, sortOrder: int, isCustom: bool}>
      */
     public static function defaultNavigationItems(): array
     {
@@ -190,7 +197,7 @@ class SiteSetting extends Model
      *
      * @param  array<string, mixed>  $raw
      * @param  array<string, mixed>|null  $fallback
-     * @return array<string, mixed>
+     * @return array{id: string, title: string, subtitle: string, text: string, href: string, type: string, target: string, iconKey: string|null, iconUrl: string|null, iconUrlDark: string|null, image: string|null, imageDark: string|null, group: string|null, groupOrder: int|null, isFlag: bool, external: bool, isInternal: bool, enabled: bool, showOnHome: bool, showInNavbar: bool, surfaces: list<string>, subCategories: list<array{id: string, title: string, subtitle: string, href: string, type: 'native'|'web'|'external', target: string, iconKey: string|null, iconUrl: string|null, iconUrlDark: string|null}>, sortOrder: int, isCustom: bool}
      */
     public static function normalizeNavigationItem(array $raw, int $sortOrder = 0, bool $defaultIsCustom = true, ?array $fallback = null): array
     {
@@ -385,7 +392,7 @@ class SiteSetting extends Model
     }
 
     /**
-     * @return array<int, array{id: string, title: string}>
+     * @return list<array{id: string, title: string}>
      */
     public static function navigationGroups(): array
     {
@@ -407,7 +414,7 @@ class SiteSetting extends Model
     }
 
     /**
-     * @return array{navbarTopCount: int, useSeparateNavbarOrder: bool, navbarOrder: array<int, string>, groups: array<int, array{id: string, title: string}>, items: array<int, array<string, mixed>>, version: int}
+     * @return array{navbarTopCount: int, useSeparateNavbarOrder: bool, navbarOrder: list<string>, groups: list<array{id: string, title: string}>, items: list<array{id: string, title: string, subtitle: string, text: string, href: string, type: string, target: string, iconKey: string|null, iconUrl: string|null, iconUrlDark: string|null, image: string|null, imageDark: string|null, group: string|null, groupOrder: int|null, isFlag: bool, external: bool, isInternal: bool, enabled: bool, showOnHome: bool, showInNavbar: bool, surfaces: list<string>, subCategories: list<array{id: string, title: string, subtitle: string, href: string, type: 'native'|'web'|'external', target: string, iconKey: string|null, iconUrl: string|null, iconUrlDark: string|null}>, sortOrder: int, isCustom: bool}>, version: int}
      */
     public static function navigationDefaults(): array
     {
@@ -427,7 +434,7 @@ class SiteSetting extends Model
      * Resolve the active site navigation configuration, merging any newly added
      * built-in tools so future code additions never vanish behind an older DB row.
      *
-     * @return array{navbarTopCount: int, useSeparateNavbarOrder: bool, navbarOrder: array<int, string>, items: array<int, array<string, mixed>>, version: int}
+     * @return array{navbarTopCount: int, useSeparateNavbarOrder: bool, navbarOrder: list<string>, groups: list<array{id: string, title: string}>, items: list<array{id: string, title: string, subtitle: string, text: string, href: string, type: string, target: string, iconKey: string|null, iconUrl: string|null, iconUrlDark: string|null, image: string|null, imageDark: string|null, group: string|null, groupOrder: int|null, isFlag: bool, external: bool, isInternal: bool, enabled: bool, showOnHome: bool, showInNavbar: bool, surfaces: list<string>, subCategories: list<array{id: string, title: string, subtitle: string, href: string, type: 'native'|'web'|'external', target: string, iconKey: string|null, iconUrl: string|null, iconUrlDark: string|null}>, sortOrder: int, isCustom: bool}>, version: int}
      */
     public static function getNavigation(): array
     {

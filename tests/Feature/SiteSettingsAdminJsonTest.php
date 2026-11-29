@@ -23,6 +23,7 @@ it('returns the saved popup as data', function () {
     expect($res->json('data.title'))->toBe('عنوان')
         ->and($res->json('data.version'))->toBeInt()
         ->and($res->json('meta.message'))->toBe('تم حفظ إعدادات النافذة المنبثقة');
+    assertMatchesContract($res, 'PUT', '/v1/admin/site-popup');
 });
 
 it('answers a bad popup with field errors', function () {
@@ -38,6 +39,26 @@ it('returns the saved navigation as data, with the old keys beside it', function
         ->and($res->json('meta.message'))->toBe('تمت استعادة الترتيب الافتراضي للأقسام والقوائم')
         ->and($res->json('status'))->toBe('ok')
         ->and($res->json('navigation'))->toBe($res->json('data'));
+    assertMatchesContract($res, 'PUT', '/v1/admin/navigation');
+});
+
+it('answers a saved navigation, merged over the built-in tools, in the documented shape', function () {
+    $defaults = $this->actingAs($this->admin)->putJson('/api/v1/admin/navigation', ['reset' => true])->json('data');
+    $items = array_reverse($defaults['items']);
+
+    $res = $this->actingAs($this->admin)->putJson('/api/v1/admin/navigation', [
+        'navbarTopCount' => 4,
+        'items' => $items,
+    ])->assertOk();
+
+    expect($res->json('data.navbarTopCount'))->toBe(4)
+        ->and($res->json('data.items.0.id'))->toBe($items[0]['id']);
+    assertMatchesContract($res, 'PUT', '/v1/admin/navigation');
+
+    // The public read serves the stored navigation in its documented shape.
+    $public = $this->getJson('/api/v1/navigation?include_disabled=1')->assertOk();
+    expect($public->json('items.0.id'))->toBe($items[0]['id']);
+    assertMatchesContract($public, 'GET', '/v1/navigation');
 });
 
 it('still redirects an Inertia form post', function () {

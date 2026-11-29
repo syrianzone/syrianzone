@@ -3,7 +3,7 @@
 Generated from `routes/web.php`, `routes/api.php`, `routes/ai.php`, and the modular route files:
 - Public APIs: `routes/api-bootstrap.php` (`/api/v1/bootstrap`), `routes/api-public-civic.php` (public read-only civic datasets), `routes/api-civic-crud.php` (public read-only crossings, sites, house members)
 - Admin console & pages: `routes/admin-console.php` (`/admin`, `/admin/polls`), `routes/admin-users.php` (`/admin/users` + users CRUD API), `routes/admin-civic-pages.php` (`/admin/crossings`, `/admin/sites`, `/admin/house`)
-- Admin APIs: `routes/admin-api.php`, `routes/admin-api-civic-crud.php` (`/api/v1/admin/{crossings,sites,house/members}`)
+- Admin APIs: `routes/admin.php` (the `api` middleware group: Bearer tokens without CSRF, browser sessions with it; today `/api/v1/admin/{crossings,sites,house/members}`, `/api/v1/admin/govtcvs/*` and `/api/v1/admin/promises/*`) and `routes/web.php` (the module admin JSON still under `/api/v1/admin/*`, moving to `routes/admin.php` module by module)
 
 Grouped by feature area, matching the module docs.
 
@@ -61,7 +61,7 @@ Modules served under more than one prefix (transit admin, polls admin, asset man
 
 ### Auth & dashboard
 - Web OAuth & session: `GET /user`, `GET /auth/google` + `GET /auth/google/callback`, `POST /logout`
-- Cross-platform mobile token OAuth (`api.php`): `POST /api/v1/auth/google/token` (alias `POST /api/v1/auth/google`), `GET /api/v1/auth/user`, `POST /api/v1/auth/logout`, `POST /api/v1/auth/logout-devices`
+- Cross-platform mobile token OAuth (`api.php`): `POST /api/v1/auth/google/token` (alias `POST /api/v1/auth/google`), `GET /api/v1/auth/user`, `POST /api/v1/auth/logout`, `POST /api/v1/auth/logout-devices`, `POST /api/v1/auth/token/refresh`
 - User settings: canonical `PATCH|PUT|POST /api/v1/user/settings` (legacy `POST /api/user/settings`)
 - `GET /dev/impersonate/{role}` (dev only)
 
@@ -100,7 +100,7 @@ Every panel below is gated by a single per-route capability, not by module membe
 | Phonebook | `/admin/phonebook` (`phonebook_admin:any`) | `/api/v1/admin/phonebook/categories*`, `/api/v1/admin/phonebook/entries*` |
 | Compass | `/admin/compass*` (`compass_admin:compass.*`) | `/api/v1/admin/compass/figures*`, `/api/v1/admin/compass/personas*` |
 | Users & Permissions | `/admin/users` (`users_admin:users.ban`, `routes/admin-users.php`; `/superadmin*` → 301) | `PATCH /api/v1/admin/users/{id}/ban` (`users.ban`), `POST /api/v1/admin/users`, `PUT\|DELETE /api/v1/admin/users/{id}`, `POST /api/v1/admin/users/{id}/restore` (`superadmin`) |
-| Civic Datasets | `/admin/crossings`, `/admin/sites`, `/admin/house` (`superadmin`, `routes/admin-civic-pages.php`) | `GET\|POST\|PUT\|PATCH\|DELETE /api/v1/admin/{crossings,sites,house/members}` (`superadmin`, `routes/admin-api-civic-crud.php`) |
+| Civic Datasets | `/admin/crossings`, `/admin/sites`, `/admin/house` (`superadmin`, `routes/admin-civic-pages.php`) | `GET\|POST\|PUT\|PATCH\|DELETE /api/v1/admin/{crossings,sites,house/members}` (`superadmin`, `routes/admin.php`) |
 | Promises | `/admin/promises`, `/admin/promises/{id}/edit`, `/admin/promises/review`, `/admin/promises/speakers`, `/admin/promises/sectors` (`promises_admin:<capability>`) | `/api/v1/admin/promises*` |
 
 ### Agent / MCP surface (`routes/ai.php`, no session, no CSRF)
@@ -116,7 +116,7 @@ See **[docs/reference/api.md](api.md)** for full payload schemas and parameter t
 
 - **Auth (`/api/v1/auth/*`)**:
   - `POST /api/v1/auth/google/token` (alias `POST /api/v1/auth/google`)
-  - `GET /api/v1/auth/user`, `POST /api/v1/auth/logout`, `POST /api/v1/auth/logout-devices`
+  - `GET /api/v1/auth/user`, `POST /api/v1/auth/logout`, `POST /api/v1/auth/logout-devices`, `POST /api/v1/auth/token/refresh`
 - **Account, Preferences, Board & Bookmarks (`auth:sanctum`)**:
   - Account: `GET /api/v1/user`, `PATCH|PUT /api/v1/account`, `POST /api/v1/account/avatar` (10/min), `DELETE /api/v1/account`
   - User settings & radio usage: `PATCH|PUT|POST /api/v1/user/settings` (60/min), `POST /api/v1/user/radio-usage` (60/min), `DELETE /api/v1/user/radio-usage` (10/min)

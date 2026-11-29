@@ -5,6 +5,7 @@ namespace App\Mcp\Tools\GovtCvs;
 use App\Services\GovtCvs\GovtCvPresenter;
 use App\Services\GovtCvs\GovtOfficialEditor;
 use App\Support\Agents\AgentContext;
+use App\Support\Auth\Actor;
 use App\Support\Permissions\PermissionCatalogue;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
@@ -44,12 +45,14 @@ class DeleteGovtEvidenceTool extends GovtCvsTool
             'official_id' => ['nullable', 'string'],
         ]);
 
-        return $this->attempt(function () use ($validated) {
+        $actor = Actor::fromAgent($context);
+
+        return $this->attempt(function () use ($validated, $actor) {
             $official = ! empty($validated['official_id']) ? $this->findOfficial((string) $validated['official_id']) : null;
             $evidence = $this->findEvidenceLink((string) $validated['evidence_id'], $official);
             $official ??= $evidence->official;
 
-            app(GovtOfficialEditor::class)->deleteEvidenceLink($evidence);
+            app(GovtOfficialEditor::class)->deleteEvidenceLink($actor, $evidence);
 
             return Response::structured([
                 'deleted' => true,

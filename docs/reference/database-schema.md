@@ -35,6 +35,8 @@ erDiagram
 
 **mcp_tool_calls** (2026_09_25) — append-only agent audit trail. `user_id` / `token_id` nullable and unconstrained on purpose: the row must survive deletion of either, which is exactly when the audit log gets read. `token_name` is denormalised for the same reason. `tool`, `outcome` (`ok`\|`denied`\|`invalid`\|`error`), `arguments` JSON (redacted by key before write), `error`, `duration_ms`, `ip`, `user_agent`, `created_at`. No `updated_at`; rows are never mutated. See [modules/agent-mcp.md](../modules/agent-mcp.md) §6.
 
+**admin_audit_events** (2026_11_29) — append-only trail of every successful write to the admin JSON API (`routes/admin.php`), written by the `AuditAdminWrites` middleware. `user_id` / `token_id` nullable and unconstrained, like `mcp_tool_calls`. `channel` (`session`\|`bearer`), `action` (the route name), `method`, `path`, `route_parameters` JSON, `input` JSON (redacted by key; uploads reduced to name, size and type; oversized payloads summarised), `status`, `ip`, `user_agent`, `created_at`. No `updated_at`; rows are never mutated.
+
 ## Site settings (homepage popup)
 
 - **site_settings** — key unique (`homepage_popup`), value JSON (enabled, title, description, buttonText, dismissText, link, version), updated_by FK → users nullable nullOnDelete. Served cached (`site_popup` 5min) via `SiteSetting::getPopup()`, shared on all Inertia responses as `sitePopup`; every update bumps `version` so clients can key the dismiss flag (`site_popup_dismissed_v{version}`).

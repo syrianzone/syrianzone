@@ -1,4 +1,4 @@
-import { promisesApi } from '@/Domain/promises/api';
+import { promisesApi, uploadedUrlOf } from '@/Domain/promises/api';
 import { useRef, useState } from 'react';
 import { Button } from '@/Components/ui/button';
 import { Input } from '@/Components/ui/input';
@@ -63,7 +63,7 @@ export default function SourcesEditor({ sources, onChange, sourceTypes, errors }
             fd.append('image', file);
             fd.append('kind', 'source');
             const res = await promisesApi.uploadImage(file, 'source');
-            update(key, { screenshotUrl: res.url });
+            update(key, { screenshotUrl: uploadedUrlOf(res) });
         } catch (e) {
             notify.error(apiErrorMessage(e, 'تعذّر رفع لقطة الشاشة'));
         } finally {

@@ -7,6 +7,7 @@ use App\Services\GovtCvs\GovtCvRules;
 use App\Services\GovtCvs\GovtCvVocabulary;
 use App\Services\GovtCvs\GovtOfficialEditor;
 use App\Support\Agents\AgentContext;
+use App\Support\Auth\Actor;
 use App\Support\Permissions\PermissionCatalogue;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
@@ -88,14 +89,16 @@ class SaveGovtCvEntryTool extends GovtCvsTool
             ...$rules->cvEntry(partial: $isUpdate),
         ], $rules->messages());
 
-        return $this->attempt(function () use ($data, $isUpdate) {
+        $actor = Actor::fromAgent($context);
+
+        return $this->attempt(function () use ($data, $isUpdate, $actor) {
             $official = ! empty($data['official_id']) ? $this->findOfficial((string) $data['official_id']) : null;
             $entry = $isUpdate ? $this->findCvEntry((string) $data['entry_id'], $official) : null;
             $official ??= $entry->official;
 
             unset($data['official_id'], $data['entry_id']);
 
-            $saved = app(GovtOfficialEditor::class)->saveCvEntry($official, $entry, $data);
+            $saved = app(GovtOfficialEditor::class)->saveCvEntry($actor, $official, $entry, $data);
             $presenter = app(GovtCvPresenter::class);
 
             return Response::structured([

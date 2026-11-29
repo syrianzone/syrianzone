@@ -9,6 +9,7 @@ use App\Mcp\Tools\Promises\UpdatePromiseTool;
 use App\Models\McpToolCall;
 use App\Models\Promise;
 use App\Services\Promises\PromiseEditor;
+use App\Support\Auth\Actor;
 use Illuminate\Support\Str;
 
 test('a token with only promises.review can call list-promises and get-promise (any-of read gate)', function () {
@@ -97,7 +98,7 @@ test('update-promise refuses a stale read, even one from the same second, so it 
     $promise = Promise::factory()->create(['title' => 'العنوان الأصلي']);
     $read = toolPayload(callTool(GetPromiseTool::class, ['id' => $promise->id]))['promise'];
 
-    app(PromiseEditor::class)->save($promise, promisePayload(['title' => 'تعديل محرر آخر']));
+    app(PromiseEditor::class)->save(Actor::system(), $promise, promisePayload(['title' => 'تعديل محرر آخر']));
 
     $res = callTool(UpdatePromiseTool::class, promisePayload([
         'id' => $promise->id,

@@ -3,8 +3,8 @@
 namespace App\Support\Agents;
 
 use App\Models\McpToolCall;
+use App\Support\Audit\Redactor;
 use Illuminate\Http\Request as HttpRequest;
-use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Log;
 
 /**
@@ -70,22 +70,6 @@ final class AgentAudit
      */
     public function redact(array $arguments): array
     {
-        $keys = array_map('mb_strtolower', (array) config('mcp.audit.redact', []));
-
-        $walk = function (array $carry) use (&$walk, $keys): array {
-            foreach ($carry as $key => $value) {
-                if (is_string($key) && in_array(mb_strtolower($key), $keys, true)) {
-                    $carry[$key] = '[redacted]';
-
-                    continue;
-                }
-
-                $carry[$key] = is_array($value) ? $walk($value) : $value;
-            }
-
-            return $carry;
-        };
-
-        return $walk(Arr::from($arguments));
+        return Redactor::redact($arguments);
     }
 }

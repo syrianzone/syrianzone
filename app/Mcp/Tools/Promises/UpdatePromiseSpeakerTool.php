@@ -5,6 +5,7 @@ namespace App\Mcp\Tools\Promises;
 use App\Services\Promises\PromiseRules;
 use App\Services\Promises\PromiseSpeakerService;
 use App\Support\Agents\AgentContext;
+use App\Support\Auth\Actor;
 use App\Support\Permissions\PermissionCatalogue;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
@@ -57,10 +58,11 @@ class UpdatePromiseSpeakerTool extends PromisesTool
             ['speaker_id' => 'required|string', ...$rules->speaker(required: true)],
             $rules->messages(),
         );
+        $actor = Actor::fromAgent($context);
 
-        return $this->attempt(function () use ($data) {
+        return $this->attempt(function () use ($data, $actor) {
             $service = app(PromiseSpeakerService::class);
-            $speaker = $service->update($service->find($data['speaker_id']), $data);
+            $speaker = $service->update($actor, $service->find($data['speaker_id']), $data);
 
             return Response::structured([
                 'updated' => true,

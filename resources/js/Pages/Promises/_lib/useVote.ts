@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { promisesApi } from '@/Domain/promises/api';
+import { promisesApi, votesOf } from '@/Domain/promises/api';
 import { notify } from '@/Lib/notify';
 import { apiErrorMessage } from '@/Lib/api';
 import { getDeviceId } from '@/Lib/deviceId';
@@ -62,8 +62,11 @@ export function usePromiseVote(number: number, initial: PromiseVotes) {
         setBusy(true);
         try {
             const res = await promisesApi.vote(number, believes, getDeviceId());
-            rememberVotes(number, res.votes, initial);
-            setVotes(res.votes);
+            const tally = votesOf(res);
+            if (tally) {
+                rememberVotes(number, tally, initial);
+                setVotes(tally);
+            }
             setMine(believes);
             try {
                 localStorage.setItem(storageKey(number), believes ? '1' : '0');

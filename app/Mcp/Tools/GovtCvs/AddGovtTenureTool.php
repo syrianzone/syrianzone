@@ -6,6 +6,7 @@ use App\Services\GovtCvs\GovtCvPresenter;
 use App\Services\GovtCvs\GovtCvRules;
 use App\Services\GovtCvs\GovtTenureTracker;
 use App\Support\Agents\AgentContext;
+use App\Support\Auth\Actor;
 use App\Support\Permissions\PermissionCatalogue;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
@@ -48,11 +49,13 @@ class AddGovtTenureTool extends GovtCvsTool
             ...$rules->tenure(),
         ], $rules->messages());
 
-        return $this->attempt(function () use ($data) {
+        $actor = Actor::fromAgent($context);
+
+        return $this->attempt(function () use ($data, $actor) {
             $official = $this->findOfficial((string) $data['official_id']);
             unset($data['official_id']);
 
-            $tenure = app(GovtTenureTracker::class)->saveTenure($official, null, $data);
+            $tenure = app(GovtTenureTracker::class)->saveTenure($actor, $official, null, $data);
             $presenter = app(GovtCvPresenter::class);
 
             return Response::structured([

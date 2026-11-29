@@ -170,6 +170,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/auth/token/refresh": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Exchange the caller's live mobile token for a fresh one with a new
+         *     expiry. The old token stops working as soon as this returns; the client
+         *     stores the new one. Only mobile tokens can be refreshed: a browser
+         *     session has nothing to rotate, and agent tokens never reach this route
+         */
+        post: operations["v1.auth.token.refresh"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/user": {
         parameters: {
             query?: never;
@@ -604,6 +626,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/admin/govtcvs/suggestions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["v1.admin.govtcvs.suggestions.index"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/govtcvs/suggestions/{id}/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["v1.admin.govtcvs.suggestions.accept"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/govtcvs/suggestions/{id}/dismiss": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["v1.admin.govtcvs.suggestions.dismiss"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/admin/syofficial/suggestions": {
         parameters: {
             query?: never;
@@ -742,54 +812,6 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["v1.admin.phonebook.suggestions.dismiss"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/admin/govtcvs/suggestions": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["v1.admin.govtcvs.suggestions.index"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/admin/govtcvs/suggestions/{id}/accept": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["v1.admin.govtcvs.suggestions.accept"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/admin/govtcvs/suggestions/{id}/dismiss": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["v1.admin.govtcvs.suggestions.dismiss"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3888,7 +3910,9 @@ export interface operations {
         requestBody?: {
             content: {
                 "application/json": {
+                    /** @description Required when `access_token` is not sent. */
                     id_token?: string | null;
+                    /** @description Required when `id_token` is not sent. */
                     access_token?: string | null;
                     device_name?: string | null;
                 };
@@ -3914,7 +3938,11 @@ export interface operations {
                             avatar_url: string | null;
                             permissions: unknown[];
                             effective_permissions: unknown[];
-                            permission_scopes: unknown[];
+                            /**
+                             * @description Always a JSON object: an empty PHP array would encode as `[]`
+                             *     and a filled one as `{}`, two shapes for one field.
+                             */
+                            permission_scopes: string;
                             transit_scope: unknown[] | null;
                             settings: unknown[] | null;
                         };
@@ -4010,7 +4038,11 @@ export interface operations {
                         avatar_url: string | null;
                         permissions: unknown[];
                         effective_permissions: unknown[];
-                        permission_scopes: unknown[];
+                        /**
+                         * @description Always a JSON object: an empty PHP array would encode as `[]`
+                         *     and a filled one as `{}`, two shapes for one field.
+                         */
+                        permission_scopes: string;
                         transit_scope: unknown[] | null;
                         settings: unknown[] | null;
                     };
@@ -4114,6 +4146,71 @@ export interface operations {
             };
         };
     };
+    "v1.auth.token.refresh": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        token: string;
+                        /** @constant */
+                        token_type: "Bearer";
+                        expires_at: string | null;
+                        user: {
+                            id: number;
+                            name: string;
+                            email: string;
+                            role: string;
+                            is_banned: boolean;
+                            avatar_url: string | null;
+                            permissions: unknown[];
+                            effective_permissions: unknown[];
+                            /**
+                             * @description Always a JSON object: an empty PHP array would encode as `[]`
+                             *     and a filled one as `{}`, two shapes for one field.
+                             */
+                            permission_scopes: string;
+                            transit_scope: unknown[] | null;
+                            settings: unknown[] | null;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        message: "يمكن تجديد رموز جلسات التطبيق فقط.";
+                    };
+                };
+            };
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
     "v1.user.show": {
         parameters: {
             query?: never;
@@ -4137,7 +4234,11 @@ export interface operations {
                         avatar_url: string | null;
                         permissions: unknown[];
                         effective_permissions: unknown[];
-                        permission_scopes: unknown[];
+                        /**
+                         * @description Always a JSON object: an empty PHP array would encode as `[]`
+                         *     and a filled one as `{}`, two shapes for one field.
+                         */
+                        permission_scopes: string;
                         transit_scope: unknown[] | null;
                         settings: unknown[] | null;
                     };
@@ -4697,8 +4798,6 @@ export interface operations {
         responses: {
             200: {
                 headers: {
-                    "Cache-Control"?: "public, max-age=300";
-                    ETag?: string;
                     [name: string]: unknown;
                 };
                 content: {
@@ -4723,14 +4822,6 @@ export interface operations {
                         };
                     };
                 };
-            };
-            304: {
-                headers: {
-                    "Cache-Control"?: "public, max-age=300";
-                    ETag?: string;
-                    [name: string]: unknown;
-                };
-                content?: never;
             };
             /** @description Too many requests */
             429: {
@@ -4843,8 +4934,6 @@ export interface operations {
         responses: {
             200: {
                 headers: {
-                    "Cache-Control"?: "public, max-age=300";
-                    ETag?: string;
                     [name: string]: unknown;
                 };
                 content: {
@@ -4881,14 +4970,6 @@ export interface operations {
                         };
                     };
                 };
-            };
-            304: {
-                headers: {
-                    "Cache-Control"?: "public, max-age=300";
-                    ETag?: string;
-                    [name: string]: unknown;
-                };
-                content?: never;
             };
             /** @description Too many requests */
             429: {
@@ -5596,7 +5677,11 @@ export interface operations {
                             avatar_url: string | null;
                             permissions: unknown[];
                             effective_permissions: unknown[];
-                            permission_scopes: unknown[];
+                            /**
+                             * @description Always a JSON object: an empty PHP array would encode as `[]`
+                             *     and a filled one as `{}`, two shapes for one field.
+                             */
+                            permission_scopes: string;
                             transit_scope: unknown[] | null;
                             settings: unknown[] | null;
                         } | null;
@@ -5739,441 +5824,6 @@ export interface operations {
             };
         };
     };
-    "v1.admin.syofficial.suggestions.index": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        suggestions: {
-                            id: number;
-                            module: string;
-                            kind: string;
-                            target_id: string | null;
-                            target_label: string | null;
-                            target_edit_url: string | null;
-                            title: string;
-                            payload: unknown[];
-                            details: string;
-                            source_url: string | null;
-                            status: string;
-                            submitter_name: string;
-                            reviewer_name: string | null;
-                            reviewed_at: string | null;
-                            resolution_note: string | null;
-                            created_at: string | null;
-                        }[];
-                        counts: {
-                            pending: number;
-                            accepted: number;
-                            dismissed: number;
-                            total: number;
-                        };
-                    };
-                };
-            };
-            401: components["responses"]["AuthenticationException"];
-        };
-    };
-    "v1.admin.syofficial.suggestions.accept": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": {
-                    resolution_note?: string | null;
-                };
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        suggestion: {
-                            id: number;
-                            module: string;
-                            kind: string;
-                            target_id: string | null;
-                            target_label: string | null;
-                            target_edit_url: string | null;
-                            title: string;
-                            payload: unknown[];
-                            details: string;
-                            source_url: string | null;
-                            status: string;
-                            submitter_name: string;
-                            reviewer_name: string | null;
-                            reviewed_at: string | null;
-                            resolution_note: string | null;
-                            created_at: string | null;
-                        };
-                        /** @constant */
-                        message: "تم اعتماد الاقتراح ووضع علامة تمت المعالجة.";
-                    };
-                };
-            };
-            401: components["responses"]["AuthenticationException"];
-            422: components["responses"]["ValidationException"];
-        };
-    };
-    "v1.admin.syofficial.suggestions.dismiss": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": {
-                    resolution_note?: string | null;
-                };
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        suggestion: {
-                            id: number;
-                            module: string;
-                            kind: string;
-                            target_id: string | null;
-                            target_label: string | null;
-                            target_edit_url: string | null;
-                            title: string;
-                            payload: unknown[];
-                            details: string;
-                            source_url: string | null;
-                            status: string;
-                            submitter_name: string;
-                            reviewer_name: string | null;
-                            reviewed_at: string | null;
-                            resolution_note: string | null;
-                            created_at: string | null;
-                        };
-                        /** @constant */
-                        message: "تم إهمال الاقتراح.";
-                    };
-                };
-            };
-            401: components["responses"]["AuthenticationException"];
-            422: components["responses"]["ValidationException"];
-        };
-    };
-    "v1.admin.govapps.suggestions.index": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        suggestions: {
-                            id: number;
-                            module: string;
-                            kind: string;
-                            target_id: string | null;
-                            target_label: string | null;
-                            target_edit_url: string | null;
-                            title: string;
-                            payload: unknown[];
-                            details: string;
-                            source_url: string | null;
-                            status: string;
-                            submitter_name: string;
-                            reviewer_name: string | null;
-                            reviewed_at: string | null;
-                            resolution_note: string | null;
-                            created_at: string | null;
-                        }[];
-                        counts: {
-                            pending: number;
-                            accepted: number;
-                            dismissed: number;
-                            total: number;
-                        };
-                    };
-                };
-            };
-            401: components["responses"]["AuthenticationException"];
-        };
-    };
-    "v1.admin.govapps.suggestions.accept": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": {
-                    resolution_note?: string | null;
-                };
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        suggestion: {
-                            id: number;
-                            module: string;
-                            kind: string;
-                            target_id: string | null;
-                            target_label: string | null;
-                            target_edit_url: string | null;
-                            title: string;
-                            payload: unknown[];
-                            details: string;
-                            source_url: string | null;
-                            status: string;
-                            submitter_name: string;
-                            reviewer_name: string | null;
-                            reviewed_at: string | null;
-                            resolution_note: string | null;
-                            created_at: string | null;
-                        };
-                        /** @constant */
-                        message: "تم اعتماد الاقتراح ووضع علامة تمت المعالجة.";
-                    };
-                };
-            };
-            401: components["responses"]["AuthenticationException"];
-            422: components["responses"]["ValidationException"];
-        };
-    };
-    "v1.admin.govapps.suggestions.dismiss": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": {
-                    resolution_note?: string | null;
-                };
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        suggestion: {
-                            id: number;
-                            module: string;
-                            kind: string;
-                            target_id: string | null;
-                            target_label: string | null;
-                            target_edit_url: string | null;
-                            title: string;
-                            payload: unknown[];
-                            details: string;
-                            source_url: string | null;
-                            status: string;
-                            submitter_name: string;
-                            reviewer_name: string | null;
-                            reviewed_at: string | null;
-                            resolution_note: string | null;
-                            created_at: string | null;
-                        };
-                        /** @constant */
-                        message: "تم إهمال الاقتراح.";
-                    };
-                };
-            };
-            401: components["responses"]["AuthenticationException"];
-            422: components["responses"]["ValidationException"];
-        };
-    };
-    "v1.admin.phonebook.suggestions.index": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        suggestions: {
-                            id: number;
-                            module: string;
-                            kind: string;
-                            target_id: string | null;
-                            target_label: string | null;
-                            target_edit_url: string | null;
-                            title: string;
-                            payload: unknown[];
-                            details: string;
-                            source_url: string | null;
-                            status: string;
-                            submitter_name: string;
-                            reviewer_name: string | null;
-                            reviewed_at: string | null;
-                            resolution_note: string | null;
-                            created_at: string | null;
-                        }[];
-                        counts: {
-                            pending: number;
-                            accepted: number;
-                            dismissed: number;
-                            total: number;
-                        };
-                    };
-                };
-            };
-            401: components["responses"]["AuthenticationException"];
-        };
-    };
-    "v1.admin.phonebook.suggestions.accept": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": {
-                    resolution_note?: string | null;
-                };
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        suggestion: {
-                            id: number;
-                            module: string;
-                            kind: string;
-                            target_id: string | null;
-                            target_label: string | null;
-                            target_edit_url: string | null;
-                            title: string;
-                            payload: unknown[];
-                            details: string;
-                            source_url: string | null;
-                            status: string;
-                            submitter_name: string;
-                            reviewer_name: string | null;
-                            reviewed_at: string | null;
-                            resolution_note: string | null;
-                            created_at: string | null;
-                        };
-                        /** @constant */
-                        message: "تم اعتماد الاقتراح ووضع علامة تمت المعالجة.";
-                    };
-                };
-            };
-            401: components["responses"]["AuthenticationException"];
-            422: components["responses"]["ValidationException"];
-        };
-    };
-    "v1.admin.phonebook.suggestions.dismiss": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": {
-                    resolution_note?: string | null;
-                };
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        suggestion: {
-                            id: number;
-                            module: string;
-                            kind: string;
-                            target_id: string | null;
-                            target_label: string | null;
-                            target_edit_url: string | null;
-                            title: string;
-                            payload: unknown[];
-                            details: string;
-                            source_url: string | null;
-                            status: string;
-                            submitter_name: string;
-                            reviewer_name: string | null;
-                            reviewed_at: string | null;
-                            resolution_note: string | null;
-                            created_at: string | null;
-                        };
-                        /** @constant */
-                        message: "تم إهمال الاقتراح.";
-                    };
-                };
-            };
-            401: components["responses"]["AuthenticationException"];
-            422: components["responses"]["ValidationException"];
-        };
-    };
     "v1.admin.govtcvs.suggestions.index": {
         parameters: {
             query?: never;
@@ -6294,6 +5944,549 @@ export interface operations {
         };
     };
     "v1.admin.govtcvs.suggestions.dismiss": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    resolution_note?: string | null;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        suggestion: {
+                            id: number;
+                            module: string;
+                            kind: string;
+                            target_id: string | null;
+                            target_label: string | null;
+                            target_edit_url: string | null;
+                            title: string;
+                            payload: unknown[];
+                            details: string;
+                            source_url: string | null;
+                            status: string;
+                            submitter_name: string;
+                            reviewer_name: string | null;
+                            reviewed_at: string | null;
+                            resolution_note: string | null;
+                            created_at: string | null;
+                        };
+                        /** @constant */
+                        message: "تم إهمال الاقتراح.";
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
+    "v1.admin.syofficial.suggestions.index": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        suggestions: {
+                            id: number;
+                            module: string;
+                            kind: string;
+                            target_id: string | null;
+                            target_label: string | null;
+                            target_edit_url: string | null;
+                            title: string;
+                            payload: unknown[];
+                            details: string;
+                            source_url: string | null;
+                            status: string;
+                            submitter_name: string;
+                            reviewer_name: string | null;
+                            reviewed_at: string | null;
+                            resolution_note: string | null;
+                            created_at: string | null;
+                        }[];
+                        counts: {
+                            pending: number;
+                            accepted: number;
+                            dismissed: number;
+                            total: number;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
+    "v1.admin.syofficial.suggestions.accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    resolution_note?: string | null;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        suggestion: {
+                            id: number;
+                            module: string;
+                            kind: string;
+                            target_id: string | null;
+                            target_label: string | null;
+                            target_edit_url: string | null;
+                            title: string;
+                            payload: unknown[];
+                            details: string;
+                            source_url: string | null;
+                            status: string;
+                            submitter_name: string;
+                            reviewer_name: string | null;
+                            reviewed_at: string | null;
+                            resolution_note: string | null;
+                            created_at: string | null;
+                        };
+                        /** @constant */
+                        message: "تم اعتماد الاقتراح ووضع علامة تمت المعالجة.";
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
+    "v1.admin.syofficial.suggestions.dismiss": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    resolution_note?: string | null;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        suggestion: {
+                            id: number;
+                            module: string;
+                            kind: string;
+                            target_id: string | null;
+                            target_label: string | null;
+                            target_edit_url: string | null;
+                            title: string;
+                            payload: unknown[];
+                            details: string;
+                            source_url: string | null;
+                            status: string;
+                            submitter_name: string;
+                            reviewer_name: string | null;
+                            reviewed_at: string | null;
+                            resolution_note: string | null;
+                            created_at: string | null;
+                        };
+                        /** @constant */
+                        message: "تم إهمال الاقتراح.";
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
+    "v1.admin.govapps.suggestions.index": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        suggestions: {
+                            id: number;
+                            module: string;
+                            kind: string;
+                            target_id: string | null;
+                            target_label: string | null;
+                            target_edit_url: string | null;
+                            title: string;
+                            payload: unknown[];
+                            details: string;
+                            source_url: string | null;
+                            status: string;
+                            submitter_name: string;
+                            reviewer_name: string | null;
+                            reviewed_at: string | null;
+                            resolution_note: string | null;
+                            created_at: string | null;
+                        }[];
+                        counts: {
+                            pending: number;
+                            accepted: number;
+                            dismissed: number;
+                            total: number;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
+    "v1.admin.govapps.suggestions.accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    resolution_note?: string | null;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        suggestion: {
+                            id: number;
+                            module: string;
+                            kind: string;
+                            target_id: string | null;
+                            target_label: string | null;
+                            target_edit_url: string | null;
+                            title: string;
+                            payload: unknown[];
+                            details: string;
+                            source_url: string | null;
+                            status: string;
+                            submitter_name: string;
+                            reviewer_name: string | null;
+                            reviewed_at: string | null;
+                            resolution_note: string | null;
+                            created_at: string | null;
+                        };
+                        /** @constant */
+                        message: "تم اعتماد الاقتراح ووضع علامة تمت المعالجة.";
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
+    "v1.admin.govapps.suggestions.dismiss": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    resolution_note?: string | null;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        suggestion: {
+                            id: number;
+                            module: string;
+                            kind: string;
+                            target_id: string | null;
+                            target_label: string | null;
+                            target_edit_url: string | null;
+                            title: string;
+                            payload: unknown[];
+                            details: string;
+                            source_url: string | null;
+                            status: string;
+                            submitter_name: string;
+                            reviewer_name: string | null;
+                            reviewed_at: string | null;
+                            resolution_note: string | null;
+                            created_at: string | null;
+                        };
+                        /** @constant */
+                        message: "تم إهمال الاقتراح.";
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
+    "v1.admin.phonebook.suggestions.index": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        suggestions: {
+                            id: number;
+                            module: string;
+                            kind: string;
+                            target_id: string | null;
+                            target_label: string | null;
+                            target_edit_url: string | null;
+                            title: string;
+                            payload: unknown[];
+                            details: string;
+                            source_url: string | null;
+                            status: string;
+                            submitter_name: string;
+                            reviewer_name: string | null;
+                            reviewed_at: string | null;
+                            resolution_note: string | null;
+                            created_at: string | null;
+                        }[];
+                        counts: {
+                            pending: number;
+                            accepted: number;
+                            dismissed: number;
+                            total: number;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
+    "v1.admin.phonebook.suggestions.accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    resolution_note?: string | null;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        suggestion: {
+                            id: number;
+                            module: string;
+                            kind: string;
+                            target_id: string | null;
+                            target_label: string | null;
+                            target_edit_url: string | null;
+                            title: string;
+                            payload: unknown[];
+                            details: string;
+                            source_url: string | null;
+                            status: string;
+                            submitter_name: string;
+                            reviewer_name: string | null;
+                            reviewed_at: string | null;
+                            resolution_note: string | null;
+                            created_at: string | null;
+                        };
+                        /** @constant */
+                        message: "تم اعتماد الاقتراح ووضع علامة تمت المعالجة.";
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
+    "v1.admin.phonebook.suggestions.dismiss": {
         parameters: {
             query?: never;
             header?: never;
@@ -6827,8 +7020,6 @@ export interface operations {
         responses: {
             200: {
                 headers: {
-                    "Cache-Control"?: "public, max-age=300";
-                    ETag?: string;
                     [name: string]: unknown;
                 };
                 content: {
@@ -6842,14 +7033,6 @@ export interface operations {
                         };
                     };
                 };
-            };
-            304: {
-                headers: {
-                    "Cache-Control"?: "public, max-age=300";
-                    ETag?: string;
-                    [name: string]: unknown;
-                };
-                content?: never;
             };
             /** @description Too many requests */
             429: {
@@ -6878,8 +7061,6 @@ export interface operations {
         responses: {
             200: {
                 headers: {
-                    "Cache-Control"?: "public, max-age=300";
-                    ETag?: string;
                     [name: string]: unknown;
                 };
                 content: {
@@ -6952,14 +7133,6 @@ export interface operations {
                     };
                 };
             };
-            304: {
-                headers: {
-                    "Cache-Control"?: "public, max-age=300";
-                    ETag?: string;
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
             /** @description Too many requests */
             429: {
                 headers: {
@@ -6985,8 +7158,6 @@ export interface operations {
         responses: {
             200: {
                 headers: {
-                    "Cache-Control"?: "public, max-age=300";
-                    ETag?: string;
                     [name: string]: unknown;
                 };
                 content: {
@@ -7043,14 +7214,6 @@ export interface operations {
                     };
                 };
             };
-            304: {
-                headers: {
-                    "Cache-Control"?: "public, max-age=300";
-                    ETag?: string;
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
             /** @description Too many requests */
             429: {
                 headers: {
@@ -7078,8 +7241,6 @@ export interface operations {
         responses: {
             200: {
                 headers: {
-                    "Cache-Control"?: "public, max-age=300";
-                    ETag?: string;
                     [name: string]: unknown;
                 };
                 content: {
@@ -7347,14 +7508,6 @@ export interface operations {
                     };
                 };
             };
-            304: {
-                headers: {
-                    "Cache-Control"?: "public, max-age=300";
-                    ETag?: string;
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
             404: components["responses"]["ModelNotFoundException"];
             /** @description Too many requests */
             429: {
@@ -7384,206 +7537,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        officials: ({
-                            id: string;
-                            slug: string;
-                            full_name_ar: string;
-                            office_status: string;
-                            highest_tier: string;
-                            cv_completeness: string;
-                            tenures_count: number;
-                            display_name_ar: string;
-                            full_name_en: string | null;
-                            honorific_ar: string | null;
-                            bio_summary_ar: string | null;
-                            birth_place_ar: string | null;
-                            portrait_url: string | null;
-                            first_seen_in_office_at: string;
-                            active_tenure: {
-                                role_title_ar: string;
-                                tier: string;
-                                government_phase: string;
-                                institution_id: string | null;
-                                institution_name_ar: string | null;
-                                started_at: string;
-                                start_date_precision: string;
-                                ended_at: string;
-                                end_date_precision: string | null;
-                                is_acting: boolean;
-                            };
-                        } | {
-                            id: string;
-                            slug: string;
-                            full_name_ar: string;
-                            display_name_ar: string;
-                            full_name_en: string | null;
-                            honorific_ar: string | null;
-                            bio_summary_ar: string | null;
-                            office_status: string;
-                            office_status_label: string | null;
-                            highest_tier: string;
-                            highest_tier_label: string | null;
-                            cv_completeness: string;
-                            cv_completeness_label: string | null;
-                            verification_level: string;
-                            verification_level_label: string | null;
-                            publish_status: string;
-                            portrait_url: string | null;
-                            resolved_portrait_url: string | null;
-                            birth_year: number | null;
-                            birth_place_ar: string | null;
-                            gender: string | null;
-                            first_seen_in_office_at: string | null;
-                            last_seen_in_office_at: string | null;
-                            primary_role_title_ar: string | null;
-                            primary_institution_id: string | null;
-                            primary_institution_name_ar: string | null;
-                            primary_government_phase: string | null;
-                            tenures_count: number;
-                            cv_entries_count: number;
-                            evidence_count: number;
-                            current_tenure: {
-                                id: string;
-                                official_id: string;
-                                office_slot_id: string | null;
-                                office_slot_slug: string | null;
-                                office_slot_title_ar: string | null;
-                                institution_id: string | null;
-                                institution_name_ar: string | null;
-                                role_title_ar: string;
-                                tier: string;
-                                tier_label: string | null;
-                                government_phase: string;
-                                government_phase_label: string | null;
-                                status: string;
-                                status_label: string | null;
-                                started_at: string | null;
-                                start_date_precision: string;
-                                ended_at: string | null;
-                                end_date_precision: string | null;
-                                is_acting: boolean;
-                            } | null;
-                            current_tenures: {
-                                id: string;
-                                official_id: string;
-                                office_slot_id: string | null;
-                                office_slot_slug: string | null;
-                                office_slot_title_ar: string | null;
-                                institution_id: string | null;
-                                institution_name_ar: string | null;
-                                role_title_ar: string;
-                                tier: string;
-                                tier_label: string | null;
-                                government_phase: string;
-                                government_phase_label: string | null;
-                                status: string;
-                                status_label: string | null;
-                                started_at: string | null;
-                                start_date_precision: string;
-                                ended_at: string | null;
-                                end_date_precision: string | null;
-                                is_acting: boolean;
-                            }[];
-                            latest_tenure: {
-                                id: string;
-                                official_id: string;
-                                office_slot_id: string | null;
-                                office_slot_slug: string | null;
-                                office_slot_title_ar: string | null;
-                                institution_id: string | null;
-                                institution_name_ar: string | null;
-                                role_title_ar: string;
-                                tier: string;
-                                tier_label: string | null;
-                                government_phase: string;
-                                government_phase_label: string | null;
-                                status: string;
-                                status_label: string | null;
-                                started_at: string | null;
-                                start_date_precision: string;
-                                ended_at: string | null;
-                                end_date_precision: string | null;
-                                is_acting: boolean;
-                            } | null;
-                            has_promises: boolean;
-                            has_tierlist: boolean;
-                            version: number;
-                            updated_at: string | null;
-                        })[];
-                        stats: {
-                            total: number;
-                            in_office: number;
-                            out_of_office: number;
-                            uncertain: number;
-                            full_cv: number;
-                            total_movements: number;
-                        };
-                        institutions: {
-                            id: string;
-                            name_ar: string;
-                        }[];
-                        filters: {
-                            [key: string]: string | null;
-                        };
-                        options: {
-                            cutoff_date: string;
-                            office_statuses: {
-                                [key: string]: unknown;
-                            }[];
-                            tiers: {
-                                [key: string]: unknown;
-                            }[];
-                            government_phases: {
-                                [key: string]: unknown;
-                            }[];
-                            tenure_statuses: {
-                                [key: string]: unknown;
-                            }[];
-                            end_reasons: {
-                                [key: string]: unknown;
-                            }[];
-                            cv_sections: {
-                                [key: string]: unknown;
-                            }[];
-                            cv_completeness: {
-                                [key: string]: unknown;
-                            }[];
-                            evidence_types: {
-                                [key: string]: unknown;
-                            }[];
-                            publish_statuses: {
-                                [key: string]: unknown;
-                            }[];
-                            verification_levels: {
-                                [key: string]: unknown;
-                            }[];
-                            alias_types: {
-                                [key: string]: unknown;
-                            }[];
-                            date_precisions: {
-                                [key: string]: unknown;
-                            }[];
-                            slot_statuses: {
-                                [key: string]: unknown;
-                            }[];
-                            institutions: {
-                                id: string;
-                                name_ar: string;
-                                category_id: string;
-                            }[];
-                            office_slots: {
-                                id: string;
-                                slug: string;
-                                title_ar: string;
-                                institution_id: string | null;
-                                institution_name_ar: string | null;
-                                tier: string;
-                                is_single_seat: boolean;
-                                status: string;
-                            }[];
-                        };
-                    };
+                    "application/json": unknown[];
                 };
             };
             /** @description Too many requests */
@@ -7614,63 +7568,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        cutoff_date: string;
-                        office_statuses: {
-                            [key: string]: unknown;
-                        }[];
-                        tiers: {
-                            [key: string]: unknown;
-                        }[];
-                        government_phases: {
-                            [key: string]: unknown;
-                        }[];
-                        tenure_statuses: {
-                            [key: string]: unknown;
-                        }[];
-                        end_reasons: {
-                            [key: string]: unknown;
-                        }[];
-                        cv_sections: {
-                            [key: string]: unknown;
-                        }[];
-                        cv_completeness: {
-                            [key: string]: unknown;
-                        }[];
-                        evidence_types: {
-                            [key: string]: unknown;
-                        }[];
-                        publish_statuses: {
-                            [key: string]: unknown;
-                        }[];
-                        verification_levels: {
-                            [key: string]: unknown;
-                        }[];
-                        alias_types: {
-                            [key: string]: unknown;
-                        }[];
-                        date_precisions: {
-                            [key: string]: unknown;
-                        }[];
-                        slot_statuses: {
-                            [key: string]: unknown;
-                        }[];
-                        institutions: {
-                            id: string;
-                            name_ar: string;
-                            category_id: string;
-                        }[];
-                        office_slots: {
-                            id: string;
-                            slug: string;
-                            title_ar: string;
-                            institution_id: string | null;
-                            institution_name_ar: string | null;
-                            tier: string;
-                            is_single_seat: boolean;
-                            status: string;
-                        }[];
-                    };
+                    "application/json": unknown[];
                 };
             };
             /** @description Too many requests */
@@ -7701,81 +7599,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        movements: unknown[];
-                        stats: {
-                            total: number;
-                            in_office: number;
-                            out_of_office: number;
-                            uncertain: number;
-                            full_cv: number;
-                            total_movements: number;
-                        };
-                        institutions: {
-                            id: string;
-                            name_ar: string;
-                        }[];
-                        filters: {
-                            [key: string]: string | null;
-                        };
-                        options: {
-                            cutoff_date: string;
-                            office_statuses: {
-                                [key: string]: unknown;
-                            }[];
-                            tiers: {
-                                [key: string]: unknown;
-                            }[];
-                            government_phases: {
-                                [key: string]: unknown;
-                            }[];
-                            tenure_statuses: {
-                                [key: string]: unknown;
-                            }[];
-                            end_reasons: {
-                                [key: string]: unknown;
-                            }[];
-                            cv_sections: {
-                                [key: string]: unknown;
-                            }[];
-                            cv_completeness: {
-                                [key: string]: unknown;
-                            }[];
-                            evidence_types: {
-                                [key: string]: unknown;
-                            }[];
-                            publish_statuses: {
-                                [key: string]: unknown;
-                            }[];
-                            verification_levels: {
-                                [key: string]: unknown;
-                            }[];
-                            alias_types: {
-                                [key: string]: unknown;
-                            }[];
-                            date_precisions: {
-                                [key: string]: unknown;
-                            }[];
-                            slot_statuses: {
-                                [key: string]: unknown;
-                            }[];
-                            institutions: {
-                                id: string;
-                                name_ar: string;
-                                category_id: string;
-                            }[];
-                            office_slots: {
-                                id: string;
-                                slug: string;
-                                title_ar: string;
-                                institution_id: string | null;
-                                institution_name_ar: string | null;
-                                tier: string;
-                                is_single_seat: boolean;
-                                status: string;
-                            }[];
-                        };
-                    };
+                    "application/json": unknown[];
                 };
             };
             /** @description Too many requests */
@@ -7808,13 +7632,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        official: unknown[];
-                        related_promises: unknown;
-                        tierlist_link: unknown;
-                        official_entity_link: unknown;
-                        house_link: unknown;
-                    };
+                    "application/json": unknown[];
                 };
             };
             /** @description Too many requests */
@@ -7845,63 +7663,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        cutoff_date: string;
-                        office_statuses: {
-                            [key: string]: unknown;
-                        }[];
-                        tiers: {
-                            [key: string]: unknown;
-                        }[];
-                        government_phases: {
-                            [key: string]: unknown;
-                        }[];
-                        tenure_statuses: {
-                            [key: string]: unknown;
-                        }[];
-                        end_reasons: {
-                            [key: string]: unknown;
-                        }[];
-                        cv_sections: {
-                            [key: string]: unknown;
-                        }[];
-                        cv_completeness: {
-                            [key: string]: unknown;
-                        }[];
-                        evidence_types: {
-                            [key: string]: unknown;
-                        }[];
-                        publish_statuses: {
-                            [key: string]: unknown;
-                        }[];
-                        verification_levels: {
-                            [key: string]: unknown;
-                        }[];
-                        alias_types: {
-                            [key: string]: unknown;
-                        }[];
-                        date_precisions: {
-                            [key: string]: unknown;
-                        }[];
-                        slot_statuses: {
-                            [key: string]: unknown;
-                        }[];
-                        institutions: {
-                            id: string;
-                            name_ar: string;
-                            category_id: string;
-                        }[];
-                        office_slots: {
-                            id: string;
-                            slug: string;
-                            title_ar: string;
-                            institution_id: string | null;
-                            institution_name_ar: string | null;
-                            tier: string;
-                            is_single_seat: boolean;
-                            status: string;
-                        }[];
-                    };
+                    "application/json": unknown[];
                 };
             };
             401: components["responses"]["AuthenticationException"];
@@ -7933,96 +7695,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        officials: {
-                            id: string;
-                            slug: string;
-                            full_name_ar: string;
-                            display_name_ar: string;
-                            full_name_en: string | null;
-                            honorific_ar: string | null;
-                            office_status: string;
-                            office_status_label: string | null;
-                            highest_tier: string;
-                            highest_tier_label: string | null;
-                            cv_completeness: string;
-                            cv_completeness_label: string | null;
-                            publish_status: string;
-                            publish_status_label: string | null;
-                            verification_level: string;
-                            verification_level_label: string | null;
-                            portrait_url: string | null;
-                            resolved_portrait_url: string | null;
-                            raw_portrait_url: string | null;
-                            primary_role_title_ar: string | null;
-                            primary_institution_id: string | null;
-                            primary_institution_name_ar: string | null;
-                            current_tenure: {
-                                id: string;
-                                official_id: string;
-                                office_slot_id: string | null;
-                                office_slot_slug: string | null;
-                                office_slot_title_ar: string | null;
-                                institution_id: string | null;
-                                institution_name_ar: string | null;
-                                role_title_ar: string;
-                                tier: string;
-                                tier_label: string | null;
-                                government_phase: string;
-                                government_phase_label: string | null;
-                                status: string;
-                                status_label: string | null;
-                                started_at: string | null;
-                                start_date_precision: string;
-                                ended_at: string | null;
-                                end_date_precision: string | null;
-                                is_acting: boolean;
-                            } | null;
-                            latest_tenure: {
-                                id: string;
-                                official_id: string;
-                                office_slot_id: string | null;
-                                office_slot_slug: string | null;
-                                office_slot_title_ar: string | null;
-                                institution_id: string | null;
-                                institution_name_ar: string | null;
-                                role_title_ar: string;
-                                tier: string;
-                                tier_label: string | null;
-                                government_phase: string;
-                                government_phase_label: string | null;
-                                status: string;
-                                status_label: string | null;
-                                started_at: string | null;
-                                start_date_precision: string;
-                                ended_at: string | null;
-                                end_date_precision: string | null;
-                                is_acting: boolean;
-                            } | null;
-                            first_seen_in_office_at: string | null;
-                            last_seen_in_office_at: string | null;
-                            tenures_count: number;
-                            cv_entries_count: number;
-                            evidence_links_count: number;
-                            evidence_count: number;
-                            aliases_count: number;
-                            candidate_id: string | null;
-                            promise_speaker_id: string | null;
-                            official_entity_id: string | null;
-                            house_member_id: number | null;
-                            version: number;
-                            published_at: string | null;
-                            updated_at: string | null;
-                        }[];
-                        stats: {
-                            total: number;
-                            in_office: number;
-                            out_of_office: number;
-                            uncertain: number;
-                            full_cv: number;
-                            total_movements: number;
-                        };
-                    };
+                    "application/json": unknown[];
                 };
             };
             401: components["responses"]["AuthenticationException"];
@@ -8096,10 +7769,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        success: boolean;
-                        official: unknown[];
-                    };
+                    "application/json": unknown[];
                 };
             };
             401: components["responses"]["AuthenticationException"];
@@ -8134,10 +7804,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        success: boolean;
-                        official: unknown[];
-                    };
+                    "application/json": unknown[];
                 };
             };
             401: components["responses"]["AuthenticationException"];
@@ -8207,10 +7874,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        success: boolean;
-                        official: unknown[];
-                    };
+                    "application/json": unknown[];
                 };
             };
             401: components["responses"]["AuthenticationException"];
@@ -8245,9 +7909,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        success: boolean;
-                    };
+                    "application/json": unknown[];
                 };
             };
             401: components["responses"]["AuthenticationException"];
@@ -8281,10 +7943,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        success: boolean;
-                        official: unknown[];
-                    };
+                    "application/json": unknown[];
                 };
             };
             401: components["responses"]["AuthenticationException"];
@@ -8318,10 +7977,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        success: boolean;
-                        official: unknown[];
-                    };
+                    "application/json": unknown[];
                 };
             };
             401: components["responses"]["AuthenticationException"];
@@ -8365,11 +8021,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        success: boolean;
-                        url: string | null;
-                        official: unknown[];
-                    };
+                    "application/json": unknown[];
                 };
             };
             401: components["responses"]["AuthenticationException"];
@@ -8439,11 +8091,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        success: boolean;
-                        tenure: unknown[];
-                        official: unknown[];
-                    };
+                    "application/json": unknown[];
                 };
             };
             401: components["responses"]["AuthenticationException"];
@@ -8513,11 +8161,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        success: boolean;
-                        tenure: unknown[];
-                        official: unknown[];
-                    };
+                    "application/json": unknown[];
                 };
             };
             401: components["responses"]["AuthenticationException"];
@@ -8552,10 +8196,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        success: boolean;
-                        official: unknown[] | null;
-                    };
+                    "application/json": unknown[];
                 };
             };
             401: components["responses"]["AuthenticationException"];
@@ -8604,24 +8245,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        success: boolean;
-                        cv_entry: {
-                            id: string;
-                            official_id: string;
-                            section: string;
-                            section_label: string | null;
-                            title_ar: string;
-                            organization_ar: string | null;
-                            location_ar: string | null;
-                            start_year: number | null;
-                            end_year: number | null;
-                            is_ongoing: boolean;
-                            details_ar: string | null;
-                            sort_order: number;
-                        };
-                        official: unknown[];
-                    };
+                    "application/json": unknown[];
                 };
             };
             401: components["responses"]["AuthenticationException"];
@@ -8671,24 +8295,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        success: boolean;
-                        cv_entry: {
-                            id: string;
-                            official_id: string;
-                            section: string;
-                            section_label: string | null;
-                            title_ar: string;
-                            organization_ar: string | null;
-                            location_ar: string | null;
-                            start_year: number | null;
-                            end_year: number | null;
-                            is_ongoing: boolean;
-                            details_ar: string | null;
-                            sort_order: number;
-                        };
-                        official: unknown[];
-                    };
+                    "application/json": unknown[];
                 };
             };
             401: components["responses"]["AuthenticationException"];
@@ -8723,10 +8330,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        success: boolean;
-                        official: unknown[] | null;
-                    };
+                    "application/json": unknown[];
                 };
             };
             401: components["responses"]["AuthenticationException"];
@@ -8766,10 +8370,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        success: boolean;
-                        official: unknown[];
-                    };
+                    "application/json": unknown[];
                 };
             };
             401: components["responses"]["AuthenticationException"];
@@ -8823,26 +8424,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        success: boolean;
-                        evidence: {
-                            id: string;
-                            official_id: string;
-                            tenure_id: string | null;
-                            evidence_type: string;
-                            evidence_type_label: string | null;
-                            paperless_record_id: number | null;
-                            paperless_channel_id: string | null;
-                            paperless_message_id: number | null;
-                            chunk_type: string | null;
-                            source_title_ar: string;
-                            source_channel_ar: string | null;
-                            source_url: string | null;
-                            published_date: string | null;
-                            excerpt_ar: string | null;
-                        };
-                        official: unknown[];
-                    };
+                    "application/json": unknown[];
                 };
             };
             401: components["responses"]["AuthenticationException"];
@@ -8877,10 +8459,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        success: boolean;
-                        official: unknown[] | null;
-                    };
+                    "application/json": unknown[];
                 };
             };
             401: components["responses"]["AuthenticationException"];
@@ -8912,61 +8491,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        slots: {
-                            id: string;
-                            slug: string;
-                            title_ar: string;
-                            institution_id: string | null;
-                            institution_name_ar: string | null;
-                            tier: string;
-                            tier_label: string | null;
-                            is_single_seat: boolean;
-                            status: string;
-                            status_label: string | null;
-                            active_from: string | null;
-                            ended_at: string | null;
-                            lineage_note_ar: string | null;
-                            replaced_by_slot_id: string | null;
-                            replaced_by_slot: {
-                                id: string;
-                                slug: string;
-                                title_ar: string;
-                            } | null;
-                            tenures_count: number;
-                            current_holder: {
-                                id: string;
-                                slug: string;
-                                display_name_ar: string;
-                                tenure_id: string;
-                                official_id: string;
-                                official_slug: string;
-                                official_name_ar: string;
-                                role_title_ar: string;
-                                status: string;
-                                started_at: string | null;
-                                ended_at: string | null;
-                                end_reason: string | null;
-                                is_acting: boolean;
-                            } | null;
-                            holders: {
-                                id: string;
-                                slug: string;
-                                display_name_ar: string;
-                                tenure_id: string;
-                                official_id: string;
-                                official_slug: string;
-                                official_name_ar: string;
-                                role_title_ar: string;
-                                status: string;
-                                started_at: string | null;
-                                ended_at: string | null;
-                                end_reason: string | null;
-                                is_acting: boolean;
-                            }[];
-                            updated_at: string | null;
-                        }[];
-                    };
+                    "application/json": unknown[];
                 };
             };
             401: components["responses"]["AuthenticationException"];
@@ -9018,62 +8543,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        success: boolean;
-                        slot: {
-                            id: string;
-                            slug: string;
-                            title_ar: string;
-                            institution_id: string | null;
-                            institution_name_ar: string | null;
-                            tier: string;
-                            tier_label: string | null;
-                            is_single_seat: boolean;
-                            status: string;
-                            status_label: string | null;
-                            active_from: string | null;
-                            ended_at: string | null;
-                            lineage_note_ar: string | null;
-                            replaced_by_slot_id: string | null;
-                            replaced_by_slot: {
-                                id: string;
-                                slug: string;
-                                title_ar: string;
-                            } | null;
-                            tenures_count: number;
-                            current_holder: {
-                                id: string;
-                                slug: string;
-                                display_name_ar: string;
-                                tenure_id: string;
-                                official_id: string;
-                                official_slug: string;
-                                official_name_ar: string;
-                                role_title_ar: string;
-                                status: string;
-                                started_at: string | null;
-                                ended_at: string | null;
-                                end_reason: string | null;
-                                is_acting: boolean;
-                            } | null;
-                            holders: {
-                                id: string;
-                                slug: string;
-                                display_name_ar: string;
-                                tenure_id: string;
-                                official_id: string;
-                                official_slug: string;
-                                official_name_ar: string;
-                                role_title_ar: string;
-                                status: string;
-                                started_at: string | null;
-                                ended_at: string | null;
-                                end_reason: string | null;
-                                is_acting: boolean;
-                            }[];
-                            updated_at: string | null;
-                        };
-                    };
+                    "application/json": unknown[];
                 };
             };
             401: components["responses"]["AuthenticationException"];
@@ -9126,62 +8596,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        success: boolean;
-                        slot: {
-                            id: string;
-                            slug: string;
-                            title_ar: string;
-                            institution_id: string | null;
-                            institution_name_ar: string | null;
-                            tier: string;
-                            tier_label: string | null;
-                            is_single_seat: boolean;
-                            status: string;
-                            status_label: string | null;
-                            active_from: string | null;
-                            ended_at: string | null;
-                            lineage_note_ar: string | null;
-                            replaced_by_slot_id: string | null;
-                            replaced_by_slot: {
-                                id: string;
-                                slug: string;
-                                title_ar: string;
-                            } | null;
-                            tenures_count: number;
-                            current_holder: {
-                                id: string;
-                                slug: string;
-                                display_name_ar: string;
-                                tenure_id: string;
-                                official_id: string;
-                                official_slug: string;
-                                official_name_ar: string;
-                                role_title_ar: string;
-                                status: string;
-                                started_at: string | null;
-                                ended_at: string | null;
-                                end_reason: string | null;
-                                is_acting: boolean;
-                            } | null;
-                            holders: {
-                                id: string;
-                                slug: string;
-                                display_name_ar: string;
-                                tenure_id: string;
-                                official_id: string;
-                                official_slug: string;
-                                official_name_ar: string;
-                                role_title_ar: string;
-                                status: string;
-                                started_at: string | null;
-                                ended_at: string | null;
-                                end_reason: string | null;
-                                is_acting: boolean;
-                            }[];
-                            updated_at: string | null;
-                        };
-                    };
+                    "application/json": unknown[];
                 };
             };
             401: components["responses"]["AuthenticationException"];
@@ -9216,9 +8631,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        success: boolean;
-                    };
+                    "application/json": unknown[];
                 };
             };
             401: components["responses"]["AuthenticationException"];
@@ -10490,8 +9903,6 @@ export interface operations {
         responses: {
             200: {
                 headers: {
-                    "Cache-Control"?: "public, max-age=300";
-                    ETag?: string;
                     [name: string]: unknown;
                 };
                 content: {
@@ -10530,14 +9941,6 @@ export interface operations {
                     };
                 };
             };
-            304: {
-                headers: {
-                    "Cache-Control"?: "public, max-age=300";
-                    ETag?: string;
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
             /** @description Too many requests */
             429: {
                 headers: {
@@ -10565,8 +9968,6 @@ export interface operations {
         responses: {
             200: {
                 headers: {
-                    "Cache-Control"?: "public, max-age=300";
-                    ETag?: string;
                     [name: string]: unknown;
                 };
                 content: {
@@ -10660,14 +10061,6 @@ export interface operations {
                         };
                     };
                 };
-            };
-            304: {
-                headers: {
-                    "Cache-Control"?: "public, max-age=300";
-                    ETag?: string;
-                    [name: string]: unknown;
-                };
-                content?: never;
             };
             404: components["responses"]["ModelNotFoundException"];
             /** @description Too many requests */
@@ -10946,8 +10339,6 @@ export interface operations {
         responses: {
             200: {
                 headers: {
-                    "Cache-Control"?: "public, max-age=300";
-                    ETag?: string;
                     [name: string]: unknown;
                 };
                 content: {
@@ -10972,14 +10363,6 @@ export interface operations {
                         };
                     };
                 };
-            };
-            304: {
-                headers: {
-                    "Cache-Control"?: "public, max-age=300";
-                    ETag?: string;
-                    [name: string]: unknown;
-                };
-                content?: never;
             };
             /** @description Too many requests */
             429: {
@@ -12738,9 +12121,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        speakers: string[];
-                    };
+                    "application/json": unknown[];
                 };
             };
             /** @description Too many requests */
@@ -12818,7 +12199,9 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": {
+                    /** @description Required when `speaker_name` is not sent. */
                     speaker_ref?: string | null;
+                    /** @description Required when `speaker_ref` is not sent. */
                     speaker_name?: string | null;
                     speaker_title?: string | null;
                     title: string;
@@ -12839,10 +12222,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        /** @constant */
-                        message: "شكراً لك، وصل اقتراحك وسيُراجَع قبل نشره";
-                    };
+                    "application/json": unknown[];
                 };
             };
             401: components["responses"]["AuthenticationException"];
@@ -12887,10 +12267,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        /** @constant */
-                        message: "شكراً لك، سيراجع المحررون ما أرسلته";
-                    };
+                    "application/json": unknown[];
                 };
             };
             401: components["responses"]["AuthenticationException"];
@@ -12932,12 +12309,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        votes: {
-                            yes: number;
-                            no: number;
-                        };
-                    };
+                    "application/json": unknown[];
                 };
             };
             422: components["responses"]["ValidationException"];
@@ -12969,9 +12341,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        speakers: string[];
-                    };
+                    "application/json": unknown[];
                 };
             };
             401: components["responses"]["AuthenticationException"];
@@ -13015,10 +12385,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        success: boolean;
-                        url: string;
-                    };
+                    "application/json": unknown[];
                 };
             };
             401: components["responses"]["AuthenticationException"];
@@ -13063,10 +12430,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        success: boolean;
-                        url: string;
-                    };
+                    "application/json": unknown[];
                 };
             };
             401: components["responses"]["AuthenticationException"];
@@ -13149,79 +12513,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        success: boolean;
-                        promise: {
-                            id: string;
-                            number: number | null;
-                            title: string;
-                            summary: string | null;
-                            quote: string;
-                            quoteIsVerbatim: boolean;
-                            speaker: {
-                                ref: string;
-                                name: string;
-                                title: string | null;
-                                image: string | null;
-                                /** @constant */
-                                source: "speaker";
-                                pending: boolean;
-                            } | null;
-                            speakerTitle: string | null;
-                            coSpeakers: {
-                                speaker: {
-                                    ref: string;
-                                    name: string;
-                                    title: string | null;
-                                    image: string | null;
-                                    /** @constant */
-                                    source: "speaker";
-                                    pending: boolean;
-                                };
-                                speakerTitle: string | null;
-                            }[];
-                            institutionId: string | null;
-                            sectorId: string | null;
-                            isNational: boolean;
-                            governorates: {
-                                [key: string]: unknown;
-                            };
-                            tags: {
-                                [key: string]: unknown;
-                            };
-                            statementDate: string;
-                            statementVenue: string;
-                            deadlineWording: string | null;
-                            deadlineDate: string | null;
-                            deadlineReasoning: string | null;
-                            originalDeadlineDate: string | null;
-                            originalDeadlineWording: string | null;
-                            postponedCount: number;
-                            relatedPromiseIds: unknown[];
-                            targetValue: number | null;
-                            targetUnit: string | null;
-                            baselineValue: number | null;
-                            baselineNote: string | null;
-                            restatesPromiseId: string | null;
-                            restates: {
-                                id: string;
-                                number: number | null;
-                                title: string;
-                            } | null;
-                            status: string;
-                            state: string;
-                            resolvedAt: string | null;
-                            reviewStatus: string;
-                            publishedAt: string | null;
-                            origin: string;
-                            submitterName: string | null;
-                            submitterNote: string | null;
-                            rejectionReason: string | null;
-                            sources: string;
-                            updates: string;
-                            version: number;
-                        };
-                    };
+                    "application/json": unknown[];
                 };
             };
             401: components["responses"]["AuthenticationException"];
@@ -13307,79 +12599,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        success: boolean;
-                        promise: {
-                            id: string;
-                            number: number | null;
-                            title: string;
-                            summary: string | null;
-                            quote: string;
-                            quoteIsVerbatim: boolean;
-                            speaker: {
-                                ref: string;
-                                name: string;
-                                title: string | null;
-                                image: string | null;
-                                /** @constant */
-                                source: "speaker";
-                                pending: boolean;
-                            } | null;
-                            speakerTitle: string | null;
-                            coSpeakers: {
-                                speaker: {
-                                    ref: string;
-                                    name: string;
-                                    title: string | null;
-                                    image: string | null;
-                                    /** @constant */
-                                    source: "speaker";
-                                    pending: boolean;
-                                };
-                                speakerTitle: string | null;
-                            }[];
-                            institutionId: string | null;
-                            sectorId: string | null;
-                            isNational: boolean;
-                            governorates: {
-                                [key: string]: unknown;
-                            };
-                            tags: {
-                                [key: string]: unknown;
-                            };
-                            statementDate: string;
-                            statementVenue: string;
-                            deadlineWording: string | null;
-                            deadlineDate: string | null;
-                            deadlineReasoning: string | null;
-                            originalDeadlineDate: string | null;
-                            originalDeadlineWording: string | null;
-                            postponedCount: number;
-                            relatedPromiseIds: unknown[];
-                            targetValue: number | null;
-                            targetUnit: string | null;
-                            baselineValue: number | null;
-                            baselineNote: string | null;
-                            restatesPromiseId: string | null;
-                            restates: {
-                                id: string;
-                                number: number | null;
-                                title: string;
-                            } | null;
-                            status: string;
-                            state: string;
-                            resolvedAt: string | null;
-                            reviewStatus: string;
-                            publishedAt: string | null;
-                            origin: string;
-                            submitterName: string | null;
-                            submitterNote: string | null;
-                            rejectionReason: string | null;
-                            sources: string;
-                            updates: string;
-                            version: number;
-                        };
-                    };
+                    "application/json": unknown[];
                 };
             };
             401: components["responses"]["AuthenticationException"];
@@ -13414,9 +12634,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        success: boolean;
-                    };
+                    "application/json": unknown[];
                 };
             };
             401: components["responses"]["AuthenticationException"];
@@ -13463,79 +12681,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        success: boolean;
-                        promise: {
-                            id: string;
-                            number: number | null;
-                            title: string;
-                            summary: string | null;
-                            quote: string;
-                            quoteIsVerbatim: boolean;
-                            speaker: {
-                                ref: string;
-                                name: string;
-                                title: string | null;
-                                image: string | null;
-                                /** @constant */
-                                source: "speaker";
-                                pending: boolean;
-                            } | null;
-                            speakerTitle: string | null;
-                            coSpeakers: {
-                                speaker: {
-                                    ref: string;
-                                    name: string;
-                                    title: string | null;
-                                    image: string | null;
-                                    /** @constant */
-                                    source: "speaker";
-                                    pending: boolean;
-                                };
-                                speakerTitle: string | null;
-                            }[];
-                            institutionId: string | null;
-                            sectorId: string | null;
-                            isNational: boolean;
-                            governorates: {
-                                [key: string]: unknown;
-                            };
-                            tags: {
-                                [key: string]: unknown;
-                            };
-                            statementDate: string;
-                            statementVenue: string;
-                            deadlineWording: string | null;
-                            deadlineDate: string | null;
-                            deadlineReasoning: string | null;
-                            originalDeadlineDate: string | null;
-                            originalDeadlineWording: string | null;
-                            postponedCount: number;
-                            relatedPromiseIds: unknown[];
-                            targetValue: number | null;
-                            targetUnit: string | null;
-                            baselineValue: number | null;
-                            baselineNote: string | null;
-                            restatesPromiseId: string | null;
-                            restates: {
-                                id: string;
-                                number: number | null;
-                                title: string;
-                            } | null;
-                            status: string;
-                            state: string;
-                            resolvedAt: string | null;
-                            reviewStatus: string;
-                            publishedAt: string | null;
-                            origin: string;
-                            submitterName: string | null;
-                            submitterNote: string | null;
-                            rejectionReason: string | null;
-                            sources: string;
-                            updates: string;
-                            version: number;
-                        };
-                    };
+                    "application/json": unknown[];
                 };
             };
             401: components["responses"]["AuthenticationException"];
@@ -13571,79 +12717,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        success: boolean;
-                        promise: {
-                            id: string;
-                            number: number | null;
-                            title: string;
-                            summary: string | null;
-                            quote: string;
-                            quoteIsVerbatim: boolean;
-                            speaker: {
-                                ref: string;
-                                name: string;
-                                title: string | null;
-                                image: string | null;
-                                /** @constant */
-                                source: "speaker";
-                                pending: boolean;
-                            } | null;
-                            speakerTitle: string | null;
-                            coSpeakers: {
-                                speaker: {
-                                    ref: string;
-                                    name: string;
-                                    title: string | null;
-                                    image: string | null;
-                                    /** @constant */
-                                    source: "speaker";
-                                    pending: boolean;
-                                };
-                                speakerTitle: string | null;
-                            }[];
-                            institutionId: string | null;
-                            sectorId: string | null;
-                            isNational: boolean;
-                            governorates: {
-                                [key: string]: unknown;
-                            };
-                            tags: {
-                                [key: string]: unknown;
-                            };
-                            statementDate: string;
-                            statementVenue: string;
-                            deadlineWording: string | null;
-                            deadlineDate: string | null;
-                            deadlineReasoning: string | null;
-                            originalDeadlineDate: string | null;
-                            originalDeadlineWording: string | null;
-                            postponedCount: number;
-                            relatedPromiseIds: unknown[];
-                            targetValue: number | null;
-                            targetUnit: string | null;
-                            baselineValue: number | null;
-                            baselineNote: string | null;
-                            restatesPromiseId: string | null;
-                            restates: {
-                                id: string;
-                                number: number | null;
-                                title: string;
-                            } | null;
-                            status: string;
-                            state: string;
-                            resolvedAt: string | null;
-                            reviewStatus: string;
-                            publishedAt: string | null;
-                            origin: string;
-                            submitterName: string | null;
-                            submitterNote: string | null;
-                            rejectionReason: string | null;
-                            sources: string;
-                            updates: string;
-                            version: number;
-                        };
-                    };
+                    "application/json": unknown[];
                 };
             };
             401: components["responses"]["AuthenticationException"];
@@ -13693,79 +12767,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        success: boolean;
-                        promise: {
-                            id: string;
-                            number: number | null;
-                            title: string;
-                            summary: string | null;
-                            quote: string;
-                            quoteIsVerbatim: boolean;
-                            speaker: {
-                                ref: string;
-                                name: string;
-                                title: string | null;
-                                image: string | null;
-                                /** @constant */
-                                source: "speaker";
-                                pending: boolean;
-                            } | null;
-                            speakerTitle: string | null;
-                            coSpeakers: {
-                                speaker: {
-                                    ref: string;
-                                    name: string;
-                                    title: string | null;
-                                    image: string | null;
-                                    /** @constant */
-                                    source: "speaker";
-                                    pending: boolean;
-                                };
-                                speakerTitle: string | null;
-                            }[];
-                            institutionId: string | null;
-                            sectorId: string | null;
-                            isNational: boolean;
-                            governorates: {
-                                [key: string]: unknown;
-                            };
-                            tags: {
-                                [key: string]: unknown;
-                            };
-                            statementDate: string;
-                            statementVenue: string;
-                            deadlineWording: string | null;
-                            deadlineDate: string | null;
-                            deadlineReasoning: string | null;
-                            originalDeadlineDate: string | null;
-                            originalDeadlineWording: string | null;
-                            postponedCount: number;
-                            relatedPromiseIds: unknown[];
-                            targetValue: number | null;
-                            targetUnit: string | null;
-                            baselineValue: number | null;
-                            baselineNote: string | null;
-                            restatesPromiseId: string | null;
-                            restates: {
-                                id: string;
-                                number: number | null;
-                                title: string;
-                            } | null;
-                            status: string;
-                            state: string;
-                            resolvedAt: string | null;
-                            reviewStatus: string;
-                            publishedAt: string | null;
-                            origin: string;
-                            submitterName: string | null;
-                            submitterNote: string | null;
-                            rejectionReason: string | null;
-                            sources: string;
-                            updates: string;
-                            version: number;
-                        };
-                    };
+                    "application/json": unknown[];
                 };
             };
             401: components["responses"]["AuthenticationException"];
@@ -13815,79 +12817,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        success: boolean;
-                        promise: {
-                            id: string;
-                            number: number | null;
-                            title: string;
-                            summary: string | null;
-                            quote: string;
-                            quoteIsVerbatim: boolean;
-                            speaker: {
-                                ref: string;
-                                name: string;
-                                title: string | null;
-                                image: string | null;
-                                /** @constant */
-                                source: "speaker";
-                                pending: boolean;
-                            } | null;
-                            speakerTitle: string | null;
-                            coSpeakers: {
-                                speaker: {
-                                    ref: string;
-                                    name: string;
-                                    title: string | null;
-                                    image: string | null;
-                                    /** @constant */
-                                    source: "speaker";
-                                    pending: boolean;
-                                };
-                                speakerTitle: string | null;
-                            }[];
-                            institutionId: string | null;
-                            sectorId: string | null;
-                            isNational: boolean;
-                            governorates: {
-                                [key: string]: unknown;
-                            };
-                            tags: {
-                                [key: string]: unknown;
-                            };
-                            statementDate: string;
-                            statementVenue: string;
-                            deadlineWording: string | null;
-                            deadlineDate: string | null;
-                            deadlineReasoning: string | null;
-                            originalDeadlineDate: string | null;
-                            originalDeadlineWording: string | null;
-                            postponedCount: number;
-                            relatedPromiseIds: unknown[];
-                            targetValue: number | null;
-                            targetUnit: string | null;
-                            baselineValue: number | null;
-                            baselineNote: string | null;
-                            restatesPromiseId: string | null;
-                            restates: {
-                                id: string;
-                                number: number | null;
-                                title: string;
-                            } | null;
-                            status: string;
-                            state: string;
-                            resolvedAt: string | null;
-                            reviewStatus: string;
-                            publishedAt: string | null;
-                            origin: string;
-                            submitterName: string | null;
-                            submitterNote: string | null;
-                            rejectionReason: string | null;
-                            sources: string;
-                            updates: string;
-                            version: number;
-                        };
-                    };
+                    "application/json": unknown[];
                 };
             };
             401: components["responses"]["AuthenticationException"];
@@ -13923,79 +12853,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        success: boolean;
-                        promise: {
-                            id: string;
-                            number: number | null;
-                            title: string;
-                            summary: string | null;
-                            quote: string;
-                            quoteIsVerbatim: boolean;
-                            speaker: {
-                                ref: string;
-                                name: string;
-                                title: string | null;
-                                image: string | null;
-                                /** @constant */
-                                source: "speaker";
-                                pending: boolean;
-                            } | null;
-                            speakerTitle: string | null;
-                            coSpeakers: {
-                                speaker: {
-                                    ref: string;
-                                    name: string;
-                                    title: string | null;
-                                    image: string | null;
-                                    /** @constant */
-                                    source: "speaker";
-                                    pending: boolean;
-                                };
-                                speakerTitle: string | null;
-                            }[];
-                            institutionId: string | null;
-                            sectorId: string | null;
-                            isNational: boolean;
-                            governorates: {
-                                [key: string]: unknown;
-                            };
-                            tags: {
-                                [key: string]: unknown;
-                            };
-                            statementDate: string;
-                            statementVenue: string;
-                            deadlineWording: string | null;
-                            deadlineDate: string | null;
-                            deadlineReasoning: string | null;
-                            originalDeadlineDate: string | null;
-                            originalDeadlineWording: string | null;
-                            postponedCount: number;
-                            relatedPromiseIds: unknown[];
-                            targetValue: number | null;
-                            targetUnit: string | null;
-                            baselineValue: number | null;
-                            baselineNote: string | null;
-                            restatesPromiseId: string | null;
-                            restates: {
-                                id: string;
-                                number: number | null;
-                                title: string;
-                            } | null;
-                            status: string;
-                            state: string;
-                            resolvedAt: string | null;
-                            reviewStatus: string;
-                            publishedAt: string | null;
-                            origin: string;
-                            submitterName: string | null;
-                            submitterNote: string | null;
-                            rejectionReason: string | null;
-                            sources: string;
-                            updates: string;
-                            version: number;
-                        };
-                    };
+                    "application/json": unknown[];
                 };
             };
             401: components["responses"]["AuthenticationException"];
@@ -14029,79 +12887,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        success: boolean;
-                        promise: {
-                            id: string;
-                            number: number | null;
-                            title: string;
-                            summary: string | null;
-                            quote: string;
-                            quoteIsVerbatim: boolean;
-                            speaker: {
-                                ref: string;
-                                name: string;
-                                title: string | null;
-                                image: string | null;
-                                /** @constant */
-                                source: "speaker";
-                                pending: boolean;
-                            } | null;
-                            speakerTitle: string | null;
-                            coSpeakers: {
-                                speaker: {
-                                    ref: string;
-                                    name: string;
-                                    title: string | null;
-                                    image: string | null;
-                                    /** @constant */
-                                    source: "speaker";
-                                    pending: boolean;
-                                };
-                                speakerTitle: string | null;
-                            }[];
-                            institutionId: string | null;
-                            sectorId: string | null;
-                            isNational: boolean;
-                            governorates: {
-                                [key: string]: unknown;
-                            };
-                            tags: {
-                                [key: string]: unknown;
-                            };
-                            statementDate: string;
-                            statementVenue: string;
-                            deadlineWording: string | null;
-                            deadlineDate: string | null;
-                            deadlineReasoning: string | null;
-                            originalDeadlineDate: string | null;
-                            originalDeadlineWording: string | null;
-                            postponedCount: number;
-                            relatedPromiseIds: unknown[];
-                            targetValue: number | null;
-                            targetUnit: string | null;
-                            baselineValue: number | null;
-                            baselineNote: string | null;
-                            restatesPromiseId: string | null;
-                            restates: {
-                                id: string;
-                                number: number | null;
-                                title: string;
-                            } | null;
-                            status: string;
-                            state: string;
-                            resolvedAt: string | null;
-                            reviewStatus: string;
-                            publishedAt: string | null;
-                            origin: string;
-                            submitterName: string | null;
-                            submitterNote: string | null;
-                            rejectionReason: string | null;
-                            sources: string;
-                            updates: string;
-                            version: number;
-                        };
-                    };
+                    "application/json": unknown[];
                 };
             };
             401: components["responses"]["AuthenticationException"];
@@ -14135,79 +12921,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        success: boolean;
-                        promise: {
-                            id: string;
-                            number: number | null;
-                            title: string;
-                            summary: string | null;
-                            quote: string;
-                            quoteIsVerbatim: boolean;
-                            speaker: {
-                                ref: string;
-                                name: string;
-                                title: string | null;
-                                image: string | null;
-                                /** @constant */
-                                source: "speaker";
-                                pending: boolean;
-                            } | null;
-                            speakerTitle: string | null;
-                            coSpeakers: {
-                                speaker: {
-                                    ref: string;
-                                    name: string;
-                                    title: string | null;
-                                    image: string | null;
-                                    /** @constant */
-                                    source: "speaker";
-                                    pending: boolean;
-                                };
-                                speakerTitle: string | null;
-                            }[];
-                            institutionId: string | null;
-                            sectorId: string | null;
-                            isNational: boolean;
-                            governorates: {
-                                [key: string]: unknown;
-                            };
-                            tags: {
-                                [key: string]: unknown;
-                            };
-                            statementDate: string;
-                            statementVenue: string;
-                            deadlineWording: string | null;
-                            deadlineDate: string | null;
-                            deadlineReasoning: string | null;
-                            originalDeadlineDate: string | null;
-                            originalDeadlineWording: string | null;
-                            postponedCount: number;
-                            relatedPromiseIds: unknown[];
-                            targetValue: number | null;
-                            targetUnit: string | null;
-                            baselineValue: number | null;
-                            baselineNote: string | null;
-                            restatesPromiseId: string | null;
-                            restates: {
-                                id: string;
-                                number: number | null;
-                                title: string;
-                            } | null;
-                            status: string;
-                            state: string;
-                            resolvedAt: string | null;
-                            reviewStatus: string;
-                            publishedAt: string | null;
-                            origin: string;
-                            submitterName: string | null;
-                            submitterNote: string | null;
-                            rejectionReason: string | null;
-                            sources: string;
-                            updates: string;
-                            version: number;
-                        };
-                    };
+                    "application/json": unknown[];
                 };
             };
             401: components["responses"]["AuthenticationException"];
@@ -14247,79 +12961,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        success: boolean;
-                        promise: {
-                            id: string;
-                            number: number | null;
-                            title: string;
-                            summary: string | null;
-                            quote: string;
-                            quoteIsVerbatim: boolean;
-                            speaker: {
-                                ref: string;
-                                name: string;
-                                title: string | null;
-                                image: string | null;
-                                /** @constant */
-                                source: "speaker";
-                                pending: boolean;
-                            } | null;
-                            speakerTitle: string | null;
-                            coSpeakers: {
-                                speaker: {
-                                    ref: string;
-                                    name: string;
-                                    title: string | null;
-                                    image: string | null;
-                                    /** @constant */
-                                    source: "speaker";
-                                    pending: boolean;
-                                };
-                                speakerTitle: string | null;
-                            }[];
-                            institutionId: string | null;
-                            sectorId: string | null;
-                            isNational: boolean;
-                            governorates: {
-                                [key: string]: unknown;
-                            };
-                            tags: {
-                                [key: string]: unknown;
-                            };
-                            statementDate: string;
-                            statementVenue: string;
-                            deadlineWording: string | null;
-                            deadlineDate: string | null;
-                            deadlineReasoning: string | null;
-                            originalDeadlineDate: string | null;
-                            originalDeadlineWording: string | null;
-                            postponedCount: number;
-                            relatedPromiseIds: unknown[];
-                            targetValue: number | null;
-                            targetUnit: string | null;
-                            baselineValue: number | null;
-                            baselineNote: string | null;
-                            restatesPromiseId: string | null;
-                            restates: {
-                                id: string;
-                                number: number | null;
-                                title: string;
-                            } | null;
-                            status: string;
-                            state: string;
-                            resolvedAt: string | null;
-                            reviewStatus: string;
-                            publishedAt: string | null;
-                            origin: string;
-                            submitterName: string | null;
-                            submitterNote: string | null;
-                            rejectionReason: string | null;
-                            sources: string;
-                            updates: string;
-                            version: number;
-                        };
-                    };
+                    "application/json": unknown[];
                 };
             };
             401: components["responses"]["AuthenticationException"];
@@ -14348,7 +12990,9 @@ export interface operations {
         requestBody?: {
             content: {
                 "application/json": {
+                    /** @description Required when `name` is not sent. */
                     ref?: string | null;
+                    /** @description Required when `ref` is not sent. */
                     name?: string | null;
                     title?: string | null;
                     institution_id?: string | null;
@@ -14363,10 +13007,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        success: boolean;
-                        speaker: unknown[];
-                    };
+                    "application/json": unknown[];
                 };
             };
             401: components["responses"]["AuthenticationException"];
@@ -14411,10 +13052,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        success: boolean;
-                        speaker: unknown[];
-                    };
+                    "application/json": unknown[];
                 };
             };
             401: components["responses"]["AuthenticationException"];
@@ -14449,9 +13087,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        success: boolean;
-                    };
+                    "application/json": unknown[];
                 };
             };
             401: components["responses"]["AuthenticationException"];
@@ -14485,9 +13121,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        success: boolean;
-                    };
+                    "application/json": unknown[];
                 };
             };
             401: components["responses"]["AuthenticationException"];
@@ -14527,9 +13161,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        success: boolean;
-                    };
+                    "application/json": unknown[];
                 };
             };
             401: components["responses"]["AuthenticationException"];
@@ -14570,9 +13202,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        success: boolean;
-                    };
+                    "application/json": unknown[];
                 };
             };
             401: components["responses"]["AuthenticationException"];
@@ -14613,9 +13243,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        success: boolean;
-                    };
+                    "application/json": unknown[];
                 };
             };
             401: components["responses"]["AuthenticationException"];
@@ -14656,14 +13284,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        success: boolean;
-                        sector: {
-                            id: string;
-                            label: string;
-                            icon: string | null;
-                        };
-                    };
+                    "application/json": unknown[];
                 };
             };
             401: components["responses"]["AuthenticationException"];
@@ -14702,9 +13323,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        success: boolean;
-                    };
+                    "application/json": unknown[];
                 };
             };
             401: components["responses"]["AuthenticationException"];
@@ -14746,14 +13365,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        success: boolean;
-                        sector: {
-                            id: string;
-                            label: string;
-                            icon: string | null;
-                        };
-                    };
+                    "application/json": unknown[];
                 };
             };
             401: components["responses"]["AuthenticationException"];
@@ -14788,9 +13400,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        success: boolean;
-                    };
+                    "application/json": unknown[];
                 };
             };
             401: components["responses"]["AuthenticationException"];
@@ -14824,10 +13434,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        success: boolean;
-                        isActive: boolean;
-                    };
+                    "application/json": unknown[];
                 };
             };
             401: components["responses"]["AuthenticationException"];
@@ -15729,8 +14336,6 @@ export interface operations {
         responses: {
             200: {
                 headers: {
-                    "Cache-Control"?: "public, max-age=300";
-                    ETag?: string;
                     [name: string]: unknown;
                 };
                 content: {
@@ -15754,14 +14359,6 @@ export interface operations {
                         };
                     };
                 };
-            };
-            304: {
-                headers: {
-                    "Cache-Control"?: "public, max-age=300";
-                    ETag?: string;
-                    [name: string]: unknown;
-                };
-                content?: never;
             };
             /** @description Too many requests */
             429: {
@@ -17225,8 +15822,6 @@ export interface operations {
         responses: {
             200: {
                 headers: {
-                    "Cache-Control"?: "public, max-age=300";
-                    ETag?: string;
                     [name: string]: unknown;
                 };
                 content: {
@@ -17250,14 +15845,6 @@ export interface operations {
                         };
                     };
                 };
-            };
-            304: {
-                headers: {
-                    "Cache-Control"?: "public, max-age=300";
-                    ETag?: string;
-                    [name: string]: unknown;
-                };
-                content?: never;
             };
             /** @description Too many requests */
             429: {
@@ -17286,8 +15873,6 @@ export interface operations {
         responses: {
             200: {
                 headers: {
-                    "Cache-Control"?: "public, max-age=300";
-                    ETag?: string;
                     [name: string]: unknown;
                 };
                 content: {
@@ -17305,14 +15890,6 @@ export interface operations {
                         };
                     };
                 };
-            };
-            304: {
-                headers: {
-                    "Cache-Control"?: "public, max-age=300";
-                    ETag?: string;
-                    [name: string]: unknown;
-                };
-                content?: never;
             };
             404: components["responses"]["ModelNotFoundException"];
             /** @description Too many requests */

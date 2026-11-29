@@ -42,3 +42,20 @@ it('answers a report with its thank-you message in meta', function () {
         ->and($res->json('meta.message'))->not->toBeEmpty()
         ->and($res->json('message'))->toBe($res->json('meta.message'));
 });
+
+it('answers a suggestion with its thank-you message in meta', function () {
+    $res = $this->actingAs(User::factory()->create())
+        ->postJson('/api/v1/promises', [
+            'speaker_name' => 'متحدث رسمي جديد',
+            'title' => 'افتتاح الجسر قبل الشتاء',
+            'quote' => 'سنفتتح الجسر قبل حلول الشتاء',
+            'statement_date' => '2025-09-01',
+            'source_urls' => ['https://example.com/news/1'],
+        ])
+        ->assertCreated();
+
+    expect($res->json())->toHaveKey('data')
+        ->and($res->json('data'))->toBeNull()
+        ->and($res->json('meta.message'))->not->toBeEmpty()
+        ->and($res->json('message'))->toBe($res->json('meta.message'));
+});

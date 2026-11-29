@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { apiErrorMessage, apiErrorStatus, apiFieldErrors, dataOf, pageOf, type PaginatedEnvelope } from './api';
+import { apiErrorMessage, apiErrorStatus, apiFieldErrors, dataOf, listOf, pageOf, type PaginatedEnvelope } from './api';
 
 function axiosError(status: number, data: unknown, headers: Record<string, string> = {}) {
   return {
@@ -131,5 +131,12 @@ describe('dataOf', () => {
 
   it('passes through the bare object an older release sends', () => {
     expect(dataOf({ id: 1, status: 'approved' })).toEqual({ id: 1, status: 'approved' });
+  });
+});
+
+describe('listOf', () => {
+  it('reads rows from the envelope, and from the bare array a list answered before', () => {
+    expect(listOf({ data: [1, 2] })).toEqual([1, 2]);
+    expect(listOf([3])).toEqual([3]);
   });
 });

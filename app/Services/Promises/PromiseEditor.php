@@ -9,7 +9,7 @@ use App\Models\PromiseGovernorate;
 use App\Models\PromiseSource;
 use App\Models\PromiseTag;
 use App\Models\PromiseUpdate;
-use App\Models\User;
+use App\Support\Auth\Actor;
 use App\Support\Governorates;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\DB;
@@ -45,7 +45,10 @@ use Illuminate\Support\Facades\DB;
  */
 class PromiseEditor
 {
-    public function __construct(private readonly SpeakerDirectory $speakers) {}
+    public function __construct(
+        private readonly SpeakerDirectory $speakers,
+        private readonly PromisePolicy $policy,
+    ) {}
 
     public function find(string $id): Promise
     {
@@ -55,12 +58,17 @@ class PromiseEditor
     /**
      * Create or update a promise and replace its sources, governorates and tags.
      *
+     * A ruler's save may also postpone the promise it restates (see
+     * postponeRestatedOriginal); whether the actor may rule is the actor's
+     * own capability, not something the caller passes in.
+     *
      * @param  array<string, mixed>  $data  validated input
-     * @param  bool  $mayRule  whether the actor may rule on promises (see postponeRestatedOriginal)
      */
-    public function save(?Promise $promise, array $data, ?User $actor = null, bool $mayRule = false): Promise
+    public function save(Actor $actor, ?Promise $promise, array $data): Promise
     {
-        return DB::transaction(function () use ($promise, $data, $actor, $mayRule) {
+        $this->policy->authorize($actor, $promise === null ? PromisePolicy::CREATE : PromisePolicy::EDIT);
+
+        return DB::transaction(function () use ($promise, $data, $actor) {
             $speaker = $this->speakers->resolve((string) $data['speaker_ref'], forStaff: true);
 
             if ($promise?->published_at && $speaker->status !== 'approved') {
@@ -112,7 +120,7 @@ class PromiseEditor
                     'status' => 'pending',
                     'review_status' => 'pending',
                     'origin' => $data['origin'] ?? 'editor',
-                    'submitted_by' => $actor?->id,
+                    'submitted_by' => $actor->user?->id,
                 ]);
             } else {
                 $promise->update($attributes);
@@ -137,7 +145,7 @@ class PromiseEditor
             $promise->increment('version');
 
             if ($linkChanged && $promise->review_status === 'published') {
-                $this->postponeRestatedOriginal($promise->fresh(), $actor, $mayRule);
+                $this->postponeRestatedOriginal($actor, $promise->fresh());
             }
 
             return $promise->fresh();
@@ -149,9 +157,11 @@ class PromiseEditor
      *
      * @param  array<string, mixed>  $data  validated input
      */
-    public function saveIfUnchanged(Promise $promise, int $readVersion, array $data, ?User $actor = null, bool $mayRule = false): Promise
+    public function saveIfUnchanged(Actor $actor, Promise $promise, int $readVersion, array $data): Promise
     {
-        return DB::transaction(function () use ($promise, $readVersion, $data, $actor, $mayRule) {
+        $this->policy->authorize($actor, PromisePolicy::EDIT);
+
+        return DB::transaction(function () use ($promise, $readVersion, $data, $actor) {
             $current = Promise::query()->lockForUpdate()->find($promise->id)
                 ?? throw PromiseActionException::notFound();
 
@@ -159,7 +169,7 @@ class PromiseEditor
                 throw PromiseActionException::staleEdit($current->version);
             }
 
-            return $this->save($current, $data, $actor, $mayRule);
+            return $this->save($actor, $current, $data);
         });
     }
 
@@ -168,8 +178,10 @@ class PromiseEditor
      *
      * @param  array{happened_on: string, body?: string|null, source_url?: string|null, archive_url?: string|null}  $entry
      */
-    public function changeStatus(Promise $promise, string $to, array $entry, ?User $actor = null): Promise
+    public function changeStatus(Actor $actor, Promise $promise, string $to, array $entry): Promise
     {
+        $this->policy->authorize($actor, PromisePolicy::RULE);
+
         if (blank($entry['source_url'] ?? null)) {
             throw PromiseActionException::sourceRequired();
         }
@@ -202,7 +214,7 @@ class PromiseEditor
                 'status_to' => $to,
                 'source_url' => $entry['source_url'],
                 'archive_url' => $entry['archive_url'] ?? null,
-                'created_by' => $actor?->id,
+                'created_by' => $actor->user?->id,
             ]);
 
             return $promise->fresh();
@@ -214,8 +226,10 @@ class PromiseEditor
      *
      * @param  array<string, mixed>  $data
      */
-    public function rescheduleDeadline(Promise $promise, array $data, ?User $actor = null): Promise
+    public function rescheduleDeadline(Actor $actor, Promise $promise, array $data): Promise
     {
+        $this->policy->authorize($actor, PromisePolicy::RULE);
+
         return DB::transaction(function () use ($promise, $data, $actor) {
             $locked = Promise::lockForUpdate()->findOrFail($promise->id);
 
@@ -251,7 +265,7 @@ class PromiseEditor
                 'happened_on' => $data['happened_on'],
                 'source_url' => $data['source_url'],
                 'archive_url' => $data['archive_url'] ?? null,
-                'created_by' => $actor?->id,
+                'created_by' => $actor->user?->id,
                 'body' => $body,
             ]);
 
@@ -264,8 +278,10 @@ class PromiseEditor
      *
      * @param  array<string, mixed>  $data
      */
-    public function addUpdate(Promise $promise, array $data, ?User $actor = null): PromiseUpdate
+    public function addUpdate(Actor $actor, Promise $promise, array $data): PromiseUpdate
     {
+        $this->policy->authorize($actor, PromisePolicy::EDIT);
+
         if (in_array($data['type'], PromiseUpdate::SOURCED_TYPES, true) && blank($data['source_url'] ?? null)) {
             throw PromiseActionException::sourceRequired();
         }
@@ -282,15 +298,17 @@ class PromiseEditor
             'value' => $data['type'] === 'progress' ? ($data['value'] ?? null) : null,
             'source_url' => $data['source_url'] ?? null,
             'archive_url' => $data['archive_url'] ?? null,
-            'created_by' => $actor?->id,
+            'created_by' => $actor->user?->id,
         ]);
         $promise->touch();
 
         return $update;
     }
 
-    public function removeUpdate(Promise $promise, int $updateId): void
+    public function removeUpdate(Actor $actor, Promise $promise, int $updateId): void
     {
+        $this->policy->authorize($actor, PromisePolicy::EDIT);
+
         $update = $promise->updates()->whereKey($updateId)->first()
             ?? throw PromiseActionException::notFound('البند');
 
@@ -306,8 +324,10 @@ class PromiseEditor
      * Undo the latest status change of a promise that has never been public;
      * the promise falls back to the previous verdict.
      */
-    public function undoStatusChange(Promise $promise, int $updateId): Promise
+    public function undoStatusChange(Actor $actor, Promise $promise, int $updateId): Promise
     {
+        $this->policy->authorize($actor, PromisePolicy::RULE);
+
         return DB::transaction(function () use ($promise, $updateId) {
             $promise = Promise::query()->lockForUpdate()->find($promise->id)
                 ?? throw PromiseActionException::notFound();
@@ -344,9 +364,9 @@ class PromiseEditor
      * That is a verdict, so it only happens when the actor may rule; for
      * anyone else the link is kept and the original waits for a ruler.
      */
-    public function postponeRestatedOriginal(Promise $promise, ?User $actor, bool $mayRule): void
+    public function postponeRestatedOriginal(Actor $actor, Promise $promise): void
     {
-        if (! $mayRule) {
+        if (! $actor->can(PromisePolicy::RULE)) {
             return;
         }
 
@@ -358,16 +378,18 @@ class PromiseEditor
         $source = $promise->sources()->first();
         $happenedOn = max($promise->statement_date->format('Y-m-d'), $this->earliestStatusDate($original));
 
-        $this->changeStatus($original, 'postponed', [
+        $this->changeStatus($actor, $original, 'postponed', [
             'happened_on' => $happenedOn,
             'body' => "أُعيد الإعلان عن الوعد بموعد جديد في الوعد رقم {$promise->number}",
             'source_url' => $source?->url ?? url('/promises/'.$promise->number),
             'archive_url' => $source?->archive_url,
-        ], $actor);
+        ]);
     }
 
-    public function delete(Promise $promise): void
+    public function delete(Actor $actor, Promise $promise): void
     {
+        $this->policy->authorize($actor, PromisePolicy::DELETE);
+
         $promise->delete();
     }
 

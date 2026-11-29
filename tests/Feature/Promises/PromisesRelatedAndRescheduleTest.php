@@ -7,6 +7,7 @@ use App\Models\PromiseUpdate;
 use App\Models\User;
 use App\Services\Promises\PromiseEditor;
 use App\Services\Promises\PromisePresenter;
+use App\Support\Auth\Actor;
 use Illuminate\Support\Facades\DB;
 
 test('saving related_promise_ids establishes bidirectional relationships with canonical pairs', function () {
@@ -17,7 +18,7 @@ test('saving related_promise_ids establishes bidirectional relationships with ca
     $b = Promise::factory()->published()->create(['speaker_id' => $speaker->id, 'title' => 'الوعد ب']);
     $c = Promise::factory()->published()->create(['speaker_id' => $speaker->id, 'title' => 'الوعد ج']);
 
-    $editor->save($a, [
+    $editor->save(Actor::system(), $a, [
         'speaker_ref' => 'speaker:'.$speaker->id,
         'title' => $a->title,
         'quote' => $a->quote,
@@ -36,7 +37,7 @@ test('saving related_promise_ids establishes bidirectional relationships with ca
     expect($rows)->toHaveCount(2);
 
     // Updating A to only link to B removes the link to C
-    $editor->save($a, [
+    $editor->save(Actor::system(), $a, [
         'speaker_ref' => 'speaker:'.$speaker->id,
         'title' => $a->title,
         'quote' => $a->quote,
@@ -83,7 +84,7 @@ test('relatedPublishedPromises returns published promises in statement date and 
         'statement_date' => '2025-05-01',
     ]);
 
-    $editor->save($a, [
+    $editor->save(Actor::system(), $a, [
         'speaker_ref' => 'speaker:'.$speaker->id,
         'title' => $a->title,
         'quote' => $a->quote,
@@ -139,14 +140,14 @@ test('rescheduleDeadline preserves original deadline, increments postponed_count
     ]);
 
     // First reschedule
-    $first = $editor->rescheduleDeadline($promise, [
+    $first = $editor->rescheduleDeadline(Actor::system($actor), $promise, [
         'deadline_date' => '2026-06-30',
         'deadline_wording' => 'تمديد حتى منتصف 2026',
         'deadline_reasoning' => 'تأخر التمويل',
         'happened_on' => '2025-11-15',
         'source_url' => 'https://example.com/reschedule-1',
         'body' => null,
-    ], $actor);
+    ]);
 
     expect($first->deadline_date->format('Y-m-d'))->toBe('2026-06-30')
         ->and($first->deadline_wording)->toBe('تمديد حتى منتصف 2026')
@@ -164,12 +165,12 @@ test('rescheduleDeadline preserves original deadline, increments postponed_count
         ->and($update->body)->toBe('تأجّل موعد الوعد من 2025-12-31 إلى 2026-06-30');
 
     // Second reschedule: original deadline must remain 2025-12-31
-    $second = $editor->rescheduleDeadline($first, [
+    $second = $editor->rescheduleDeadline(Actor::system($actor), $first, [
         'deadline_date' => '2026-12-31',
         'happened_on' => '2026-05-01',
         'source_url' => 'https://example.com/reschedule-2',
         'body' => 'تأجيل ثان بسبب الظروف الجوية',
-    ], $actor);
+    ]);
 
     expect($second->deadline_date->format('Y-m-d'))->toBe('2026-12-31')
         ->and($second->original_deadline_date->format('Y-m-d'))->toBe('2025-12-31')
@@ -191,7 +192,7 @@ test('rescheduleDeadline reopens a postponed promise and clears resolved_at', fu
         'postponed_count' => 0,
     ]);
 
-    $updated = $editor->rescheduleDeadline($promise, [
+    $updated = $editor->rescheduleDeadline(Actor::system(), $promise, [
         'deadline_date' => '2026-06-30',
         'happened_on' => '2025-12-01',
         'source_url' => 'https://example.com/reopen',

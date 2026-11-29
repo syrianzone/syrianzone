@@ -6,6 +6,7 @@ use App\Services\Promises\PromiseEditor;
 use App\Services\Promises\PromisePresenter;
 use App\Services\Promises\PromiseRules;
 use App\Support\Agents\AgentContext;
+use App\Support\Auth\Actor;
 use App\Support\Permissions\PermissionCatalogue;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
@@ -37,9 +38,10 @@ class CreatePromiseTool extends PromisesTool
     {
         $rules = app(PromiseRules::class);
         $data = $request->validate($rules->promise(), $rules->messages());
+        $actor = Actor::fromAgent($context);
 
-        return $this->attempt(function () use ($data, $context) {
-            $promise = app(PromiseEditor::class)->save(null, $data + ['origin' => 'editor'], $context->user);
+        return $this->attempt(function () use ($data, $actor) {
+            $promise = app(PromiseEditor::class)->save($actor, null, $data + ['origin' => 'editor']);
 
             return Response::structured([
                 'created' => true,

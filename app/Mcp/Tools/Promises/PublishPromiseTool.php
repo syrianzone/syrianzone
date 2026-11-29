@@ -5,6 +5,7 @@ namespace App\Mcp\Tools\Promises;
 use App\Services\Promises\PromiseModerationService;
 use App\Services\Promises\PromisePresenter;
 use App\Support\Agents\AgentContext;
+use App\Support\Auth\Actor;
 use App\Support\Permissions\PermissionCatalogue;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
@@ -43,10 +44,12 @@ class PublishPromiseTool extends PromisesTool
     protected function run(Request $request, AgentContext $context): Response|ResponseFactory
     {
         $validated = $request->validate(['id' => 'required|string']);
+        $actor = Actor::fromAgent($context);
 
-        return $this->attempt(function () use ($validated, $context) {
+        return $this->attempt(function () use ($validated, $actor) {
             $promise = app(PromiseModerationService::class)->publish(
-                $this->findPromise($validated['id']), $context->user, $this->mayRule($context),
+                $actor,
+                $this->findPromise($validated['id']),
             );
 
             return Response::structured([

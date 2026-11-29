@@ -7,6 +7,7 @@ use App\Models\Promise;
 use App\Models\PromiseSector;
 use App\Models\User;
 use App\Services\Promises\PromiseSectorService;
+use App\Support\Auth\Actor;
 use App\Support\Compass\CompassStats;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -59,7 +60,7 @@ it('follows a sector reorder on the cached list at once', function () {
     expect(array_column(inertiaProp($this->get('/promises'), 'filters.sectors'), 'id'))->toBe(['alpha', 'beta']);
 
     // The reorder is a query-builder update: no model event fires for it.
-    app(PromiseSectorService::class)->reorder(['beta', 'alpha']);
+    app(PromiseSectorService::class)->reorder(Actor::system(), ['beta', 'alpha']);
 
     expect(array_column(inertiaProp($this->get('/promises'), 'filters.sectors'), 'id'))->toBe(['beta', 'alpha']);
 });

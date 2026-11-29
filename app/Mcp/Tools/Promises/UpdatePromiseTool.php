@@ -6,6 +6,7 @@ use App\Services\Promises\PromiseEditor;
 use App\Services\Promises\PromisePresenter;
 use App\Services\Promises\PromiseRules;
 use App\Support\Agents\AgentContext;
+use App\Support\Auth\Actor;
 use App\Support\Permissions\PermissionCatalogue;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
@@ -47,7 +48,9 @@ class UpdatePromiseTool extends PromisesTool
 
     protected function run(Request $request, AgentContext $context): Response|ResponseFactory
     {
-        return $this->attempt(function () use ($request, $context) {
+        $actor = Actor::fromAgent($context);
+
+        return $this->attempt(function () use ($request, $actor) {
             $promise = $this->findPromise((string) $request->get('id'));
 
             $rules = app(PromiseRules::class);
@@ -61,7 +64,8 @@ class UpdatePromiseTool extends PromisesTool
             unset($data['id'], $data['expected_version']);
 
             $updated = app(PromiseEditor::class)->saveIfUnchanged(
-                $promise, $readVersion, $data, $context->user, $this->mayRule($context),
+                $actor,
+                $promise, $readVersion, $data,
             );
 
             return Response::structured([

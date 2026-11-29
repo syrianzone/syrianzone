@@ -69,13 +69,15 @@ it('returns null data for a delete, and a 422 for a bad create', function () {
         ->assertJsonValidationErrors(['id', 'name_ar']);
 });
 
-it('still redirects an Inertia form post', function () {
+it('answers a form post with the envelope too', function () {
     $app = GovApp::factory()->create();
 
     $this->actingAs($this->admin)
         ->withHeaders(['X-Inertia' => 'true'])
         ->delete("/api/v1/admin/govapps/{$app->id}")
-        ->assertRedirect();
+        ->assertOk()
+        ->assertJsonPath('data', null)
+        ->assertJsonPath('meta.message', 'تم حذف التطبيق بنجاح');
 });
 
 it('sends an app with no links as an empty object, never an empty list', function () {

@@ -9,7 +9,6 @@ use App\Services\GovApps\GovAppPresenter;
 use App\Services\GovApps\GovAppService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Symfony\Component\HttpFoundation\RedirectResponse;
 
 /**
  * HTTP adapter for the government apps admin.
@@ -33,7 +32,7 @@ class GovAppsAdminController extends Controller
         ]);
     }
 
-    public function store(Request $request): JsonResponse|RedirectResponse
+    public function store(Request $request): JsonResponse
     {
         $validated = $request->validate([
             'id' => 'required|string|max:128|unique:gov_apps,id|alpha_dash',
@@ -70,10 +69,10 @@ class GovAppsAdminController extends Controller
 
         // fresh(): the row as stored, with the columns this request left to
         // their database defaults.
-        return $this->done($request, 'تم إضافة التطبيق الحكومي بنجاح', $app->fresh(), 201);
+        return $this->done('تم إضافة التطبيق الحكومي بنجاح', $app->fresh(), 201);
     }
 
-    public function update(Request $request, string $id): JsonResponse|RedirectResponse
+    public function update(Request $request, string $id): JsonResponse
     {
         $validated = $request->validate([
             'name' => 'required|string|max:255',
@@ -111,17 +110,17 @@ class GovAppsAdminController extends Controller
             $request->file('icon_file'),
         );
 
-        return $this->done($request, 'تم تحديث بيانات التطبيق بنجاح', $app);
+        return $this->done('تم تحديث بيانات التطبيق بنجاح', $app);
     }
 
-    public function destroy(Request $request, string $id): JsonResponse|RedirectResponse
+    public function destroy(Request $request, string $id): JsonResponse
     {
         $this->apps->delete($id);
 
-        return $this->done($request, 'تم حذف التطبيق بنجاح');
+        return $this->done('تم حذف التطبيق بنجاح');
     }
 
-    public function reorder(Request $request): JsonResponse|RedirectResponse
+    public function reorder(Request $request): JsonResponse
     {
         $validated = $request->validate([
             'orders' => 'required|array',
@@ -131,6 +130,6 @@ class GovAppsAdminController extends Controller
 
         $this->apps->reorder($validated['orders']);
 
-        return $this->done($request, 'تم إعادة الترتيب بنجاح');
+        return $this->done('تم إعادة الترتيب بنجاح');
     }
 }

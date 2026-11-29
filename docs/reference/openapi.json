@@ -6730,7 +6730,12 @@
                     "401": {
                         "$ref": "#/components/responses/AuthenticationException"
                     }
-                }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ]
             }
         },
         "/v1/admin/syofficial/suggestions/{id}/accept": {
@@ -6909,7 +6914,12 @@
                     "401": {
                         "$ref": "#/components/responses/AuthenticationException"
                     }
-                }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ]
             }
         },
         "/v1/admin/syofficial/suggestions/{id}/dismiss": {
@@ -7088,7 +7098,12 @@
                     "401": {
                         "$ref": "#/components/responses/AuthenticationException"
                     }
-                }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ]
             }
         },
         "/v1/admin/govapps/suggestions": {
@@ -7258,7 +7273,12 @@
                     "401": {
                         "$ref": "#/components/responses/AuthenticationException"
                     }
-                }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ]
             }
         },
         "/v1/admin/govapps/suggestions/{id}/accept": {
@@ -7437,7 +7457,12 @@
                     "401": {
                         "$ref": "#/components/responses/AuthenticationException"
                     }
-                }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ]
             }
         },
         "/v1/admin/govapps/suggestions/{id}/dismiss": {
@@ -7616,7 +7641,12 @@
                     "401": {
                         "$ref": "#/components/responses/AuthenticationException"
                     }
-                }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ]
             }
         },
         "/v1/admin/phonebook/suggestions": {
@@ -7786,7 +7816,12 @@
                     "401": {
                         "$ref": "#/components/responses/AuthenticationException"
                     }
-                }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ]
             }
         },
         "/v1/admin/phonebook/suggestions/{id}/accept": {
@@ -7965,7 +8000,12 @@
                     "401": {
                         "$ref": "#/components/responses/AuthenticationException"
                     }
-                }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ]
             }
         },
         "/v1/admin/phonebook/suggestions/{id}/dismiss": {
@@ -8144,7 +8184,12 @@
                     "401": {
                         "$ref": "#/components/responses/AuthenticationException"
                     }
-                }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ]
             }
         },
         "/v1/events/today": {
@@ -9124,17 +9169,6 @@
                     }
                 },
                 "responses": {
-                    "302": {
-                        "description": "",
-                        "headers": {
-                            "Location": {
-                                "required": true,
-                                "schema": {
-                                    "type": "string"
-                                }
-                            }
-                        }
-                    },
                     "201": {
                         "description": "",
                         "content": {
@@ -9172,13 +9206,37 @@
                             }
                         }
                     },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
                     "422": {
                         "$ref": "#/components/responses/ValidationException"
                     },
                     "401": {
                         "$ref": "#/components/responses/AuthenticationException"
                     }
-                }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ]
             }
         },
         "/v1/admin/govapps/reorder": {
@@ -9222,17 +9280,6 @@
                     }
                 },
                 "responses": {
-                    "302": {
-                        "description": "",
-                        "headers": {
-                            "Location": {
-                                "required": true,
-                                "schema": {
-                                    "type": "string"
-                                }
-                            }
-                        }
-                    },
                     "200": {
                         "description": "",
                         "content": {
@@ -9263,13 +9310,37 @@
                             }
                         }
                     },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
                     "422": {
                         "$ref": "#/components/responses/ValidationException"
                     },
                     "401": {
                         "$ref": "#/components/responses/AuthenticationException"
                     }
-                }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ]
             }
         },
         "/v1/admin/govapps/{id}": {
@@ -9460,17 +9531,6 @@
                     }
                 },
                 "responses": {
-                    "302": {
-                        "description": "",
-                        "headers": {
-                            "Location": {
-                                "required": true,
-                                "schema": {
-                                    "type": "string"
-                                }
-                            }
-                        }
-                    },
                     "200": {
                         "description": "",
                         "content": {
@@ -9501,13 +9561,37 @@
                             }
                         }
                     },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
                     "422": {
                         "$ref": "#/components/responses/ValidationException"
                     },
                     "401": {
                         "$ref": "#/components/responses/AuthenticationException"
                     }
-                }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ]
             },
             "delete": {
                 "operationId": "v1.admin.govapps.destroy",
@@ -9525,17 +9609,6 @@
                     }
                 ],
                 "responses": {
-                    "302": {
-                        "description": "",
-                        "headers": {
-                            "Location": {
-                                "required": true,
-                                "schema": {
-                                    "type": "string"
-                                }
-                            }
-                        }
-                    },
                     "200": {
                         "description": "",
                         "content": {
@@ -9566,10 +9639,34 @@
                             }
                         }
                     },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
                     "401": {
                         "$ref": "#/components/responses/AuthenticationException"
                     }
-                }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ]
             }
         },
         "/v1/govapps": {
@@ -22418,17 +22515,6 @@
                     }
                 },
                 "responses": {
-                    "302": {
-                        "description": "",
-                        "headers": {
-                            "Location": {
-                                "required": true,
-                                "schema": {
-                                    "type": "string"
-                                }
-                            }
-                        }
-                    },
                     "201": {
                         "description": "",
                         "content": {
@@ -22466,13 +22552,37 @@
                             }
                         }
                     },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
                     "422": {
                         "$ref": "#/components/responses/ValidationException"
                     },
                     "401": {
                         "$ref": "#/components/responses/AuthenticationException"
                     }
-                }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ]
             }
         },
         "/v1/admin/guesswho/categories/{id}": {
@@ -22524,17 +22634,6 @@
                     }
                 },
                 "responses": {
-                    "302": {
-                        "description": "",
-                        "headers": {
-                            "Location": {
-                                "required": true,
-                                "schema": {
-                                    "type": "string"
-                                }
-                            }
-                        }
-                    },
                     "200": {
                         "description": "",
                         "content": {
@@ -22572,13 +22671,37 @@
                             }
                         }
                     },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
                     "422": {
                         "$ref": "#/components/responses/ValidationException"
                     },
                     "401": {
                         "$ref": "#/components/responses/AuthenticationException"
                     }
-                }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ]
             },
             "delete": {
                 "operationId": "v1.admin.guesswho.categories.destroy",
@@ -22596,17 +22719,6 @@
                     }
                 ],
                 "responses": {
-                    "302": {
-                        "description": "",
-                        "headers": {
-                            "Location": {
-                                "required": true,
-                                "schema": {
-                                    "type": "string"
-                                }
-                            }
-                        }
-                    },
                     "200": {
                         "description": "",
                         "content": {
@@ -22637,10 +22749,34 @@
                             }
                         }
                     },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
                     "401": {
                         "$ref": "#/components/responses/AuthenticationException"
                     }
-                }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ]
             }
         },
         "/v1/admin/guesswho/characters": {
@@ -22701,17 +22837,6 @@
                     }
                 },
                 "responses": {
-                    "302": {
-                        "description": "",
-                        "headers": {
-                            "Location": {
-                                "required": true,
-                                "schema": {
-                                    "type": "string"
-                                }
-                            }
-                        }
-                    },
                     "201": {
                         "description": "",
                         "content": {
@@ -22801,13 +22926,37 @@
                             }
                         }
                     },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
                     "422": {
                         "$ref": "#/components/responses/ValidationException"
                     },
                     "401": {
                         "$ref": "#/components/responses/AuthenticationException"
                     }
-                }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ]
             }
         },
         "/v1/admin/guesswho/characters/{id}": {
@@ -22880,17 +23029,6 @@
                     }
                 },
                 "responses": {
-                    "302": {
-                        "description": "",
-                        "headers": {
-                            "Location": {
-                                "required": true,
-                                "schema": {
-                                    "type": "string"
-                                }
-                            }
-                        }
-                    },
                     "200": {
                         "description": "",
                         "content": {
@@ -22980,13 +23118,37 @@
                             }
                         }
                     },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
                     "422": {
                         "$ref": "#/components/responses/ValidationException"
                     },
                     "401": {
                         "$ref": "#/components/responses/AuthenticationException"
                     }
-                }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ]
             },
             "delete": {
                 "operationId": "v1.admin.guesswho.characters.destroy",
@@ -23004,17 +23166,6 @@
                     }
                 ],
                 "responses": {
-                    "302": {
-                        "description": "",
-                        "headers": {
-                            "Location": {
-                                "required": true,
-                                "schema": {
-                                    "type": "string"
-                                }
-                            }
-                        }
-                    },
                     "200": {
                         "description": "",
                         "content": {
@@ -23045,10 +23196,34 @@
                             }
                         }
                     },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
                     "401": {
                         "$ref": "#/components/responses/AuthenticationException"
                     }
-                }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ]
             }
         },
         "/v1/hotels/map": {
@@ -25663,17 +25838,6 @@
                     }
                 },
                 "responses": {
-                    "302": {
-                        "description": "",
-                        "headers": {
-                            "Location": {
-                                "required": true,
-                                "schema": {
-                                    "type": "string"
-                                }
-                            }
-                        }
-                    },
                     "201": {
                         "description": "",
                         "content": {
@@ -25711,13 +25875,37 @@
                             }
                         }
                     },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
                     "422": {
                         "$ref": "#/components/responses/ValidationException"
                     },
                     "401": {
                         "$ref": "#/components/responses/AuthenticationException"
                     }
-                }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ]
             }
         },
         "/v1/admin/phonebook/categories/reorder": {
@@ -25761,17 +25949,6 @@
                     }
                 },
                 "responses": {
-                    "302": {
-                        "description": "",
-                        "headers": {
-                            "Location": {
-                                "required": true,
-                                "schema": {
-                                    "type": "string"
-                                }
-                            }
-                        }
-                    },
                     "200": {
                         "description": "",
                         "content": {
@@ -25802,13 +25979,37 @@
                             }
                         }
                     },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
                     "422": {
                         "$ref": "#/components/responses/ValidationException"
                     },
                     "401": {
                         "$ref": "#/components/responses/AuthenticationException"
                     }
-                }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ]
             }
         },
         "/v1/admin/phonebook/categories/{id}": {
@@ -25862,17 +26063,6 @@
                     }
                 },
                 "responses": {
-                    "302": {
-                        "description": "",
-                        "headers": {
-                            "Location": {
-                                "required": true,
-                                "schema": {
-                                    "type": "string"
-                                }
-                            }
-                        }
-                    },
                     "200": {
                         "description": "",
                         "content": {
@@ -25903,13 +26093,37 @@
                             }
                         }
                     },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
                     "422": {
                         "$ref": "#/components/responses/ValidationException"
                     },
                     "401": {
                         "$ref": "#/components/responses/AuthenticationException"
                     }
-                }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ]
             },
             "delete": {
                 "operationId": "v1.admin.phonebook.categories.destroy",
@@ -25927,17 +26141,6 @@
                     }
                 ],
                 "responses": {
-                    "302": {
-                        "description": "",
-                        "headers": {
-                            "Location": {
-                                "required": true,
-                                "schema": {
-                                    "type": "string"
-                                }
-                            }
-                        }
-                    },
                     "200": {
                         "description": "",
                         "content": {
@@ -25968,10 +26171,34 @@
                             }
                         }
                     },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
                     "401": {
                         "$ref": "#/components/responses/AuthenticationException"
                     }
-                }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ]
             }
         },
         "/v1/admin/phonebook/entries": {
@@ -26037,17 +26264,6 @@
                     }
                 },
                 "responses": {
-                    "302": {
-                        "description": "",
-                        "headers": {
-                            "Location": {
-                                "required": true,
-                                "schema": {
-                                    "type": "string"
-                                }
-                            }
-                        }
-                    },
                     "201": {
                         "description": "",
                         "content": {
@@ -26085,13 +26301,37 @@
                             }
                         }
                     },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
                     "422": {
                         "$ref": "#/components/responses/ValidationException"
                     },
                     "401": {
                         "$ref": "#/components/responses/AuthenticationException"
                     }
-                }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ]
             }
         },
         "/v1/admin/phonebook/entries/reorder": {
@@ -26135,17 +26375,6 @@
                     }
                 },
                 "responses": {
-                    "302": {
-                        "description": "",
-                        "headers": {
-                            "Location": {
-                                "required": true,
-                                "schema": {
-                                    "type": "string"
-                                }
-                            }
-                        }
-                    },
                     "200": {
                         "description": "",
                         "content": {
@@ -26176,13 +26405,37 @@
                             }
                         }
                     },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
                     "422": {
                         "$ref": "#/components/responses/ValidationException"
                     },
                     "401": {
                         "$ref": "#/components/responses/AuthenticationException"
                     }
-                }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ]
             }
         },
         "/v1/admin/phonebook/entries/{id}": {
@@ -26252,17 +26505,6 @@
                     }
                 },
                 "responses": {
-                    "302": {
-                        "description": "",
-                        "headers": {
-                            "Location": {
-                                "required": true,
-                                "schema": {
-                                    "type": "string"
-                                }
-                            }
-                        }
-                    },
                     "200": {
                         "description": "",
                         "content": {
@@ -26293,13 +26535,37 @@
                             }
                         }
                     },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
                     "422": {
                         "$ref": "#/components/responses/ValidationException"
                     },
                     "401": {
                         "$ref": "#/components/responses/AuthenticationException"
                     }
-                }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ]
             },
             "delete": {
                 "operationId": "v1.admin.phonebook.entries.destroy",
@@ -26317,17 +26583,6 @@
                     }
                 ],
                 "responses": {
-                    "302": {
-                        "description": "",
-                        "headers": {
-                            "Location": {
-                                "required": true,
-                                "schema": {
-                                    "type": "string"
-                                }
-                            }
-                        }
-                    },
                     "200": {
                         "description": "",
                         "content": {
@@ -26358,10 +26613,34 @@
                             }
                         }
                     },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
                     "401": {
                         "$ref": "#/components/responses/AuthenticationException"
                     }
-                }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ]
             }
         },
         "/v1/admin/phonebook/entries/{id}/toggle": {
@@ -26381,17 +26660,6 @@
                     }
                 ],
                 "responses": {
-                    "302": {
-                        "description": "",
-                        "headers": {
-                            "Location": {
-                                "required": true,
-                                "schema": {
-                                    "type": "string"
-                                }
-                            }
-                        }
-                    },
                     "200": {
                         "description": "",
                         "content": {
@@ -26425,10 +26693,34 @@
                             }
                         }
                     },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
                     "401": {
                         "$ref": "#/components/responses/AuthenticationException"
                     }
-                }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ]
             }
         },
         "/v1/phonebook": {
@@ -40151,11 +40443,16 @@
                     "401": {
                         "$ref": "#/components/responses/AuthenticationException"
                     }
-                }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ]
             },
             "put": {
                 "operationId": "v1.admin.navigation.update",
-                "summary": "Save the navigation (or restore the defaults with `reset` or an empty\n`items`), answering with the saved navigation. An Inertia form post\nis redirected back instead",
+                "summary": "Save the navigation (or restore the defaults with `reset` or an empty\n`items`), answering with the saved navigation",
                 "tags": [
                     "SiteNavigationAdmin"
                 ],
@@ -40691,262 +40988,31 @@
                                             "required": [
                                                 "message"
                                             ]
-                                        },
-                                        "status": {
-                                            "type": "string",
-                                            "const": "ok"
-                                        },
-                                        "navigation": {
-                                            "type": "object",
-                                            "properties": {
-                                                "navbarTopCount": {
-                                                    "type": "integer"
-                                                },
-                                                "useSeparateNavbarOrder": {
-                                                    "type": "boolean"
-                                                },
-                                                "navbarOrder": {
-                                                    "type": "array",
-                                                    "items": {
-                                                        "type": "string"
-                                                    }
-                                                },
-                                                "groups": {
-                                                    "type": "array",
-                                                    "items": {
-                                                        "type": "object",
-                                                        "properties": {
-                                                            "id": {
-                                                                "type": "string"
-                                                            },
-                                                            "title": {
-                                                                "type": "string"
-                                                            }
-                                                        },
-                                                        "required": [
-                                                            "id",
-                                                            "title"
-                                                        ]
-                                                    }
-                                                },
-                                                "items": {
-                                                    "type": "array",
-                                                    "items": {
-                                                        "type": "object",
-                                                        "properties": {
-                                                            "id": {
-                                                                "type": "string"
-                                                            },
-                                                            "title": {
-                                                                "type": "string"
-                                                            },
-                                                            "subtitle": {
-                                                                "type": "string"
-                                                            },
-                                                            "text": {
-                                                                "type": "string"
-                                                            },
-                                                            "href": {
-                                                                "type": "string"
-                                                            },
-                                                            "type": {
-                                                                "type": "string"
-                                                            },
-                                                            "target": {
-                                                                "type": "string"
-                                                            },
-                                                            "iconKey": {
-                                                                "type": [
-                                                                    "string",
-                                                                    "null"
-                                                                ]
-                                                            },
-                                                            "iconUrl": {
-                                                                "type": [
-                                                                    "string",
-                                                                    "null"
-                                                                ]
-                                                            },
-                                                            "iconUrlDark": {
-                                                                "type": [
-                                                                    "string",
-                                                                    "null"
-                                                                ]
-                                                            },
-                                                            "image": {
-                                                                "type": [
-                                                                    "string",
-                                                                    "null"
-                                                                ]
-                                                            },
-                                                            "imageDark": {
-                                                                "type": [
-                                                                    "string",
-                                                                    "null"
-                                                                ]
-                                                            },
-                                                            "group": {
-                                                                "type": [
-                                                                    "string",
-                                                                    "null"
-                                                                ]
-                                                            },
-                                                            "groupOrder": {
-                                                                "type": [
-                                                                    "integer",
-                                                                    "null"
-                                                                ]
-                                                            },
-                                                            "isFlag": {
-                                                                "type": "boolean"
-                                                            },
-                                                            "external": {
-                                                                "type": "boolean"
-                                                            },
-                                                            "isInternal": {
-                                                                "type": "boolean"
-                                                            },
-                                                            "enabled": {
-                                                                "type": "boolean"
-                                                            },
-                                                            "showOnHome": {
-                                                                "type": "boolean"
-                                                            },
-                                                            "showInNavbar": {
-                                                                "type": "boolean"
-                                                            },
-                                                            "surfaces": {
-                                                                "type": "array",
-                                                                "items": {
-                                                                    "type": "string"
-                                                                }
-                                                            },
-                                                            "subCategories": {
-                                                                "type": "array",
-                                                                "items": {
-                                                                    "type": "object",
-                                                                    "properties": {
-                                                                        "id": {
-                                                                            "type": "string"
-                                                                        },
-                                                                        "title": {
-                                                                            "type": "string"
-                                                                        },
-                                                                        "subtitle": {
-                                                                            "type": "string"
-                                                                        },
-                                                                        "href": {
-                                                                            "type": "string"
-                                                                        },
-                                                                        "type": {
-                                                                            "type": "string",
-                                                                            "enum": [
-                                                                                "native",
-                                                                                "web",
-                                                                                "external"
-                                                                            ]
-                                                                        },
-                                                                        "target": {
-                                                                            "type": "string"
-                                                                        },
-                                                                        "iconKey": {
-                                                                            "type": [
-                                                                                "string",
-                                                                                "null"
-                                                                            ]
-                                                                        },
-                                                                        "iconUrl": {
-                                                                            "type": [
-                                                                                "string",
-                                                                                "null"
-                                                                            ]
-                                                                        },
-                                                                        "iconUrlDark": {
-                                                                            "type": [
-                                                                                "string",
-                                                                                "null"
-                                                                            ]
-                                                                        }
-                                                                    },
-                                                                    "required": [
-                                                                        "id",
-                                                                        "title",
-                                                                        "subtitle",
-                                                                        "href",
-                                                                        "type",
-                                                                        "target",
-                                                                        "iconKey",
-                                                                        "iconUrl",
-                                                                        "iconUrlDark"
-                                                                    ]
-                                                                }
-                                                            },
-                                                            "sortOrder": {
-                                                                "type": "integer"
-                                                            },
-                                                            "isCustom": {
-                                                                "type": "boolean"
-                                                            }
-                                                        },
-                                                        "required": [
-                                                            "id",
-                                                            "title",
-                                                            "subtitle",
-                                                            "text",
-                                                            "href",
-                                                            "type",
-                                                            "target",
-                                                            "iconKey",
-                                                            "iconUrl",
-                                                            "iconUrlDark",
-                                                            "image",
-                                                            "imageDark",
-                                                            "group",
-                                                            "groupOrder",
-                                                            "isFlag",
-                                                            "external",
-                                                            "isInternal",
-                                                            "enabled",
-                                                            "showOnHome",
-                                                            "showInNavbar",
-                                                            "surfaces",
-                                                            "subCategories",
-                                                            "sortOrder",
-                                                            "isCustom"
-                                                        ]
-                                                    }
-                                                },
-                                                "version": {
-                                                    "type": "integer"
-                                                }
-                                            },
-                                            "required": [
-                                                "navbarTopCount",
-                                                "useSeparateNavbarOrder",
-                                                "navbarOrder",
-                                                "groups",
-                                                "items",
-                                                "version"
-                                            ]
                                         }
                                     },
                                     "required": [
                                         "data",
-                                        "meta",
-                                        "status",
-                                        "navigation"
+                                        "meta"
                                     ]
                                 }
                             }
                         }
                     },
-                    "302": {
-                        "description": "",
-                        "headers": {
-                            "Location": {
-                                "required": true,
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
                                 "schema": {
-                                    "type": "string"
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
                                 }
                             }
                         }
@@ -40957,7 +41023,12 @@
                     "401": {
                         "$ref": "#/components/responses/AuthenticationException"
                     }
-                }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ]
             }
         },
         "/v1/admin/site-popup": {
@@ -41009,10 +41080,34 @@
                             }
                         }
                     },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
                     "401": {
                         "$ref": "#/components/responses/AuthenticationException"
                     }
-                }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ]
             },
             "put": {
                 "operationId": "v1.admin.site-popup.update",
@@ -41064,17 +41159,6 @@
                     }
                 },
                 "responses": {
-                    "302": {
-                        "description": "",
-                        "headers": {
-                            "Location": {
-                                "required": true,
-                                "schema": {
-                                    "type": "string"
-                                }
-                            }
-                        }
-                    },
                     "200": {
                         "description": "",
                         "content": {
@@ -41137,13 +41221,37 @@
                             }
                         }
                     },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
                     "422": {
                         "$ref": "#/components/responses/ValidationException"
                     },
                     "401": {
                         "$ref": "#/components/responses/AuthenticationException"
                     }
-                }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ]
             }
         },
         "/v1/admin/syofficial/categories": {
@@ -41192,17 +41300,6 @@
                     }
                 },
                 "responses": {
-                    "302": {
-                        "description": "",
-                        "headers": {
-                            "Location": {
-                                "required": true,
-                                "schema": {
-                                    "type": "string"
-                                }
-                            }
-                        }
-                    },
                     "201": {
                         "description": "",
                         "content": {
@@ -41240,13 +41337,37 @@
                             }
                         }
                     },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
                     "422": {
                         "$ref": "#/components/responses/ValidationException"
                     },
                     "401": {
                         "$ref": "#/components/responses/AuthenticationException"
                     }
-                }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ]
             }
         },
         "/v1/admin/syofficial/categories/reorder": {
@@ -41290,17 +41411,6 @@
                     }
                 },
                 "responses": {
-                    "302": {
-                        "description": "",
-                        "headers": {
-                            "Location": {
-                                "required": true,
-                                "schema": {
-                                    "type": "string"
-                                }
-                            }
-                        }
-                    },
                     "200": {
                         "description": "",
                         "content": {
@@ -41331,13 +41441,37 @@
                             }
                         }
                     },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
                     "422": {
                         "$ref": "#/components/responses/ValidationException"
                     },
                     "401": {
                         "$ref": "#/components/responses/AuthenticationException"
                     }
-                }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ]
             }
         },
         "/v1/admin/syofficial/categories/{id}": {
@@ -41391,17 +41525,6 @@
                     }
                 },
                 "responses": {
-                    "302": {
-                        "description": "",
-                        "headers": {
-                            "Location": {
-                                "required": true,
-                                "schema": {
-                                    "type": "string"
-                                }
-                            }
-                        }
-                    },
                     "200": {
                         "description": "",
                         "content": {
@@ -41432,13 +41555,37 @@
                             }
                         }
                     },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
                     "422": {
                         "$ref": "#/components/responses/ValidationException"
                     },
                     "401": {
                         "$ref": "#/components/responses/AuthenticationException"
                     }
-                }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ]
             },
             "delete": {
                 "operationId": "v1.admin.syofficial.categories.destroy",
@@ -41456,17 +41603,6 @@
                     }
                 ],
                 "responses": {
-                    "302": {
-                        "description": "",
-                        "headers": {
-                            "Location": {
-                                "required": true,
-                                "schema": {
-                                    "type": "string"
-                                }
-                            }
-                        }
-                    },
                     "200": {
                         "description": "",
                         "content": {
@@ -41497,10 +41633,34 @@
                             }
                         }
                     },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
                     "401": {
                         "$ref": "#/components/responses/AuthenticationException"
                     }
-                }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ]
             }
         },
         "/v1/admin/syofficial/entities": {
@@ -41581,17 +41741,6 @@
                     }
                 },
                 "responses": {
-                    "302": {
-                        "description": "",
-                        "headers": {
-                            "Location": {
-                                "required": true,
-                                "schema": {
-                                    "type": "string"
-                                }
-                            }
-                        }
-                    },
                     "201": {
                         "description": "",
                         "content": {
@@ -41622,13 +41771,37 @@
                             }
                         }
                     },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
                     "422": {
                         "$ref": "#/components/responses/ValidationException"
                     },
                     "401": {
                         "$ref": "#/components/responses/AuthenticationException"
                     }
-                }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ]
             }
         },
         "/v1/admin/syofficial/entities/reorder": {
@@ -41672,17 +41845,6 @@
                     }
                 },
                 "responses": {
-                    "302": {
-                        "description": "",
-                        "headers": {
-                            "Location": {
-                                "required": true,
-                                "schema": {
-                                    "type": "string"
-                                }
-                            }
-                        }
-                    },
                     "200": {
                         "description": "",
                         "content": {
@@ -41713,13 +41875,37 @@
                             }
                         }
                     },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
                     "422": {
                         "$ref": "#/components/responses/ValidationException"
                     },
                     "401": {
                         "$ref": "#/components/responses/AuthenticationException"
                     }
-                }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ]
             }
         },
         "/v1/admin/syofficial/entities/{id}": {
@@ -41805,17 +41991,6 @@
                     }
                 },
                 "responses": {
-                    "302": {
-                        "description": "",
-                        "headers": {
-                            "Location": {
-                                "required": true,
-                                "schema": {
-                                    "type": "string"
-                                }
-                            }
-                        }
-                    },
                     "200": {
                         "description": "",
                         "content": {
@@ -41846,13 +42021,37 @@
                             }
                         }
                     },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
                     "422": {
                         "$ref": "#/components/responses/ValidationException"
                     },
                     "401": {
                         "$ref": "#/components/responses/AuthenticationException"
                     }
-                }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ]
             },
             "delete": {
                 "operationId": "v1.admin.syofficial.entities.destroy",
@@ -41870,17 +42069,6 @@
                     }
                 ],
                 "responses": {
-                    "302": {
-                        "description": "",
-                        "headers": {
-                            "Location": {
-                                "required": true,
-                                "schema": {
-                                    "type": "string"
-                                }
-                            }
-                        }
-                    },
                     "200": {
                         "description": "",
                         "content": {
@@ -41911,10 +42099,34 @@
                             }
                         }
                     },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
                     "401": {
                         "$ref": "#/components/responses/AuthenticationException"
                     }
-                }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ]
             }
         },
         "/v1/syofficial": {

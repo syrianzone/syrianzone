@@ -183,9 +183,8 @@ test('admin can delete a category and character even when referenced by active o
 
     // Deleting a single character referenced by games succeeds without FK error
     $this->actingAs($admin)
-        ->from('/admin/guesswho')
-        ->delete("/api/v1/admin/guesswho/characters/{$characterIds[0]}")
-        ->assertRedirect('/admin/guesswho');
+        ->deleteJson("/api/v1/admin/guesswho/characters/{$characterIds[0]}")
+        ->assertOk();
 
     expect(GuessWhoCharacter::find($characterIds[0]))->toBeNull();
     expect($room->fresh()->player_1_character_id)->toBeNull();
@@ -193,9 +192,8 @@ test('admin can delete a category and character even when referenced by active o
 
     // Deleting the entire category succeeds even when remaining characters are referenced by games
     $this->actingAs($admin)
-        ->from('/admin/guesswho')
-        ->delete("/api/v1/admin/guesswho/categories/{$categoryId}")
-        ->assertRedirect('/admin/guesswho');
+        ->deleteJson("/api/v1/admin/guesswho/categories/{$categoryId}")
+        ->assertOk();
 
     expect(GuessWhoCategory::find($categoryId))->toBeNull();
     expect(GuessWhoCharacter::where('category_id', $categoryId)->count())->toBe(0);

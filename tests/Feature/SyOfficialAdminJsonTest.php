@@ -76,11 +76,13 @@ it('answers a validation failure as a 422 with field errors', function () {
         ->assertJsonValidationErrors(['id', 'label_en']);
 });
 
-it('still redirects an Inertia form post', function () {
+it('answers a form post with the envelope too', function () {
     $this->actingAs($this->admin)
         ->withHeaders(['X-Inertia' => 'true'])
-        ->post("{$this->base}/categories", ['id' => 'embassies', 'label_ar' => 'السفارات', 'label_en' => 'Embassies'])
-        ->assertRedirect();
+        ->post("{$this->base}/categories", ['id' => 'consulates', 'label_ar' => 'القنصليات', 'label_en' => 'Consulates'])
+        ->assertSuccessful()
+        ->assertJsonPath('data.id', 'consulates')
+        ->assertJsonPath('meta.message', 'تم إضافة الفئة بنجاح');
 });
 
 it('returns a Phonebook category as data too, since the shared category dialog writes both', function () {

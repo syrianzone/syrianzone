@@ -7,7 +7,6 @@ use App\Services\Directories\DirectorySuggestionService;
 use App\Services\Phonebook\PhonebookDirectoryService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Symfony\Component\HttpFoundation\RedirectResponse;
 
 /**
  * HTTP adapter for the phonebook admin.
@@ -33,7 +32,7 @@ class PhonebookAdminController extends Controller
         ]);
     }
 
-    public function storeCategory(Request $request): JsonResponse|RedirectResponse
+    public function storeCategory(Request $request): JsonResponse
     {
         $validated = $request->validate([
             'id' => 'required|string|max:64|unique:phonebook_categories,id|alpha_dash',
@@ -45,10 +44,10 @@ class PhonebookAdminController extends Controller
 
         // fresh(): the row as stored, with the columns this request left to
         // their database defaults (icon).
-        return $this->done($request, 'تم إضافة الفئة بنجاح', $this->directory->createCategory($validated)->fresh(), 201);
+        return $this->done('تم إضافة الفئة بنجاح', $this->directory->createCategory($validated)->fresh(), 201);
     }
 
-    public function updateCategory(Request $request, string $id): JsonResponse|RedirectResponse
+    public function updateCategory(Request $request, string $id): JsonResponse
     {
         $validated = $request->validate([
             'label_ar' => 'required|string|max:255',
@@ -57,17 +56,17 @@ class PhonebookAdminController extends Controller
             'is_active' => 'boolean',
         ]);
 
-        return $this->done($request, 'تم تحديث الفئة بنجاح', $this->directory->updateCategory($id, $validated));
+        return $this->done('تم تحديث الفئة بنجاح', $this->directory->updateCategory($id, $validated));
     }
 
-    public function destroyCategory(Request $request, string $id): JsonResponse|RedirectResponse
+    public function destroyCategory(Request $request, string $id): JsonResponse
     {
         $this->directory->deleteCategory($id);
 
-        return $this->done($request, 'تم حذف الفئة بنجاح');
+        return $this->done('تم حذف الفئة بنجاح');
     }
 
-    public function storeEntry(Request $request): JsonResponse|RedirectResponse
+    public function storeEntry(Request $request): JsonResponse
     {
         $validated = $request->validate([
             'id' => 'nullable|string|max:128|unique:phonebook_entries,id|alpha_dash',
@@ -81,13 +80,13 @@ class PhonebookAdminController extends Controller
         ]);
 
         // fresh(): the row as stored, defaults included.
-        return $this->done($request, 'تم إضافة الرقم بنجاح', $this->directory->createEntry($validated)->fresh(), 201);
+        return $this->done('تم إضافة الرقم بنجاح', $this->directory->createEntry($validated)->fresh(), 201);
     }
 
     /**
      * Registered for both POST and PUT, matching the other two directories.
      */
-    public function updateEntry(Request $request, string $id): JsonResponse|RedirectResponse
+    public function updateEntry(Request $request, string $id): JsonResponse
     {
         $validated = $request->validate([
             'category_id' => 'required|exists:phonebook_categories,id',
@@ -99,24 +98,24 @@ class PhonebookAdminController extends Controller
             'is_active' => 'boolean',
         ]);
 
-        return $this->done($request, 'تم تحديث البيانات بنجاح', $this->directory->updateEntry($id, $validated));
+        return $this->done('تم تحديث البيانات بنجاح', $this->directory->updateEntry($id, $validated));
     }
 
-    public function toggleEntryActive(Request $request, string $id): JsonResponse|RedirectResponse
+    public function toggleEntryActive(Request $request, string $id): JsonResponse
     {
         $entry = $this->directory->toggleEntryActive($id);
 
-        return $this->done($request, $entry->is_active ? 'تم إظهار الرقم بنجاح' : 'تم إخفاء الرقم بنجاح', $entry);
+        return $this->done($entry->is_active ? 'تم إظهار الرقم بنجاح' : 'تم إخفاء الرقم بنجاح', $entry);
     }
 
-    public function destroyEntry(Request $request, string $id): JsonResponse|RedirectResponse
+    public function destroyEntry(Request $request, string $id): JsonResponse
     {
         $this->directory->deleteEntry($id);
 
-        return $this->done($request, 'تم حذف الرقم بنجاح');
+        return $this->done('تم حذف الرقم بنجاح');
     }
 
-    public function reorderCategories(Request $request): JsonResponse|RedirectResponse
+    public function reorderCategories(Request $request): JsonResponse
     {
         $validated = $request->validate([
             'orders' => 'required|array',
@@ -126,10 +125,10 @@ class PhonebookAdminController extends Controller
 
         $this->directory->reorderCategories($validated['orders']);
 
-        return $this->done($request, 'تم إعادة الترتيب بنجاح');
+        return $this->done('تم إعادة الترتيب بنجاح');
     }
 
-    public function reorderEntries(Request $request): JsonResponse|RedirectResponse
+    public function reorderEntries(Request $request): JsonResponse
     {
         $validated = $request->validate([
             'orders' => 'required|array',
@@ -139,6 +138,6 @@ class PhonebookAdminController extends Controller
 
         $this->directory->reorderEntries($validated['orders']);
 
-        return $this->done($request, 'تم إعادة الترتيب بنجاح');
+        return $this->done('تم إعادة الترتيب بنجاح');
     }
 }

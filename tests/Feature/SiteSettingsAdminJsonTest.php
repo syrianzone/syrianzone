@@ -7,8 +7,8 @@
 |
 | The admin pages save through the JSON client: the saved setting is `data`
 | and the confirmation is `meta.message`. Navigation's JSON answer used to
-| be {status, navigation}; those keys stay beside `data` for one release.
-| An Inertia form post still gets its redirect until the routes move.
+| be {status, navigation}; those keys were kept for one release and are gone
+| now, and so is the redirect an Inertia form post used to get.
 |
 */
 
@@ -32,13 +32,13 @@ it('answers a bad popup with field errors', function () {
         ->assertJsonValidationErrors(['description', 'link']);
 });
 
-it('returns the saved navigation as data, with the old keys beside it', function () {
+it('returns the saved navigation as data, without the old keys beside it', function () {
     $res = $this->actingAs($this->admin)->putJson('/api/v1/admin/navigation', ['reset' => true])->assertOk();
 
     expect($res->json('data.items'))->toBeArray()->not->toBeEmpty()
         ->and($res->json('meta.message'))->toBe('تمت استعادة الترتيب الافتراضي للأقسام والقوائم')
-        ->and($res->json('status'))->toBe('ok')
-        ->and($res->json('navigation'))->toBe($res->json('data'));
+        ->and($res->json())->not->toHaveKey('status')
+        ->and($res->json())->not->toHaveKey('navigation');
     assertMatchesContract($res, 'PUT', '/v1/admin/navigation');
 });
 
@@ -61,9 +61,10 @@ it('answers a saved navigation, merged over the built-in tools, in the documente
     assertMatchesContract($public, 'GET', '/v1/navigation');
 });
 
-it('still redirects an Inertia form post', function () {
+it('answers a form post with the envelope too', function () {
     $this->actingAs($this->admin)
         ->withHeaders(['X-Inertia' => 'true'])
         ->put('/api/v1/admin/navigation', ['reset' => true])
-        ->assertRedirect();
+        ->assertOk()
+        ->assertJsonStructure(['data' => ['items'], 'meta' => ['message']]);
 });

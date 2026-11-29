@@ -56,7 +56,7 @@ test('admin can create, toggle active state, and delete phonebook entries', func
             'is_active' => true,
         ]);
 
-    $response->assertRedirect();
+    $response->assertSuccessful();
     $this->assertDatabaseHas('phonebook_entries', [
         'id' => 'test_entry_123',
         'number' => '123456',
@@ -67,7 +67,7 @@ test('admin can create, toggle active state, and delete phonebook entries', func
     $toggleResponse = $this->withoutMiddleware(AutoLoginDevUser::class)
         ->actingAs($superadmin)
         ->post('/api/v1/admin/phonebook/entries/test_entry_123/toggle');
-    $toggleResponse->assertRedirect();
+    $toggleResponse->assertSuccessful();
 
     $this->assertDatabaseHas('phonebook_entries', [
         'id' => 'test_entry_123',
@@ -162,7 +162,7 @@ test('two entries created without an id get distinct generated ids', function ()
         $this->withoutMiddleware(AutoLoginDevUser::class)
             ->actingAs($superadmin)
             ->post('/api/v1/admin/phonebook/entries', $payload)
-            ->assertRedirect();
+            ->assertSuccessful();
     }
 
     $ids = PhonebookEntry::query()->pluck('id');

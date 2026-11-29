@@ -2901,8 +2901,7 @@ export interface paths {
         get: operations["v1.admin.navigation.show"];
         /**
          * Save the navigation (or restore the defaults with `reset` or an empty
-         *     `items`), answering with the saved navigation. An Inertia form post
-         *     is redirected back instead
+         *     `items`), answering with the saved navigation
          */
         put: operations["v1.admin.navigation.update"];
         post?: never;
@@ -7459,15 +7458,20 @@ export interface operations {
                     };
                 };
             };
-            302: {
-                headers: {
-                    Location: string;
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
             401: components["responses"]["AuthenticationException"];
             422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "v1.admin.govapps.reorder": {
@@ -7502,15 +7506,20 @@ export interface operations {
                     };
                 };
             };
-            302: {
-                headers: {
-                    Location: string;
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
             401: components["responses"]["AuthenticationException"];
             422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "v1.admin.govapps.update": {
@@ -7572,15 +7581,20 @@ export interface operations {
                     };
                 };
             };
-            302: {
-                headers: {
-                    Location: string;
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
             401: components["responses"]["AuthenticationException"];
             422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "v1.admin.govapps.destroy": {
@@ -7608,14 +7622,19 @@ export interface operations {
                     };
                 };
             };
-            302: {
+            401: components["responses"]["AuthenticationException"];
+            /** @description Too many requests */
+            429: {
                 headers: {
-                    Location: string;
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
             };
-            401: components["responses"]["AuthenticationException"];
         };
     };
     "v1.govapps.index": {
@@ -11148,15 +11167,20 @@ export interface operations {
                     };
                 };
             };
-            302: {
-                headers: {
-                    Location: string;
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
             401: components["responses"]["AuthenticationException"];
             422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "v1.admin.guesswho.categories.update": {
@@ -11193,15 +11217,20 @@ export interface operations {
                     };
                 };
             };
-            302: {
-                headers: {
-                    Location: string;
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
             401: components["responses"]["AuthenticationException"];
             422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "v1.admin.guesswho.categories.destroy": {
@@ -11229,14 +11258,19 @@ export interface operations {
                     };
                 };
             };
-            302: {
+            401: components["responses"]["AuthenticationException"];
+            /** @description Too many requests */
+            429: {
                 headers: {
-                    Location: string;
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
             };
-            401: components["responses"]["AuthenticationException"];
         };
     };
     "v1.admin.guesswho.characters.store": {
@@ -11290,15 +11324,20 @@ export interface operations {
                     };
                 };
             };
-            302: {
-                headers: {
-                    Location: string;
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
             401: components["responses"]["AuthenticationException"];
             422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "v1.admin.guesswho.characters.update": {
@@ -11354,15 +11393,20 @@ export interface operations {
                     };
                 };
             };
-            302: {
-                headers: {
-                    Location: string;
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
             401: components["responses"]["AuthenticationException"];
             422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "v1.admin.guesswho.characters.destroy": {
@@ -11390,14 +11434,19 @@ export interface operations {
                     };
                 };
             };
-            302: {
+            401: components["responses"]["AuthenticationException"];
+            /** @description Too many requests */
+            429: {
                 headers: {
-                    Location: string;
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
             };
-            401: components["responses"]["AuthenticationException"];
         };
     };
     "v1.hotels.map": {
@@ -12292,15 +12341,20 @@ export interface operations {
                     };
                 };
             };
-            302: {
-                headers: {
-                    Location: string;
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
             401: components["responses"]["AuthenticationException"];
             422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "v1.admin.phonebook.categories.reorder": {
@@ -12335,15 +12389,20 @@ export interface operations {
                     };
                 };
             };
-            302: {
-                headers: {
-                    Location: string;
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
             401: components["responses"]["AuthenticationException"];
             422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "v1.admin.phonebook.categories.update": {
@@ -12380,15 +12439,20 @@ export interface operations {
                     };
                 };
             };
-            302: {
-                headers: {
-                    Location: string;
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
             401: components["responses"]["AuthenticationException"];
             422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "v1.admin.phonebook.categories.destroy": {
@@ -12416,14 +12480,19 @@ export interface operations {
                     };
                 };
             };
-            302: {
+            401: components["responses"]["AuthenticationException"];
+            /** @description Too many requests */
+            429: {
                 headers: {
-                    Location: string;
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
             };
-            401: components["responses"]["AuthenticationException"];
         };
     };
     "v1.admin.phonebook.entries.store": {
@@ -12463,15 +12532,20 @@ export interface operations {
                     };
                 };
             };
-            302: {
-                headers: {
-                    Location: string;
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
             401: components["responses"]["AuthenticationException"];
             422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "v1.admin.phonebook.entries.reorder": {
@@ -12506,15 +12580,20 @@ export interface operations {
                     };
                 };
             };
-            302: {
-                headers: {
-                    Location: string;
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
             401: components["responses"]["AuthenticationException"];
             422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "v1.admin.phonebook.entries.update": {
@@ -12555,15 +12634,20 @@ export interface operations {
                     };
                 };
             };
-            302: {
-                headers: {
-                    Location: string;
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
             401: components["responses"]["AuthenticationException"];
             422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "v1.admin.phonebook.entries.destroy": {
@@ -12591,14 +12675,19 @@ export interface operations {
                     };
                 };
             };
-            302: {
+            401: components["responses"]["AuthenticationException"];
+            /** @description Too many requests */
+            429: {
                 headers: {
-                    Location: string;
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
             };
-            401: components["responses"]["AuthenticationException"];
         };
     };
     "v1.admin.phonebook.entries.toggle": {
@@ -12626,14 +12715,19 @@ export interface operations {
                     };
                 };
             };
-            302: {
+            401: components["responses"]["AuthenticationException"];
+            /** @description Too many requests */
+            429: {
                 headers: {
-                    Location: string;
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
             };
-            401: components["responses"]["AuthenticationException"];
         };
     };
     "v1.phonebook.index": {
@@ -17509,67 +17603,23 @@ export interface operations {
                         meta: {
                             message: string;
                         };
-                        /** @constant */
-                        status: "ok";
-                        navigation: {
-                            navbarTopCount: number;
-                            useSeparateNavbarOrder: boolean;
-                            navbarOrder: string[];
-                            groups: {
-                                id: string;
-                                title: string;
-                            }[];
-                            items: {
-                                id: string;
-                                title: string;
-                                subtitle: string;
-                                text: string;
-                                href: string;
-                                type: string;
-                                target: string;
-                                iconKey: string | null;
-                                iconUrl: string | null;
-                                iconUrlDark: string | null;
-                                image: string | null;
-                                imageDark: string | null;
-                                group: string | null;
-                                groupOrder: number | null;
-                                isFlag: boolean;
-                                external: boolean;
-                                isInternal: boolean;
-                                enabled: boolean;
-                                showOnHome: boolean;
-                                showInNavbar: boolean;
-                                surfaces: string[];
-                                subCategories: {
-                                    id: string;
-                                    title: string;
-                                    subtitle: string;
-                                    href: string;
-                                    /** @enum {string} */
-                                    type: "native" | "web" | "external";
-                                    target: string;
-                                    iconKey: string | null;
-                                    iconUrl: string | null;
-                                    iconUrlDark: string | null;
-                                }[];
-                                sortOrder: number;
-                                isCustom: boolean;
-                            }[];
-                            version: number;
-                        };
                     };
                 };
             };
-            302: {
-                headers: {
-                    Location: string;
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
             401: components["responses"]["AuthenticationException"];
             422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "v1.admin.site-popup.show": {
@@ -17598,6 +17648,18 @@ export interface operations {
                 };
             };
             401: components["responses"]["AuthenticationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "v1.admin.site-popup.update": {
@@ -17643,15 +17705,20 @@ export interface operations {
                     };
                 };
             };
-            302: {
-                headers: {
-                    Location: string;
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
             401: components["responses"]["AuthenticationException"];
             422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "v1.admin.syofficial.categories.store": {
@@ -17687,15 +17754,20 @@ export interface operations {
                     };
                 };
             };
-            302: {
-                headers: {
-                    Location: string;
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
             401: components["responses"]["AuthenticationException"];
             422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "v1.admin.syofficial.categories.reorder": {
@@ -17730,15 +17802,20 @@ export interface operations {
                     };
                 };
             };
-            302: {
-                headers: {
-                    Location: string;
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
             401: components["responses"]["AuthenticationException"];
             422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "v1.admin.syofficial.categories.update": {
@@ -17775,15 +17852,20 @@ export interface operations {
                     };
                 };
             };
-            302: {
-                headers: {
-                    Location: string;
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
             401: components["responses"]["AuthenticationException"];
             422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "v1.admin.syofficial.categories.destroy": {
@@ -17811,14 +17893,19 @@ export interface operations {
                     };
                 };
             };
-            302: {
+            401: components["responses"]["AuthenticationException"];
+            /** @description Too many requests */
+            429: {
                 headers: {
-                    Location: string;
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
             };
-            401: components["responses"]["AuthenticationException"];
         };
     };
     "v1.admin.syofficial.entities.store": {
@@ -17863,15 +17950,20 @@ export interface operations {
                     };
                 };
             };
-            302: {
-                headers: {
-                    Location: string;
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
             401: components["responses"]["AuthenticationException"];
             422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "v1.admin.syofficial.entities.reorder": {
@@ -17906,15 +17998,20 @@ export interface operations {
                     };
                 };
             };
-            302: {
-                headers: {
-                    Location: string;
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
             401: components["responses"]["AuthenticationException"];
             422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "v1.admin.syofficial.entities.update": {
@@ -17959,15 +18056,20 @@ export interface operations {
                     };
                 };
             };
-            302: {
-                headers: {
-                    Location: string;
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
             401: components["responses"]["AuthenticationException"];
             422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "v1.admin.syofficial.entities.destroy": {
@@ -17995,14 +18097,19 @@ export interface operations {
                     };
                 };
             };
-            302: {
+            401: components["responses"]["AuthenticationException"];
+            /** @description Too many requests */
+            429: {
                 headers: {
-                    Location: string;
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
             };
-            401: components["responses"]["AuthenticationException"];
         };
     };
     "v1.syofficial.index": {

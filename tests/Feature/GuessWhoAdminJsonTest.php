@@ -11,8 +11,8 @@ use Illuminate\Support\Facades\Storage;
 |--------------------------------------------------------------------------
 |
 | Same contract as the other admin areas (AnswersAdminWrites): what was
-| written as `data`, the confirmation as `meta.message`, a 422 with field
-| errors on bad input, and a redirect for an Inertia form post.
+| written as `data`, the confirmation as `meta.message`, and a 422 with field
+| errors on bad input. A form post (no JSON Accept header) gets the same JSON.
 |
 */
 
@@ -87,14 +87,14 @@ it('answers a character with every attribute cleared as an empty object, not a l
     assertMatchesContract($res, 'PUT', '/v1/admin/guesswho/characters/{id}');
 });
 
-it('answers bad input with field errors, and an Inertia post with a redirect', function () {
+it('answers bad input with field errors, and a form post with the envelope too', function () {
     $this->actingAs($this->admin)->postJson('/api/v1/admin/guesswho/categories', ['name_ar' => 'بلا رابط'])
         ->assertUnprocessable()
         ->assertJsonValidationErrors(['name_en', 'slug']);
 
     $this->actingAs($this->admin)->withHeaders(['X-Inertia' => 'true'])
         ->post('/api/v1/admin/guesswho/categories', ['name_ar' => 'علماء', 'name_en' => 'Scientists', 'slug' => 'scientists'])
-        ->assertRedirect();
+        ->assertSuccessful()->assertJsonStructure(['data', 'meta' => ['message']]);
 });
 
 it('accepts traits only as a keyed map of strings', function () {

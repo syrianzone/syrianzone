@@ -30119,7 +30119,9 @@
                                                 },
                                                 "relatedPromiseIds": {
                                                     "type": "array",
-                                                    "items": {}
+                                                    "items": {
+                                                        "type": "string"
+                                                    }
                                                 },
                                                 "targetValue": {
                                                     "type": [
@@ -30816,7 +30818,9 @@
                                                 },
                                                 "relatedPromiseIds": {
                                                     "type": "array",
-                                                    "items": {}
+                                                    "items": {
+                                                        "type": "string"
+                                                    }
                                                 },
                                                 "targetValue": {
                                                     "type": [
@@ -31339,7 +31343,9 @@
                                                 },
                                                 "relatedPromiseIds": {
                                                     "type": "array",
-                                                    "items": {}
+                                                    "items": {
+                                                        "type": "string"
+                                                    }
                                                 },
                                                 "targetValue": {
                                                     "type": [
@@ -31763,7 +31769,9 @@
                                                 },
                                                 "relatedPromiseIds": {
                                                     "type": "array",
-                                                    "items": {}
+                                                    "items": {
+                                                        "type": "string"
+                                                    }
                                                 },
                                                 "targetValue": {
                                                     "type": [
@@ -32235,7 +32243,9 @@
                                                 },
                                                 "relatedPromiseIds": {
                                                     "type": "array",
-                                                    "items": {}
+                                                    "items": {
+                                                        "type": "string"
+                                                    }
                                                 },
                                                 "targetValue": {
                                                     "type": [
@@ -32710,7 +32720,9 @@
                                                 },
                                                 "relatedPromiseIds": {
                                                     "type": "array",
-                                                    "items": {}
+                                                    "items": {
+                                                        "type": "string"
+                                                    }
                                                 },
                                                 "targetValue": {
                                                     "type": [
@@ -33134,7 +33146,9 @@
                                                 },
                                                 "relatedPromiseIds": {
                                                     "type": "array",
-                                                    "items": {}
+                                                    "items": {
+                                                        "type": "string"
+                                                    }
                                                 },
                                                 "targetValue": {
                                                     "type": [
@@ -33547,7 +33561,9 @@
                                                 },
                                                 "relatedPromiseIds": {
                                                     "type": "array",
-                                                    "items": {}
+                                                    "items": {
+                                                        "type": "string"
+                                                    }
                                                 },
                                                 "targetValue": {
                                                     "type": [
@@ -33960,7 +33976,9 @@
                                                 },
                                                 "relatedPromiseIds": {
                                                     "type": "array",
-                                                    "items": {}
+                                                    "items": {
+                                                        "type": "string"
+                                                    }
                                                 },
                                                 "targetValue": {
                                                     "type": [
@@ -34391,7 +34409,9 @@
                                                 },
                                                 "relatedPromiseIds": {
                                                     "type": "array",
-                                                    "items": {}
+                                                    "items": {
+                                                        "type": "string"
+                                                    }
                                                 },
                                                 "targetValue": {
                                                     "type": [
@@ -44153,7 +44173,9 @@
                                                 },
                                                 "effective_permissions": {
                                                     "type": "array",
-                                                    "items": {}
+                                                    "items": {
+                                                        "type": "string"
+                                                    }
                                                 },
                                                 "permission_scopes": {
                                                     "type": [
@@ -44359,7 +44381,9 @@
                                                 },
                                                 "effective_permissions": {
                                                     "type": "array",
-                                                    "items": {}
+                                                    "items": {
+                                                        "type": "string"
+                                                    }
                                                 },
                                                 "permission_scopes": {
                                                     "type": [
@@ -44620,7 +44644,9 @@
                                                 },
                                                 "effective_permissions": {
                                                     "type": "array",
-                                                    "items": {}
+                                                    "items": {
+                                                        "type": "string"
+                                                    }
                                                 },
                                                 "permission_scopes": {
                                                     "type": [

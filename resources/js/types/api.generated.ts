@@ -14569,7 +14569,7 @@ export interface operations {
                             originalDeadlineDate: string | null;
                             originalDeadlineWording: string | null;
                             postponedCount: number;
-                            relatedPromiseIds: unknown[];
+                            relatedPromiseIds: string[];
                             targetValue: number | null;
                             targetUnit: string | null;
                             baselineValue: number | null;
@@ -14722,7 +14722,7 @@ export interface operations {
                             originalDeadlineDate: string | null;
                             originalDeadlineWording: string | null;
                             postponedCount: number;
-                            relatedPromiseIds: unknown[];
+                            relatedPromiseIds: string[];
                             targetValue: number | null;
                             targetUnit: string | null;
                             baselineValue: number | null;
@@ -14873,7 +14873,7 @@ export interface operations {
                             originalDeadlineDate: string | null;
                             originalDeadlineWording: string | null;
                             postponedCount: number;
-                            relatedPromiseIds: unknown[];
+                            relatedPromiseIds: string[];
                             targetValue: number | null;
                             targetUnit: string | null;
                             baselineValue: number | null;
@@ -14976,7 +14976,7 @@ export interface operations {
                             originalDeadlineDate: string | null;
                             originalDeadlineWording: string | null;
                             postponedCount: number;
-                            relatedPromiseIds: unknown[];
+                            relatedPromiseIds: string[];
                             targetValue: number | null;
                             targetUnit: string | null;
                             baselineValue: number | null;
@@ -15093,7 +15093,7 @@ export interface operations {
                             originalDeadlineDate: string | null;
                             originalDeadlineWording: string | null;
                             postponedCount: number;
-                            relatedPromiseIds: unknown[];
+                            relatedPromiseIds: string[];
                             targetValue: number | null;
                             targetUnit: string | null;
                             baselineValue: number | null;
@@ -15210,7 +15210,7 @@ export interface operations {
                             originalDeadlineDate: string | null;
                             originalDeadlineWording: string | null;
                             postponedCount: number;
-                            relatedPromiseIds: unknown[];
+                            relatedPromiseIds: string[];
                             targetValue: number | null;
                             targetUnit: string | null;
                             baselineValue: number | null;
@@ -15313,7 +15313,7 @@ export interface operations {
                             originalDeadlineDate: string | null;
                             originalDeadlineWording: string | null;
                             postponedCount: number;
-                            relatedPromiseIds: unknown[];
+                            relatedPromiseIds: string[];
                             targetValue: number | null;
                             targetUnit: string | null;
                             baselineValue: number | null;
@@ -15414,7 +15414,7 @@ export interface operations {
                             originalDeadlineDate: string | null;
                             originalDeadlineWording: string | null;
                             postponedCount: number;
-                            relatedPromiseIds: unknown[];
+                            relatedPromiseIds: string[];
                             targetValue: number | null;
                             targetUnit: string | null;
                             baselineValue: number | null;
@@ -15515,7 +15515,7 @@ export interface operations {
                             originalDeadlineDate: string | null;
                             originalDeadlineWording: string | null;
                             postponedCount: number;
-                            relatedPromiseIds: unknown[];
+                            relatedPromiseIds: string[];
                             targetValue: number | null;
                             targetUnit: string | null;
                             baselineValue: number | null;
@@ -15622,7 +15622,7 @@ export interface operations {
                             originalDeadlineDate: string | null;
                             originalDeadlineWording: string | null;
                             postponedCount: number;
-                            relatedPromiseIds: unknown[];
+                            relatedPromiseIds: string[];
                             targetValue: number | null;
                             targetUnit: string | null;
                             baselineValue: number | null;
@@ -19293,7 +19293,7 @@ export interface operations {
                             is_banned: boolean;
                             avatar_url: string | null;
                             permissions: unknown[];
-                            effective_permissions: unknown[];
+                            effective_permissions: string[];
                             permission_scopes: {
                                 [key: string]: string[];
                             } | null;
@@ -19362,7 +19362,7 @@ export interface operations {
                             is_banned: boolean;
                             avatar_url: string | null;
                             permissions: unknown[];
-                            effective_permissions: unknown[];
+                            effective_permissions: string[];
                             permission_scopes: {
                                 [key: string]: string[];
                             } | null;
@@ -19471,7 +19471,7 @@ export interface operations {
                             is_banned: boolean;
                             avatar_url: string | null;
                             permissions: unknown[];
-                            effective_permissions: unknown[];
+                            effective_permissions: string[];
                             permission_scopes: {
                                 [key: string]: string[];
                             } | null;

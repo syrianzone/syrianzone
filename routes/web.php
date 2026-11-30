@@ -42,6 +42,7 @@ use App\Http\Controllers\SitePopupAdminController;
 use App\Http\Controllers\SyOfficialAdminController;
 use App\Http\Controllers\SyOfficialController;
 use App\Models\City;
+use App\Http\Routing\GuessWhoRoutes;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
@@ -307,33 +308,10 @@ Route::get('/games/fakenews', [FakeNewsTestController::class, 'index']);
 Route::get('/guesswho', [GuessWhoController::class, 'index']);
 Route::get('/guesswho/room/{roomCode}', [GuessWhoController::class, 'showRoom']);
 
-// Guess Who JSON endpoints: one definition, mounted under the canonical
-// /api/v1/guesswho prefix (which owns the route names) and the older /guesswho
-// paths. Only the per-room paths differ: the canonical tree says rooms/actions,
-// the legacy one says room/action.
-$guessWhoRoutes = function (string $room, string $action, ?string $namePrefix): void {
-    $name = fn (string $suffix): ?string => $namePrefix === null ? null : $namePrefix.$suffix;
-
-    Route::post('/rooms', [GuessWhoController::class, 'createRoom'])
-        ->middleware('throttle:10,1')
-        ->name($name('rooms.store'));
-    Route::post("/{$room}/{roomCode}/join", [GuessWhoController::class, 'joinRoom'])
-        ->middleware('throttle:30,1')
-        ->name($name('rooms.join'));
-    // The game's own moves go over Reverb.
-    Route::post("/{$room}/{roomCode}/{$action}", [GuessWhoController::class, 'action'])
-        ->middleware('throttle:120,1')
-        ->name($name('rooms.actions.store'));
-    Route::get("/{$room}/{roomCode}/state", [GuessWhoController::class, 'state'])
-        ->middleware('throttle:60,1')
-        ->name($name('rooms.state'));
-    Route::post('/broadcasting/auth', [GuessWhoController::class, 'authenticateBroadcasting'])
-        ->middleware('throttle:30,1')
-        ->name($name('broadcasting.auth'));
-};
-
-Route::prefix('api/v1/guesswho')->group(fn () => $guessWhoRoutes('rooms', 'actions', 'api.v1.guesswho.'));
-Route::prefix('guesswho')->group(fn () => $guessWhoRoutes('room', 'action', null));
+// Guess Who JSON endpoints for the game page (the older /guesswho paths); the
+// canonical /api/v1/guesswho tree is mounted in routes/api.php. One definition
+// for both: App\Http\Routing\GuessWhoRoutes.
+Route::prefix('guesswho')->group(fn () => GuessWhoRoutes::register('room', 'action', null));
 
 Route::get('/transit', function () {
     return Inertia::render('Transit/Index', [

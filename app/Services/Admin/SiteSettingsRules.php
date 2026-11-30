@@ -9,6 +9,22 @@ namespace App\Services\Admin;
 final class SiteSettingsRules
 {
     /**
+     * A link a client will open: a path on this site (one leading `/`, so not
+     * the protocol-relative `//host`) or an http(s) URL. No other scheme
+     * (`javascript:`, `data:`) is stored: the mobile clients read the same
+     * navigation and do not neutralise one as React does. Control characters
+     * and backslashes are refused because browsers drop or rewrite them,
+     * turning `/\host` into `//host`.
+     */
+    private const LINK = ['nullable', 'string', 'max:2048', 'regex:~^(?:/(?!/)|https?://)~i', 'not_regex:~[\x00-\x1F\x7F\\\\]~'];
+
+    /**
+     * Where the apps send the visitor: a link as above, or the name of a
+     * native screen (`muslim_prayer`, `transit_map`).
+     */
+    private const TARGET = ['nullable', 'string', 'max:2048', 'regex:~^(?:/(?!/)|https?://|[A-Za-z0-9_-]+$)~i', 'not_regex:~[\x00-\x1F\x7F\\\\]~'];
+
+    /**
      * The whole navigation: its order, its items and their sub-categories.
      *
      * @return array<string, mixed>
@@ -25,14 +41,14 @@ final class SiteSettingsRules
             'items.*.title' => 'nullable|string|max:80',
             'items.*.text' => 'nullable|string|max:80',
             'items.*.subtitle' => 'nullable|string|max:200',
-            'items.*.href' => 'nullable|string|max:2048',
+            'items.*.href' => self::LINK,
             'items.*.type' => 'nullable|string|in:native,web,webview,internal,external',
-            'items.*.target' => 'nullable|string|max:2048',
+            'items.*.target' => self::TARGET,
             'items.*.iconKey' => 'nullable|string|max:50',
-            'items.*.iconUrl' => 'nullable|string|max:2048',
-            'items.*.iconUrlDark' => 'nullable|string|max:2048',
-            'items.*.image' => 'nullable|string|max:2048',
-            'items.*.imageDark' => 'nullable|string|max:2048',
+            'items.*.iconUrl' => self::LINK,
+            'items.*.iconUrlDark' => self::LINK,
+            'items.*.image' => self::LINK,
+            'items.*.imageDark' => self::LINK,
             'items.*.group' => 'nullable|string|max:50',
             'items.*.groupOrder' => 'nullable|integer|min:0|max:500',
             'items.*.isFlag' => 'nullable|boolean',
@@ -47,13 +63,34 @@ final class SiteSettingsRules
             'items.*.subCategories.*.id' => 'nullable|string|max:120',
             'items.*.subCategories.*.title' => 'required_with:items.*.subCategories|string|max:80',
             'items.*.subCategories.*.subtitle' => 'nullable|string|max:200',
-            'items.*.subCategories.*.href' => 'nullable|string|max:2048',
+            'items.*.subCategories.*.href' => self::LINK,
             'items.*.subCategories.*.type' => 'nullable|string|in:native,web,webview,internal,external',
-            'items.*.subCategories.*.target' => 'nullable|string|max:2048',
+            'items.*.subCategories.*.target' => self::TARGET,
             'items.*.subCategories.*.iconKey' => 'nullable|string|max:50',
-            'items.*.subCategories.*.iconUrl' => 'nullable|string|max:2048',
+            'items.*.subCategories.*.iconUrl' => self::LINK,
             'items.*.isCustom' => 'nullable|boolean',
         ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public static function navigationMessages(): array
+    {
+        $link = 'يجب أن يبدأ الرابط بـ / للروابط الداخلية أو https:// للروابط الخارجية.';
+        $target = 'يجب أن يكون الهدف رابطاً يبدأ بـ / أو https:// أو اسم شاشة في التطبيق.';
+
+        $messages = [];
+        foreach (['items.*.', 'items.*.subCategories.*.'] as $prefix) {
+            foreach (['href', 'iconUrl', 'iconUrlDark', 'image', 'imageDark'] as $field) {
+                $messages["{$prefix}{$field}.regex"] = $link;
+                $messages["{$prefix}{$field}.not_regex"] = $link;
+            }
+            $messages["{$prefix}target.regex"] = $target;
+            $messages["{$prefix}target.not_regex"] = $target;
+        }
+
+        return $messages;
     }
 
     /**

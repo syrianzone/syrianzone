@@ -217,7 +217,7 @@ Request and response shapes live in [api.md](api.md) and the generated [openapi.
 
 | Method | Path | Name | Handler | Guards |
 |---|---|---|---|---|
-| GET | `/api/v1/navigation` | `api.v1.navigation.show` | SiteNavigationAdminController@show | `throttle:60,1` |
+| GET | `/api/v1/navigation` | `api.v1.navigation.show` | SiteNavigationAdminController@show | `api_user`, `throttle:60,1` |
 
 ## API: /api/v1/phonebook
 

@@ -5,11 +5,14 @@ use App\Services\Sitemap\SitemapBuilder;
 use App\Support\Facts;
 use App\Support\Seo\Og\StaticCards;
 use App\Support\Seo\Pages;
+use Database\Seeders\CrossingSeeder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 
 test('crossing detail page renders with CivicStructure JSON-LD, self-canonical, and sitemap entry', function () {
+    $this->seed(CrossingSeeder::class);
+
     $response = $this->get('/crossings/bab-al-hawa')->assertOk();
 
     $response->assertSee('rel="canonical" href="'.rtrim((string) config('seo.base_url'), '/').'/crossings/bab-al-hawa"', false);

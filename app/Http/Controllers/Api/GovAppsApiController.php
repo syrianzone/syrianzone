@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Responses\CachedJson;
 use App\Services\GovApps\GovAppPresenter;
+use App\Services\GovApps\GovAppRules;
 use App\Services\GovApps\GovAppService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -22,7 +23,8 @@ class GovAppsApiController extends Controller
 
     public function index(Request $request): JsonResponse
     {
-        $query = mb_substr(trim((string) $request->query('q', '')), 0, 120);
+        $filters = $request->validate(GovAppRules::publicIndex());
+        $query = trim((string) ($filters['q'] ?? ''));
 
         $apps = Cache::remember(GovAppService::APPS_CACHE_KEY, 600, function () {
             return $this->presenter->publicItems($this->apps->activeApps());

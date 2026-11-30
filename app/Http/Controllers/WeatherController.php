@@ -17,10 +17,11 @@ class WeatherController extends Controller
   // caching the direct browser call never had.
   //
   // Coordinates are accepted worldwide (diaspora users resolve GPS/IP far
-  // outside Syria) but rounded to 2 decimals before keying, which collapses
-  // nearby points onto one cache entry; entries expire after a short TTL and
-  // the route is throttled, so the key space and upstream spend stay bounded
-  // without a geographic allowlist.
+  // outside Syria) but rounded to 1 decimal (about 11 km) before keying and
+  // before the upstream call, which collapses nearby points onto one cache
+  // entry; entries expire after a short TTL and the route is throttled, so the
+  // key space and upstream spend stay bounded without a geographic allowlist.
+  // A `governorate` that is not in the shared table never reaches a cache key.
 
   public function show(Request $request, WeatherService $weather)
   {
@@ -37,16 +38,17 @@ class WeatherController extends Controller
       $lat = (float) $lat;
       $lon = (float) $lon;
 
-      // Round before keying so nearby points collapse onto one cache entry.
-      $lat = round($lat, 2);
-      $lon = round($lon, 2);
+      // Round before keying so nearby points collapse onto one cache entry
+      // (+ 0.0 folds -0.0 into 0.0, which would otherwise be a second key).
+      $lat = round($lat, 1) + 0.0;
+      $lon = round($lon, 1) + 0.0;
 
       if ($lat < -90 || $lat > 90 || $lon < -180 || $lon > 180) {
         return response()->json(['message' => 'إحداثيات غير صالحة'], 422);
       }
 
-      $governorate = is_string($governorate) && $governorate !== '' ? $governorate : 'custom';
-      $cacheKey = "weather:v2:{$governorate}:{$lat}:{$lon}";
+      $governorate = 'custom';
+      $cacheKey = "weather:v2:custom:{$lat}:{$lon}";
     } else {
       return response()->json(['message' => 'المحافظة مطلوبة أو إحداثيات صالحة'], 422);
     }

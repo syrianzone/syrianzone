@@ -10,6 +10,17 @@ use App\Support\Validation\PartialRules;
  */
 final class GovAppRules
 {
+    /** A description is a short blurb on a card; the long text is `overview_ar`. */
+    private const DESCRIPTION_MAX = 5000;
+
+    private const LINKS_MAX = 20;
+
+    /**
+     * The most rows one reorder may name: each costs an `exists` lookup. Far
+     * above any list the dashboard sorts in one go.
+     */
+    private const ORDERS_MAX = 1000;
+
     /**
      * An agent's icon: a remote http(s) URL the service downloads and
      * converts, in place of the dashboard's uploaded file.
@@ -27,8 +38,8 @@ final class GovAppRules
             'id' => 'required|string|max:128|unique:gov_apps,id|alpha_dash',
             'name' => 'required|string|max:255',
             'name_ar' => 'required|string|max:255',
-            'description' => 'nullable|string',
-            'description_ar' => 'nullable|string',
+            'description' => 'nullable|string|max:'.self::DESCRIPTION_MAX,
+            'description_ar' => 'nullable|string|max:'.self::DESCRIPTION_MAX,
             'official_entity_id' => 'nullable|string|max:128|exists:official_entities,id',
             'overview_ar' => 'nullable|string|max:10000',
             'features' => 'nullable|array|max:20',
@@ -45,7 +56,7 @@ final class GovAppRules
             'notice.expires_at' => 'nullable|date',
             'verified_at' => 'nullable|date',
             'icon_file' => 'nullable|image|max:5120|dimensions:max_width=4800,max_height=4800',
-            'links' => 'nullable|array',
+            'links' => 'nullable|array|max:'.self::LINKS_MAX,
             'links.*' => 'nullable|string|max:2048|starts_with:http://,https://',
             'is_active' => 'boolean',
         ];
@@ -62,8 +73,8 @@ final class GovAppRules
         return [
             'name' => 'required|string|max:255',
             'name_ar' => 'required|string|max:255',
-            'description' => 'nullable|string',
-            'description_ar' => 'nullable|string',
+            'description' => 'nullable|string|max:'.self::DESCRIPTION_MAX,
+            'description_ar' => 'nullable|string|max:'.self::DESCRIPTION_MAX,
             'official_entity_id' => 'sometimes|nullable|string|max:128|exists:official_entities,id',
             'overview_ar' => 'sometimes|nullable|string|max:10000',
             'features' => 'sometimes|nullable|array|max:20',
@@ -80,7 +91,7 @@ final class GovAppRules
             'notice.expires_at' => 'nullable|date',
             'verified_at' => 'sometimes|nullable|date',
             'icon_file' => 'nullable|image|max:5120|dimensions:max_width=4800,max_height=4800',
-            'links' => 'nullable|array',
+            'links' => 'nullable|array|max:'.self::LINKS_MAX,
             'links.*' => 'nullable|string|max:2048|starts_with:http://,https://',
             'is_active' => 'boolean',
         ];
@@ -94,7 +105,7 @@ final class GovAppRules
     public static function reorder(): array
     {
         return [
-            'orders' => 'required|array',
+            'orders' => 'required|array|max:'.self::ORDERS_MAX,
             'orders.*.id' => 'required|exists:gov_apps,id',
             'orders.*.order_column' => 'required|integer',
         ];
@@ -152,6 +163,16 @@ final class GovAppRules
     public static function visibility(): array
     {
         return ['id' => 'required|string|max:128', 'is_active' => 'required|boolean'];
+    }
+
+    /**
+     * Searching the public HTTP app list.
+     *
+     * @return array<string, mixed>
+     */
+    public static function publicIndex(): array
+    {
+        return ['q' => 'sometimes|nullable|string|max:120'];
     }
 
     /**

@@ -394,11 +394,12 @@ class PrayerController extends Controller
 
     // Custom coordinates (diaspora / custom city): unlike weather, prayer is
     // deliberately NOT clamped to the Syria bbox — the user may be anywhere.
-    // Rounded to 2 decimals before keying so nearby points share one cache
-    // entry and the key space stays bounded (no open-proxy cache blowup).
+    // Rounded to 1 decimal (about 11 km, under half a minute of prayer time)
+    // before keying so nearby points share one cache entry and the key space
+    // stays bounded (no open-proxy cache blowup).
     if (isset($validated['latitude'], $validated['longitude'])) {
-      $lat = round((float) $validated['latitude'], 2);
-      $lon = round((float) $validated['longitude'], 2);
+      $lat = round((float) $validated['latitude'], 1) + 0.0;
+      $lon = round((float) $validated['longitude'], 1) + 0.0;
       $governorate = 'custom';
       $key = "prayer:v2:custom:{$lat}:{$lon}:{$method}:{$today->format('Y-m-d')}";
     } else {

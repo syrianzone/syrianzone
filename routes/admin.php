@@ -409,7 +409,7 @@ Route::prefix('v1/admin')
                 ->name('api.v1.admin.guesswho.characters.destroy');
         });
 
-        Route::prefix('syofficial')->middleware('syofficial_admin')->group(function () {
+        Route::prefix('syofficial')->middleware('syofficial_admin')->where(['id' => '[^/]{1,255}'])->group(function () {
             Route::post('/categories', [SyOfficialAdminController::class, 'storeCategory'])
                 ->middleware('syofficial_admin:syofficial.create')
                 ->name('api.v1.admin.syofficial.categories.store');
@@ -456,7 +456,7 @@ Route::prefix('v1/admin')
                 ->name('api.v1.admin.syofficial.suggestions.dismiss');
         });
 
-        Route::prefix('govapps')->middleware('govapps_admin')->group(function () {
+        Route::prefix('govapps')->middleware('govapps_admin')->where(['id' => '[^/]{1,255}'])->group(function () {
             Route::post('/', [GovAppsAdminController::class, 'store'])
                 ->middleware('govapps_admin:govapps.create')
                 ->name('api.v1.admin.govapps.store');
@@ -483,7 +483,7 @@ Route::prefix('v1/admin')
                 ->name('api.v1.admin.govapps.destroy');
         });
 
-        Route::prefix('phonebook')->middleware('phonebook_admin')->group(function () {
+        Route::prefix('phonebook')->middleware('phonebook_admin')->where(['id' => '[^/]{1,128}'])->group(function () {
             Route::post('/categories', [PhonebookAdminController::class, 'storeCategory'])
                 ->middleware('phonebook_admin:phonebook.create')
                 ->name('api.v1.admin.phonebook.categories.store');

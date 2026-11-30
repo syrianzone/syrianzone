@@ -13,6 +13,7 @@ use App\Services\Sitemap\ImageSitemapBuilder;
 use App\Services\Sitemap\SitemapBuilder;
 use App\Support\Facts;
 use App\Support\Seo\SeoMeta;
+use Database\Seeders\CrossingSeeder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
@@ -250,6 +251,8 @@ test('governorate page populates all sections and Person JSON-LD when backed by 
 });
 
 test('crossing detail page receives its parent governorate prop for cross-linking', function () {
+    $this->seed(CrossingSeeder::class);
+
     $this->get('/crossings/bab-al-hawa')
         ->assertOk()
         ->assertInertia(fn ($page) => $page

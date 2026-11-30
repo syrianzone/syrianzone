@@ -102,9 +102,19 @@ test('accepts custom coordinates for diaspora users', function () {
     ->assertOk()
     ->assertJsonPath('data.governorate', 'custom');
 
-  Http::assertSent(fn ($request) => str_contains($request->url(), 'latitude=21.42')
-    && str_contains($request->url(), 'longitude=39.82')
+  // Rounded to one decimal before the upstream call and the cache key.
+  Http::assertSent(fn ($request) => str_contains($request->url(), 'latitude=21.4&')
+    && str_contains($request->url(), 'longitude=39.8&')
     && str_contains($request->url(), 'method=3'));
+});
+
+test('shares one cache entry between nearby custom points', function () {
+  Http::fake(['*' => Http::response(prayerPayload(), 200)]);
+
+  $this->getJson('/api/v1/prayer-times?latitude=21.42&longitude=39.82')->assertOk();
+  $this->getJson('/api/v1/prayer-times?latitude=21.3861&longitude=39.8412')->assertOk();
+
+  Http::assertSentCount(1);
 });
 
 test('accepts a calculation method and caches per method', function () {

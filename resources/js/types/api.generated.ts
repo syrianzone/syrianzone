@@ -4451,7 +4451,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        icon: string;
+                        icon: string | null;
                     };
                 };
             };
@@ -4534,6 +4534,18 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                    };
+                };
+            };
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success: boolean;
+                        /** @constant */
+                        message: "تعذر الوصول إلى مخزن الملفات. حاول مجدداً بعد قليل.";
                     };
                 };
             };
@@ -7487,7 +7499,14 @@ export interface operations {
     };
     "v1.crossings.index": {
         parameters: {
-            query?: never;
+            query?: {
+                type?: string | null;
+                country?: string | null;
+                governorate?: string | null;
+                status?: string | null;
+                direction?: string | null;
+                q?: string | null;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -7539,6 +7558,7 @@ export interface operations {
                     };
                 };
             };
+            422: components["responses"]["ValidationException"];
             /** @description Too many requests */
             429: {
                 headers: {
@@ -9355,7 +9375,9 @@ export interface operations {
     };
     "v1.govapps.index": {
         parameters: {
-            query?: never;
+            query?: {
+                q?: string | null;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -9392,6 +9414,7 @@ export interface operations {
                     };
                 };
             };
+            422: components["responses"]["ValidationException"];
             /** @description Too many requests */
             429: {
                 headers: {
@@ -14187,7 +14210,12 @@ export interface operations {
     };
     "v1.house.members.index": {
         parameters: {
-            query?: never;
+            query?: {
+                governorate?: string | null;
+                status?: string | null;
+                gender?: string | null;
+                q?: string | null;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -14226,6 +14254,7 @@ export interface operations {
                     };
                 };
             };
+            422: components["responses"]["ValidationException"];
             /** @description Too many requests */
             429: {
                 headers: {
@@ -14559,7 +14588,11 @@ export interface operations {
     };
     "v1.ministries.index": {
         parameters: {
-            query?: never;
+            query?: {
+                kind?: string | null;
+                status?: string | null;
+                q?: string | null;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -14709,6 +14742,7 @@ export interface operations {
                     };
                 };
             };
+            422: components["responses"]["ValidationException"];
             /** @description Too many requests */
             429: {
                 headers: {
@@ -15520,7 +15554,10 @@ export interface operations {
     };
     "v1.phonebook.index": {
         parameters: {
-            query?: never;
+            query?: {
+                q?: string | null;
+                category_id?: string | null;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -15564,6 +15601,7 @@ export interface operations {
                     };
                 };
             };
+            422: components["responses"]["ValidationException"];
             /** @description Too many requests */
             429: {
                 headers: {
@@ -18339,7 +18377,6 @@ export interface operations {
         responses: {
             200: {
                 headers: {
-                    "Cache-Control"?: "public, max-age=60";
                     [name: string]: unknown;
                 };
                 content: {
@@ -21282,7 +21319,6 @@ export interface operations {
         responses: {
             200: {
                 headers: {
-                    "Cache-Control"?: "public, max-age=60";
                     [name: string]: unknown;
                 };
                 content: {
@@ -21699,6 +21735,10 @@ export interface operations {
         parameters: {
             query?: {
                 surface?: string;
+                /**
+                 * @description Disabled items are unreleased sections: only someone who edits the
+                 *      navigation may list them. Anyone else gets the public list.
+                 */
                 include_disabled?: boolean;
             };
             header?: never;
@@ -22575,7 +22615,10 @@ export interface operations {
     };
     "v1.syofficial.index": {
         parameters: {
-            query?: never;
+            query?: {
+                q?: string | null;
+                category_id?: string | null;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -22619,6 +22662,7 @@ export interface operations {
                     };
                 };
             };
+            422: components["responses"]["ValidationException"];
             /** @description Too many requests */
             429: {
                 headers: {
@@ -22845,7 +22889,11 @@ export interface operations {
     };
     "v1.sites.index": {
         parameters: {
-            query?: never;
+            query?: {
+                category?: string | null;
+                tag?: string | null;
+                q?: string | null;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -22876,6 +22924,7 @@ export interface operations {
                     };
                 };
             };
+            422: components["responses"]["ValidationException"];
             /** @description Too many requests */
             429: {
                 headers: {
@@ -24979,7 +25028,11 @@ export interface operations {
     };
     "v1.wildlife.index": {
         parameters: {
-            query?: never;
+            query?: {
+                q?: string | null;
+                group?: string | null;
+                status?: string | null;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -25031,6 +25084,7 @@ export interface operations {
                     };
                 };
             };
+            422: components["responses"]["ValidationException"];
             /** @description Too many requests */
             429: {
                 headers: {

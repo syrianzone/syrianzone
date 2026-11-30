@@ -10,6 +10,12 @@ php artisan tierlist:migrate-to-r2 || echo "⚠️ Tierlist asset migration skip
 echo "🗺️ post-boot: GeoJSON master downloads to R2"
 php artisan geojson:upload-to-r2 || echo "⚠️ GeoJSON asset migration skipped or failed."
 
+# First rows of the SyOfficial directory on a fresh install only (a no-op once
+# handled or when the directory has rows). It fetches a published sheet, so it
+# runs here and not before the release serves.
+echo "🏛️ post-boot: SyOfficial directory, if never seeded"
+php artisan datasets:seed-once syofficial || echo "⚠️ SyOfficial first seed skipped or failed; it is retried on the next boot."
+
 # Skipped on staging: without the real best-ministers poll this seeder falls back
 # to 12 dummy characters whose image files do not exist. StagingGuessWhoSeeder
 # (part of StagingSeeder, run at startup) covers staging.

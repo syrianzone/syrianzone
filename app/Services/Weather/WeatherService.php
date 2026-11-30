@@ -63,7 +63,7 @@ class WeatherService
             'temp' => (int) round((float) $temp),
             'description' => (string) ($response->json('weather.0.description') ?? ''),
             'icon' => (string) ($response->json('weather.0.icon') ?? ''),
-            'forecast' => $this->forecast($governorate, $lat, $lon),
+            'forecast' => $this->forecast($lat, $lon),
         ];
 
         Cache::put($cacheKey, $payload, self::TTL);
@@ -84,9 +84,11 @@ class WeatherService
     /**
      * @return list<array{date: string, min: int, max: int, code: int}>
      */
-    private function forecast(string $governorate, float $lat, float $lon): array
+    private function forecast(float $lat, float $lon): array
     {
-        $key = "weather:v2:forecast:{$governorate}";
+        // Keyed by the point, not the label: every custom location is
+        // labelled `custom`, and each must get its own forecast.
+        $key = "weather:v3:forecast:{$lat}:{$lon}";
         $cached = Cache::get($key);
         if ($cached !== null) {
             return $cached;

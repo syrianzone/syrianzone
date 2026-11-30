@@ -141,7 +141,7 @@ Route::prefix('v1')->group(function () {
     });
 
     Route::get('/navigation', [SiteNavigationAdminController::class, 'show'])
-        ->middleware('throttle:60,1')
+        ->middleware(['api_user', 'throttle:60,1'])
         ->name('api.v1.navigation.show');
 
     // 1. Cross-module global search.
@@ -378,7 +378,9 @@ Route::prefix('v1')->group(function () {
     // Public read-only widgets.
     Route::middleware('throttle:60,1')->group(function () {
         Route::get('/contributors', [ContributorController::class, 'index'])->name('api.v1.contributors.index');
-        Route::get('/contributors/{contributor}', [ContributorController::class, 'show'])->name('api.v1.contributors.show');
+        Route::get('/contributors/{contributor}', [ContributorController::class, 'show'])
+            ->where('contributor', '[0-9]{1,18}')
+            ->name('api.v1.contributors.show');
         Route::get('/weather', [WeatherController::class, 'show'])->name('api.v1.weather.show');
         Route::get('/answers', [AnswersController::class, 'index'])->name('api.v1.answers.index');
         Route::get('/recipes/today', [RecipeController::class, 'ofTheDay'])->name('api.v1.recipes.today');

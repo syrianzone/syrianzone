@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Responses\CachedJson;
 use App\Http\Responses\Envelope;
 use App\Models\GovtOfficial;
 use App\Services\GovtCvs\GovtCvPresenter;
@@ -18,6 +19,12 @@ use Inertia\Response;
  */
 class GovtCvController extends Controller
 {
+    // The lists are the same for every caller (published officials only), so
+    // they are publicly cacheable; short, because a publish should show soon.
+    private const API_MAX_AGE = 60;
+
+    private const FILTER_MAX = 120;
+
     public function __construct(
         private readonly GovtOfficialDirectory $directory,
         private readonly GovtCvPresenter $presenter,
@@ -56,7 +63,10 @@ class GovtCvController extends Controller
     {
         $payload = $this->directory->index($this->extractFilters($request));
 
-        return $this->listEnvelope($payload['officials'], $payload);
+        $response = $this->listEnvelope($payload['officials'], $payload);
+        CachedJson::share($request, $response, self::API_MAX_AGE);
+
+        return $response;
     }
 
     public function apiShow(Request $request, string $slug): JsonResponse
@@ -71,14 +81,20 @@ class GovtCvController extends Controller
     {
         $payload = $this->directory->movements($this->extractFilters($request));
 
-        return $this->listEnvelope($payload['movements'], $payload);
+        $response = $this->listEnvelope($payload['movements'], $payload);
+        CachedJson::share($request, $response, self::API_MAX_AGE);
+
+        return $response;
     }
 
-    public function apiOptions(): JsonResponse
+    public function apiOptions(Request $request): JsonResponse
     {
         $options = $this->directory->options();
 
-        return Envelope::make($options);
+        $response = Envelope::make($options);
+        CachedJson::share($request, $response, self::API_MAX_AGE);
+
+        return $response;
     }
 
     /**
@@ -112,19 +128,22 @@ class GovtCvController extends Controller
     }
 
     /**
-     * @return array<string, mixed>
+     * The filters as plain, bounded text. A value that is not a string
+     * (`?q[]=x`) is read as no filter, where the directory's string cast
+     * would crash the request.
+     *
+     * @return array<string, string>
      */
     private function extractFilters(Request $request): array
     {
-        return $request->only([
-            'q',
-            'status',
-            'tier',
-            'institution_id',
-            'phase',
-            'cv_completeness',
-            'end_reason',
-            'event_kind',
-        ]);
+        $filters = [];
+        foreach (['q', 'status', 'tier', 'institution_id', 'phase', 'cv_completeness', 'end_reason', 'event_kind'] as $key) {
+            $value = $request->query($key);
+            if (is_string($value)) {
+                $filters[$key] = mb_substr($value, 0, self::FILTER_MAX);
+            }
+        }
+
+        return $filters;
     }
 }

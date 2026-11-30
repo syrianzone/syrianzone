@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Responses\CachedJson;
 use App\Services\Civic\CivicDirectory;
+use App\Services\Civic\CivicRules;
 use App\Support\HouseMembers;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -24,10 +25,11 @@ class HouseApiController extends Controller
     {
         $members = $this->civic->publicHouseMembers();
 
-        $governorate = trim((string) $request->query('governorate', ''));
-        $status = trim((string) $request->query('status', ''));
-        $gender = trim((string) $request->query('gender', ''));
-        $q = trim((string) $request->query('q', ''));
+        $filters = $request->validate(CivicRules::publicHouseIndex());
+        $governorate = trim((string) ($filters['governorate'] ?? ''));
+        $status = trim((string) ($filters['status'] ?? ''));
+        $gender = trim((string) ($filters['gender'] ?? ''));
+        $q = trim((string) ($filters['q'] ?? ''));
 
         if ($governorate !== '') {
             $govNeedle = mb_strtolower($governorate);

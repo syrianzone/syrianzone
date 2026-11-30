@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Responses\CachedJson;
 use App\Services\Wildlife\WildlifeData;
+use App\Services\Wildlife\WildlifeRules;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -15,13 +16,15 @@ class WildlifeApiController extends Controller
 {
     public function __construct(
         private readonly WildlifeData $data,
+        private readonly WildlifeRules $rules,
     ) {}
 
     public function index(Request $request): JsonResponse
     {
-        $query = mb_substr(trim((string) $request->query('q', '')), 0, 120);
-        $group = trim((string) $request->query('group', ''));
-        $status = trim((string) $request->query('status', ''));
+        $filters = $request->validate($this->rules->publicIndex());
+        $query = trim((string) ($filters['q'] ?? ''));
+        $group = trim((string) ($filters['group'] ?? ''));
+        $status = trim((string) ($filters['status'] ?? ''));
 
         $hub = $this->data->filteredHub($query, $group, $status);
 

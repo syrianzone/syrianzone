@@ -333,6 +333,20 @@ final class WildlifeRules
     }
 
     /**
+     * Filtering the public HTTP list: only what that endpoint reads.
+     *
+     * @return array<string, mixed>
+     */
+    public function publicIndex(): array
+    {
+        return [
+            'q' => 'sometimes|nullable|string|max:120',
+            'group' => 'sometimes|nullable|string|max:64',
+            'status' => 'sometimes|nullable|string|max:32',
+        ];
+    }
+
+    /**
      * Searching the published guide, or naming one species to read in full.
      *
      * @return array<string, mixed>

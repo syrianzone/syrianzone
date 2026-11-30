@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Responses\CachedJson;
 use App\Services\Civic\CivicDirectory;
+use App\Services\Civic\CivicRules;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -23,9 +24,10 @@ class SyrianSiteApiController extends Controller
     {
         $items = $this->civic->activeSitePayloads();
 
-        $category = trim((string) $request->query('category', ''));
-        $tag = trim((string) $request->query('tag', ''));
-        $q = trim((string) $request->query('q', ''));
+        $filters = $request->validate(CivicRules::publicSiteIndex());
+        $category = trim((string) ($filters['category'] ?? ''));
+        $tag = trim((string) ($filters['tag'] ?? ''));
+        $q = trim((string) ($filters['q'] ?? ''));
 
         if ($category !== '') {
             $items = array_values(array_filter($items, fn (array $s) => ($s['category'] ?? null) === $category));

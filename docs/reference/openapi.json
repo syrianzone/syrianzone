@@ -567,7 +567,10 @@
                                     "type": "object",
                                     "properties": {
                                         "icon": {
-                                            "type": "string"
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
                                         }
                                     },
                                     "required": [
@@ -708,6 +711,29 @@
                                         "next_cursor",
                                         "has_more",
                                         "total_size"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "503": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean"
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "const": "\u062a\u0639\u0630\u0631 \u0627\u0644\u0648\u0635\u0648\u0644 \u0625\u0644\u0649 \u0645\u062e\u0632\u0646 \u0627\u0644\u0645\u0644\u0641\u0627\u062a. \u062d\u0627\u0648\u0644 \u0645\u062c\u062f\u062f\u0627\u064b \u0628\u0639\u062f \u0642\u0644\u064a\u0644."
+                                        }
+                                    },
+                                    "required": [
+                                        "success",
+                                        "message"
                                     ]
                                 }
                             }
@@ -8069,6 +8095,74 @@
                 "tags": [
                     "CrossingApi"
                 ],
+                "parameters": [
+                    {
+                        "name": "type",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "maxLength": 64
+                        }
+                    },
+                    {
+                        "name": "country",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "maxLength": 64
+                        }
+                    },
+                    {
+                        "name": "governorate",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "maxLength": 128
+                        }
+                    },
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "maxLength": 64
+                        }
+                    },
+                    {
+                        "name": "direction",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "maxLength": 32
+                        }
+                    },
+                    {
+                        "name": "q",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "maxLength": 120
+                        }
+                    }
+                ],
                 "responses": {
                     "200": {
                         "description": "",
@@ -8290,6 +8384,9 @@
                                 }
                             }
                         }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
                     }
                 }
             }
@@ -12510,13 +12607,15 @@
                                         "type": [
                                             "string",
                                             "null"
-                                        ]
+                                        ],
+                                        "maxLength": 5000
                                     },
                                     "description_ar": {
                                         "type": [
                                             "string",
                                             "null"
-                                        ]
+                                        ],
+                                        "maxLength": 5000
                                     },
                                     "official_entity_id": {
                                         "type": [
@@ -12648,7 +12747,8 @@
                                                 "null"
                                             ],
                                             "maxLength": 2048
-                                        }
+                                        },
+                                        "maxItems": 20
                                     },
                                     "is_active": {
                                         "type": "boolean"
@@ -12783,7 +12883,8 @@
                                                 "order_column"
                                             ]
                                         },
-                                        "minItems": 1
+                                        "minItems": 1,
+                                        "maxItems": 1000
                                     }
                                 },
                                 "required": [
@@ -12911,13 +13012,15 @@
                                         "type": [
                                             "string",
                                             "null"
-                                        ]
+                                        ],
+                                        "maxLength": 5000
                                     },
                                     "description_ar": {
                                         "type": [
                                             "string",
                                             "null"
-                                        ]
+                                        ],
+                                        "maxLength": 5000
                                     },
                                     "official_entity_id": {
                                         "type": [
@@ -13049,7 +13152,8 @@
                                                 "null"
                                             ],
                                             "maxLength": 2048
-                                        }
+                                        },
+                                        "maxItems": 20
                                     },
                                     "is_active": {
                                         "type": "boolean"
@@ -13284,6 +13388,19 @@
                 "tags": [
                     "GovAppsApi"
                 ],
+                "parameters": [
+                    {
+                        "name": "q",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "maxLength": 120
+                        }
+                    }
+                ],
                 "responses": {
                     "200": {
                         "description": "",
@@ -13428,6 +13545,9 @@
                                 }
                             }
                         }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
                     }
                 }
             }
@@ -29107,6 +29227,52 @@
                 "tags": [
                     "HouseApi"
                 ],
+                "parameters": [
+                    {
+                        "name": "governorate",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "maxLength": 128
+                        }
+                    },
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "maxLength": 64
+                        }
+                    },
+                    {
+                        "name": "gender",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "maxLength": 16
+                        }
+                    },
+                    {
+                        "name": "q",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "maxLength": 120
+                        }
+                    }
+                ],
                 "responses": {
                     "200": {
                         "description": "",
@@ -29280,6 +29446,9 @@
                                 }
                             }
                         }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
                     }
                 }
             }
@@ -30369,6 +30538,41 @@
                 "tags": [
                     "MinistriesApi"
                 ],
+                "parameters": [
+                    {
+                        "name": "kind",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "maxLength": 64
+                        }
+                    },
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "maxLength": 64
+                        }
+                    },
+                    {
+                        "name": "q",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "maxLength": 120
+                        }
+                    }
+                ],
                 "responses": {
                     "200": {
                         "description": "",
@@ -31087,6 +31291,9 @@
                                 }
                             }
                         }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
                     }
                 }
             }
@@ -32164,7 +32371,8 @@
                                                 "order_column"
                                             ]
                                         },
-                                        "minItems": 1
+                                        "minItems": 1,
+                                        "maxItems": 1000
                                     }
                                 },
                                 "required": [
@@ -32704,7 +32912,8 @@
                                                 "order_column"
                                             ]
                                         },
-                                        "minItems": 1
+                                        "minItems": 1,
+                                        "maxItems": 1000
                                     }
                                 },
                                 "required": [
@@ -33202,6 +33411,30 @@
                 "tags": [
                     "PhonebookApi"
                 ],
+                "parameters": [
+                    {
+                        "name": "q",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "maxLength": 120
+                        }
+                    },
+                    {
+                        "name": "category_id",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "maxLength": 64
+                        }
+                    }
+                ],
                 "responses": {
                     "200": {
                         "description": "",
@@ -33362,6 +33595,9 @@
                                 }
                             }
                         }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
                     }
                 }
             }
@@ -40403,14 +40639,6 @@
                                         "data",
                                         "meta"
                                     ]
-                                }
-                            }
-                        },
-                        "headers": {
-                            "Cache-Control": {
-                                "schema": {
-                                    "type": "string",
-                                    "const": "public, max-age=60"
                                 }
                             }
                         }
@@ -48946,14 +49174,6 @@
                                     ]
                                 }
                             }
-                        },
-                        "headers": {
-                            "Cache-Control": {
-                                "schema": {
-                                    "type": "string",
-                                    "const": "public, max-age=60"
-                                }
-                            }
                         }
                     },
                     "429": {
@@ -49565,6 +49785,7 @@
                     {
                         "name": "include_disabled",
                         "in": "query",
+                        "description": "Disabled items are unreleased sections: only someone who edits the\n navigation may list them. Anyone else gets the public list.",
                         "schema": {
                             "type": "boolean",
                             "default": false
@@ -49908,6 +50129,7 @@
                                                         "string",
                                                         "null"
                                                     ],
+                                                    "pattern": "~^(?:/(?!/)|https?://)~i",
                                                     "maxLength": 2048
                                                 },
                                                 "type": {
@@ -49929,6 +50151,7 @@
                                                         "string",
                                                         "null"
                                                     ],
+                                                    "pattern": "~^(?:/(?!/)|https?://|[A-Za-z0-9_-]+$)~i",
                                                     "maxLength": 2048
                                                 },
                                                 "iconKey": {
@@ -49943,6 +50166,7 @@
                                                         "string",
                                                         "null"
                                                     ],
+                                                    "pattern": "~^(?:/(?!/)|https?://)~i",
                                                     "maxLength": 2048
                                                 },
                                                 "iconUrlDark": {
@@ -49950,6 +50174,7 @@
                                                         "string",
                                                         "null"
                                                     ],
+                                                    "pattern": "~^(?:/(?!/)|https?://)~i",
                                                     "maxLength": 2048
                                                 },
                                                 "image": {
@@ -49957,6 +50182,7 @@
                                                         "string",
                                                         "null"
                                                     ],
+                                                    "pattern": "~^(?:/(?!/)|https?://)~i",
                                                     "maxLength": 2048
                                                 },
                                                 "imageDark": {
@@ -49964,6 +50190,7 @@
                                                         "string",
                                                         "null"
                                                     ],
+                                                    "pattern": "~^(?:/(?!/)|https?://)~i",
                                                     "maxLength": 2048
                                                 },
                                                 "group": {
@@ -50059,6 +50286,7 @@
                                                                     "string",
                                                                     "null"
                                                                 ],
+                                                                "pattern": "~^(?:/(?!/)|https?://)~i",
                                                                 "maxLength": 2048
                                                             },
                                                             "type": {
@@ -50080,6 +50308,7 @@
                                                                     "string",
                                                                     "null"
                                                                 ],
+                                                                "pattern": "~^(?:/(?!/)|https?://|[A-Za-z0-9_-]+$)~i",
                                                                 "maxLength": 2048
                                                             },
                                                             "iconKey": {
@@ -50094,6 +50323,7 @@
                                                                     "string",
                                                                     "null"
                                                                 ],
+                                                                "pattern": "~^(?:/(?!/)|https?://)~i",
                                                                 "maxLength": 2048
                                                             }
                                                         }
@@ -50842,7 +51072,8 @@
                                                 "order_column"
                                             ]
                                         },
-                                        "minItems": 1
+                                        "minItems": 1,
+                                        "maxItems": 1000
                                     }
                                 },
                                 "required": [
@@ -51232,13 +51463,15 @@
                                         "type": [
                                             "string",
                                             "null"
-                                        ]
+                                        ],
+                                        "maxLength": 5000
                                     },
                                     "description_ar": {
                                         "type": [
                                             "string",
                                             "null"
-                                        ]
+                                        ],
+                                        "maxLength": 5000
                                     },
                                     "image_file": {
                                         "type": [
@@ -51261,7 +51494,8 @@
                                                 "null"
                                             ],
                                             "maxLength": 2048
-                                        }
+                                        },
+                                        "maxItems": 40
                                     },
                                     "is_active": {
                                         "type": "boolean"
@@ -51409,7 +51643,8 @@
                                                 "order_column"
                                             ]
                                         },
-                                        "minItems": 1
+                                        "minItems": 1,
+                                        "maxItems": 1000
                                     }
                                 },
                                 "required": [
@@ -51541,13 +51776,15 @@
                                         "type": [
                                             "string",
                                             "null"
-                                        ]
+                                        ],
+                                        "maxLength": 5000
                                     },
                                     "description_ar": {
                                         "type": [
                                             "string",
                                             "null"
-                                        ]
+                                        ],
+                                        "maxLength": 5000
                                     },
                                     "image_file": {
                                         "type": [
@@ -51569,7 +51806,8 @@
                                                 "null"
                                             ],
                                             "maxLength": 2048
-                                        }
+                                        },
+                                        "maxItems": 40
                                     },
                                     "is_active": {
                                         "type": "boolean"
@@ -51805,6 +52043,30 @@
                 "tags": [
                     "SyOfficialApi"
                 ],
+                "parameters": [
+                    {
+                        "name": "q",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "maxLength": 120
+                        }
+                    },
+                    {
+                        "name": "category_id",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "maxLength": 64
+                        }
+                    }
+                ],
                 "responses": {
                     "200": {
                         "description": "",
@@ -51960,6 +52222,9 @@
                                 }
                             }
                         }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
                     }
                 }
             }
@@ -52422,6 +52687,41 @@
                 "tags": [
                     "SyrianSiteApi"
                 ],
+                "parameters": [
+                    {
+                        "name": "category",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "maxLength": 128
+                        }
+                    },
+                    {
+                        "name": "tag",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "maxLength": 128
+                        }
+                    },
+                    {
+                        "name": "q",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "maxLength": 120
+                        }
+                    }
+                ],
                 "responses": {
                     "200": {
                         "description": "",
@@ -52533,6 +52833,9 @@
                                 }
                             }
                         }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
                     }
                 }
             }
@@ -57987,6 +58290,41 @@
                 "tags": [
                     "WildlifeApi"
                 ],
+                "parameters": [
+                    {
+                        "name": "q",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "maxLength": 120
+                        }
+                    },
+                    {
+                        "name": "group",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "maxLength": 64
+                        }
+                    },
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "maxLength": 32
+                        }
+                    }
+                ],
                 "responses": {
                     "200": {
                         "description": "",
@@ -58184,6 +58522,9 @@
                                 }
                             }
                         }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
                     }
                 }
             }

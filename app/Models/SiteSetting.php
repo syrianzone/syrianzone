@@ -354,7 +354,7 @@ class SiteSetting extends Model
                     'title' => $subTitle,
                     'subtitle' => trim((string) ($sub['subtitle'] ?? '')),
                     'href' => $subHref !== '' ? $subHref : $href,
-                    'type' => in_array(($sub['type'] ?? 'web'), ['native', 'web', 'external'], true) ? (string) $sub['type'] : 'web',
+                    'type' => in_array(($sub['type'] ?? null), ['native', 'web', 'external'], true) ? (string) $sub['type'] : 'web',
                     'target' => trim((string) ($sub['target'] ?? ($subHref !== '' ? $subHref : $href))),
                     'iconKey' => $subIconKey,
                     'iconUrl' => $subIconUrl,

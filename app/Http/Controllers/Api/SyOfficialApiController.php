@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Responses\CachedJson;
 use App\Services\SyOfficial\SyOfficialDirectoryService;
 use App\Services\SyOfficial\SyOfficialPresenter;
+use App\Services\SyOfficial\SyOfficialRules;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -20,8 +21,9 @@ class SyOfficialApiController extends Controller
 
     public function index(Request $request): JsonResponse
     {
-        $categoryId = trim((string) $request->query('category_id', ''));
-        $query = mb_substr(trim((string) $request->query('q', '')), 0, 120);
+        $filters = $request->validate(SyOfficialRules::publicIndex());
+        $categoryId = trim((string) ($filters['category_id'] ?? ''));
+        $query = trim((string) ($filters['q'] ?? ''));
 
         $categoryPayload = SyOfficialDirectoryService::publicCategoryItems();
         $filtered = SyOfficialDirectoryService::searchPublicEntities($this->presenter, $categoryId, $query);

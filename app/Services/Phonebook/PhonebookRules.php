@@ -11,6 +11,12 @@ use App\Support\Validation\PartialRules;
 final class PhonebookRules
 {
     /**
+     * The most rows one reorder may name: each costs an `exists` lookup. Far
+     * above any list the dashboard sorts in one go.
+     */
+    private const ORDERS_MAX = 1000;
+
+    /**
      * A new category, with its caller-chosen id.
      *
      * @return array<string, mixed>
@@ -86,7 +92,7 @@ final class PhonebookRules
     public static function reorderCategories(): array
     {
         return [
-            'orders' => 'required|array',
+            'orders' => 'required|array|max:'.self::ORDERS_MAX,
             'orders.*.id' => 'required|exists:phonebook_categories,id',
             'orders.*.order_column' => 'required|integer',
         ];
@@ -100,7 +106,7 @@ final class PhonebookRules
     public static function reorderEntries(): array
     {
         return [
-            'orders' => 'required|array',
+            'orders' => 'required|array|max:'.self::ORDERS_MAX,
             'orders.*.id' => 'required|exists:phonebook_entries,id',
             'orders.*.order_column' => 'required|integer',
         ];
@@ -174,6 +180,19 @@ final class PhonebookRules
     public static function entryFilters(): array
     {
         return ['category_id' => 'sometimes|string|max:64', 'only_active' => 'sometimes|boolean'];
+    }
+
+    /**
+     * Filtering the public HTTP list: only what that endpoint reads.
+     *
+     * @return array<string, mixed>
+     */
+    public static function publicIndex(): array
+    {
+        return [
+            'q' => 'sometimes|nullable|string|max:120',
+            'category_id' => 'sometimes|nullable|string|max:64',
+        ];
     }
 
     /**

@@ -13,6 +13,14 @@ echo "🚀 Running production startup tasks..."
 echo "🔄 Running database migrations..."
 php /var/www/html/artisan migrate --force
 
+# First rows of the crossings table, once in the life of an installation
+# (a no-op on every later boot, and when the table already has rows). The
+# crossing pages and the API read only the table, so this must finish before
+# the release serves; like a failed migration, a failure here keeps the
+# previous container serving. It reads a bundled file and calls no service.
+echo "🛂 Seeding crossings if never seeded..."
+php /var/www/html/artisan datasets:seed-once crossings
+
 # Docker layers don't preserve symlinks.
 php /var/www/html/artisan storage:link || true
 

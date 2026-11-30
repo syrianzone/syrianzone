@@ -1,0 +1,113 @@
+import ComposableArchitecture
+import SafariServices
+import SwiftUI
+import WebKit
+
+/// A web page in a sheet, so links never throw people out of the app.
+/// Website sections the app doesn't have natively yet open here with a title;
+/// other links open in Safari's view controller (reader mode, sharing, and the
+/// person's Safari settings).
+@Reducer
+struct WebFeature: Sendable {
+  // MARK: - Dependencies
+
+  @Dependency(\.dismiss) private var dismiss
+
+  // MARK: - Style
+
+  enum Style: Hashable, Sendable {
+    case webView
+    case safariController
+  }
+
+  // MARK: - State
+
+  @ObservableState
+  struct State: Equatable {
+    let url: URL
+    let title: String?
+    var style: Style
+
+    init(url: URL, title: String? = nil, style: Style = .safariController) {
+      self.url = url
+      self.title = title
+      self.style = style
+    }
+  }
+
+  // MARK: - Action
+
+  enum Action {
+    case dismissTapped
+  }
+
+  // MARK: - Logic
+
+  var body: some ReducerOf<Self> {
+    Reduce<State, Action> { _, action in
+      switch action {
+      case .dismissTapped:
+        .run { [dismiss] _ in await dismiss() }
+      }
+    }
+  }
+}
+
+struct WebSheet: View {
+  let store: StoreOf<WebFeature>
+
+  var body: some View {
+    switch store.style {
+    case .safariController:
+      SafariView(url: store.url)
+        .ignoresSafeArea()
+    case .webView:
+      NavigationStack {
+        page
+          .navigationTitle(store.title ?? "")
+          .toolbarTitleDisplayMode(.inline)
+          .toolbar {
+            ToolbarItem(placement: .cancellationAction) {
+              Button("إغلاق", systemImage: "xmark") { store.send(.dismissTapped) }
+            }
+            ToolbarItem(placement: .primaryAction) {
+              ShareLink(item: store.url) {
+                Label("مشاركة", systemImage: "square.and.arrow.up")
+              }
+            }
+          }
+      }
+    }
+  }
+
+  @ViewBuilder
+  private var page: some View {
+    if #available(iOS 26.0, *) {
+      WebKit.WebView(url: store.url)
+    } else {
+      LegacyWebView(url: store.url)
+    }
+  }
+}
+
+private struct SafariView: UIViewControllerRepresentable {
+  let url: URL
+
+  func makeUIViewController(context: Context) -> SFSafariViewController {
+    SFSafariViewController(url: url)
+  }
+
+  func updateUIViewController(_ controller: SFSafariViewController, context: Context) {}
+}
+
+private struct LegacyWebView: UIViewRepresentable {
+  let url: URL
+
+  func makeUIView(context: Context) -> WKWebView {
+    let webView = WKWebView()
+    webView.load(URLRequest(url: url))
+    return webView
+  }
+
+  func updateUIView(_ webView: WKWebView, context: Context) {}
+}

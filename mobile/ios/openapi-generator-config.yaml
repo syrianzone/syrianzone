@@ -1,0 +1,37 @@
+# Which parts of docs/reference/openapi.json become Swift.
+# Adding a feature: add its operationIds here, then run scripts/generate-api.sh.
+generate:
+  - types
+  - client
+accessModifier: internal
+namingStrategy: idiomatic
+filter:
+  operations:
+    - v1.promises.index
+    - v1.promises.show
+    - v1.phonebook.index
+    - v1.crossings.index
+    - v1.govapps.index
+    - v1.govapps.show
+    - v1.wildlife.index
+    - v1.wildlife.show
+    - v1.ministries.index
+    - v1.ministries.show
+    - v1.governorates.index
+    - v1.governorates.show
+    - v1.house.members.index
+    - v1.transit.cities.index
+    - v1.transit.cities.routes.index
+    - v1.bootstrap.show
+    - v1.search.global
+    - v1.polls.show
+    - v1.polls.leaderboard
+    - v1.polls.ballots.store
+    - v1.compass.config
+    - v1.compass.stats.store
+    - v1.compass.stats.destroy
+    - v1.compass.shares.store
+    - v1.compass.shares.show
+    - v1.govtcvs.index
+    - v1.govtcvs.show
+    - v1.syofficial.index

@@ -1,0 +1,35 @@
+# file options
+
+--symlinks ignore
+--swift-version 6.0
+--language-mode 6
+
+# Generated code is rewritten by scripts/generate.sh and must stay byte-identical
+# to the generator's output (`generate.sh --check`); build and package dirs are
+# never ours.
+--exclude SyrianZone/Generated,DerivedData,SourcePackages,.build,Tools/.build,SyrianZone.xcodeproj
+
+# rules
+
+--indent 2
+--enable isEmpty
+--disable andOperator
+--disable wrapMultilineStatementBraces
+
+# format options
+
+--closingparen balanced
+--commas inline
+--extensionacl on-declarations
+--ifdef no-indent
+--importgrouping testable-top
+--nospaceoperators ..<, ...
+--selfrequired validate
+--stripunusedargs closure-only
+--allowpartialwrapping false
+--wrapcollections before-first
+--wraparguments before-first
+--wrapreturntype preserve
+--wrapconditions before-first
+--wrapeffects if-multiline
+--patternlet inline

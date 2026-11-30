@@ -1,0 +1,7 @@
+# Shared across the mobile apps; each app keeps its own .gitignore too.
+.DS_Store
+xcuserdata/
+DerivedData/
+build/
+.build/
+.swiftpm/

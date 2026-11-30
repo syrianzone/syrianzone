@@ -3,63 +3,21 @@
 namespace App\Http\Controllers;
 
 use App\Http\Responses\Envelope;
-use App\Models\Place;
 use App\Models\PlacePhoto;
-use App\Services\GuideLevelService;
+use App\Services\Places\GuideLeaderboard;
 use App\Services\Places\PlacePresenter;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Cache;
 
 // Public discovery reads (guides leaderboard, photo grid), kept out of
 // PlaceController so the owner flows and discovery flows evolve independently.
 class PlaceDiscoveryController extends Controller
 {
-  public function guides(Request $request, GuideLevelService $levels)
+  public function guides(Request $request, GuideLeaderboard $leaderboard)
   {
-    $validated = $request->validate(['sort' => 'sometimes|in:points,submissions,saves,recent']);
+    $validated = $request->validate(['sort' => 'sometimes|in:'.implode(',', GuideLeaderboard::SORTS)]);
     $sort = $validated['sort'] ?? 'points';
 
-    // 5-minute staleness is accepted: no forget hooks on moderation or saves
-    $rows = Cache::remember("places:guides:{$sort}", 300, function () use ($sort, $levels) {
-      // no sql limit: the points ranking needs every contributor's points first.
-      // fine at community scale (one grouped row per contributor); revisit past ~10k contributors
-      $rows = Place::where('places.status', 'approved')
-        ->join('users', 'users.id', '=', 'places.user_id')
-        ->whereNull('users.deleted_at')
-        ->where('users.is_banned', false)
-        ->selectRaw(
-          'places.user_id, users.name, users.avatar_url, count(*) as approved_count, '
-          . 'coalesce(sum(places.saves_count), 0) as saves_total, '
-          . 'sum(case when places.approved_at >= ? then 1 else 0 end) as recent_count',
-          [now()->subDays(30)]
-        )
-        ->groupBy('places.user_id', 'users.name', 'users.avatar_url')
-        ->get()
-        ->map(fn ($r) => [
-          'user_id' => (int) $r->user_id,
-          'name' => $r->name,
-          'avatar_url' => $r->avatar_url,
-          'approved_count' => (int) $r->approved_count,
-          'saves_total' => (int) $r->saves_total,
-          'recent_count' => (int) $r->recent_count,
-        ])
-        ->values()
-        ->all();
-
-      $pointsByUser = $levels->forUsers(array_column($rows, 'user_id'));
-      $rows = array_map(function ($row) use ($pointsByUser) {
-        $entry = $pointsByUser[$row['user_id']] ?? ['points' => 0, 'level' => 1];
-        return $row + ['points' => $entry['points'], 'level' => $entry['level']];
-      }, $rows);
-
-      $metric = ['points' => 'points', 'submissions' => 'approved_count', 'saves' => 'saves_total', 'recent' => 'recent_count'][$sort];
-      usort($rows, fn ($a, $b) => [$b[$metric], $b['points'], $a['user_id']] <=> [$a[$metric], $a['points'], $b['user_id']]);
-      return array_slice($rows, 0, 20);
-    });
-
-    $guides = array_map(fn ($row, $i) => ['rank' => $i + 1] + $row, $rows, array_keys($rows));
-
-    return Envelope::make($guides, meta: ['sort' => $sort])
+    return Envelope::make($leaderboard->top($sort), meta: ['sort' => $sort])
       ->header('Cache-Control', 'public, max-age=60');
   }
 

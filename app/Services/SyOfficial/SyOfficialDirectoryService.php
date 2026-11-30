@@ -6,6 +6,7 @@ use App\Exceptions\Directories\DirectoryActionException;
 use App\Models\OfficialCategory;
 use App\Models\OfficialEntity;
 use App\Services\Directories\SquareWebpImageService;
+use App\Support\ArabicSearch;
 use App\Support\Security\SafeRemoteImageFetcher;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\UploadedFile;
@@ -32,7 +33,7 @@ class SyOfficialDirectoryService
 {
     public const CATEGORIES_CACHE_KEY = 'syofficial:db_categories_v2';
 
-    public const ENTITIES_CACHE_KEY = 'syofficial:db_entities_v2';
+    public const ENTITIES_CACHE_KEY = 'syofficial:db_entities_v3';
 
     public const IMAGE_DIR = 'syofficial/entities';
 
@@ -64,7 +65,7 @@ class SyOfficialDirectoryService
      * Public cached active entities shaped by SyOfficialPresenter, seeding on
      * first use when the table is empty.
      *
-     * @return array<int, array<string, mixed>>
+     * @return list<array{id: string, name: string, name_ar: string, description: string, description_ar: string, image: ?string, category: string, socials: array<string, string>}>
      */
     public static function publicEntities(SyOfficialPresenter $presenter): array
     {
@@ -79,6 +80,52 @@ class SyOfficialDirectoryService
                     ->get()
             );
         });
+    }
+
+    /**
+     * The public entities in one category (blank for all) that match a query
+     * across the id, both names and both descriptions, folding Arabic spelling
+     * variants. A blank query matches every entity.
+     *
+     * @return list<array{id: string, name: string, name_ar: string, description: string, description_ar: string, image: ?string, category: string, socials: array<string, string>}>
+     */
+    public static function searchPublicEntities(SyOfficialPresenter $presenter, string $categoryId, string $query): array
+    {
+        $folded = ArabicSearch::fold($query);
+        $matches = [];
+        foreach (self::publicEntities($presenter) as $item) {
+            if ($categoryId !== '' && $item['category'] !== $categoryId) {
+                continue;
+            }
+            if ($folded !== '' && ! str_contains(ArabicSearch::fold(implode(' ', [
+                $item['id'], $item['name'], $item['name_ar'], $item['description'], $item['description_ar'],
+            ])), $folded)) {
+                continue;
+            }
+            $matches[] = $item;
+        }
+
+        return $matches;
+    }
+
+    /**
+     * The active categories as the public API presents them.
+     *
+     * @return list<array{id: string, label_ar: string, label_en: string, order_column: int}>
+     */
+    public static function publicCategoryItems(): array
+    {
+        $out = [];
+        foreach (self::publicCategories() as $cat) {
+            $out[] = [
+                'id' => (string) $cat->id,
+                'label_ar' => (string) $cat->label_ar,
+                'label_en' => (string) $cat->label_en,
+                'order_column' => (int) $cat->order_column,
+            ];
+        }
+
+        return $out;
     }
 
     private static function ensureSeeded(): void

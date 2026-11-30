@@ -5,6 +5,7 @@ namespace App\Services\SyOfficial;
 use App\Models\OfficialCategory;
 use App\Models\OfficialEntity;
 use App\Support\Facts;
+use App\Support\JsonMap;
 use Illuminate\Database\Eloquent\Collection;
 
 /**
@@ -21,32 +22,41 @@ use Illuminate\Database\Eloquent\Collection;
 class SyOfficialPresenter
 {
     /**
-     * The public directory page. Its rows are narrower than the admin ones and
-     * carry the client's own field names; the image is expanded to the public
-     * asset host here so no controller builds an asset URL.
-     *
      * @param  Collection<int, OfficialEntity>  $entities
-     * @return array<int, array<string, mixed>>
+     * @return list<array{id: string, name: string, name_ar: string, description: string, description_ar: string, image: ?string, category: string, socials: array<string, string>}>
      */
     public function publicEntities(Collection $entities): array
     {
-        return $entities->map(fn (OfficialEntity $e) => $this->publicEntity($e))->values()->all();
+        $items = [];
+        foreach ($entities as $entity) {
+            $items[] = $this->publicEntity($entity);
+        }
+
+        return $items;
     }
 
     /**
-     * @return array<string, mixed>
+     * @return array{id: string, name: string, name_ar: string, description: string, description_ar: string, image: ?string, category: string, socials: array<string, string>}
      */
     public function publicEntity(OfficialEntity $entity): array
     {
+        // Only the platforms that carry a link; `{}` when none does.
+        $socials = [];
+        foreach (is_array($entity->socials) ? $entity->socials : [] as $platform => $url) {
+            if (is_string($url) && trim($url) !== '') {
+                $socials[(string) $platform] = trim($url);
+            }
+        }
+
         return [
-            'id' => $entity->id,
-            'name' => $entity->name,
-            'name_ar' => $entity->name_ar,
-            'description' => $entity->description ?? '',
-            'description_ar' => $entity->description_ar ?? '',
+            'id' => (string) $entity->id,
+            'name' => (string) $entity->name,
+            'name_ar' => (string) $entity->name_ar,
+            'description' => (string) ($entity->description ?? ''),
+            'description_ar' => (string) ($entity->description_ar ?? ''),
             'image' => $this->publicImage($entity->image),
-            'category' => $entity->category_id,
-            'socials' => (object) ($entity->socials ?? []),
+            'category' => (string) $entity->category_id,
+            'socials' => JsonMap::of($socials),
         ];
     }
 

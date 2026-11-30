@@ -33191,7 +33191,52 @@
                                     "properties": {
                                         "data": {
                                             "type": "array",
-                                            "items": {}
+                                            "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "rank": {
+                                                        "type": "integer"
+                                                    },
+                                                    "user_id": {
+                                                        "type": "integer"
+                                                    },
+                                                    "name": {
+                                                        "type": "string"
+                                                    },
+                                                    "avatar_url": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "approved_count": {
+                                                        "type": "integer"
+                                                    },
+                                                    "saves_total": {
+                                                        "type": "integer"
+                                                    },
+                                                    "recent_count": {
+                                                        "type": "integer"
+                                                    },
+                                                    "points": {
+                                                        "type": "integer"
+                                                    },
+                                                    "level": {
+                                                        "type": "integer"
+                                                    }
+                                                },
+                                                "required": [
+                                                    "rank",
+                                                    "user_id",
+                                                    "name",
+                                                    "avatar_url",
+                                                    "approved_count",
+                                                    "saves_total",
+                                                    "recent_count",
+                                                    "points",
+                                                    "level"
+                                                ]
+                                            }
                                         },
                                         "meta": {
                                             "type": "object",
@@ -46516,7 +46561,51 @@
                                                 },
                                                 "entities": {
                                                     "type": "array",
-                                                    "items": {}
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "string"
+                                                            },
+                                                            "name": {
+                                                                "type": "string"
+                                                            },
+                                                            "name_ar": {
+                                                                "type": "string"
+                                                            },
+                                                            "description": {
+                                                                "type": "string"
+                                                            },
+                                                            "description_ar": {
+                                                                "type": "string"
+                                                            },
+                                                            "image": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "category": {
+                                                                "type": "string"
+                                                            },
+                                                            "socials": {
+                                                                "type": "object",
+                                                                "additionalProperties": {
+                                                                    "type": "string"
+                                                                }
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "name",
+                                                            "name_ar",
+                                                            "description",
+                                                            "description_ar",
+                                                            "image",
+                                                            "category",
+                                                            "socials"
+                                                        ]
+                                                    }
                                                 }
                                             },
                                             "required": [

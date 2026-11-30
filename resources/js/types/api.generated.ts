@@ -15223,7 +15223,17 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        data: unknown[];
+                        data: {
+                            rank: number;
+                            user_id: number;
+                            name: string;
+                            avatar_url: string | null;
+                            approved_count: number;
+                            saves_total: number;
+                            recent_count: number;
+                            points: number;
+                            level: number;
+                        }[];
                         meta?: {
                             sort: string | "points";
                         };
@@ -19610,7 +19620,18 @@ export interface operations {
                                 label_en: string;
                                 order_column: number;
                             }[];
-                            entities: unknown[];
+                            entities: {
+                                id: string;
+                                name: string;
+                                name_ar: string;
+                                description: string;
+                                description_ar: string;
+                                image: string | null;
+                                category: string;
+                                socials: {
+                                    [key: string]: string;
+                                };
+                            }[];
                         };
                         meta: {
                             categories_count: number;

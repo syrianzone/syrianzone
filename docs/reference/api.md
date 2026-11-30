@@ -693,10 +693,10 @@ Voter-identifying data is **never** returned by any endpoint:
 | `GET /api/v1/polls` | `api.v1.polls.index` | `public-api` (`60/min`) | List active polls (`id`, `title`, `slug`, `timezone`, `is_active`, `created_at`) |
 | `GET /api/v1/polls/{idOrSlug}` | `api.v1.polls.show` | `public-api` (`60/min`) | The poll as `data`; its published categories and active candidates as `included` (`?include_archived=1` adds archived ones; a `polls.edit` holder gets the full roster); today's scores and `vote_day` as `meta` |
 | `GET /api/v1/polls/{idOrSlug}/candidates` | `api.v1.polls.candidates.index` | `public-api` (`60/min`) | Candidates filtered by `?status=active\|archived\|all` (default `all`) |
-| `GET /api/v1/polls/{idOrSlug}/scores` | `api.v1.polls.scores.index` | `public-api` (`60/min`) | Paginated daily score rows (`?from=YYYY-MM-DD&to=YYYY-MM-DD&candidate_id=&per_page=100..1000`) |
-| `GET /api/v1/polls/{idOrSlug}/ballots` | `api.v1.polls.ballots.index` | `public-api` (`60/min`) | Paginated anonymized ballots + tier items (`?from=YYYY-MM-DD&to=YYYY-MM-DD&per_page=100..1000`) |
+| `GET /api/v1/polls/{idOrSlug}/scores` | `api.v1.polls.scores.index` | `public-api` (`60/min`) | Paginated daily score rows (`?from=YYYY-MM-DD&to=YYYY-MM-DD&candidate_id=&per_page=1..200`, default 100; the window is at most 31 days and defaults to the last 31 when no date is sent; candidates of a disabled category are left out) |
+| `GET /api/v1/polls/{idOrSlug}/ballots` | `api.v1.polls.ballots.index` | `public-api` (`60/min`) | Paginated anonymized ballots + tier items (`?from=YYYY-MM-DD&to=YYYY-MM-DD&per_page=1..200`; the window is at most 31 days and defaults to the last 31 when no date is sent; `404` for an inactive poll unless the caller holds `polls.edit`) |
 | `GET /api/v1/polls/{idOrSlug}/leaderboard` | `api.v1.polls.leaderboard` | `public-api` (`60/min`) | Cached (60s + ETag) leaderboard rankings + daily history (`?status=active\|former\|all`) |
-| `POST /api/v1/polls/{idOrSlug}/ballots` | `api.v1.polls.ballots.store` | `voting` (`10/min`) | Submit a tier-list ballot for a poll (minimum 3 candidates ranked) |
+| `POST /api/v1/polls/{idOrSlug}/ballots` | `api.v1.polls.ballots.store` | `voting` (`10/min`) | Submit a tier-list ballot for a poll (minimum 3 candidates ranked). `tiers` is keyed `S/A/B/C/D/F`, each a list of `{candidateId, pos?}`. A signed-in voter is keyed to the account, a guest to `deviceId`. `409` when the poll is not running; `429` past the daily ceiling for one address |
 
 The leaderboard payload carries `groups` as `{ id, name, key, rankingKey,
 sortOrder, isDefault }`, and each published category's ranking rows live under
@@ -774,7 +774,7 @@ rather than after the 60s TTL.
 | `GET /api/v1/compass/shares/{shareId}` | `api.v1.compass.shares.show` | Public | `30/min` | Fetch a shared compass result by `shareId` |
 | `GET /api/v1/compass/stats` | `api.v1.compass.stats.index` | Public | `public-api` (`60/min`) | Public anonymous aggregate statistics (`routes/api-public-civic.php`) |
 | `GET /api/v1/compass/config` | `api.v1.compass.config` | Public | `public-api` (`60/min`) | Public compass axes, questions, active figures & personas config (`routes/api-public-civic.php`) |
-| `POST /api/v1/compass/stats` | `api.v1.compass.stats.store` | Public | `compass-stats` | Submit opt-in anonymous compass statistics |
+| `POST /api/v1/compass/stats` | `api.v1.compass.stats.store` | Public | `compass-stats` | Submit opt-in anonymous compass statistics. `answers` takes statement keys only (`<axis>#<n>`, `align#<n>`) with values `-2..2`; `scores` known axes within `-1..1`; `align` known blocs within `±100`; anything else is a `422` (saved runs and shares follow the same rules) |
 | `DELETE /api/v1/compass/stats` | `api.v1.compass.stats.destroy` | Public | `30/min` | Withdraw anonymous stats entry by token |
 
 ---
@@ -957,7 +957,7 @@ They are not JSON endpoints — an over-long field comes back as the standard
   - Figures (`compass.figures`): `GET /figures`, `POST /figures`, `POST /figures/upload-image`, `PUT /figures/{id}`, `DELETE /figures/{id}`, `PATCH|POST /figures/{id}/toggle`.
   - Personas (`compass.personas`): `GET /personas`, `POST /personas`, `PUT /personas/{id}`, `DELETE /personas/{id}`, `PATCH|POST /personas/{id}/toggle`.
 - **Promises (`promises_admin`, `/api/v1/admin/promises/*`)**:
-  - Promise CRUD and the review queue: `POST /promises` (`promises.create`), `PUT /promises/{id}` (`promises.edit`), `DELETE /promises/{id}` (`promises.delete`), `POST /promises/{id}/publish|unpublish|reject` (`promises.review`), `POST /promises/{id}/status` + `DELETE /promises/{id}/status/{updateId}` (`promises.rule`), `POST /promises/{promise}/reschedule` (`promises.rule`), `POST /promises/{id}/updates` + `DELETE /promises/{id}/updates/{updateId}` (`promises.edit`), `POST /promises/{id}/upload-image` (`promises.edit`).
+  - Promise CRUD and the review queue: `POST /promises` (`promises.create`), `PUT /promises/{id}` (`promises.edit`; moving the deadline of a promise that was ever published also needs `promises.rule`, normally through reschedule), `DELETE /promises/{id}` (`promises.delete`), `POST /promises/{id}/publish|unpublish|reject` (`promises.review`), `POST /promises/{id}/status` + `DELETE /promises/{id}/status/{updateId}` (`promises.rule`), `POST /promises/{promise}/reschedule` (`promises.rule`), `POST /promises/{id}/updates` + `DELETE /promises/{id}/updates/{updateId}` (`promises.edit`), `POST /promises/{id}/upload-image` (`promises.edit`).
   - Sub-resources (`promises.speakers` unless noted): `/promises/sectors[/{id}]` incl. `reorder` and `toggle`, `/promises/speakers[/{id}]` incl. `upload-image` and `search`; the review verdicts `POST /promises/speakers/{id}/approve|reject` and `POST /promises/reports/{id}/accept|dismiss` take `promises.review`.
 - **Users & Permissions Admin (`routes/admin-users.php` & `routes/web.php`)**:
   - Ban / unban (`users_admin:users.ban`): `PATCH /api/v1/admin/users/{id}/ban`.

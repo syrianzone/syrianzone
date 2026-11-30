@@ -2,9 +2,11 @@
 
 namespace App\Services\Transit;
 
+use App\Exceptions\Transit\TransitActionException;
 use App\Models\Route;
 use App\Models\RouteDraft;
 use App\Models\TransitRouteLog;
+use App\Models\User;
 use App\Support\Auth\Actor;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
@@ -17,6 +19,9 @@ use Illuminate\Support\Facades\DB;
  */
 class StudioDrafts
 {
+    /** Most drafts one contributor's own listing returns, newest first. */
+    private const OWN_LIST_LIMIT = 200;
+
     public function __construct(
         private readonly TransitCache $cache,
         private readonly TransitAdminService $admin,
@@ -33,7 +38,76 @@ class StudioDrafts
             ->with(['city:id,name_ar,name_en', 'linkedRoute:id,name_ar,name_en'])
             ->orderBy('created_at', 'desc')
             ->when($status !== null, fn ($q) => $q->where('status', $status))
+            ->limit(self::OWN_LIST_LIMIT)
             ->get();
+    }
+
+    /**
+     * Refuses a change to a draft that its contributor may no longer make: a
+     * banned account changes nothing, and an approved draft is the record of
+     * the route it became, so only a transit editor may reopen it.
+     *
+     * @throws TransitActionException<403> contributorBanned
+     * @throws TransitActionException<422> draftClosed
+     */
+    public function ensureOpenTo(User $user, RouteDraft $draft, bool $asEditor): void
+    {
+        if ($user->is_banned) {
+            throw TransitActionException::contributorBanned();
+        }
+
+        if (! $asEditor && $draft->status === 'approved') {
+            throw TransitActionException::draftClosed((int) $draft->id);
+        }
+    }
+
+    /**
+     * Saves a contributor's edit as a resubmission for review: the draft goes
+     * back to the pending queue (even when an admin edits someone else's draft
+     * or an anonymous submission), and when an editor of its governorate edits
+     * a draft linked to a published route, that route goes offline until review.
+     *
+     * Decided on the row as it is now, under the lock approval takes
+     * (TransitAdminService::approveDraft): a save that started before an
+     * approval committed must not reopen the draft.
+     *
+     * @param  array<string, mixed>  $changes
+     *
+     * @throws TransitActionException<403> contributorBanned
+     * @throws TransitActionException<422> draftClosed
+     */
+    public function resubmit(User $user, RouteDraft $draft, array $changes, bool $asEditor): RouteDraft
+    {
+        return DB::transaction(function () use ($user, $draft, $changes, $asEditor): RouteDraft {
+            $draft = RouteDraft::whereKey($draft->id)->lockForUpdate()->firstOrFail();
+            $this->ensureOpenTo($user, $draft, $asEditor);
+
+            if ($draft->status !== 'pending' || $draft->route_id) {
+                $changes['status'] = 'pending';
+                $changes['rejection_reason'] = null;
+            }
+
+            if ($draft->route_id && $asEditor) {
+                $this->withdrawLiveRoute($draft->route_id, $draft->id, $user->id);
+            }
+
+            $draft->update($changes);
+
+            return $draft;
+        });
+    }
+
+    /**
+     * Refuses to move an edit of a live route to another governorate: on
+     * approval it would rewrite a route outside the city it was reviewed in.
+     *
+     * @throws TransitActionException<422> linkedDraftCity
+     */
+    public function ensureCityKept(RouteDraft $draft, string $cityId): void
+    {
+        if ($draft->route_id !== null && $cityId !== $draft->city_id) {
+            throw TransitActionException::linkedDraftCity((int) $draft->id);
+        }
     }
 
     /**

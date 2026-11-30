@@ -42,8 +42,8 @@ class CreateHouseMemberTool extends HouseTool
                 ->description('Town or city.'),
 
             'gender' => $schema->string()
-                ->enum(['M', 'F'])
-                ->description('Gender ("M" or "F").'),
+                ->enum(CivicRules::MEMBER_GENDERS)
+                ->description('Gender: "M" or "F" (either case; stored upper-case).'),
 
             'birth_year' => $schema->integer()
                 ->description('Birth year (1900 to 2025).')

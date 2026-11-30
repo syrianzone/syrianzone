@@ -42,6 +42,10 @@ Welcome to the Syrian Zone development guide! This document outlines how to set 
    php artisan db:seed --class="Database\Seeders\Staging\StagingPollsSeeder"
    php artisan db:seed --class=SyOfficialSeeder
 
+   # First rows of the crossings table and the SyOfficial directory, once
+   # (production runs this at deploy; reads never seed or fall back to a file):
+   php artisan datasets:seed-once
+
    # Or run full staging seeder suite:
    php artisan db:seed --class=StagingSeeder
 

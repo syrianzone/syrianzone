@@ -76,4 +76,20 @@ class UserRules
             'is_banned' => 'required|boolean',
         ];
     }
+
+    /**
+     * The dashboard's ban request: the state the account should end in, so a
+     * retried request cannot undo the first.
+     *
+     * @return array<string, mixed>
+     */
+    public static function banState(): array
+    {
+        return [
+            // Optional for one release (ADR-0003): the previous web release
+            // sends no body and means "toggle". Make it required when the
+            // previous-client routes are retired.
+            'banned' => 'sometimes|boolean',
+        ];
+    }
 }

@@ -37,16 +37,15 @@ use Illuminate\Support\Facades\Route;
 | Required from routes/api.php, so it runs in the `api` middleware group
 | rather than `web`:
 |
-|   - a first-party Bearer token (the mobile app) writes without CSRF;
-|   - the browser admin pages still authenticate with their session, and
-|     Sanctum's stateful check (statefulApi) still enforces CSRF for them.
+|   - the browser admin pages authenticate with their session, and Sanctum's
+|     stateful check (statefulApi) enforces CSRF for them.
 |
-| FirstPartyAdminTransport refuses agent tokens (they use /mcp) and banned
-| owners, and marks every answer no-store.
+| FirstPartyAdminTransport refuses every Bearer token (mobile tokens until an
+| app admin feature exists; agent tokens use /mcp) and banned owners, and
+| marks every answer no-store.
 |
 | AuditAdminWrites records every successful write in admin_audit_events: who,
-| over a session or which Bearer token, the route, its parameters and the
-| redacted input.
+| the route, its parameters and the redacted input.
 |
 | Module admin routes move here from routes/web.php one module at a time
 | (docs/architecture/api-platform-plan.md, Phase 2).
@@ -409,7 +408,7 @@ Route::prefix('v1/admin')
                 ->name('api.v1.admin.guesswho.characters.destroy');
         });
 
-        Route::prefix('syofficial')->middleware('syofficial_admin')->group(function () {
+        Route::prefix('syofficial')->middleware('syofficial_admin')->where(['id' => '[^/]{1,255}'])->group(function () {
             Route::post('/categories', [SyOfficialAdminController::class, 'storeCategory'])
                 ->middleware('syofficial_admin:syofficial.create')
                 ->name('api.v1.admin.syofficial.categories.store');
@@ -456,7 +455,7 @@ Route::prefix('v1/admin')
                 ->name('api.v1.admin.syofficial.suggestions.dismiss');
         });
 
-        Route::prefix('govapps')->middleware('govapps_admin')->group(function () {
+        Route::prefix('govapps')->middleware('govapps_admin')->where(['id' => '[^/]{1,255}'])->group(function () {
             Route::post('/', [GovAppsAdminController::class, 'store'])
                 ->middleware('govapps_admin:govapps.create')
                 ->name('api.v1.admin.govapps.store');
@@ -483,7 +482,7 @@ Route::prefix('v1/admin')
                 ->name('api.v1.admin.govapps.destroy');
         });
 
-        Route::prefix('phonebook')->middleware('phonebook_admin')->group(function () {
+        Route::prefix('phonebook')->middleware('phonebook_admin')->where(['id' => '[^/]{1,128}'])->group(function () {
             Route::post('/categories', [PhonebookAdminController::class, 'storeCategory'])
                 ->middleware('phonebook_admin:phonebook.create')
                 ->name('api.v1.admin.phonebook.categories.store');
@@ -687,7 +686,7 @@ Route::prefix('v1/admin')
                     ->name('api.v1.admin.users.api-tokens.destroy-all');
             });
 
-            Route::patch('/{id}/ban', [DashboardController::class, 'toggleBan'])
+            Route::patch('/{id}/ban', [DashboardController::class, 'setBan'])
                 ->middleware(['users_admin', 'users_admin:users.ban'])
                 ->name('api.v1.admin.users.ban');
         });

@@ -57,9 +57,14 @@ class Crossing extends Model
     }
 
     /**
-     * Canonical DB-first reader shared by Web, JSON API, and MCP tools.
-     * Uses active DB rows once the crossings table exists and has been seeded,
-     * falling back to resources/data/crossings.json otherwise.
+     * Canonical reader shared by Web, JSON API, and MCP tools: the active
+     * rows of the table. An empty table is an empty list, so a crossing an
+     * admin removed stays removed and a stale snapshot is never shown as
+     * live. The first rows come from `datasets:seed-once` at deploy.
+     *
+     * resources/data/crossings.json still gives the source attribution
+     * (`meta`), and the whole answer only while the table cannot be read
+     * (not yet migrated, or the database is down).
      *
      * @return array{meta: array<string, mixed>, crossings: list<array<string, mixed>>}
      */
@@ -73,7 +78,7 @@ class Crossing extends Model
         $fallback = self::fromJsonFallback();
 
         try {
-            if (Schema::hasTable('crossings') && self::query()->exists()) {
+            if (Schema::hasTable('crossings')) {
                 $rows = self::active()->ordered()->get();
                 $dataset = [
                     'meta' => $fallback['meta'],
@@ -131,8 +136,8 @@ class Crossing extends Model
     }
 
     /**
-     * Graceful fallback to resources/data/crossings.json when the DB table is
-     * empty or not yet migrated during a zero-downtime rollout.
+     * The bundled snapshot in the shape of the table's rows: what the
+     * seeder loads, and the answer while the table cannot be read.
      *
      * @return array{meta: array<string, mixed>, crossings: list<array<string, mixed>>}
      */

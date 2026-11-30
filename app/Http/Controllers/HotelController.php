@@ -9,20 +9,26 @@ use Illuminate\Http\Request;
 
 class HotelController extends Controller
 {
-  public function mapData(HotelDirectory $directory)
-  {
-    return response()->json($directory->mapGeoJson())->header('Cache-Control', 'public, max-age=60');
-  }
+    public function mapData(Request $request, HotelDirectory $directory)
+    {
+        $response = response()->json($directory->mapGeoJson())->header('Cache-Control', 'public, max-age=60');
+        // the pins only change on a sync: a client revalidating after the minute
+        // gets a 304 instead of the whole set again
+        $response->setEtag(sha1((string) $response->getContent()));
+        $response->isNotModified($request);
 
-  public function index(Request $request, HotelDirectory $directory)
-  {
-    $validated = $request->validate(HotelRules::filters());
+        return $response;
+    }
 
-    return Envelope::paginated($directory->search($validated));
-  }
+    public function index(Request $request, HotelDirectory $directory)
+    {
+        $validated = $request->validate(HotelRules::filters());
 
-  public function show(int $id, HotelDirectory $directory)
-  {
-    return Envelope::make($directory->detail($directory->findOrFail($id)));
-  }
+        return Envelope::paginated($directory->search($validated));
+    }
+
+    public function show(int $id, HotelDirectory $directory)
+    {
+        return Envelope::make($directory->detail($directory->findOrFail($id)));
+    }
 }

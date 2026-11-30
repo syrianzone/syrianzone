@@ -132,6 +132,17 @@ final class PermissionCatalogue
 
     public const SITE_NAVIGATION = 'site.navigation';
 
+    /*
+     * The civic datasets stay superadmin-only on every transport. These ids
+     * exist so an agent token has to name each dataset it may edit: they add
+     * nothing for an account that is not a superadmin.
+     */
+    public const CIVIC_CROSSINGS = 'civic.crossings';
+
+    public const CIVIC_SITES = 'civic.sites';
+
+    public const CIVIC_HOUSE = 'civic.house';
+
     /**
      * Capability ids grouped by module, mapped to their Arabic label.
      *
@@ -219,6 +230,11 @@ final class PermissionCatalogue
                 self::SITE_POPUP => 'تعديل النافذة المنبثقة للصفحة الرئيسية',
                 self::SITE_NAVIGATION => 'تعديل القوائم والأيقونات في الموقع',
             ],
+            'civic' => [
+                self::CIVIC_CROSSINGS => 'إدارة المعابر والمنافذ عبر رموز الوكلاء (للمشرف العام فقط)',
+                self::CIVIC_SITES => 'إدارة دليل المواقع السورية عبر رموز الوكلاء (للمشرف العام فقط)',
+                self::CIVIC_HOUSE => 'إدارة أعضاء مجلس الشعب عبر رموز الوكلاء (للمشرف العام فقط)',
+            ],
         ];
     }
 
@@ -244,6 +260,7 @@ final class PermissionCatalogue
             'guesswho' => ['label' => 'لعبة مَنْ هُوَ؟', 'icon' => 'games'],
             'assets' => ['label' => 'ملفات الاستضافة', 'icon' => 'assets'],
             'site' => ['label' => 'إعدادات الموقع', 'icon' => 'site'],
+            'civic' => ['label' => 'السجلات المدنية', 'icon' => 'crossings'],
         ];
     }
 

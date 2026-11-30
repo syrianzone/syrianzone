@@ -25,6 +25,8 @@ use Laravel\Mcp\Server\Tools\Annotations\IsDestructive;
 #[IsDestructive]
 class DeletePromiseSectorTool extends PromisesTool
 {
+    protected bool $confirmsDeletion = true;
+
     protected array $permissions = [PermissionCatalogue::PROMISES_SPEAKERS];
 
     public function schema(JsonSchema $schema): array
@@ -33,6 +35,8 @@ class DeletePromiseSectorTool extends PromisesTool
             'id' => $schema->string()
                 ->description('Id of the sector (from list-promise-sectors).')
                 ->required(),
+
+            'confirm' => $this->confirmField($schema),
         ];
     }
 

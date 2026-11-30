@@ -17,8 +17,8 @@ Request and response shapes live in [api.md](api.md) and the generated [openapi.
 
 | Method | Path | Name | Handler | Guards |
 |---|---|---|---|---|
-| DELETE | `/api/v1/account` | `api.v1.account.destroy` | DashboardController@deleteAccount | `auth:sanctum` |
-| PATCH | `/api/v1/account` | `api.v1.account.update` | DashboardController@updateAccount | `auth:sanctum` |
+| DELETE | `/api/v1/account` | `api.v1.account.destroy` | DashboardController@deleteAccount | `auth:sanctum`, `throttle:5,1,account-delete` |
+| PATCH | `/api/v1/account` | `api.v1.account.update` | DashboardController@updateAccount | `auth:sanctum`, `throttle:20,1,account-update` |
 | POST | `/api/v1/account/avatar` | `api.v1.account.avatar.store` | DashboardController@updateAvatar | `auth:sanctum`, `throttle:10,1` |
 
 ## API: /api/v1/answers
@@ -217,7 +217,7 @@ Request and response shapes live in [api.md](api.md) and the generated [openapi.
 
 | Method | Path | Name | Handler | Guards |
 |---|---|---|---|---|
-| GET | `/api/v1/navigation` | `api.v1.navigation.show` | SiteNavigationAdminController@show | `throttle:60,1` |
+| GET | `/api/v1/navigation` | `api.v1.navigation.show` | SiteNavigationAdminController@show | `api_user`, `throttle:60,1` |
 
 ## API: /api/v1/phonebook
 
@@ -230,7 +230,7 @@ Request and response shapes live in [api.md](api.md) and the generated [openapi.
 | Method | Path | Name | Handler | Guards |
 |---|---|---|---|---|
 | DELETE | `/api/v1/places/{id}/save` | `api.v1.places.save.destroy` | PlaceEngagementController@unsave | `auth:sanctum`, `throttle:60,1` |
-| GET | `/api/v1/places/geocode` | `api.v1.places.geocode` | PlaceController@geocode | `api_user`, `throttle:60,1` |
+| GET | `/api/v1/places/geocode` | `api.v1.places.geocode` | PlaceController@geocode | `api_user`, `throttle:60,1`, `throttle:places-geocode` |
 | GET | `/api/v1/places/map` | `api.v1.places.map` | PlaceController@mapData | `api_user`, `throttle:60,1` |
 | GET | `/api/v1/places/nearby` | `api.v1.places.nearby` | PlaceController@nearby | `api_user`, `throttle:60,1` |
 | GET | `/api/v1/places/photos` | `api.v1.places.photos` | PlaceDiscoveryController@photos | `api_user`, `throttle:60,1` |
@@ -238,7 +238,7 @@ Request and response shapes live in [api.md](api.md) and the generated [openapi.
 | GET | `/api/v1/places` | `api.v1.places.index` | PlaceController@index | `api_user`, `throttle:60,1` |
 | POST | `/api/v1/places/{id}/report` | `api.v1.places.report.store` | PlaceReportController@store | `auth:sanctum`, `throttle:10,60` |
 | POST | `/api/v1/places/{id}/save` | `api.v1.places.save.store` | PlaceEngagementController@save | `auth:sanctum`, `throttle:60,1` |
-| POST | `/api/v1/places` | `api.v1.places.store` | PlaceController@store | `auth:sanctum`, `throttle:60,1` |
+| POST | `/api/v1/places` | `api.v1.places.store` | PlaceController@store | `auth:sanctum`, `throttle:places-submit` |
 
 ## API: /api/v1/polls
 
@@ -645,7 +645,7 @@ Request and response shapes live in [api.md](api.md) and the generated [openapi.
 |---|---|---|---|---|
 | DELETE | `/api/v1/admin/users/{id}` | `api.v1.admin.users.destroy` | UsersAdminController@destroy | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `superadmin` |
 | DELETE | `/api/v1/admin/users/{userId}/api-tokens` | `api.v1.admin.users.api-tokens.destroy-all` | ApiTokenAdminController@revokeAllForUser | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `superadmin`, `agent_tokens` |
-| PATCH | `/api/v1/admin/users/{id}/ban` | `api.v1.admin.users.ban` | DashboardController@toggleBan | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `users_admin`, `users_admin:users.ban` |
+| PATCH | `/api/v1/admin/users/{id}/ban` | `api.v1.admin.users.ban` | DashboardController@setBan | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `users_admin`, `users_admin:users.ban` |
 | POST | `/api/v1/admin/users/{id}/restore` | `api.v1.admin.users.restore` | UsersAdminController@restore | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `superadmin` |
 | POST | `/api/v1/admin/users` | `api.v1.admin.users.store` | UsersAdminController@store | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `superadmin` |
 | PUT | `/api/v1/admin/users/{id}` | `api.v1.admin.users.update` | UsersAdminController@update | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `superadmin` |
@@ -686,7 +686,6 @@ Request and response shapes live in [api.md](api.md) and the generated [openapi.
 | GET | `/admin` | `admin.index` | AdminOverviewController@index | `auth` |
 | GET\|POST\|PUT\|PATCH\|DELETE\|OPTIONS | `/admin/polls/create` |  | RedirectController | `auth:web,sanctum` |
 | GET\|POST\|PUT\|PATCH\|DELETE\|OPTIONS | `/admin/polls/{id}/edit` |  | RedirectController | `auth:web,sanctum` |
-| POST | `/admin/promises/{promise}/reschedule` | `admin.promises.reschedule` | PromisesAdminController@reschedule | `auth:web,sanctum`, `promises_admin`, `promises_admin:promises.rule` |
 
 ## MCP: /mcp
 

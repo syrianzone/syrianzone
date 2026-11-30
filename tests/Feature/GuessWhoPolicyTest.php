@@ -85,7 +85,7 @@ it('refuses an agent whose token lacks guesswho.manage, even when its owner hold
         ->toThrow(ActionNotAllowed::class, ActionNotAllowed::missing('guesswho.manage')->getMessage());
     expect(GuessWhoCharacter::find($this->character->id))->not->toBeNull();
 
-    expect(callTool(DeleteGuessWhoCharacterTool::class, ['id' => $this->character->id])->isError())->toBeTrue();
+    expect(callTool(DeleteGuessWhoCharacterTool::class, ['id' => $this->character->id, 'confirm' => true])->isError())->toBeTrue();
     expect(GuessWhoCharacter::find($this->character->id))->not->toBeNull();
 });
 
@@ -111,7 +111,7 @@ it('creates, edits and deletes a character through the MCP tools', function () {
     // A path outside guesswho/ is refused.
     expect(callTool(UpdateGuessWhoCharacterTool::class, ['id' => $created['character']['id'], 'image_path' => '../secret'])->isError())->toBeTrue();
 
-    $deleted = toolPayload(callTool(DeleteGuessWhoCharacterTool::class, ['id' => $created['character']['id']]));
+    $deleted = toolPayload(callTool(DeleteGuessWhoCharacterTool::class, ['id' => $created['character']['id'], 'confirm' => true]));
     expect($deleted)->toBe(['deleted' => true, 'id' => $created['character']['id']])
         ->and(GuessWhoCharacter::find($created['character']['id']))->toBeNull();
 });

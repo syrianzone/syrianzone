@@ -24,8 +24,10 @@ interface ImportTabProps {
   cities: { id: string; nameAr: string; nameEn?: string }[]
   /** transit.review_drafts: preview + save-as-draft. */
   canReview?: boolean
-  /** transit.edit_routes: direct publish without review. */
+  /** transit.edit_routes: importing at all (both modes post to the same route). */
   canEdit?: boolean
+  /** transit.approve: direct publish without review. */
+  canApprove?: boolean
   showToast: (msg: string, ok?: boolean) => void
   onPreview: (geojson: any | null, colorIndex: number, cityId?: string) => void
   onDraftCreated: () => void
@@ -53,7 +55,7 @@ function lineFromGeojson(geojson: any): any | null {
   return null
 }
 
-export default function ImportTab({ cities, canReview = true, canEdit = true, showToast, onPreview, onDraftCreated, onRoutePublished }: ImportTabProps) {
+export default function ImportTab({ cities, canReview = true, canEdit = true, canApprove = true, showToast, onPreview, onDraftCreated, onRoutePublished }: ImportTabProps) {
   const [url, setUrl] = useState('')
   const [file, setFile] = useState<File | null>(null)
   const [cityOverride, setCityOverride] = useState('auto')
@@ -408,7 +410,7 @@ export default function ImportTab({ cities, canReview = true, canEdit = true, sh
                     حفظ كمسودة للمراجعة (موصى به)
                   </Button>
                 )}
-                {canEdit && (
+                {canEdit && canApprove && (
                   <Button
                     variant="outline"
                     className="w-full h-9 text-xs font-semibold gap-2"

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Responses\CachedJson;
 use App\Services\Phonebook\PhonebookCache;
+use App\Services\Phonebook\PhonebookRules;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -15,8 +16,9 @@ class PhonebookApiController extends Controller
 {
     public function index(Request $request): JsonResponse
     {
-        $categoryId = trim((string) $request->query('category_id', ''));
-        $query = mb_substr(trim((string) $request->query('q', '')), 0, 120);
+        $filters = $request->validate(PhonebookRules::publicIndex());
+        $categoryId = trim((string) ($filters['category_id'] ?? ''));
+        $query = trim((string) ($filters['q'] ?? ''));
 
         $categoryPayload = PhonebookCache::publicCategories();
         $filtered = PhonebookCache::search($categoryId, $query);

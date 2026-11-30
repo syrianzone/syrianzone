@@ -73,7 +73,7 @@ export const usersAdminApi = {
         return api.post<UserMutationResponse>(`${BASE}/${id}/restore`);
     },
 
-    toggleBan(id: number): Promise<ToggleBanResponse> {
-        return api.patch<ToggleBanResponse>(`${BASE}/${id}/ban`);
+    setBanned(id: number, banned: boolean): Promise<ToggleBanResponse> {
+        return api.patch<ToggleBanResponse>(`${BASE}/${id}/ban`, { banned });
     },
 };

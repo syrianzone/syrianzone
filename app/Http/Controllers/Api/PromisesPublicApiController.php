@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Responses\CachedJson;
 use App\Models\Promise;
 use App\Services\Promises\PromiseDirectory;
 use App\Services\Promises\PromisePresenter;
@@ -16,6 +17,8 @@ use Illuminate\Http\Request;
  */
 class PromisesPublicApiController extends Controller
 {
+    private const MAX_AGE = 60;
+
     public function __construct(
         private readonly PromisePresenter $presenter,
         private readonly PromiseDirectory $promises,
@@ -26,16 +29,16 @@ class PromisesPublicApiController extends Controller
         $index = $this->presenter->index();
         $promises = $index['promises'];
 
-        $query = mb_substr(trim((string) $request->query('q', '')), 0, 120);
-        $state = trim((string) $request->query('state', (string) $request->query('status', '')));
-        $sector = trim((string) $request->query('sector', ''));
-        $governorate = trim((string) $request->query('governorate', ''));
-        $speakerId = trim((string) $request->query('speaker_id', ''));
-        $institutionId = trim((string) $request->query('institution_id', ''));
+        $query = mb_substr(self::text($request, 'q'), 0, 120);
+        $state = self::text($request, 'state') ?: self::text($request, 'status');
+        $sector = self::text($request, 'sector');
+        $governorate = self::text($request, 'governorate');
+        $speakerId = self::text($request, 'speaker_id');
+        $institutionId = self::text($request, 'institution_id');
 
         $filtered = $this->presenter->filter($promises, $query, $state, $sector, $governorate, $speakerId, $institutionId);
 
-        return response()->json([
+        return CachedJson::make($request, [
             'data' => [
                 'promises' => $filtered,
                 'stats' => $index['stats'],
@@ -54,9 +57,18 @@ class PromisesPublicApiController extends Controller
                     'institution_id' => $institutionId !== '' ? $institutionId : null,
                 ],
             ],
-        ], 200, [
-            'Cache-Control' => 'public, max-age=60',
-        ]);
+        ], self::MAX_AGE);
+    }
+
+    /**
+     * A filter as text. Anything that is not a plain string (`?q[]=x`) is
+     * read as no filter, where a string cast would crash the request.
+     */
+    private static function text(Request $request, string $key): string
+    {
+        $value = $request->query($key);
+
+        return is_string($value) ? trim($value) : '';
     }
 
     public function options(Request $request): JsonResponse
@@ -90,17 +102,15 @@ class PromisesPublicApiController extends Controller
         return response()->json($payload, 200, $headers);
     }
 
-    public function show(int $number): JsonResponse
+    public function show(Request $request, int $number): JsonResponse
     {
         $promise = $this->promises->findPublishedForDetailOrFail($number);
 
-        return response()->json([
+        return CachedJson::make($request, [
             'data' => $this->presenter->detail($promise),
             'meta' => [
                 'number' => $promise->number,
             ],
-        ], 200, [
-            'Cache-Control' => 'public, max-age=60',
-        ]);
+        ], self::MAX_AGE);
     }
 }

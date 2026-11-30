@@ -79,6 +79,33 @@ test('rejects a document over the size cap', function () {
   $this->assertDatabaseCount('boards', 0);
 });
 
+// A form or multipart body leaves the raw content empty, so the cap has to
+// measure the document itself.
+test('rejects an oversized document sent as a form instead of JSON', function () {
+  $this->actingAs(User::factory()->create())->put('/api/v1/board', ['document' => boardDoc([
+    ['i' => 'w_big', 'd' => 'notes', 'w' => 12, 'h' => 2, 'c' => ['text' => str_repeat('a', 70000)]],
+  ])], ['Accept' => 'application/json'])
+    ->assertStatus(422)->assertJsonPath('message', 'حجم اللوحة كبير جداً');
+
+  $this->assertDatabaseCount('boards', 0);
+});
+
+// The browser sends Arabic as UTF-8 (2 bytes a letter), not \u escapes (6).
+test('measures the document as the browser encodes it', function () {
+  $user = User::factory()->create();
+  $body = json_encode(['document' => boardDoc([
+    ['i' => 'w_ar', 'd' => 'notes', 'w' => 12, 'h' => 2, 'c' => ['text' => str_repeat('ا', 25000)]],
+  ])], JSON_UNESCAPED_UNICODE);
+
+  expect(strlen($body))->toBeLessThan(65536);
+
+  $this->actingAs($user)->call('PUT', '/api/v1/board', [], [], [], [
+    'CONTENT_TYPE' => 'application/json', 'HTTP_ACCEPT' => 'application/json',
+  ], $body)->assertOk();
+
+  $this->assertDatabaseCount('boards', 1);
+});
+
 test('rejects malformed documents', function () {
   $user = User::factory()->create();
 

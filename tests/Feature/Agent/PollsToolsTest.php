@@ -161,12 +161,12 @@ test('poll candidate write tools create, update, archive, restore, and delete wi
         ->and($restored['candidate']['successor_id'])->toBeNull();
 
     // polls.edit cannot permanently delete a candidate
-    expect(callTool(DeletePollCandidateTool::class, ['id' => $oldMinister->id])->isError())->toBeTrue();
+    expect(callTool(DeletePollCandidateTool::class, ['id' => $oldMinister->id, 'confirm' => true])->isError())->toBeTrue();
 
     // polls.delete can delete a candidate
     $deleter = agentUser(['permissions' => ['polls.delete']]);
     agentToken($deleter, ['polls.delete']);
-    $deleted = toolPayload(callTool(DeletePollCandidateTool::class, ['id' => $oldMinister->id]));
+    $deleted = toolPayload(callTool(DeletePollCandidateTool::class, ['id' => $oldMinister->id, 'confirm' => true]));
     expect($deleted['deleted'])->toBeTrue()
         ->and(Candidate::find($oldMinister->id))->toBeNull();
 });

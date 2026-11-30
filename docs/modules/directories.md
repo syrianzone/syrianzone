@@ -18,6 +18,7 @@ Route `/syofficial` · Pages/SyOfficial · Controllers: `SyOfficialController`, 
 - **official_entities** — string id (`gov-damascus`, …), category_id FK, name/name_ar, descriptions, image, order_column, is_active
 - `socials` is a **platform-keyed map** (`{"facebook": "https://…", "telegram_secondary": "…"}`), never a list: the public tile resolves the icon and label from the key, and the admin form reads it back by key. The vocabulary is `resources/data/social-platforms.json` (`Facts::socialPlatforms()` / `Domain/syofficial/social.ts`); a list-shaped payload is refused, and `php artisan syofficial:repair-socials` rewrites rows an older write path flattened.
 - Entity images hosted on R2 under `syofficial/entities/` (see [reference/asset-storage.md](../reference/asset-storage.md)), served via `Lib/media.ts` (`MEDIA_BASE` / `mediaUrl()`), with server-side remote imports fetched through `App\Support\Security\SafeRemoteImageFetcher`
+- Initial data comes from `SyOfficialSeeder` (the published sheet), run once per installation by `php artisan datasets:seed-once syofficial` (`docker/s6/post-boot-run`). Reads never seed: an empty table renders an empty directory, and a directory an admin emptied is not seeded again.
 - Kurdish translation of the page contributed by haiueida
 - Admin: categories/entities CRUD + reorder under `/api/v1/admin/syofficial/*`; capability middleware alias `syofficial_admin`
 

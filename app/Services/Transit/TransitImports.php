@@ -2,9 +2,11 @@
 
 namespace App\Services\Transit;
 
+use App\Exceptions\ActionNotAllowed;
 use App\Models\Route;
 use App\Models\RouteDraft;
 use App\Models\TransitRouteLog;
+use App\Support\Auth\Actor;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -15,16 +17,23 @@ use Illuminate\Support\Str;
  */
 class TransitImports
 {
-    public function __construct(private readonly TransitCache $cache) {}
+    public function __construct(
+        private readonly TransitCache $cache,
+        private readonly TransitPolicy $policy,
+    ) {}
 
     /**
-     * A pending draft for an imported route, as stored.
+     * A pending draft for an imported route, as stored, authored by the actor.
      *
      * @param  array<string, mixed>  $attributes
+     *
+     * @throws ActionNotAllowed<403> missing
      */
-    public function createDraft(array $attributes): RouteDraft
+    public function createDraft(Actor $actor, array $attributes): RouteDraft
     {
-        return RouteDraft::create([...$attributes, 'status' => 'pending'])->fresh();
+        $this->policy->authorizeIn($actor, TransitPolicy::EDIT_ROUTES, $attributes['city_id'] ?? null);
+
+        return RouteDraft::create([...$attributes, 'user_id' => $actor->id(), 'status' => 'pending'])->fresh();
     }
 
     /**
@@ -34,11 +43,20 @@ class TransitImports
      * geometry, stops and pivot rows are written the same way. Rolls back and
      * rethrows on any failure.
      *
+     * Publishing without a review is an approval, so it needs the approve
+     * capability in that governorate on top of the one importing needs.
+     *
      * @param  array<string, mixed>  $validated
      * @param  array<string, mixed>  $geojson
+     *
+     * @throws ActionNotAllowed<403> missing
      */
-    public function publishDirect(array $validated, array $geojson, ?int $userId): Route
+    public function publishDirect(Actor $actor, array $validated, array $geojson): Route
     {
+        $this->policy->authorizeIn($actor, TransitPolicy::EDIT_ROUTES, $validated['city_id']);
+        $this->policy->authorizeIn($actor, TransitPolicy::APPROVE, $validated['city_id']);
+        $userId = $actor->id();
+
         $cityName = DB::table('cities')->where('id', $validated['city_id'])->value('name_en')
             ?? DB::table('cities')->where('id', $validated['city_id'])->value('name_ar')
             ?? 'transit';

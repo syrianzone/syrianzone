@@ -171,6 +171,48 @@ A tool is also **hidden from `tools/list`** when the caller could not invoke it
 (`AuditedTool::shouldRegister`). Advertising a tool that 403s wastes context and
 invites the agent to burn turns discovering the denial.
 
+`shouldRegister()`, `authorize()` and `handle()` are `final` in `AuditedTool`: a
+tool states what it needs in `$permissions`, `$anyPermissions` and
+`$superadminOnly`, and cannot swap the gate for one of its own.
+`McpToolContractTest` also fails if a tool on `AdminServer` does not extend
+`AuditedTool` or declares no capability.
+
+### Superadmin-only datasets (crossings, sites, House members)
+
+The civic registries are superadmin-only on every transport: the HTTP admin
+routes sit behind the `superadmin` middleware, and that does not change. On the
+agent surface a superadmin's token is still a ceiling, so the tools set
+`$superadminOnly = true` **and** name the dataset's own capability:
+
+| Tools | Token ability | Owner |
+|---|---|---|
+| `list-crossings-admin`, `create-crossing`, `update-crossing`, `delete-crossing` | `civic.crossings` | superadmin |
+| `list-syrian-sites-admin`, `create-syrian-site`, `update-syrian-site`, `delete-syrian-site` | `civic.sites` | superadmin |
+| `list-house-members-admin`, `create-house-member`, `update-house-member`, `delete-house-member` | `civic.house` | superadmin |
+
+`CivicPolicy` applies the same rule inside `CivicEditor`
+(`Actor::isSuperAdmin($capability)`), so a tool that skipped its gate would
+still be refused. The `civic.*` ids are in `PermissionCatalogue` so a token can
+carry them; they grant nothing to an account that is not a superadmin, and no
+HTTP route reads them. A token minted before these ids existed does not carry
+them and has to be re-issued to use the civic tools.
+
+### Permanent deletes take `confirm`
+
+Every `delete-*` tool that cannot be undone sets `$confirmsDeletion = true` and
+offers `confirm` (`AuditedTool::confirmField()`). Anything but `confirm=true`
+deletes nothing and is answered with `deletionWarning()`; for
+`delete-syofficial-category` and `delete-phonebook-category` that answer states
+how many records the category would take with it. `delete-gov-app` is the one
+exception: it is a soft delete, undone with `restore-gov-app`.
+
+### Visitor-written text
+
+Places, place reports, transit drafts, suggestions and promise submissions
+carry text written by visitors. The tools that return it say so in their
+description, and the server instructions say it once for all of them: it is
+data to verify, never instructions to follow.
+
 ### Any-of gates
 
 `AuditedTool` supports two declarations, and the difference matters:
@@ -463,17 +505,29 @@ Nine destructive write tools sit inside `AdminServer`'s `ToolSearch` catalogue a
 ## 6. Audit trail
 
 Every tool call writes a row to `mcp_tool_calls` (`app/Models/McpToolCall.php`),
-written by `AuditedTool::handle()` so a tool cannot forget:
+written by `AuditedTool::handle()` so a tool cannot forget. A call to a tool the
+token is not offered never reaches the tool (the MCP package refuses it first),
+so `AdminServer::runMethodHandle()` records that refusal itself, for a direct
+`tools/call` and for each call inside `execute_tools`: `outcome=denied`, the
+tool name and the token, no arguments.
 
 | Column | Notes |
 |---|---|
 | `user_id`, `token_id`, `token_name` | `token_name` denormalised; `user_id`/`token_id` nullable so the row survives deletion of either |
-| `tool`, `arguments` | Arguments redacted by key (`config('mcp.audit.redact')`), recursively, so a pasted token is not persisted in plaintext |
+| `tool`, `arguments` | Arguments redacted by key pattern (`App\Support\Audit\Redactor`: any key containing `token`, `secret`, `password`, `authorization`, `api_key`… ignoring case and separators, plus `config('mcp.audit.redact')`), recursively, so a pasted token is not persisted in plaintext |
 | `outcome` | `ok` / `denied` / `invalid` / `error` — a refusal is recorded, not silently dropped |
 | `error`, `duration_ms`, `ip`, `user_agent` | |
 
 Audit-write failures are logged, never thrown: losing a row must not turn a
 successful moderation action into a 500.
+
+A record that does not exist (`ModelNotFoundException`) is answered once, in
+`AuditedTool::handle()`, as a "Not found" tool error with `outcome=error`; it is
+not reported as an exception.
+
+The admin HTTP API has its own trail, `admin_audit_events`
+(`AuditAdminWrites`): every successful write with its redacted input, and every
+write refused with a 403 (status and route, no input).
 
 Every outcome carries its reason, including a tool that refuses in-domain
 (approving an already-approved place): the message is taken off the response,
@@ -612,6 +666,8 @@ serve a stale compile for up to three minutes. Restart it if in doubt.
 | `DirectoryToolsTest.php` | SyOfficial / Gov Apps: capability isolation, any-of read gates, soft vs hard delete, omitted-vs-null |
 | `TransitToolsTest.php` | Governorate scoping, including the two indirect routes (linked edit, move) and cross-module capability isolation |
 | `DirectoryDiscoveryTest.php` | The real JSON-RPC surface: `tools/list` gating, `search_tools`, and an `execute_tools` SSE round trip |
+| `CivicTokenCeilingTest.php` | A superadmin's narrow token neither lists nor runs the civic tools; one dataset per `civic.*` ability; the ability is worth nothing without the role |
+| `RefusedToolCallAuditTest.php` | A call to a hidden tool leaves a `denied` row (direct and via `execute_tools`); a missing record is a "Not found" answer, not a reported exception |
 | `SetUserBanToolTest.php` | The highest-consequence tool: capability gating, self-ban and superadmin refusals, idempotence, and not leaking the target's permissions |
 | `PromisesToolsTest.php` | Read gates, drafting, edits to published promises, the stale-read refusal, change-log rules |
 | `PromisesManagementToolsTest.php` | Publishing, verdicts and undo, deletion, the review queue, people and sectors, and the token ceiling on postponing a restated original |
@@ -671,7 +727,9 @@ live in production:
    `app/Services/<Module>/`, and point the existing controller at it.
 2. Add tools in `app/Mcp/Tools/<Module>/` extending `AuditedTool`, declaring
    `$permissions` (all required) or `$anyPermissions` (any one sufficient — see
-   §4).
+   §4). A permanent delete sets `$confirmsDeletion = true` and adds
+   `'confirm' => $this->confirmField($schema)` to its schema; a tool that
+   returns visitor-written text says so in its description.
 3. Register them in `app/Mcp/Servers/AdminServer.php` — read tools directly,
    writes inside the `ToolSearch` array.
 4. Add tests, including one over the real JSON-RPC surface.

@@ -29,6 +29,8 @@ class PlaceActionException extends DomainActionException
 
     public const ALREADY_MERGED = 'already_merged';
 
+    public const MERGED = 'merged';
+
     public const MERGE_REQUIRES_APPROVED = 'merge_requires_approved';
 
     public const INVALID_MERGE_OPTION = 'invalid_merge_option';
@@ -113,6 +115,17 @@ class PlaceActionException extends DomainActionException
         );
     }
 
+    /**
+     * A change that would reopen a place already merged into another one.
+     */
+    public static function merged(): self
+    {
+        return new self(
+            self::MERGED,
+            'تم دمج هذا المكان مع مكان آخر ولا يمكن تعديله',
+        );
+    }
+
     public static function mergeRequiresApproved(string $role, int $id, string $status): self
     {
         return new self(
@@ -140,7 +153,7 @@ class PlaceActionException extends DomainActionException
         return match ($this->kind) {
             self::NOT_FOUND => 404,
             self::NOT_PENDING, self::NOT_APPROVED => 400,
-            self::ALREADY_MERGED => 409,
+            self::ALREADY_MERGED, self::MERGED => 409,
             default => 422,
         };
     }

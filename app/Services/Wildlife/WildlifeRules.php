@@ -327,8 +327,22 @@ final class WildlifeRules
         return [
             'state' => 'sometimes|in:draft,published,hidden',
             'has_draft' => 'sometimes|boolean',
-            'group' => 'sometimes|string',
+            'group' => 'sometimes|string|in:'.implode(',', self::GROUPS),
             'query' => 'sometimes|string|max:100',
+        ];
+    }
+
+    /**
+     * Filtering the public HTTP list: only what that endpoint reads.
+     *
+     * @return array<string, mixed>
+     */
+    public function publicIndex(): array
+    {
+        return [
+            'q' => 'sometimes|nullable|string|max:120',
+            'group' => 'sometimes|nullable|string|max:64',
+            'status' => 'sometimes|nullable|string|max:32',
         ];
     }
 

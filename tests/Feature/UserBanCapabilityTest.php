@@ -29,7 +29,7 @@ it('refuses a transit capability holder from banning a user', function () {
     $target = User::factory()->create();
 
     $this->actingAs($moderator)
-        ->patchJson("/api/v1/admin/users/{$target->id}/ban")
+        ->patchJson("/api/v1/admin/users/{$target->id}/ban", ['banned' => true])
         ->assertForbidden();
 
     expect($target->fresh()->is_banned)->toBeFalse();
@@ -43,7 +43,7 @@ it('refuses a transit-scoped account from banning a user', function () {
     $target = User::factory()->create();
 
     $this->actingAs($staff)
-        ->patchJson("/api/v1/admin/users/{$target->id}/ban")
+        ->patchJson("/api/v1/admin/users/{$target->id}/ban", ['banned' => true])
         ->assertForbidden();
 
     expect($target->fresh()->is_banned)->toBeFalse();
@@ -54,16 +54,53 @@ it('lets a users.ban holder ban and unban', function () {
     $target = User::factory()->create();
 
     $this->actingAs($staff)
-        ->patchJson("/api/v1/admin/users/{$target->id}/ban")
+        ->patchJson("/api/v1/admin/users/{$target->id}/ban", ['banned' => true])
         ->assertOk()
         ->assertJsonPath('is_banned', true);
 
     expect($target->fresh()->is_banned)->toBeTrue();
 
     $this->actingAs($staff)
-        ->patchJson("/api/v1/admin/users/{$target->id}/ban")
+        ->patchJson("/api/v1/admin/users/{$target->id}/ban", ['banned' => false])
         ->assertOk()
         ->assertJsonPath('is_banned', false);
+
+    expect($target->fresh()->is_banned)->toBeFalse();
+});
+
+it('names the state, so a retried request does not undo the first', function () {
+    $staff = User::factory()->create(['role' => 'user', 'permissions' => ['users.ban']]);
+    $target = User::factory()->create();
+
+    foreach ([1, 2] as $_) {
+        $this->actingAs($staff)
+            ->patchJson("/api/v1/admin/users/{$target->id}/ban", ['banned' => true])
+            ->assertOk()
+            ->assertExactJson(['ok' => true, 'is_banned' => true, 'message' => 'تم حظر المستخدم بنجاح']);
+    }
+
+    expect($target->fresh()->is_banned)->toBeTrue();
+});
+
+it('toggles a ban request that does not say which state it wants, as the previous web release sends it', function () {
+    $staff = User::factory()->create(['role' => 'user', 'permissions' => ['users.ban']]);
+    $target = User::factory()->create();
+
+    $this->actingAs($staff)->patchJson("/api/v1/admin/users/{$target->id}/ban")->assertOk();
+    expect($target->fresh()->is_banned)->toBeTrue();
+
+    $this->actingAs($staff)->patchJson("/api/v1/admin/users/{$target->id}/ban")->assertOk();
+    expect($target->fresh()->is_banned)->toBeFalse();
+});
+
+it('refuses a ban state that is not a boolean', function () {
+    $staff = User::factory()->create(['role' => 'user', 'permissions' => ['users.ban']]);
+    $target = User::factory()->create();
+
+    $this->actingAs($staff)
+        ->patchJson("/api/v1/admin/users/{$target->id}/ban", ['banned' => 'maybe'])
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors('banned');
 
     expect($target->fresh()->is_banned)->toBeFalse();
 });
@@ -73,7 +110,7 @@ it('lets a users-scoped account ban and unban', function () {
     $target = User::factory()->create();
 
     $this->actingAs($staff)
-        ->patchJson("/api/v1/admin/users/{$target->id}/ban")
+        ->patchJson("/api/v1/admin/users/{$target->id}/ban", ['banned' => true])
         ->assertOk();
 
     expect($target->fresh()->is_banned)->toBeTrue();
@@ -87,12 +124,12 @@ it('keeps superadmin and a full-catalogue account working', function () {
     $target = User::factory()->create();
 
     $this->actingAs(User::factory()->withPermissions(PermissionCatalogue::all())->create())
-        ->patchJson("/api/v1/admin/users/{$target->id}/ban")
+        ->patchJson("/api/v1/admin/users/{$target->id}/ban", ['banned' => true])
         ->assertOk();
 
     $second = User::factory()->create();
     $this->actingAs(User::factory()->create(['role' => 'superadmin']))
-        ->patchJson("/api/v1/admin/users/{$second->id}/ban")
+        ->patchJson("/api/v1/admin/users/{$second->id}/ban", ['banned' => true])
         ->assertOk();
 
     expect($target->fresh()->is_banned)->toBeTrue()
@@ -105,7 +142,7 @@ it('still refuses to ban a superadmin', function () {
     $target = User::factory()->create(['role' => 'superadmin']);
 
     $this->actingAs($staff)
-        ->patchJson("/api/v1/admin/users/{$target->id}/ban")
+        ->patchJson("/api/v1/admin/users/{$target->id}/ban", ['banned' => true])
         ->assertForbidden()
         ->assertJsonPath('message', 'Cannot ban a superadmin');
 
@@ -116,7 +153,7 @@ it('404s on a user that does not exist', function () {
     $staff = User::factory()->create(['role' => 'user', 'permissions' => ['users.ban']]);
 
     $this->actingAs($staff)
-        ->patchJson('/api/v1/admin/users/999999/ban')
+        ->patchJson('/api/v1/admin/users/999999/ban', ['banned' => true])
         ->assertNotFound();
 });
 
@@ -139,6 +176,6 @@ it('is granted by the wildcard', function () {
     $target = User::factory()->create();
 
     $this->actingAs($staff)
-        ->patchJson("/api/v1/admin/users/{$target->id}/ban")
+        ->patchJson("/api/v1/admin/users/{$target->id}/ban", ['banned' => true])
         ->assertOk();
 });

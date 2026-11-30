@@ -2,8 +2,10 @@
 
 namespace App\Services\Users;
 
+use App\Exceptions\Users\AccountSignInException;
 use App\Models\City;
 use App\Models\User;
+use App\Services\Account\AccountDeletion;
 use App\Support\Permissions\PermissionCatalogue;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
@@ -12,7 +14,8 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 
 /**
- * Finding, creating and editing accounts for the admin's user management.
+ * Finding, creating, editing, deleting and restoring accounts for the admin's
+ * user management.
  * Bans go through UserModerationService, so its refusals and the session and
  * token revocation are the same on every surface.
  */
@@ -186,6 +189,50 @@ class UserAdminService
 
             return $user->fresh();
         });
+    }
+
+    /**
+     * Deleting an account from the admin console is off-boarding: every
+     * credential ends and every capability is cleared, so neither a later
+     * restore nor a sign-in can bring them back. Until a superadmin restores
+     * it, Google sign-in refuses the account (GoogleAccounts).
+     */
+    public function delete(User $user): void
+    {
+        DB::transaction(function () use ($user): void {
+            $this->moderation->endAccess($user);
+
+            $user->permissions = null;
+            $user->permission_scopes = null;
+            $user->role = 'user';
+            $user->deleted_by = AccountDeletion::BY_ADMIN;
+            $user->save();
+            $user->delete();
+        });
+    }
+
+    /**
+     * Reopens a deleted account, with whatever capabilities it has left: none
+     * after an admin deletion. An erased account has nothing to reopen.
+     *
+     * @throws AccountSignInException<422> purged
+     */
+    public function restore(User $user): User
+    {
+        // Under the purge's lock (AccountDeletion::purge): a purge running now
+        // either finished first, and the account stays erased, or sees it
+        // restored and leaves it alone.
+        DB::transaction(function () use ($user): void {
+            $row = User::withTrashed()->whereKey($user->id)->lockForUpdate()->first();
+            if ($row === null || $row->purged_at !== null) {
+                throw AccountSignInException::purged();
+            }
+
+            $user->deleted_by = null;
+            $user->restore();
+        });
+
+        return $user->fresh();
     }
 
     /**

@@ -68,8 +68,47 @@ test('accepts worldwide coordinates for diaspora GPS/IP locations', function () 
     ->assertOk()
     ->assertJsonPath('data.temp', 22);
 
-  Http::assertSent(fn ($request) => str_contains($request->url(), 'lat=52.52')
-    && str_contains($request->url(), 'lon=13.41'));
+  // Rounded to one decimal before the upstream call and the cache key.
+  Http::assertSent(fn ($request) => str_contains($request->url(), 'lat=52.5&')
+    && str_contains($request->url(), 'lon=13.4&'));
+});
+
+test('gives each custom location its own forecast', function () {
+  Http::fake([
+    'api.open-meteo.com/*latitude=52.5*' => Http::response(forecastPayload(5), 200),
+    'api.open-meteo.com/*latitude=33.5*' => Http::response(forecastPayload(2), 200),
+    '*' => Http::response(weatherPayload(), 200),
+  ]);
+
+  $this->getJson('/api/v1/weather?lat=52.52&lon=13.41')->assertOk()->assertJsonCount(5, 'data.forecast');
+  $this->getJson('/api/v1/weather?lat=33.51&lon=36.29')->assertOk()->assertJsonCount(2, 'data.forecast');
+});
+
+test('shares one cache entry between nearby points', function () {
+  Http::fake(['*' => Http::response(weatherPayload(), 200)]);
+
+  $this->getJson('/api/v1/weather?lat=52.52&lon=13.41')->assertOk();
+  $this->getJson('/api/v1/weather?lat=52.4912345&lon=13.3987654')->assertOk();
+  $this->getJson('/api/v1/weather?lat=-0.04&lon=0.04')->assertOk();
+  $this->getJson('/api/v1/weather?lat=0.04&lon=-0.04')->assertOk();
+
+  expect(sentToWorker())->toBe(2)->and(sentToForecast())->toBe(2);
+});
+
+test('never lets an unknown governorate name reach the cache or the answer', function () {
+  Http::fake(['*' => Http::response(weatherPayload(), 200)]);
+
+  $junk = str_repeat('x', 3000);
+  $this->getJson("/api/v1/weather?governorate={$junk}&lat=33.5&lon=36.3")
+    ->assertOk()
+    ->assertJsonPath('data.governorate', 'custom');
+  $this->getJson('/api/v1/weather?governorate=other&lat=33.5&lon=36.3')
+    ->assertOk()
+    ->assertJsonPath('data.governorate', 'custom');
+  $this->getJson('/api/v1/weather?governorate[]=x&lat[]=1&lon=2')->assertStatus(422);
+
+  // Both junk names share the one entry of that point.
+  expect(sentToWorker())->toBe(1);
 });
 
 test('rejects out-of-range coordinates', function () {

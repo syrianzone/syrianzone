@@ -26,6 +26,8 @@ use Laravel\Mcp\Server\Tools\Annotations\IsDestructive;
 #[IsDestructive]
 class DeleteSyOfficialEntityTool extends SyOfficialTool
 {
+    protected bool $confirmsDeletion = true;
+
     protected array $permissions = [PermissionCatalogue::SYOFFICIAL_DELETE];
 
     public function schema(JsonSchema $schema): array
@@ -34,6 +36,8 @@ class DeleteSyOfficialEntityTool extends SyOfficialTool
             'id' => $schema->string()
                 ->description('Id of the entity to delete permanently.')
                 ->required(),
+
+            'confirm' => $this->confirmField($schema),
         ];
     }
 

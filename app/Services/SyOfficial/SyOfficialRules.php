@@ -10,6 +10,18 @@ use App\Support\Validation\PartialRules;
  */
 final class SyOfficialRules
 {
+    /** A description is a short blurb on a tile, not a document. */
+    private const DESCRIPTION_MAX = 5000;
+
+    /** Above the platform vocabulary (social-platforms.json and its `_secondary` slots). */
+    private const SOCIALS_MAX = 40;
+
+    /**
+     * The most rows one reorder may name: each costs an `exists` lookup. Far
+     * above any list the dashboard sorts in one go.
+     */
+    private const ORDERS_MAX = 1000;
+
     /**
      * An agent's image: a remote http(s) URL the service downloads and
      * converts, in place of the dashboard's uploaded file.
@@ -59,10 +71,10 @@ final class SyOfficialRules
             'category_id' => 'required|exists:official_categories,id',
             'name' => 'required|string|max:255',
             'name_ar' => 'required|string|max:255',
-            'description' => 'nullable|string',
-            'description_ar' => 'nullable|string',
+            'description' => 'nullable|string|max:'.self::DESCRIPTION_MAX,
+            'description_ar' => 'nullable|string|max:'.self::DESCRIPTION_MAX,
             'image_file' => 'nullable|image|max:5120|dimensions:max_width=4800,max_height=4800', // Max 5MB
-            'socials' => 'nullable|array',
+            'socials' => 'nullable|array|max:'.self::SOCIALS_MAX,
             'socials.*' => 'nullable|string|max:2048|starts_with:http://,https://',
             'is_active' => 'boolean',
         ];
@@ -79,10 +91,10 @@ final class SyOfficialRules
             'category_id' => 'required|exists:official_categories,id',
             'name' => 'required|string|max:255',
             'name_ar' => 'required|string|max:255',
-            'description' => 'nullable|string',
-            'description_ar' => 'nullable|string',
+            'description' => 'nullable|string|max:'.self::DESCRIPTION_MAX,
+            'description_ar' => 'nullable|string|max:'.self::DESCRIPTION_MAX,
             'image_file' => 'nullable|image|max:5120|dimensions:max_width=4800,max_height=4800',
-            'socials' => 'nullable|array',
+            'socials' => 'nullable|array|max:'.self::SOCIALS_MAX,
             'socials.*' => 'nullable|string|max:2048|starts_with:http://,https://',
             'is_active' => 'boolean',
         ];
@@ -96,7 +108,7 @@ final class SyOfficialRules
     public static function reorderCategories(): array
     {
         return [
-            'orders' => 'required|array',
+            'orders' => 'required|array|max:'.self::ORDERS_MAX,
             'orders.*.id' => 'required|exists:official_categories,id',
             'orders.*.order_column' => 'required|integer',
         ];
@@ -110,7 +122,7 @@ final class SyOfficialRules
     public static function reorderEntities(): array
     {
         return [
-            'orders' => 'required|array',
+            'orders' => 'required|array|max:'.self::ORDERS_MAX,
             'orders.*.id' => 'required|exists:official_entities,id',
             'orders.*.order_column' => 'required|integer',
         ];
@@ -243,6 +255,19 @@ final class SyOfficialRules
                 : $rule,
             $rules,
         );
+    }
+
+    /**
+     * Filtering the public HTTP list: only what that endpoint reads.
+     *
+     * @return array<string, mixed>
+     */
+    public static function publicIndex(): array
+    {
+        return [
+            'q' => 'sometimes|nullable|string|max:120',
+            'category_id' => 'sometimes|nullable|string|max:64',
+        ];
     }
 
     /**

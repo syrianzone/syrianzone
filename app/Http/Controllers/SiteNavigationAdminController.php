@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Responses\CachedJson;
 use App\Http\Responses\Envelope;
 use App\Models\SiteSetting;
+use App\Services\Admin\SiteSettingsPolicy;
 use App\Services\Admin\SiteSettingsRules;
 use App\Services\Admin\SiteSettingsService;
 use App\Support\Auth\Actor;
@@ -13,6 +15,9 @@ use Illuminate\Validation\ValidationException;
 
 class SiteNavigationAdminController extends Controller
 {
+    // Short: a saved navigation should reach the apps within a minute.
+    private const PUBLIC_MAX_AGE = 60;
+
     public function renderIndex()
     {
         return inertia('Admin/Navigation/Index', [
@@ -30,7 +35,10 @@ class SiteNavigationAdminController extends Controller
     {
         $navigation = SiteSetting::getNavigation();
         $surface = $request->query('surface');
+        // Disabled items are unreleased sections: only someone who edits the
+        // navigation may list them. Anyone else gets the public list.
         $includeDisabled = $request->boolean('include_disabled');
+        $includeDisabled = $includeDisabled && Actor::fromRequest($request)->can(SiteSettingsPolicy::NAVIGATION);
 
         $items = array_values(array_filter($navigation['items'], function (array $item) use ($surface, $includeDisabled): bool {
             if (! $includeDisabled && empty($item['enabled'])) {
@@ -46,7 +54,7 @@ class SiteNavigationAdminController extends Controller
             return true;
         }));
 
-        return response()->json([
+        $response = response()->json([
             'navbarTopCount' => $navigation['navbarTopCount'],
             'useSeparateNavbarOrder' => $navigation['useSeparateNavbarOrder'],
             'navbarOrder' => $navigation['navbarOrder'],
@@ -54,6 +62,18 @@ class SiteNavigationAdminController extends Controller
             'items' => $items,
             'version' => $navigation['version'],
         ]);
+
+        // A request for the disabled items answers by who asks, so it is never
+        // shared, even when the asker gets only the public list: a shared copy
+        // of the guest answer would reach an editor at the same URL. The
+        // plain URL is the same for everyone and stays shared.
+        if ($request->boolean('include_disabled')) {
+            CachedJson::revalidate($request, $response);
+        } else {
+            CachedJson::share($request, $response, self::PUBLIC_MAX_AGE);
+        }
+
+        return $response;
     }
 
     /**
@@ -72,20 +92,13 @@ class SiteNavigationAdminController extends Controller
             return $this->saved($fresh, 'تمت استعادة الترتيب الافتراضي للأقسام والقوائم');
         }
 
-        $validated = $request->validate(SiteSettingsRules::navigation());
+        $validated = $request->validate(SiteSettingsRules::navigation(), SiteSettingsRules::navigationMessages());
 
         foreach ($validated['items'] as $idx => $item) {
             $title = trim((string) ($item['title'] ?? $item['text'] ?? ''));
             if ($title === '') {
                 throw ValidationException::withMessages([
                     "items.{$idx}.text" => 'الاسم مطلوب لكل عنصر.',
-                ]);
-            }
-
-            $href = trim((string) ($item['href'] ?? $item['target'] ?? ''));
-            if ($href !== '' && ! str_starts_with($href, '/') && ! str_starts_with($href, 'https://') && ! str_starts_with($href, 'http://') && ($item['type'] ?? '') !== 'native') {
-                throw ValidationException::withMessages([
-                    "items.{$idx}.href" => 'يجب أن يبدأ الرابط بـ / للروابط الداخلية أو https:// للروابط الخارجية.',
                 ]);
             }
         }

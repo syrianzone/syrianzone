@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Services\Admin\AssetLibrary;
 use App\Services\Admin\AssetRules;
 use App\Support\Auth\Actor;
+use Aws\Exception\AwsException;
 use Aws\S3\S3Client;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
@@ -20,6 +21,11 @@ class AssetUploadController extends Controller
 
     private function r2Client(): S3Client
     {
+        // A bound client replaces the configured one (tests bind a mock).
+        if (app()->bound(S3Client::class)) {
+            return app(S3Client::class);
+        }
+
         $cfg = config('filesystems.disks.r2');
 
         if (empty($cfg['endpoint']) || empty($cfg['key']) || empty($cfg['secret']) || empty($cfg['bucket'])) {
@@ -124,10 +130,17 @@ class AssetUploadController extends Controller
                 ? Cache::remember($cacheKey, 300, $fetch)
                 : $fetch();
         } catch (\Throwable $e) {
-            // A tampered cursor (ContinuationToken) throws inside the SDK —
-            // surface a 422, not a 500.
             report($e);
-            return response()->json(['success' => false, 'message' => 'Invalid cursor.'], 422);
+
+            // A tampered cursor (ContinuationToken) is refused by the storage
+            // with a 400: that one is the caller's mistake. Anything else
+            // (storage not configured, unreachable, credentials refused) is
+            // not, and must not be reported as a bad cursor.
+            if (! $isFirstPage && $e instanceof AwsException && $e->getStatusCode() === 400) {
+                return response()->json(['success' => false, 'message' => 'Invalid cursor.'], 422);
+            }
+
+            return response()->json(['success' => false, 'message' => 'تعذر الوصول إلى مخزن الملفات. حاول مجدداً بعد قليل.'], 503);
         }
 
         return response()->json([

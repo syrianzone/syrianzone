@@ -51,8 +51,8 @@ class UpdateHouseMemberTool extends HouseTool
                 ->description('Optional new town or city.'),
 
             'gender' => $schema->string()
-                ->enum(['M', 'F'])
-                ->description('Optional new gender ("M" or "F").'),
+                ->enum(CivicRules::MEMBER_GENDERS)
+                ->description('Optional new gender: "M" or "F" (either case; stored upper-case).'),
 
             'birth_year' => $schema->integer()
                 ->description('Optional new birth year (1900 to 2025).')

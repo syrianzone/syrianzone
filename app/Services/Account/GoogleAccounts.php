@@ -2,6 +2,7 @@
 
 namespace App\Services\Account;
 
+use App\Exceptions\Users\AccountSignInException;
 use App\Models\User;
 
 /**
@@ -11,9 +12,19 @@ use App\Models\User;
  */
 class GoogleAccounts
 {
+    public function __construct(private readonly AccountDeletion $deletion) {}
+
     /**
      * Shared cross-platform user lookup/upsert by email so Web and Flutter
      * share a single account pool, role grants, custom avatar, and drafts.
+     *
+     * A deleted account answers by who deleted it: one an administrator
+     * deleted is refused, one its owner deleted is reopened during the grace
+     * period (and erased, then replaced by a new account, after it), and one
+     * deleted before the marker existed is reopened as it always was. The
+     * caller still has to refuse a banned account.
+     *
+     * @throws AccountSignInException<403> deletedByAdmin
      */
     public function resolve(
         string $email,
@@ -39,10 +50,25 @@ class GoogleAccounts
         $superadminEmail = config('app.superadmin_email');
         $isSuperAdmin = $superadminEmail !== '' && $email === $superadminEmail;
 
-        if ($user) {
-            if ($user->trashed()) {
-                $user->restore();
+        if ($user && $user->trashed()) {
+            if ($user->deleted_by === AccountDeletion::BY_ADMIN) {
+                throw AccountSignInException::deletedByAdmin();
             }
+
+            if ($user->deleted_by !== AccountDeletion::BY_SELF) {
+                $user->restore();
+            } elseif ($user->is_banned) {
+                // Refused by the caller; reopening it would also stop its erasure.
+                return $user;
+            } elseif ($this->deletion->graceExpired($user)) {
+                $this->deletion->purge($user);
+                $user = null;
+            } else {
+                $this->deletion->reactivate($user);
+            }
+        }
+
+        if ($user) {
 
             if ($googleId !== null && $googleId !== '' && $user->google_id === null) {
                 $user->google_id = $googleId;

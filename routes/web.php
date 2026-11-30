@@ -509,17 +509,6 @@ Route::middleware('auth:web,sanctum')->group(function () {
         Route::get('/admin/promises/{id}/edit', [PromisesAdminController::class, 'renderEditor'])
             ->whereUuid('id')
             ->middleware('promises_admin:any');
-        // Rescheduling also answers on this older page path. The canonical
-        // API route (same action, capability and UUID constraint) is in
-        // routes/admin.php.
-        $promisesRescheduleRoutes = function (string $name): void {
-            Route::post('/{promise}/reschedule', [PromisesAdminController::class, 'reschedule'])
-                ->whereUuid('promise')
-                ->middleware('promises_admin:promises.rule')
-                ->name($name);
-        };
-
-        Route::prefix('admin/promises')->group(fn () => $promisesRescheduleRoutes('admin.promises.reschedule'));
     });
 
     // 9. GovtCvs Admin Panel (السير الذاتية للمسؤولين): officials, tenures,

@@ -316,7 +316,7 @@ export default function Dashboard({
   const handleDeleteAccount = async () => {
     const confirmed = await confirmDialog({
       title: 'حذف الحساب نهائياً؟',
-      description: 'سيتم تعطيل حسابك وإزالة صورتك الشخصية وتسجيل خروجك فوراً. لا يمكن التراجع عن هذه الخطوة.',
+      description: 'سيتم تعطيل حسابك وإزالة صورتك الشخصية وتسجيل خروجك فوراً. يمكنك استعادته بتسجيل الدخول خلال 30 يوماً، وبعدها تُمحى بياناتك الشخصية نهائياً.',
       destructive: true,
       confirmText: 'حذف الحساب',
     });

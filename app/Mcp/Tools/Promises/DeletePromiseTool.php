@@ -26,6 +26,8 @@ use Laravel\Mcp\Server\Tools\Annotations\IsDestructive;
 #[IsDestructive]
 class DeletePromiseTool extends PromisesTool
 {
+    protected bool $confirmsDeletion = true;
+
     protected array $permissions = [PermissionCatalogue::PROMISES_DELETE];
 
     public function schema(JsonSchema $schema): array
@@ -34,6 +36,8 @@ class DeletePromiseTool extends PromisesTool
             'id' => $schema->string()
                 ->description('UUID of the promise to delete.')
                 ->required(),
+
+            'confirm' => $this->confirmField($schema),
         ];
     }
 

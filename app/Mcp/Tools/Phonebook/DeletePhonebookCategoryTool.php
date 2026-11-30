@@ -23,11 +23,14 @@ use Laravel\Mcp\Server\Tools\Annotations\IsDestructive;
 #[Description(
     'Permanently delete a phonebook category and every entry inside it via ON DELETE CASCADE. '
     .'This is a hard delete and cannot be undone. To hide a category while keeping its entries, '
-    .'use toggle-phonebook-category with is_active=false instead.'
+    .'use toggle-phonebook-category with is_active=false instead. Without confirm=true nothing is deleted '
+    .'and the answer says how many entries would go with the category.'
 )]
 #[IsDestructive]
 class DeletePhonebookCategoryTool extends AuditedTool
 {
+    protected bool $confirmsDeletion = true;
+
     protected array $permissions = [PermissionCatalogue::PHONEBOOK_DELETE];
 
     public function schema(JsonSchema $schema): array
@@ -36,12 +39,31 @@ class DeletePhonebookCategoryTool extends AuditedTool
             'id' => $schema->string()
                 ->description('Id of the phonebook category to delete permanently. Every entry inside it is deleted too.')
                 ->required(),
+
+            'confirm' => $this->confirmField($schema),
         ];
     }
 
     protected function inputRules(Request $request): array
     {
         return PhonebookRules::category();
+    }
+
+    protected function deletionWarning(array $input): string
+    {
+        try {
+            $entries = app(PhonebookDirectoryService::class)->categoryEntryCount($input['id']);
+        } catch (DirectoryActionException $e) {
+            return $e->getMessage().' Call list-phonebook-categories to see valid ids.';
+        }
+
+        return sprintf(
+            'Refusing to delete: nothing was deleted. Deleting category "%s" would also permanently delete the %d %s inside it, '
+            .'with no recovery. To hide it and keep the data, use toggle-phonebook-category. To delete anyway, call again with confirm=true.',
+            $input['id'],
+            $entries,
+            $entries === 1 ? 'entry' : 'entries',
+        );
     }
 
     protected function run(Request $request, AgentContext $context): Response|ResponseFactory

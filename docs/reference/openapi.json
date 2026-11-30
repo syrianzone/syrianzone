@@ -284,7 +284,10 @@
                                                 "guesswho.manage",
                                                 "assets.manage",
                                                 "site.popup",
-                                                "site.navigation"
+                                                "site.navigation",
+                                                "civic.crossings",
+                                                "civic.sites",
+                                                "civic.house"
                                             ]
                                         },
                                         "minItems": 1
@@ -567,7 +570,10 @@
                                     "type": "object",
                                     "properties": {
                                         "icon": {
-                                            "type": "string"
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
                                         }
                                     },
                                     "required": [
@@ -708,6 +714,29 @@
                                         "next_cursor",
                                         "has_more",
                                         "total_size"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "503": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean"
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "const": "\u062a\u0639\u0630\u0631 \u0627\u0644\u0648\u0635\u0648\u0644 \u0625\u0644\u0649 \u0645\u062e\u0632\u0646 \u0627\u0644\u0645\u0644\u0641\u0627\u062a. \u062d\u0627\u0648\u0644 \u0645\u062c\u062f\u062f\u0627\u064b \u0628\u0639\u062f \u0642\u0644\u064a\u0644."
+                                        }
+                                    },
+                                    "required": [
+                                        "success",
+                                        "message"
                                     ]
                                 }
                             }
@@ -1318,19 +1347,35 @@
                         }
                     },
                     "403": {
-                        "description": "",
+                        "description": "Refused by a rule of the module",
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "message": {
-                                            "type": "string",
-                                            "const": "\u062a\u0645 \u062d\u0638\u0631 \u062d\u0633\u0627\u0628\u0643."
+                                    "anyOf": [
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "message": {
+                                                    "type": "string",
+                                                    "const": "\u062a\u0645 \u062d\u0638\u0631 \u062d\u0633\u0627\u0628\u0643."
+                                                }
+                                            },
+                                            "required": [
+                                                "message"
+                                            ]
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "message": {
+                                                    "type": "string",
+                                                    "description": "Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English."
+                                                }
+                                            },
+                                            "required": [
+                                                "message"
+                                            ]
                                         }
-                                    },
-                                    "required": [
-                                        "message"
                                     ]
                                 }
                             }
@@ -8069,6 +8114,74 @@
                 "tags": [
                     "CrossingApi"
                 ],
+                "parameters": [
+                    {
+                        "name": "type",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "maxLength": 64
+                        }
+                    },
+                    {
+                        "name": "country",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "maxLength": 64
+                        }
+                    },
+                    {
+                        "name": "governorate",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "maxLength": 128
+                        }
+                    },
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "maxLength": 64
+                        }
+                    },
+                    {
+                        "name": "direction",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "maxLength": 32
+                        }
+                    },
+                    {
+                        "name": "q",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "maxLength": 120
+                        }
+                    }
+                ],
                 "responses": {
                     "200": {
                         "description": "",
@@ -8290,6 +8403,9 @@
                                 }
                             }
                         }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
                     }
                 }
             }
@@ -8867,6 +8983,25 @@
                             }
                         }
                     },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
                     "422": {
                         "$ref": "#/components/responses/ValidationException"
                     },
@@ -8899,6 +9034,25 @@
                                     },
                                     "required": [
                                         "ok"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
                                     ]
                                 }
                             }
@@ -8997,7 +9151,7 @@
         "/v1/admin/users/{id}/ban": {
             "patch": {
                 "operationId": "v1.admin.users.ban",
-                "summary": "Ban or unban a user submitter. Requires the `users.ban` capability,\nenforced by the users_admin middleware on the route",
+                "summary": "Ban or unban a user submitter, to the state the request names: sending\nit twice changes nothing the second time. Requires the `users.ban`\ncapability, enforced by the users_admin middleware on the route",
                 "tags": [
                     "Dashboard"
                 ],
@@ -9011,6 +9165,21 @@
                         }
                     }
                 ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "banned": {
+                                        "type": "boolean",
+                                        "description": "Optional for one release (ADR-0003): the previous web release\nsends no body and means \"toggle\". Make it required when the\nprevious-client routes are retired."
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
                 "responses": {
                     "200": {
                         "description": "",
@@ -9079,6 +9248,9 @@
                                 }
                             }
                         }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
                     },
                     "404": {
                         "$ref": "#/components/responses/ModelNotFoundException"
@@ -12179,6 +12351,19 @@
                 "tags": [
                     "GlobalSearch"
                 ],
+                "parameters": [
+                    {
+                        "name": "q",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "maxLength": 255
+                        }
+                    }
+                ],
                 "responses": {
                     "200": {
                         "description": "",
@@ -12461,6 +12646,9 @@
                                 }
                             }
                         }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
                     }
                 }
             }
@@ -12494,13 +12682,15 @@
                                         "type": [
                                             "string",
                                             "null"
-                                        ]
+                                        ],
+                                        "maxLength": 5000
                                     },
                                     "description_ar": {
                                         "type": [
                                             "string",
                                             "null"
-                                        ]
+                                        ],
+                                        "maxLength": 5000
                                     },
                                     "official_entity_id": {
                                         "type": [
@@ -12632,7 +12822,8 @@
                                                 "null"
                                             ],
                                             "maxLength": 2048
-                                        }
+                                        },
+                                        "maxItems": 20
                                     },
                                     "is_active": {
                                         "type": "boolean"
@@ -12767,7 +12958,8 @@
                                                 "order_column"
                                             ]
                                         },
-                                        "minItems": 1
+                                        "minItems": 1,
+                                        "maxItems": 1000
                                     }
                                 },
                                 "required": [
@@ -12895,13 +13087,15 @@
                                         "type": [
                                             "string",
                                             "null"
-                                        ]
+                                        ],
+                                        "maxLength": 5000
                                     },
                                     "description_ar": {
                                         "type": [
                                             "string",
                                             "null"
-                                        ]
+                                        ],
+                                        "maxLength": 5000
                                     },
                                     "official_entity_id": {
                                         "type": [
@@ -13033,7 +13227,8 @@
                                                 "null"
                                             ],
                                             "maxLength": 2048
-                                        }
+                                        },
+                                        "maxItems": 20
                                     },
                                     "is_active": {
                                         "type": "boolean"
@@ -13268,6 +13463,19 @@
                 "tags": [
                     "GovAppsApi"
                 ],
+                "parameters": [
+                    {
+                        "name": "q",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "maxLength": 120
+                        }
+                    }
+                ],
                 "responses": {
                     "200": {
                         "description": "",
@@ -13412,6 +13620,9 @@
                                 }
                             }
                         }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
                     }
                 }
             }
@@ -22060,7 +22271,7 @@
                                         "type": "string",
                                         "format": "binary",
                                         "contentMediaType": "application/octet-stream",
-                                        "description": "Maximum file size: 8192 kilobytes."
+                                        "description": "the edge cap refuses a decompression bomb before GD allocates the bitmap"
                                     }
                                 },
                                 "required": [
@@ -29091,6 +29302,52 @@
                 "tags": [
                     "HouseApi"
                 ],
+                "parameters": [
+                    {
+                        "name": "governorate",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "maxLength": 128
+                        }
+                    },
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "maxLength": 64
+                        }
+                    },
+                    {
+                        "name": "gender",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "maxLength": 16
+                        }
+                    },
+                    {
+                        "name": "q",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "maxLength": 120
+                        }
+                    }
+                ],
                 "responses": {
                     "200": {
                         "description": "",
@@ -29264,6 +29521,9 @@
                                 }
                             }
                         }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
                     }
                 }
             }
@@ -30353,6 +30613,41 @@
                 "tags": [
                     "MinistriesApi"
                 ],
+                "parameters": [
+                    {
+                        "name": "kind",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "maxLength": 64
+                        }
+                    },
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "maxLength": 64
+                        }
+                    },
+                    {
+                        "name": "q",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "maxLength": 120
+                        }
+                    }
+                ],
                 "responses": {
                     "200": {
                         "description": "",
@@ -31071,6 +31366,9 @@
                                 }
                             }
                         }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
                     }
                 }
             }
@@ -32148,7 +32446,8 @@
                                                 "order_column"
                                             ]
                                         },
-                                        "minItems": 1
+                                        "minItems": 1,
+                                        "maxItems": 1000
                                     }
                                 },
                                 "required": [
@@ -32688,7 +32987,8 @@
                                                 "order_column"
                                             ]
                                         },
-                                        "minItems": 1
+                                        "minItems": 1,
+                                        "maxItems": 1000
                                     }
                                 },
                                 "required": [
@@ -33186,6 +33486,30 @@
                 "tags": [
                     "PhonebookApi"
                 ],
+                "parameters": [
+                    {
+                        "name": "q",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "maxLength": 120
+                        }
+                    },
+                    {
+                        "name": "category_id",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "maxLength": 64
+                        }
+                    }
+                ],
                 "responses": {
                     "200": {
                         "description": "",
@@ -33346,6 +33670,9 @@
                                 }
                             }
                         }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
                     }
                 }
             }
@@ -34479,6 +34806,25 @@
                             }
                         }
                     },
+                    "409": {
+                        "description": "Refused by a rule of the module",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
                     "429": {
                         "description": "Too many requests",
                         "content": {
@@ -34613,6 +34959,25 @@
                         "$ref": "#/components/responses/ValidationException"
                     },
                     "403": {
+                        "description": "Refused by a rule of the module",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "409": {
                         "description": "Refused by a rule of the module",
                         "content": {
                             "application/json": {
@@ -34837,6 +35202,25 @@
                     "404": {
                         "$ref": "#/components/responses/ModelNotFoundException"
                     },
+                    "409": {
+                        "description": "Refused by a rule of the module",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
                     "422": {
                         "$ref": "#/components/responses/ValidationException"
                     },
@@ -34956,6 +35340,25 @@
                             }
                         }
                     },
+                    "409": {
+                        "description": "Refused by a rule of the module",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
                     "429": {
                         "description": "Too many requests",
                         "content": {
@@ -35038,6 +35441,25 @@
                         }
                     },
                     "403": {
+                        "description": "Refused by a rule of the module",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "409": {
                         "description": "Refused by a rule of the module",
                         "content": {
                             "application/json": {
@@ -35544,6 +35966,25 @@
                         }
                     },
                     "404": {
+                        "description": "Refused by a rule of the module",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "409": {
                         "description": "Refused by a rule of the module",
                         "content": {
                             "application/json": {
@@ -36217,6 +36658,25 @@
                             }
                         }
                     },
+                    "409": {
+                        "description": "Refused by a rule of the module",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
                     "422": {
                         "$ref": "#/components/responses/ValidationException"
                     },
@@ -36514,6 +36974,25 @@
                         "description": "No content"
                     },
                     "403": {
+                        "description": "Refused by a rule of the module",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "409": {
                         "description": "Refused by a rule of the module",
                         "content": {
                             "application/json": {
@@ -40235,14 +40714,6 @@
                                         "data",
                                         "meta"
                                     ]
-                                }
-                            }
-                        },
-                        "headers": {
-                            "Cache-Control": {
-                                "schema": {
-                                    "type": "string",
-                                    "const": "public, max-age=60"
                                 }
                             }
                         }
@@ -48778,14 +49249,6 @@
                                     ]
                                 }
                             }
-                        },
-                        "headers": {
-                            "Cache-Control": {
-                                "schema": {
-                                    "type": "string",
-                                    "const": "public, max-age=60"
-                                }
-                            }
                         }
                     },
                     "429": {
@@ -49397,6 +49860,7 @@
                     {
                         "name": "include_disabled",
                         "in": "query",
+                        "description": "Disabled items are unreleased sections: only someone who edits the\n navigation may list them. Anyone else gets the public list.",
                         "schema": {
                             "type": "boolean",
                             "default": false
@@ -49740,6 +50204,7 @@
                                                         "string",
                                                         "null"
                                                     ],
+                                                    "pattern": "~^(?:/(?!/)|https?://)~i",
                                                     "maxLength": 2048
                                                 },
                                                 "type": {
@@ -49761,6 +50226,7 @@
                                                         "string",
                                                         "null"
                                                     ],
+                                                    "pattern": "~^(?:/(?!/)|https?://|[A-Za-z0-9_-]+$)~i",
                                                     "maxLength": 2048
                                                 },
                                                 "iconKey": {
@@ -49775,6 +50241,7 @@
                                                         "string",
                                                         "null"
                                                     ],
+                                                    "pattern": "~^(?:/(?!/)|https?://)~i",
                                                     "maxLength": 2048
                                                 },
                                                 "iconUrlDark": {
@@ -49782,6 +50249,7 @@
                                                         "string",
                                                         "null"
                                                     ],
+                                                    "pattern": "~^(?:/(?!/)|https?://)~i",
                                                     "maxLength": 2048
                                                 },
                                                 "image": {
@@ -49789,6 +50257,7 @@
                                                         "string",
                                                         "null"
                                                     ],
+                                                    "pattern": "~^(?:/(?!/)|https?://)~i",
                                                     "maxLength": 2048
                                                 },
                                                 "imageDark": {
@@ -49796,6 +50265,7 @@
                                                         "string",
                                                         "null"
                                                     ],
+                                                    "pattern": "~^(?:/(?!/)|https?://)~i",
                                                     "maxLength": 2048
                                                 },
                                                 "group": {
@@ -49891,6 +50361,7 @@
                                                                     "string",
                                                                     "null"
                                                                 ],
+                                                                "pattern": "~^(?:/(?!/)|https?://)~i",
                                                                 "maxLength": 2048
                                                             },
                                                             "type": {
@@ -49912,6 +50383,7 @@
                                                                     "string",
                                                                     "null"
                                                                 ],
+                                                                "pattern": "~^(?:/(?!/)|https?://|[A-Za-z0-9_-]+$)~i",
                                                                 "maxLength": 2048
                                                             },
                                                             "iconKey": {
@@ -49926,6 +50398,7 @@
                                                                     "string",
                                                                     "null"
                                                                 ],
+                                                                "pattern": "~^(?:/(?!/)|https?://)~i",
                                                                 "maxLength": 2048
                                                             }
                                                         }
@@ -50674,7 +51147,8 @@
                                                 "order_column"
                                             ]
                                         },
-                                        "minItems": 1
+                                        "minItems": 1,
+                                        "maxItems": 1000
                                     }
                                 },
                                 "required": [
@@ -51064,13 +51538,15 @@
                                         "type": [
                                             "string",
                                             "null"
-                                        ]
+                                        ],
+                                        "maxLength": 5000
                                     },
                                     "description_ar": {
                                         "type": [
                                             "string",
                                             "null"
-                                        ]
+                                        ],
+                                        "maxLength": 5000
                                     },
                                     "image_file": {
                                         "type": [
@@ -51093,7 +51569,8 @@
                                                 "null"
                                             ],
                                             "maxLength": 2048
-                                        }
+                                        },
+                                        "maxItems": 40
                                     },
                                     "is_active": {
                                         "type": "boolean"
@@ -51241,7 +51718,8 @@
                                                 "order_column"
                                             ]
                                         },
-                                        "minItems": 1
+                                        "minItems": 1,
+                                        "maxItems": 1000
                                     }
                                 },
                                 "required": [
@@ -51373,13 +51851,15 @@
                                         "type": [
                                             "string",
                                             "null"
-                                        ]
+                                        ],
+                                        "maxLength": 5000
                                     },
                                     "description_ar": {
                                         "type": [
                                             "string",
                                             "null"
-                                        ]
+                                        ],
+                                        "maxLength": 5000
                                     },
                                     "image_file": {
                                         "type": [
@@ -51401,7 +51881,8 @@
                                                 "null"
                                             ],
                                             "maxLength": 2048
-                                        }
+                                        },
+                                        "maxItems": 40
                                     },
                                     "is_active": {
                                         "type": "boolean"
@@ -51637,6 +52118,30 @@
                 "tags": [
                     "SyOfficialApi"
                 ],
+                "parameters": [
+                    {
+                        "name": "q",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "maxLength": 120
+                        }
+                    },
+                    {
+                        "name": "category_id",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "maxLength": 64
+                        }
+                    }
+                ],
                 "responses": {
                     "200": {
                         "description": "",
@@ -51792,6 +52297,9 @@
                                 }
                             }
                         }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
                     }
                 }
             }
@@ -52254,6 +52762,41 @@
                 "tags": [
                     "SyrianSiteApi"
                 ],
+                "parameters": [
+                    {
+                        "name": "category",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "maxLength": 128
+                        }
+                    },
+                    {
+                        "name": "tag",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "maxLength": 128
+                        }
+                    },
+                    {
+                        "name": "q",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "maxLength": 120
+                        }
+                    }
+                ],
                 "responses": {
                     "200": {
                         "description": "",
@@ -52365,6 +52908,9 @@
                                 }
                             }
                         }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
                     }
                 }
             }
@@ -52981,7 +53527,9 @@
                         "in": "query",
                         "required": true,
                         "schema": {
-                            "type": "number"
+                            "type": "number",
+                            "minimum": -90,
+                            "maximum": 90
                         }
                     },
                     {
@@ -52989,7 +53537,9 @@
                         "in": "query",
                         "required": true,
                         "schema": {
-                            "type": "number"
+                            "type": "number",
+                            "minimum": -180,
+                            "maximum": 180
                         }
                     },
                     {
@@ -53087,14 +53637,22 @@
                         "name": "q",
                         "in": "query",
                         "schema": {
-                            "type": "string"
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "maxLength": 100
                         }
                     },
                     {
                         "name": "city_id",
                         "in": "query",
                         "schema": {
-                            "type": "string"
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "maxLength": 64
                         }
                     }
                 ],
@@ -53246,6 +53804,9 @@
                                 }
                             }
                         }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
                     }
                 }
             }
@@ -53267,7 +53828,14 @@
                                         "data": {
                                             "type": "array",
                                             "items": {
-                                                "$ref": "#/components/schemas/RouteDraft"
+                                                "anyOf": [
+                                                    {
+                                                        "$ref": "#/components/schemas/RouteDraft"
+                                                    },
+                                                    {
+                                                        "type": "string"
+                                                    }
+                                                ]
                                             }
                                         }
                                     },
@@ -54923,7 +55491,8 @@
                                                             ],
                                                             "items": {
                                                                 "type": "string"
-                                                            }
+                                                            },
+                                                            "maxItems": 20
                                                         }
                                                     },
                                                     "required": [
@@ -55028,6 +55597,25 @@
                     "422": {
                         "$ref": "#/components/responses/ValidationException"
                     },
+                    "403": {
+                        "description": "Refused by a rule of the module",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
                     "429": {
                         "description": "Too many requests",
                         "content": {
@@ -55089,7 +55677,9 @@
                                         "type": [
                                             "integer",
                                             "null"
-                                        ]
+                                        ],
+                                        "minimum": 0,
+                                        "maximum": 1000000
                                     },
                                     "color_index": {
                                         "type": [
@@ -55103,7 +55693,8 @@
                                         "type": [
                                             "string",
                                             "null"
-                                        ]
+                                        ],
+                                        "maxLength": 5000
                                     },
                                     "route_id": {
                                         "type": [
@@ -55181,7 +55772,8 @@
                                                             ],
                                                             "items": {
                                                                 "type": "string"
-                                                            }
+                                                            },
+                                                            "maxItems": 20
                                                         }
                                                     },
                                                     "required": [
@@ -55473,7 +56065,9 @@
                                         "type": [
                                             "integer",
                                             "null"
-                                        ]
+                                        ],
+                                        "minimum": 0,
+                                        "maximum": 1000000
                                     },
                                     "color_index": {
                                         "type": [
@@ -55487,7 +56081,8 @@
                                         "type": [
                                             "string",
                                             "null"
-                                        ]
+                                        ],
+                                        "maxLength": 5000
                                     },
                                     "geojson": {
                                         "type": "object",
@@ -55555,7 +56150,8 @@
                                                             ],
                                                             "items": {
                                                                 "type": "string"
-                                                            }
+                                                            },
+                                                            "maxItems": 20
                                                         }
                                                     }
                                                 },
@@ -55589,26 +56185,45 @@
                         }
                     },
                     "403": {
-                        "description": "An error",
+                        "description": "An error\n\nRefused by a rule of the module",
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "message": {
-                                            "type": "string",
-                                            "description": "Error overview.",
-                                            "examples": [
-                                                "\u0644\u0627 \u062a\u0645\u0644\u0643 \u0635\u0644\u0627\u062d\u064a\u0629 \u062a\u0646\u0641\u064a\u0630 \u0647\u0630\u0627 \u0627\u0644\u0625\u062c\u0631\u0627\u0621"
+                                    "anyOf": [
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "message": {
+                                                    "type": "string",
+                                                    "description": "Error overview.",
+                                                    "examples": [
+                                                        "\u0644\u0627 \u062a\u0645\u0644\u0643 \u0635\u0644\u0627\u062d\u064a\u0629 \u062a\u0646\u0641\u064a\u0630 \u0647\u0630\u0627 \u0627\u0644\u0625\u062c\u0631\u0627\u0621"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "message"
+                                            ]
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "message": {
+                                                    "type": "string",
+                                                    "description": "Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English."
+                                                }
+                                            },
+                                            "required": [
+                                                "message"
                                             ]
                                         }
-                                    },
-                                    "required": [
-                                        "message"
                                     ]
                                 }
                             }
                         }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
                     },
                     "429": {
                         "description": "Too many requests",
@@ -55628,9 +56243,6 @@
                                 }
                             }
                         }
-                    },
-                    "422": {
-                        "$ref": "#/components/responses/ValidationException"
                     },
                     "404": {
                         "$ref": "#/components/responses/ModelNotFoundException"
@@ -55681,44 +56293,76 @@
                         }
                     },
                     "403": {
-                        "description": "An error",
+                        "description": "An error\n\nRefused by a rule of the module",
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "message": {
-                                            "type": "string",
-                                            "description": "Error overview.",
-                                            "examples": [
-                                                "\u0644\u0627 \u062a\u0645\u0644\u0643 \u0635\u0644\u0627\u062d\u064a\u0629 \u062a\u0646\u0641\u064a\u0630 \u0647\u0630\u0627 \u0627\u0644\u0625\u062c\u0631\u0627\u0621"
+                                    "anyOf": [
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "message": {
+                                                    "type": "string",
+                                                    "description": "Error overview.",
+                                                    "examples": [
+                                                        "\u0644\u0627 \u062a\u0645\u0644\u0643 \u0635\u0644\u0627\u062d\u064a\u0629 \u062a\u0646\u0641\u064a\u0630 \u0647\u0630\u0627 \u0627\u0644\u0625\u062c\u0631\u0627\u0621"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "message"
+                                            ]
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "message": {
+                                                    "type": "string",
+                                                    "description": "Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English."
+                                                }
+                                            },
+                                            "required": [
+                                                "message"
                                             ]
                                         }
-                                    },
-                                    "required": [
-                                        "message"
                                     ]
                                 }
                             }
                         }
                     },
                     "422": {
-                        "description": "An error",
+                        "description": "An error\n\nRefused by a rule of the module",
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "message": {
-                                            "type": "string",
-                                            "description": "Error overview.",
-                                            "examples": [
-                                                "\u0644\u0627 \u064a\u0645\u0643\u0646 \u0633\u062d\u0628 \u0625\u0644\u0627 \u0627\u0644\u0645\u0633\u0648\u062f\u0629 \u0627\u0644\u062a\u064a \u0645\u0627 \u0632\u0627\u0644\u062a \u0642\u064a\u062f \u0627\u0644\u0645\u0631\u0627\u062c\u0639\u0629."
+                                    "anyOf": [
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "message": {
+                                                    "type": "string",
+                                                    "description": "Error overview.",
+                                                    "examples": [
+                                                        "\u0644\u0627 \u064a\u0645\u0643\u0646 \u0633\u062d\u0628 \u0625\u0644\u0627 \u0627\u0644\u0645\u0633\u0648\u062f\u0629 \u0627\u0644\u062a\u064a \u0645\u0627 \u0632\u0627\u0644\u062a \u0642\u064a\u062f \u0627\u0644\u0645\u0631\u0627\u062c\u0639\u0629."
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "message"
+                                            ]
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "message": {
+                                                    "type": "string",
+                                                    "description": "Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English."
+                                                }
+                                            },
+                                            "required": [
+                                                "message"
                                             ]
                                         }
-                                    },
-                                    "required": [
-                                        "message"
                                     ]
                                 }
                             }
@@ -57109,6 +57753,25 @@
                             }
                         }
                     },
+                    "422": {
+                        "description": "Refused by a rule of the module",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
                     "429": {
                         "description": "Too many requests",
                         "content": {
@@ -57721,6 +58384,41 @@
                 "tags": [
                     "WildlifeApi"
                 ],
+                "parameters": [
+                    {
+                        "name": "q",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "maxLength": 120
+                        }
+                    },
+                    {
+                        "name": "group",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "maxLength": 64
+                        }
+                    },
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "maxLength": 32
+                        }
+                    }
+                ],
                 "responses": {
                     "200": {
                         "description": "",
@@ -57918,6 +58616,9 @@
                                 }
                             }
                         }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
                     }
                 }
             }

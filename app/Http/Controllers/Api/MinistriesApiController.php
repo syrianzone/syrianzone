@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Responses\CachedJson;
 use App\Services\Ministries\MinistryDirectoryService;
+use App\Services\Ministries\MinistryRules;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -19,9 +20,10 @@ class MinistriesApiController extends Controller
 
     public function index(Request $request): JsonResponse
     {
-        $kind = trim((string) $request->query('kind', ''));
-        $status = trim((string) $request->query('status', ''));
-        $query = mb_substr(trim((string) $request->query('q', '')), 0, 120);
+        $filters = $request->validate(MinistryRules::publicIndex());
+        $kind = trim((string) ($filters['kind'] ?? ''));
+        $status = trim((string) ($filters['status'] ?? ''));
+        $query = trim((string) ($filters['q'] ?? ''));
 
         $index = $this->directory->filteredIndexPayload($kind, $status, $query);
 

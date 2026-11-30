@@ -3,6 +3,7 @@
 use App\Models\Crossing;
 use App\Models\HouseMember2026;
 use App\Models\SyrianSite;
+use Database\Seeders\CrossingSeeder;
 use Illuminate\Support\Facades\Cache;
 
 /*
@@ -10,15 +11,32 @@ use Illuminate\Support\Facades\Cache;
 | The public civic API answers {data, meta} and matches its contract
 |--------------------------------------------------------------------------
 |
-| Crossings and House members each read the table and fall back to a
-| snapshot (crossings.json, the House CSV) while the table is empty. Both
-| sources must give the same documented shape.
+| House members read the table and fall back to a snapshot (the House CSV)
+| while the table is empty; both sources must give the same documented shape.
+| Crossings read only the table: the bundled crossings.json is what the
+| seeder loads, never an answer for an empty table.
 |
 */
 
 beforeEach(fn () => Cache::flush());
 
-it('answers the crossings list and detail from the JSON snapshot', function () {
+it('answers no crossings from an empty table, not the bundled snapshot', function () {
+    $this->getJson('/api/v1/crossings')->assertOk()->assertJsonPath('data', [])->assertJsonPath('meta.total', 0);
+
+    Crossing::create(['slug' => 'last', 'name_ar' => 'الأخير', 'type' => 'crossing', 'status' => 'open', 'sort_order' => 1, 'is_active' => true]);
+    Crossing::forgetPublicCache();
+    $this->getJson('/api/v1/crossings')->assertOk()->assertJsonPath('meta.total', 1);
+
+    Crossing::query()->delete();
+    Crossing::forgetPublicCache();
+    $this->getJson('/api/v1/crossings')->assertOk()->assertJsonPath('meta.total', 0);
+    $this->getJson('/api/v1/crossings/last')->assertNotFound();
+    expect(Crossing::count())->toBe(0);
+});
+
+it('answers the crossings list and detail seeded from the JSON snapshot', function () {
+    $this->seed(CrossingSeeder::class);
+
     $list = $this->getJson('/api/v1/crossings')->assertOk();
     assertMatchesContract($list, 'GET', '/v1/crossings');
     expect($list->json('meta.total'))->toBe(count($list->json('data')))->toBeGreaterThan(0)

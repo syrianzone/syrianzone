@@ -194,11 +194,11 @@ it('deletes only with the delete capability', function () {
     $version = WildlifeSpecies::where('slug', 'striped-hyena')->value('version');
 
     agentToken($this->editor, [PermissionCatalogue::WILDLIFE_EDIT]);
-    expect(toolText(callTool(DeleteWildlifeSpeciesTool::class, ['slug' => 'striped-hyena', 'expected_version' => $version])))
+    expect(toolText(callTool(DeleteWildlifeSpeciesTool::class, ['slug' => 'striped-hyena', 'expected_version' => $version, 'confirm' => true])))
         ->toContain('Permission denied');
 
     agentToken($this->reviewer, [PermissionCatalogue::WILDLIFE_DELETE]);
-    expect(toolPayload(callTool(DeleteWildlifeSpeciesTool::class, ['slug' => 'striped-hyena', 'expected_version' => $version]))['deleted'])->toBeTrue();
+    expect(toolPayload(callTool(DeleteWildlifeSpeciesTool::class, ['slug' => 'striped-hyena', 'expected_version' => $version, 'confirm' => true]))['deleted'])->toBeTrue();
     $this->get('/wild/striped-hyena')->assertNotFound();
 });
 

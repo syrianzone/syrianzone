@@ -67,6 +67,7 @@ it('lets a create-only token create but not delete a category', function () {
     // directly is refused.
     $refused = callTool(DeleteSyOfficialCategoryTool::class, [
         'id' => 'governorates',
+        'confirm' => true,
     ]);
 
     expect(toolText($refused))->toContain('Permission denied');
@@ -153,6 +154,7 @@ it('reports the blast radius when deleting a category with entities in it', func
 
     $payload = toolPayload(callTool(DeleteSyOfficialCategoryTool::class, [
         'id' => $category->id,
+        'confirm' => true,
     ]));
 
     expect($payload['entities_deleted'])->toBe(2)

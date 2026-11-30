@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Responses\CachedJson;
 use App\Models\Crossing;
+use App\Services\Civic\CivicRules;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -20,12 +21,13 @@ class CrossingApiController extends Controller
         $payload = Crossing::publicDataset();
         $items = $payload['crossings'];
 
-        $type = trim((string) $request->query('type', ''));
-        $country = trim((string) $request->query('country', ''));
-        $governorate = trim((string) $request->query('governorate', ''));
-        $status = trim((string) $request->query('status', ''));
-        $direction = trim((string) $request->query('direction', ''));
-        $q = trim((string) $request->query('q', ''));
+        $filters = $request->validate(CivicRules::publicCrossingIndex());
+        $type = trim((string) ($filters['type'] ?? ''));
+        $country = trim((string) ($filters['country'] ?? ''));
+        $governorate = trim((string) ($filters['governorate'] ?? ''));
+        $status = trim((string) ($filters['status'] ?? ''));
+        $direction = trim((string) ($filters['direction'] ?? ''));
+        $q = trim((string) ($filters['q'] ?? ''));
 
         if ($type !== '') {
             $items = array_values(array_filter($items, fn (array $c) => ($c['type'] ?? null) === $type));

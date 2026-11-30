@@ -166,6 +166,53 @@ final class CivicRules
     }
 
     /**
+     * Filtering the public crossings API. Every filter is a plain text: an
+     * unknown value matches nothing, an array or an oversized one is refused.
+     *
+     * @return array<string, mixed>
+     */
+    public static function publicCrossingIndex(): array
+    {
+        return [
+            'type' => 'sometimes|nullable|string|max:64',
+            'country' => 'sometimes|nullable|string|max:64',
+            'governorate' => 'sometimes|nullable|string|max:128',
+            'status' => 'sometimes|nullable|string|max:64',
+            'direction' => 'sometimes|nullable|string|max:32',
+            'q' => 'sometimes|nullable|string|max:120',
+        ];
+    }
+
+    /**
+     * Filtering the public sites API.
+     *
+     * @return array<string, mixed>
+     */
+    public static function publicSiteIndex(): array
+    {
+        return [
+            'category' => 'sometimes|nullable|string|max:128',
+            'tag' => 'sometimes|nullable|string|max:128',
+            'q' => 'sometimes|nullable|string|max:120',
+        ];
+    }
+
+    /**
+     * Filtering the public House members API.
+     *
+     * @return array<string, mixed>
+     */
+    public static function publicHouseIndex(): array
+    {
+        return [
+            'governorate' => 'sometimes|nullable|string|max:128',
+            'status' => 'sometimes|nullable|string|max:64',
+            'gender' => 'sometimes|nullable|string|max:16',
+            'q' => 'sometimes|nullable|string|max:120',
+        ];
+    }
+
+    /**
      * An agent's edit of member `$id`: the id, and only the fields to change.
      *
      * @return array<string, mixed>

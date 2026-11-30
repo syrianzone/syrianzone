@@ -78,6 +78,36 @@ it('returns the uploaded portrait inside the official', function () {
         ->and($res->json())->not->toHaveKey('url');
 });
 
+it('stores an uploaded portrait as a re-encoded webp, never the file as sent', function () {
+    Storage::fake('public');
+    Storage::fake('r2');
+
+    $img = imagecreatetruecolor(300, 400);
+    ob_start();
+    imagejpeg($img);
+    $jpeg = (string) ob_get_clean();
+    $exif = "Exif\x00\x00".'II'.pack('v', 42).pack('V', 8).pack('v', 1)
+        .pack('v', 0x0112).pack('v', 3).pack('V', 1).pack('v', 1).pack('v', 0).pack('V', 0);
+    $path = tempnam(sys_get_temp_dir(), 'upl');
+    file_put_contents($path, substr($jpeg, 0, 2)."\xFF\xE1".pack('n', strlen($exif) + 2).$exif.substr($jpeg, 2).'<script>alert(1)</script>');
+
+    $res = $this->actingAs($this->admin)
+        ->post("{$this->base}/officials/{$this->official->id}/portrait", [
+            'image' => new UploadedFile($path, 'portrait.html', null, null, true),
+        ], ['Accept' => 'application/json'])
+        ->assertOk();
+
+    $url = $res->json('data.portrait_url');
+    $disk = config('filesystems.media_disk', 'public') === 'r2' && ! empty(config('filesystems.disks.r2.bucket')) ? 'r2' : 'public';
+    $files = Storage::disk($disk)->allFiles();
+    $stored = Storage::disk($disk)->get($files[0]);
+
+    expect($files)->toHaveCount(1)
+        ->and($url)->toEndWith('.webp')->toContain('govtcvs/portraits/envelope-official-')
+        ->and(getimagesizefromstring($stored)[2])->toBe(IMAGETYPE_WEBP)
+        ->and($stored)->not->toContain('Exif')->not->toContain('<script>');
+});
+
 it('returns the written record as data and the official in included', function (string $path, array $body, string $legacyKey) {
     $res = $this->actingAs($this->admin)
         ->postJson($this->base.str_replace('{id}', $this->official->id, $path), $body)

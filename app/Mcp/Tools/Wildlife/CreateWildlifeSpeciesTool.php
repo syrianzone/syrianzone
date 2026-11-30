@@ -15,6 +15,7 @@ use Laravel\Mcp\ResponseFactory;
 use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
 use Laravel\Mcp\Server\Attributes\Title;
+use Laravel\Mcp\Server\Tools\Annotations\IsDestructive;
 
 #[Name('create-wildlife-species')]
 #[Title('Create Wildlife Species')]
@@ -23,6 +24,7 @@ use Laravel\Mcp\Server\Attributes\Title;
     .'wildlife.publish reviews it against its sources and calls publish-wildlife-species. The record must pass '
     .'the sourcing rules (see get-wildlife-options); every broken rule is listed in the refusal.'
 )]
+#[IsDestructive(false)]
 class CreateWildlifeSpeciesTool extends WildlifeTool
 {
     protected array $permissions = [PermissionCatalogue::WILDLIFE_EDIT];

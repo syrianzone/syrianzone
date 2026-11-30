@@ -26,6 +26,8 @@ use Laravel\Mcp\Server\Tools\Annotations\IsDestructive;
 #[IsDestructive]
 class DeleteCrossingTool extends CrossingsTool
 {
+    protected bool $confirmsDeletion = true;
+
     public function schema(JsonSchema $schema): array
     {
         return [
@@ -33,6 +35,8 @@ class DeleteCrossingTool extends CrossingsTool
                 ->description('Numeric id of the crossing to delete permanently.')
                 ->min(1)
                 ->required(),
+
+            'confirm' => $this->confirmField($schema),
         ];
     }
 

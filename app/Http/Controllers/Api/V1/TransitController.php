@@ -62,12 +62,14 @@ class TransitController extends Controller
 
     public function search(Request $request)
     {
-        $query = $request->input('q');
+        $validated = $request->validate(TransitRules::search());
+
+        $query = $validated['q'] ?? null;
         if (empty($query)) {
             return Envelope::make(['routes' => [], 'stops' => []]);
         }
 
-        $cityId = $request->input('city_id');
+        $cityId = $validated['city_id'] ?? null;
         $cityIds = is_string($cityId) && $cityId !== '' ? City::mapGroup($cityId) : null;
 
         return Envelope::make($this->network->search((string) $query, $cityIds));

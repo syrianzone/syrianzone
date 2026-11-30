@@ -5,6 +5,7 @@ namespace App\Services\Transit;
 use App\Models\City;
 use App\Services\Places\PlaceRules;
 use App\Support\ArabicSearch;
+use App\Support\Google\PlacesBudget;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -20,17 +21,24 @@ use Illuminate\Support\Facades\Http;
  * gets us caching, throttling, and a stable payload.
  *
  * Strategy: Photon (free, keyless OSM geocoder) first; Google Places only as
- * a fallback when Photon returns fewer than MIN_PHOTON_RESULTS, so paid
- * quota burns solely on misses. Either upstream failing yields an empty
- * list (never a 500), and transport failures are never cached.
+ * a fallback when Photon answered with fewer than MIN_PHOTON_RESULTS, so paid
+ * quota burns solely on misses, and never past the site-wide PlacesBudget.
+ * Either upstream failing yields an empty list (never a 500); a Photon outage
+ * is never cached and never sent to Google, and a result Google could not top
+ * up is cached only briefly.
  */
 class PoiSearch
 {
+    public function __construct(private readonly PlacesBudget $budget) {}
+
     private const MIN_PHOTON_RESULTS = 3;
 
     private const LIMIT = 8;
 
     private const CACHE_TTL = 86400;
+
+    /** How long a result stands when Google was wanted but could not be asked. */
+    private const DEGRADED_CACHE_TTL = 600;
 
     // Place-type synonym groups (Photon matches tokens literally, so without
     // expansion "جامع السلام" never finds a node named "مسجد السلام").
@@ -96,8 +104,9 @@ class PoiSearch
     /**
      * Up to eight places matching the query near a city (the whole Syria box
      * without one): Photon first, Google Places only to top up thin results.
-     * An upstream failure yields fewer or no places, never an error; results
-     * are cached for a day, transport failures never.
+     * An upstream failure yields fewer or no places, never an error. A full
+     * answer is cached for a day, one Google could not top up for ten minutes,
+     * and a Photon failure not at all.
      *
      * @return list<array{name: string, category: string, lat: float, lng: float, district: string|null, city: string|null, address: string|null, source: 'osm'|'google'}>
      */
@@ -111,13 +120,22 @@ class PoiSearch
 
         $places = Cache::get($cacheKey);
         if (! is_array($places)) {
-            $places = $this->fromPhoton($q, $box);
+            [$places, $photonAnswered] = $this->fromPhoton($q, $box);
 
-            if (count($places) < self::MIN_PHOTON_RESULTS) {
-                $places = $this->mergeGoogleFallback($places, $query, $box);
+            // A Photon outage is not a miss: sending it to Google would put
+            // every query on the paid quota for as long as Photon is down.
+            if (! $photonAnswered) {
+                return $places;
             }
 
-            Cache::put($cacheKey, $places, self::CACHE_TTL);
+            $ttl = self::CACHE_TTL;
+            if (count($places) < self::MIN_PHOTON_RESULTS && config('services.google_places.key')) {
+                $topped = $this->mergeGoogleFallback($places, $query, $box);
+                $ttl = $topped === null ? self::DEGRADED_CACHE_TTL : self::CACHE_TTL;
+                $places = $topped ?? $places;
+            }
+
+            Cache::put($cacheKey, $places, $ttl);
         }
 
         return $places;
@@ -184,7 +202,10 @@ class PoiSearch
     }
 
     /**
-     * @return list<array{name: string, category: string, lat: float, lng: float, district: string|null, city: string|null, address: string|null, source: 'osm'|'google'}>
+     * The places Photon found, and whether it answered every query: false when
+     * any request failed, so the caller can tell "few results" from "no answer".
+     *
+     * @return array{0: list<array{name: string, category: string, lat: float, lng: float, district: string|null, city: string|null, address: string|null, source: 'osm'|'google'}>, 1: bool}
      */
     private function fromPhoton(string $q, array $box): array
     {
@@ -203,11 +224,17 @@ class PoiSearch
                 $queries
             ));
         } catch (\Throwable) {
-            return [];
+            return [[], false];
         }
 
         $places = [];
         $seen = [];
+        $answered = true;
+        foreach ($responses as $response) {
+            if (! $response instanceof Response || ! $response->successful()) {
+                $answered = false;
+            }
+        }
         foreach ($responses as $response) {
             // A transport failure (host unreachable, DNS, timeout) surfaces in a
             // pool as a ConnectionException element, not a Response, so guard on
@@ -235,7 +262,7 @@ class PoiSearch
             }
         }
 
-        return $places;
+        return [$places, $answered];
     }
 
     /**
@@ -339,18 +366,19 @@ class PoiSearch
     }
 
     /**
-     * Top up thin Photon results with Google Places (paid). Skipped entirely
-     * when no key is configured. Google rows incl. mosques come first only
-     * when Photon found nothing at all; otherwise they append after OSM rows.
+     * Top up thin Photon results with Google Places (paid). Google rows incl.
+     * mosques come first only when Photon found nothing at all; otherwise they
+     * append after OSM rows. Null when Google could not be asked: the budget
+     * is spent, or the request failed.
      *
      * @param  list<array{name: string, category: string, lat: float, lng: float, district: string|null, city: string|null, address: string|null, source: 'osm'|'google'}>  $places
-     * @return list<array{name: string, category: string, lat: float, lng: float, district: string|null, city: string|null, address: string|null, source: 'osm'|'google'}>
+     * @return list<array{name: string, category: string, lat: float, lng: float, district: string|null, city: string|null, address: string|null, source: 'osm'|'google'}>|null
      */
-    private function mergeGoogleFallback(array $places, string $q, array $box): array
+    private function mergeGoogleFallback(array $places, string $q, array $box): ?array
     {
         $key = config('services.google_places.key');
-        if (! $key) {
-            return $places;
+        if (! $key || ! $this->budget->allow()) {
+            return null;
         }
 
         try {
@@ -370,11 +398,11 @@ class PoiSearch
                     'maxResultCount' => self::LIMIT,
                 ]);
         } catch (\Throwable) {
-            return $places;
+            return null;
         }
 
         if (! $response->successful()) {
-            return $places;
+            return null;
         }
 
         $google = collect($response->json('places') ?? [])

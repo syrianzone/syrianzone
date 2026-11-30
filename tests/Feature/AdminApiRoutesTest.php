@@ -13,9 +13,9 @@ use Laravel\Sanctum\Http\Middleware\EnsureFrontendRequestsAreStateful;
 | The admin JSON API in routes/admin.php
 |--------------------------------------------------------------------------
 |
-| routes/admin.php runs in the `api` middleware group: a first-party Bearer
-| token writes without browser CSRF, while the browser admin pages keep their
-| session and CSRF through Sanctum's stateful check. The civic datasets
+| routes/admin.php runs in the `api` middleware group: the browser admin
+| pages keep their session and CSRF through Sanctum's stateful check, and
+| every Bearer token is refused (FirstPartyAdminTransport). The civic datasets
 | (Crossings, Syrian Sites, House Members) are the first routes there.
 |
 */
@@ -82,10 +82,15 @@ it('lets a superadmin session create, update and delete', function (string $base
     $this->assertDatabaseMissing($table, ['id' => $id]);
 })->with('civic admin resources');
 
-it('lets a superadmin mobile token write', function (string $base, string $key, array $create) {
+it('refuses a superadmin mobile token', function (string $base, string $key, array $create, array $update, string $table) {
     $token = User::factory()->superadmin()->create()->createToken('Phone', ['mobile'])->plainTextToken;
 
-    $this->withToken($token)->postJson($base, $create)->assertCreated();
+    $this->withToken($token)->postJson($base, $create)
+        ->assertForbidden()
+        ->assertJsonPath('message', 'لوحة الإدارة متاحة من المتصفح فقط، ولا تقبل رموز التطبيق.');
+    $this->withToken($token)->getJson($base)->assertForbidden();
+
+    $this->assertDatabaseCount($table, 0);
 })->with('civic admin resources');
 
 it('refuses guests, non-superadmins and banned owners', function (string $base, string $key, array $create) {
@@ -164,9 +169,9 @@ describe('with CSRF enforced', function () {
             ->assertStatus(419);
     });
 
-    it('accepts a Bearer token without any CSRF token', function () {
+    it('refuses a Bearer token, which would write without CSRF', function () {
         $token = $this->admin->createToken('Phone', ['mobile'])->plainTextToken;
 
-        $this->withToken($token)->postJson('/api/v1/admin/crossings', $this->payload)->assertCreated();
+        $this->withToken($token)->postJson('/api/v1/admin/crossings', $this->payload)->assertForbidden();
     });
 });

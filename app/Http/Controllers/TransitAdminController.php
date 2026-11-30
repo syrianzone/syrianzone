@@ -220,10 +220,10 @@ class TransitAdminController extends Controller
         return $this->respond(
             'تعذّر دمج الخطين. أعد المحاولة، وإن تكرّر الخطأ أبلغ المشرف.',
             fn () => $this->composer->combine(
+                Actor::fromRequest($request),
                 $routeA,
                 $routeB,
                 $validated,
-                $request->user()?->getAuthIdentifier(),
             ),
             fn ($result) => $this->routeWritten($result->route, 'Routes combined successfully'),
         );
@@ -240,10 +240,10 @@ class TransitAdminController extends Controller
         return $this->respond(
             'تعذّر تقسيم الخط. أعد المحاولة، وإن تكرّر الخطأ أبلغ المشرف.',
             fn () => $this->composer->split(
+                Actor::fromRequest($request),
                 $route,
                 $validated['split_stop_id'],
                 $validated,
-                $request->user()?->getAuthIdentifier(),
             ),
             fn ($result) => Envelope::make(
                 ['route_a' => $result->routeA, 'route_b' => $result->routeB],

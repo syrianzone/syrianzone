@@ -773,8 +773,9 @@ export interface paths {
         options?: never;
         head?: never;
         /**
-         * Ban or unban a user submitter. Requires the `users.ban` capability,
-         *     enforced by the users_admin middleware on the route
+         * Ban or unban a user submitter, to the state the request names: sending
+         *     it twice changes nothing the second time. Requires the `users.ban`
+         *     capability, enforced by the users_admin middleware on the route
          */
         patch: operations["v1.admin.users.ban"];
         trace?: never;
@@ -4348,7 +4349,7 @@ export interface operations {
                     name: string;
                     /** @enum {string} */
                     ttl: "7d" | "30d" | "90d" | "180d";
-                    permissions: ("syofficial.create" | "syofficial.edit" | "syofficial.toggle" | "syofficial.delete" | "syofficial.reorder" | "govapps.create" | "govapps.edit" | "govapps.toggle" | "govapps.delete" | "govapps.reorder" | "transit.review_drafts" | "transit.approve" | "transit.reject" | "transit.edit_routes" | "transit.delete_routes" | "places.review" | "places.approve" | "places.edit" | "places.moderate_photos" | "places.delete" | "phonebook.create" | "phonebook.edit" | "phonebook.toggle" | "phonebook.delete" | "phonebook.reorder" | "polls.create" | "polls.edit" | "polls.delete" | "compass.stats" | "compass.figures" | "compass.personas" | "promises.create" | "promises.edit" | "promises.rule" | "promises.review" | "promises.speakers" | "promises.delete" | "govtcvs.view" | "govtcvs.create" | "govtcvs.edit" | "govtcvs.publish" | "govtcvs.slots" | "govtcvs.delete" | "wildlife.edit" | "wildlife.publish" | "wildlife.delete" | "users.ban" | "guesswho.manage" | "assets.manage" | "site.popup" | "site.navigation")[];
+                    permissions: ("syofficial.create" | "syofficial.edit" | "syofficial.toggle" | "syofficial.delete" | "syofficial.reorder" | "govapps.create" | "govapps.edit" | "govapps.toggle" | "govapps.delete" | "govapps.reorder" | "transit.review_drafts" | "transit.approve" | "transit.reject" | "transit.edit_routes" | "transit.delete_routes" | "places.review" | "places.approve" | "places.edit" | "places.moderate_photos" | "places.delete" | "phonebook.create" | "phonebook.edit" | "phonebook.toggle" | "phonebook.delete" | "phonebook.reorder" | "polls.create" | "polls.edit" | "polls.delete" | "compass.stats" | "compass.figures" | "compass.personas" | "promises.create" | "promises.edit" | "promises.rule" | "promises.review" | "promises.speakers" | "promises.delete" | "govtcvs.view" | "govtcvs.create" | "govtcvs.edit" | "govtcvs.publish" | "govtcvs.slots" | "govtcvs.delete" | "wildlife.edit" | "wildlife.publish" | "wildlife.delete" | "users.ban" | "guesswho.manage" | "assets.manage" | "site.popup" | "site.navigation" | "civic.crossings" | "civic.sites" | "civic.house")[];
                 };
             };
         };
@@ -4451,7 +4452,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        icon: string;
+                        icon: string | null;
                     };
                 };
             };
@@ -4534,6 +4535,18 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                    };
+                };
+            };
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success: boolean;
+                        /** @constant */
+                        message: "تعذر الوصول إلى مخزن الملفات. حاول مجدداً بعد قليل.";
                     };
                 };
             };
@@ -4769,6 +4782,7 @@ export interface operations {
                     };
                 };
             };
+            /** @description Refused by a rule of the module */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -4777,6 +4791,9 @@ export interface operations {
                     "application/json": {
                         /** @constant */
                         message: "تم حظر حسابك.";
+                    } | {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
                     };
                 };
             };
@@ -7487,7 +7504,14 @@ export interface operations {
     };
     "v1.crossings.index": {
         parameters: {
-            query?: never;
+            query?: {
+                type?: string | null;
+                country?: string | null;
+                governorate?: string | null;
+                status?: string | null;
+                direction?: string | null;
+                q?: string | null;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -7539,6 +7563,7 @@ export interface operations {
                     };
                 };
             };
+            422: components["responses"]["ValidationException"];
             /** @description Too many requests */
             429: {
                 headers: {
@@ -7643,6 +7668,18 @@ export interface operations {
                 };
             };
             401: components["responses"]["AuthenticationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "v1.account.update": {
@@ -7738,6 +7775,18 @@ export interface operations {
             };
             401: components["responses"]["AuthenticationException"];
             422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "v1.account.avatar.store": {
@@ -7794,7 +7843,18 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody?: {
+            content: {
+                "application/json": {
+                    /**
+                     * @description Optional for one release (ADR-0003): the previous web release
+                     *     sends no body and means "toggle". Make it required when the
+                     *     previous-client routes are retired.
+                     */
+                    banned?: boolean;
+                };
+            };
+        };
         responses: {
             200: {
                 headers: {
@@ -7823,6 +7883,7 @@ export interface operations {
                 };
             };
             404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
             /** @description Too many requests */
             429: {
                 headers: {
@@ -8967,7 +9028,9 @@ export interface operations {
     };
     "v1.search.global": {
         parameters: {
-            query?: never;
+            query?: {
+                q?: string | null;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -9027,6 +9090,7 @@ export interface operations {
                     };
                 };
             };
+            422: components["responses"]["ValidationException"];
             /** @description Too many requests */
             429: {
                 headers: {
@@ -9352,7 +9416,9 @@ export interface operations {
     };
     "v1.govapps.index": {
         parameters: {
-            query?: never;
+            query?: {
+                q?: string | null;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -9389,6 +9455,7 @@ export interface operations {
                     };
                 };
             };
+            422: components["responses"]["ValidationException"];
             /** @description Too many requests */
             429: {
                 headers: {
@@ -11643,7 +11710,7 @@ export interface operations {
                 "multipart/form-data": {
                     /**
                      * Format: binary
-                     * @description Maximum file size: 8192 kilobytes.
+                     * @description the edge cap refuses a decompression bomb before GD allocates the bitmap
                      */
                     image: string;
                 };
@@ -14184,7 +14251,12 @@ export interface operations {
     };
     "v1.house.members.index": {
         parameters: {
-            query?: never;
+            query?: {
+                governorate?: string | null;
+                status?: string | null;
+                gender?: string | null;
+                q?: string | null;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -14223,6 +14295,7 @@ export interface operations {
                     };
                 };
             };
+            422: components["responses"]["ValidationException"];
             /** @description Too many requests */
             429: {
                 headers: {
@@ -14556,7 +14629,11 @@ export interface operations {
     };
     "v1.ministries.index": {
         parameters: {
-            query?: never;
+            query?: {
+                kind?: string | null;
+                status?: string | null;
+                q?: string | null;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -14706,6 +14783,7 @@ export interface operations {
                     };
                 };
             };
+            422: components["responses"]["ValidationException"];
             /** @description Too many requests */
             429: {
                 headers: {
@@ -15517,7 +15595,10 @@ export interface operations {
     };
     "v1.phonebook.index": {
         parameters: {
-            query?: never;
+            query?: {
+                q?: string | null;
+                category_id?: string | null;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -15561,6 +15642,7 @@ export interface operations {
                     };
                 };
             };
+            422: components["responses"]["ValidationException"];
             /** @description Too many requests */
             429: {
                 headers: {
@@ -16008,6 +16090,18 @@ export interface operations {
                 };
             };
             404: components["responses"]["ModelNotFoundException"];
+            /** @description Refused by a rule of the module */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                    };
+                };
+            };
             422: components["responses"]["ValidationException"];
             /** @description Too many requests */
             429: {
@@ -16120,6 +16214,18 @@ export interface operations {
                 };
             };
             404: components["responses"]["ModelNotFoundException"];
+            /** @description Refused by a rule of the module */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                    };
+                };
+            };
             422: components["responses"]["ValidationException"];
             /** @description Too many requests */
             429: {
@@ -16187,6 +16293,18 @@ export interface operations {
                 };
             };
             404: components["responses"]["ModelNotFoundException"];
+            /** @description Refused by a rule of the module */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                    };
+                };
+            };
             422: components["responses"]["ValidationException"];
             /** @description Too many requests */
             429: {
@@ -16252,6 +16370,18 @@ export interface operations {
                 };
             };
             404: components["responses"]["ModelNotFoundException"];
+            /** @description Refused by a rule of the module */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                    };
+                };
+            };
             /** @description Too many requests */
             429: {
                 headers: {
@@ -16305,6 +16435,18 @@ export interface operations {
                 };
             };
             404: components["responses"]["ModelNotFoundException"];
+            /** @description Refused by a rule of the module */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                    };
+                };
+            };
             /** @description Refused by a rule of the module */
             422: {
                 headers: {
@@ -16519,6 +16661,18 @@ export interface operations {
             };
             /** @description Refused by a rule of the module */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                    };
+                };
+            };
+            /** @description Refused by a rule of the module */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -16842,6 +16996,18 @@ export interface operations {
                     };
                 };
             };
+            /** @description Refused by a rule of the module */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                    };
+                };
+            };
             422: components["responses"]["ValidationException"];
             /** @description Too many requests */
             429: {
@@ -17005,6 +17171,18 @@ export interface operations {
             401: components["responses"]["AuthenticationException"];
             /** @description Refused by a rule of the module */
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                    };
+                };
+            };
+            /** @description Refused by a rule of the module */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -18240,7 +18418,6 @@ export interface operations {
         responses: {
             200: {
                 headers: {
-                    "Cache-Control"?: "public, max-age=60";
                     [name: string]: unknown;
                 };
                 content: {
@@ -21183,7 +21360,6 @@ export interface operations {
         responses: {
             200: {
                 headers: {
-                    "Cache-Control"?: "public, max-age=60";
                     [name: string]: unknown;
                 };
                 content: {
@@ -21600,6 +21776,10 @@ export interface operations {
         parameters: {
             query?: {
                 surface?: string;
+                /**
+                 * @description Disabled items are unreleased sections: only someone who edits the
+                 *      navigation may list them. Anyone else gets the public list.
+                 */
                 include_disabled?: boolean;
             };
             header?: never;
@@ -22476,7 +22656,10 @@ export interface operations {
     };
     "v1.syofficial.index": {
         parameters: {
-            query?: never;
+            query?: {
+                q?: string | null;
+                category_id?: string | null;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -22520,6 +22703,7 @@ export interface operations {
                     };
                 };
             };
+            422: components["responses"]["ValidationException"];
             /** @description Too many requests */
             429: {
                 headers: {
@@ -22746,7 +22930,11 @@ export interface operations {
     };
     "v1.sites.index": {
         parameters: {
-            query?: never;
+            query?: {
+                category?: string | null;
+                tag?: string | null;
+                q?: string | null;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -22777,6 +22965,7 @@ export interface operations {
                     };
                 };
             };
+            422: components["responses"]["ValidationException"];
             /** @description Too many requests */
             429: {
                 headers: {
@@ -23050,8 +23239,8 @@ export interface operations {
     "v1.transit.search": {
         parameters: {
             query?: {
-                q?: string;
-                city_id?: string;
+                q?: string | null;
+                city_id?: string | null;
             };
             header?: never;
             path?: never;
@@ -23091,6 +23280,7 @@ export interface operations {
                     };
                 };
             };
+            422: components["responses"]["ValidationException"];
             /** @description Too many requests */
             429: {
                 headers: {
@@ -23120,7 +23310,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        data: components["schemas"]["RouteDraft"][];
+                        data: (components["schemas"]["RouteDraft"] | string)[];
                     };
                 };
             };
@@ -23870,6 +24060,18 @@ export interface operations {
                 };
             };
             401: components["responses"]["AuthenticationException"];
+            /** @description Refused by a rule of the module */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                    };
+                };
+            };
             422: components["responses"]["ValidationException"];
             /** @description Too many requests */
             429: {
@@ -24099,7 +24301,11 @@ export interface operations {
                 };
             };
             401: components["responses"]["AuthenticationException"];
-            /** @description An error */
+            /**
+             * @description An error
+             *
+             *     Refused by a rule of the module
+             */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -24110,6 +24316,9 @@ export interface operations {
                          * @description Error overview.
                          * @example لا تملك صلاحية تنفيذ هذا الإجراء
                          */
+                        message: string;
+                    } | {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -24152,7 +24361,11 @@ export interface operations {
                 };
             };
             401: components["responses"]["AuthenticationException"];
-            /** @description An error */
+            /**
+             * @description An error
+             *
+             *     Refused by a rule of the module
+             */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -24164,11 +24377,18 @@ export interface operations {
                          * @example لا تملك صلاحية تنفيذ هذا الإجراء
                          */
                         message: string;
+                    } | {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
                     };
                 };
             };
             404: components["responses"]["ModelNotFoundException"];
-            /** @description An error */
+            /**
+             * @description An error
+             *
+             *     Refused by a rule of the module
+             */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -24179,6 +24399,9 @@ export interface operations {
                          * @description Error overview.
                          * @example لا يمكن سحب إلا المسودة التي ما زالت قيد المراجعة.
                          */
+                        message: string;
+                    } | {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -24610,6 +24833,18 @@ export interface operations {
             };
             401: components["responses"]["AuthenticationException"];
             404: components["responses"]["ModelNotFoundException"];
+            /** @description Refused by a rule of the module */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                    };
+                };
+            };
             /** @description Too many requests */
             429: {
                 headers: {
@@ -24846,7 +25081,11 @@ export interface operations {
     };
     "v1.wildlife.index": {
         parameters: {
-            query?: never;
+            query?: {
+                q?: string | null;
+                group?: string | null;
+                status?: string | null;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -24898,6 +25137,7 @@ export interface operations {
                     };
                 };
             };
+            422: components["responses"]["ValidationException"];
             /** @description Too many requests */
             429: {
                 headers: {

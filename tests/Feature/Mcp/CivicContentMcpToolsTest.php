@@ -235,7 +235,7 @@ it('creates, updates, toggles, and deletes phonebook categories with cache flush
 
     // Edit token cannot delete
     agentToken($staff, ['phonebook.edit']);
-    expect(toolText(callTool(DeletePhonebookCategoryTool::class, ['id' => 'utilities'])))
+    expect(toolText(callTool(DeletePhonebookCategoryTool::class, ['id' => 'utilities', 'confirm' => true])))
         ->toContain('Permission denied');
 
     // Delete with phonebook.delete flushes cache and reports entries deleted
@@ -243,7 +243,7 @@ it('creates, updates, toggles, and deletes phonebook categories with cache flush
     Cache::put(PhonebookCache::CATEGORIES_KEY, ['stale'], 600);
     Cache::put(PhonebookCache::ENTRIES_KEY, ['stale'], 600);
 
-    $deleted = toolPayload(callTool(DeletePhonebookCategoryTool::class, ['id' => 'utilities']));
+    $deleted = toolPayload(callTool(DeletePhonebookCategoryTool::class, ['id' => 'utilities', 'confirm' => true]));
 
     expect($deleted['deleted'])->toBeTrue()
         ->and($deleted['entries_deleted'])->toBe(1)
@@ -343,7 +343,7 @@ it('performs full CRUD and flushes cache for Crossings via superadmin MCP tools'
         ->and(Cache::has(Crossing::CACHE_KEY))->toBeFalse();
 
     Cache::put(Crossing::CACHE_KEY, ['crossings' => []], 300);
-    $deleted = toolPayload(callTool(DeleteCrossingTool::class, ['id' => $id]));
+    $deleted = toolPayload(callTool(DeleteCrossingTool::class, ['id' => $id, 'confirm' => true]));
 
     expect($deleted['deleted'])->toBeTrue()
         ->and(Crossing::find($id))->toBeNull()
@@ -394,7 +394,7 @@ it('performs full CRUD and flushes both caches for SyrianSites via superadmin MC
 
     Cache::put(SyrianSite::CACHE_KEY, ['stale'], 300);
     Cache::put(ExternalSheetCache::SITES, ['stale'], 300);
-    $deleted = toolPayload(callTool(DeleteSyrianSiteTool::class, ['id' => $id]));
+    $deleted = toolPayload(callTool(DeleteSyrianSiteTool::class, ['id' => $id, 'confirm' => true]));
 
     expect($deleted['deleted'])->toBeTrue()
         ->and(SyrianSite::find($id))->toBeNull()
@@ -446,7 +446,7 @@ it('performs full CRUD and flushes roster cache for HouseMembers via superadmin 
         ->and(Cache::has(HouseMember2026::CACHE_KEY))->toBeFalse();
 
     Cache::put(HouseMember2026::CACHE_KEY, ['stale'], 300);
-    $deleted = toolPayload(callTool(DeleteHouseMemberTool::class, ['id' => $id]));
+    $deleted = toolPayload(callTool(DeleteHouseMemberTool::class, ['id' => $id, 'confirm' => true]));
 
     expect($deleted['deleted'])->toBeTrue()
         ->and(HouseMember2026::find($id))->toBeNull()

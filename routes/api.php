@@ -98,11 +98,13 @@ Route::prefix('v1')->group(function () {
             ->name('api.v1.user.show');
 
         Route::patch('/account', [DashboardController::class, 'updateAccount'])
+            ->middleware('throttle:20,1,account-update')
             ->name('api.v1.account.update');
         Route::post('/account/avatar', [DashboardController::class, 'updateAvatar'])
             ->middleware('throttle:10,1')
             ->name('api.v1.account.avatar.store');
         Route::delete('/account', [DashboardController::class, 'deleteAccount'])
+            ->middleware('throttle:5,1,account-delete')
             ->name('api.v1.account.destroy');
 
         // User settings & Quran radio usage API endpoints
@@ -141,7 +143,7 @@ Route::prefix('v1')->group(function () {
     });
 
     Route::get('/navigation', [SiteNavigationAdminController::class, 'show'])
-        ->middleware('throttle:60,1')
+        ->middleware(['api_user', 'throttle:60,1'])
         ->name('api.v1.navigation.show');
 
     // 1. Cross-module global search.
@@ -237,6 +239,7 @@ Route::prefix('v1')->group(function () {
         Route::get('/places/nearby', [PlaceController::class, 'nearby'])
             ->name('api.v1.places.nearby');
         Route::get('/places/geocode', [PlaceController::class, 'geocode'])
+            ->middleware('throttle:places-geocode')
             ->name('api.v1.places.geocode');
         Route::get('/places/photos', [PlaceDiscoveryController::class, 'photos'])
             ->name('api.v1.places.photos');
@@ -263,7 +266,7 @@ Route::prefix('v1')->group(function () {
         // No per-user submission cap: moderation gates everything to the public map,
         // so this throttle is only a flood backstop no normal use touches.
         Route::post('/places', [PlaceController::class, 'store'])
-            ->middleware('throttle:60,1')
+            ->middleware('throttle:places-submit')
             ->name('api.v1.places.store');
         Route::get('/my/places', [PlaceController::class, 'mine'])
             ->middleware('throttle:60,1')
@@ -377,7 +380,9 @@ Route::prefix('v1')->group(function () {
     // Public read-only widgets.
     Route::middleware('throttle:60,1')->group(function () {
         Route::get('/contributors', [ContributorController::class, 'index'])->name('api.v1.contributors.index');
-        Route::get('/contributors/{contributor}', [ContributorController::class, 'show'])->name('api.v1.contributors.show');
+        Route::get('/contributors/{contributor}', [ContributorController::class, 'show'])
+            ->where('contributor', '[0-9]{1,18}')
+            ->name('api.v1.contributors.show');
         Route::get('/weather', [WeatherController::class, 'show'])->name('api.v1.weather.show');
         Route::get('/answers', [AnswersController::class, 'index'])->name('api.v1.answers.index');
         Route::get('/recipes/today', [RecipeController::class, 'ofTheDay'])->name('api.v1.recipes.today');

@@ -5,8 +5,9 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * One successful write to the admin JSON API (routes/admin.php). Written by
- * App\Http\Middleware\AuditAdminWrites; never updated.
+ * One write to the admin JSON API (routes/admin.php): successful, or refused
+ * with a 403 (`status` tells them apart; a refusal stores no input). Written
+ * by App\Http\Middleware\AuditAdminWrites; never updated.
  */
 class AdminAuditEvent extends Model
 {

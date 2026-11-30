@@ -32,3 +32,7 @@ Schedule::command('hotels:sync')->cron('0 3 */2 * *');
 // Prune stale Guess Who rooms daily so guess_who_games stays bounded.
 // Runs on all envs (cheap delete); safe on staging (own DB).
 Schedule::command('guesswho:prune')->daily();
+
+// Erase accounts their owners deleted more than 30 days ago (the grace period
+// in which signing in reopens them). Every env: each has its own users.
+Schedule::command('accounts:purge-deleted')->daily()->withoutOverlapping(30);

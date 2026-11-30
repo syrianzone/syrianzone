@@ -3,47 +3,21 @@
 namespace App\Mcp\Tools\Crossings;
 
 use App\Mcp\Tools\AuditedTool;
-use App\Support\Agents\AgentContext;
-use Illuminate\Auth\Access\AuthorizationException;
+use App\Support\Permissions\PermissionCatalogue;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
-use Laravel\Mcp\Request;
 
 /**
- * Shared superadmin gate and output schema for Crossings admin tools.
+ * Shared gate and output schema for Crossings admin tools.
  *
- * Matches the `superadmin` route middleware on `routes/admin-api-civic-crud.php`:
- * only an authenticated, non-banned superadmin holding a real API bearer token
- * may see or invoke these tools.
+ * Superadmin-only, like the `superadmin` route middleware on
+ * the civic routes in `routes/admin.php`, and the token must carry the dataset's
+ * own capability: a superadmin's token is still a ceiling.
  */
 abstract class CrossingsTool extends AuditedTool
 {
-    public function shouldRegister(?AgentContext $context = null): bool
-    {
-        $context ??= app()->bound(AgentContext::class) ? app(AgentContext::class) : null;
+    protected array $permissions = [PermissionCatalogue::CIVIC_CROSSINGS];
 
-        if ($context === null) {
-            return true;
-        }
-
-        return $this->isAuthorizedSuperAdmin($context);
-    }
-
-    protected function authorize(AgentContext $context, Request $request): void
-    {
-        if (! $this->isAuthorizedSuperAdmin($context)) {
-            throw new AuthorizationException(
-                'Permission denied: this tool requires an authenticated superadmin API token.'
-            );
-        }
-    }
-
-    protected function isAuthorizedSuperAdmin(AgentContext $context): bool
-    {
-        return $context->user !== null
-            && $context->token !== null
-            && $context->user->isSuperAdmin()
-            && ! $context->user->is_banned;
-    }
+    protected bool $superadminOnly = true;
 
     /**
      * @return array<string, mixed>

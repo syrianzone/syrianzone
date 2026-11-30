@@ -242,12 +242,12 @@ test('admin reschedule endpoint enforces promises.rule capability and validates 
 
     // Non-ruler is forbidden
     $this->actingAs($editorOnly)
-        ->postJson("/admin/promises/{$promise->id}/reschedule", $payload)
+        ->postJson("/api/v1/admin/promises/{$promise->id}/reschedule", $payload)
         ->assertForbidden();
 
-    // Ruler can reschedule via POST /admin/promises/{promise}/reschedule
+    // Ruler can reschedule via POST /api/v1/admin/promises/{promise}/reschedule
     $response = $this->actingAs($ruler)
-        ->postJson("/admin/promises/{$promise->id}/reschedule", $payload);
+        ->postJson("/api/v1/admin/promises/{$promise->id}/reschedule", $payload);
 
     $response->assertOk()
         ->assertJson([
@@ -260,7 +260,7 @@ test('admin reschedule endpoint enforces promises.rule capability and validates 
 
     // Validation: deadline before statement date fails
     $this->actingAs($ruler)
-        ->postJson("/admin/promises/{$promise->id}/reschedule", [
+        ->postJson("/api/v1/admin/promises/{$promise->id}/reschedule", [
             'deadline_date' => '2025-05-01',
             'happened_on' => '2025-10-01',
             'source_url' => 'https://example.com/s',
@@ -269,7 +269,7 @@ test('admin reschedule endpoint enforces promises.rule capability and validates 
 
     // Validation: future happened_on fails
     $this->actingAs($ruler)
-        ->postJson("/admin/promises/{$promise->id}/reschedule", [
+        ->postJson("/api/v1/admin/promises/{$promise->id}/reschedule", [
             'deadline_date' => '2027-01-01',
             'happened_on' => Promise::today()->addDays(5)->format('Y-m-d'),
             'source_url' => 'https://example.com/s',

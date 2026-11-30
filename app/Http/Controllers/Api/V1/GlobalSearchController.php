@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\V1;
 use App\Http\Controllers\Controller;
 use App\Models\GovtOfficial;
 use App\Services\Search\GlobalSearch;
+use App\Services\Search\SearchRules;
 use App\Support\ArabicSearch;
 use Illuminate\Http\Request;
 
@@ -14,7 +15,9 @@ class GlobalSearchController extends Controller
 
     public function search(Request $request)
     {
-        $q = trim((string) $request->query('q', ''));
+        $validated = $request->validate(SearchRules::globalSearch());
+
+        $q = trim((string) ($validated['q'] ?? ''));
         if (mb_strlen($q) < 2) {
             return response()->json([
                 'routes' => [],

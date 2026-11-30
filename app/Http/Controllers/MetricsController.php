@@ -9,12 +9,13 @@ class MetricsController extends Controller
 {
     public function index()
     {
-        // Scrape-token guard: when METRICS_TOKEN is set, the scraper must send
-        // it as a bearer token. In production, fail closed when unset so the
-        // metrics endpoint is never accidentally exposed publicly.
+        // Scrape-token guard: the scraper must send METRICS_TOKEN as a bearer
+        // token. Without one configured the endpoint is closed everywhere but
+        // a developer's machine and the test suite, so a staging box that
+        // never set it does not publish its metrics.
         $token = config('services.metrics.token');
         if (! is_string($token) || $token === '') {
-            if (app()->isProduction()) {
+            if (! app()->environment('local', 'testing')) {
                 return response()->json(['message' => 'Forbidden'], 403);
             }
         } elseif (! hash_equals($token, (string) request()->bearerToken())) {

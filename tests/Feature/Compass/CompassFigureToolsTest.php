@@ -29,6 +29,6 @@ it('creates, edits and deletes a figure through the MCP tools', function () {
         ->and(callTool(UpdateCompassFigureTool::class, ['id' => $id, 'image_path' => '../x.png'])->isError())->toBeTrue()
         ->and(callTool(UpdateCompassFigureTool::class, ['id' => 999999, 'align' => 'west'])->isError())->toBeTrue();
 
-    expect(toolPayload(callTool(DeleteCompassFigureTool::class, ['id' => $id])))->toBe(['deleted' => true, 'id' => $id])
+    expect(toolPayload(callTool(DeleteCompassFigureTool::class, ['id' => $id, 'confirm' => true])))->toBe(['deleted' => true, 'id' => $id])
         ->and(CompassFigure::find($id))->toBeNull();
 });

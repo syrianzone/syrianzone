@@ -44,7 +44,7 @@ Content-Type: application/json
 Syrian Zone uses a **single unified `users` table / account pool** across the Web application and mobile (Flutter) clients:
 - Accounts are matched by verified Google **`email`**. Signing in with the same Google account on Web and Flutter resolves to the exact same `User` record (`id`, `role`, `effective_permissions`, `avatar_url`, `settings`, saved places, Quran bookmarks, Compass results, and Transit Studio drafts).
 - If a user previously uploaded a custom avatar to Cloudflare R2 (`/avatars/{id}/...`), subsequent Google logins on any platform preserve the custom avatar rather than overwriting it with Google's profile picture.
-- Soft-deleted accounts (`deleted_at != null`) are automatically restored on re-login; banned accounts (`is_banned = true`) are rejected with `403 Forbidden`.
+- A deleted account answers by who deleted it. One its owner deleted is reopened by signing in within 30 days, and erased after that (a later sign-in starts a new account). One an administrator deleted is refused with `403 Forbidden` until a superadmin restores it. Banned accounts (`is_banned = true`) are rejected with `403 Forbidden`.
 
 #### Mode A — Web Browser Session Auth (`web` guard + CSRF)
 Used by the React/Inertia web app:
@@ -65,7 +65,7 @@ Used by native mobile clients (Flutter iOS/Android):
    ```
    No cookies or CSRF tokens are required when authenticating with `Authorization: Bearer <token>`.
    **Expiry**: a mobile token expires `SANCTUM_MOBILE_TOKEN_TTL_DAYS` (default 90) days after it is minted; `expires_at` in the response says when. Before then, call `POST /api/v1/auth/token/refresh` to swap it for a new token with a fresh expiry. After it expires the API answers `401` and the app signs in with Google again.
-4. **Scope Isolation**: Mobile login tokens are minted with the `mobile` ability. Any token whose abilities include `mobile` authenticates every user-facing endpoint (`auth:sanctum` / `auth:web,sanctum`), is **rejected (`403`)** on the automated `/mcp/admin` agent endpoint, and is excluded from the MCP agent token table (`/admin/api-tokens`). Membership decides it, not array identity (`App\Support\Agents\TokenAbilities`). Agent tokens (capability-scoped, minted on `/admin/api-tokens`) authenticate **only** on `/mcp/*`, where their capability ceiling is enforced; on every other endpoint they are `401`. A banned owner's tokens authenticate nowhere.
+4. **Scope Isolation**: Mobile login tokens are minted with the `mobile` ability. Any token whose abilities include `mobile` authenticates every user-facing endpoint (`auth:sanctum` / `auth:web,sanctum`), is **rejected (`403`)** on the admin JSON API (`/api/v1/admin/*`, browser sessions only until an app admin feature exists) and on the automated `/mcp/admin` agent endpoint, and is excluded from the MCP agent token table (`/admin/api-tokens`). Membership decides it, not array identity (`App\Support\Agents\TokenAbilities`). Agent tokens (capability-scoped, minted on `/admin/api-tokens`) authenticate **only** on `/mcp/*`, where their capability ceiling is enforced; on every other endpoint they are `401`. A banned owner's tokens authenticate nowhere.
 
 #### Auth Endpoints Summary
 
@@ -335,7 +335,7 @@ literal wildcard stays literal. The browser folds with the same rules
 | **Transit Search** (Routes & Stops) | `GET /api/v1/transit/search` | `api.v1.transit.search` | `q` (string), `city_id` (optional) | `60/min` |
 | **Transit POI Search** (Map POIs) | `GET /api/v1/transit/pois` | `api.v1.transit.pois.index` | `q` (`3..100` chars, required), `city_id` (optional) | `60/min` |
 | **Places Search** (Mishwar) | `GET /api/v1/places` | `api.v1.places.index` | `q`, `category`, `sort` (`newest\|popular`), `user_id`, `page` | `60/min` |
-| **Places Geocode** (Google Places proxy) | `GET /api/v1/places/geocode` | `api.v1.places.geocode` | `q` (`2..100` chars, required) | `60/min` |
+| **Places Geocode** (Google Places proxy) | `GET /api/v1/places/geocode` | `api.v1.places.geocode` | `q` (`2..100` chars, required) | `places-geocode`: guests `12/min` per IP, signed-in `30/min`; answers an empty list when the shared Google Places budget is spent |
 
 ### `GET /api/v1/search/global`
 Cross-module search returning up to 5 matches per module across Transit routes, Mishwar places, Phonebook entries, SyOfficial entities, and GovApps. Arabic columns (route/place/entity/app names and the place/entity/app descriptions) are matched folded; `name_en`, `name` and `number` are matched raw.
@@ -841,7 +841,7 @@ These endpoints accept either a stateful Web session cookie + CSRF token (`web` 
 | `GET /api/v1/user` | `api.v1.user.show` | Session or Bearer | — | Current user profile + `effective_permissions` + `transit_scope` |
 | `PATCH /api/v1/account` | `api.v1.account.update` | Session or Bearer | — | Update account `name` (returns JSON for Bearer requests, Inertia redirect for Web). **`email` is immutable** (bound to Google OAuth): `DashboardController::updateAccount()` accepts the unchanged email submitted by the profile form, but rejects any attempt to change it (`422`). |
 | `POST /api/v1/account/avatar` | `api.v1.account.avatar.store` | Session or Bearer | `10/min` | Upload profile avatar (`max 2MB`; returns `{ ok, avatar_url, user }` for Bearer requests) |
-| `DELETE /api/v1/account` | `api.v1.account.destroy` | Session or Bearer | — | Soft-delete user account & revoke tokens |
+| `DELETE /api/v1/account` | `api.v1.account.destroy` | Session or Bearer | — | Delete the account: tokens and sessions are revoked at once; signing in within 30 days reopens it, after which the personal data is erased (`accounts:purge-deleted`) |
 | `PATCH /api/v1/user/settings` | `api.v1.user.settings.update` | Session or Bearer | `60/min` | Merge whitelisted user preferences (`theme`, `fontFamily`, `governorate`, `customLinks`, the prayer/Quran keys, etc.) |
 | `POST /api/v1/user/radio-usage` | `api.v1.user.radio-usage.store` | Session or Bearer | `60/min` | Add Quran radio streaming delta (`bytes`, `seconds`) under row lock |
 | `DELETE /api/v1/user/radio-usage` | `api.v1.user.radio-usage.destroy` | Session or Bearer | `10/min` | Reset Quran radio usage counters |
@@ -960,9 +960,9 @@ They are not JSON endpoints — an over-long field comes back as the standard
   - Promise CRUD and the review queue: `POST /promises` (`promises.create`), `PUT /promises/{id}` (`promises.edit`; moving the deadline of a promise that was ever published also needs `promises.rule`, normally through reschedule), `DELETE /promises/{id}` (`promises.delete`), `POST /promises/{id}/publish|unpublish|reject` (`promises.review`), `POST /promises/{id}/status` + `DELETE /promises/{id}/status/{updateId}` (`promises.rule`), `POST /promises/{promise}/reschedule` (`promises.rule`), `POST /promises/{id}/updates` + `DELETE /promises/{id}/updates/{updateId}` (`promises.edit`), `POST /promises/{id}/upload-image` (`promises.edit`).
   - Sub-resources (`promises.speakers` unless noted): `/promises/sectors[/{id}]` incl. `reorder` and `toggle`, `/promises/speakers[/{id}]` incl. `upload-image` and `search`; the review verdicts `POST /promises/speakers/{id}/approve|reject` and `POST /promises/reports/{id}/accept|dismiss` take `promises.review`.
 - **Users & Permissions Admin (`routes/admin-users.php` & `routes/web.php`)**:
-  - Ban / unban (`users_admin:users.ban`): `PATCH /api/v1/admin/users/{id}/ban`.
+  - Ban / unban (`users_admin:users.ban`): `PATCH /api/v1/admin/users/{id}/ban` with `{ "banned": true|false }` (idempotent).
   - User CRUD (`superadmin`, `FirstPartyAdminTransport`, `throttle:120,1`, via `UsersAdminController`): `POST /api/v1/admin/users`, `PUT /api/v1/admin/users/{id}`, `DELETE /api/v1/admin/users/{id}`, `POST /api/v1/admin/users/{id}/restore`.
-- **Civic Datasets Admin CRUD (`routes/admin.php`, `superadmin`, `FirstPartyAdminTransport`)**: runs in the `api` middleware group, so a first-party Bearer token can write without a CSRF token; browser sessions keep CSRF through Sanctum's stateful check.
+- **Civic Datasets Admin CRUD (`routes/admin.php`, `superadmin`, `FirstPartyAdminTransport`)**: runs in the `api` middleware group; browser sessions keep CSRF through Sanctum's stateful check, and every Bearer token is refused with `403` (mobile tokens until an app admin feature exists; agent tokens use `/mcp`).
   - Border Crossings (`CrossingAdminController`): `GET /api/v1/admin/crossings`, `POST /api/v1/admin/crossings`, `PUT|PATCH /api/v1/admin/crossings/{id}`, `DELETE /api/v1/admin/crossings/{id}`.
   - Syrian Sites (`SyrianSiteAdminController`): `GET /api/v1/admin/sites`, `POST /api/v1/admin/sites`, `PUT|PATCH /api/v1/admin/sites/{id}`, `DELETE /api/v1/admin/sites/{id}`.
   - House Members (`HouseAdminController`): `GET /api/v1/admin/house/members`, `POST /api/v1/admin/house/members`, `PUT|PATCH /api/v1/admin/house/members/{id}`, `DELETE /api/v1/admin/house/members/{id}`.

@@ -42,6 +42,34 @@ it('answers the crossings list and detail from the table in the same shape', fun
     $this->getJson('/api/v1/crossings?type=port')->assertOk()->assertJsonPath('meta.total', 0);
 });
 
+it('passes on only the documented keys of a crossing\'s windows and override', function () {
+    Crossing::create([
+        'slug' => 'jaber', 'name_ar' => 'جابر', 'type' => 'crossing', 'status' => 'closed', 'sort_order' => 1, 'is_active' => true,
+        'meta' => [
+            'direction' => 'south',
+            'opType' => 'مسافرين',
+            'windows' => [
+                ['h24' => false, 'start' => '08:00', 'end' => '16:00', 'label' => 'صيفي', 'internal_note' => 'x'],
+                ['h24' => true],
+            ],
+            'override' => ['status' => 'closed', 'message' => 'مغلق مؤقتاً', 'set_by' => 'editor@example.org'],
+            'editor_only' => 'secret',
+        ],
+    ]);
+
+    $res = $this->getJson('/api/v1/crossings/jaber')->assertOk();
+    assertMatchesContract($res, 'GET', '/v1/crossings/{slug}');
+
+    expect($res->json('data.windows'))->toBe([
+        ['h24' => false, 'start' => '08:00', 'end' => '16:00', 'label' => 'صيفي'],
+        ['h24' => true],
+    ])
+        ->and($res->json('data.override'))->toBe(['status' => 'closed', 'message' => 'مغلق مؤقتاً'])
+        ->and($res->json('data.direction'))->toBe('south')
+        ->and($res->json('data.operation_type'))->toBe('مسافرين')
+        ->and($res->getContent())->not->toContain('secret')->not->toContain('internal_note')->not->toContain('editor@example.org');
+});
+
 it('answers the sites list and detail', function () {
     SyrianSite::create(['slug' => 'site-a', 'name' => 'موقع', 'url' => 'https://a.example', 'category' => 'gov', 'tags' => ['x'], 'sort_order' => 1, 'is_active' => true]);
 

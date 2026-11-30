@@ -1,0 +1,2071 @@
+{
+  "$comment": "Seed of the abroad_countries and abroad_resources tables (/abroad). A directory only: each record says who runs a resource, what it is and its languages, never a rule, fee or deadline. Every record was opened on verified_at (verified_via: browser = read in a browser, http = page text fetched); mission records come from source_url, the Syrian MOFA missions page. Review notes: docs/modules/abroad.md.",
+  "meta": {
+    "verified_at": "2026-11-30",
+    "missions_source_url": "https://mofaex.gov.sy/diplomatic-missions"
+  },
+  "countries": [
+    {
+      "slug": "turkey",
+      "iso2": "TR",
+      "name_ar": "تركيا",
+      "name_en": "Türkiye",
+      "sort_order": 1
+    },
+    {
+      "slug": "germany",
+      "iso2": "DE",
+      "name_ar": "ألمانيا",
+      "name_en": "Germany",
+      "sort_order": 2
+    },
+    {
+      "slug": "netherlands",
+      "iso2": "NL",
+      "name_ar": "هولندا",
+      "name_en": "Netherlands",
+      "sort_order": 3
+    },
+    {
+      "slug": "lebanon",
+      "iso2": "LB",
+      "name_ar": "لبنان",
+      "name_en": "Lebanon",
+      "sort_order": 4
+    },
+    {
+      "slug": "france",
+      "iso2": "FR",
+      "name_ar": "فرنسا",
+      "name_en": "France",
+      "sort_order": 5
+    },
+    {
+      "slug": "united-kingdom",
+      "iso2": "GB",
+      "name_ar": "المملكة المتحدة",
+      "name_en": "United Kingdom",
+      "sort_order": 6
+    },
+    {
+      "slug": "sweden",
+      "iso2": "SE",
+      "name_ar": "السويد",
+      "name_en": "Sweden",
+      "sort_order": 7
+    }
+  ],
+  "resources": [
+    {
+      "slug": "mofa-portal",
+      "country": null,
+      "kind": "syrian_gov",
+      "name_ar": "وزارة الخارجية والمغتربين",
+      "name_original": "Ministry of Foreign Affairs and Expatriates",
+      "publisher": "الجمهورية العربية السورية",
+      "url": "https://mofaex.gov.sy/",
+      "languages": [
+        "ar",
+        "en"
+      ],
+      "topics": [
+        "consular",
+        "general"
+      ],
+      "description_ar": "موقع وزارة الخارجية والمغتربين السورية. يضم صفحات الخدمات القنصلية وقائمة السفارات والقنصليات وأخبار الوزارة.",
+      "channels": [
+        {
+          "platform": "twitter",
+          "url": "https://x.com/syrianmofaex"
+        },
+        {
+          "platform": "instagram",
+          "url": "https://www.instagram.com/syrian_mofaex"
+        },
+        {
+          "platform": "telegram",
+          "url": "https://t.me/syrianmofaex1"
+        },
+        {
+          "platform": "facebook",
+          "url": "https://www.facebook.com/syrianmofaex"
+        }
+      ],
+      "internal_path": null,
+      "sensitive": false,
+      "source_url": "https://mofaex.gov.sy/",
+      "verified_at": "2026-11-30",
+      "verified_via": "browser",
+      "sort_order": 1
+    },
+    {
+      "slug": "mofa-services",
+      "country": null,
+      "kind": "syrian_gov",
+      "name_ar": "دليل الخدمات القنصلية",
+      "name_original": null,
+      "publisher": "وزارة الخارجية والمغتربين",
+      "url": "https://mofaex.gov.sy/services",
+      "languages": [
+        "ar",
+        "en"
+      ],
+      "topics": [
+        "consular"
+      ],
+      "description_ar": "شرح كل خدمة قنصلية على حدة: جوازات السفر، والوكالات، وتصديق الوثائق، والتسجيل القنصلي، مع الوثائق المطلوبة لكل خدمة.",
+      "channels": [],
+      "internal_path": null,
+      "sensitive": false,
+      "source_url": "https://mofaex.gov.sy/services",
+      "verified_at": "2026-11-30",
+      "verified_via": "browser",
+      "sort_order": 2
+    },
+    {
+      "slug": "mofa-missions",
+      "country": null,
+      "kind": "syrian_gov",
+      "name_ar": "قائمة البعثات الدبلوماسية السورية",
+      "name_original": null,
+      "publisher": "وزارة الخارجية والمغتربين",
+      "url": "https://mofaex.gov.sy/diplomatic-missions",
+      "languages": [
+        "ar",
+        "en"
+      ],
+      "topics": [
+        "consular"
+      ],
+      "description_ar": "قائمة السفارات والقنصليات السورية حسب الدولة، مع عنوان كل بعثة وهاتفها وبريدها وحساباتها الرسمية.",
+      "channels": [],
+      "internal_path": null,
+      "sensitive": false,
+      "source_url": "https://mofaex.gov.sy/diplomatic-missions",
+      "verified_at": "2026-11-30",
+      "verified_via": "browser",
+      "sort_order": 3
+    },
+    {
+      "slug": "mofa-app",
+      "country": null,
+      "kind": "syrian_gov",
+      "name_ar": "تطبيق حجز المواعيد القنصلية (MOFA SY)",
+      "name_original": null,
+      "publisher": "وزارة الخارجية والمغتربين",
+      "url": "https://mofaex.gov.sy/eservices-app",
+      "languages": [
+        "ar",
+        "en"
+      ],
+      "topics": [
+        "consular"
+      ],
+      "description_ar": "تطبيق الوزارة لحجز موعد في السفارات والقنصليات السورية. تضم الصفحة رابطي التطبيق في Google Play وApp Store.",
+      "channels": [],
+      "internal_path": "/govapps/mofa",
+      "sensitive": false,
+      "source_url": "https://mofaex.gov.sy/eservices-app",
+      "verified_at": "2026-11-30",
+      "verified_via": "browser",
+      "sort_order": 4
+    },
+    {
+      "slug": "moi-civil-affairs-app",
+      "country": null,
+      "kind": "syrian_gov",
+      "name_ar": "تطبيق الشؤون المدنية",
+      "name_original": "Civil Affairs",
+      "publisher": "وزارة الداخلية",
+      "url": "https://play.google.com/store/apps/details?id=civilaffairs.moi.gov.sy.mica",
+      "languages": [
+        "ar"
+      ],
+      "topics": [
+        "family",
+        "general"
+      ],
+      "description_ar": "تطبيق وزارة الداخلية لخدمات الشؤون المدنية: حجز موعد في دوائر الشؤون المدنية، وخدمات الهوية والقيود المدنية.",
+      "channels": [],
+      "internal_path": "/govapps/civic",
+      "sensitive": false,
+      "source_url": "https://play.google.com/store/apps/details?id=civilaffairs.moi.gov.sy.mica",
+      "verified_at": "2026-11-30",
+      "verified_via": "browser",
+      "sort_order": 5
+    },
+    {
+      "slug": "moi-sawtak-wasal",
+      "country": null,
+      "kind": "syrian_gov",
+      "name_ar": "تطبيق «صوتك وصل»",
+      "name_original": "Sawtak Wasal",
+      "publisher": "وزارة الداخلية",
+      "url": "https://play.google.com/store/apps/details?id=sy.moi.sw_app",
+      "languages": [
+        "ar"
+      ],
+      "topics": [
+        "general"
+      ],
+      "description_ar": "تطبيق وزارة الداخلية لتقديم الطلبات والشكاوى ومتابعتها. يذكر متجر التطبيق أنه يخدم المواطنين داخل سوريا وخارجها.",
+      "channels": [],
+      "internal_path": "/govapps/sw",
+      "sensitive": false,
+      "source_url": "https://play.google.com/store/apps/details?id=sy.moi.sw_app",
+      "verified_at": "2026-11-30",
+      "verified_via": "browser",
+      "sort_order": 6
+    },
+    {
+      "slug": "moed",
+      "country": null,
+      "kind": "syrian_gov",
+      "name_ar": "وزارة التربية والتعليم",
+      "name_original": "Ministry of Education",
+      "publisher": null,
+      "url": "https://moed.gov.sy/",
+      "languages": [
+        "ar"
+      ],
+      "topics": [
+        "education"
+      ],
+      "description_ar": "موقع وزارة التربية والتعليم. يضم نتائج الامتحانات، والمكتبة الرقمية للمنهاج السوري، وتعاميم الوزارة وأخبار معادلة الشهادات المدرسية.",
+      "channels": [],
+      "internal_path": null,
+      "sensitive": false,
+      "source_url": "https://moed.gov.sy/",
+      "verified_at": "2026-11-30",
+      "verified_via": "browser",
+      "sort_order": 7
+    },
+    {
+      "slug": "mohe",
+      "country": null,
+      "kind": "syrian_gov",
+      "name_ar": "وزارة التعليم العالي والبحث العلمي",
+      "name_original": "Ministry of Higher Education and Scientific Research",
+      "publisher": null,
+      "url": "https://mohe.gov.sy/",
+      "languages": [
+        "ar"
+      ],
+      "topics": [
+        "education"
+      ],
+      "description_ar": "موقع وزارة التعليم العالي. ينشر قرارات مجلس التعليم العالي، وإعلانات تعادل الشهادات الجامعية، وأخبار الجامعات والطلاب.",
+      "channels": [],
+      "internal_path": null,
+      "sensitive": false,
+      "source_url": "https://mohe.gov.sy/",
+      "verified_at": "2026-11-30",
+      "verified_via": "browser",
+      "sort_order": 8
+    },
+    {
+      "slug": "moj",
+      "country": null,
+      "kind": "syrian_gov",
+      "name_ar": "وزارة العدل",
+      "name_original": "Ministry of Justice",
+      "publisher": null,
+      "url": "https://moj.gov.sy/",
+      "languages": [
+        "ar"
+      ],
+      "topics": [
+        "general"
+      ],
+      "description_ar": "موقع وزارة العدل. ينشر قرارات الوزارة وبلاغاتها، والتبليغات القضائية، وقائمة العدليات في المحافظات.",
+      "channels": [],
+      "internal_path": null,
+      "sensitive": false,
+      "source_url": "https://moj.gov.sy/",
+      "verified_at": "2026-11-30",
+      "verified_via": "browser",
+      "sort_order": 9
+    },
+    {
+      "slug": "gabc",
+      "country": null,
+      "kind": "syrian_gov",
+      "name_ar": "الهيئة العامة للمنافذ والجمارك",
+      "name_original": "General Authority for Ports and Customs",
+      "publisher": null,
+      "url": "https://gabc.gov.sy/",
+      "languages": [
+        "ar"
+      ],
+      "topics": [
+        "return",
+        "general"
+      ],
+      "description_ar": "الهيئة المسؤولة عن المعابر البرية والموانئ والجمارك. يضم موقعها أقسام الجمارك والمنافذ والقوانين النافذة.",
+      "channels": [],
+      "internal_path": "/crossings",
+      "sensitive": false,
+      "source_url": "https://gabc.gov.sy/",
+      "verified_at": "2026-11-30",
+      "verified_via": "browser",
+      "sort_order": 10
+    },
+    {
+      "slug": "gaca",
+      "country": null,
+      "kind": "syrian_gov",
+      "name_ar": "الهيئة العامة للطيران المدني والنقل الجوي",
+      "name_original": "General Authority of Civil Aviation and Air Transport",
+      "publisher": null,
+      "url": "https://gaca.gov.sy/ar",
+      "languages": [
+        "ar",
+        "en"
+      ],
+      "topics": [
+        "general"
+      ],
+      "description_ar": "هيئة الطيران المدني السورية. يضم موقعها البحث عن الرحلات القادمة والمغادرة، ومعلومات المطارات، ونموذج تقديم الشكاوى.",
+      "channels": [],
+      "internal_path": null,
+      "sensitive": false,
+      "source_url": "https://gaca.gov.sy/ar",
+      "verified_at": "2026-11-30",
+      "verified_via": "browser",
+      "sort_order": 11
+    },
+    {
+      "slug": "ncmp",
+      "country": null,
+      "kind": "syrian_gov",
+      "name_ar": "الهيئة الوطنية للمفقودين",
+      "name_original": "National Commission for Missing Persons",
+      "publisher": null,
+      "url": "https://ncmp.gov.sy/",
+      "languages": [
+        "ar",
+        "en"
+      ],
+      "topics": [
+        "missing_persons",
+        "family"
+      ],
+      "description_ar": "الهيئة الحكومية المعنية بالمفقودين في سوريا. تتيح منصتها الإبلاغ عن مفقود، والبحث عنه، ومتابعة البلاغ.",
+      "channels": [],
+      "internal_path": null,
+      "sensitive": false,
+      "source_url": "https://ncmp.gov.sy/",
+      "verified_at": "2026-11-30",
+      "verified_via": "browser",
+      "sort_order": 12
+    },
+    {
+      "slug": "nctj",
+      "country": null,
+      "kind": "syrian_gov",
+      "name_ar": "الهيئة الوطنية للعدالة الانتقالية",
+      "name_original": "National Commission for Transitional Justice",
+      "publisher": null,
+      "url": "https://nctj.gov.sy/ar",
+      "languages": [
+        "ar"
+      ],
+      "topics": [
+        "general"
+      ],
+      "description_ar": "هيئة وطنية مستقلة للعدالة الانتقالية: كشف الحقيقة، ومساءلة مرتكبي الانتهاكات الجسيمة، وجبر ضرر الضحايا.",
+      "channels": [],
+      "internal_path": null,
+      "sensitive": false,
+      "source_url": "https://nctj.gov.sy/ar",
+      "verified_at": "2026-11-30",
+      "verified_via": "browser",
+      "sort_order": 13
+    },
+    {
+      "slug": "cb-sy",
+      "country": null,
+      "kind": "syrian_gov",
+      "name_ar": "مصرف سورية المركزي",
+      "name_original": "Central Bank of Syria",
+      "publisher": null,
+      "url": "https://cb.gov.sy/",
+      "languages": [
+        "ar",
+        "en"
+      ],
+      "topics": [
+        "money"
+      ],
+      "description_ar": "موقع المصرف المركزي السوري. ينشر نشرة أسعار الصرف الرسمية والقرارات المصرفية والنقدية.",
+      "channels": [],
+      "internal_path": null,
+      "sensitive": false,
+      "source_url": "https://cb.gov.sy/",
+      "verified_at": "2026-11-30",
+      "verified_via": "browser",
+      "sort_order": 14
+    },
+    {
+      "slug": "unhcr-syria-help",
+      "country": null,
+      "kind": "international",
+      "name_ar": "مركز مساعدة المفوضية في سوريا",
+      "name_original": "UNHCR Help – Syria",
+      "publisher": "UNHCR",
+      "url": "https://help.unhcr.org/syria/ar/",
+      "languages": [
+        "ar",
+        "en",
+        "fa",
+        "so"
+      ],
+      "topics": [
+        "return",
+        "general"
+      ],
+      "description_ar": "موقع المفوضية السامية للأمم المتحدة لشؤون اللاجئين للعائدين والنازحين واللاجئين في سوريا: خدمات المفوضية وشركائها وطرق التواصل معها.",
+      "channels": [],
+      "internal_path": null,
+      "sensitive": false,
+      "source_url": "https://help.unhcr.org/syria/ar/",
+      "verified_at": "2026-11-30",
+      "verified_via": "browser",
+      "sort_order": 15
+    },
+    {
+      "slug": "syria-is-home",
+      "country": null,
+      "kind": "international",
+      "name_ar": "منصة «سورية هي الوطن»",
+      "name_original": "Syria is Home",
+      "publisher": "UNHCR",
+      "url": "https://syriaishome.org/",
+      "languages": [
+        "ar",
+        "en"
+      ],
+      "topics": [
+        "return"
+      ],
+      "description_ar": "منصة المفوضية للأسئلة المتكررة عن العودة الطوعية إلى سوريا، مع روابط صفحات المفوضية في كل بلد إقامة.",
+      "channels": [],
+      "internal_path": null,
+      "sensitive": false,
+      "source_url": "https://syriaishome.org/",
+      "verified_at": "2026-11-30",
+      "verified_via": "browser",
+      "sort_order": 16
+    },
+    {
+      "slug": "unhcr-data-syria",
+      "country": null,
+      "kind": "data",
+      "name_ar": "بوابة بيانات المفوضية: الاستجابة الإقليمية للاجئين السوريين",
+      "name_original": "Syria Regional Refugee Response – Operational Data Portal",
+      "publisher": "UNHCR",
+      "url": "https://data.unhcr.org/en/situations/syria",
+      "languages": [
+        "en"
+      ],
+      "topics": [
+        "data"
+      ],
+      "description_ar": "أرقام المفوضية عن اللاجئين السوريين المسجّلين في دول الجوار، مع إمكانية تنزيل البيانات.",
+      "channels": [],
+      "internal_path": null,
+      "sensitive": false,
+      "source_url": "https://data.unhcr.org/en/situations/syria",
+      "verified_at": "2026-11-30",
+      "verified_via": "http",
+      "sort_order": 17
+    },
+    {
+      "slug": "iimp",
+      "country": null,
+      "kind": "international",
+      "name_ar": "المؤسسة المستقلة المعنية بالمفقودين في الجمهورية العربية السورية",
+      "name_original": "Independent Institution on Missing Persons in the Syrian Arab Republic",
+      "publisher": "الأمم المتحدة",
+      "url": "https://iimp.un.org/ar",
+      "languages": [
+        "ar",
+        "en"
+      ],
+      "topics": [
+        "missing_persons"
+      ],
+      "description_ar": "مؤسسة تابعة للأمم المتحدة تبحث عن المفقودين في سوريا وتكشف مصيرهم وتدعم عائلاتهم.",
+      "channels": [],
+      "internal_path": null,
+      "sensitive": false,
+      "source_url": "https://iimp.un.org/ar",
+      "verified_at": "2026-11-30",
+      "verified_via": "http",
+      "sort_order": 18
+    },
+    {
+      "slug": "icrc-family-links",
+      "country": null,
+      "kind": "international",
+      "name_ar": "خدمة إعادة الروابط العائلية",
+      "name_original": "Restoring Family Links",
+      "publisher": "اللجنة الدولية للصليب الأحمر",
+      "url": "https://familylinks.icrc.org/ar/frequently-asked-questions",
+      "languages": [
+        "ar",
+        "en"
+      ],
+      "topics": [
+        "missing_persons",
+        "family"
+      ],
+      "description_ar": "خدمة الصليب الأحمر والهلال الأحمر للبحث عن أفراد العائلة الذين انقطع الاتصال بهم بسبب النزاعات أو الكوارث أو الهجرة.",
+      "channels": [],
+      "internal_path": null,
+      "sensitive": false,
+      "source_url": "https://familylinks.icrc.org/ar/frequently-asked-questions",
+      "verified_at": "2026-11-30",
+      "verified_via": "http",
+      "sort_order": 19
+    },
+    {
+      "slug": "euaa-syria",
+      "country": null,
+      "kind": "data",
+      "name_ar": "إرشادات وكالة الاتحاد الأوروبي للجوء بشأن سوريا",
+      "name_original": "EUAA Country Guidance: Syria",
+      "publisher": "European Union Agency for Asylum",
+      "url": "https://www.euaa.europa.eu/country-guidance-syria/introduction",
+      "languages": [
+        "en"
+      ],
+      "topics": [
+        "residence",
+        "data"
+      ],
+      "description_ar": "المرجع الذي تعدّه وكالة الاتحاد الأوروبي للجوء لدول الاتحاد عند تقييم طلبات اللجوء المقدّمة من سوريين. يرجع إليه المحامون والمستشارون القانونيون.",
+      "channels": [],
+      "internal_path": null,
+      "sensitive": false,
+      "source_url": "https://www.euaa.europa.eu/country-guidance-syria/introduction",
+      "verified_at": "2026-11-30",
+      "verified_via": "http",
+      "sort_order": 20
+    },
+    {
+      "slug": "ecoi-syria",
+      "country": null,
+      "kind": "data",
+      "name_ar": "ecoi.net: تقارير عن سوريا",
+      "name_original": "ecoi.net – Syrian Arab Republic",
+      "publisher": null,
+      "url": "https://www.ecoi.net/en/countries/syrian-arab-republic/featured-topics/",
+      "languages": [
+        "en"
+      ],
+      "topics": [
+        "residence",
+        "data"
+      ],
+      "description_ar": "قاعدة بيانات تجمع تقارير عن الأوضاع في سوريا من مصادر متعددة. يرجع إليها المستشارون القانونيون في ملفات اللجوء.",
+      "channels": [],
+      "internal_path": null,
+      "sensitive": false,
+      "source_url": "https://www.ecoi.net/en/countries/syrian-arab-republic/featured-topics/",
+      "verified_at": "2026-11-30",
+      "verified_via": "http",
+      "sort_order": 21
+    },
+    {
+      "slug": "snhr",
+      "country": null,
+      "kind": "ngo",
+      "name_ar": "الشبكة السورية لحقوق الإنسان",
+      "name_original": "Syrian Network for Human Rights",
+      "publisher": null,
+      "url": "https://snhr.org/arabic/",
+      "languages": [
+        "ar",
+        "en"
+      ],
+      "topics": [
+        "missing_persons",
+        "data"
+      ],
+      "description_ar": "منظمة حقوقية سورية توثّق الانتهاكات في سوريا، ومنها الاعتقال والاختفاء القسري.",
+      "channels": [],
+      "internal_path": null,
+      "sensitive": false,
+      "source_url": "https://snhr.org/arabic/",
+      "verified_at": "2026-11-30",
+      "verified_via": "browser",
+      "sort_order": 22
+    },
+    {
+      "slug": "sjac",
+      "country": null,
+      "kind": "ngo",
+      "name_ar": "المركز السوري للعدالة والمساءلة",
+      "name_original": "Syria Justice and Accountability Centre",
+      "publisher": null,
+      "url": "https://syriaaccountability.org/about/",
+      "languages": [
+        "en",
+        "ar"
+      ],
+      "topics": [
+        "missing_persons"
+      ],
+      "description_ar": "منظمة حقوقية تعمل على العدالة الانتقالية في سوريا بالتوثيق والتحقيق ومتابعة ملف المفقودين.",
+      "channels": [],
+      "internal_path": null,
+      "sensitive": false,
+      "source_url": "https://syriaaccountability.org/about/",
+      "verified_at": "2026-11-30",
+      "verified_via": "http",
+      "sort_order": 23
+    },
+    {
+      "slug": "infomigrants-ar",
+      "country": null,
+      "kind": "media",
+      "name_ar": "مهاجر نيوز",
+      "name_original": "InfoMigrants",
+      "publisher": "France Médias Monde",
+      "url": "https://www.infomigrants.net/ar/",
+      "languages": [
+        "ar",
+        "en",
+        "fr"
+      ],
+      "topics": [
+        "news"
+      ],
+      "description_ar": "موقع إخباري باللغة العربية للمهاجرين واللاجئين، تصدره مجموعة France Médias Monde.",
+      "channels": [],
+      "internal_path": null,
+      "sensitive": false,
+      "source_url": "https://www.infomigrants.net/ar/",
+      "verified_at": "2026-11-30",
+      "verified_via": "browser",
+      "sort_order": 24
+    },
+    {
+      "slug": "syria-embassy-berlin",
+      "country": "germany",
+      "kind": "mission",
+      "name_ar": "سفارة الجمهورية العربية السورية في برلين",
+      "name_original": null,
+      "publisher": "وزارة الخارجية والمغتربين",
+      "url": "https://mofaex.gov.sy/diplomatic-missions",
+      "languages": [
+        "ar",
+        "en"
+      ],
+      "topics": [
+        "consular"
+      ],
+      "description_ar": "تنشر وزارة الخارجية والمغتربين عنوان السفارة وهاتفها وبريدها في قائمة البعثات.",
+      "channels": [
+        {
+          "platform": "twitter",
+          "url": "https://x.com/SyrianEmbBerlin"
+        },
+        {
+          "platform": "instagram",
+          "url": "https://www.instagram.com/syrianembberlin"
+        },
+        {
+          "platform": "facebook",
+          "url": "https://www.facebook.com/SyrianEmbBerlin"
+        }
+      ],
+      "internal_path": null,
+      "sensitive": false,
+      "source_url": "https://mofaex.gov.sy/diplomatic-missions",
+      "verified_at": "2026-11-30",
+      "verified_via": "browser",
+      "sort_order": 25
+    },
+    {
+      "slug": "syria-cg-bonn",
+      "country": "germany",
+      "kind": "mission",
+      "name_ar": "القنصلية العامة للجمهورية العربية السورية في بون",
+      "name_original": null,
+      "publisher": "وزارة الخارجية والمغتربين",
+      "url": "https://mofaex.gov.sy/diplomatic-missions",
+      "languages": [
+        "ar",
+        "en"
+      ],
+      "topics": [
+        "consular"
+      ],
+      "description_ar": "تنشر وزارة الخارجية والمغتربين عنوان القنصلية وبريدها في قائمة البعثات.",
+      "channels": [
+        {
+          "platform": "twitter",
+          "url": "https://x.com/SyriaBonnCG"
+        },
+        {
+          "platform": "instagram",
+          "url": "https://www.instagram.com/syriabonncg"
+        },
+        {
+          "platform": "facebook",
+          "url": "https://www.facebook.com/share/18YF8z3AFD"
+        }
+      ],
+      "internal_path": null,
+      "sensitive": false,
+      "source_url": "https://mofaex.gov.sy/diplomatic-missions",
+      "verified_at": "2026-11-30",
+      "verified_via": "browser",
+      "sort_order": 26
+    },
+    {
+      "slug": "de-aa-syrian-missions",
+      "country": "germany",
+      "kind": "host_gov",
+      "name_ar": "البعثات السورية المعتمدة لدى وزارة الخارجية الألمانية",
+      "name_original": "Auswärtiges Amt – Vertretungen Syriens",
+      "publisher": "Auswärtiges Amt",
+      "url": "https://www.auswaertiges-amt.de/de/service/laender/syrien-node/vertretungensyrien/204266",
+      "languages": [
+        "de"
+      ],
+      "topics": [
+        "consular"
+      ],
+      "description_ar": "قائمة وزارة الخارجية الألمانية بالبعثات السورية المعتمدة في ألمانيا، وتفيد في التأكد من عناوينها.",
+      "channels": [],
+      "internal_path": null,
+      "sensitive": false,
+      "source_url": "https://www.auswaertiges-amt.de/de/service/laender/syrien-node/vertretungensyrien/204266",
+      "verified_at": "2026-11-30",
+      "verified_via": "http",
+      "sort_order": 27
+    },
+    {
+      "slug": "de-embassy-damascus",
+      "country": "germany",
+      "kind": "host_gov",
+      "name_ar": "السفارة الألمانية في دمشق",
+      "name_original": "Deutsche Botschaft Damaskus",
+      "publisher": "Auswärtiges Amt",
+      "url": "https://damaskus.diplo.de/",
+      "languages": [
+        "de"
+      ],
+      "topics": [
+        "consular",
+        "family"
+      ],
+      "description_ar": "موقع السفارة الألمانية في دمشق. تنشر فيه السفارة إعلاناتها عن التأشيرات والجهات التي تستقبل الطلبات.",
+      "channels": [],
+      "internal_path": null,
+      "sensitive": false,
+      "source_url": "https://damaskus.diplo.de/",
+      "verified_at": "2026-11-30",
+      "verified_via": "http",
+      "sort_order": 28
+    },
+    {
+      "slug": "de-bamf",
+      "country": "germany",
+      "kind": "host_gov",
+      "name_ar": "المكتب الاتحادي للهجرة واللاجئين (BAMF)",
+      "name_original": "Bundesamt für Migration und Flüchtlinge",
+      "publisher": "BAMF",
+      "url": "https://www.bamf.de/AR/Startseite/startseite-node.html",
+      "languages": [
+        "ar",
+        "de",
+        "en"
+      ],
+      "topics": [
+        "residence"
+      ],
+      "description_ar": "الصفحة العربية للمكتب الاتحادي للهجرة واللاجئين، الجهة الألمانية التي تبتّ في طلبات اللجوء.",
+      "channels": [],
+      "internal_path": null,
+      "sensitive": false,
+      "source_url": "https://www.bamf.de/AR/Startseite/startseite-node.html",
+      "verified_at": "2026-11-30",
+      "verified_via": "browser",
+      "sort_order": 29
+    },
+    {
+      "slug": "de-returning-from-germany",
+      "country": "germany",
+      "kind": "host_gov",
+      "name_ar": "بوابة «العودة من ألمانيا»: صفحة سوريا",
+      "name_original": "Returning from Germany – Syria",
+      "publisher": "BAMF",
+      "url": "https://www.returningfromgermany.de/en/countries/syria/",
+      "languages": [
+        "en",
+        "de"
+      ],
+      "topics": [
+        "return"
+      ],
+      "description_ar": "بوابة حكومية ألمانية لبرامج العودة الطوعية وإعادة الإدماج الخاصة بسوريا، مع روابط الاستشارة والنشرات.",
+      "channels": [],
+      "internal_path": null,
+      "sensitive": true,
+      "source_url": "https://www.returningfromgermany.de/en/countries/syria/",
+      "verified_at": "2026-11-30",
+      "verified_via": "http",
+      "sort_order": 30
+    },
+    {
+      "slug": "de-handbook-germany",
+      "country": "germany",
+      "kind": "ngo",
+      "name_ar": "دليلك في ألمانيا (Handbook Germany)",
+      "name_original": "Handbook Germany",
+      "publisher": null,
+      "url": "https://handbookgermany.de/ar",
+      "languages": [
+        "ar",
+        "en",
+        "de"
+      ],
+      "topics": [
+        "general",
+        "residence",
+        "work",
+        "education",
+        "health",
+        "family"
+      ],
+      "description_ar": "منصة معلومات متعددة اللغات عن الحياة في ألمانيا: الإقامة، والسكن، والعائلة، والعمل، والتعليم، والصحة، مع دليل لجهات الدعم القريبة.",
+      "channels": [],
+      "internal_path": null,
+      "sensitive": false,
+      "source_url": "https://handbookgermany.de/ar",
+      "verified_at": "2026-11-30",
+      "verified_via": "http",
+      "sort_order": 31
+    },
+    {
+      "slug": "de-unhcr",
+      "country": "germany",
+      "kind": "international",
+      "name_ar": "مركز مساعدة المفوضية في ألمانيا",
+      "name_original": "UNHCR Help – Germany",
+      "publisher": "UNHCR",
+      "url": "https://help.unhcr.org/germany/",
+      "languages": [
+        "en",
+        "de",
+        "fr"
+      ],
+      "topics": [
+        "residence",
+        "legal_aid"
+      ],
+      "description_ar": "موقع المفوضية لمعلومات اللجوء في ألمانيا، وفيه قسم للقادمين من سوريا.",
+      "channels": [],
+      "internal_path": null,
+      "sensitive": false,
+      "source_url": "https://help.unhcr.org/germany/",
+      "verified_at": "2026-11-30",
+      "verified_via": "browser",
+      "sort_order": 32
+    },
+    {
+      "slug": "de-asyl-net",
+      "country": "germany",
+      "kind": "ngo",
+      "name_ar": "دليل عناوين مراكز الاستشارة للاجئين",
+      "name_original": "adressen.asyl.net",
+      "publisher": "Informationsverbund Asyl & Migration",
+      "url": "https://adressen.asyl.net/language/en/further-adresses-and-links/collections-of-addresses/",
+      "languages": [
+        "de",
+        "en"
+      ],
+      "topics": [
+        "legal_aid"
+      ],
+      "description_ar": "عناوين مراكز الاستشارة للاجئين والمهاجرين في كل ولاية ألمانية، تجمعها شبكة Informationsverbund Asyl & Migration.",
+      "channels": [],
+      "internal_path": null,
+      "sensitive": false,
+      "source_url": "https://adressen.asyl.net/language/en/further-adresses-and-links/collections-of-addresses/",
+      "verified_at": "2026-11-30",
+      "verified_via": "http",
+      "sort_order": 33
+    },
+    {
+      "slug": "de-proasyl",
+      "country": "germany",
+      "kind": "ngo",
+      "name_ar": "منظمة PRO ASYL",
+      "name_original": "PRO ASYL",
+      "publisher": null,
+      "url": "https://www.proasyl.de/en/",
+      "languages": [
+        "de",
+        "en"
+      ],
+      "topics": [
+        "legal_aid",
+        "residence"
+      ],
+      "description_ar": "منظمة ألمانية مستقلة تدافع عن حقوق اللاجئين، وتنشر معلومات عن إجراءات اللجوء ودليلاً لمراكز الاستشارة المحلية.",
+      "channels": [],
+      "internal_path": null,
+      "sensitive": false,
+      "source_url": "https://www.proasyl.de/en/",
+      "verified_at": "2026-11-30",
+      "verified_via": "http",
+      "sort_order": 34
+    },
+    {
+      "slug": "de-anerkennung",
+      "country": "germany",
+      "kind": "host_gov",
+      "name_ar": "بوابة الاعتراف بالمؤهلات",
+      "name_original": "Anerkennung in Deutschland",
+      "publisher": null,
+      "url": "https://www.anerkennung-in-deutschland.de/html/ar/index.php",
+      "languages": [
+        "ar",
+        "de",
+        "en"
+      ],
+      "topics": [
+        "education",
+        "work"
+      ],
+      "description_ar": "البوابة الألمانية الرسمية للاعتراف بالشهادات والمؤهلات المهنية الأجنبية، ولها نسخة عربية.",
+      "channels": [],
+      "internal_path": null,
+      "sensitive": false,
+      "source_url": "https://www.anerkennung-in-deutschland.de/html/ar/index.php",
+      "verified_at": "2026-11-30",
+      "verified_via": "http",
+      "sort_order": 35
+    },
+    {
+      "slug": "de-destatis",
+      "country": "germany",
+      "kind": "data",
+      "name_ar": "مكتب الإحصاء الاتحادي: السكان الأجانب حسب الجنسية",
+      "name_original": "Destatis – Ausländische Bevölkerung",
+      "publisher": "Statistisches Bundesamt",
+      "url": "https://www.destatis.de/DE/Themen/Gesellschaft-Umwelt/Bevoelkerung/Migration-Integration/Tabellen/auslaendische-bevoelkerung-geschlecht.html",
+      "languages": [
+        "de"
+      ],
+      "topics": [
+        "data"
+      ],
+      "description_ar": "جداول مكتب الإحصاء الاتحادي الألماني للسكان الأجانب حسب الجنسية، ومنها أعداد السوريين.",
+      "channels": [],
+      "internal_path": null,
+      "sensitive": false,
+      "source_url": "https://www.destatis.de/DE/Themen/Gesellschaft-Umwelt/Bevoelkerung/Migration-Integration/Tabellen/auslaendische-bevoelkerung-geschlecht.html",
+      "verified_at": "2026-11-30",
+      "verified_via": "http",
+      "sort_order": 36
+    },
+    {
+      "slug": "de-mediendienst",
+      "country": "germany",
+      "kind": "data",
+      "name_ar": "Mediendienst Integration: الوضع القانوني للسوريين في ألمانيا",
+      "name_original": "Mediendienst Integration",
+      "publisher": null,
+      "url": "https://mediendienst-integration.de/fluechtlinge/syrische-fluechtlinge-in-deutschland/syrische-fluechtlinge-in-deutschland-aufenthaltsstatus/",
+      "languages": [
+        "de"
+      ],
+      "topics": [
+        "data",
+        "residence"
+      ],
+      "description_ar": "الأرقام الرسمية عن أوضاع إقامة السوريين في ألمانيا، مع مصدر كل رقم.",
+      "channels": [],
+      "internal_path": null,
+      "sensitive": false,
+      "source_url": "https://mediendienst-integration.de/fluechtlinge/syrische-fluechtlinge-in-deutschland/syrische-fluechtlinge-in-deutschland-aufenthaltsstatus/",
+      "verified_at": "2026-11-30",
+      "verified_via": "http",
+      "sort_order": 37
+    },
+    {
+      "slug": "nl-embassy-damascus",
+      "country": "netherlands",
+      "kind": "host_gov",
+      "name_ar": "سفارة هولندا في دمشق",
+      "name_original": "Embassy of the Netherlands in Damascus",
+      "publisher": "Netherlands Worldwide",
+      "url": "https://www.netherlandsworldwide.nl/contact/embassies-consulates-general/syrian-arab-republic/embassy-syria",
+      "languages": [
+        "en"
+      ],
+      "topics": [
+        "consular"
+      ],
+      "description_ar": "صفحة الحكومة الهولندية الخاصة بسفارتها في دمشق، وتحدد الجهة التي تقدّم الخدمات القنصلية.",
+      "channels": [],
+      "internal_path": null,
+      "sensitive": false,
+      "source_url": "https://www.netherlandsworldwide.nl/contact/embassies-consulates-general/syrian-arab-republic/embassy-syria",
+      "verified_at": "2026-11-30",
+      "verified_via": "http",
+      "sort_order": 38
+    },
+    {
+      "slug": "nl-ind",
+      "country": "netherlands",
+      "kind": "host_gov",
+      "name_ar": "دائرة الهجرة والتجنيس (IND)",
+      "name_original": "Immigratie- en Naturalisatiedienst",
+      "publisher": null,
+      "url": "https://ind.nl/en",
+      "languages": [
+        "en",
+        "nl"
+      ],
+      "topics": [
+        "residence",
+        "family"
+      ],
+      "description_ar": "دائرة الهجرة والتجنيس الهولندية، المسؤولة عن تصاريح الإقامة واللجوء ولمّ الشمل والتجنيس.",
+      "channels": [],
+      "internal_path": null,
+      "sensitive": false,
+      "source_url": "https://ind.nl/en",
+      "verified_at": "2026-11-30",
+      "verified_via": "http",
+      "sort_order": 39
+    },
+    {
+      "slug": "nl-unhcr",
+      "country": "netherlands",
+      "kind": "international",
+      "name_ar": "مركز مساعدة المفوضية في هولندا",
+      "name_original": "UNHCR Help – Netherlands",
+      "publisher": "UNHCR",
+      "url": "https://help.unhcr.org/netherlands/",
+      "languages": [
+        "en",
+        "nl",
+        "es"
+      ],
+      "topics": [
+        "residence",
+        "legal_aid"
+      ],
+      "description_ar": "موقع المفوضية لمعلومات اللجوء والمساعدة في هولندا.",
+      "channels": [],
+      "internal_path": null,
+      "sensitive": false,
+      "source_url": "https://help.unhcr.org/netherlands/",
+      "verified_at": "2026-11-30",
+      "verified_via": "browser",
+      "sort_order": 40
+    },
+    {
+      "slug": "nl-vluchtelingenwerk",
+      "country": "netherlands",
+      "kind": "ngo",
+      "name_ar": "مجلس اللاجئين الهولندي (VluchtelingenWerk)",
+      "name_original": "VluchtelingenWerk Nederland",
+      "publisher": null,
+      "url": "https://www.vluchtelingenwerk.nl/",
+      "languages": [
+        "nl"
+      ],
+      "topics": [
+        "legal_aid",
+        "general"
+      ],
+      "description_ar": "منظمة هولندية تدعم اللاجئين في أنحاء البلاد، ويضم موقعها بحثاً عن أقرب فرع.",
+      "channels": [],
+      "internal_path": null,
+      "sensitive": false,
+      "source_url": "https://www.vluchtelingenwerk.nl/",
+      "verified_at": "2026-11-30",
+      "verified_via": "http",
+      "sort_order": 41
+    },
+    {
+      "slug": "nl-nuffic",
+      "country": "netherlands",
+      "kind": "host_gov",
+      "name_ar": "تقييم الشهادات الأجنبية للاجئين",
+      "name_original": "Nuffic – Credential evaluation for refugees",
+      "publisher": "Nuffic",
+      "url": "https://www.nuffic.nl/en/studeren-en-werken-in-nederland/diplomawaardering/credential-evaluation-for-refugees",
+      "languages": [
+        "en",
+        "nl"
+      ],
+      "topics": [
+        "education",
+        "work"
+      ],
+      "description_ar": "صفحة Nuffic عن تقييم الشهادات الأجنبية للاجئين ومعرفة ما يعادلها في هولندا.",
+      "channels": [],
+      "internal_path": null,
+      "sensitive": false,
+      "source_url": "https://www.nuffic.nl/en/studeren-en-werken-in-nederland/diplomawaardering/credential-evaluation-for-refugees",
+      "verified_at": "2026-11-30",
+      "verified_via": "http",
+      "sort_order": 42
+    },
+    {
+      "slug": "nl-cbs",
+      "country": "netherlands",
+      "kind": "data",
+      "name_ar": "مكتب الإحصاء الهولندي: السكان حسب بلد الأصل",
+      "name_original": "CBS StatLine",
+      "publisher": "Centraal Bureau voor de Statistiek",
+      "url": "https://www.cbs.nl/nl-nl/cijfers/detail/85458NED",
+      "languages": [
+        "nl"
+      ],
+      "topics": [
+        "data"
+      ],
+      "description_ar": "جدول مكتب الإحصاء الهولندي للسكان حسب بلد الأصل وبلد الولادة، ومنه أعداد المولودين في سوريا.",
+      "channels": [],
+      "internal_path": null,
+      "sensitive": false,
+      "source_url": "https://www.cbs.nl/nl-nl/cijfers/detail/85458NED",
+      "verified_at": "2026-11-30",
+      "verified_via": "http",
+      "sort_order": 43
+    },
+    {
+      "slug": "syria-embassy-stockholm",
+      "country": "sweden",
+      "kind": "mission",
+      "name_ar": "سفارة الجمهورية العربية السورية في ستوكهولم",
+      "name_original": null,
+      "publisher": "وزارة الخارجية والمغتربين",
+      "url": "https://mofaex.gov.sy/diplomatic-missions",
+      "languages": [
+        "ar",
+        "en"
+      ],
+      "topics": [
+        "consular"
+      ],
+      "description_ar": "تنشر وزارة الخارجية والمغتربين عنوان السفارة وهاتفها وبريدها في قائمة البعثات.",
+      "channels": [
+        {
+          "platform": "facebook",
+          "url": "https://www.facebook.com/share/18hQai9xzd/"
+        }
+      ],
+      "internal_path": null,
+      "sensitive": false,
+      "source_url": "https://mofaex.gov.sy/diplomatic-missions",
+      "verified_at": "2026-11-30",
+      "verified_via": "browser",
+      "sort_order": 44
+    },
+    {
+      "slug": "se-migrationsverket-ar",
+      "country": "sweden",
+      "kind": "host_gov",
+      "name_ar": "مصلحة الهجرة السويدية: المعلومات بالعربية",
+      "name_original": "Migrationsverket",
+      "publisher": "Migrationsverket",
+      "url": "https://www.migrationsverket.se/other-languages/alrbyt.html",
+      "languages": [
+        "ar",
+        "sv"
+      ],
+      "topics": [
+        "residence"
+      ],
+      "description_ar": "المعلومات المتوفرة باللغة العربية لدى مصلحة الهجرة السويدية في صفحة واحدة.",
+      "channels": [],
+      "internal_path": null,
+      "sensitive": false,
+      "source_url": "https://www.migrationsverket.se/other-languages/alrbyt.html",
+      "verified_at": "2026-11-30",
+      "verified_via": "browser",
+      "sort_order": 45
+    },
+    {
+      "slug": "se-repatriation-grant",
+      "country": "sweden",
+      "kind": "host_gov",
+      "name_ar": "منحة العودة (återvandringsbidrag)",
+      "name_original": "Återvandringsbidrag",
+      "publisher": "Migrationsverket",
+      "url": "https://www.migrationsverket.se/du-har-tillstand-i-sverige/internationellt-skydd-asyl/atervandringsbidrag",
+      "languages": [
+        "sv"
+      ],
+      "topics": [
+        "return"
+      ],
+      "description_ar": "صفحة مصلحة الهجرة عن الدعم المالي لحاملي إقامات الحماية الذين يختارون مغادرة السويد: الشروط وطريقة التقديم.",
+      "channels": [],
+      "internal_path": null,
+      "sensitive": true,
+      "source_url": "https://www.migrationsverket.se/du-har-tillstand-i-sverige/internationellt-skydd-asyl/atervandringsbidrag",
+      "verified_at": "2026-11-30",
+      "verified_via": "http",
+      "sort_order": 46
+    },
+    {
+      "slug": "se-unhcr",
+      "country": "sweden",
+      "kind": "international",
+      "name_ar": "مركز مساعدة المفوضية في السويد",
+      "name_original": "UNHCR Help – Sweden",
+      "publisher": "UNHCR",
+      "url": "https://help.unhcr.org/sweden/ar/",
+      "languages": [
+        "ar",
+        "en",
+        "sv"
+      ],
+      "topics": [
+        "residence",
+        "legal_aid",
+        "return"
+      ],
+      "description_ar": "موقع المفوضية لمعلومات اللجوء والمساعدة في السويد، وله نسخة عربية.",
+      "channels": [],
+      "internal_path": null,
+      "sensitive": false,
+      "source_url": "https://help.unhcr.org/sweden/ar/",
+      "verified_at": "2026-11-30",
+      "verified_via": "browser",
+      "sort_order": 47
+    },
+    {
+      "slug": "se-asylrattscentrum",
+      "country": "sweden",
+      "kind": "ngo",
+      "name_ar": "مركز حق اللجوء (Asylrättscentrum)",
+      "name_original": "Asylrättscentrum",
+      "publisher": null,
+      "url": "https://asylrattscentrum.se/",
+      "languages": [
+        "sv"
+      ],
+      "topics": [
+        "legal_aid"
+      ],
+      "description_ar": "منظمة سويدية تدافع عن حق اللجوء وتقدّم المشورة القانونية في قضاياه.",
+      "channels": [],
+      "internal_path": null,
+      "sensitive": false,
+      "source_url": "https://asylrattscentrum.se/",
+      "verified_at": "2026-11-30",
+      "verified_via": "http",
+      "sort_order": 48
+    },
+    {
+      "slug": "se-embassy-damascus",
+      "country": "sweden",
+      "kind": "host_gov",
+      "name_ar": "سفارة السويد في دمشق",
+      "name_original": "Embassy of Sweden Damascus",
+      "publisher": "Sweden Abroad",
+      "url": "https://www.swedenabroad.se/en/embassies/syria-damaskus/",
+      "languages": [
+        "en",
+        "sv"
+      ],
+      "topics": [
+        "consular"
+      ],
+      "description_ar": "صفحة سفارة السويد في دمشق وبيانات التواصل معها.",
+      "channels": [],
+      "internal_path": null,
+      "sensitive": false,
+      "source_url": "https://www.swedenabroad.se/en/embassies/syria-damaskus/",
+      "verified_at": "2026-11-30",
+      "verified_via": "browser",
+      "sort_order": 49
+    },
+    {
+      "slug": "se-1177",
+      "country": "sweden",
+      "kind": "host_gov",
+      "name_ar": "دليل الرعاية الصحية 1177 بالعربية",
+      "name_original": "1177",
+      "publisher": "Inera",
+      "url": "https://www.1177.se/ar-sy/other-languages/other-languages/",
+      "languages": [
+        "ar",
+        "sv"
+      ],
+      "topics": [
+        "health"
+      ],
+      "description_ar": "خدمة المعلومات الصحية الرسمية في السويد، ولها صفحات بالعربية عن طريقة عمل الرعاية الصحية.",
+      "channels": [],
+      "internal_path": null,
+      "sensitive": false,
+      "source_url": "https://www.1177.se/ar-sy/other-languages/other-languages/",
+      "verified_at": "2026-11-30",
+      "verified_via": "browser",
+      "sort_order": 50
+    },
+    {
+      "slug": "se-radio-sweden-arabic",
+      "country": "sweden",
+      "kind": "media",
+      "name_ar": "راديو السويد بالعربية",
+      "name_original": "Radio Sweden Arabic",
+      "publisher": "Sveriges Radio",
+      "url": "https://www.sverigesradio.se/radio-sweden-arabic",
+      "languages": [
+        "ar"
+      ],
+      "topics": [
+        "news"
+      ],
+      "description_ar": "القسم العربي في الإذاعة السويدية العامة: أخبار وبرامج عن السويد بالعربية.",
+      "channels": [],
+      "internal_path": null,
+      "sensitive": false,
+      "source_url": "https://www.sverigesradio.se/radio-sweden-arabic",
+      "verified_at": "2026-11-30",
+      "verified_via": "browser",
+      "sort_order": 51
+    },
+    {
+      "slug": "se-scb",
+      "country": "sweden",
+      "kind": "data",
+      "name_ar": "مكتب الإحصاء السويدي: إحصاءات السكان",
+      "name_original": "SCB – Population statistics",
+      "publisher": "Statistics Sweden",
+      "url": "https://www.scb.se/en/BE0101",
+      "languages": [
+        "en",
+        "sv"
+      ],
+      "topics": [
+        "data"
+      ],
+      "description_ar": "إحصاءات السكان في مكتب الإحصاء السويدي، ومنها السكان حسب بلد الولادة والجنسية.",
+      "channels": [],
+      "internal_path": null,
+      "sensitive": false,
+      "source_url": "https://www.scb.se/en/BE0101",
+      "verified_at": "2026-11-30",
+      "verified_via": "http",
+      "sort_order": 52
+    },
+    {
+      "slug": "gb-returning-to-syria",
+      "country": "united-kingdom",
+      "kind": "host_gov",
+      "name_ar": "صفحة «العودة إلى سوريا» في موقع الحكومة البريطانية",
+      "name_original": "Returning to Syria",
+      "publisher": "GOV.UK",
+      "url": "https://www.gov.uk/government/publications/returning-to-syria",
+      "languages": [
+        "en"
+      ],
+      "topics": [
+        "return"
+      ],
+      "description_ar": "صفحة حكومية بريطانية عن خدمات إعادة الإدماج للسوريين العائدين من المملكة المتحدة.",
+      "channels": [],
+      "internal_path": null,
+      "sensitive": true,
+      "source_url": "https://www.gov.uk/government/publications/returning-to-syria",
+      "verified_at": "2026-11-30",
+      "verified_via": "http",
+      "sort_order": 53
+    },
+    {
+      "slug": "gb-welcome-guide",
+      "country": "united-kingdom",
+      "kind": "host_gov",
+      "name_ar": "دليل الترحيب باللاجئين الجدد",
+      "name_original": "Welcome: a guide for new refugees",
+      "publisher": "GOV.UK",
+      "url": "https://www.gov.uk/government/publications/welcome-a-guide-for-new-refugees",
+      "languages": [
+        "en"
+      ],
+      "topics": [
+        "general"
+      ],
+      "description_ar": "دليل حكومي بريطاني للبالغين الحاصلين على اللجوء حديثاً.",
+      "channels": [],
+      "internal_path": null,
+      "sensitive": false,
+      "source_url": "https://www.gov.uk/government/publications/welcome-a-guide-for-new-refugees",
+      "verified_at": "2026-11-30",
+      "verified_via": "http",
+      "sort_order": 54
+    },
+    {
+      "slug": "gb-qualifications",
+      "country": "united-kingdom",
+      "kind": "host_gov",
+      "name_ar": "الاعتراف بالمؤهلات المهنية للاجئين",
+      "name_original": "Get your overseas professional qualifications recognised as a refugee in the UK",
+      "publisher": "GOV.UK",
+      "url": "https://www.gov.uk/government/publications/get-your-overseas-professional-qualifications-recognised-as-a-refugee-in-the-uk",
+      "languages": [
+        "en"
+      ],
+      "topics": [
+        "education",
+        "work"
+      ],
+      "description_ar": "صفحة حكومية بريطانية عن الاعتراف بالمؤهلات المهنية الأجنبية للاجئين.",
+      "channels": [],
+      "internal_path": null,
+      "sensitive": false,
+      "source_url": "https://www.gov.uk/government/publications/get-your-overseas-professional-qualifications-recognised-as-a-refugee-in-the-uk",
+      "verified_at": "2026-11-30",
+      "verified_via": "http",
+      "sort_order": 55
+    },
+    {
+      "slug": "gb-embassy-damascus",
+      "country": "united-kingdom",
+      "kind": "host_gov",
+      "name_ar": "السفارة البريطانية في دمشق",
+      "name_original": "British Embassy Damascus",
+      "publisher": "GOV.UK",
+      "url": "https://www.gov.uk/world/organisations/british-embassy-damascus",
+      "languages": [
+        "en"
+      ],
+      "topics": [
+        "consular"
+      ],
+      "description_ar": "صفحة السفارة البريطانية في دمشق في موقع الحكومة البريطانية.",
+      "channels": [],
+      "internal_path": null,
+      "sensitive": false,
+      "source_url": "https://www.gov.uk/world/organisations/british-embassy-damascus",
+      "verified_at": "2026-11-30",
+      "verified_via": "http",
+      "sort_order": 56
+    },
+    {
+      "slug": "gb-unhcr",
+      "country": "united-kingdom",
+      "kind": "international",
+      "name_ar": "مركز مساعدة المفوضية في المملكة المتحدة",
+      "name_original": "UNHCR Help – United Kingdom",
+      "publisher": "UNHCR",
+      "url": "https://help.unhcr.org/uk/",
+      "languages": [
+        "en"
+      ],
+      "topics": [
+        "residence",
+        "legal_aid"
+      ],
+      "description_ar": "موقع المفوضية لمعلومات اللجوء والمساعدة في المملكة المتحدة.",
+      "channels": [],
+      "internal_path": null,
+      "sensitive": false,
+      "source_url": "https://help.unhcr.org/uk/",
+      "verified_at": "2026-11-30",
+      "verified_via": "browser",
+      "sort_order": 57
+    },
+    {
+      "slug": "gb-right-to-remain",
+      "country": "united-kingdom",
+      "kind": "ngo",
+      "name_ar": "دليل «الحق في البقاء» بالعربية",
+      "name_original": "Right to Remain Toolkit",
+      "publisher": "Right to Remain",
+      "url": "https://righttoremain.org.uk/toolkit/arabic/",
+      "languages": [
+        "ar",
+        "en"
+      ],
+      "topics": [
+        "legal_aid",
+        "residence"
+      ],
+      "description_ar": "دليل منظمة Right to Remain عن نظام اللجوء والهجرة في المملكة المتحدة، وله نسخة عربية.",
+      "channels": [],
+      "internal_path": null,
+      "sensitive": false,
+      "source_url": "https://righttoremain.org.uk/toolkit/arabic/",
+      "verified_at": "2026-11-30",
+      "verified_via": "http",
+      "sort_order": 58
+    },
+    {
+      "slug": "gb-refugee-council",
+      "country": "united-kingdom",
+      "kind": "ngo",
+      "name_ar": "مجلس اللاجئين البريطاني: طلب المساعدة",
+      "name_original": "Refugee Council – Get help",
+      "publisher": "Refugee Council",
+      "url": "https://www.refugeecouncil.org.uk/get-help/",
+      "languages": [
+        "en"
+      ],
+      "topics": [
+        "legal_aid",
+        "general"
+      ],
+      "description_ar": "دليل خدمات مجلس اللاجئين البريطاني للاجئين وطالبي اللجوء، حسب نوع المساعدة والمدينة.",
+      "channels": [],
+      "internal_path": null,
+      "sensitive": false,
+      "source_url": "https://www.refugeecouncil.org.uk/get-help/",
+      "verified_at": "2026-11-30",
+      "verified_via": "http",
+      "sort_order": 59
+    },
+    {
+      "slug": "gb-immigration-statistics",
+      "country": "united-kingdom",
+      "kind": "data",
+      "name_ar": "إحصاءات نظام الهجرة البريطاني",
+      "name_original": "Immigration system statistics quarterly release",
+      "publisher": "Home Office",
+      "url": "https://www.gov.uk/government/collections/immigration-statistics-quarterly-release",
+      "languages": [
+        "en"
+      ],
+      "topics": [
+        "data"
+      ],
+      "description_ar": "الإحصاءات الفصلية الرسمية عن نظام الهجرة في المملكة المتحدة، ومنها طلبات اللجوء حسب الجنسية.",
+      "channels": [],
+      "internal_path": null,
+      "sensitive": false,
+      "source_url": "https://www.gov.uk/government/collections/immigration-statistics-quarterly-release",
+      "verified_at": "2026-11-30",
+      "verified_via": "http",
+      "sort_order": 60
+    },
+    {
+      "slug": "syria-embassy-paris",
+      "country": "france",
+      "kind": "mission",
+      "name_ar": "سفارة الجمهورية العربية السورية في باريس",
+      "name_original": null,
+      "publisher": "وزارة الخارجية والمغتربين",
+      "url": "https://mofaex.gov.sy/diplomatic-missions",
+      "languages": [
+        "ar",
+        "en"
+      ],
+      "topics": [
+        "consular"
+      ],
+      "description_ar": "تنشر وزارة الخارجية والمغتربين عنوان السفارة وهاتفها وبريدها في قائمة البعثات.",
+      "channels": [
+        {
+          "platform": "instagram",
+          "url": "https://www.instagram.com/ambassadedesyrieenfrance/"
+        },
+        {
+          "platform": "facebook",
+          "url": "https://www.facebook.com/profile.php?id=100078411404402"
+        }
+      ],
+      "internal_path": null,
+      "sensitive": false,
+      "source_url": "https://mofaex.gov.sy/diplomatic-missions",
+      "verified_at": "2026-11-30",
+      "verified_via": "browser",
+      "sort_order": 61
+    },
+    {
+      "slug": "fr-ofpra",
+      "country": "france",
+      "kind": "host_gov",
+      "name_ar": "المكتب الفرنسي لحماية اللاجئين وعديمي الجنسية (OFPRA)",
+      "name_original": "Office français de protection des réfugiés et apatrides",
+      "publisher": "OFPRA",
+      "url": "https://www.ofpra.gouv.fr/en/apply-asylum",
+      "languages": [
+        "en",
+        "fr"
+      ],
+      "topics": [
+        "residence"
+      ],
+      "description_ar": "الجهة الفرنسية التي تدرس طلبات اللجوء. تشرح هذه الصفحة مراحل تقديم الطلب.",
+      "channels": [],
+      "internal_path": null,
+      "sensitive": false,
+      "source_url": "https://www.ofpra.gouv.fr/en/apply-asylum",
+      "verified_at": "2026-11-30",
+      "verified_via": "http",
+      "sort_order": 62
+    },
+    {
+      "slug": "fr-service-public-asile",
+      "country": "france",
+      "kind": "host_gov",
+      "name_ar": "طلب اللجوء على بوابة Service-Public",
+      "name_original": "Demande d'asile – Service-Public.fr",
+      "publisher": "République française",
+      "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F2232",
+      "languages": [
+        "fr"
+      ],
+      "topics": [
+        "residence"
+      ],
+      "description_ar": "صفحة طلب اللجوء في البوابة الإدارية الرسمية الفرنسية.",
+      "channels": [],
+      "internal_path": null,
+      "sensitive": false,
+      "source_url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F2232",
+      "verified_at": "2026-11-30",
+      "verified_via": "http",
+      "sort_order": 63
+    },
+    {
+      "slug": "fr-enic-naric",
+      "country": "france",
+      "kind": "host_gov",
+      "name_ar": "مركز ENIC-NARIC فرنسا",
+      "name_original": "Centre ENIC-NARIC France",
+      "publisher": "France Éducation international",
+      "url": "https://france-education-international.fr/expertises/enic-naric?langue=fr",
+      "languages": [
+        "fr",
+        "en",
+        "es"
+      ],
+      "topics": [
+        "education",
+        "work"
+      ],
+      "description_ar": "المركز الفرنسي الرسمي لمقارنة الشهادات الأجنبية والاعتراف بها.",
+      "channels": [],
+      "internal_path": null,
+      "sensitive": false,
+      "source_url": "https://france-education-international.fr/expertises/enic-naric?langue=fr",
+      "verified_at": "2026-11-30",
+      "verified_via": "browser",
+      "sort_order": 64
+    },
+    {
+      "slug": "fr-cimade",
+      "country": "france",
+      "kind": "ngo",
+      "name_ar": "جمعية La Cimade",
+      "name_original": "La Cimade",
+      "publisher": null,
+      "url": "https://www.lacimade.org/",
+      "languages": [
+        "fr"
+      ],
+      "topics": [
+        "legal_aid"
+      ],
+      "description_ar": "جمعية فرنسية تدافع عن حقوق المهاجرين واللاجئين وترشدهم.",
+      "channels": [],
+      "internal_path": null,
+      "sensitive": false,
+      "source_url": "https://www.lacimade.org/",
+      "verified_at": "2026-11-30",
+      "verified_via": "http",
+      "sort_order": 65
+    },
+    {
+      "slug": "fr-france-terre-asile",
+      "country": "france",
+      "kind": "ngo",
+      "name_ar": "جمعية France terre d'asile",
+      "name_original": "France terre d'asile",
+      "publisher": null,
+      "url": "https://www.france-terre-asile.org/",
+      "languages": [
+        "fr"
+      ],
+      "topics": [
+        "legal_aid",
+        "residence"
+      ],
+      "description_ar": "جمعية فرنسية ترافق طالبي اللجوء وتقدّم لهم خدماتها.",
+      "channels": [],
+      "internal_path": null,
+      "sensitive": false,
+      "source_url": "https://www.france-terre-asile.org/",
+      "verified_at": "2026-11-30",
+      "verified_via": "http",
+      "sort_order": 66
+    },
+    {
+      "slug": "fr-unhcr",
+      "country": "france",
+      "kind": "international",
+      "name_ar": "مركز مساعدة المفوضية في فرنسا",
+      "name_original": "UNHCR Help – France",
+      "publisher": "UNHCR",
+      "url": "https://help.unhcr.org/france/",
+      "languages": [
+        "fr"
+      ],
+      "topics": [
+        "residence",
+        "legal_aid"
+      ],
+      "description_ar": "موقع المفوضية لمعلومات اللجوء والمساعدة في فرنسا.",
+      "channels": [],
+      "internal_path": null,
+      "sensitive": false,
+      "source_url": "https://help.unhcr.org/france/",
+      "verified_at": "2026-11-30",
+      "verified_via": "browser",
+      "sort_order": 67
+    },
+    {
+      "slug": "syria-cg-istanbul",
+      "country": "turkey",
+      "kind": "mission",
+      "name_ar": "القنصلية العامة للجمهورية العربية السورية في إسطنبول",
+      "name_original": null,
+      "publisher": "وزارة الخارجية والمغتربين",
+      "url": "https://mofaex.gov.sy/diplomatic-missions",
+      "languages": [
+        "ar",
+        "en"
+      ],
+      "topics": [
+        "consular"
+      ],
+      "description_ar": "تنشر وزارة الخارجية والمغتربين عنوان القنصلية وهاتفها وبريدها في قائمة البعثات.",
+      "channels": [
+        {
+          "platform": "twitter",
+          "url": "https://x.com/sycgistanbul"
+        },
+        {
+          "platform": "instagram",
+          "url": "https://www.instagram.com/sycgistanbul"
+        },
+        {
+          "platform": "facebook",
+          "url": "https://www.facebook.com/profile.php?id=61588634832910"
+        }
+      ],
+      "internal_path": null,
+      "sensitive": false,
+      "source_url": "https://mofaex.gov.sy/diplomatic-missions",
+      "verified_at": "2026-11-30",
+      "verified_via": "browser",
+      "sort_order": 68
+    },
+    {
+      "slug": "syria-cg-gaziantep",
+      "country": "turkey",
+      "kind": "mission",
+      "name_ar": "القنصلية العامة للجمهورية العربية السورية في غازي عنتاب",
+      "name_original": null,
+      "publisher": "وزارة الخارجية والمغتربين",
+      "url": "https://mofaex.gov.sy/diplomatic-missions",
+      "languages": [
+        "ar",
+        "en"
+      ],
+      "topics": [
+        "consular"
+      ],
+      "description_ar": "تنشر وزارة الخارجية والمغتربين عنوان القنصلية وبريدها في قائمة البعثات.",
+      "channels": [],
+      "internal_path": null,
+      "sensitive": false,
+      "source_url": "https://mofaex.gov.sy/diplomatic-missions",
+      "verified_at": "2026-11-30",
+      "verified_via": "browser",
+      "sort_order": 69
+    },
+    {
+      "slug": "tr-pmm",
+      "country": "turkey",
+      "kind": "host_gov",
+      "name_ar": "رئاسة إدارة الهجرة التركية",
+      "name_original": "Göç İdaresi Başkanlığı",
+      "publisher": "T.C. İçişleri Bakanlığı",
+      "url": "https://ar.goc.gov.tr/",
+      "languages": [
+        "ar",
+        "tr",
+        "en"
+      ],
+      "topics": [
+        "residence",
+        "return"
+      ],
+      "description_ar": "الموقع العربي لرئاسة إدارة الهجرة التركية. يضم روابط الإقامة الإلكترونية، ومواعيد الهجرة، والعودة الطوعية، والاستعلام عن بطاقة الإقامة.",
+      "channels": [],
+      "internal_path": null,
+      "sensitive": false,
+      "source_url": "https://ar.goc.gov.tr/",
+      "verified_at": "2026-11-30",
+      "verified_via": "browser",
+      "sort_order": 70
+    },
+    {
+      "slug": "tr-edevlet-pmm",
+      "country": "turkey",
+      "kind": "host_gov",
+      "name_ar": "خدمات إدارة الهجرة على بوابة e-Devlet",
+      "name_original": "e-Devlet – Göç İdaresi Başkanlığı",
+      "publisher": null,
+      "url": "https://www.turkiye.gov.tr/goc-idaresi-baskanligi",
+      "languages": [
+        "tr"
+      ],
+      "topics": [
+        "residence"
+      ],
+      "description_ar": "خدمات رئاسة إدارة الهجرة في البوابة الحكومية الإلكترونية التركية.",
+      "channels": [],
+      "internal_path": null,
+      "sensitive": false,
+      "source_url": "https://www.turkiye.gov.tr/goc-idaresi-baskanligi",
+      "verified_at": "2026-11-30",
+      "verified_via": "http",
+      "sort_order": 71
+    },
+    {
+      "slug": "tr-yok-denklik",
+      "country": "turkey",
+      "kind": "host_gov",
+      "name_ar": "معادلة الشهادات الجامعية (YÖK)",
+      "name_original": "YÖK Denklik",
+      "publisher": "Yükseköğretim Kurulu",
+      "url": "https://denklik.yok.gov.tr/en/page/666",
+      "languages": [
+        "en",
+        "tr"
+      ],
+      "topics": [
+        "education"
+      ],
+      "description_ar": "الأسئلة المتكررة عن معادلة الشهادات الجامعية الأجنبية في مجلس التعليم العالي التركي.",
+      "channels": [],
+      "internal_path": null,
+      "sensitive": false,
+      "source_url": "https://denklik.yok.gov.tr/en/page/666",
+      "verified_at": "2026-11-30",
+      "verified_via": "http",
+      "sort_order": 72
+    },
+    {
+      "slug": "tr-unhcr",
+      "country": "turkey",
+      "kind": "international",
+      "name_ar": "معلومات أساسية للسوريين من المفوضية في تركيا",
+      "name_original": "UNHCR Help – Türkiye",
+      "publisher": "UNHCR",
+      "url": "https://help.unhcr.org/turkiye/ar/information-for-syrians/",
+      "languages": [
+        "ar",
+        "tr",
+        "en"
+      ],
+      "topics": [
+        "residence",
+        "legal_aid",
+        "education"
+      ],
+      "description_ar": "صفحة المفوضية في تركيا الخاصة بالسوريين: الحماية المؤقتة والخدمات.",
+      "channels": [],
+      "internal_path": null,
+      "sensitive": false,
+      "source_url": "https://help.unhcr.org/turkiye/ar/information-for-syrians/",
+      "verified_at": "2026-11-30",
+      "verified_via": "browser",
+      "sort_order": 73
+    },
+    {
+      "slug": "tr-sgdd-asam",
+      "country": "turkey",
+      "kind": "ngo",
+      "name_ar": "جمعية التضامن مع طالبي اللجوء والمهاجرين (SGDD-ASAM)",
+      "name_original": "Sosyal Gelişim ve Dayanışma Derneği",
+      "publisher": null,
+      "url": "https://sgdd.org.tr/",
+      "languages": [
+        "tr",
+        "en"
+      ],
+      "topics": [
+        "legal_aid",
+        "general"
+      ],
+      "description_ar": "جمعية تركية تقدّم الدعم والحماية للاجئين والمهاجرين في عدة ولايات.",
+      "channels": [],
+      "internal_path": null,
+      "sensitive": false,
+      "source_url": "https://sgdd.org.tr/",
+      "verified_at": "2026-11-30",
+      "verified_via": "http",
+      "sort_order": 74
+    },
+    {
+      "slug": "tr-unhcr-data",
+      "country": "turkey",
+      "kind": "data",
+      "name_ar": "بيانات المفوضية: اللاجئون السوريون في تركيا",
+      "name_original": "Syria Regional Refugee Response – Türkiye",
+      "publisher": "UNHCR",
+      "url": "https://data.unhcr.org/en/situations/syria/location/113",
+      "languages": [
+        "en"
+      ],
+      "topics": [
+        "data"
+      ],
+      "description_ar": "صفحة تركيا في بوابة بيانات المفوضية، ومنها أعداد السوريين تحت الحماية المؤقتة.",
+      "channels": [],
+      "internal_path": null,
+      "sensitive": false,
+      "source_url": "https://data.unhcr.org/en/situations/syria/location/113",
+      "verified_at": "2026-11-30",
+      "verified_via": "http",
+      "sort_order": 75
+    },
+    {
+      "slug": "syria-embassy-beirut",
+      "country": "lebanon",
+      "kind": "mission",
+      "name_ar": "سفارة الجمهورية العربية السورية في بيروت",
+      "name_original": null,
+      "publisher": "وزارة الخارجية والمغتربين",
+      "url": "https://mofaex.gov.sy/diplomatic-missions",
+      "languages": [
+        "ar",
+        "en"
+      ],
+      "topics": [
+        "consular"
+      ],
+      "description_ar": "تنشر وزارة الخارجية والمغتربين عنوان السفارة وهاتفها وبريدها في قائمة البعثات.",
+      "channels": [
+        {
+          "platform": "facebook",
+          "url": "https://www.facebook.com/share/1Ccryph416/"
+        }
+      ],
+      "internal_path": null,
+      "sensitive": false,
+      "source_url": "https://mofaex.gov.sy/diplomatic-missions",
+      "verified_at": "2026-11-30",
+      "verified_via": "browser",
+      "sort_order": 76
+    },
+    {
+      "slug": "lb-general-security",
+      "country": "lebanon",
+      "kind": "host_gov",
+      "name_ar": "المديرية العامة للأمن العام",
+      "name_original": "Lebanese General Security",
+      "publisher": null,
+      "url": "https://www.general-security.gov.lb/ar",
+      "languages": [
+        "ar",
+        "en"
+      ],
+      "topics": [
+        "residence"
+      ],
+      "description_ar": "الأمن العام اللبناني، الجهة المسؤولة عن إقامات الأجانب. ينشر بلاغاته الرسمية في موقعه.",
+      "channels": [],
+      "internal_path": null,
+      "sensitive": false,
+      "source_url": "https://www.general-security.gov.lb/ar",
+      "verified_at": "2026-11-30",
+      "verified_via": "http",
+      "sort_order": 77
+    },
+    {
+      "slug": "lb-unhcr",
+      "country": "lebanon",
+      "kind": "international",
+      "name_ar": "مركز مساعدة المفوضية في لبنان",
+      "name_original": "UNHCR Help – Lebanon",
+      "publisher": "UNHCR",
+      "url": "https://help.unhcr.org/lebanon/",
+      "languages": [
+        "ar",
+        "en"
+      ],
+      "topics": [
+        "residence",
+        "legal_aid",
+        "return"
+      ],
+      "description_ar": "دليل المفوضية للخدمات المتاحة للاجئين وطالبي اللجوء في لبنان.",
+      "channels": [],
+      "internal_path": null,
+      "sensitive": false,
+      "source_url": "https://help.unhcr.org/lebanon/",
+      "verified_at": "2026-11-30",
+      "verified_via": "browser",
+      "sort_order": 78
+    },
+    {
+      "slug": "lb-unhcr-data",
+      "country": "lebanon",
+      "kind": "data",
+      "name_ar": "بيانات المفوضية: اللاجئون السوريون في لبنان",
+      "name_original": "Syria Regional Refugee Response – Lebanon",
+      "publisher": "UNHCR",
+      "url": "https://data.unhcr.org/en/situations/syria/location/71",
+      "languages": [
+        "en"
+      ],
+      "topics": [
+        "data"
+      ],
+      "description_ar": "صفحة لبنان في بوابة بيانات المفوضية، ومنها أعداد اللاجئين السوريين المسجّلين.",
+      "channels": [],
+      "internal_path": null,
+      "sensitive": false,
+      "source_url": "https://data.unhcr.org/en/situations/syria/location/71",
+      "verified_at": "2026-11-30",
+      "verified_via": "http",
+      "sort_order": 79
+    },
+    {
+      "slug": "lb-nrc",
+      "country": "lebanon",
+      "kind": "ngo",
+      "name_ar": "المجلس النرويجي للاجئين في لبنان",
+      "name_original": "NRC in Lebanon",
+      "publisher": "Norwegian Refugee Council",
+      "url": "https://www.nrc.no/countries/middle-east/lebanon",
+      "languages": [
+        "en"
+      ],
+      "topics": [
+        "general",
+        "legal_aid"
+      ],
+      "description_ar": "عمل المجلس النرويجي للاجئين مع اللاجئين والمجتمعات المضيفة في لبنان.",
+      "channels": [],
+      "internal_path": null,
+      "sensitive": false,
+      "source_url": "https://www.nrc.no/countries/middle-east/lebanon",
+      "verified_at": "2026-11-30",
+      "verified_via": "http",
+      "sort_order": 80
+    }
+  ]
+}

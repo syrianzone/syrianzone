@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\AbroadApiController;
 use App\Http\Controllers\Api\CompassPublicApiController;
 use App\Http\Controllers\Api\GovAppsApiController;
 use App\Http\Controllers\Api\GovernoratesApiController;
@@ -59,6 +60,15 @@ Route::middleware('throttle:public-api')->group(function () {
     Route::get('/governorates/{id}', [GovernoratesApiController::class, 'show'])
         ->where('id', '[a-z0-9-]+')
         ->name('api.v1.governorates.show');
+
+    // Syrians abroad: a directory of sources per host country (/abroad).
+    Route::get('/abroad/countries', [AbroadApiController::class, 'countries'])
+        ->name('api.v1.abroad.countries.index');
+    Route::get('/abroad/countries/{slug}', [AbroadApiController::class, 'country'])
+        ->where('slug', '[a-z0-9-]+')
+        ->name('api.v1.abroad.countries.show');
+    Route::get('/abroad/resources', [AbroadApiController::class, 'resources'])
+        ->name('api.v1.abroad.resources.index');
 
     Route::get('/compass/stats', [CompassPublicApiController::class, 'stats'])
         ->name('api.v1.compass.stats.index');

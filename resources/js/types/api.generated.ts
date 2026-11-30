@@ -4,6 +4,60 @@
  */
 
 export interface paths {
+    "/v1/abroad/countries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The host countries the directory covers, with their resource counts */
+        get: operations["v1.abroad.countries.index"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/abroad/countries/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One host country and the resources listed for it */
+        get: operations["v1.abroad.countries.show"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/abroad/resources": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Resources, filtered by the query. `country=global` lists the resources
+         *     that apply in every country
+         */
+        get: operations["v1.abroad.resources.index"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/answers": {
         parameters: {
             query?: never;
@@ -4120,6 +4174,177 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    "v1.abroad.countries.index": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            slug: string;
+                            iso2: string;
+                            name_ar: string;
+                            name_en: string;
+                            resource_count: number;
+                            mission_count: number;
+                        }[];
+                        meta?: {
+                            total: number;
+                            verified_at: string | null;
+                        };
+                    };
+                };
+            };
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
+    "v1.abroad.countries.show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            slug: string;
+                            iso2: string;
+                            name_ar: string;
+                            name_en: string;
+                            resource_count: number;
+                            mission_count: number;
+                            resources: {
+                                slug: string;
+                                country: string | null;
+                                kind: string;
+                                name_ar: string;
+                                name_original: string | null;
+                                publisher: string | null;
+                                url: string;
+                                languages: string[];
+                                topics: string[];
+                                description_ar: string;
+                                channels: {
+                                    platform: string;
+                                    url: string;
+                                }[];
+                                internal_path: string | null;
+                                sensitive: boolean;
+                                source_url: string;
+                                verified_at: string;
+                                verified_via: string;
+                            }[];
+                        } | null;
+                    };
+                };
+            };
+            404: components["responses"]["ModelNotFoundException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
+    "v1.abroad.resources.index": {
+        parameters: {
+            query?: {
+                country?: string | null;
+                kind?: "mission" | "syrian_gov" | "host_gov" | "international" | "ngo" | "media" | "data" | null;
+                topic?: "consular" | "residence" | "family" | "return" | "legal_aid" | "education" | "work" | "health" | "money" | "missing_persons" | "data" | "news" | "general" | null;
+                language?: "ar" | "en" | "de" | "fr" | "tr" | "nl" | "sv" | "es" | "fa" | "so" | null;
+                q?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            slug: string;
+                            country: string | null;
+                            kind: string;
+                            name_ar: string;
+                            name_original: string | null;
+                            publisher: string | null;
+                            url: string;
+                            languages: string[];
+                            topics: string[];
+                            description_ar: string;
+                            channels: {
+                                platform: string;
+                                url: string;
+                            }[];
+                            internal_path: string | null;
+                            sensitive: boolean;
+                            source_url: string;
+                            verified_at: string;
+                            verified_via: string;
+                        }[];
+                        meta?: {
+                            total: number;
+                        };
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
     "v1.answers.index": {
         parameters: {
             query?: {

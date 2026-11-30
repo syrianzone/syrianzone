@@ -307,6 +307,22 @@ describe('Transit', function () {
     });
 });
 
+describe('Abroad', function () {
+    beforeEach(function () {
+        // The committed directory: missions with channels, resources with and
+        // without a country, internal links and a sensitive programme.
+        (new \Database\Seeders\AbroadSeeder)->run();
+    });
+
+    it('documents each public response', function (string $url, string $path) {
+        assertMatchesContract($this->getJson($url)->assertOk(), 'GET', $path);
+    })->with([
+        'countries' => ['/api/v1/abroad/countries', '/v1/abroad/countries'],
+        'country' => ['/api/v1/abroad/countries/germany', '/v1/abroad/countries/{slug}'],
+        'resources' => ['/api/v1/abroad/resources', '/v1/abroad/resources'],
+    ]);
+});
+
 describe('Account', function () {
     it('documents Google sign-in, the signed-in user, token refresh and the settings', function () {
         Config::set('services.google.client_id', 'web-client-id.apps.googleusercontent.com');

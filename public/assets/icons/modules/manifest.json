@@ -1,11 +1,15 @@
 {
-  "version": "4bf6cb4c",
+  "version": "a295d710",
   "aliases": {
     "atlas": "population",
     "places": "mishwar",
     "polls": "tierlist"
   },
   "icons": {
+    "abroad": {
+      "light": "a4bcb8a2",
+      "dark": "d37103d8"
+    },
     "answers": {
       "light": "f18cb55b",
       "dark": "5bd30ad2"

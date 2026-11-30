@@ -11,6 +11,563 @@
         }
     ],
     "paths": {
+        "/v1/abroad/countries": {
+            "get": {
+                "operationId": "v1.abroad.countries.index",
+                "summary": "The host countries the directory covers, with their resource counts",
+                "tags": [
+                    "AbroadApi"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "slug": {
+                                                        "type": "string"
+                                                    },
+                                                    "iso2": {
+                                                        "type": "string"
+                                                    },
+                                                    "name_ar": {
+                                                        "type": "string"
+                                                    },
+                                                    "name_en": {
+                                                        "type": "string"
+                                                    },
+                                                    "resource_count": {
+                                                        "type": "integer"
+                                                    },
+                                                    "mission_count": {
+                                                        "type": "integer"
+                                                    }
+                                                },
+                                                "required": [
+                                                    "slug",
+                                                    "iso2",
+                                                    "name_ar",
+                                                    "name_en",
+                                                    "resource_count",
+                                                    "mission_count"
+                                                ]
+                                            }
+                                        },
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "total": {
+                                                    "type": "integer"
+                                                },
+                                                "verified_at": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "total",
+                                                "verified_at"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/abroad/countries/{slug}": {
+            "get": {
+                "operationId": "v1.abroad.countries.show",
+                "summary": "One host country and the resources listed for it",
+                "tags": [
+                    "AbroadApi"
+                ],
+                "parameters": [
+                    {
+                        "name": "slug",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": [
+                                                "object",
+                                                "null"
+                                            ],
+                                            "properties": {
+                                                "slug": {
+                                                    "type": "string"
+                                                },
+                                                "iso2": {
+                                                    "type": "string"
+                                                },
+                                                "name_ar": {
+                                                    "type": "string"
+                                                },
+                                                "name_en": {
+                                                    "type": "string"
+                                                },
+                                                "resource_count": {
+                                                    "type": "integer"
+                                                },
+                                                "mission_count": {
+                                                    "type": "integer"
+                                                },
+                                                "resources": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "slug": {
+                                                                "type": "string"
+                                                            },
+                                                            "country": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "kind": {
+                                                                "type": "string"
+                                                            },
+                                                            "name_ar": {
+                                                                "type": "string"
+                                                            },
+                                                            "name_original": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "publisher": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "url": {
+                                                                "type": "string"
+                                                            },
+                                                            "languages": {
+                                                                "type": "array",
+                                                                "items": {
+                                                                    "type": "string"
+                                                                }
+                                                            },
+                                                            "topics": {
+                                                                "type": "array",
+                                                                "items": {
+                                                                    "type": "string"
+                                                                }
+                                                            },
+                                                            "description_ar": {
+                                                                "type": "string"
+                                                            },
+                                                            "channels": {
+                                                                "type": "array",
+                                                                "items": {
+                                                                    "type": "object",
+                                                                    "properties": {
+                                                                        "platform": {
+                                                                            "type": "string"
+                                                                        },
+                                                                        "url": {
+                                                                            "type": "string"
+                                                                        }
+                                                                    },
+                                                                    "required": [
+                                                                        "platform",
+                                                                        "url"
+                                                                    ]
+                                                                }
+                                                            },
+                                                            "internal_path": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "sensitive": {
+                                                                "type": "boolean"
+                                                            },
+                                                            "source_url": {
+                                                                "type": "string"
+                                                            },
+                                                            "verified_at": {
+                                                                "type": "string"
+                                                            },
+                                                            "verified_via": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "slug",
+                                                            "country",
+                                                            "kind",
+                                                            "name_ar",
+                                                            "name_original",
+                                                            "publisher",
+                                                            "url",
+                                                            "languages",
+                                                            "topics",
+                                                            "description_ar",
+                                                            "channels",
+                                                            "internal_path",
+                                                            "sensitive",
+                                                            "source_url",
+                                                            "verified_at",
+                                                            "verified_via"
+                                                        ]
+                                                    }
+                                                }
+                                            },
+                                            "required": [
+                                                "slug",
+                                                "iso2",
+                                                "name_ar",
+                                                "name_en",
+                                                "resource_count",
+                                                "mission_count",
+                                                "resources"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    }
+                }
+            }
+        },
+        "/v1/abroad/resources": {
+            "get": {
+                "operationId": "v1.abroad.resources.index",
+                "summary": "Resources, filtered by the query. `country=global` lists the resources\nthat apply in every country",
+                "tags": [
+                    "AbroadApi"
+                ],
+                "parameters": [
+                    {
+                        "name": "country",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "pattern": "^[a-z0-9-]+$",
+                            "maxLength": 64
+                        }
+                    },
+                    {
+                        "name": "kind",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "enum": [
+                                "mission",
+                                "syrian_gov",
+                                "host_gov",
+                                "international",
+                                "ngo",
+                                "media",
+                                "data",
+                                null
+                            ]
+                        }
+                    },
+                    {
+                        "name": "topic",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "enum": [
+                                "consular",
+                                "residence",
+                                "family",
+                                "return",
+                                "legal_aid",
+                                "education",
+                                "work",
+                                "health",
+                                "money",
+                                "missing_persons",
+                                "data",
+                                "news",
+                                "general",
+                                null
+                            ]
+                        }
+                    },
+                    {
+                        "name": "language",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "enum": [
+                                "ar",
+                                "en",
+                                "de",
+                                "fr",
+                                "tr",
+                                "nl",
+                                "sv",
+                                "es",
+                                "fa",
+                                "so",
+                                null
+                            ]
+                        }
+                    },
+                    {
+                        "name": "q",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "maxLength": 100
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "slug": {
+                                                        "type": "string"
+                                                    },
+                                                    "country": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "kind": {
+                                                        "type": "string"
+                                                    },
+                                                    "name_ar": {
+                                                        "type": "string"
+                                                    },
+                                                    "name_original": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "publisher": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "url": {
+                                                        "type": "string"
+                                                    },
+                                                    "languages": {
+                                                        "type": "array",
+                                                        "items": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "topics": {
+                                                        "type": "array",
+                                                        "items": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "description_ar": {
+                                                        "type": "string"
+                                                    },
+                                                    "channels": {
+                                                        "type": "array",
+                                                        "items": {
+                                                            "type": "object",
+                                                            "properties": {
+                                                                "platform": {
+                                                                    "type": "string"
+                                                                },
+                                                                "url": {
+                                                                    "type": "string"
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "platform",
+                                                                "url"
+                                                            ]
+                                                        }
+                                                    },
+                                                    "internal_path": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "sensitive": {
+                                                        "type": "boolean"
+                                                    },
+                                                    "source_url": {
+                                                        "type": "string"
+                                                    },
+                                                    "verified_at": {
+                                                        "type": "string"
+                                                    },
+                                                    "verified_via": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                "required": [
+                                                    "slug",
+                                                    "country",
+                                                    "kind",
+                                                    "name_ar",
+                                                    "name_original",
+                                                    "publisher",
+                                                    "url",
+                                                    "languages",
+                                                    "topics",
+                                                    "description_ar",
+                                                    "channels",
+                                                    "internal_path",
+                                                    "sensitive",
+                                                    "source_url",
+                                                    "verified_at",
+                                                    "verified_via"
+                                                ]
+                                            }
+                                        },
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "total": {
+                                                    "type": "integer"
+                                                }
+                                            },
+                                            "required": [
+                                                "total"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
         "/v1/answers": {
             "get": {
                 "operationId": "v1.answers.index",

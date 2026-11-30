@@ -43,6 +43,7 @@ export const NewsIcon = projectIcon('news');
 export const AnswersIcon = projectIcon('answers');
 export const CodexCommunityIcon = projectIcon('codex');
 export const CrossingsIcon = projectIcon('crossings');
+export const AbroadIcon = projectIcon('abroad');
 export const FakeNewsTestIcon = projectIcon('fakenews');
 export const CurrencyIcon = projectIcon('currency');
 export const GovernoratesIcon = projectIcon('governorates');

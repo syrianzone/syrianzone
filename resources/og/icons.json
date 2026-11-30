@@ -95,6 +95,11 @@
    "light": "<g fill=\"none\"><rect x=\"4\" y=\"10\" width=\"6\" height=\"18\" rx=\"2\" stroke-width=\"2\" fill=\"#94A3B8\" fill-opacity=\"0.2\" stroke=\"#475569\"></rect><path d=\"M11 14.5L28 11\" stroke-width=\"4\" stroke-linecap=\"round\" stroke=\"#DC2626\"></path><path d=\"M13 14.1L26 11.4\" stroke-width=\"4\" stroke-dasharray=\"3 4\" stroke=\"#F8FAFC\"></path><path d=\"M3 28h26\" stroke-width=\"2\" stroke-linecap=\"round\" stroke=\"#475569\"></path><circle cx=\"23\" cy=\"21\" r=\"3\" fill=\"hsl(var(--primary))\"></circle></g>",
    "dark": "<g fill=\"none\"><rect x=\"4\" y=\"10\" width=\"6\" height=\"18\" rx=\"2\" stroke-width=\"2\" fill=\"#CBD5E1\" stroke=\"#CBD5E1\" fill-opacity=\"0.25\"></rect><path d=\"M11 14.5L28 11\" stroke-width=\"4\" stroke-linecap=\"round\" stroke=\"#F87171\"></path><path d=\"M13 14.1L26 11.4\" stroke-width=\"4\" stroke-dasharray=\"3 4\" stroke=\"#0F172A\"></path><path d=\"M3 28h26\" stroke-width=\"2\" stroke-linecap=\"round\" stroke=\"#CBD5E1\"></path><circle cx=\"23\" cy=\"21\" r=\"3\" fill=\"hsl(var(--primary))\"></circle></g>"
   },
+  "abroad": {
+   "viewBox": "0 0 32 32",
+   "light": "<g fill=\"none\"><circle cx=\"15\" cy=\"17\" r=\"11\" stroke-width=\"2\" fill=\"#94A3B8\" fill-opacity=\"0.2\" stroke=\"#475569\"></circle><path d=\"M15 6c-3.4 3-5 6.6-5 11s1.6 8 5 11M15 6c3.4 3 5 6.6 5 11s-1.6 8-5 11M4 17h22\" fill=\"none\" stroke-width=\"2\" stroke-linecap=\"round\" stroke=\"#475569\"></path><circle cx=\"25\" cy=\"7\" r=\"4\" fill=\"hsl(var(--primary))\"></circle></g>",
+   "dark": "<g fill=\"none\"><circle cx=\"15\" cy=\"17\" r=\"11\" stroke-width=\"2\" fill=\"#CBD5E1\" stroke=\"#CBD5E1\" fill-opacity=\"0.25\"></circle><path d=\"M15 6c-3.4 3-5 6.6-5 11s1.6 8 5 11M15 6c3.4 3 5 6.6 5 11s-1.6 8-5 11M4 17h22\" fill=\"none\" stroke-width=\"2\" stroke-linecap=\"round\" stroke=\"#CBD5E1\"></path><circle cx=\"25\" cy=\"7\" r=\"4\" fill=\"hsl(var(--primary))\"></circle></g>"
+  },
   "currency": {
    "viewBox": "0 0 32 32",
    "light": "<g fill=\"none\"><rect x=\"3\" y=\"8\" width=\"22\" height=\"14\" rx=\"2.5\" stroke-width=\"2\" fill=\"#10B981\" fill-opacity=\"0.15\" stroke=\"#059669\"></rect><circle cx=\"14\" cy=\"15\" r=\"3\" fill=\"hsl(var(--primary))\"></circle><circle cx=\"24\" cy=\"21\" r=\"5\" stroke-width=\"2\" fill=\"#F59E0B\" fill-opacity=\"0.25\" stroke=\"#D97706\"></circle></g>",

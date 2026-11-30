@@ -2,9 +2,12 @@
 
 namespace App\Console\Commands;
 
+use App\Models\AbroadResource;
 use App\Models\Crossing;
 use App\Models\OfficialEntity;
 use App\Services\SyOfficial\SyOfficialDirectoryService;
+use App\Services\Abroad\AbroadDirectory;
+use Database\Seeders\AbroadSeeder;
 use Database\Seeders\CrossingSeeder;
 use Database\Seeders\SyOfficialSeeder;
 use Illuminate\Console\Command;
@@ -30,7 +33,7 @@ class SeedDatasetsOnce extends Command
 {
     public const MARKER_PREFIX = 'dataset_seeded:';
 
-    protected $signature = 'datasets:seed-once {dataset?* : crossings, syofficial (default: all)}';
+    protected $signature = 'datasets:seed-once {dataset?* : crossings, syofficial, abroad (default: all)}';
 
     protected $description = 'Seed a dataset the first time only; never again once it has been seeded or already has rows';
 
@@ -76,6 +79,12 @@ class SeedDatasetsOnce extends Command
                 'empty' => fn (): bool => ! Crossing::query()->exists(),
                 'seed' => fn () => (new CrossingSeeder)->run(),
                 'flush' => fn () => Crossing::forgetPublicCache(),
+            ],
+            'abroad' => [
+                'atomic' => true,
+                'empty' => fn (): bool => ! AbroadResource::query()->exists(),
+                'seed' => fn () => (new AbroadSeeder)->run(),
+                'flush' => fn () => AbroadDirectory::forgetCache(),
             ],
             'syofficial' => [
                 'atomic' => false,

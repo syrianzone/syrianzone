@@ -1,4 +1,4 @@
-import { api as client, API_ROOT } from '@/Lib/api';
+import { api as client, API_ROOT, API_V1, dataOf, type ApiEnvelope } from '@/Lib/api';
 import { api } from '@/Domain/places/api';
 import type { Guide, GuidesSort, NearbyPlace } from '@/Domain/places/types';
 import { fetchPrayerTimes, type PrayerTimesResponse } from '@/Domain/prayer/times';
@@ -91,8 +91,8 @@ export const sources = {
   },
 
   // plus the "happening today" filter, which the upstream graphql query cannot express
-  eventsToday(governorate: string): Promise<TodayEvents> {
-    return client.get(`${API_ROOT}/events/today`, { params: { governorate } });
+  async eventsToday(governorate: string): Promise<TodayEvents> {
+    return dataOf(await client.get<ApiEnvelope<TodayEvents>>(`${API_V1}/events/today`, { params: { governorate } }));
   },
 
   feed(source: string): Promise<Feed> {

@@ -50,6 +50,7 @@ const OFFLINE_API_PATHS = [
     '/api/weather',
     '/api/v1/weather',
     '/api/events/today',
+    '/api/v1/events/today',
     '/api/recipe-of-the-day',
     '/api/feed',
     // what the web client actually requests (Board/_lib/sources.ts,

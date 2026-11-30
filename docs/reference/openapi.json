@@ -10219,8 +10219,9 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "anyOf": [
-                                        {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
                                             "type": "object",
                                             "properties": {
                                                 "governorate": {
@@ -10231,7 +10232,81 @@
                                                 },
                                                 "events": {
                                                     "type": "array",
-                                                    "items": {}
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "string"
+                                                            },
+                                                            "name": {
+                                                                "type": "string"
+                                                            },
+                                                            "description": {
+                                                                "type": "string"
+                                                            },
+                                                            "url": {
+                                                                "type": "string"
+                                                            },
+                                                            "address": {
+                                                                "type": "string"
+                                                            },
+                                                            "is_online": {
+                                                                "type": "boolean"
+                                                            },
+                                                            "is_free": {
+                                                                "type": "boolean"
+                                                            },
+                                                            "ticket_price": {
+                                                                "type": [
+                                                                    "number",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "event_date": {
+                                                                "type": "string"
+                                                            },
+                                                            "event_time": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "province": {
+                                                                "type": "string"
+                                                            },
+                                                            "provinceName": {
+                                                                "type": "string"
+                                                            },
+                                                            "category": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "organizer": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "name",
+                                                            "description",
+                                                            "url",
+                                                            "address",
+                                                            "is_online",
+                                                            "is_free",
+                                                            "ticket_price",
+                                                            "event_date",
+                                                            "event_time",
+                                                            "province",
+                                                            "provinceName",
+                                                            "category",
+                                                            "organizer"
+                                                        ]
+                                                    }
                                                 }
                                             },
                                             "required": [
@@ -10239,8 +10314,10 @@
                                                 "is_fallback",
                                                 "events"
                                             ]
-                                        },
-                                        {}
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
                                     ]
                                 }
                             }

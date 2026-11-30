@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\JsonMap;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
@@ -57,7 +58,12 @@ class CompassPersona extends Model
         ];
     }
 
-    /** The shape the admin CRUD UI expects. */
+    /**
+     * The persona as the admin roster shows it. `center` and `ranges` are
+     * keyed by axis id, so they are always JSON objects.
+     *
+     * @return array{id: int, slug: string, name: string, icon: string, short: string, stances: list<string>, factoid: string, center: array<string, float|null>, ranges: array<string, array{min: float, max: float}>, enabled: bool, sortOrder: int}
+     */
     public function toAdminPayload(): array
     {
         return [
@@ -66,10 +72,10 @@ class CompassPersona extends Model
             'name' => $this->name,
             'icon' => $this->icon,
             'short' => $this->short,
-            'stances' => $this->stances ?? [],
+            'stances' => array_values($this->stances ?? []),
             'factoid' => $this->factoid,
-            'center' => $this->center ?? [],
-            'ranges' => $this->ranges ?? [],
+            'center' => JsonMap::of($this->center ?? []),
+            'ranges' => JsonMap::of($this->ranges ?? []),
             'enabled' => (bool) $this->enabled,
             'sortOrder' => (int) $this->sort_order,
         ];

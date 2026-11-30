@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\JsonMap;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
@@ -52,7 +53,12 @@ class CompassFigure extends Model
         ];
     }
 
-    /** The shape the admin CRUD UI expects. */
+    /**
+     * The figure as the admin roster shows it. `positions` is keyed by axis
+     * id, so it is always a JSON object (`{}` when the figure has none).
+     *
+     * @return array{id: int, name: string, category: string, align: string, positions: array<string, float|null>, imagePath: string|null, imageUrl: string|null, enabled: bool, sortOrder: int}
+     */
     public function toAdminPayload(): array
     {
         return [
@@ -60,7 +66,7 @@ class CompassFigure extends Model
             'name' => $this->name,
             'category' => $this->category,
             'align' => $this->align,
-            'positions' => $this->positions ?? [],
+            'positions' => JsonMap::of($this->positions ?? []),
             'imagePath' => $this->image_path,
             'imageUrl' => $this->image_url,
             'enabled' => (bool) $this->enabled,

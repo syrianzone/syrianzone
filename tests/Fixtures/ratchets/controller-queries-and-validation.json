@@ -41,7 +41,7 @@
     "app/Http/Controllers/GovtCvController.php": 1,
     "app/Http/Controllers/GuessWhoAdminController.php": 21,
     "app/Http/Controllers/GuessWhoController.php": 18,
-    "app/Http/Controllers/HotelController.php": 4,
+    "app/Http/Controllers/HotelController.php": 3,
     "app/Http/Controllers/MetricsController.php": 1,
     "app/Http/Controllers/PhonebookAdminController.php": 6,
     "app/Http/Controllers/PlaceAdminController.php": 5,

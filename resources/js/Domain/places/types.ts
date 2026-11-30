@@ -121,7 +121,7 @@ export interface HotelDetail extends HotelListItem {
   address: string | null; address_ar: string | null;
   phone: string | null; email: string | null;
   description: string | null; description_ar: string | null;
-  images: string[] | null;
+  images: string[];
   has_restaurant: boolean; has_swimming_pool: boolean; has_spa: boolean;
   has_fitness_center: boolean; has_parking: boolean; has_airport_shuttle: boolean;
   has_bar: boolean; has_room_service: boolean;

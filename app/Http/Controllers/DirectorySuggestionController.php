@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Responses\Envelope;
 use App\Models\DirectorySuggestion;
 use App\Services\Directories\DirectorySuggestionRules;
 use App\Services\Directories\DirectorySuggestionService;
@@ -29,9 +30,14 @@ class DirectorySuggestionController extends Controller
 
         $suggestion = $this->service->submit($request->user(), $module, $validated);
 
-        return response()->json([
-            'id' => $suggestion->id,
-            'message' => 'شكراً لمساهمتك، وصل اقتراحك وسيراجعه فريق التحرير قبل اعتماده.',
-        ], 201);
+        $message = 'شكراً لمساهمتك، وصل اقتراحك وسيراجعه فريق التحرير قبل اعتماده.';
+
+        return Envelope::make(
+            ['id' => $suggestion->id],
+            status: 201,
+            meta: ['message' => $message],
+            // previous: the pre-envelope keys, for one release (ADR-0003)
+            previous: ['id' => $suggestion->id, 'message' => $message],
+        );
     }
 }

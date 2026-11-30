@@ -1,5 +1,6 @@
-import { api as client, API_V1 } from '@/Lib/api';
+import { api as client, API_V1, dataOf, type ApiEnvelope } from '@/Lib/api';
 import type {
+    DirectorySuggestionCounts,
     DirectorySuggestionInput,
     DirectorySuggestionItem,
     DirectorySuggestionListResponse,
@@ -9,22 +10,49 @@ import type {
 } from './types';
 
 export const suggestionsApi = {
-    overview(): Promise<IncomingSuggestionsOverview> {
-        return client.get(`${API_V1}/admin/suggestions/overview`);
+    // dataOf: the previous release answers the bare overview during a deploy (ADR-0003).
+    async overview(): Promise<IncomingSuggestionsOverview> {
+        return dataOf(
+            await client.get<ApiEnvelope<IncomingSuggestionsOverview> | IncomingSuggestionsOverview>(
+                `${API_V1}/admin/suggestions/overview`,
+            ),
+        );
     },
 
     submit(
         module: SuggestionModule,
         input: DirectorySuggestionInput,
     ): Promise<{ id: number; message: string }> {
-        return client.post(`${API_V1}/suggestions/${module}`, input);
+        // The flat `id` and `message` are the previous release's body,
+        // answered during a deploy (ADR-0003).
+        type Flat = { id: number; message: string };
+        return client
+            .post<Partial<ApiEnvelope<{ id: number }, Record<string, never>, { message: string }>> & Partial<Flat>>(
+                `${API_V1}/suggestions/${module}`,
+                input,
+            )
+            .then((res) => ({
+                id: res.data?.id ?? res.id ?? 0,
+                message: res.meta?.message ?? res.message ?? '',
+            }));
     },
 
     list(
         module: SuggestionModule,
         status: SuggestionStatus | 'all' = 'pending',
     ): Promise<DirectorySuggestionListResponse> {
-        return client.get(`${API_V1}/admin/${module}/suggestions?status=${encodeURIComponent(status)}`);
+        // The suggestions are `data` and the counts `meta.counts`. The flat
+        // `suggestions` and `counts` are the previous release's body,
+        // answered during a deploy (ADR-0003).
+        return client
+            .get<
+                Partial<ApiEnvelope<DirectorySuggestionItem[], Record<string, never>, { counts: DirectorySuggestionCounts }>> &
+                    Partial<DirectorySuggestionListResponse>
+            >(`${API_V1}/admin/${module}/suggestions?status=${encodeURIComponent(status)}`)
+            .then((res) => ({
+                suggestions: res.data ?? res.suggestions ?? [],
+                counts: res.meta?.counts ?? res.counts ?? { pending: 0, accepted: 0, dismissed: 0, total: 0 },
+            }));
     },
 
     review(
@@ -33,8 +61,17 @@ export const suggestionsApi = {
         action: 'accept' | 'dismiss',
         resolutionNote?: string,
     ): Promise<{ suggestion: DirectorySuggestionItem; message: string }> {
-        return client.post(`${API_V1}/admin/${module}/suggestions/${id}/${action}`, {
-            resolution_note: resolutionNote?.trim() || null,
-        });
+        // The reviewed suggestion is `data` and the confirmation
+        // `meta.message`; the flat keys are the previous release's body.
+        type Flat = { suggestion: DirectorySuggestionItem; message: string };
+        return client
+            .post<Partial<ApiEnvelope<DirectorySuggestionItem, Record<string, never>, { message: string }>> & Partial<Flat>>(
+                `${API_V1}/admin/${module}/suggestions/${id}/${action}`,
+                { resolution_note: resolutionNote?.trim() || null },
+            )
+            .then((res) => ({
+                suggestion: (res.data ?? res.suggestion) as DirectorySuggestionItem,
+                message: res.meta?.message ?? res.message ?? '',
+            }));
     },
 };

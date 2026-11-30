@@ -76,7 +76,9 @@ test('state broadcasts carry slots, never session ids', function () {
     ])->assertOk();
     $this->postJson("/api/v1/guesswho/rooms/{$room->room_code}/actions", [
         'sender_session' => 'secret-session-a', 'action' => 'guess', 'payload' => ['character_id' => $room->character_ids[1]],
-    ])->assertOk()->assertJsonPath('state.winner', 'player_1');
+    ])->assertOk()->assertJsonPath('data.winner', 'player_1')
+        // the pre-envelope keys: removed with the previous-release keys
+        ->assertJsonPath('status', 'ok')->assertJsonPath('state.winner', 'player_1');
 
     Event::assertDispatched(GuessWhoStateEvent::class, function (GuessWhoStateEvent $e) {
         $payload = json_encode($e->broadcastWith());

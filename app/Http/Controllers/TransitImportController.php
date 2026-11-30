@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Exceptions\DomainActionException;
 use App\Http\Controllers\Concerns\ChecksTransitScope;
 use App\Http\Responses\Envelope;
+use App\Models\Route;
 use App\Services\Transit\TransitImports;
 use App\Services\Transit\TransitRules;
 use App\Services\TransitKmlImportService;
@@ -160,6 +161,13 @@ class TransitImportController extends Controller
 
         $message = 'تم نشر الخط المستورد';
 
-        return Envelope::make($route, 201, meta: ['message' => $message]);
+        // As stored, with every column (user_id, withdrawn_for_draft_id) and
+        // not only the attributes the publish set.
+        return Envelope::make($this->stored($route), 201, meta: ['message' => $message]);
+    }
+
+    private function stored(Route $route): Route
+    {
+        return $route->fresh() ?? $route;
     }
 }

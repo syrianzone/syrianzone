@@ -22,7 +22,12 @@ class GovAppsAdminController extends Controller
 {
     use AnswersAdminWrites;
 
-    public function __construct(private readonly GovAppService $apps) {}
+    // Writes answer the presenter's shape, the one the agent tools return for
+    // the same record, not the raw model.
+    public function __construct(
+        private readonly GovAppService $apps,
+        private readonly GovAppPresenter $presenter,
+    ) {}
 
     public function renderIndex(GovAppPresenter $presenter)
     {
@@ -46,7 +51,7 @@ class GovAppsAdminController extends Controller
 
         // fresh(): the row as stored, with the columns this request left to
         // their database defaults.
-        return $this->done('تم إضافة التطبيق الحكومي بنجاح', $app->fresh(), 201);
+        return $this->done('تم إضافة التطبيق الحكومي بنجاح', $this->presenter->item($app->fresh() ?? $app), 201);
     }
 
     public function update(Request $request, string $id): JsonResponse
@@ -64,7 +69,7 @@ class GovAppsAdminController extends Controller
             $request->file('icon_file'),
         );
 
-        return $this->done('تم تحديث بيانات التطبيق بنجاح', $app);
+        return $this->done('تم تحديث بيانات التطبيق بنجاح', $this->presenter->item($app->fresh() ?? $app));
     }
 
     public function destroy(Request $request, string $id): JsonResponse

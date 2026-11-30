@@ -45,8 +45,8 @@ test('the default navigation is the catalogue, entry for entry', function () {
 test('public navigation api exposes groups, item group metadata, and dark logos without party', function () {
     $response = $this->getJson('/api/v1/navigation')->assertOk();
 
-    $groups = $response->json('groups');
-    $items = collect($response->json('items'));
+    $groups = $response->json('data.groups');
+    $items = collect($response->json('data.items'));
 
     expect(array_column($groups, 'id'))->toBe(['daily', 'maps', 'state', 'interactive', 'community', 'external'])
         ->and($items->firstWhere('id', 'party'))->toBeNull()

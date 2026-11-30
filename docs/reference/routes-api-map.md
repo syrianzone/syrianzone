@@ -349,7 +349,7 @@ Request and response shapes live in [api.md](api.md) and the generated [openapi.
 | Method | Path | Name | Handler | Guards |
 |---|---|---|---|---|
 | DELETE | `/api/v1/user/radio-usage` | `api.v1.user.radio-usage.destroy` | RadioUsageController@clear | `auth:sanctum`, `throttle:10,1` |
-| GET | `/api/v1/user` | `api.v1.user.show` | AuthController@user | `auth:sanctum`, `throttle:60,1` |
+| GET | `/api/v1/user` | `api.v1.user.show` | AuthController@currentUser | `auth:sanctum`, `throttle:60,1` |
 | PATCH | `/api/v1/user/settings` | `api.v1.user.settings.update` | UserSettingsController@update | `auth:sanctum`, `throttle:60,1` |
 | POST | `/api/v1/user/radio-usage` | `api.v1.user.radio-usage.store` | RadioUsageController@add | `auth:sanctum`, `throttle:60,1` |
 

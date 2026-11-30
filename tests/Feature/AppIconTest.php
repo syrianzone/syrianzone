@@ -20,8 +20,10 @@ beforeEach(fn () => Cache::flush());
 it('answers the icon of a known Apple id from one upstream call', function () {
     Http::fake(['itunes.apple.com/*' => Http::response(['results' => [['artworkUrl512' => 'https://cdn.example/icon.png']]])]);
 
-    $this->getJson('/api/v1/app-icon?store=apple&id=123456789')->assertOk()->assertExactJson(['icon' => 'https://cdn.example/icon.png']);
-    $this->getJson('/api/v1/app-icon?store=apple&id=123456789')->assertOk()->assertJsonPath('icon', 'https://cdn.example/icon.png');
+    $this->getJson('/api/v1/app-icon?store=apple&id=123456789')->assertOk()->assertJsonPath('data.icon', 'https://cdn.example/icon.png')
+        // the pre-envelope key: removed with the previous-release keys
+        ->assertJsonPath('icon', 'https://cdn.example/icon.png');
+    $this->getJson('/api/v1/app-icon?store=apple&id=123456789')->assertOk()->assertJsonPath('data.icon', 'https://cdn.example/icon.png');
 
     Http::assertSentCount(1);
 });
@@ -33,8 +35,8 @@ it('remembers a miss instead of asking the store again', function () {
     ]);
 
     foreach (range(1, 3) as $_) {
-        $this->getJson('/api/v1/app-icon?store=apple&id=999')->assertOk()->assertExactJson(['icon' => null]);
-        $this->getJson('/api/v1/app-icon?store=play&package=com.nope.app')->assertOk()->assertExactJson(['icon' => null]);
+        $this->getJson('/api/v1/app-icon?store=apple&id=999')->assertOk()->assertJsonPath('data', ['icon' => null]);
+        $this->getJson('/api/v1/app-icon?store=play&package=com.nope.app')->assertOk()->assertJsonPath('data', ['icon' => null]);
     }
 
     Http::assertSentCount(2);
@@ -48,7 +50,7 @@ it('remembers a miss instead of asking the store again', function () {
 it('answers null, not 500, when the store cannot be reached', function () {
     Http::fake(fn () => throw new ConnectionException('timeout'));
 
-    $this->getJson('/api/v1/app-icon?store=apple&id=42')->assertOk()->assertExactJson(['icon' => null]);
+    $this->getJson('/api/v1/app-icon?store=apple&id=42')->assertOk()->assertJsonPath('data', ['icon' => null]);
 });
 
 it('refuses an oversized or malformed id or package without calling the store', function (string $query) {

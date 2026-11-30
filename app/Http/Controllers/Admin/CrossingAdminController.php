@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Responses\Envelope;
 use App\Services\Civic\CivicDirectory;
 use App\Services\Civic\CivicEditor;
+use App\Services\Civic\CivicPresenter;
 use App\Services\Civic\CivicRules;
 use App\Support\Auth\Actor;
 use Illuminate\Http\JsonResponse;
@@ -15,6 +16,7 @@ class CrossingAdminController extends Controller
 {
     public function __construct(
         private readonly CivicDirectory $civic,
+        private readonly CivicPresenter $presenter,
     ) {}
 
     public function index(Request $request): JsonResponse
@@ -28,7 +30,8 @@ class CrossingAdminController extends Controller
             q: $request->filled('q') ? trim((string) $request->query('q')) : null,
         );
 
-        return Envelope::make($crossings->values());
+        // The same shape the writes and the agent tools answer (CivicPresenter).
+        return Envelope::make($this->presenter->crossings($crossings));
     }
 
     public function store(Request $request, CivicEditor $editor): JsonResponse
@@ -37,7 +40,9 @@ class CrossingAdminController extends Controller
 
         $crossing = $editor->createCrossing(Actor::fromRequest($request), $data);
 
-        return Envelope::make($crossing, 201);
+        // fresh(): the row as stored, with the columns this request left to
+        // their database defaults.
+        return Envelope::make($this->presenter->crossing($crossing->fresh() ?? $crossing), 201);
     }
 
     public function update(Request $request, CivicEditor $editor, int $id): JsonResponse
@@ -45,7 +50,7 @@ class CrossingAdminController extends Controller
         $crossing = $this->civic->crossingOrFail($id);
         $data = $request->validate(CivicRules::crossing($id, isUpdate: true));
 
-        return Envelope::make($editor->updateCrossing(Actor::fromRequest($request), $crossing, $data));
+        return Envelope::make($this->presenter->crossing($editor->updateCrossing(Actor::fromRequest($request), $crossing, $data)));
     }
 
     public function destroy(Request $request, CivicEditor $editor, int $id): JsonResponse

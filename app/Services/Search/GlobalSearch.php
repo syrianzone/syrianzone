@@ -8,6 +8,7 @@ use App\Models\OfficialEntity;
 use App\Models\PhonebookEntry;
 use App\Models\Place;
 use App\Models\Route;
+use App\Support\ArabicSearch;
 use Illuminate\Database\Eloquent\Collection;
 
 /**
@@ -21,6 +22,104 @@ use Illuminate\Database\Eloquent\Collection;
  */
 final class GlobalSearch
 {
+    /** A query shorter than this answers nothing. */
+    public const MIN_LENGTH = 2;
+
+    /** Only this much of a query is searched. */
+    public const MAX_LENGTH = 80;
+
+    /**
+     * A few matches per module for one query, keyed by module. Every module
+     * is always present, as an empty list when it has no match or the query
+     * is too short to search.
+     *
+     * @return array{
+     *     routes: list<array{id: string, cityId: string, nameAr: string, nameEn: string|null}>,
+     *     places: list<array{id: int, name: string, category: string}>,
+     *     phonebook: list<array{id: string, nameAr: string, nameEn: string|null, number: string}>,
+     *     officials: list<array{id: string, nameAr: string, nameEn: string, categoryId: string}>,
+     *     govapps: list<array{id: string, nameAr: string, nameEn: string}>,
+     *     govtcvs: list<array{id: string, slug: string, nameAr: string, honorificAr: string|null, roleTitleAr: string|null, institutionNameAr: string|null, officeStatus: string}>
+     * }
+     */
+    public function results(string $query): array
+    {
+        $q = trim($query);
+        if (mb_strlen($q) < self::MIN_LENGTH) {
+            return ['routes' => [], 'places' => [], 'phonebook' => [], 'officials' => [], 'govapps' => [], 'govtcvs' => []];
+        }
+
+        $q = mb_substr($q, 0, self::MAX_LENGTH);
+        // Arabic text is compared folded to folded (`*_fold` columns); the
+        // English and numeric columns keep the raw pattern. Both escape the
+        // LIKE wildcards so a query containing % or _ stays a literal.
+        $like = '%'.addcslashes($q, '%_\\').'%';
+        $folded = ArabicSearch::fold($q);
+        $foldLike = '%'.addcslashes($folded === '' ? $q : $folded, '%_\\').'%';
+
+        return [
+            'routes' => $this->routes($like, $foldLike)
+                ->map(fn (Route $r) => [
+                    'id' => $r->id,
+                    'cityId' => $r->city_id,
+                    'nameAr' => $r->name_ar,
+                    'nameEn' => $r->name_en,
+                ])
+                ->values()
+                ->all(),
+            'places' => $this->places($foldLike)
+                ->map(fn (Place $p) => [
+                    'id' => $p->id,
+                    'name' => $p->name,
+                    'category' => $p->category,
+                ])
+                ->values()
+                ->all(),
+            'phonebook' => $this->phonebook($like, $foldLike)
+                ->map(fn (PhonebookEntry $e) => [
+                    'id' => $e->id,
+                    'nameAr' => $e->name_ar,
+                    'nameEn' => $e->name_en,
+                    'number' => $e->number,
+                ])
+                ->values()
+                ->all(),
+            'officials' => $this->officials($like, $foldLike)
+                ->map(fn (OfficialEntity $o) => [
+                    'id' => $o->id,
+                    'nameAr' => $o->name_ar ?: $o->name,
+                    'nameEn' => $o->name,
+                    'categoryId' => $o->category_id,
+                ])
+                ->values()
+                ->all(),
+            'govapps' => $this->govApps($like, $foldLike)
+                ->map(fn (GovApp $g) => [
+                    'id' => $g->id,
+                    'nameAr' => $g->name_ar ?: $g->name,
+                    'nameEn' => $g->name,
+                ])
+                ->values()
+                ->all(),
+            'govtcvs' => $this->govtCvs($like, $foldLike)
+                ->map(function (GovtOfficial $official) {
+                    $primaryTenure = $official->tenures->first();
+
+                    return [
+                        'id' => $official->id,
+                        'slug' => $official->slug,
+                        'nameAr' => $official->display_name_ar ?: $official->full_name_ar,
+                        'honorificAr' => $official->honorific_ar,
+                        'roleTitleAr' => $primaryTenure?->role_title_ar,
+                        'institutionNameAr' => $primaryTenure?->institution_name_ar,
+                        'officeStatus' => $official->office_status,
+                    ];
+                })
+                ->values()
+                ->all(),
+        ];
+    }
+
     /**
      * @return Collection<int, Route>
      */

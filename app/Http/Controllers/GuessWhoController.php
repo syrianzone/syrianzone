@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\GuessWhoGame;
 use App\Events\GuessWhoStateEvent;
+use App\Http\Responses\Envelope;
 use App\Services\GuessWho\GuessWhoRooms;
 use App\Services\GuessWho\GuessWhoRules;
 use App\Support\GuessWho\RoomChannel;
@@ -29,6 +30,7 @@ class GuessWhoController extends Controller
         ]);
     }
 
+    /** Open a room; answers its code. */
     public function createRoom(Request $request)
     {
         $request->validate(GuessWhoRules::newRoom());
@@ -43,7 +45,8 @@ class GuessWhoController extends Controller
             return $this->jsonError('لا توجد شخصيات كافية لبدء اللعبة.', 400);
         }
 
-        return response()->json(['room_code' => $game->room_code]);
+        // previous: the pre-envelope keys, for one release (ADR-0003)
+        return Envelope::make(['room_code' => $game->room_code], status: 201, previous: ['room_code' => $game->room_code]);
     }
 
     public function showRoom($roomCode)
@@ -66,7 +69,14 @@ class GuessWhoController extends Controller
         ]);
     }
 
-    // Custom endpoint to authorize WebSocket broadcasting for both authenticated and guest users
+    /**
+     * Authorize a player's socket for their room's channel (signed-in or
+     * guest).
+     *
+     * The body is the Pusher protocol's channel authorization, exactly
+     * `{auth, channel_data}`, not the `{data}` envelope: the Pusher/Echo
+     * client reads those two keys itself.
+     */
     public function authenticateBroadcasting(Request $request)
     {
         $socketId = $request->input('socket_id');
@@ -119,6 +129,7 @@ class GuessWhoController extends Controller
         ]);
     }
 
+    /** Take a seat in a room; answers the slot the player holds. */
     public function joinRoom(Request $request, $roomCode)
     {
         $request->validate(GuessWhoRules::join());
@@ -130,7 +141,8 @@ class GuessWhoController extends Controller
             return $this->jsonError('الغرفة ممتلئة بالكامل ولا يمكنك الانضمام.', 403);
         }
 
-        return response()->json(['status' => 'joined', 'role' => $role]);
+        // previous: the pre-envelope keys, for one release (ADR-0003)
+        return Envelope::make(['role' => $role], previous: ['status' => 'joined', 'role' => $role]);
     }
 
     /**
@@ -140,6 +152,9 @@ class GuessWhoController extends Controller
      * room and the rules it now owns — whose turn it is, each player's secret —
      * and broadcasts the resulting state over Reverb. Private cosmetic updates
      * the server does not track (eliminations) are relayed unchanged.
+     *
+     * Answers the game's state after the move: whose turn it is, the status
+     * and the winner, each a slot (`player_1`, `player_2`), never a session.
      */
     public function action(Request $request, $roomCode)
     {
@@ -194,7 +209,7 @@ class GuessWhoController extends Controller
 
         $opponentRole = $isP1 ? 'player_2' : 'player_1';
 
-        return response()->json([
+        $view = [
             'self' => $isP1 ? 'player_1' : 'player_2',
             'status' => $game->status,
             'turn' => $game->status === 'playing' ? RoomChannel::role($game, $game->turn_session) : null,
@@ -202,7 +217,10 @@ class GuessWhoController extends Controller
             'myCharacterId' => $isP1 ? $game->player_1_character_id : $game->player_2_character_id,
             'myEliminated' => $this->eliminatedBy($game, $isP1),
             'opponentRemaining' => $this->remainingFor($game, $opponentRole),
-        ]);
+        ];
+
+        // previous: the pre-envelope keys, for one release (ADR-0003)
+        return Envelope::make($view, previous: $view);
     }
 
     /** A player locks in a secret; once both have, the game starts and player 1 leads. */
@@ -362,10 +380,10 @@ class GuessWhoController extends Controller
             $this->remaining($game)
         ));
 
-        return response()->json([
-            'status' => 'ok',
-            'state' => ['turn' => $turn, 'status' => $game->status, 'winner' => $winner],
-        ]);
+        $state = ['turn' => $turn, 'status' => $game->status, 'winner' => $winner];
+
+        // previous: the pre-envelope keys, for one release (ADR-0003)
+        return Envelope::make($state, previous: ['status' => 'ok', 'state' => $state]);
     }
 
     /**

@@ -101,7 +101,7 @@ describe('include_disabled', function () {
         $this->hiddenId = $items[0]['id'];
         $this->actingAs($this->editor)->putJson('/api/v1/admin/navigation', ['items' => $items])->assertOk();
         $this->app['auth']->forgetGuards();
-        $this->ids = fn ($response) => array_column($response->json('items'), 'id');
+        $this->ids = fn ($response) => array_column($response->json('data.items'), 'id');
     });
 
     it('is ignored for a guest and for a signed-in user without the capability', function () {

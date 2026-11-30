@@ -2,19 +2,23 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Responses\Envelope;
 use App\Services\Contributors\ContributorDirectory;
+use Illuminate\Http\JsonResponse;
 
 class ContributorController extends Controller
 {
     public function __construct(private readonly ContributorDirectory $contributors) {}
 
-    public function index()
+    /** The contributors, most contributions first, 20 to a page. */
+    public function index(): JsonResponse
     {
-        return $this->contributors->paginate();
+        return Envelope::paginated($this->contributors->paginate());
     }
 
-    public function show($id)
+    /** One contributor with their contributions. */
+    public function show(string $contributor): JsonResponse
     {
-        return $this->contributors->findWithContributionsOrFail($id);
+        return Envelope::make($this->contributors->findWithContributionsOrFail($contributor));
     }
 }

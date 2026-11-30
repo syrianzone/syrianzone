@@ -103,8 +103,10 @@ export function useUsageTracker(): void {
     pushing.current = true;
     persistUsage();
     try {
-      const res = await api.post<{ totals?: { bytes: number; seconds: number } }>('/api/v1/user/radio-usage', pending);
-      const totals = res.totals;
+      // `totals` is the previous release's key, answered during a deploy (ADR-0003).
+      type Totals = { bytes: number; seconds: number };
+      const res = await api.post<{ data?: Totals; totals?: Totals }>('/api/v1/user/radio-usage', pending);
+      const totals = res.data ?? res.totals;
       if (totals) {
         useUsageStore.setState({
           account: { bytes: Number(totals.bytes) || 0, seconds: Number(totals.seconds) || 0 },

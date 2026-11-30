@@ -3,6 +3,7 @@
 namespace App\Services\FakeNews;
 
 use App\Support\Facts;
+use App\Support\JsonMap;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -59,9 +60,12 @@ class FakeNewsStats
     }
 
     /**
+     * `claims` is keyed by claim id and `scores` by score (`"0"` to `"12"`);
+     * both are JSON objects.
+     *
      * @return array{
      *     claims: array<string, array{true: int, false: int}>,
-     *     scores: object,
+     *     scores: array<string, int>,
      *     total_runs: int,
      *     average_score: float|null
      * }
@@ -101,8 +105,9 @@ class FakeNewsStats
         }
 
         return [
-            'claims' => $claims,
-            'scores' => (object) $scores,
+            'claims' => JsonMap::of($claims),
+            // keyed "0".."12": PHP would send a list without the wrapper
+            'scores' => JsonMap::of($scores),
             'total_runs' => $totalRuns,
             'average_score' => $totalRuns > 0 ? round($weightedSum / $totalRuns, 2) : null,
         ];

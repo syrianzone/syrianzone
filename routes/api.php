@@ -93,7 +93,7 @@ Route::prefix('v1')->group(function () {
         // or a revoked token gets 401, which is how a client knows to sign in
         // again. Shares one definition with the Inertia payload so this and
         // the initial page load can never disagree about the capabilities.
-        Route::get('/user', [AuthController::class, 'user'])
+        Route::get('/user', [AuthController::class, 'currentUser'])
             ->middleware('throttle:60,1')
             ->name('api.v1.user.show');
 

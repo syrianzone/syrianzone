@@ -5,6 +5,8 @@ namespace App\Services\Civic;
 use App\Models\Crossing;
 use App\Models\HouseMember2026;
 use App\Models\SyrianSite;
+use App\Support\ApiDocs\FreeFormJson;
+use App\Support\JsonMap;
 
 /**
  * The shape the MCP admin tools return for a border crossing, a Syrian site
@@ -14,7 +16,9 @@ use App\Models\SyrianSite;
 final class CivicPresenter
 {
     /**
-     * @return array<string, mixed>
+     * `meta` is the editor's own notes object, free-form by design.
+     *
+     * @return array{id: int, slug: string, name_ar: string, name_en: string|null, country: string|null, governorate: string|null, type: string, status: string, hours_ar: string|null, notes_ar: string|null, phone: string|null, lat: float|null, lng: float|null, sort_order: int, is_active: bool, meta: FreeFormJson|null}
      */
     public function crossing(Crossing $crossing): array
     {
@@ -34,12 +38,12 @@ final class CivicPresenter
             'lng' => $crossing->lng !== null ? (float) $crossing->lng : null,
             'sort_order' => (int) $crossing->sort_order,
             'is_active' => (bool) $crossing->is_active,
-            'meta' => is_array($crossing->meta) ? $crossing->meta : null,
+            'meta' => is_array($crossing->meta) ? JsonMap::of($crossing->meta) : null,
         ];
     }
 
     /**
-     * @return array<string, mixed>
+     * @return array{id: int, slug: string, name: string, description: string|null, url: string, category: string|null, tags: list<string>, icon_url: string|null, is_active: bool, sort_order: int}
      */
     public function site(SyrianSite $site): array
     {
@@ -58,7 +62,7 @@ final class CivicPresenter
     }
 
     /**
-     * @return array<string, mixed>
+     * @return array{id: int, name_ar: string, governorate_ar: string|null, district: string|null, town: string|null, gender: string|null, birth_year: int|null, age: int|null, selection_method: string|null, category: string|null, status: string, member_number: string|null, management_position: string|null, facebook_url: string|null, twitter_url: string|null}
      */
     public function houseMember(HouseMember2026 $member): array
     {
@@ -79,5 +83,47 @@ final class CivicPresenter
             'facebook_url' => $member->facebook_url,
             'twitter_url' => $member->twitter_url,
         ];
+    }
+
+    /**
+     * @param  iterable<int, Crossing>  $rows
+     * @return list<array{id: int, slug: string, name_ar: string, name_en: string|null, country: string|null, governorate: string|null, type: string, status: string, hours_ar: string|null, notes_ar: string|null, phone: string|null, lat: float|null, lng: float|null, sort_order: int, is_active: bool, meta: FreeFormJson|null}>
+     */
+    public function crossings(iterable $rows): array
+    {
+        $out = [];
+        foreach ($rows as $row) {
+            $out[] = $this->crossing($row);
+        }
+
+        return $out;
+    }
+
+    /**
+     * @param  iterable<int, SyrianSite>  $rows
+     * @return list<array{id: int, slug: string, name: string, description: string|null, url: string, category: string|null, tags: list<string>, icon_url: string|null, is_active: bool, sort_order: int}>
+     */
+    public function sites(iterable $rows): array
+    {
+        $out = [];
+        foreach ($rows as $row) {
+            $out[] = $this->site($row);
+        }
+
+        return $out;
+    }
+
+    /**
+     * @param  iterable<int, HouseMember2026>  $rows
+     * @return list<array{id: int, name_ar: string, governorate_ar: string|null, district: string|null, town: string|null, gender: string|null, birth_year: int|null, age: int|null, selection_method: string|null, category: string|null, status: string, member_number: string|null, management_position: string|null, facebook_url: string|null, twitter_url: string|null}>
+     */
+    public function houseMembers(iterable $rows): array
+    {
+        $out = [];
+        foreach ($rows as $row) {
+            $out[] = $this->houseMember($row);
+        }
+
+        return $out;
     }
 }

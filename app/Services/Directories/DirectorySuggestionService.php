@@ -10,6 +10,7 @@ use App\Models\OfficialEntity;
 use App\Models\PhonebookEntry;
 use App\Models\User;
 use App\Support\Auth\Actor;
+use App\Support\JsonMap;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
@@ -79,7 +80,10 @@ final class DirectorySuggestionService
     }
 
     /**
-     * @return array{suggestions: array<int, array<string, mixed>>, counts: array{pending: int, accepted: int, dismissed: int, total: int}}
+     * A module's review queue (newest 200, pending first) with its counts by
+     * status.
+     *
+     * @return array{suggestions: list<array{id: int, module: string, kind: string, target_id: string|null, target_label: string|null, target_edit_url: string|null, title: string, payload: array<string, string|bool>, details: string, source_url: string|null, status: string, submitter_name: string, reviewer_name: string|null, reviewed_at: string|null, resolution_note: string|null, created_at: string|null}>, counts: array{pending: int, accepted: int, dismissed: int, total: int}}
      */
     public function listForAdmin(string $module, string $status = 'pending'): array
     {
@@ -158,7 +162,11 @@ final class DirectorySuggestionService
     }
 
     /**
-     * @return array<string, mixed>
+     * A suggestion as the review queues show it. `payload` holds the fields
+     * the visitor proposed for the module (`role_title_ar`, `number`,
+     * `is_whatsapp`, …), an empty object when there are none.
+     *
+     * @return array{id: int, module: string, kind: string, target_id: string|null, target_label: string|null, target_edit_url: string|null, title: string, payload: array<string, string|bool>, details: string, source_url: string|null, status: string, submitter_name: string, reviewer_name: string|null, reviewed_at: string|null, resolution_note: string|null, created_at: string|null}
      */
     public function present(DirectorySuggestion $suggestion): array
     {
@@ -170,7 +178,7 @@ final class DirectorySuggestionService
             'target_label' => $suggestion->target_label,
             'target_edit_url' => $this->targetEditUrl($suggestion->module, $suggestion->target_id),
             'title' => $suggestion->title,
-            'payload' => $suggestion->payload ?? [],
+            'payload' => JsonMap::of($suggestion->payload ?? []),
             'details' => $suggestion->details,
             'source_url' => $suggestion->source_url,
             'status' => $suggestion->status,

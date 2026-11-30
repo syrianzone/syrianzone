@@ -7,6 +7,7 @@ use App\Models\Place;
 use App\Services\Governorates\GovernorateGeometry;
 use App\Services\GuideLevelService;
 use App\Services\Places\PlaceDirectory;
+use App\Services\Places\PlaceGeocoder;
 use App\Services\Places\PlaceGovernorates;
 use App\Services\Places\PlaceHubService;
 use App\Services\Places\PlaceIndexability;
@@ -16,12 +17,9 @@ use App\Services\Places\PlaceRules;
 use App\Services\Places\PlaceUrls;
 use App\Support\Auth\Actor;
 use App\Support\Facts;
-use App\Support\Google\PlacesBudget;
 use App\Support\Permissions\PermissionCatalogue;
 use App\Support\Seo\SeoMeta;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\Http;
 use Inertia\Inertia;
 
 class PlaceController extends Controller
@@ -182,11 +180,19 @@ class PlaceController extends Controller
             'isOwner' => $user !== null && (int) $user->id === (int) $record->user_id,
             'locator' => $locator,
             'nearby' => $directory->nearby((float) $record->lat, (float) $record->lng, 15.0, 6, excludeId: $record->id)
-                ->map(fn (Place $p) => $presenter->publicListItem($p) + ['distance_m' => $p->distance_m])
+                ->map(fn (Place $p) => $presenter->publicListItem($p) + ['distance_m' => (int) $p->distance_m])
                 ->all(),
         ]);
     }
 
+    /**
+     * Every approved place as map pins: a GeoJSON FeatureCollection.
+     *
+     * The body is the GeoJSON document itself (`{type, features}`, RFC 7946),
+     * not the `{data}` envelope: map libraries read it as it is, and wrapping
+     * it while the previous release still reads the bare keys would send
+     * every pin twice.
+     */
     public function mapData(Request $request, PlaceDirectory $directory)
     {
         // 60s of client-side staleness is accepted: moved or moderated pins may linger
@@ -207,66 +213,24 @@ class PlaceController extends Controller
         return Envelope::paginated($directory->search($validated)->through(fn ($p) => $presenter->publicListItem($p)));
     }
 
-    // Google Places text search, proxied so the key stays server side. Results are
-    // biased to the same Syria box the submit form enforces and cached per query.
-    public function geocode(Request $request, PlaceRules $rules, PlacesBudget $budget)
+    /**
+     * Named positions for a typed place name (Google Places text search,
+     * proxied). An empty list when nothing matches or the lookup is not
+     * available.
+     */
+    public function geocode(Request $request, PlaceRules $rules, PlaceGeocoder $geocoder)
     {
         $validated = $request->validate($rules->geocode());
-        $key = config('services.google_places.key');
-        if (! $key) {
-            return Envelope::make([]);
+
+        $response = Envelope::make($geocoder->suggest($validated['q']));
+
+        // Only a remembered answer may sit in the browser for an hour: a
+        // lookup that failed is asked again.
+        if ($geocoder->remembers($validated['q'])) {
+            $response->header('Cache-Control', 'public, max-age=3600');
         }
 
-        // one cache entry per query, not per spelling of it: case and spacing
-        // variants of a query must not each cost a paid call
-        $query = trim((string) preg_replace('/\s+/u', ' ', $validated['q']));
-        $cacheKey = 'places:geo:'.md5(mb_strtolower($query));
-        $suggestions = Cache::get($cacheKey);
-        if ($suggestions === null) {
-            // past the site-wide Google budget the search simply has no suggestions
-            if (! $budget->allow()) {
-                return Envelope::make([]);
-            }
-            try {
-                $response = Http::timeout(5)
-                    ->withHeaders([
-                        'X-Goog-Api-Key' => $key,
-                        'X-Goog-FieldMask' => 'places.displayName,places.formattedAddress,places.location',
-                    ])
-                    ->post('https://places.googleapis.com/v1/places:searchText', [
-                        'textQuery' => $query,
-                        'languageCode' => 'ar',
-                        'regionCode' => Facts::syria()['country_code'],
-                        'locationBias' => ['rectangle' => [
-                            'low' => ['latitude' => (float) PlaceRules::latMin(), 'longitude' => (float) PlaceRules::lngMin()],
-                            'high' => ['latitude' => (float) PlaceRules::latMax(), 'longitude' => (float) PlaceRules::lngMax()],
-                        ]],
-                        'maxResultCount' => 5,
-                    ]);
-            } catch (\Throwable $e) {
-                return Envelope::make([]);
-            }
-            if (! $response->successful()) {
-                // failures are not cached so a transient error does not stick for a day
-                return Envelope::make([]);
-            }
-            // Keep only results with a name and a position, then type each field:
-            // Google's coordinates are numbers, and the contract says so.
-            $suggestions = collect($response->json('places') ?? [])
-                ->filter(fn ($p) => ($p['displayName']['text'] ?? '') !== ''
-                  && isset($p['location']['latitude'], $p['location']['longitude']))
-                ->map(fn ($p) => [
-                    'name' => (string) $p['displayName']['text'],
-                    'address' => (string) ($p['formattedAddress'] ?? ''),
-                    'lat' => (float) $p['location']['latitude'],
-                    'lng' => (float) $p['location']['longitude'],
-                ])
-                ->values()
-                ->all();
-            Cache::put($cacheKey, $suggestions, 86400);
-        }
-
-        return Envelope::make($suggestions)->header('Cache-Control', 'public, max-age=3600');
+        return $response;
     }
 
     public function nearby(Request $request, PlacePresenter $presenter, PlaceRules $rules, PlaceDirectory $directory)
@@ -280,7 +244,7 @@ class PlaceController extends Controller
         $pendingOwnerId = $request->boolean('include_pending') && $user ? (int) $user->id : null;
 
         $places = $directory->nearby((float) $validated['lat'], (float) $validated['lng'], $radiusKm, 20, pendingOwnerId: $pendingOwnerId)
-            ->map(fn ($p) => [...$presenter->publicListItem($p), 'distance_m' => $p->distance_m])
+            ->map(fn ($p) => [...$presenter->publicListItem($p), 'distance_m' => (int) $p->distance_m])
             ->all();
 
         return Envelope::make($places);

@@ -1,4 +1,4 @@
-import { api as client, API_V1 } from '@/Lib/api';
+import { api as client, API_V1, dataOf, type ApiEnvelope } from '@/Lib/api';
 
 /**
  * The hosted-file endpoints the asset manager calls: one page listing (paged by
@@ -15,14 +15,19 @@ export interface R2File {
   url: string;
 }
 
-/** The list answer: one cursor page of files plus the running totals. */
-interface AssetListResponse {
-  success: boolean;
+/** One cursor page of files, with this page's byte total. */
+export interface AssetPage {
   files: R2File[];
   total_size: number;
-  next_cursor?: string | null;
-  has_more?: boolean;
+  next_cursor: string | null;
+  has_more: boolean;
 }
+
+/**
+ * The list answer on the wire: the files as `data` with the cursor in `meta`,
+ * or the flat keys the previous release sends during a deploy (ADR-0003).
+ */
+type AssetListWire = Partial<ApiEnvelope<R2File[], Record<string, never>, Partial<Omit<AssetPage, 'files'>>>> & Partial<AssetPage>;
 
 export interface UploadResult {
   url: string;
@@ -33,17 +38,25 @@ export interface UploadResult {
 const base = `${API_V1}/admin/assets`;
 
 export const assetsApi = {
-  list(params: { refresh?: 0 | 1; cursor?: string }): Promise<AssetListResponse> {
-    return client.get(`${base}/list`, { params });
+  async list(params: { refresh?: 0 | 1; cursor?: string }): Promise<AssetPage> {
+    const res = await client.get<AssetListWire>(`${base}/list`, { params });
+    return {
+      files: res.data ?? res.files ?? [],
+      total_size: res.meta?.total_size ?? res.total_size ?? 0,
+      next_cursor: res.meta?.next_cursor ?? res.next_cursor ?? null,
+      has_more: res.meta?.has_more ?? res.has_more ?? false,
+    };
   },
 
-  upload(file: File, folder: string): Promise<UploadResult> {
+  async upload(file: File, folder: string): Promise<UploadResult> {
     const form = new FormData();
     form.append('file', file);
     form.append('folder', folder);
-    return client.post(`${base}/upload`, form);
+    // dataOf: the previous release answers the bare result during a deploy.
+    return dataOf(await client.post<ApiEnvelope<UploadResult> | UploadResult>(`${base}/upload`, form));
   },
 
+  /** Answers 204 with no body. */
   remove(path: string): Promise<unknown> {
     return client.delete(`${base}/delete`, { path });
   },

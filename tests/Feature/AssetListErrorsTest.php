@@ -44,6 +44,10 @@ it('lists the first page in its usual shape', function () {
 
     $this->actingAs($this->admin)->getJson('/api/v1/admin/assets/list')
         ->assertOk()
+        ->assertJsonPath('data.0.path', 'uploads/a.png')
+        ->assertJsonPath('data.0.folder', 'uploads')
+        ->assertJsonPath('meta', ['next_cursor' => null, 'has_more' => false, 'total_size' => 10])
+        // The previous release's keys; removed with the previous-release keys.
         ->assertJsonPath('success', true)
         ->assertJsonPath('files.0.path', 'uploads/a.png')
         ->assertJsonStructure(['success', 'files', 'next_cursor', 'has_more', 'total_size']);

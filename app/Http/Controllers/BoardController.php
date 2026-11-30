@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Responses\Envelope;
 use App\Services\Account\AccountRules;
 use App\Services\Account\Boards;
 use Illuminate\Http\Request;
@@ -22,10 +23,14 @@ class BoardController extends Controller
   {
     $board = $boards->forUser($request->user()->id);
 
-    return response()->json([
+    // Both null until the user's first save.
+    $state = [
       'document' => $board?->apiDocument(),
       'updated_at' => $board?->updated_at?->toIso8601String(),
-    ]);
+    ];
+
+    // previous: the pre-envelope keys, for one release (ADR-0003)
+    return Envelope::make($state, previous: $state);
   }
 
   public function update(Request $request, Boards $boards)
@@ -47,6 +52,9 @@ class BoardController extends Controller
 
     $board = $boards->save($request->user()->id, $request->input('document'));
 
-    return response()->json(['updated_at' => $board->updated_at->toIso8601String()]);
+    $saved = ['updated_at' => $board->updated_at->toIso8601String()];
+
+    // previous: the pre-envelope keys, for one release (ADR-0003)
+    return Envelope::make($saved, previous: $saved);
   }
 }

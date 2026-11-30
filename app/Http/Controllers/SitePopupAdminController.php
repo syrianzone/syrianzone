@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Controllers\Concerns\AnswersAdminWrites;
+use App\Http\Responses\Envelope;
 use App\Models\SiteSetting;
 use App\Services\Admin\SiteSettingsRules;
 use App\Services\Admin\SiteSettingsService;
@@ -23,7 +24,10 @@ class SitePopupAdminController extends Controller
 
     public function show()
     {
-        return response()->json(SiteSetting::getPopup());
+        $popup = SiteSetting::getPopup();
+
+        // previous: the pre-envelope keys, for one release (ADR-0003)
+        return Envelope::make($popup, previous: $popup);
     }
 
     public function update(Request $request, SiteSettingsService $settings): JsonResponse

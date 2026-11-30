@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Responses\Envelope;
 use App\Services\Admin\AssetLibrary;
 use App\Services\Admin\AssetRules;
 use App\Support\Auth\Actor;
@@ -112,7 +113,7 @@ class AssetUploadController extends Controller
                     'folder'        => $folder,
                     'size'          => (int) ($object['Size'] ?? 0),
                     'last_modified' => isset($object['LastModified'])
-                        ? $object['LastModified']->getTimestamp()
+                        ? (int) $object['LastModified']->getTimestamp()
                         : null,
                     'url'           => $disk->url($path),
                 ];
@@ -143,13 +144,20 @@ class AssetUploadController extends Controller
             return response()->json(['success' => false, 'message' => 'تعذر الوصول إلى مخزن الملفات. حاول مجدداً بعد قليل.'], 503);
         }
 
-        return response()->json([
-            'success'     => true,
-            'files'       => $result['files'],
+        // One cursor page: the files are `data`; where the next page starts
+        // and this page's byte total are `meta`.
+        $meta = [
             'next_cursor' => $result['next_cursor'],
             'has_more'    => $result['has_more'],
-            'total_size'  => array_sum(array_column($result['files'], 'size')),
-        ]);
+            'total_size'  => (int) array_sum(array_column($result['files'], 'size')),
+        ];
+
+        return Envelope::make(
+            $result['files'],
+            meta: $meta,
+            // previous: the pre-envelope keys, for one release (ADR-0003)
+            previous: ['success' => true, 'files' => $result['files']] + $meta,
+        );
     }
 
     public function store(Request $request, AssetLibrary $assets)
@@ -183,13 +191,15 @@ class AssetUploadController extends Controller
 
         $url = $assets->store(Actor::fromRequest($request), $file, $folder, $filename);
 
-        return response()->json([
-            'success'  => true,
+        $stored = [
             'url'      => $url,
             'path'     => $path,
             'filename' => $filename,
-            'size'     => $file->getSize(),
-        ]);
+            'size'     => (int) $file->getSize(),
+        ];
+
+        // previous: the pre-envelope keys, for one release (ADR-0003)
+        return Envelope::make($stored, 201, previous: ['success' => true] + $stored);
     }
 
     public function destroy(Request $request, AssetLibrary $assets)
@@ -207,7 +217,9 @@ class AssetUploadController extends Controller
         }
 
         if ($assets->delete(Actor::fromRequest($request), $path)) {
-            return response()->json(['success' => true, 'message' => 'تم حذف الملف بنجاح']);
+            // No body: neither this release's page nor the previous one
+            // reads anything from a delete's answer.
+            return response()->noContent();
         }
 
         return response()->json(['success' => false, 'message' => 'الملف غير موجود'], 404);

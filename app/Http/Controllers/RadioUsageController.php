@@ -2,10 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Responses\Envelope;
 use App\Services\Account\AccountRules;
 use App\Services\Account\RadioUsage;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 
 /**
  * Quran listening data-usage accounting.
@@ -32,11 +34,12 @@ class RadioUsageController extends Controller
 
         $totals = $usage->add($user, $deltaSeconds, $deltaBytes);
 
-        return response()->json(['status' => 'ok', 'totals' => $totals]);
+        // previous: the pre-envelope keys, for one release (ADR-0003)
+        return Envelope::make($totals, previous: ['status' => 'ok', 'totals' => $totals]);
     }
 
     /** Zero the user's totals. The client clears its own counters alongside. */
-    public function clear(Request $request): JsonResponse
+    public function clear(Request $request): JsonResponse|Response
     {
         $user = $request->user();
         if (! $user) {
@@ -49,9 +52,7 @@ class RadioUsageController extends Controller
         $user->settings = $settings;
         $user->save();
 
-        return response()->json([
-            'status' => 'ok',
-            'totals' => ['bytes' => 0, 'seconds' => 0],
-        ]);
+        // No release of the web app reads a body here.
+        return response()->noContent();
     }
 }

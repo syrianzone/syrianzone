@@ -56,14 +56,17 @@ it('lets a users.ban holder ban and unban', function () {
     $this->actingAs($staff)
         ->patchJson("/api/v1/admin/users/{$target->id}/ban", ['banned' => true])
         ->assertOk()
-        ->assertJsonPath('is_banned', true);
+        ->assertJsonPath('data.id', $target->id)
+        ->assertJsonPath('data.is_banned', true)
+        ->assertJsonPath('meta.message', 'تم حظر المستخدم بنجاح');
 
     expect($target->fresh()->is_banned)->toBeTrue();
 
     $this->actingAs($staff)
         ->patchJson("/api/v1/admin/users/{$target->id}/ban", ['banned' => false])
         ->assertOk()
-        ->assertJsonPath('is_banned', false);
+        ->assertJsonPath('data.is_banned', false)
+        ->assertJsonPath('meta.message', 'تم إلغاء حظر المستخدم');
 
     expect($target->fresh()->is_banned)->toBeFalse();
 });
@@ -76,7 +79,14 @@ it('names the state, so a retried request does not undo the first', function () 
         $this->actingAs($staff)
             ->patchJson("/api/v1/admin/users/{$target->id}/ban", ['banned' => true])
             ->assertOk()
-            ->assertExactJson(['ok' => true, 'is_banned' => true, 'message' => 'تم حظر المستخدم بنجاح']);
+            ->assertExactJson([
+                'data' => ['id' => $target->id, 'is_banned' => true],
+                'meta' => ['message' => 'تم حظر المستخدم بنجاح'],
+                // The previous release's keys; removed with the previous-release keys.
+                'ok' => true,
+                'is_banned' => true,
+                'message' => 'تم حظر المستخدم بنجاح',
+            ]);
     }
 
     expect($target->fresh()->is_banned)->toBeTrue();

@@ -41,7 +41,7 @@ test('/api/v1/transit/pois validates and serves POI search', function () {
 });
 
 test('/api/v1/search/global serves cross-module results', function () {
-    expect($this->getJson('/api/v1/search/global?q=a')->assertOk()->json())
+    expect($this->getJson('/api/v1/search/global?q=a')->assertOk()->json('data'))
         ->toHaveKeys(['routes', 'places', 'phonebook', 'officials', 'govapps', 'govtcvs']);
 });
 
@@ -75,18 +75,18 @@ test('global search returns published government officials by name, alias, and r
     ]);
 
     // Arabic name search
-    $byName = $this->getJson('/api/v1/search/global?q='.urlencode('رواد'))->assertOk()->json();
+    $byName = $this->getJson('/api/v1/search/global?q='.urlencode('رواد'))->assertOk()->json('data');
     expect($byName['govtcvs'])->toHaveCount(1)
         ->and($byName['govtcvs'][0]['slug'])->toBe('ahmad-rawwad-ramadan')
         ->and($byName['govtcvs'][0]['roleTitleAr'])->toBe('وزير الاقتصاد والتجارة الخارجية');
 
     // Folded alias search (without hamza)
-    $byAlias = $this->getJson('/api/v1/search/global?q='.urlencode('احمد رمضان'))->assertOk()->json();
+    $byAlias = $this->getJson('/api/v1/search/global?q='.urlencode('احمد رمضان'))->assertOk()->json('data');
     expect($byAlias['govtcvs'])->toHaveCount(1)
         ->and($byAlias['govtcvs'][0]['slug'])->toBe('ahmad-rawwad-ramadan');
 
     // Role title search
-    $byRole = $this->getJson('/api/v1/search/global?q='.urlencode('وزير الاقتصاد'))->assertOk()->json();
+    $byRole = $this->getJson('/api/v1/search/global?q='.urlencode('وزير الاقتصاد'))->assertOk()->json('data');
     expect($byRole['govtcvs'])->toHaveCount(1)
         ->and($byRole['govtcvs'][0]['slug'])->toBe('ahmad-rawwad-ramadan');
 });
@@ -131,6 +131,8 @@ test('canonical /api/v1/user/settings and /api/v1/account routes work for authen
             'settings' => ['theme' => 'dark', 'language' => 'ar'],
         ])
         ->assertOk()
+        ->assertJsonPath('data.theme', 'dark')
+        // removed with the previous-release keys (ADR-0003)
         ->assertJsonPath('status', 'ok')
         ->assertJsonPath('settings.theme', 'dark');
 
@@ -141,7 +143,7 @@ test('canonical /api/v1/user/settings and /api/v1/account routes work for authen
         ])
         // JSON, not a redirect: the browser would replay the PATCH elsewhere.
         ->assertOk()
-        ->assertJsonPath('user.name', 'Updated Name');
+        ->assertJsonPath('data.name', 'Updated Name');
 
     expect($user->fresh()->name)->toBe('Updated Name');
 });

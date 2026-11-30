@@ -57,7 +57,7 @@ it('answers a saved navigation, merged over the built-in tools, in the documente
 
     // The public read serves the stored navigation in its documented shape.
     $public = $this->getJson('/api/v1/navigation?include_disabled=1')->assertOk();
-    expect($public->json('items.0.id'))->toBe($items[0]['id']);
+    expect($public->json('data.items.0.id'))->toBe($items[0]['id']);
     assertMatchesContract($public, 'GET', '/v1/navigation');
 });
 

@@ -34,7 +34,7 @@ test('an access token issued to our client signs in', function () {
 
     $this->postJson('/api/v1/auth/google/token', ['access_token' => 'tok'])
         ->assertOk()
-        ->assertJsonPath('user.email', 'person@example.com');
+        ->assertJsonPath('data.user.email', 'person@example.com');
 });
 
 test('an access token issued to another app is refused', function () {

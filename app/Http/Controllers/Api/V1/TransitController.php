@@ -64,10 +64,8 @@ class TransitController extends Controller
     {
         $validated = $request->validate(TransitRules::search());
 
+        // An empty query answers both lists empty (TransitNetwork::search).
         $query = $validated['q'] ?? null;
-        if (empty($query)) {
-            return Envelope::make(['routes' => [], 'stops' => []]);
-        }
 
         $cityId = $validated['city_id'] ?? null;
         $cityIds = is_string($cityId) && $cityId !== '' ? City::mapGroup($cityId) : null;

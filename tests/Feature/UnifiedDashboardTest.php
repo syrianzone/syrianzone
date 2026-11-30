@@ -52,7 +52,7 @@ test('deleting user account soft deletes user and delegates polls and routes to 
     // Perform delete account action
     $this->actingAs($admin)
         ->deleteJson('/api/v1/account')
-        ->assertOk();
+        ->assertNoContent();
 
     // Verify user is soft-deleted
     $this->assertSoftDeleted('users', ['id' => $admin->id]);
@@ -76,6 +76,10 @@ test('the web app saves its profile over the session and gets JSON back, not a r
     $this->actingAs($user)
         ->patchJson('/api/v1/account', ['name' => 'جديد', 'email' => $user->email])
         ->assertOk()
+        ->assertJsonPath('data.name', 'جديد')
+        ->assertJsonPath('meta.message', 'تم تحديث الحساب بنجاح')
+        // removed with the previous-release keys (ADR-0003)
+        ->assertJsonPath('ok', true)
         ->assertJsonPath('message', 'تم تحديث الحساب بنجاح')
         ->assertJsonPath('user.name', 'جديد');
 

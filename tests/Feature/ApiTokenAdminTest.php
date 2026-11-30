@@ -71,6 +71,10 @@ test('a superadmin can mint a token and gets the plaintext once', function () {
             'permissions' => ['places.review', 'places.approve'],
         ])
         ->assertCreated()
+        ->assertJsonPath('data.abilities', ['places.review', 'places.approve'])
+        ->assertJsonPath('data.dropped', [])
+        ->assertJsonStructure(['data' => ['plain_text_token', 'abilities', 'dropped', 'expires_at'], 'meta' => ['message']])
+        // The previous release's keys; removed with the previous-release keys.
         ->assertJsonPath('abilities', ['places.review', 'places.approve'])
         ->assertJsonStructure(['plain_text_token', 'abilities', 'dropped', 'message']);
 
@@ -319,6 +323,9 @@ test('a token can be revoked', function () {
     $this->actingAs(User::factory()->superadmin()->create())
         ->deleteJson("/api/v1/admin/api-tokens/{$token->id}")
         ->assertOk()
+        ->assertJsonPath('data', null)
+        ->assertJsonPath('meta', ['message' => 'تم إبطال الرمز «doomed»', 'revoked_count' => 1])
+        // The previous release's keys; removed with the previous-release keys.
         ->assertJsonPath('message', 'تم إبطال الرمز «doomed»');
 
     expect($owner->fresh()->tokens()->count())->toBe(0);
@@ -334,6 +341,9 @@ test('every token for a user can be revoked at once', function () {
     $this->actingAs(User::factory()->superadmin()->create())
         ->deleteJson("/api/v1/admin/users/{$owner->id}/api-tokens")
         ->assertOk()
+        ->assertJsonPath('data', null)
+        ->assertJsonPath('meta', ['message' => 'تم إبطال 3 رمز', 'revoked_count' => 3])
+        // The previous release's keys; removed with the previous-release keys.
         ->assertJsonPath('message', 'تم إبطال 3 رمز');
 
     expect($owner->fresh()->tokens()->count())->toBe(0);

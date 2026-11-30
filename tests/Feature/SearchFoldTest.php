@@ -28,7 +28,7 @@ test('global search finds a hamza alef written without one', function () {
 
     $this->getJson('/api/v1/search/global?q='.urlencode('احمد'))
         ->assertOk()
-        ->assertJsonPath('places.0.name', 'أحمد الشامي');
+        ->assertJsonPath('data.places.0.name', 'أحمد الشامي');
 });
 
 test('global search finds a ta marbuta written as ha', function () {
@@ -36,7 +36,7 @@ test('global search finds a ta marbuta written as ha', function () {
 
     $this->getJson('/api/v1/search/global?q='.urlencode('صلاه'))
         ->assertOk()
-        ->assertJsonPath('places.0.name', 'صلاة الجمعة');
+        ->assertJsonPath('data.places.0.name', 'صلاة الجمعة');
 });
 
 test('global search folds both waw hamza spellings of one word', function () {
@@ -45,7 +45,7 @@ test('global search folds both waw hamza spellings of one word', function () {
     foreach (['مؤسسة', 'موسسه', 'مؤسسه'] as $typed) {
         $response = $this->getJson('/api/v1/search/global?q='.urlencode($typed))->assertOk();
 
-        expect($response->json('govapps.0.nameAr'))->toBe('مؤسسة المياه', "«{$typed}» must find «مؤسسة المياه»");
+        expect($response->json('data.govapps.0.nameAr'))->toBe('مؤسسة المياه', "«{$typed}» must find «مؤسسة المياه»");
     }
 });
 
@@ -66,17 +66,17 @@ test('an unfolded query still finds its row', function () {
     foreach (['الهلال', 'هلال'] as $typed) {
         $this->getJson('/api/v1/search/global?q='.urlencode($typed))
             ->assertOk()
-            ->assertJsonPath('phonebook.0.nameAr', 'الهلال الأحمر');
+            ->assertJsonPath('data.phonebook.0.nameAr', 'الهلال الأحمر');
     }
 
     // An English name and a number are matched raw, as before.
     $this->getJson('/api/v1/search/global?q=Crescent')
         ->assertOk()
-        ->assertJsonPath('phonebook.0.id', 'sarc-damascus');
+        ->assertJsonPath('data.phonebook.0.id', 'sarc-damascus');
 
     $this->getJson('/api/v1/search/global?q=133')
         ->assertOk()
-        ->assertJsonPath('phonebook.0.id', 'sarc-damascus');
+        ->assertJsonPath('data.phonebook.0.id', 'sarc-damascus');
 });
 
 test('the description is searched folded too', function () {
@@ -88,7 +88,7 @@ test('the description is searched folded too', function () {
 
     $this->getJson('/api/v1/search/global?q='.urlencode('مؤسسه'))
         ->assertOk()
-        ->assertJsonPath('officials.0.nameAr', 'وزارة النقل');
+        ->assertJsonPath('data.officials.0.nameAr', 'وزارة النقل');
 });
 
 test('a saved row is searchable immediately', function () {
@@ -137,13 +137,13 @@ test('the backfill folds rows written before the columns existed', function () {
 
     $this->getJson('/api/v1/search/global?q='.urlencode('صلاه'))
         ->assertOk()
-        ->assertJsonPath('places', []);
+        ->assertJsonPath('data.places', []);
 
     expect(SearchFold::backfill('places'))->toBe(1);
 
     $this->getJson('/api/v1/search/global?q='.urlencode('صلاه'))
         ->assertOk()
-        ->assertJsonPath('places.0.name', 'صلاة الجمعة');
+        ->assertJsonPath('data.places.0.name', 'صلاة الجمعة');
 
     // Idempotent: a second run re-folds nothing.
     expect(SearchFold::backfill('places'))->toBe(0)

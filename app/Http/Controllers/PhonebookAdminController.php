@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Controllers\Concerns\AnswersAdminWrites;
 use App\Services\Directories\DirectorySuggestionService;
 use App\Services\Phonebook\PhonebookDirectoryService;
+use App\Services\Phonebook\PhonebookPresenter;
 use App\Services\Phonebook\PhonebookRules;
 use App\Support\Auth\Actor;
 use Illuminate\Http\JsonResponse;
@@ -23,7 +24,12 @@ class PhonebookAdminController extends Controller
 {
     use AnswersAdminWrites;
 
-    public function __construct(private readonly PhonebookDirectoryService $directory) {}
+    // Writes answer the presenter's shape, the one the agent tools return for
+    // the same record, not the raw model.
+    public function __construct(
+        private readonly PhonebookDirectoryService $directory,
+        private readonly PhonebookPresenter $presenter,
+    ) {}
 
     public function renderIndex()
     {
@@ -40,14 +46,18 @@ class PhonebookAdminController extends Controller
 
         // fresh(): the row as stored, with the columns this request left to
         // their database defaults (icon).
-        return $this->done('تم إضافة الفئة بنجاح', $this->directory->createCategory(Actor::fromRequest($request), $validated)->fresh(), 201);
+        $category = $this->directory->createCategory(Actor::fromRequest($request), $validated);
+
+        return $this->done('تم إضافة الفئة بنجاح', $this->presenter->category($category->fresh() ?? $category), 201);
     }
 
     public function updateCategory(Request $request, string $id): JsonResponse
     {
         $validated = $request->validate(PhonebookRules::updateCategory());
 
-        return $this->done('تم تحديث الفئة بنجاح', $this->directory->updateCategory(Actor::fromRequest($request), $id, $validated));
+        $category = $this->directory->updateCategory(Actor::fromRequest($request), $id, $validated);
+
+        return $this->done('تم تحديث الفئة بنجاح', $this->presenter->category($category));
     }
 
     public function destroyCategory(Request $request, string $id): JsonResponse
@@ -62,7 +72,9 @@ class PhonebookAdminController extends Controller
         $validated = $request->validate(PhonebookRules::storeEntry());
 
         // fresh(): the row as stored, defaults included.
-        return $this->done('تم إضافة الرقم بنجاح', $this->directory->createEntry(Actor::fromRequest($request), $validated)->fresh(), 201);
+        $entry = $this->directory->createEntry(Actor::fromRequest($request), $validated);
+
+        return $this->done('تم إضافة الرقم بنجاح', $this->presenter->entry($entry->fresh() ?? $entry), 201);
     }
 
     /**
@@ -72,14 +84,16 @@ class PhonebookAdminController extends Controller
     {
         $validated = $request->validate(PhonebookRules::updateEntry());
 
-        return $this->done('تم تحديث البيانات بنجاح', $this->directory->updateEntry(Actor::fromRequest($request), $id, $validated));
+        $entry = $this->directory->updateEntry(Actor::fromRequest($request), $id, $validated);
+
+        return $this->done('تم تحديث البيانات بنجاح', $this->presenter->entry($entry));
     }
 
     public function toggleEntryActive(Request $request, string $id): JsonResponse
     {
         $entry = $this->directory->toggleEntryActive(Actor::fromRequest($request), $id);
 
-        return $this->done($entry->is_active ? 'تم إظهار الرقم بنجاح' : 'تم إخفاء الرقم بنجاح', $entry);
+        return $this->done($entry->is_active ? 'تم إظهار الرقم بنجاح' : 'تم إخفاء الرقم بنجاح', $this->presenter->entry($entry));
     }
 
     public function destroyEntry(Request $request, string $id): JsonResponse

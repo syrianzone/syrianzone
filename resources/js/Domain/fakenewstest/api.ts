@@ -1,27 +1,37 @@
-import { api, API_V1 } from '@/Lib/api';
+import { api, API_V1, dataOf, type ApiEnvelope } from '@/Lib/api';
 import type { FakeNewsStats } from './types';
 
-export interface FakeNewsMutationResponse {
-  ok: boolean;
-  stats: FakeNewsStats;
+/**
+ * The game's counters, read from `data`. The bare shapes the previous release
+ * answers (`{claims, ...}` for the read, `{ok, stats}` for a write) are still
+ * accepted for one release: during a deploy either release may answer.
+ */
+type StatsResponse = ApiEnvelope<FakeNewsStats> | FakeNewsStats;
+type MutationResponse = ApiEnvelope<FakeNewsStats> | { ok: boolean; stats: FakeNewsStats };
+
+function statsOfMutation(res: MutationResponse): FakeNewsStats {
+  return 'data' in res ? res.data : res.stats;
 }
 
-export function fetchFakeNewsStats(signal?: AbortSignal): Promise<FakeNewsStats> {
-  return api.get<FakeNewsStats>(`${API_V1}/fakenews/stats`, { signal });
+export async function fetchFakeNewsStats(signal?: AbortSignal): Promise<FakeNewsStats> {
+  return dataOf(await api.get<StatsResponse>(`${API_V1}/fakenews/stats`, { signal }));
 }
 
-export function recordFakeNewsAnswer(
-  claimId: string,
-  answer: boolean,
-): Promise<FakeNewsMutationResponse> {
-  return api.post<FakeNewsMutationResponse>(`${API_V1}/fakenews/answer`, {
-    claim_id: claimId,
-    answer,
-  });
+/** Counts one answer; resolves with the refreshed counters. */
+export async function recordFakeNewsAnswer(claimId: string, answer: boolean): Promise<FakeNewsStats> {
+  return statsOfMutation(
+    await api.post<MutationResponse>(`${API_V1}/fakenews/answer`, {
+      claim_id: claimId,
+      answer,
+    }),
+  );
 }
 
-export function recordFakeNewsResult(score: number): Promise<FakeNewsMutationResponse> {
-  return api.post<FakeNewsMutationResponse>(`${API_V1}/fakenews/result`, {
-    score,
-  });
+/** Counts one finished round; resolves with the refreshed counters. */
+export async function recordFakeNewsResult(score: number): Promise<FakeNewsStats> {
+  return statsOfMutation(
+    await api.post<MutationResponse>(`${API_V1}/fakenews/result`, {
+      score,
+    }),
+  );
 }

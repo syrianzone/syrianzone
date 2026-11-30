@@ -28,6 +28,8 @@ test('the board page is public', function () {
 test('a user with no board reads a null document', function () {
   $response = $this->actingAs(User::factory()->create())->getJson('/api/v1/board')
     ->assertOk()
+    ->assertJsonPath('data', ['document' => null, 'updated_at' => null])
+    // removed with the previous-release keys (ADR-0003)
     ->assertJsonPath('document', null)
     ->assertJsonPath('updated_at', null);
   assertMatchesContract($response, 'GET', '/v1/board');
@@ -36,7 +38,10 @@ test('a user with no board reads a null document', function () {
 test('put creates then updates a single row', function () {
   $user = User::factory()->create();
 
-  $this->actingAs($user)->putJson('/api/v1/board', ['document' => boardDoc()])->assertOk();
+  $saved = $this->actingAs($user)->putJson('/api/v1/board', ['document' => boardDoc()])->assertOk();
+  expect($saved->json('data.updated_at'))->toBeString()
+    // removed with the previous-release keys (ADR-0003)
+    ->and($saved->json('updated_at'))->toBe($saved->json('data.updated_at'));
   $this->assertDatabaseCount('boards', 1);
 
   $this->actingAs($user)->putJson('/api/v1/board', ['document' => boardDoc([
@@ -45,8 +50,10 @@ test('put creates then updates a single row', function () {
 
   $this->assertDatabaseCount('boards', 1);
   $this->actingAs($user)->getJson('/api/v1/board')
-    ->assertJsonPath('document.dashboards.0.widgets.0.d', 'notes')
-    ->assertJsonPath('document.dashboards.0.widgets.0.c.text', 'مرحبا');
+    ->assertJsonPath('data.document.dashboards.0.widgets.0.d', 'notes')
+    ->assertJsonPath('data.document.dashboards.0.widgets.0.c.text', 'مرحبا')
+    // removed with the previous-release keys (ADR-0003)
+    ->assertJsonPath('document.dashboards.0.widgets.0.d', 'notes');
 });
 
 // Forward compatibility: a widget added on a newer client must survive a
@@ -59,8 +66,8 @@ test('an unknown widget id round-trips verbatim', function () {
   ])])->assertOk();
 
   $this->actingAs($user)->getJson('/api/v1/board')
-    ->assertJsonPath('document.dashboards.0.widgets.0.d', 'not-a-real-widget')
-    ->assertJsonPath('document.dashboards.0.widgets.0.c.weird', true);
+    ->assertJsonPath('data.document.dashboards.0.widgets.0.d', 'not-a-real-widget')
+    ->assertJsonPath('data.document.dashboards.0.widgets.0.c.weird', true);
 });
 
 test('boards are scoped to their owner', function () {
@@ -68,7 +75,7 @@ test('boards are scoped to their owner', function () {
   $theirs = User::factory()->create();
   Board::factory()->create(['user_id' => $theirs->id]);
 
-  $this->actingAs($mine)->getJson('/api/v1/board')->assertJsonPath('document', null);
+  $this->actingAs($mine)->getJson('/api/v1/board')->assertJsonPath('data.document', null);
 });
 
 test('rejects a document over the size cap', function () {
@@ -158,6 +165,6 @@ test('a stored board answers its documented shape, a widget with no settings inc
 
   // PHP stores the empty `{}` as `[]`; it must still go out as an object.
   expect($response->getContent())->toContain('"c":{}')
-    ->and($response->json('document.dashboards.0.widgets.1.c'))->toBe(['text' => 'مرحبا', 'pinned' => ['x', 'y']]);
+    ->and($response->json('data.document.dashboards.0.widgets.1.c'))->toBe(['text' => 'مرحبا', 'pinned' => ['x', 'y']]);
   assertMatchesContract($response, 'GET', '/v1/board');
 });

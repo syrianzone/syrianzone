@@ -44,8 +44,10 @@ it('enforces capability-scoped moderator access on the incoming suggestions over
         ->getJson('/api/v1/admin/suggestions/overview')
         ->assertOk();
 
-    expect(collect($response->json('sections'))->pluck('id')->all())
-        ->toBe(['phonebook']);
+    expect(collect($response->json('data.sections'))->pluck('id')->all())
+        ->toBe(['phonebook'])
+        // The previous release's key; removed with the previous-release keys.
+        ->and(collect($response->json('sections'))->pluck('id')->all())->toBe(['phonebook']);
 });
 
 it('aggregates incoming pending suggestions, submissions, reports, and drafts from all sections for superadmins', function () {
@@ -172,8 +174,17 @@ it('aggregates incoming pending suggestions, submissions, reports, and drafts fr
         ->getJson('/api/v1/admin/suggestions/overview')
         ->assertOk();
 
-    $sections = collect($response->json('sections'))->keyBy('id');
+    assertMatchesContract($response, 'GET', '/v1/admin/suggestions/overview');
+
+    // The previous release's keys, beside `data`; removed with the previous-release keys.
     expect($response->json('total_pending'))->toBe(10)
+        ->and($response->json('items'))->toHaveCount(10)
+        ->and($response->json('sections'))->toHaveCount(7)
+        ->and($response->json('generated_at'))->toBe($response->json('data.generated_at'));
+
+    $sections = collect($response->json('data.sections'))->keyBy('id');
+    expect($response->json('data.total_pending'))->toBe(10)
+        ->and($response->json('data.items'))->toHaveCount(10)
         ->and($sections['govtcvs']['pending_count'])->toBe(1)
         ->and($sections['syofficial']['pending_count'])->toBe(1)
         ->and($sections['govapps']['pending_count'])->toBe(1)

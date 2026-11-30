@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Responses\Envelope;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
@@ -48,7 +49,7 @@ class AppIconController extends Controller
                 return $data['results'][0]['artworkUrl512'] ?? $data['results'][0]['artworkUrl100'] ?? null;
             });
 
-            return response()->json(['icon' => $icon]);
+            return $this->found($icon);
         }
 
         if ($store === 'play') {
@@ -86,13 +87,20 @@ class AppIconController extends Controller
                 return null;
             });
 
-            return response()->json(['icon' => $icon]);
+            return $this->found($icon);
         }
 
         return response()->json([
             'message' => 'المتجر غير مدعوم.',
             'icon' => null,
         ], 400);
+    }
+
+    /** The icon's URL as `data.icon`, null when the store has no such listing. */
+    private function found(?string $icon): JsonResponse
+    {
+        // previous: the pre-envelope keys, for one release (ADR-0003)
+        return Envelope::make(['icon' => $icon], previous: ['icon' => $icon]);
     }
 
     /**

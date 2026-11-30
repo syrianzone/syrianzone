@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Responses\Envelope;
 use App\Models\User;
 use App\Services\Users\ApiTokens;
 use App\Services\Users\UserAdminService;
@@ -11,6 +12,7 @@ use App\Support\Agents\InvalidTokenAbilities;
 use App\Support\Agents\TokenAbilities;
 use App\Support\Agents\TokenIssuer;
 use App\Support\Permissions\PermissionCatalogue;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Validation\ValidationException;
@@ -118,15 +120,14 @@ class ApiTokenAdminController extends Controller
             ], 422);
         }
 
-        return response()->json([
-            'plain_text_token' => $issued['token']->plainTextToken,
-            'abilities' => $issued['abilities'],
-            'dropped' => $issued['dropped'],
-            'expires_at' => $issued['token']->accessToken->expires_at?->toIso8601String(),
-            'message' => $issued['dropped'] === []
-                ? 'تم إنشاء الرمز. انسخه الآن — لن يظهر مرة أخرى.'
-                : 'تم إنشاء الرمز. تم تجاهل: '.implode('، ', $issued['dropped']).' (لا يملكها المستخدم).',
-        ], 201);
+        $message = $issued['dropped'] === []
+            ? 'تم إنشاء الرمز. انسخه الآن — لن يظهر مرة أخرى.'
+            : 'تم إنشاء الرمز. تم تجاهل: '.implode('، ', $issued['dropped']).' (لا يملكها المستخدم).';
+
+        $minted = $this->tokens->minted($issued);
+
+        // previous: the pre-envelope keys, for one release (ADR-0003)
+        return Envelope::make($minted, 201, meta: ['message' => $message], previous: $minted + ['message' => $message]);
     }
 
     public function destroy(Request $request, int $id)
@@ -145,7 +146,7 @@ class ApiTokenAdminController extends Controller
         $name = $token->name;
         $token->delete();
 
-        return response()->json(['message' => "تم إبطال الرمز «{$name}»"]);
+        return $this->revoked("تم إبطال الرمز «{$name}»", 1);
     }
 
     /**
@@ -156,9 +157,23 @@ class ApiTokenAdminController extends Controller
     {
         $user = $users->findOrFail($userId);
 
-        $count = app(TokenIssuer::class)->revokeAllFor($user);
+        $count = (int) app(TokenIssuer::class)->revokeAllFor($user);
 
-        return response()->json(['message' => "تم إبطال {$count} رمز"]);
+        return $this->revoked("تم إبطال {$count} رمز", $count);
+    }
+
+    /**
+     * A revocation's answer: nothing is left to return, so `data` is null;
+     * `meta` says how many tokens went and carries the confirmation.
+     */
+    private function revoked(string $message, int $count): JsonResponse
+    {
+        return Envelope::make(
+            null,
+            meta: ['message' => $message, 'revoked_count' => $count],
+            // previous: the pre-envelope keys, for one release (ADR-0003)
+            previous: ['message' => $message],
+        );
     }
 
     /**

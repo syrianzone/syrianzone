@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Responses\Envelope;
+use App\Models\DirectorySuggestion;
 use App\Services\Directories\DirectorySuggestionRules;
 use App\Services\Directories\DirectorySuggestionService;
 use App\Support\Auth\Actor;
@@ -22,7 +24,15 @@ class DirectorySuggestionAdminController extends Controller
         $module = (string) $request->route('module');
         $status = (string) $request->query('status', 'pending');
 
-        return response()->json($this->service->listForAdmin($module, $status));
+        $queue = $this->service->listForAdmin($module, $status);
+
+        // The suggestions are `data`; the module's counts by status are `meta`.
+        return Envelope::make(
+            $queue['suggestions'],
+            meta: ['counts' => $queue['counts']],
+            // previous: the pre-envelope keys, for one release (ADR-0003)
+            previous: $queue,
+        );
     }
 
     public function accept(Request $request, int $id): JsonResponse
@@ -38,10 +48,7 @@ class DirectorySuggestionAdminController extends Controller
             $validated['resolution_note'] ?? null,
         );
 
-        return response()->json([
-            'suggestion' => $this->service->present($suggestion),
-            'message' => 'تم اعتماد الاقتراح ووضع علامة تمت المعالجة.',
-        ]);
+        return $this->reviewed($suggestion, 'تم اعتماد الاقتراح ووضع علامة تمت المعالجة.');
     }
 
     public function dismiss(Request $request, int $id): JsonResponse
@@ -57,9 +64,22 @@ class DirectorySuggestionAdminController extends Controller
             $validated['resolution_note'] ?? null,
         );
 
-        return response()->json([
-            'suggestion' => $this->service->present($suggestion),
-            'message' => 'تم إهمال الاقتراح.',
-        ]);
+        return $this->reviewed($suggestion, 'تم إهمال الاقتراح.');
+    }
+
+    /**
+     * A review's answer: the suggestion as it now stands is `data`, the
+     * confirmation `meta.message`.
+     */
+    private function reviewed(DirectorySuggestion $suggestion, string $message): JsonResponse
+    {
+        $presented = $this->service->present($suggestion);
+
+        return Envelope::make(
+            $presented,
+            meta: ['message' => $message],
+            // previous: the pre-envelope keys, for one release (ADR-0003)
+            previous: ['suggestion' => $presented, 'message' => $message],
+        );
     }
 }

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Responses\Envelope;
 use App\Services\Account\AccountRules;
 use App\Services\Account\QuranBookmarks;
 use Illuminate\Http\Request;
@@ -13,18 +14,24 @@ class QuranBookmarkController extends Controller
   // unique(user,surah,ayah), session + CSRF (lives in web.php auth group).
   public function index(Request $request, QuranBookmarks $bookmarks)
   {
-    $bookmarks = $bookmarks->forUser($request->user()->id);
+    $list = $bookmarks->listFor($request->user()->id);
 
-    return response()->json(['bookmarks' => $bookmarks]);
+    // previous: the pre-envelope keys, for one release (ADR-0003)
+    return Envelope::make($list, previous: ['bookmarks' => $list]);
   }
 
   public function store(Request $request, QuranBookmarks $bookmarks)
   {
     $validated = $request->validate(AccountRules::quranBookmark());
 
-    $bookmarks->save($request->user()->id, $validated);
+    $bookmark = $bookmarks->save($request->user()->id, $validated);
 
-    return response()->json(['saved' => true, 'surah' => $validated['surah'], 'ayah' => $validated['ayah']]);
+    return Envelope::make(
+      $bookmark,
+      status: 201,
+      // previous: the pre-envelope keys, for one release (ADR-0003)
+      previous: ['saved' => true, 'surah' => $validated['surah'], 'ayah' => $validated['ayah']],
+    );
   }
 
   public function destroy(Request $request, QuranBookmarks $bookmarks, int $surah, int $ayah)
@@ -35,6 +42,7 @@ class QuranBookmarkController extends Controller
 
     $bookmarks->remove($request->user()->id, $surah, $ayah);
 
-    return response()->json(['saved' => false, 'surah' => $surah, 'ayah' => $ayah]);
+    // No release of the web app reads a body here.
+    return response()->noContent();
   }
 }

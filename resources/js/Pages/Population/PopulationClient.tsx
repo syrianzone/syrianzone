@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo, useRef, lazy, Suspense } from 'react';
 import { Link } from '@inertiajs/react';
-import { api as client, apiErrorMessage, API_V1 } from '@/Lib/api';
+import { api as client, apiErrorMessage, API_V1, dataOf, type ApiEnvelope } from '@/Lib/api';
 import { PopulationGroups, DATA_TYPES, DATA_TYPE_CONFIG, RainfallData, DataSource } from './types';
 import {
     Layers, Info, ChevronLeft, ChevronRight, X, BarChart3, CheckSquare, Square, ExternalLink,
@@ -13,6 +13,11 @@ import { buildLegend } from './utils/color-calculator';
 import { useIsMobile } from '@/Lib/useIsMobile';
 import { notify } from '@/Lib/notify';
 import { weatherDescriptionAr } from '@/Domain/weather/weather';
+
+/** `GET /atlas`: demographic figures by source, and rainfall by year. */
+type AtlasMasterData = { groups: PopulationGroups; rainfall_data: RainfallData };
+/** `GET /atlas/environment`: the report the environmental layer reads. */
+type EnvironmentalData = { cities: Record<string, unknown> };
 
 type DataType = typeof DATA_TYPES[keyof typeof DATA_TYPES];
 
@@ -146,13 +151,16 @@ export default function PopulationClient({
 
         // The climate report only feeds the environmental layer: fetch it in
         // parallel and let the atlas render as soon as the master data lands.
-        client.get(`${API_V1}/atlas/environment`)
-            .then(data => { if (active) setEnvironmentalData(data); })
+        // `dataOf`: during a deploy the previous release may still answer the
+        // bare report, without `data`.
+        client.get<ApiEnvelope<EnvironmentalData> | EnvironmentalData>(`${API_V1}/atlas/environment`)
+            .then(res => { if (active) setEnvironmentalData(dataOf(res)); })
             .catch(err => { if (active) notify.error(apiErrorMessage(err, 'تعذّر تحميل البيانات البيئية')); });
 
-        client.get<{ groups: PopulationGroups; rainfall_data: RainfallData }>(`${API_V1}/atlas`)
-            .then(masterData => {
+        client.get<ApiEnvelope<AtlasMasterData> | AtlasMasterData>(`${API_V1}/atlas`)
+            .then(res => {
                 if (!active) return;
+                const masterData = dataOf(res);
                 setLivePopulationData(masterData.groups);
                 setRainfallData(masterData.rainfall_data);
             })

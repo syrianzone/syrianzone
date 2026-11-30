@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Responses\Envelope;
 use App\Services\Admin\IncomingSuggestionsOverviewService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -40,6 +41,9 @@ class IncomingSuggestionsAdminController extends Controller
             abort(403);
         }
 
-        return response()->json($this->overview->overviewFor($user));
+        $overview = $this->overview->overviewFor($user);
+
+        // previous: the pre-envelope keys, for one release (ADR-0003)
+        return Envelope::make($overview, previous: $overview);
     }
 }

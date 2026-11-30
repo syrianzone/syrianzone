@@ -36,7 +36,11 @@ test('GET /games/fakenews renders the Inertia page with initialStats', function 
 test('GET /api/v1/fakenews/stats returns empty snapshot with all 32 claims and scores 0..12', function () {
     $response = $this->getJson('/api/v1/fakenews/stats')->assertOk();
 
-    $data = $response->json();
+    $data = $response->json('data');
+
+    // the pre-envelope keys: removed with the previous-release keys
+    expect($response->json('claims'))->toBe($data['claims'])
+        ->and($response->json('scores'))->toBe($data['scores']);
 
     expect(array_keys($data['claims']))->toBe(EXPECTED_CLAIM_IDS);
     foreach (EXPECTED_CLAIM_IDS as $claimId) {
@@ -51,7 +55,7 @@ test('GET /api/v1/fakenews/stats returns empty snapshot with all 32 claims and s
     expect($data['scores'])->toBe($expectedScores)
         ->and($data['total_runs'])->toBe(0)
         ->and($data['average_score'])->toBeNull()
-        ->and($response->getContent())->toContain('"scores":{"0":0');
+        ->and($response->getContent())->toContain('"data":{"claims":{"s01":')->toContain('"scores":{"0":0');
 });
 
 test('POST /api/v1/fakenews/answer increments true and false counters and rejects unknown claim ids', function () {
@@ -60,25 +64,27 @@ test('POST /api/v1/fakenews/answer increments true and false counters and reject
         'answer' => true,
     ])
         ->assertOk()
+        ->assertJsonPath('data.claims.s01.true', 1)
+        // the pre-envelope keys: removed with the previous-release keys
         ->assertJsonPath('ok', true)
         ->assertJsonPath('stats.claims.s01.true', 1)
-        ->assertJsonPath('stats.claims.s01.false', 0);
+        ->assertJsonPath('data.claims.s01.false', 0);
 
     $this->postJson('/api/v1/fakenews/answer', [
         'claim_id' => 's01',
         'answer' => true,
     ])
         ->assertOk()
-        ->assertJsonPath('stats.claims.s01.true', 2)
-        ->assertJsonPath('stats.claims.s01.false', 0);
+        ->assertJsonPath('data.claims.s01.true', 2)
+        ->assertJsonPath('data.claims.s01.false', 0);
 
     $this->postJson('/api/v1/fakenews/answer', [
         'claim_id' => 's01',
         'answer' => false,
     ])
         ->assertOk()
-        ->assertJsonPath('stats.claims.s01.true', 2)
-        ->assertJsonPath('stats.claims.s01.false', 1);
+        ->assertJsonPath('data.claims.s01.true', 2)
+        ->assertJsonPath('data.claims.s01.false', 1);
 
     $this->postJson('/api/v1/fakenews/answer', [
         'claim_id' => 'unknown-id',
@@ -95,21 +101,21 @@ test('POST /api/v1/fakenews/result increments score bucket, computes total_runs 
     $this->postJson('/api/v1/fakenews/result', ['score' => 8])
         ->assertOk()
         ->assertJsonPath('ok', true)
-        ->assertJsonPath('stats.scores.8', 1)
-        ->assertJsonPath('stats.total_runs', 1)
-        ->assertJsonPath('stats.average_score', 8);
+        ->assertJsonPath('data.scores.8', 1)
+        ->assertJsonPath('data.total_runs', 1)
+        ->assertJsonPath('data.average_score', 8);
 
     $this->postJson('/api/v1/fakenews/result', ['score' => 9])
         ->assertOk()
-        ->assertJsonPath('stats.scores.9', 1)
-        ->assertJsonPath('stats.total_runs', 2)
-        ->assertJsonPath('stats.average_score', 8.5);
+        ->assertJsonPath('data.scores.9', 1)
+        ->assertJsonPath('data.total_runs', 2)
+        ->assertJsonPath('data.average_score', 8.5);
 
     $this->postJson('/api/v1/fakenews/result', ['score' => 9])
         ->assertOk()
-        ->assertJsonPath('stats.scores.9', 2)
-        ->assertJsonPath('stats.total_runs', 3)
-        ->assertJsonPath('stats.average_score', 8.67);
+        ->assertJsonPath('data.scores.9', 2)
+        ->assertJsonPath('data.total_runs', 3)
+        ->assertJsonPath('data.average_score', 8.67);
 
     $this->postJson('/api/v1/fakenews/result', ['score' => -1])->assertStatus(422);
     $this->postJson('/api/v1/fakenews/result', ['score' => 13])->assertStatus(422);
@@ -132,14 +138,14 @@ test('stats tables store no user_id or identifying columns even when actingAs a 
             'answer' => false,
         ])
         ->assertOk()
-        ->assertJsonPath('stats.claims.s18.false', 1);
+        ->assertJsonPath('data.claims.s18.false', 1);
 
     $this->actingAs($user)
         ->postJson('/api/v1/fakenews/result', ['score' => 12])
         ->assertOk()
-        ->assertJsonPath('stats.scores.12', 1)
-        ->assertJsonPath('stats.total_runs', 1)
-        ->assertJsonPath('stats.average_score', 12);
+        ->assertJsonPath('data.scores.12', 1)
+        ->assertJsonPath('data.total_runs', 1)
+        ->assertJsonPath('data.average_score', 12);
 
     expect(DB::table('fake_news_claim_stats')->get()->all())
         ->toHaveCount(1);

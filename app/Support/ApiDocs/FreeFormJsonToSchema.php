@@ -17,8 +17,11 @@ final class FreeFormJsonToSchema extends TypeToSchemaExtension
 {
     public function shouldHandle(Type $type): bool
     {
-        // A docblock name keeps its leading backslash.
-        return $type instanceof InferredObjectType && ltrim($type->name, '\\') === FreeFormJson::class;
+        // A docblock name keeps its leading backslash. Pint shortens it to the
+        // imported name in a file it formats, and a documented shape is read
+        // without resolving imports, so the short name counts too.
+        return $type instanceof InferredObjectType
+            && in_array(ltrim($type->name, '\\'), [FreeFormJson::class, class_basename(FreeFormJson::class)], true);
     }
 
     public function toSchema(Type $type): ObjectType

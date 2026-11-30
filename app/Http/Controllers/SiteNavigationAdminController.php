@@ -29,7 +29,7 @@ class SiteNavigationAdminController extends Controller
     /**
      * The site navigation: the sections and tools, their order and grouping.
      *
-     * @response array{navbarTopCount: int, useSeparateNavbarOrder: bool, navbarOrder: list<string>, groups: list<array{id: string, title: string}>, items: list<array{id: string, title: string, subtitle: string, text: string, href: string, type: string, target: string, iconKey: string|null, iconUrl: string|null, iconUrlDark: string|null, image: string|null, imageDark: string|null, group: string|null, groupOrder: int|null, isFlag: bool, external: bool, isInternal: bool, enabled: bool, showOnHome: bool, showInNavbar: bool, surfaces: list<string>, subCategories: list<array{id: string, title: string, subtitle: string, href: string, type: 'native'|'web'|'external', target: string, iconKey: string|null, iconUrl: string|null, iconUrlDark: string|null}>, sortOrder: int, isCustom: bool}>, version: int}
+     * @response array{data: array{navbarTopCount: int, useSeparateNavbarOrder: bool, navbarOrder: list<string>, groups: list<array{id: string, title: string}>, items: list<array{id: string, title: string, subtitle: string, text: string, href: string, type: string, target: string, iconKey: string|null, iconUrl: string|null, iconUrlDark: string|null, image: string|null, imageDark: string|null, group: string|null, groupOrder: int|null, isFlag: bool, external: bool, isInternal: bool, enabled: bool, showOnHome: bool, showInNavbar: bool, surfaces: list<string>, subCategories: list<array{id: string, title: string, subtitle: string, href: string, type: 'native'|'web'|'external', target: string, iconKey: string|null, iconUrl: string|null, iconUrlDark: string|null}>, sortOrder: int, isCustom: bool}>, version: int}}
      */
     public function show(Request $request)
     {
@@ -54,7 +54,10 @@ class SiteNavigationAdminController extends Controller
             return true;
         }));
 
-        $response = response()->json([
+        // No `previous` keys: no page of the previous web release calls this
+        // (the site reads its navigation from Inertia props), and repeating
+        // the list would double a 44 KB body.
+        $response = Envelope::make([
             'navbarTopCount' => $navigation['navbarTopCount'],
             'useSeparateNavbarOrder' => $navigation['useSeparateNavbarOrder'],
             'navbarOrder' => $navigation['navbarOrder'],

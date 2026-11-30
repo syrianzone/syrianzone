@@ -351,7 +351,14 @@ function hasUntypedSchema(mixed $schema, array $spec, array &$seen = []): bool
         }
         $seen[$schema['$ref']] = true;
 
-        return hasUntypedSchema(contractResolve($schema), $spec, $seen);
+        // Resolved in the spec that was passed in, not the committed one.
+        $target = array_reduce(
+            explode('/', substr($schema['$ref'], 2)),
+            fn (mixed $at, string $key) => is_array($at) ? ($at[$key] ?? null) : null,
+            $spec,
+        );
+
+        return hasUntypedSchema($target, $spec, $seen);
     }
 
     foreach (['anyOf', 'oneOf', 'allOf'] as $keyword) {
@@ -452,15 +459,17 @@ it('finds every way a schema can be untyped', function (array $schema, bool $unt
 ]);
 
 it('follows $ref into the shared component schemas', function () {
-    $refs = collect(contractSpec()['components']['schemas'] ?? [])->keys()
-        ->filter(fn (string $name) => hasUntypedSchema(contractSpec()['components']['schemas'][$name], contractSpec()));
-
     // A component with an untyped part makes any response that points at it untyped.
-    $name = $refs->first();
-    expect($name)->not->toBeNull();
+    $spec = ['components' => ['schemas' => [
+        'Loose' => ['type' => 'object', 'properties' => ['settings' => ['type' => 'object']]],
+        'Typed' => ['type' => 'object', 'properties' => ['id' => ['type' => 'integer']]],
+    ]]];
 
     $seen = [];
-    expect(hasUntypedSchema(['$ref' => "#/components/schemas/{$name}"], contractSpec(), $seen))->toBeTrue();
+    expect(hasUntypedSchema(['$ref' => '#/components/schemas/Loose'], $spec, $seen))->toBeTrue();
+
+    $seen = [];
+    expect(hasUntypedSchema(['$ref' => '#/components/schemas/Typed'], $spec, $seen))->toBeFalse();
 });
 
 it('documents a type for every public response', function () {

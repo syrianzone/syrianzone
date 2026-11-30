@@ -41,7 +41,7 @@ test('user can upload an avatar', function () {
   $path = $files[0];
   expect($path)->toEndWith('.webp');
 
-  $url = $response->json('avatar_url');
+  $url = $response->json('data.avatar_url');
   // Local disks resolve to a root-relative path (immune to APP_URL config)
   expect($url)->toBe('/storage/' . $path);
   expect($user->fresh()->avatar_url)->toBe($url);
@@ -77,7 +77,7 @@ test('a google-hosted old avatar url is left alone, only the row is updated', fu
     'avatar' => UploadedFile::fake()->image('a.jpg', 300, 300),
   ])->assertOk();
 
-  expect($user->fresh()->avatar_url)->toBe($response->json('avatar_url'));
+  expect($user->fresh()->avatar_url)->toBe($response->json('data.avatar_url'));
   expect(Storage::disk('public')->files("avatars/{$user->id}"))->toHaveCount(1);
 });
 

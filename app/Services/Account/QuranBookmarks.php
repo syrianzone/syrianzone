@@ -25,16 +25,42 @@ class QuranBookmarks
     }
 
     /**
+     * The user's bookmarks as the API answers them.
+     *
+     * @return list<array{surah: int, ayah: int, page: int, juz: int, created_at: string|null}>
+     */
+    public function listFor(int $userId): array
+    {
+        return $this->forUser($userId)->map(fn (QuranBookmark $bookmark) => self::present($bookmark))->values()->all();
+    }
+
+    /**
      * Bookmarks an ayah, or updates the page and juz of an existing bookmark.
      *
      * @param  array{surah: int|string, ayah: int|string, page: int|string, juz: int|string}  $bookmark
+     * @return array{surah: int, ayah: int, page: int, juz: int, created_at: string|null}
      */
-    public function save(int $userId, array $bookmark): void
+    public function save(int $userId, array $bookmark): array
     {
-        QuranBookmark::updateOrCreate(
+        return self::present(QuranBookmark::updateOrCreate(
             ['user_id' => $userId, 'surah' => $bookmark['surah'], 'ayah' => $bookmark['ayah']],
             ['page' => $bookmark['page'], 'juz' => $bookmark['juz']],
-        );
+        ));
+    }
+
+    /**
+     * @return array{surah: int, ayah: int, page: int, juz: int, created_at: string|null}
+     */
+    private static function present(QuranBookmark $bookmark): array
+    {
+        return [
+            'surah' => $bookmark->surah,
+            'ayah' => $bookmark->ayah,
+            'page' => $bookmark->page,
+            'juz' => $bookmark->juz,
+            // As Eloquent serialised it before this had a presenter.
+            'created_at' => $bookmark->created_at?->toJSON(),
+        ];
     }
 
     public function remove(int $userId, int $surah, int $ayah): void

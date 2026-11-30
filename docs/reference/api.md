@@ -91,23 +91,25 @@ Used by native mobile clients (Flutter iOS/Android):
 **Response (`200 OK`)**:
 ```json
 {
-  "token": "14|9f8e7d6c5b4a3...",
-  "token_type": "Bearer",
-  "expires_at": "2027-03-01T10:00:00+00:00",
-  "user": {
-    "id": 42,
-    "name": "Hadi",
-    "email": "user@syrian.zone",
-    "role": "user",
-    "is_banned": false,
-    "avatar_url": "https://cdn.syrian.zone/avatars/42/avatar.webp",
-    "permissions": [],
-    "effective_permissions": [],
-    "permission_scopes": {},
-    "transit_scope": null,
-    "settings": {
-      "theme": "dark",
-      "governorate": "damascus"
+  "data": {
+    "token": "14|9f8e7d6c5b4a3...",
+    "token_type": "Bearer",
+    "expires_at": "2027-03-01T10:00:00+00:00",
+    "user": {
+      "id": 42,
+      "name": "Hadi",
+      "email": "user@syrian.zone",
+      "role": "user",
+      "is_banned": false,
+      "avatar_url": "https://cdn.syrian.zone/avatars/42/avatar.webp",
+      "permissions": [],
+      "effective_permissions": [],
+      "permission_scopes": {},
+      "transit_scope": null,
+      "settings": {
+        "theme": "dark",
+        "governorate": "damascus"
+      }
     }
   }
 }
@@ -126,13 +128,13 @@ Send the current mobile token as `Authorization: Bearer <token>`, no body. The r
   - `429 Too Many Requests`: More than 10 refreshes per minute.
 
 #### `POST /api/v1/auth/logout` & `POST /api/v1/auth/logout-devices`
-- `POST /api/v1/auth/logout`: Deletes only the caller's active `PersonalAccessToken` (`{ "ok": true, "message": "Logged out" }`).
-- `POST /api/v1/auth/logout-devices`: Deletes all `mobile` tokens belonging to the user across all phones/tablets (`{ "ok": true, "revoked_count": 2, "message": "Logged out from all devices" }`).
+- `POST /api/v1/auth/logout`: Deletes only the caller's active `PersonalAccessToken` (`{ "data": null }`).
+- `POST /api/v1/auth/logout-devices`: Deletes all `mobile` tokens belonging to the user across all phones/tablets (`{ "data": null, "meta": { "revoked_count": 2 } }`).
 
 ---
 
-### 1.2 Success Envelope (migrated endpoints)
-Endpoints move to one success shape module by module (GovtCvs first: admin and public), built by `App\Http\Responses\Envelope`:
+### 1.2 Success Envelope
+Every success response has one shape, built by `App\Http\Responses\Envelope`:
 
 ```json
 {
@@ -146,7 +148,9 @@ Endpoints move to one success shape module by module (GovtCvs first: admin and p
 - `included` holds related records the client should refresh, keyed by type. For example, a tenure write returns the refreshed official the editor redraws.
 - `meta` holds counts, pagination and filters. `included` and `meta` appear only when they are not empty.
 - **Expand, then contract.** For one release after an endpoint moves, its response also keeps its old top-level keys (`success`, `official`, `tenure`, …) next to `data`, so a page still running the previous release keeps working. A later release removes them. Read `data` and `included`, never the old keys.
-- On the frontend, type these responses with `ApiEnvelope<T, I, M>` from `Lib/api.ts`.
+- On the frontend, type these responses with `ApiEnvelope<T, I, M>` from `Lib/api.ts`, and read a response that can still come from the previous release (or from the service worker's cache) through `dataOf()` / `listOf()`.
+- **Status codes.** A create answers `201`. A delete answers `204` with no body where the client needs nothing back, and `200` with the envelope (`data: null`, a confirmation in `meta.message`) where it shows the server's message. Everything else answers `200`.
+- **Not enveloped, on purpose** (five operations): `GET /api/v1/places/map`, `GET /api/v1/hotels/map` and `GET /api/v1/admin/routes/{id}/geojson` answer a GeoJSON `FeatureCollection`, a standard document in its own right and the largest payloads in the API; `POST /api/v1/guesswho/broadcasting/auth` answers the body the Pusher protocol requires; `GET /api/v1/metrics` answers Prometheus text.
 
 ### 1.3 Standard Error Response Envelope
 Every error on `/api` (`HTTP >= 400`) has one shape, whatever raised it (`App\Http\Middleware\ApiErrorShape`):
@@ -677,7 +681,7 @@ Transit Studio allows community members and transit moderators to draw new bus/m
 
 #### 6. Withdraw a Pending Draft — `DELETE /api/v1/transit/studio/routes/{id}`
 - **Auth**: Required (owner or `transit.edit_routes`).
-- **Response (`200 OK`)**: `{ "ok": true }` (or `422` `{ "message": "لا يمكن سحب إلا المسودة التي ما زالت قيد المراجعة." }` if already reviewed).
+- **Response (`200 OK`)**: `{ "data": null }` (or `422` `{ "message": "لا يمكن سحب إلا المسودة التي ما زالت قيد المراجعة." }` if already reviewed).
 
 ---
 
@@ -726,7 +730,7 @@ rather than after the 60s TTL.
 }
 ```
 - The poll is named only by the path; there is no body-addressed or unversioned copy.
-- Returns `200 OK` `{ "ok": true }` on success, `400` `{ "message": "Minimum selection is 3", "error": "Minimum selection is 3" }` if fewer than 3 candidates are assigned across tiers, or `429` if rate-limited (`10/min` per IP+device).
+- Returns `200 OK` `{ "data": null }` on success, `400` `{ "message": "Minimum selection is 3", "error": "Minimum selection is 3" }` if fewer than 3 candidates are assigned across tiers, or `429` if rate-limited (`10/min` per IP+device).
 
 ---
 
@@ -739,7 +743,7 @@ rather than after the 60s TTL.
 | `GET /api/v1/places` | `api.v1.places.index` | `q`, `category`, `sort` (`newest\|popular`), `user_id`, `page` | Paginated approved places directory (`q` matches name and description folded, so «صلاه» finds «صلاة») |
 | `GET /api/v1/places/map` | `api.v1.places.map` | none | Lightweight pin coordinates & summary properties for the map (all approved places; the client filters) |
 | `GET /api/v1/places/nearby` | `api.v1.places.nearby` | `lat`, `lng`, `radius_km` (`0.05..25`, default `2`), `include_pending` | Approved places near a coordinate (max 20, nearest first) |
-| `GET /api/v1/places/geocode` | `api.v1.places.geocode` | `q` (`2..100` chars, required) | Syria-bounded Google Places text search (`{ suggestions }`; empty without a key, cached) |
+| `GET /api/v1/places/geocode` | `api.v1.places.geocode` | `q` (`2..100` chars, required) | Syria-bounded Google Places text search (`{ data: [{ name, address, lat, lng }] }`; empty without a key, cached) |
 | `GET /api/v1/places/photos` | `api.v1.places.photos` | `user_id`, `page` | Approved community photo stream |
 | `GET /api/v1/places/{id}` | `api.v1.places.show` | `{id}` (numeric) | Single place details, photos, and save count |
 | `GET /api/v1/guides` | `api.v1.guides.index` | `sort` (`points\|submissions\|saves\|recent`) | Curated governorate & thematic guides |

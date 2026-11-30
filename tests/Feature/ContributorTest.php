@@ -7,7 +7,13 @@ test('can list contributors', function () {
 
     $this->getJson('/api/v1/contributors')
         ->assertOk()
-        ->assertJsonPath('data', fn($data) => count($data) === 5);
+        ->assertJsonCount(5, 'data')
+        ->assertJsonPath('meta.pagination.total', 5)
+        ->assertJsonPath('meta.pagination.per_page', 20)
+        // The paginator's own top-level keys are gone: no release of the
+        // web app called this endpoint.
+        ->assertJsonMissingPath('current_page')
+        ->assertJsonMissingPath('links');
 });
 
 test('contributors ordered by total contributions', function () {
@@ -26,5 +32,6 @@ test('can show contributor', function () {
 
     $this->getJson("/api/v1/contributors/{$contributor->id}")
         ->assertOk()
-        ->assertJsonPath('id', $contributor->id);
+        ->assertJsonPath('data.id', $contributor->id)
+        ->assertJsonPath('data.contributions', []);
 });

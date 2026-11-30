@@ -4,6 +4,7 @@ namespace App\Services\GovApps;
 
 use App\Models\GovApp;
 use App\Support\ArabicSearch;
+use App\Support\JsonMap;
 use Illuminate\Database\Eloquent\Collection;
 
 /**
@@ -266,7 +267,7 @@ class GovAppPresenter
 
     /**
      * @param  Collection<int, GovApp>  $apps
-     * @return array<int, array<string, mixed>>
+     * @return list<array{id: string, name: string, name_ar: string|null, description: string|null, description_ar: string|null, official_entity_id: string|null, overview_ar: string|null, features: list<string>, requirements: list<string>, faqs: list<array{q: string, a: string}>, notice: array{tone: string, title: string, body: string, expires_at: string|null}|null, verified_at: string|null, has_rich_guide: bool, icon: string|null, images: list<string>, links: array<string, string>, order_column: int, is_active: bool}>
      */
     public function items(Collection $apps): array
     {
@@ -274,7 +275,11 @@ class GovAppPresenter
     }
 
     /**
-     * @return array<string, mixed>
+     * An app as the dashboard and the agent tools show it, guide content
+     * included. `links` is keyed by channel (official, android, apple), an
+     * empty object when there are none.
+     *
+     * @return array{id: string, name: string, name_ar: string|null, description: string|null, description_ar: string|null, official_entity_id: string|null, overview_ar: string|null, features: list<string>, requirements: list<string>, faqs: list<array{q: string, a: string}>, notice: array{tone: string, title: string, body: string, expires_at: string|null}|null, verified_at: string|null, has_rich_guide: bool, icon: string|null, images: list<string>, links: array<string, string>, order_column: int, is_active: bool}
      */
     public function item(GovApp $app): array
     {
@@ -294,9 +299,9 @@ class GovAppPresenter
             'has_rich_guide' => $app->hasRichGuide(),
             'icon' => $app->icon,
             'images' => $app->images ?? [],
-            'links' => $app->links ?? [],
-            'order_column' => $app->order_column,
-            'is_active' => $app->is_active,
+            'links' => JsonMap::of((array) ($app->links ?? [])),
+            'order_column' => (int) $app->order_column,
+            'is_active' => (bool) $app->is_active,
         ];
     }
 }

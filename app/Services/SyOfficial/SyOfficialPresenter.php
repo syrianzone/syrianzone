@@ -77,7 +77,7 @@ class SyOfficialPresenter
 
     /**
      * @param  Collection<int, OfficialCategory>  $categories
-     * @return array<int, array<string, mixed>>
+     * @return list<array{id: string, label_ar: string, label_en: string, icon: string|null, order_column: int, is_active: bool}>
      */
     public function categories(Collection $categories): array
     {
@@ -86,14 +86,14 @@ class SyOfficialPresenter
             'label_ar' => $c->label_ar,
             'label_en' => $c->label_en,
             'icon' => $c->icon,
-            'order_column' => $c->order_column,
-            'is_active' => $c->is_active,
+            'order_column' => (int) $c->order_column,
+            'is_active' => (bool) $c->is_active,
         ])->values()->all();
     }
 
     /**
      * @param  Collection<int, OfficialEntity>  $entities
-     * @return array<int, array<string, mixed>>
+     * @return list<array{id: string, category_id: string, category_label_ar: string|null, category_label_en: string|null, name: string, name_ar: string, description: string|null, description_ar: string|null, image: string|null, socials: array<string, string>, order_column: int, is_active: bool}>
      */
     public function entities(Collection $entities): array
     {
@@ -101,7 +101,11 @@ class SyOfficialPresenter
     }
 
     /**
-     * @return array<string, mixed>
+     * An entity as the dashboard and the agent tools show it. The category
+     * labels are filled only when the category is loaded; `socials` is keyed
+     * by platform, an empty object when there are none.
+     *
+     * @return array{id: string, category_id: string, category_label_ar: string|null, category_label_en: string|null, name: string, name_ar: string, description: string|null, description_ar: string|null, image: string|null, socials: array<string, string>, order_column: int, is_active: bool}
      */
     public function entity(OfficialEntity $entity): array
     {
@@ -115,14 +119,14 @@ class SyOfficialPresenter
             'description' => $entity->description,
             'description_ar' => $entity->description_ar,
             'image' => $entity->image,
-            'socials' => $entity->socials ?? [],
-            'order_column' => $entity->order_column,
-            'is_active' => $entity->is_active,
+            'socials' => JsonMap::of((array) ($entity->socials ?? [])),
+            'order_column' => (int) $entity->order_column,
+            'is_active' => (bool) $entity->is_active,
         ];
     }
 
     /**
-     * @return array<string, mixed>
+     * @return array{id: string, label_ar: string, label_en: string, icon: string|null, order_column: int, is_active: bool}
      */
     public function category(OfficialCategory $category): array
     {

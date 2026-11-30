@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Responses\Envelope;
 use App\Services\Account\AccountRules;
 use App\Support\UserSettings;
 use Illuminate\Http\JsonResponse;
@@ -34,6 +35,9 @@ class UserSettingsController extends Controller
         $user->settings = array_merge($user->settings ?? [], $newSettings);
         $user->save();
 
-        return response()->json(['status' => 'ok', 'settings' => $user->toAuthPayload()['settings']]);
+        $settings = $user->toAuthPayload()['settings'];
+
+        // previous: the pre-envelope keys, for one release (ADR-0003)
+        return Envelope::make($settings, previous: ['status' => 'ok', 'settings' => $settings]);
     }
 }

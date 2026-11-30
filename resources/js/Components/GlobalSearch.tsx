@@ -199,12 +199,15 @@ export function useGlobalSearchData(query: string, scope: FilterScope, enabled =
         setLoadingRemote(true);
 
         const timer = setTimeout(() => {
-            api.get<ApiEnvelope<RemoteSearchResults>>(`${API_V1}/search/global`, {
+            api.get<ApiEnvelope<RemoteSearchResults> | RemoteSearchResults>(`${API_V1}/search/global`, {
                 params: { q: trimmed },
                 signal: controller.signal,
             })
                 .then((res) => {
-                    const data = res.data;
+                    // A service worker may still serve a body cached before the
+                    // envelope (the bare results object): read either.
+                    const data: Partial<RemoteSearchResults> =
+                        (res && 'data' in res ? res.data : res) ?? {};
                     setRemote({
                         routes: Array.isArray(data.routes) ? data.routes : [],
                         places: Array.isArray(data.places) ? data.places : [],

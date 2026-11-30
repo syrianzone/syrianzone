@@ -30,6 +30,9 @@ final class GovtCvPolicy
     /** Create, edit or delete government office slots. */
     public const SLOTS = PermissionCatalogue::GOVTCVS_SLOTS;
 
+    /**
+     * @throws ActionNotAllowed<403> missing
+     */
     public function authorize(Actor $actor, string $capability): void
     {
         if (! $actor->can($capability)) {

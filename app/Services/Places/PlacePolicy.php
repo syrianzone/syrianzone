@@ -34,6 +34,9 @@ final class PlacePolicy
     /** Delete a place. */
     public const DELETE = PermissionCatalogue::PLACES_DELETE;
 
+    /**
+     * @throws ActionNotAllowed<403> missing
+     */
     public function authorize(Actor $actor, string $capability): void
     {
         if (! $actor->can($capability)) {
@@ -41,7 +44,11 @@ final class PlacePolicy
         }
     }
 
-    /** Allow the place's owner, or anyone holding the capability. */
+    /**
+     * Allow the place's owner, or anyone holding the capability.
+     *
+     * @throws ActionNotAllowed<403> missing
+     */
     public function authorizeOwnerOr(Actor $actor, Place $place, string $capability): void
     {
         if ($this->owns($actor, $place)) {

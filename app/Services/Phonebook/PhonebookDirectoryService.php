@@ -42,6 +42,9 @@ class PhonebookDirectoryService
             ->get();
     }
 
+    /**
+     * @throws DirectoryActionException<404> notFound
+     */
     public function findCategory(string $id): PhonebookCategory
     {
         $category = PhonebookCategory::find($id);
@@ -53,6 +56,9 @@ class PhonebookDirectoryService
         return $category;
     }
 
+    /**
+     * @throws DirectoryActionException<404> notFound
+     */
     public function findEntry(string $id): PhonebookEntry
     {
         $entry = PhonebookEntry::find($id);
@@ -81,6 +87,8 @@ class PhonebookDirectoryService
 
     /**
      * @param  array<string, mixed>  $attributes
+     *
+     * @throws DirectoryActionException<404> notFound
      */
     public function updateCategory(string $id, array $attributes): PhonebookCategory
     {
@@ -96,6 +104,8 @@ class PhonebookDirectoryService
     /**
      * Hard delete. The entries in this category go with it via the foreign
      * key's ON DELETE CASCADE.
+     *
+     * @throws DirectoryActionException<404> notFound
      */
     public function deleteCategory(string $id): void
     {
@@ -130,6 +140,8 @@ class PhonebookDirectoryService
 
     /**
      * @param  array<string, mixed>  $attributes
+     *
+     * @throws DirectoryActionException<404> notFound
      */
     public function updateEntry(string $id, array $attributes): PhonebookEntry
     {
@@ -142,6 +154,9 @@ class PhonebookDirectoryService
         return $entry;
     }
 
+    /**
+     * @throws DirectoryActionException<404> notFound
+     */
     public function toggleEntryActive(string $id): PhonebookEntry
     {
         $entry = $this->findEntry($id);
@@ -154,6 +169,9 @@ class PhonebookDirectoryService
         return $entry;
     }
 
+    /**
+     * @throws DirectoryActionException<404> notFound
+     */
     public function deleteEntry(string $id): void
     {
         $this->findEntry($id)->delete();

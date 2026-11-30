@@ -2,6 +2,7 @@
 
 namespace App\Services\Compass;
 
+use App\Exceptions\ActionNotAllowed;
 use App\Models\CompassFigure;
 use App\Models\CompassPersona;
 use App\Support\Auth\Actor;
@@ -50,6 +51,8 @@ final class CompassEditor
      * alignment, disabled, and last in the order.
      *
      * @param  array<string, mixed>  $attributes  `name`, `category`, `positions` (see positions()), and optionally the rest
+     *
+     * @throws ActionNotAllowed<403> missing
      */
     public function createFigure(Actor $actor, array $attributes): CompassFigure
     {
@@ -67,7 +70,11 @@ final class CompassEditor
         ])->fresh();
     }
 
-    /** @param  array<string, mixed>  $changes */
+    /**
+     * @param  array<string, mixed>  $changes
+     *
+     * @throws ActionNotAllowed<403> missing
+     */
     public function updateFigure(Actor $actor, CompassFigure $figure, array $changes): CompassFigure
     {
         $this->policy->authorize($actor, CompassPolicy::FIGURES);
@@ -77,6 +84,9 @@ final class CompassEditor
         return $figure->fresh();
     }
 
+    /**
+     * @throws ActionNotAllowed<403> missing
+     */
     public function toggleFigure(Actor $actor, CompassFigure $figure): CompassFigure
     {
         $this->policy->authorize($actor, CompassPolicy::FIGURES);
@@ -90,6 +100,8 @@ final class CompassEditor
      * Delete a figure and, best effort, its uploaded portrait: only a path the
      * app itself writes, and only when no other figure still uses it, so a
      * tampered or shared value never deletes an unrelated object.
+     *
+     * @throws ActionNotAllowed<403> missing
      */
     public function deleteFigure(Actor $actor, CompassFigure $figure): void
     {
@@ -119,6 +131,8 @@ final class CompassEditor
      * public disk so the manager still works in local development.
      *
      * @return array{path: string, url: string}
+     *
+     * @throws ActionNotAllowed<403> missing
      */
     public function storeFigureImage(Actor $actor, UploadedFile $file): array
     {
@@ -148,6 +162,8 @@ final class CompassEditor
      * onto stored results, so it never changes afterwards (see updatePersona).
      *
      * @param  array<string, mixed>  $attributes
+     *
+     * @throws ActionNotAllowed<403> missing
      */
     public function createPersona(Actor $actor, array $attributes): CompassPersona
     {
@@ -161,6 +177,8 @@ final class CompassEditor
 
     /**
      * @param  array<string, mixed>  $changes  never `slug`: it is written onto stored results
+     *
+     * @throws ActionNotAllowed<403> missing
      */
     public function updatePersona(Actor $actor, CompassPersona $persona, array $changes): CompassPersona
     {
@@ -172,6 +190,9 @@ final class CompassEditor
         return $persona->fresh();
     }
 
+    /**
+     * @throws ActionNotAllowed<403> missing
+     */
     public function togglePersona(Actor $actor, CompassPersona $persona): CompassPersona
     {
         $this->policy->authorize($actor, CompassPolicy::PERSONAS);
@@ -181,6 +202,9 @@ final class CompassEditor
         return $persona;
     }
 
+    /**
+     * @throws ActionNotAllowed<403> missing
+     */
     public function deletePersona(Actor $actor, CompassPersona $persona): void
     {
         $this->policy->authorize($actor, CompassPolicy::PERSONAS);

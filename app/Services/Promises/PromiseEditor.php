@@ -2,6 +2,7 @@
 
 namespace App\Services\Promises;
 
+use App\Exceptions\ActionNotAllowed;
 use App\Exceptions\Promises\PromiseActionException;
 use App\Models\Promise;
 use App\Models\PromiseCoSpeaker;
@@ -50,6 +51,9 @@ class PromiseEditor
         private readonly PromisePolicy $policy,
     ) {}
 
+    /**
+     * @throws PromiseActionException<404> notFound
+     */
     public function find(string $id): Promise
     {
         return Promise::find($id) ?? throw PromiseActionException::notFound();
@@ -63,6 +67,11 @@ class PromiseEditor
      * own capability, not something the caller passes in.
      *
      * @param  array<string, mixed>  $data  validated input
+     *
+     * @throws ActionNotAllowed<403> missing
+     * @throws PromiseActionException<404> notFound
+     * @throws PromiseActionException<409> sameStatus
+     * @throws PromiseActionException<422> badRestatement, badSpeakerRef, dateOutOfOrder, sourceRequired, speakerNotApproved, statementAfterLog
      */
     public function save(Actor $actor, ?Promise $promise, array $data): Promise
     {
@@ -156,6 +165,11 @@ class PromiseEditor
      * Save only if the promise is still the version the caller read.
      *
      * @param  array<string, mixed>  $data  validated input
+     *
+     * @throws ActionNotAllowed<403> missing
+     * @throws PromiseActionException<404> notFound
+     * @throws PromiseActionException<409> sameStatus, staleEdit
+     * @throws PromiseActionException<422> badRestatement, badSpeakerRef, dateOutOfOrder, sourceRequired, speakerNotApproved, statementAfterLog
      */
     public function saveIfUnchanged(Actor $actor, Promise $promise, int $readVersion, array $data): Promise
     {
@@ -177,6 +191,11 @@ class PromiseEditor
      * Change the editorial status and log it publicly with its source.
      *
      * @param  array{happened_on: string, body?: string|null, source_url?: string|null, archive_url?: string|null}  $entry
+     *
+     * @throws ActionNotAllowed<403> missing
+     * @throws PromiseActionException<404> notFound
+     * @throws PromiseActionException<409> sameStatus
+     * @throws PromiseActionException<422> dateOutOfOrder, sourceRequired
      */
     public function changeStatus(Actor $actor, Promise $promise, string $to, array $entry): Promise
     {
@@ -225,6 +244,8 @@ class PromiseEditor
      * Revise a deadline in place and record the revision in the change log.
      *
      * @param  array<string, mixed>  $data
+     *
+     * @throws ActionNotAllowed<403> missing
      */
     public function rescheduleDeadline(Actor $actor, Promise $promise, array $data): Promise
     {
@@ -277,6 +298,9 @@ class PromiseEditor
      * Add a progress reading, an official response or a note.
      *
      * @param  array<string, mixed>  $data
+     *
+     * @throws ActionNotAllowed<403> missing
+     * @throws PromiseActionException<422> dateOutOfOrder, sourceRequired
      */
     public function addUpdate(Actor $actor, Promise $promise, array $data): PromiseUpdate
     {
@@ -305,6 +329,11 @@ class PromiseEditor
         return $update;
     }
 
+    /**
+     * @throws ActionNotAllowed<403> missing
+     * @throws PromiseActionException<404> notFound
+     * @throws PromiseActionException<409> logIsPermanent
+     */
     public function removeUpdate(Actor $actor, Promise $promise, int $updateId): void
     {
         $this->policy->authorize($actor, PromisePolicy::EDIT);
@@ -323,6 +352,10 @@ class PromiseEditor
     /**
      * Undo the latest status change of a promise that has never been public;
      * the promise falls back to the previous verdict.
+     *
+     * @throws ActionNotAllowed<403> missing
+     * @throws PromiseActionException<404> notFound
+     * @throws PromiseActionException<409> logIsPermanent, onlyLatestStatus
      */
     public function undoStatusChange(Actor $actor, Promise $promise, int $updateId): Promise
     {
@@ -363,6 +396,11 @@ class PromiseEditor
      * earlier one is marked postponed with a public log entry pointing here.
      * That is a verdict, so it only happens when the actor may rule; for
      * anyone else the link is kept and the original waits for a ruler.
+     *
+     * @throws ActionNotAllowed<403> missing
+     * @throws PromiseActionException<404> notFound
+     * @throws PromiseActionException<409> sameStatus
+     * @throws PromiseActionException<422> dateOutOfOrder, sourceRequired
      */
     public function postponeRestatedOriginal(Actor $actor, Promise $promise): void
     {
@@ -386,6 +424,9 @@ class PromiseEditor
         ]);
     }
 
+    /**
+     * @throws ActionNotAllowed<403> missing
+     */
     public function delete(Actor $actor, Promise $promise): void
     {
         $this->policy->authorize($actor, PromisePolicy::DELETE);

@@ -2,6 +2,7 @@
 
 namespace App\Services\Civic;
 
+use App\Exceptions\ActionNotAllowed;
 use App\Models\Crossing;
 use App\Models\HouseMember2026;
 use App\Models\SyrianSite;
@@ -27,6 +28,8 @@ final class CivicEditor
      * slug, one is made from the English (or Arabic) name and kept unique.
      *
      * @param  array<string, mixed>  $data  `name_ar`, and optionally the rest
+     *
+     * @throws ActionNotAllowed<403> superadminOnly
      */
     public function createCrossing(Actor $actor, array $data): Crossing
     {
@@ -60,7 +63,11 @@ final class CivicEditor
         return $crossing->fresh();
     }
 
-    /** @param  array<string, mixed>  $changes */
+    /**
+     * @param  array<string, mixed>  $changes
+     *
+     * @throws ActionNotAllowed<403> superadminOnly
+     */
     public function updateCrossing(Actor $actor, Crossing $crossing, array $changes): Crossing
     {
         $this->policy->authorize($actor);
@@ -72,6 +79,9 @@ final class CivicEditor
         return $crossing->fresh();
     }
 
+    /**
+     * @throws ActionNotAllowed<403> superadminOnly
+     */
     public function deleteCrossing(Actor $actor, Crossing $crossing): void
     {
         $this->policy->authorize($actor);
@@ -88,6 +98,8 @@ final class CivicEditor
      * one is made from the name and a hash of the name and URL, kept unique.
      *
      * @param  array<string, mixed>  $data  `name`, `url`, and optionally the rest
+     *
+     * @throws ActionNotAllowed<403> superadminOnly
      */
     public function createSite(Actor $actor, array $data): SyrianSite
     {
@@ -116,7 +128,11 @@ final class CivicEditor
         return $site->fresh();
     }
 
-    /** @param  array<string, mixed>  $changes */
+    /**
+     * @param  array<string, mixed>  $changes
+     *
+     * @throws ActionNotAllowed<403> superadminOnly
+     */
     public function updateSite(Actor $actor, SyrianSite $site, array $changes): SyrianSite
     {
         $this->policy->authorize($actor);
@@ -128,6 +144,9 @@ final class CivicEditor
         return $site->fresh();
     }
 
+    /**
+     * @throws ActionNotAllowed<403> superadminOnly
+     */
     public function deleteSite(Actor $actor, SyrianSite $site): void
     {
         $this->policy->authorize($actor);
@@ -143,6 +162,8 @@ final class CivicEditor
      * A member, active unless told otherwise, with the gender stored upper-case.
      *
      * @param  array<string, mixed>  $data  `name_ar`, and optionally the rest
+     *
+     * @throws ActionNotAllowed<403> superadminOnly
      */
     public function createMember(Actor $actor, array $data): HouseMember2026
     {
@@ -170,7 +191,11 @@ final class CivicEditor
         return $member->fresh();
     }
 
-    /** @param  array<string, mixed>  $changes */
+    /**
+     * @param  array<string, mixed>  $changes
+     *
+     * @throws ActionNotAllowed<403> superadminOnly
+     */
     public function updateMember(Actor $actor, HouseMember2026 $member, array $changes): HouseMember2026
     {
         $this->policy->authorize($actor);
@@ -186,6 +211,9 @@ final class CivicEditor
         return $member->fresh();
     }
 
+    /**
+     * @throws ActionNotAllowed<403> superadminOnly
+     */
     public function deleteMember(Actor $actor, HouseMember2026 $member): void
     {
         $this->policy->authorize($actor);

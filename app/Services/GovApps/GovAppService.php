@@ -46,6 +46,9 @@ class GovAppService
         return GovApp::orderBy('order_column')->get();
     }
 
+    /**
+     * @throws DirectoryActionException<404> notFound
+     */
     public function find(string $id): GovApp
     {
         $app = GovApp::find($id);
@@ -60,6 +63,8 @@ class GovAppService
     /**
      * @param  array<string, mixed>  $attributes
      * @param  array<string, string|null>  $links  Channel key (`official`, `android`, `apple`) => URL.
+     *
+     * @throws DirectoryActionException<422> idRequired, idTaken, linksNotKeyed
      */
     public function create(array $attributes, array $links = [], ?UploadedFile $icon = null): GovApp
     {
@@ -106,6 +111,9 @@ class GovAppService
     /**
      * @param  array<string, mixed>  $attributes
      * @param  array<string, string|null>|null  $links  Null leaves the existing map alone.
+     *
+     * @throws DirectoryActionException<404> notFound
+     * @throws DirectoryActionException<422> linksNotKeyed
      */
     public function update(string $id, array $attributes, ?array $links = null, ?UploadedFile $icon = null): GovApp
     {
@@ -172,6 +180,9 @@ class GovAppService
         return $this->images->storeSquareWebpFromBytes($bytes, self::ICON_DIR, $appId);
     }
 
+    /**
+     * @throws DirectoryActionException<404> notFound
+     */
     public function setActive(string $id, bool $isActive): GovApp
     {
         $app = $this->find($id);
@@ -186,6 +197,8 @@ class GovAppService
 
     /**
      * Soft delete. The row and its id survive; use restore() to bring it back.
+     *
+     * @throws DirectoryActionException<404> notFound
      */
     public function delete(string $id): GovApp
     {
@@ -198,6 +211,9 @@ class GovAppService
         return $app;
     }
 
+    /**
+     * @throws DirectoryActionException<404> notFound
+     */
     public function restore(string $id): GovApp
     {
         $app = GovApp::withTrashed()->find($id);

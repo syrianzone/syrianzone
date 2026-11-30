@@ -2,6 +2,7 @@
 
 namespace App\Services\Promises;
 
+use App\Exceptions\ActionNotAllowed;
 use App\Exceptions\Promises\PromiseActionException;
 use App\Models\Promise;
 use App\Models\PromiseSector;
@@ -24,6 +25,9 @@ class PromiseSectorService
 {
     public function __construct(private readonly PromisePolicy $policy) {}
 
+    /**
+     * @throws PromiseActionException<404> notFound
+     */
     public function find(string $id): PromiseSector
     {
         return PromiseSector::find($id) ?? throw PromiseActionException::notFound('القطاع');
@@ -43,6 +47,8 @@ class PromiseSectorService
 
     /**
      * @param  array{id: string, label: string, icon?: string|null}  $data  validated input
+     *
+     * @throws ActionNotAllowed<403> missing
      */
     public function create(Actor $actor, array $data): PromiseSector
     {
@@ -61,6 +67,8 @@ class PromiseSectorService
      * Change the label, and the icon when it is given.
      *
      * @param  array{label: string, icon?: string|null}  $data  validated input
+     *
+     * @throws ActionNotAllowed<403> missing
      */
     public function update(Actor $actor, PromiseSector $sector, array $data): PromiseSector
     {
@@ -71,6 +79,9 @@ class PromiseSectorService
         return $sector->loadCount('promises');
     }
 
+    /**
+     * @throws ActionNotAllowed<403> missing
+     */
     public function setActive(Actor $actor, PromiseSector $sector, bool $active): PromiseSector
     {
         $this->policy->authorize($actor, PromisePolicy::SPEAKERS);
@@ -80,6 +91,10 @@ class PromiseSectorService
         return $sector->loadCount('promises');
     }
 
+    /**
+     * @throws ActionNotAllowed<403> missing
+     * @throws PromiseActionException<422> sectorInUse
+     */
     public function delete(Actor $actor, PromiseSector $sector): void
     {
         $this->policy->authorize($actor, PromisePolicy::SPEAKERS);
@@ -96,6 +111,8 @@ class PromiseSectorService
      * Number the given sectors in this order, from zero.
      *
      * @param  array<int, string>  $ids
+     *
+     * @throws ActionNotAllowed<403> missing
      */
     public function reorder(Actor $actor, array $ids): void
     {

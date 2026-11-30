@@ -31,7 +31,7 @@ class TransitRouteComposer
      *
      * @param  array{name_ar: string, name_en?: string|null, price?: int|null}  $input
      *
-     * @throws TransitActionException when the two routes are in different cities
+     * @throws TransitActionException<400> crossCity
      */
     public function combine(Route $routeA, Route $routeB, array $input, ?int $actorId): CombineResult
     {
@@ -91,7 +91,7 @@ class TransitRouteComposer
      *
      * @param  array{name_a_ar: string, name_a_en?: string|null, name_b_ar: string, name_b_en?: string|null}  $names
      *
-     * @throws TransitActionException when the split stop is not an interior stop
+     * @throws TransitActionException<400> invalidSplitStop
      */
     public function split(Route $route, string $splitStopId, array $names, ?int $actorId): SplitResult
     {

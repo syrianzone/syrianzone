@@ -29,7 +29,11 @@ final class TransitPolicy
     /** Delete a route. */
     public const DELETE_ROUTES = PermissionCatalogue::TRANSIT_DELETE_ROUTES;
 
-    /** Refuse unless the actor holds the capability in every given governorate. */
+    /**
+     * Refuse unless the actor holds the capability in every given governorate.
+     *
+     * @throws ActionNotAllowed<403> missing
+     */
     public function authorizeIn(Actor $actor, string $capability, ?string ...$cityIds): void
     {
         foreach ($cityIds as $cityId) {

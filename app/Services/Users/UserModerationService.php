@@ -31,7 +31,7 @@ class UserModerationService
      * @param  User  $target  The account to change.
      * @param  User|null  $actor  Who is asking, when known. Enables the self-ban guard.
      *
-     * @throws UserModerationException
+     * @throws UserModerationException<403> selfBan, targetIsSuperadmin
      */
     public function setBanned(User $target, bool $isBanned, ?User $actor = null): User
     {
@@ -86,7 +86,7 @@ class UserModerationService
     /**
      * Flip the current state, for the dashboard's existing toggle UI.
      *
-     * @throws UserModerationException
+     * @throws UserModerationException<403> selfBan, targetIsSuperadmin
      */
     public function toggleBanned(User $target, ?User $actor = null): User
     {

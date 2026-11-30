@@ -25,6 +25,9 @@ final class PollPolicy
     /** Delete a poll, a candidate group or a candidate. */
     public const DELETE = PermissionCatalogue::POLLS_DELETE;
 
+    /**
+     * @throws ActionNotAllowed<403> missing
+     */
     public function authorize(Actor $actor, string $capability): void
     {
         if (! $actor->can($capability)) {

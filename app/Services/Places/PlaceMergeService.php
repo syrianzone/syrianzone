@@ -2,6 +2,7 @@
 
 namespace App\Services\Places;
 
+use App\Exceptions\ActionNotAllowed;
 use App\Exceptions\Places\PlaceActionException;
 use App\Models\Place;
 use App\Models\PlacePhoto;
@@ -58,6 +59,11 @@ final class PlaceMergeService
 
     /**
      * @return array<string, mixed>
+     *
+     * @throws ActionNotAllowed<403> missing
+     * @throws PlaceActionException<404> notFound
+     * @throws PlaceActionException<409> alreadyMerged
+     * @throws PlaceActionException<422> cannotMergeSamePlace, invalidMergeOption, mergeRequiresApproved
      */
     public function merge(
         Actor $actor,

@@ -4,8 +4,6 @@
     "GET /v1/bootstrap": 1,
     "GET /v1/events/today": 1,
     "GET /v1/feed": 1,
-    "GET /v1/govapps": 1,
-    "GET /v1/govapps/{id}": 1,
     "GET /v1/guides": 1,
     "GET /v1/hotels/{id}": 1,
     "GET /v1/prayer-times": 1,

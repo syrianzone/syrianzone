@@ -128,5 +128,5 @@ test('govapps page keeps its public app shape', function () {
     ]);
     expect($props['initialData'][0]['name'])->toBe('تطبيق');
     expect($props['initialData'][0]['description'])->toBe('وصف');
-    expect($props['initialData'][0]['links'])->toBe(['official' => 'https://example.test']);
+    expect($props['initialData'][0]['links'])->toBe(['official' => 'https://example.test', 'android' => null, 'apple' => null]);
 });

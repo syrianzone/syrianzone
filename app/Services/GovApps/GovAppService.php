@@ -29,7 +29,7 @@ use Illuminate\Support\Facades\DB;
  */
 class GovAppService
 {
-    public const APPS_CACHE_KEY = 'govapps:db_apps_v1';
+    public const APPS_CACHE_KEY = 'govapps:db_apps_v2';
 
     public const ICON_DIR = 'govapps';
 

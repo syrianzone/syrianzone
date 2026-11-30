@@ -115,11 +115,9 @@ return Application::configure(basePath: dirname(__DIR__))
             // voter_key) unique index, not by CSRF. Do not add CAPTCHA here
             // without a UX review — it would block legitimate guest voting.
             'api/v1/transit/studio/routes',
-            'api/v1/studio/routes',
             'api/v1/auth/google/token',
-            'api/v1/auth/google',
-            'api/submit',
-            'guesswho/broadcasting/auth',
+            // Echo's presence-channel auth sends only its session header.
+            'api/v1/guesswho/broadcasting/auth',
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {

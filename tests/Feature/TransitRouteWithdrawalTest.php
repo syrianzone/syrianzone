@@ -32,7 +32,7 @@ test('an ordinary user\'s edit suggestion leaves the live route on the map', fun
     $route = transitRoute('route-homs-1', 'homs');
 
     $this->actingAs(User::factory()->create())
-        ->postJson('/api/v1/studio/routes', editPayload($route))
+        ->postJson('/api/v1/transit/studio/routes', editPayload($route))
         ->assertCreated();
 
     expect($route->fresh()->status)->toBe('published');
@@ -45,7 +45,7 @@ test('an ordinary user\'s update to their suggestion leaves the live route on th
     $draft = transitDraft('homs', ['user_id' => $user->id, 'route_id' => $route->id]);
 
     $this->actingAs($user)
-        ->putJson("/api/v1/studio/routes/{$draft->id}", ['name_ar' => 'تعديل آخر'])
+        ->putJson("/api/v1/transit/studio/routes/{$draft->id}", ['name_ar' => 'تعديل آخر'])
         ->assertOk();
 
     expect($route->fresh()->status)->toBe('published');
@@ -57,13 +57,13 @@ test('a transit editor\'s edit withdraws the route, and withdrawing the edit res
     $editor = moduleStaff('transit');
 
     $draftId = $this->actingAs($editor)
-        ->postJson('/api/v1/studio/routes', editPayload($route))
+        ->postJson('/api/v1/transit/studio/routes', editPayload($route))
         ->assertCreated()
         ->json('data.id');
 
     expect($route->fresh()->status)->toBe('disapproved');
 
-    $this->actingAs($editor)->deleteJson("/api/v1/studio/routes/{$draftId}")->assertOk();
+    $this->actingAs($editor)->deleteJson("/api/v1/transit/studio/routes/{$draftId}")->assertOk();
 
     expect($route->fresh()->status)->toBe('published')
         ->and(RouteDraft::find($draftId))->toBeNull();
@@ -75,7 +75,7 @@ test('rejecting a suggestion does not republish a route an admin had withdrawn',
     $user = User::factory()->create();
 
     $draftId = $this->actingAs($user)
-        ->postJson('/api/v1/studio/routes', editPayload($route))
+        ->postJson('/api/v1/transit/studio/routes', editPayload($route))
         ->assertCreated()
         ->json('data.id');
 
@@ -93,16 +93,16 @@ test('withdrawing one suggestion does not undo another editor\'s pending withdra
     $editor = moduleStaff('transit');
 
     $suggestionA = $this->actingAs($user)
-        ->postJson('/api/v1/studio/routes', editPayload($route))
+        ->postJson('/api/v1/transit/studio/routes', editPayload($route))
         ->assertCreated()
         ->json('data.id');
     $editB = $this->actingAs($editor)
-        ->postJson('/api/v1/studio/routes', editPayload($route))
+        ->postJson('/api/v1/transit/studio/routes', editPayload($route))
         ->assertCreated()
         ->json('data.id');
     expect($route->fresh()->status)->toBe('disapproved');
 
-    $this->actingAs($user)->deleteJson("/api/v1/studio/routes/{$suggestionA}")->assertOk();
+    $this->actingAs($user)->deleteJson("/api/v1/transit/studio/routes/{$suggestionA}")->assertOk();
     expect($route->fresh()->status)->toBe('disapproved');
 
     app(TransitAdminService::class)->rejectDraft(Actor::system(), RouteDraft::find($editB), 'لا');
@@ -115,7 +115,7 @@ test('an admin status change after a withdrawal is not undone when the edit ends
     $editor = moduleStaff('transit');
 
     $edit = $this->actingAs($editor)
-        ->postJson('/api/v1/studio/routes', editPayload($route))
+        ->postJson('/api/v1/transit/studio/routes', editPayload($route))
         ->assertCreated()
         ->json('data.id');
 

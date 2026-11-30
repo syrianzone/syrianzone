@@ -112,7 +112,7 @@ test('disabling a category keeps its candidates and can be undone', function () 
         disabledCategoryFixture();
 
     $this->actingAs(User::factory()->withPermissions(['polls.edit'])->create())
-        ->patchJson("/api/v1/admin/polls/candidate-groups/{$published->id}", ['is_active' => false])
+        ->putJson("/api/v1/admin/polls/candidate-groups/{$published->id}", ['is_active' => false])
         ->assertOk()
         ->assertJsonPath('data.is_active', false);
 
@@ -122,7 +122,7 @@ test('disabling a category keeps its candidates and can be undone', function () 
     $this->assertDatabaseHas('candidates', ['id' => $hidden->id]);
 
     $this->actingAs(User::factory()->withPermissions(['polls.edit'])->create())
-        ->patchJson("/api/v1/admin/polls/candidate-groups/{$published->id}", ['is_active' => true])
+        ->putJson("/api/v1/admin/polls/candidate-groups/{$published->id}", ['is_active' => true])
         ->assertOk()
         ->assertJsonPath('data.is_active', true);
 
@@ -135,7 +135,7 @@ test('disabling the default category clears the default flag', function () {
     $published->update(['is_default' => true]);
 
     $this->actingAs(User::factory()->withPermissions(['polls.edit'])->create())
-        ->patchJson("/api/v1/admin/polls/candidate-groups/{$published->id}", ['is_active' => false])
+        ->putJson("/api/v1/admin/polls/candidate-groups/{$published->id}", ['is_active' => false])
         ->assertOk();
 
     $fresh = $published->fresh();
@@ -162,7 +162,7 @@ test('disabling a category drops the cached leaderboard payload', function () {
         ->assertJsonCount(1, 'data.groups');
 
     $this->actingAs(User::factory()->withPermissions(['polls.edit'])->create())
-        ->patchJson("/api/v1/admin/polls/candidate-groups/{$published->id}", ['is_active' => false])
+        ->putJson("/api/v1/admin/polls/candidate-groups/{$published->id}", ['is_active' => false])
         ->assertOk();
 
     // Without cache invalidation this would still carry the old tab and ranks

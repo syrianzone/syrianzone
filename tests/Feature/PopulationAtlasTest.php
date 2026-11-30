@@ -61,7 +61,7 @@ it('groups demographics by type then source, with cities keyed by name', functio
         'value' => 94,
     ]);
 
-    $groups = $this->getJson('/api/population/master')->assertOk()->json('groups');
+    $groups = $this->getJson('/api/v1/atlas')->assertOk()->json('groups');
 
     expect($groups)->toHaveKeys(['population', 'literacy'])
         ->and($groups['population'])->toHaveCount(2)
@@ -88,7 +88,7 @@ it('reports a null date rather than inventing one', function () {
         'value' => 1,
     ]);
 
-    $groups = $this->getJson('/api/population/master')->assertOk()->json('groups');
+    $groups = $this->getJson('/api/v1/atlas')->assertOk()->json('groups');
 
     expect($groups['population'][0]['date'])->toBeNull();
 });
@@ -100,7 +100,7 @@ it('groups rainfall by district code in year order', function () {
         ]);
     }
 
-    $rainfall = $this->getJson('/api/population/master')->assertOk()->json('rainfall_data');
+    $rainfall = $this->getJson('/api/v1/atlas')->assertOk()->json('rainfall_data');
 
     expect($rainfall)->toHaveKeys(['SY-DI', 'SY-HI'])
         // ordered by year, so the client can draw a series without re-sorting
@@ -112,7 +112,7 @@ it('synthesises an environmental group from the log when demographics lack one',
     envLog('Damascus', 33.51, 36.29);
     envLog('Aleppo', 36.20, 37.13);
 
-    $groups = $this->getJson('/api/population/master')->assertOk()->json('groups');
+    $groups = $this->getJson('/api/v1/atlas')->assertOk()->json('groups');
 
     // Asserted key by key rather than as an array. The controller plucks
     // city_name with no ORDER BY, so the order is whatever the database returns
@@ -135,7 +135,7 @@ it('does not overwrite a real environmental group with the synthesised one', fun
     ]);
     envLog('Damascus', 33.51, 36.29);
 
-    $groups = $this->getJson('/api/population/master')->assertOk()->json('groups');
+    $groups = $this->getJson('/api/v1/atlas')->assertOk()->json('groups');
 
     // The curated row wins. Overwriting it would replace a real source with a
     // presence-only stub carrying source_id 1.
@@ -149,7 +149,7 @@ it('omits the environmental group entirely when there are no logs', function () 
         'data_type' => 'population', 'source_id' => 1, 'city_name' => 'Damascus', 'value' => 1,
     ]);
 
-    $groups = $this->getJson('/api/population/master')->assertOk()->json('groups');
+    $groups = $this->getJson('/api/v1/atlas')->assertOk()->json('groups');
 
     expect($groups)->not->toHaveKey('environmental');
 });
@@ -157,7 +157,7 @@ it('omits the environmental group entirely when there are no logs', function () 
 it('maps a log row into the report shape, renaming the coordinates', function () {
     envLog('Damascus', 33.51, 36.29, ['population_ref' => 2_500_000]);
 
-    $report = $this->getJson('/api/population/env-report')->assertOk();
+    $report = $this->getJson('/api/v1/atlas/environment')->assertOk();
 
     $city = $report->json('cities.Damascus');
 
@@ -180,7 +180,7 @@ it('counts cities at high drought risk from the json column', function () {
     envLog('C', 1.0, 1.0, ['drought_risk' => ['drought_risk' => 'Low']]);
     envLog('D', 1.0, 1.0, ['drought_risk' => ['drought_risk' => 'Moderate']]);
 
-    $report = $this->getJson('/api/population/env-report')->assertOk();
+    $report = $this->getJson('/api/v1/atlas/environment')->assertOk();
 
     // High and Very High count; Moderate and Low do not. The vocabulary is
     // hardcoded in the controller, so a new upstream level is silently excluded
@@ -194,7 +194,7 @@ it('counts cities with poor air quality above an aqi of 75', function () {
     envLog('C', 1.0, 1.0, ['air_quality' => ['estimated_aqi' => 75]]);
     envLog('D', 1.0, 1.0, ['air_quality' => ['estimated_aqi' => 20]]);
 
-    $report = $this->getJson('/api/population/env-report')->assertOk();
+    $report = $this->getJson('/api/v1/atlas/environment')->assertOk();
 
     // Strictly greater than 75, so exactly 75 is not counted.
     expect($report->json('summary.key_findings.1'))->toBe('2/4 cities with poor air quality conditions');
@@ -209,7 +209,7 @@ it('reports zero rather than failing when the json columns lose their keys', fun
         'air_quality' => ['aqi' => 120],
     ]);
 
-    $report = $this->getJson('/api/population/env-report')->assertOk();
+    $report = $this->getJson('/api/v1/atlas/environment')->assertOk();
 
     expect($report->json('summary.key_findings.0'))->toBe('0/1 cities at high/very high drought risk')
         ->and($report->json('summary.key_findings.1'))->toBe('0/1 cities with poor air quality conditions');
@@ -218,7 +218,7 @@ it('reports zero rather than failing when the json columns lose their keys', fun
 it('keeps the country-level reference data and the fixed recommendations', function () {
     envLog('A', 1.0, 1.0);
 
-    $report = $this->getJson('/api/population/env-report')->assertOk();
+    $report = $this->getJson('/api/v1/atlas/environment')->assertOk();
 
     expect($report->json('country_level.world_bank_climate_data.status'))
         ->toBe('Data available via SyriaClimateService')
@@ -233,7 +233,7 @@ it('caches the master payload and serves the second read from it', function () {
         'data_type' => 'population', 'source_id' => 1, 'city_name' => 'Damascus', 'value' => 1,
     ]);
 
-    $this->getJson('/api/population/master')->assertOk();
+    $this->getJson('/api/v1/atlas')->assertOk();
 
     // A row added after the first read must not appear until the cache is
     // flushed, which is the whole point of the hour-long stale window.
@@ -241,13 +241,13 @@ it('caches the master payload and serves the second read from it', function () {
         'data_type' => 'population', 'source_id' => 1, 'city_name' => 'Aleppo', 'value' => 2,
     ]);
 
-    $cached = $this->getJson('/api/population/master')->assertOk()->json('groups.population.0.cities');
+    $cached = $this->getJson('/api/v1/atlas')->assertOk()->json('groups.population.0.cities');
 
     expect($cached)->toBe(['Damascus' => 1]);
 
     PopulationCache::forget();
 
-    $fresh = $this->getJson('/api/population/master')->assertOk()->json('groups.population.0.cities');
+    $fresh = $this->getJson('/api/v1/atlas')->assertOk()->json('groups.population.0.cities');
 
     expect($fresh)->toBe(['Damascus' => 1, 'Aleppo' => 2]);
 });
@@ -255,16 +255,16 @@ it('caches the master payload and serves the second read from it', function () {
 it('caches the environmental report and refreshes it on demand', function () {
     envLog('Damascus', 33.51, 36.29);
 
-    expect($this->getJson('/api/population/env-report')->assertOk()->json('metadata.cities_analyzed'))->toBe(1);
+    expect($this->getJson('/api/v1/atlas/environment')->assertOk()->json('metadata.cities_analyzed'))->toBe(1);
 
     // A log added after the first read is invisible until the report is rebuilt.
     envLog('Aleppo', 36.20, 37.13);
 
-    expect($this->getJson('/api/population/env-report')->assertOk()->json('metadata.cities_analyzed'))->toBe(1);
+    expect($this->getJson('/api/v1/atlas/environment')->assertOk()->json('metadata.cities_analyzed'))->toBe(1);
 
     PopulationCache::forget();
 
-    expect($this->getJson('/api/population/env-report')->assertOk()->json('metadata.cities_analyzed'))->toBe(2);
+    expect($this->getJson('/api/v1/atlas/environment')->assertOk()->json('metadata.cities_analyzed'))->toBe(2);
 });
 
 it('renders the atlas page without inlining the payload', function () {

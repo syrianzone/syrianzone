@@ -211,7 +211,7 @@ test('a studio edit submission busts the public cities cache as well as the map 
     // A transit editor's edit takes the live route offline (an ordinary
     // user's suggestion does not), which is what busts the caches.
     $this->actingAs(moduleStaff('transit'))
-        ->postJson('/api/v1/studio/routes', [
+        ->postJson('/api/v1/transit/studio/routes', [
             'city_id' => 'homs',
             'name_ar' => 'تعديل مقترح على الخط المنشور',
             'route_id' => $route->id,

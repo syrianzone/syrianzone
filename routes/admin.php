@@ -66,8 +66,6 @@ Route::prefix('v1/admin')
                 Route::put('/{id}', [CrossingAdminController::class, 'update'])
                     ->whereNumber('id')
                     ->name('api.v1.admin.crossings.update');
-                Route::patch('/{id}', [CrossingAdminController::class, 'update'])
-                    ->whereNumber('id');
                 Route::delete('/{id}', [CrossingAdminController::class, 'destroy'])
                     ->whereNumber('id')
                     ->name('api.v1.admin.crossings.destroy');
@@ -81,8 +79,6 @@ Route::prefix('v1/admin')
                 Route::put('/{id}', [SyrianSiteAdminController::class, 'update'])
                     ->whereNumber('id')
                     ->name('api.v1.admin.sites.update');
-                Route::patch('/{id}', [SyrianSiteAdminController::class, 'update'])
-                    ->whereNumber('id');
                 Route::delete('/{id}', [SyrianSiteAdminController::class, 'destroy'])
                     ->whereNumber('id')
                     ->name('api.v1.admin.sites.destroy');
@@ -96,8 +92,6 @@ Route::prefix('v1/admin')
                 Route::put('/{id}', [HouseAdminController::class, 'update'])
                     ->whereNumber('id')
                     ->name('api.v1.admin.house.members.update');
-                Route::patch('/{id}', [HouseAdminController::class, 'update'])
-                    ->whereNumber('id');
                 Route::delete('/{id}', [HouseAdminController::class, 'destroy'])
                     ->whereNumber('id')
                     ->name('api.v1.admin.house.members.destroy');
@@ -266,10 +260,6 @@ Route::prefix('v1/admin')
             Route::patch('/routes/{id}/status', [TransitAdminController::class, 'updateRouteStatus'])
                 ->middleware('transit_admin:transit.edit_routes')
                 ->name('api.v1.admin.transit.routes.status');
-            // The POST twin is what the dashboard calls; it stays unnamed, like
-            // every alias, so the contract documents the PATCH.
-            Route::post('/routes/{id}/status', [TransitAdminController::class, 'updateRouteStatus'])
-                ->middleware('transit_admin:transit.edit_routes');
             Route::put('/routes/{id}', [TransitAdminController::class, 'updateRoute'])
                 ->middleware('transit_admin:transit.edit_routes')
                 ->name('api.v1.admin.transit.routes.update');
@@ -395,9 +385,6 @@ Route::prefix('v1/admin')
             Route::post('/categories', [GuessWhoAdminController::class, 'storeCategory'])
                 ->middleware('guesswho_admin:guesswho.manage')
                 ->name('api.v1.admin.guesswho.categories.store');
-            Route::post('/categories/{id}', [GuessWhoAdminController::class, 'updateCategory'])
-                ->whereNumber('id')
-                ->middleware('guesswho_admin:guesswho.manage');
             Route::put('/categories/{id}', [GuessWhoAdminController::class, 'updateCategory'])
                 ->whereNumber('id')
                 ->middleware('guesswho_admin:guesswho.manage')
@@ -410,9 +397,6 @@ Route::prefix('v1/admin')
             Route::post('/characters', [GuessWhoAdminController::class, 'storeCharacter'])
                 ->middleware('guesswho_admin:guesswho.manage')
                 ->name('api.v1.admin.guesswho.characters.store');
-            Route::post('/characters/{id}', [GuessWhoAdminController::class, 'updateCharacter'])
-                ->whereNumber('id')
-                ->middleware('guesswho_admin:guesswho.manage');
             Route::put('/characters/{id}', [GuessWhoAdminController::class, 'updateCharacter'])
                 ->whereNumber('id')
                 ->middleware('guesswho_admin:guesswho.manage')
@@ -447,8 +431,6 @@ Route::prefix('v1/admin')
             Route::post('/entities/reorder', [SyOfficialAdminController::class, 'reorderEntities'])
                 ->middleware('syofficial_admin:syofficial.reorder')
                 ->name('api.v1.admin.syofficial.entities.reorder');
-            Route::post('/entities/{id}', [SyOfficialAdminController::class, 'updateEntity'])
-                ->middleware('syofficial_admin:syofficial.edit');
             Route::put('/entities/{id}', [SyOfficialAdminController::class, 'updateEntity'])
                 ->middleware('syofficial_admin:syofficial.edit')
                 ->name('api.v1.admin.syofficial.entities.update');
@@ -489,8 +471,6 @@ Route::prefix('v1/admin')
                 ->whereNumber('id')->defaults('module', 'govapps')
                 ->middleware('govapps_admin:govapps.edit')
                 ->name('api.v1.admin.govapps.suggestions.dismiss');
-            Route::post('/{id}', [GovAppsAdminController::class, 'update'])
-                ->middleware('govapps_admin:govapps.edit');
             Route::put('/{id}', [GovAppsAdminController::class, 'update'])
                 ->middleware('govapps_admin:govapps.edit')
                 ->name('api.v1.admin.govapps.update');
@@ -521,16 +501,12 @@ Route::prefix('v1/admin')
             Route::post('/entries/reorder', [PhonebookAdminController::class, 'reorderEntries'])
                 ->middleware('phonebook_admin:phonebook.reorder')
                 ->name('api.v1.admin.phonebook.entries.reorder');
-            Route::post('/entries/{id}', [PhonebookAdminController::class, 'updateEntry'])
-                ->middleware('phonebook_admin:phonebook.edit');
             Route::put('/entries/{id}', [PhonebookAdminController::class, 'updateEntry'])
                 ->middleware('phonebook_admin:phonebook.edit')
                 ->name('api.v1.admin.phonebook.entries.update');
             Route::patch('/entries/{id}/toggle', [PhonebookAdminController::class, 'toggleEntryActive'])
                 ->middleware('phonebook_admin:phonebook.toggle')
                 ->name('api.v1.admin.phonebook.entries.toggle');
-            Route::post('/entries/{id}/toggle', [PhonebookAdminController::class, 'toggleEntryActive'])
-                ->middleware('phonebook_admin:phonebook.toggle');
             Route::delete('/entries/{id}', [PhonebookAdminController::class, 'destroyEntry'])
                 ->middleware('phonebook_admin:phonebook.delete')
                 ->name('api.v1.admin.phonebook.entries.destroy');
@@ -556,9 +532,6 @@ Route::prefix('v1/admin')
             Route::put('/site-popup', [SitePopupAdminController::class, 'update'])
                 ->middleware('site_admin:site.popup')
                 ->name('api.v1.admin.site-popup.update');
-            Route::get('/navigation', [SiteNavigationAdminController::class, 'show'])
-                ->middleware('site_admin:site.navigation')
-                ->name('api.v1.admin.navigation.show');
             Route::put('/navigation', [SiteNavigationAdminController::class, 'update'])
                 ->middleware('site_admin:site.navigation')
                 ->name('api.v1.admin.navigation.update');
@@ -605,9 +578,6 @@ Route::prefix('v1/admin')
                 ->whereUuid('id')
                 ->middleware('polls_admin:polls.edit')
                 ->name('api.v1.admin.polls.candidate-groups.update');
-            Route::patch('/candidate-groups/{id}', [CandidateGroupController::class, 'update'])
-                ->whereUuid('id')
-                ->middleware('polls_admin:polls.edit');
             Route::delete('/candidate-groups/{id}', [CandidateGroupController::class, 'destroy'])
                 ->whereUuid('id')
                 ->middleware('polls_admin:polls.delete')
@@ -627,9 +597,6 @@ Route::prefix('v1/admin')
                 ->whereUuid('id')
                 ->middleware('polls_admin:polls.edit')
                 ->name('api.v1.admin.polls.candidates.update');
-            Route::patch('/candidates/{id}', [CandidateController::class, 'update'])
-                ->whereUuid('id')
-                ->middleware('polls_admin:polls.edit');
             Route::delete('/candidates/{id}', [CandidateController::class, 'destroy'])
                 ->whereUuid('id')
                 ->middleware('polls_admin:polls.delete')
@@ -663,7 +630,6 @@ Route::prefix('v1/admin')
                 Route::patch('/{id}/toggle', [CompassAdminController::class, 'toggleFigure'])
                     ->whereNumber('id')
                     ->name('api.v1.admin.compass.figures.toggle');
-                Route::post('/{id}/toggle', [CompassAdminController::class, 'toggleFigure'])->whereNumber('id');
             });
 
         Route::prefix('compass/personas')
@@ -682,7 +648,6 @@ Route::prefix('v1/admin')
                 Route::patch('/{id}/toggle', [CompassAdminController::class, 'togglePersona'])
                     ->whereNumber('id')
                     ->name('api.v1.admin.compass.personas.toggle');
-                Route::post('/{id}/toggle', [CompassAdminController::class, 'togglePersona'])->whereNumber('id');
             });
 
         // Users and permissions: account CRUD is superadmin-only; banning
@@ -712,8 +677,6 @@ Route::prefix('v1/admin')
             Route::patch('/{id}/ban', [DashboardController::class, 'toggleBan'])
                 ->middleware(['users_admin', 'users_admin:users.ban'])
                 ->name('api.v1.admin.users.ban');
-            Route::post('/{id}/toggle-ban', [DashboardController::class, 'toggleBan'])
-                ->middleware(['users_admin', 'users_admin:users.ban']);
         });
 
         // Agent API tokens (docs/modules/agent-mcp.md): any account holding a
@@ -726,16 +689,13 @@ Route::prefix('v1/admin')
             Route::delete('/{id}', [ApiTokenAdminController::class, 'destroy'])
                 ->whereNumber('id')
                 ->name('api.v1.admin.api-tokens.destroy');
-            Route::post('/revoke-all/{userId}', [ApiTokenAdminController::class, 'revokeAllForUser'])
-                ->whereNumber('userId')
-                ->middleware('superadmin');
         });
 
         // The hosted-file manager (`assets.manage`, held by superadmins).
         Route::prefix('assets')->middleware(['assets_admin', 'assets_admin:assets.manage'])->group(function () {
-            Route::get('/list', [AssetUploadController::class, 'list']);
-            Route::post('/upload', [AssetUploadController::class, 'store']);
-            Route::delete('/delete', [AssetUploadController::class, 'destroy']);
+            Route::get('/list', [AssetUploadController::class, 'list'])->name('api.v1.admin.assets.index');
+            Route::post('/upload', [AssetUploadController::class, 'store'])->name('api.v1.admin.assets.store');
+            Route::delete('/delete', [AssetUploadController::class, 'destroy'])->name('api.v1.admin.assets.destroy');
         });
 
         // The cross-section incoming suggestions overview: the controller

@@ -328,7 +328,7 @@ describe('Account', function () {
 
         assertMatchesContract($this->withToken($token)->patchJson('/api/v1/user/settings', ['settings' => $settings])->assertOk(), 'PATCH', '/v1/user/settings');
         assertMatchesContract($this->withToken($token)->getJson('/api/v1/user')->assertOk(), 'GET', '/v1/user');
-        assertMatchesContract($this->withToken($token)->getJson('/api/v1/auth/user')->assertOk(), 'GET', '/v1/auth/user');
+        assertMatchesContract($this->withToken($token)->getJson('/api/v1/user')->assertOk(), 'GET', '/v1/user');
         assertMatchesContract($this->withToken($token)->patchJson('/api/v1/account', ['name' => 'اسم جديد'])->assertOk(), 'PATCH', '/v1/account');
         assertMatchesContract($this->withToken($token)->postJson('/api/v1/auth/token/refresh')->assertOk(), 'POST', '/v1/auth/token/refresh');
     });

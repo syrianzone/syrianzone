@@ -12,10 +12,10 @@ export interface RouteDraftDecision {
   route?: { id: string; city_id: string };
 }
 
-/** `GET /api/v1/cities`: the live city list with the published-route counts. */
+/** `GET /api/v1/transit/cities`: the live city list with the published-route counts. */
 export async function transitCities(signal?: AbortSignal): Promise<TransitCity[]> {
   // listOf: the service worker can serve a cached bare array (see listOf).
-  return listOf(await client.get<TransitCity[] | ApiEnvelope<TransitCity[]>>(`${API_V1}/cities`, { signal }));
+  return listOf(await client.get<TransitCity[] | ApiEnvelope<TransitCity[]>>(`${API_V1}/transit/cities`, { signal }));
 }
 
 export const transitAdminApi = {
@@ -32,6 +32,6 @@ export const transitAdminApi = {
   },
 
   deleteStudioRoute(id: number): Promise<unknown> {
-    return client.delete(`${API_V1}/studio/routes/${id}`);
+    return client.delete(`${API_V1}/transit/studio/routes/${id}`);
   },
 };

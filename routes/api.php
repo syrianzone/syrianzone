@@ -19,6 +19,7 @@ use App\Http\Controllers\EventsController;
 use App\Http\Controllers\FakeNewsTestController;
 use App\Http\Controllers\FeedController;
 use App\Http\Controllers\GovtCvController;
+use App\Http\Controllers\GuessWhoController;
 use App\Http\Controllers\HotelController;
 use App\Http\Controllers\MetricsController;
 use App\Http\Controllers\PlaceController;
@@ -35,7 +36,6 @@ use App\Http\Controllers\SiteNavigationAdminController;
 use App\Http\Controllers\TransitStudioController;
 use App\Http\Controllers\UserSettingsController;
 use App\Http\Controllers\WeatherController;
-use App\Http\Routing\GuessWhoRoutes;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -47,53 +47,31 @@ use Illuminate\Support\Facades\Route;
 | capability cannot land on one URL and not its twin.
 */
 
-// Public read-only widgets answer on /api/v1/* and on the older /api/* paths.
-// The versioned mount owns the route names, and /recipes/today is
-// versioned-only.
-$publicWidgetRoutes = function (?string $namePrefix): void {
-    $name = fn (string $suffix): ?string => $namePrefix === null ? null : $namePrefix.$suffix;
-
-    Route::middleware('throttle:60,1')->group(function () use ($name, $namePrefix) {
-        Route::get('/contributors', [ContributorController::class, 'index'])->name($name('contributors.index'));
-        Route::get('/contributors/{contributor}', [ContributorController::class, 'show'])->name($name('contributors.show'));
-        Route::get('/population/master', [PopulationAtlasController::class, 'getData']);
-        Route::get('/population/env-report', [PopulationAtlasController::class, 'getEnvironmentalDetails']);
-        Route::get('/weather', [WeatherController::class, 'show'])->name($name('weather.show'));
-        Route::get('/answers', [AnswersController::class, 'index'])->name($name('answers.index'));
-        if ($namePrefix !== null) {
-            Route::get('/recipes/today', [RecipeController::class, 'ofTheDay'])->name($name('recipes.today'));
-        }
-        Route::get('/recipe-of-the-day', [RecipeController::class, 'ofTheDay']);
-        Route::get('/events/today', [EventsController::class, 'today'])->name($name('events.today'));
-        Route::get('/feed', [FeedController::class, 'show'])->name($name('feed.show'));
-        Route::get('/prayer-times', [PrayerController::class, 'show'])->name($name('prayer-times.show'));
-        Route::get('/app-icon', [AppIconController::class, 'show'])->name($name('app-icon.show'));
-    });
-
-    Route::get('/metrics', [MetricsController::class, 'index'])
+// The Guess Who game. Its moves go over Reverb; these create, join, act and
+// read the authoritative state, and authorize the room's presence channel.
+Route::prefix('v1/guesswho')->group(function () {
+    Route::post('/rooms', [GuessWhoController::class, 'createRoom'])
         ->middleware('throttle:10,1')
-        ->name($name('metrics.index'));
-};
+        ->name('api.v1.guesswho.rooms.store');
+    Route::post('/rooms/{roomCode}/join', [GuessWhoController::class, 'joinRoom'])
+        ->middleware('throttle:30,1')
+        ->name('api.v1.guesswho.rooms.join');
+    Route::post('/rooms/{roomCode}/actions', [GuessWhoController::class, 'action'])
+        ->middleware('throttle:120,1')
+        ->name('api.v1.guesswho.rooms.actions.store');
+    Route::get('/rooms/{roomCode}/state', [GuessWhoController::class, 'state'])
+        ->middleware('throttle:60,1')
+        ->name('api.v1.guesswho.rooms.state');
+    Route::post('/broadcasting/auth', [GuessWhoController::class, 'authenticateBroadcasting'])
+        ->middleware('throttle:30,1')
+        ->name('api.v1.guesswho.broadcasting.auth');
+});
 
-// Guess Who, the canonical tree (the game page still calls the older
-// /guesswho paths in routes/web.php; one definition for both).
-Route::prefix('v1/guesswho')->group(fn () => GuessWhoRoutes::register('rooms', 'actions', 'api.v1.guesswho.'));
-
-Route::prefix('v1')->group(function () use ($publicWidgetRoutes) {
+Route::prefix('v1')->group(function () {
     Route::prefix('auth')->group(function () {
-        // The token endpoint answers on the canonical path and on the older
-        // /google alias; one definition, only the canonical one is named.
-        $googleTokenRoutes = function (string $path, ?string $name): void {
-            Route::post($path, [AuthController::class, 'googleToken'])
-                ->middleware('throttle:20,1')
-                ->name($name);
-        };
-
-        $googleTokenRoutes('/google/token', 'api.v1.auth.google.token');
-        $googleTokenRoutes('/google', null);
-        Route::get('/user', [AuthController::class, 'user'])
-            ->middleware(['api_user', 'throttle:60,1'])
-            ->name('api.v1.auth.user');
+        Route::post('/google/token', [AuthController::class, 'googleToken'])
+            ->middleware('throttle:20,1')
+            ->name('api.v1.auth.google.token');
 
         Route::middleware('auth:sanctum')->group(function () {
             Route::post('/logout', [AuthController::class, 'apiLogout'])
@@ -111,9 +89,12 @@ Route::prefix('v1')->group(function () use ($publicWidgetRoutes) {
     });
 
     Route::middleware('auth:sanctum')->group(function () {
-        // Shares one definition with the Inertia payload so /user and the
-        // initial page load can never disagree about the user's capabilities.
+        // The signed-in user (session or Bearer token); a guest, an expired
+        // or a revoked token gets 401, which is how a client knows to sign in
+        // again. Shares one definition with the Inertia payload so this and
+        // the initial page load can never disagree about the capabilities.
         Route::get('/user', [AuthController::class, 'user'])
+            ->middleware('throttle:60,1')
             ->name('api.v1.user.show');
 
         Route::patch('/account', [DashboardController::class, 'updateAccount'])
@@ -163,93 +144,56 @@ Route::prefix('v1')->group(function () use ($publicWidgetRoutes) {
         ->middleware('throttle:60,1')
         ->name('api.v1.navigation.show');
 
-    // 1. Cross-module global search. One definition, mounted on the canonical
-    // path (named) and on the older /global-search alias.
-    $globalSearchRoutes = function (string $path, ?string $name): void {
-        Route::get($path, [GlobalSearchController::class, 'search'])->name($name);
-    };
+    // 1. Cross-module global search.
+    Route::get('/search/global', [GlobalSearchController::class, 'search'])
+        ->middleware('throttle:60,1')
+        ->name('api.v1.search.global');
 
-    Route::middleware('throttle:60,1')->group(function () use ($globalSearchRoutes) {
-        $globalSearchRoutes('/search/global', 'api.v1.search.global');
-        $globalSearchRoutes('/global-search', null);
-    });
-
-    // 2. Transit API. The public reads answer on the canonical
-    // /api/v1/transit prefix (mobile calls it) and at the root of /api/v1
-    // (the web calls it), mounted from these declarations so an endpoint or a
-    // throttle cannot land on one URL and not its twin. `$canonical` only picks
-    // the two path spellings the trees differ in (`/map`, `/pois`) and owns the
-    // route names.
-    $transitPublicRoutes = function (bool $canonical): void {
-        $name = fn (string $suffix): ?string => $canonical ? 'api.v1.transit.'.$suffix : null;
-
-        Route::middleware('throttle:60,1')->group(function () use ($canonical, $name) {
+    // 2. Transit API: the public network reads and Transit Studio.
+    Route::prefix('transit')->group(function () {
+        Route::middleware('throttle:60,1')->group(function () {
             Route::get('/cities', [TransitController::class, 'getCities'])
-                ->name($name('cities.index'));
+                ->name('api.v1.transit.cities.index');
             Route::get('/cities/{id}/routes', [TransitController::class, 'getRoutes'])
-                ->name($name('cities.routes.index'));
+                ->name('api.v1.transit.cities.routes.index');
             Route::get('/cities/{id}/map-data', [TransitController::class, 'getMapData'])
-                ->name($name('cities.map-data'));
-            if ($canonical) {
-                Route::get('/cities/{id}/map', [TransitController::class, 'getMapData'])
-                    ->name($name('cities.map'));
-            }
+                ->name('api.v1.transit.cities.map-data');
             Route::get('/stops/nearby', [TransitController::class, 'getNearbyStops'])
-                ->name($name('stops.nearby'));
+                ->name('api.v1.transit.stops.nearby');
             Route::get('/search', [TransitController::class, 'search'])
-                ->name($name('search'));
+                ->name('api.v1.transit.search');
             // POI search (mosques, cafes…) for the transit map: Photon first,
-            // Google Places fallback on thin results. Static path, no conflicts.
-            Route::get($canonical ? '/pois' : '/geo/poi', [PoiSearchController::class, 'search'])
-                ->name($name('pois.index'));
+            // Google Places fallback on thin results.
+            Route::get('/pois', [PoiSearchController::class, 'search'])
+                ->name('api.v1.transit.pois.index');
         });
-    };
-
-    // Transit Studio. One definition, mounted under /api/v1/transit/studio/*
-    // (canonical, named, with the PATCH alias) and the older /api/v1/studio/*
-    // (unnamed, PUT only).
-    $transitStudioRoutes = function (?string $namePrefix, bool $withPatchAlias): void {
-        $name = fn (string $suffix): ?string => $namePrefix === null ? null : $namePrefix.$suffix;
 
         // Transit Studio is open for community contributions (supports optional
         // session or Bearer token).
         Route::post('/studio/routes', [TransitStudioController::class, 'store'])
             ->middleware(['api_user', 'throttle:studio-submit'])
-            ->name($name('studio.routes.store'));
+            ->name('api.v1.transit.studio.routes.store');
 
         // Authenticated iterative editing (admin geometry fixes, owner
         // resubmits): 10/min blocks legitimate rapid saving, so the studio
         // allows the same coarse rate as the other authed read/write endpoints.
         // The anonymous create stays at 5/min as the spam backstop.
-        Route::middleware('auth:sanctum')->group(function () use ($name, $withPatchAlias) {
+        Route::middleware('auth:sanctum')->group(function () {
             Route::get('/studio/routes', [TransitStudioController::class, 'index'])
                 ->middleware('throttle:60,1')
-                ->name($name('studio.routes.index'));
+                ->name('api.v1.transit.studio.routes.index');
             Route::get('/studio/routes/{id}', [TransitStudioController::class, 'show'])
-                ->name($name('studio.routes.show'));
+                ->name('api.v1.transit.studio.routes.show');
             Route::put('/studio/routes/{id}', [TransitStudioController::class, 'update'])
                 ->middleware('throttle:60,1')
-                ->name($name('studio.routes.update'));
-            if ($withPatchAlias) {
-                Route::patch('/studio/routes/{id}', [TransitStudioController::class, 'update'])
-                    ->middleware('throttle:60,1');
-            }
+                ->name('api.v1.transit.studio.routes.update');
             Route::delete('/studio/routes/{id}', [TransitStudioController::class, 'destroy'])
                 ->middleware('throttle:10,1')
-                ->name($name('studio.routes.destroy'));
+                ->name('api.v1.transit.studio.routes.destroy');
             Route::get('/studio/routes/{id}/from-route', [TransitStudioController::class, 'showForEdit'])
-                ->name($name('studio.routes.from-route'));
+                ->name('api.v1.transit.studio.routes.from-route');
         });
-    };
-
-    Route::prefix('transit')->group(function () use ($transitPublicRoutes, $transitStudioRoutes) {
-        $transitPublicRoutes(true);
-        $transitStudioRoutes('api.v1.transit.', true);
     });
-
-    // The older aliases at the root of /api/v1.
-    $transitPublicRoutes(false);
-    $transitStudioRoutes(null, false);
 
     Route::prefix('compass')->group(function () {
         Route::middleware(['auth:sanctum', 'throttle:60,1'])->group(function () {
@@ -266,19 +210,12 @@ Route::prefix('v1')->group(function () use ($publicWidgetRoutes) {
             Route::delete('/results/{id}', [CompassResultController::class, 'destroy'])
                 ->name('api.v1.compass.results.destroy');
         });
-        // Share is account-independent: anyone can create/read a share key.
-        // One definition, mounted on the canonical /shares path (named) and the
-        // older singular /share alias.
-        $compassShareRoutes = function (string $path, bool $named): void {
-            Route::post($path, [CompassShareController::class, 'store'])
-                ->name($named ? 'api.v1.compass.shares.store' : null);
-            Route::get($path.'/{shareId}', [CompassShareController::class, 'show'])
-                ->name($named ? 'api.v1.compass.shares.show' : null);
-        };
-
-        Route::middleware('throttle:30,1')->group(function () use ($compassShareRoutes) {
-            $compassShareRoutes('/shares', true);
-            $compassShareRoutes('/share', false);
+        Route::middleware('throttle:30,1')->group(function () {
+            // Share is account-independent: anyone can create/read a share key.
+            Route::post('/shares', [CompassShareController::class, 'store'])
+                ->name('api.v1.compass.shares.store');
+            Route::get('/shares/{shareId}', [CompassShareController::class, 'show'])
+                ->name('api.v1.compass.shares.show');
 
             // Anonymous stats submission (opt-in), open to guests and users.
             Route::post('/stats', [CompassStatsController::class, 'store'])
@@ -434,7 +371,22 @@ Route::prefix('v1')->group(function () use ($publicWidgetRoutes) {
         ->middleware('throttle:voting')
         ->name('api.v1.polls.ballots.store');
 
-    $publicWidgetRoutes('api.v1.');
+    // Public read-only widgets.
+    Route::middleware('throttle:60,1')->group(function () {
+        Route::get('/contributors', [ContributorController::class, 'index'])->name('api.v1.contributors.index');
+        Route::get('/contributors/{contributor}', [ContributorController::class, 'show'])->name('api.v1.contributors.show');
+        Route::get('/weather', [WeatherController::class, 'show'])->name('api.v1.weather.show');
+        Route::get('/answers', [AnswersController::class, 'index'])->name('api.v1.answers.index');
+        Route::get('/recipes/today', [RecipeController::class, 'ofTheDay'])->name('api.v1.recipes.today');
+        Route::get('/events/today', [EventsController::class, 'today'])->name('api.v1.events.today');
+        Route::get('/feed', [FeedController::class, 'show'])->name('api.v1.feed.show');
+        Route::get('/prayer-times', [PrayerController::class, 'show'])->name('api.v1.prayer-times.show');
+        Route::get('/app-icon', [AppIconController::class, 'show'])->name('api.v1.app-icon.show');
+    });
+
+    Route::get('/metrics', [MetricsController::class, 'index'])
+        ->middleware('throttle:10,1')
+        ->name('api.v1.metrics.index');
 
     Route::middleware('throttle:60,1')->group(function () {
         Route::get('/atlas', [PopulationAtlasController::class, 'getData'])
@@ -460,9 +412,13 @@ require __DIR__.'/admin.php';
 
 /*
 |--------------------------------------------------------------------------
-| Legacy Unversioned API Aliases (/api/*)
+| Outside /api/v1
 |--------------------------------------------------------------------------
-| Kept for backwards compatibility with existing web and mobile consumers.
+| The one route left outside /api/v1: the Prometheus scrape path, kept where
+| the scraper is configured (outside this repository) so monitoring does not
+| go dark. ApiLayeringTest allows it and nothing else.
 */
 
-$publicWidgetRoutes(null);
+Route::get('/metrics', [MetricsController::class, 'index'])
+    ->middleware('throttle:10,1')
+    ->name('metrics.scrape');

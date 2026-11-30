@@ -76,7 +76,7 @@ it('lets a compass.figures holder and the superadmin manage the roster', functio
         ->assertJsonPath('data.enabled', true);
 
     $this->actingAs(capabilityUser('compass.figures'))
-        ->postJson("/api/v1/admin/compass/figures/{$figure->id}/toggle")
+        ->patchJson("/api/v1/admin/compass/figures/{$figure->id}/toggle")
         ->assertOk()
         ->assertJsonPath('data.enabled', false);
 

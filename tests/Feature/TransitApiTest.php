@@ -10,7 +10,7 @@ test('city routes list reports integer stop counts, never null', function () {
 
     $route = transitRoute('route-homs-test', 'homs', ['name_ar' => 'خط اختبار']);
 
-    $this->getJson('/api/v1/cities/homs/routes')
+    $this->getJson('/api/v1/transit/cities/homs/routes')
         ->assertOk()
         ->assertJsonPath('data.0.id', 'route-homs-test')
         ->assertJsonPath('data.0.stopsCount', 0);
@@ -34,7 +34,7 @@ test('city routes list reports integer stop counts, never null', function () {
     ]);
     Cache::forget(app(TransitCache::class)->routesKey(['homs']));
 
-    $this->getJson('/api/v1/cities/homs/routes')
+    $this->getJson('/api/v1/transit/cities/homs/routes')
         ->assertOk()
         ->assertJsonPath('data.0.stopsCount', 1);
 });
@@ -50,7 +50,7 @@ test('cities list exposes name, route count and governorate icon', function () {
     seedCity('homs', ['name_ar' => 'حمص', 'name_en' => 'Homs']);
     Cache::forget(TransitCache::CITIES_API);
 
-    $cities = $this->getJson('/api/v1/cities')->assertOk()->json('data');
+    $cities = $this->getJson('/api/v1/transit/cities')->assertOk()->json('data');
 
     $homs = collect($cities)->firstWhere('id', 'homs');
 
@@ -63,16 +63,16 @@ test('cities list exposes name, route count and governorate icon', function () {
 });
 
 test('unknown city responds 404 instead of a cached empty payload', function () {
-    $this->getJson('/api/v1/cities/no-such-city/routes')->assertNotFound();
-    $this->getJson('/api/v1/cities/no-such-city/map-data')->assertNotFound();
+    $this->getJson('/api/v1/transit/cities/no-such-city/routes')->assertNotFound();
+    $this->getJson('/api/v1/transit/cities/no-such-city/map-data')->assertNotFound();
 });
 
 test('guest studio submissions are throttled with an arabic message', function () {
     for ($i = 0; $i < 5; $i++) {
-        $this->postJson('/api/v1/studio/routes', [])->assertStatus(422);
+        $this->postJson('/api/v1/transit/studio/routes', [])->assertStatus(422);
     }
 
-    $this->postJson('/api/v1/studio/routes', [])
+    $this->postJson('/api/v1/transit/studio/routes', [])
         ->assertStatus(429)
         ->assertJsonPath('message', 'تم تجاوز حد المحاولات المسموح، يرجى الانتظار قليلاً قبل إعادة المحاولة.')
         ->assertHeader('Retry-After');
@@ -82,7 +82,7 @@ test('signed-in studio submitters are not held to the guest rate', function () {
     $user = User::factory()->create();
 
     for ($i = 0; $i < 6; $i++) {
-        $this->actingAs($user)->postJson('/api/v1/studio/routes', [])->assertStatus(422);
+        $this->actingAs($user)->postJson('/api/v1/transit/studio/routes', [])->assertStatus(422);
     }
 });
 
@@ -98,7 +98,7 @@ test('the city page carries the same route list as the api', function () {
         ->assertInertia(fn ($page) => $page
             ->component('Transit/city/[id]/Index')
             ->where('id', 'homs')
-            ->where('routes', $this->getJson('/api/v1/cities/homs/routes')->json('data'))
+            ->where('routes', $this->getJson('/api/v1/transit/cities/homs/routes')->json('data'))
             ->has('routes', 1)
             ->where('routes.0.nameAr', 'خط الصفحة'));
 });
@@ -113,7 +113,7 @@ test('the city page carries the city payload the api serves', function () {
     Cache::forget(TransitCache::CITIES);
     Cache::forget(TransitCache::CITIES_API);
 
-    $api = collect($this->getJson('/api/v1/cities')->assertOk()->json('data'))->keyBy('id');
+    $api = collect($this->getJson('/api/v1/transit/cities')->assertOk()->json('data'))->keyBy('id');
     $served = $api->get('rif-dimashq');
 
     $this->get('/transit/city/rif-dimashq')
@@ -173,7 +173,7 @@ test('the map payload carries one colour key and no phantom stop fields', functi
     ]);
     Cache::forget(app(TransitCache::class)->mapDataKey('homs'));
 
-    $map = $this->getJson('/api/v1/cities/homs/map-data')->assertOk()->json('data');
+    $map = $this->getJson('/api/v1/transit/cities/homs/map-data')->assertOk()->json('data');
 
     $routeProperties = $map['routes']['features'][0]['properties'];
     $stopProperties = $map['stops']['features'][0]['properties'];

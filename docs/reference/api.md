@@ -9,10 +9,10 @@ This document is the single canonical reference for all JSON API endpoints in **
 ### Base URL & Versioning
 - **Canonical Base URL**: `https://syrian.zone/api/v1`
 - All canonical endpoints are versioned under `/api/v1/*` and have named Laravel routes (`api.v1.*`).
-- Legacy unversioned (`/api/*`) and un-nested (`/api/v1/cities`, `/api/v1/search`, `/api/v1/global-search`, `/api/v1/geo/poi`, `/api/v1/studio/routes*`, etc.) endpoints remain active as backwards-compatible aliases (see [§11 Legacy & Alias Map](#11-legacy--deprecated-endpoint-aliases)).
+- Every endpoint has one path under `/api/v1` and one verb; there are no aliases (see [§11](#11-one-path-per-endpoint)).
 
 ### Machine-Readable Contract (OpenAPI)
-- [`docs/reference/openapi.json`](openapi.json) is the OpenAPI 3.1 description of every canonical route: the named routes under `/api/v1`. Legacy aliases are deliberately left out.
+- [`docs/reference/openapi.json`](openapi.json) is the OpenAPI 3.1 description of every canonical route: the named routes under `/api/v1`.
 - It is generated from the code (routes, validation rules, return types) by [Scramble](https://scramble.dedoc.co), never edited by hand. `tests/Feature/Tooling/OpenApiSpecTest.php` fails the gate when it no longer matches the code. To regenerate it after an API change, run:
   ```bash
   UPDATE_OPENAPI=1 vendor/bin/pest tests/Feature/Tooling/OpenApiSpecTest.php
@@ -25,7 +25,7 @@ This document is the single canonical reference for all JSON API endpoints in **
   - A value that is open by design (a board widget's own settings, a GeoJSON feature's `properties`) is written as `\App\Support\ApiDocs\FreeFormJson` inside such a shape. It is documented as an object of any keys, marked `x-free-form: true`. Use it only where the keys really belong to the value's author.
   - Where a controller builds its response in a way inference can't follow, a `@response array{...}` tag on the controller method states the shape. Prefer typing at the source: a `@response` tag replaces the inferred error responses.
   - **Refusals.** A service that refuses with a module exception (`DomainActionException`) states the status in its docblock: `@throws PromiseActionException<409> votingClosed`. Every endpoint whose call chain reaches that method then documents the status, with a `{message}` body saying why (mostly Arabic; some, mainly those admin tools and agents meet, are in English). The status lives in the exception's `kind`, so it is written by hand. `tests/Feature/Tooling/RefusalDocsTest.php` calls each named factory and fails when a tag's status is not the one it answers. A bare `@throws PromiseActionException` documents nothing.
-- **Every public response is typed.** `tests/Feature/Tooling/ApiLayeringRatchetTest.php` fails the gate when a public (non-admin) success response documents any untyped part. The only open parts it accepts are the marked free-form objects above.
+- **Every public response is typed.** `tests/Feature/Tooling/ApiLayeringTest.php` fails the gate when a public (non-admin) success response documents any untyped part. The only open parts it accepts are the marked free-form objects above.
 - **Documented shapes are tested.** `tests/Feature/Tooling/ApiContractTest.php` calls each enveloped public endpoint with realistic data and validates the real body against the schema the spec documents (`tests/Support/Contract.php`). A module's endpoints join that test in the PR that moves them to the envelope. When it fails, fix the code or its annotation so inference is right, then regenerate the spec; never hand-edit the spec.
 
 ### Required Headers
@@ -56,7 +56,7 @@ Used by the React/Inertia web app:
 #### Mode B — Mobile / Flutter Stateless Bearer Token Auth (`sanctum` guard)
 Used by native mobile clients (Flutter iOS/Android):
 1. **Native Google Sign-In**: The Flutter app authenticates the user natively via `google_sign_in` and obtains a Google **`id_token`** and/or **`access_token`**.
-2. **Token Exchange**: Call `POST /api/v1/auth/google/token` (or alias `POST /api/v1/auth/google`) with either `id_token` or `access_token` and an optional `device_name`.
+2. **Token Exchange**: Call `POST /api/v1/auth/google/token` with either `id_token` or `access_token` and an optional `device_name`.
    - **Audience Verification**: Set `GOOGLE_ALLOWED_CLIENT_IDS` in `.env` as a comma-separated list of your Web, iOS, and Android Google OAuth Client IDs (defaults to `GOOGLE_CLIENT_ID`).
 3. **Authenticated Requests**: Send the returned Sanctum token on any authenticated `/api/v1/*` endpoint:
    ```http
@@ -69,17 +69,17 @@ Used by native mobile clients (Flutter iOS/Android):
 
 #### Auth Endpoints Summary
 
-| Method & Canonical Path | Route Name | Legacy / Web Alias | Auth | Rate Limit | Description |
-|---|---|---|---|---|---|
-| `GET /auth/google` | `login` | — | Public (Browser) | Web | Redirect browser to Google OAuth consent screen (`?redirect=/path`) |
-| `GET /auth/google/callback` | — | — | Public (Browser) | Web | Google OAuth web callback; logs in session & redirects |
-| `POST /api/v1/auth/google/token` | `api.v1.auth.google.token` | `POST /api/v1/auth/google` | Public | `20/min` | Exchange Google `id_token` or `access_token` for a Sanctum `Bearer` token |
-| `GET /api/v1/auth/user` | `api.v1.auth.user` | `GET /api/v1/user`, `GET /api/user`, `GET /user` | Session or Bearer | `60/min` | Return current user payload (or `null` on `/user` when guest) |
-| `POST /api/v1/auth/logout` | `api.v1.auth.logout` | `POST /logout` (web) | Session or Bearer | `30/min` | Revoke current Bearer token (or log out current web session) |
-| `POST /api/v1/auth/logout-devices` | `api.v1.auth.logout-devices` | — | Session or Bearer | `10/min` | Revoke **all** mobile Bearer tokens for the authenticated user |
-| `POST /api/v1/auth/token/refresh` | `api.v1.auth.token.refresh` | — | Mobile Bearer | `10/min` | Rotate the caller's mobile token: new token, new expiry, old token revoked |
+| Method & Canonical Path | Route Name | Auth | Rate Limit | Description |
+|---|---|---|---|---|
+| `GET /auth/google` | `login` | Public (Browser) | Web | Redirect browser to Google OAuth consent screen (`?redirect=/path`) |
+| `GET /auth/google/callback` | — | Public (Browser) | Web | Google OAuth web callback; logs in session & redirects |
+| `POST /api/v1/auth/google/token` | `api.v1.auth.google.token` | Public | `20/min` | Exchange Google `id_token` or `access_token` for a Sanctum `Bearer` token |
+| `GET /api/v1/user` | `api.v1.user.show` | Session or Bearer | `60/min` | Return the current user payload; `401` for a guest or an expired/revoked token |
+| `POST /api/v1/auth/logout` | `api.v1.auth.logout` | Session or Bearer | `30/min` | Revoke current Bearer token (or log out current web session) |
+| `POST /api/v1/auth/logout-devices` | `api.v1.auth.logout-devices` | Session or Bearer | `10/min` | Revoke **all** mobile Bearer tokens for the authenticated user |
+| `POST /api/v1/auth/token/refresh` | `api.v1.auth.token.refresh` | Mobile Bearer | `10/min` | Rotate the caller's mobile token: new token, new expiry, old token revoked |
 
-#### `POST /api/v1/auth/google/token` (and `POST /api/v1/auth/google`)
+#### `POST /api/v1/auth/google/token`
 **Request Body** (provide `id_token`, `access_token`, or both):
 ```json
 {
@@ -112,7 +112,7 @@ Used by native mobile clients (Flutter iOS/Android):
   }
 }
 ```
-- `user` is `User::toAuthPayload()`, the same shape `GET /api/v1/auth/user` and the Inertia `auth.user` prop carry, so the two can never disagree.
+- `user` is `User::toAuthPayload()`, the same shape `GET /api/v1/user` and the Inertia `auth.user` prop carry, so the two can never disagree.
 - **Errors**:
   - `401 Unauthorized`: Invalid/expired Google token, unverified Google email, or `aud` not in `GOOGLE_ALLOWED_CLIENT_IDS`.
   - `403 Forbidden`: `{ "message": "تم حظر حسابك." }`.
@@ -329,13 +329,13 @@ column at query time. English and numeric columns (`name_en`, `name`,
 literal wildcard stays literal. The browser folds with the same rules
 (`Lib/arabic.ts`), pinned by `resources/data/search-fold.json`.
 
-| Scope | Canonical Endpoint | Route Name | Legacy Alias | Query Params | Rate Limit |
-|---|---|---|---|---|---|
-| **Global Search** (Cross-Module) | `GET /api/v1/search/global` | `api.v1.search.global` | `GET /api/v1/global-search` | `q` (`2..80` chars, required) | `60/min` |
-| **Transit Search** (Routes & Stops) | `GET /api/v1/transit/search` | `api.v1.transit.search` | `GET /api/v1/search` | `q` (string), `city_id` (optional) | `60/min` |
-| **Transit POI Search** (Map POIs) | `GET /api/v1/transit/pois` | `api.v1.transit.pois.index` | `GET /api/v1/geo/poi` | `q` (`3..100` chars, required), `city_id` (optional) | `60/min` |
-| **Places Search** (Mishwar) | `GET /api/v1/places` | `api.v1.places.index` | — | `q`, `category`, `sort` (`newest\|popular`), `user_id`, `page` | `60/min` |
-| **Places Geocode** (Google Places proxy) | `GET /api/v1/places/geocode` | `api.v1.places.geocode` | — | `q` (`2..100` chars, required) | `60/min` |
+| Scope | Canonical Endpoint | Route Name | Query Params | Rate Limit |
+|---|---|---|---|---|
+| **Global Search** (Cross-Module) | `GET /api/v1/search/global` | `api.v1.search.global` | `q` (`2..80` chars, required) | `60/min` |
+| **Transit Search** (Routes & Stops) | `GET /api/v1/transit/search` | `api.v1.transit.search` | `q` (string), `city_id` (optional) | `60/min` |
+| **Transit POI Search** (Map POIs) | `GET /api/v1/transit/pois` | `api.v1.transit.pois.index` | `q` (`3..100` chars, required), `city_id` (optional) | `60/min` |
+| **Places Search** (Mishwar) | `GET /api/v1/places` | `api.v1.places.index` | `q`, `category`, `sort` (`newest\|popular`), `user_id`, `page` | `60/min` |
+| **Places Geocode** (Google Places proxy) | `GET /api/v1/places/geocode` | `api.v1.places.geocode` | `q` (`2..100` chars, required) | `60/min` |
 
 ### `GET /api/v1/search/global`
 Cross-module search returning up to 5 matches per module across Transit routes, Mishwar places, Phonebook entries, SyOfficial entities, and GovApps. Arabic columns (route/place/entity/app names and the place/entity/app descriptions) are matched folded; `name_en`, `name` and `number` are matched raw.
@@ -371,21 +371,20 @@ Public, unauthenticated read API over published transit data (cities, routes, st
 
 ### Transit Endpoints Summary
 
-| Method & Canonical Path | Route Name | Legacy Alias | Auth | Rate Limit | Description |
-|---|---|---|---|---|---|
-| `GET /api/v1/transit/cities` | `api.v1.transit.cities.index` | `GET /api/v1/cities` | Public | `60/min` | All cities with published route counts, bounds, and SVG governorate icon |
-| `GET /api/v1/transit/cities/{id}/routes` | `api.v1.transit.cities.routes.index` | `GET /api/v1/cities/{id}/routes` | Public | `60/min` | Published routes for a city (`stopsCount` is always an integer) |
-| `GET /api/v1/transit/cities/{id}/map` | `api.v1.transit.cities.map` | `GET /api/v1/cities/{id}/map-data` | Public | `60/min` | Full GeoJSON `FeatureCollection`s for `routes` (`LineString`) and `stops` (`Point`) |
-| `GET /api/v1/transit/cities/{id}/map-data` | `api.v1.transit.cities.map-data` | `GET /api/v1/cities/{id}/map-data` | Public | `60/min` | Alias of `/transit/cities/{id}/map` |
-| `GET /api/v1/transit/stops/nearby` | `api.v1.transit.stops.nearby` | `GET /api/v1/stops/nearby` | Public | `60/min` | Stops within `radius` (`1..5000`m, default `500`) of `lat` & `lng` |
-| `GET /api/v1/transit/search` | `api.v1.transit.search` | `GET /api/v1/search` | Public | `60/min` | Search routes and stops by `q` and optional `city_id` |
-| `GET /api/v1/transit/pois` | `api.v1.transit.pois.index` | `GET /api/v1/geo/poi` | Public | `60/min` | Nearby points of interest (Photon OSM + Google Places fallback, 24h cache) |
-| `GET /api/v1/transit/studio/routes` | `api.v1.transit.studio.routes.index` | `GET /api/v1/studio/routes` | Auth (`sanctum` / `web`) | `60/min` | List the authenticated user's own route drafts (newest first, optional `?status=`) |
-| `POST /api/v1/transit/studio/routes` | `api.v1.transit.studio.routes.store` | `POST /api/v1/studio/routes` | Public or Auth (`sanctum` / `web`) | `studio-submit` (`5/min` guest, `30/min` auth) | Submit a new Transit Studio route draft (or edit suggestion when `route_id` is passed) |
-| `GET /api/v1/transit/studio/routes/{id}` | `api.v1.transit.studio.routes.show` | `GET /api/v1/studio/routes/{id}` | Auth (`sanctum` / `web`) | `60/min` | Load an existing route draft for editing |
-| `PUT\|PATCH /api/v1/transit/studio/routes/{id}` | `api.v1.transit.studio.routes.update` | `PUT /api/v1/studio/routes/{id}` | Auth (`sanctum` / `web`) | `60/min` | Update an existing route draft and return it to `pending` review |
-| `DELETE /api/v1/transit/studio/routes/{id}` | `api.v1.transit.studio.routes.destroy` | `DELETE /api/v1/studio/routes/{id}` | Auth (`sanctum` / `web`) | `10/min` | Withdraw (delete) a `pending` route draft |
-| `GET /api/v1/transit/studio/routes/{id}/from-route` | `api.v1.transit.studio.routes.from-route` | `GET /api/v1/studio/routes/{id}/from-route` | Auth (`sanctum` / `web`) | `60/min` | Convert a published live route `{id}` into Studio GeoJSON editor format |
+| Method & Canonical Path | Route Name | Auth | Rate Limit | Description |
+|---|---|---|---|---|
+| `GET /api/v1/transit/cities` | `api.v1.transit.cities.index` | Public | `60/min` | All cities with published route counts, bounds, and SVG governorate icon |
+| `GET /api/v1/transit/cities/{id}/routes` | `api.v1.transit.cities.routes.index` | Public | `60/min` | Published routes for a city (`stopsCount` is always an integer) |
+| `GET /api/v1/transit/cities/{id}/map-data` | `api.v1.transit.cities.map-data` | Public | `60/min` | Full GeoJSON `FeatureCollection`s for `routes` (`LineString`) and `stops` (`Point`) |
+| `GET /api/v1/transit/stops/nearby` | `api.v1.transit.stops.nearby` | Public | `60/min` | Stops within `radius` (`1..5000`m, default `500`) of `lat` & `lng` |
+| `GET /api/v1/transit/search` | `api.v1.transit.search` | Public | `60/min` | Search routes and stops by `q` and optional `city_id` |
+| `GET /api/v1/transit/pois` | `api.v1.transit.pois.index` | Public | `60/min` | Nearby points of interest (Photon OSM + Google Places fallback, 24h cache) |
+| `GET /api/v1/transit/studio/routes` | `api.v1.transit.studio.routes.index` | Auth (`sanctum` / `web`) | `60/min` | List the authenticated user's own route drafts (newest first, optional `?status=`) |
+| `POST /api/v1/transit/studio/routes` | `api.v1.transit.studio.routes.store` | Public or Auth (`sanctum` / `web`) | `studio-submit` (`5/min` guest, `30/min` auth) | Submit a new Transit Studio route draft (or edit suggestion when `route_id` is passed) |
+| `GET /api/v1/transit/studio/routes/{id}` | `api.v1.transit.studio.routes.show` | Auth (`sanctum` / `web`) | `60/min` | Load an existing route draft for editing |
+| `PUT /api/v1/transit/studio/routes/{id}` | `api.v1.transit.studio.routes.update` | Auth (`sanctum` / `web`) | `60/min` | Update an existing route draft and return it to `pending` review |
+| `DELETE /api/v1/transit/studio/routes/{id}` | `api.v1.transit.studio.routes.destroy` | Auth (`sanctum` / `web`) | `10/min` | Withdraw (delete) a `pending` route draft |
+| `GET /api/v1/transit/studio/routes/{id}/from-route` | `api.v1.transit.studio.routes.from-route` | Auth (`sanctum` / `web`) | `60/min` | Convert a published live route `{id}` into Studio GeoJSON editor format |
 
 ### `GET /api/v1/transit/cities`
 Cached for 1 hour (`transit:cities:api`). Coordinates use GeoJSON `[lng, lat]` order:
@@ -429,7 +428,7 @@ Cached for 10 minutes. Returns published routes for `{id}`:
 ]
 ```
 
-### `GET /api/v1/transit/cities/{id}/map` (and `/map-data`)
+### `GET /api/v1/transit/cities/{id}/map-data`
 Cached for 10 minutes (`Cache-Control: public, max-age=600`). Returns two GeoJSON `FeatureCollection` objects:
 - `routes`: Each feature has `geometry.type = "LineString"` where `coordinates` is an array of `[lng, lat]` pairs (`[[lng1, lat1], [lng2, lat2], ...]`) tracing the bus/microbus path along the streets.
 - `stops`: Each feature has `geometry.type = "Point"` where `coordinates` is a single `[lng, lat]` pair (`[lng, lat]`) marking a bus stop, with `properties.routeIds` listing the published routes serving that stop.
@@ -522,7 +521,7 @@ Query parameters: `q` (`3..100` chars, required), `city_id` (optional, biases se
 Transit Studio allows community members and transit moderators to draw new bus/microbus routes and stops or suggest edits to existing published routes.
 
 #### How Authentication & Permissions Interact with Transit Studio
-1. **Authentication Support**: Every Transit Studio endpoint resolves the caller from **either** a web session cookie (`web` guard) **or** an `Authorization: Bearer <token>` header (`sanctum` guard). Both `/api/v1/transit/studio/routes` and legacy `/api/v1/studio/routes` are exempt from CSRF token requirements for public/API submissions.
+1. **Authentication Support**: Every Transit Studio endpoint resolves the caller from **either** a web session cookie (`web` guard) **or** an `Authorization: Bearer <token>` header (`sanctum` guard). `POST /api/v1/transit/studio/routes` is exempt from CSRF token requirements for public/API submissions.
 2. **New Route Draft (`POST /api/v1/transit/studio/routes` without `route_id`)**:
    - Can be submitted by a **guest** (`user_id = null`, rate-limited to `5/min` per IP) or an **authenticated user** (`user_id = $user->id`, rate-limited to `30/min` per user ID).
    - Banned users receive `403 Forbidden`.
@@ -536,7 +535,6 @@ Transit Studio allows community members and transit moderators to draw new bus/m
    - `DELETE` is only allowed while `status === 'pending'` (`422` if already `approved` or `rejected`).
 
 #### 1. List Authenticated User's Drafts — `GET /api/v1/transit/studio/routes`
-- **Legacy Alias**: `GET /api/v1/studio/routes`
 - **Auth**: Required (Session cookie or `Authorization: Bearer <token>`).
 - **Query Parameters**:
   - `status` *(optional)*: Filter by `pending`, `approved`, or `rejected`.
@@ -581,7 +579,6 @@ Transit Studio allows community members and transit moderators to draw new bus/m
 ```
 
 #### 2. Submit a New Route Draft (or Live Route Edit) — `POST /api/v1/transit/studio/routes`
-- **Legacy Alias**: `POST /api/v1/studio/routes`
 - **Auth**: Optional for new routes; **Required** when `route_id` is non-null.
 - **Request Body**:
 ```json
@@ -628,12 +625,10 @@ Transit Studio allows community members and transit moderators to draw new bus/m
 - **Response (`201 Created`)**: Returns the created `RouteDraft` object (including `id`, `status: "pending"`, `user_id`, `city_id`, `route_id`, `geojson`, `created_at`).
 
 #### 3. Load a Draft for Editing — `GET /api/v1/transit/studio/routes/{id}`
-- **Legacy Alias**: `GET /api/v1/studio/routes/{id}`
 - **Auth**: Required (owner or `transit.edit_routes`).
 - **Response (`200 OK`)**: Returns the `RouteDraft` object with `user`, `city`, and `linked_route` relations.
 
 #### 4. Load a Published Route into Studio Format — `GET /api/v1/transit/studio/routes/{id}/from-route`
-- **Legacy Alias**: `GET /api/v1/studio/routes/{id}/from-route`
 - **Auth**: Required (any authenticated user or scoped transit staff).
 - **Description**: Reads a live published route (`routes.id = {id}`), converts its PostGIS `route_geometries` (`LineString` / `MultiLineString`) and ordered `stops` (`Point` features with `properties: { type: "stop", nameAr }`) into a single Studio-compatible GeoJSON `FeatureCollection`, and returns:
 ```json
@@ -670,14 +665,12 @@ Transit Studio allows community members and transit moderators to draw new bus/m
 > After loading a published route via `from-route`, submit the user's changes via `POST /api/v1/transit/studio/routes` with `"route_id": "<published-route-id>"`.
 
 #### 5. Update an Existing Draft — `PUT|PATCH /api/v1/transit/studio/routes/{id}`
-- **Legacy Alias**: `PUT /api/v1/studio/routes/{id}`
 - **Auth**: Required (owner or `transit.edit_routes`).
 - **Request Body**: Any subset of `city_id`, `name_ar`, `name_en`, `price`, `color_index`, `notes`, `geojson`.
 - **Behavior**: Resets `status` to `"pending"` and clears `rejection_reason` so rejected drafts re-enter the review queue. If linked to a `route_id`, ensures the live route is unpublished (`disapproved`) while pending review.
 - **Response (`200 OK`)**: Returns the updated `RouteDraft` object.
 
 #### 6. Withdraw a Pending Draft — `DELETE /api/v1/transit/studio/routes/{id}`
-- **Legacy Alias**: `DELETE /api/v1/studio/routes/{id}`
 - **Auth**: Required (owner or `transit.edit_routes`).
 - **Response (`200 OK`)**: `{ "ok": true }` (or `422` `{ "message": "لا يمكن سحب إلا المسودة التي ما زالت قيد المراجعة." }` if already reviewed).
 
@@ -695,15 +688,15 @@ Voter-identifying data is **never** returned by any endpoint:
 
 ### Polls Endpoints Summary
 
-| Method & Canonical Path | Route Name | Legacy Alias | Rate Limit | Description |
-|---|---|---|---|---|
-| `GET /api/v1/polls` | `api.v1.polls.index` | — | `public-api` (`60/min`) | List active polls (`id`, `title`, `slug`, `timezone`, `is_active`, `created_at`) |
-| `GET /api/v1/polls/{idOrSlug}` | `api.v1.polls.show` | — | `public-api` (`60/min`) | The poll as `data`; its published categories and active candidates as `included` (`?include_archived=1` adds archived ones; a `polls.edit` holder gets the full roster); today's scores and `vote_day` as `meta` |
-| `GET /api/v1/polls/{idOrSlug}/candidates` | `api.v1.polls.candidates.index` | — | `public-api` (`60/min`) | Candidates filtered by `?status=active\|archived\|all` (default `all`) |
-| `GET /api/v1/polls/{idOrSlug}/scores` | `api.v1.polls.scores.index` | — | `public-api` (`60/min`) | Paginated daily score rows (`?from=YYYY-MM-DD&to=YYYY-MM-DD&candidate_id=&per_page=100..1000`) |
-| `GET /api/v1/polls/{idOrSlug}/ballots` | `api.v1.polls.ballots.index` | — | `public-api` (`60/min`) | Paginated anonymized ballots + tier items (`?from=YYYY-MM-DD&to=YYYY-MM-DD&per_page=100..1000`) |
-| `GET /api/v1/polls/{idOrSlug}/leaderboard` | `api.v1.polls.leaderboard` | — | `public-api` (`60/min`) | Cached (60s + ETag) leaderboard rankings + daily history (`?status=active\|former\|all`) |
-| `POST /api/v1/polls/{idOrSlug}/ballots` | `api.v1.polls.ballots.store` | — | `voting` (`10/min`) | Submit a tier-list ballot for a poll (minimum 3 candidates ranked) |
+| Method & Canonical Path | Route Name | Rate Limit | Description |
+|---|---|---|---|
+| `GET /api/v1/polls` | `api.v1.polls.index` | `public-api` (`60/min`) | List active polls (`id`, `title`, `slug`, `timezone`, `is_active`, `created_at`) |
+| `GET /api/v1/polls/{idOrSlug}` | `api.v1.polls.show` | `public-api` (`60/min`) | The poll as `data`; its published categories and active candidates as `included` (`?include_archived=1` adds archived ones; a `polls.edit` holder gets the full roster); today's scores and `vote_day` as `meta` |
+| `GET /api/v1/polls/{idOrSlug}/candidates` | `api.v1.polls.candidates.index` | `public-api` (`60/min`) | Candidates filtered by `?status=active\|archived\|all` (default `all`) |
+| `GET /api/v1/polls/{idOrSlug}/scores` | `api.v1.polls.scores.index` | `public-api` (`60/min`) | Paginated daily score rows (`?from=YYYY-MM-DD&to=YYYY-MM-DD&candidate_id=&per_page=100..1000`) |
+| `GET /api/v1/polls/{idOrSlug}/ballots` | `api.v1.polls.ballots.index` | `public-api` (`60/min`) | Paginated anonymized ballots + tier items (`?from=YYYY-MM-DD&to=YYYY-MM-DD&per_page=100..1000`) |
+| `GET /api/v1/polls/{idOrSlug}/leaderboard` | `api.v1.polls.leaderboard` | `public-api` (`60/min`) | Cached (60s + ETag) leaderboard rankings + daily history (`?status=active\|former\|all`) |
+| `POST /api/v1/polls/{idOrSlug}/ballots` | `api.v1.polls.ballots.store` | `voting` (`10/min`) | Submit a tier-list ballot for a poll (minimum 3 candidates ranked) |
 
 The leaderboard payload carries `groups` as `{ id, name, key, rankingKey,
 sortOrder, isDefault }`, and each published category's ranking rows live under
@@ -771,18 +764,18 @@ rather than after the 60s TTL.
 
 ## 7. Syrian Compass API (`/api/v1/compass/*`)
 
-| Method & Canonical Path | Route Name | Legacy Alias | Auth | Rate Limit | Description |
-|---|---|---|---|---|---|
-| `GET /api/v1/compass/results` | `api.v1.compass.results.index` | — | Auth (`sanctum` / `web`) | `60/min` | List signed-in user's saved compass results |
-| `POST /api/v1/compass/results` | `api.v1.compass.results.store` | — | Auth (`sanctum` / `web`) | `20/min` | Save a compass test result to user account |
-| `DELETE /api/v1/compass/results` | `api.v1.compass.results.destroy-all` | — | Auth (`sanctum` / `web`) | `60/min` | Delete all saved compass results for current user |
-| `DELETE /api/v1/compass/results/{id}` | `api.v1.compass.results.destroy` | — | Auth (`sanctum` / `web`) | `60/min` | Delete a specific saved compass result |
-| `POST /api/v1/compass/shares` | `api.v1.compass.shares.store` | `POST /api/v1/compass/share` | Public | `30/min` | Create an account-independent shareable result card |
-| `GET /api/v1/compass/shares/{shareId}` | `api.v1.compass.shares.show` | `GET /api/v1/compass/share/{shareId}` | Public | `30/min` | Fetch a shared compass result by `shareId` |
-| `GET /api/v1/compass/stats` | `api.v1.compass.stats.index` | — | Public | `public-api` (`60/min`) | Public anonymous aggregate statistics (`routes/api-public-civic.php`) |
-| `GET /api/v1/compass/config` | `api.v1.compass.config` | — | Public | `public-api` (`60/min`) | Public compass axes, questions, active figures & personas config (`routes/api-public-civic.php`) |
-| `POST /api/v1/compass/stats` | `api.v1.compass.stats.store` | — | Public | `compass-stats` | Submit opt-in anonymous compass statistics |
-| `DELETE /api/v1/compass/stats` | `api.v1.compass.stats.destroy` | — | Public | `30/min` | Withdraw anonymous stats entry by token |
+| Method & Canonical Path | Route Name | Auth | Rate Limit | Description |
+|---|---|---|---|---|
+| `GET /api/v1/compass/results` | `api.v1.compass.results.index` | Auth (`sanctum` / `web`) | `60/min` | List signed-in user's saved compass results |
+| `POST /api/v1/compass/results` | `api.v1.compass.results.store` | Auth (`sanctum` / `web`) | `20/min` | Save a compass test result to user account |
+| `DELETE /api/v1/compass/results` | `api.v1.compass.results.destroy-all` | Auth (`sanctum` / `web`) | `60/min` | Delete all saved compass results for current user |
+| `DELETE /api/v1/compass/results/{id}` | `api.v1.compass.results.destroy` | Auth (`sanctum` / `web`) | `60/min` | Delete a specific saved compass result |
+| `POST /api/v1/compass/shares` | `api.v1.compass.shares.store` | Public | `30/min` | Create an account-independent shareable result card |
+| `GET /api/v1/compass/shares/{shareId}` | `api.v1.compass.shares.show` | Public | `30/min` | Fetch a shared compass result by `shareId` |
+| `GET /api/v1/compass/stats` | `api.v1.compass.stats.index` | Public | `public-api` (`60/min`) | Public anonymous aggregate statistics (`routes/api-public-civic.php`) |
+| `GET /api/v1/compass/config` | `api.v1.compass.config` | Public | `public-api` (`60/min`) | Public compass axes, questions, active figures & personas config (`routes/api-public-civic.php`) |
+| `POST /api/v1/compass/stats` | `api.v1.compass.stats.store` | Public | `compass-stats` | Submit opt-in anonymous compass statistics |
+| `DELETE /api/v1/compass/stats` | `api.v1.compass.stats.destroy` | Public | `30/min` | Withdraw anonymous stats entry by token |
 
 ---
 
@@ -820,20 +813,20 @@ Unauthenticated, strictly read-only, zero-PII civic datasets with ETag + `Cache-
 
 All endpoints below are public and throttled at `60/min` (except `/api/v1/metrics` at `10/min`).
 
-| Method & Canonical Path | Route Name | Legacy Alias(es) | Description |
-|---|---|---|---|
-| `GET /api/v1/atlas` | `api.v1.atlas.index` | `GET /api/population/master`, `GET /api/v1/population/master` | Master Population & Rainfall Atlas dataset (1h cache) |
-| `GET /api/v1/atlas/environment` | `api.v1.atlas.environment` | `GET /api/population/env-report`, `GET /api/v1/population/env-report` | Environmental, air quality, and drought risk report (1h cache) |
-| `GET /api/v1/contributors` | `api.v1.contributors.index` | `GET /api/contributors` | Community contributors leaderboard |
-| `GET /api/v1/contributors/{contributor}` | `api.v1.contributors.show` | `GET /api/contributors/{contributor}` | Single contributor profile & approved contributions |
-| `GET /api/v1/weather` | `api.v1.weather.show` | `GET /api/weather` | Weather forecast for a governorate or custom `lat`/`lon` |
-| `GET /api/v1/prayer-times` | `api.v1.prayer-times.show` | `GET /api/prayer-times` | Daily Islamic prayer times (`city`, `method`, or `lat`/`lon`) |
-| `GET /api/v1/events/today` | `api.v1.events.today` | `GET /api/events/today` | Roznama events occurring today |
-| `GET /api/v1/recipes/today` | `api.v1.recipes.today` | `GET /api/recipe-of-the-day`, `GET /api/v1/recipe-of-the-day` | Daily Syrian recipe from Syriana (deterministic by date) |
-| `GET /api/v1/feed` | `api.v1.feed.show` | `GET /api/feed` | Aggregated news/community feed |
-| `GET /api/v1/answers` | `api.v1.answers.index` | `GET /api/answers` | Quick answers / FAQ widget items |
-| `GET /api/v1/metrics` | `api.v1.metrics.index` | `GET /api/metrics` | Public platform counters (`10/min`) |
-| `GET /api/v1/app-icon` | `api.v1.app-icon.show` | `GET /api/app-icon` | Resolves mobile app icon from Apple App Store (`store=apple&id=`) or Google Play (`store=google&id=`) |
+| Method & Canonical Path | Route Name | Description |
+|---|---|---|
+| `GET /api/v1/atlas` | `api.v1.atlas.index` | Master Population & Rainfall Atlas dataset (1h cache) |
+| `GET /api/v1/atlas/environment` | `api.v1.atlas.environment` | Environmental, air quality, and drought risk report (1h cache) |
+| `GET /api/v1/contributors` | `api.v1.contributors.index` | Community contributors leaderboard |
+| `GET /api/v1/contributors/{contributor}` | `api.v1.contributors.show` | Single contributor profile & approved contributions |
+| `GET /api/v1/weather` | `api.v1.weather.show` | Weather forecast for a governorate or custom `lat`/`lon` |
+| `GET /api/v1/prayer-times` | `api.v1.prayer-times.show` | Daily Islamic prayer times (`city`, `method`, or `lat`/`lon`) |
+| `GET /api/v1/events/today` | `api.v1.events.today` | Roznama events occurring today |
+| `GET /api/v1/recipes/today` | `api.v1.recipes.today` | Daily Syrian recipe from Syriana (deterministic by date) |
+| `GET /api/v1/feed` | `api.v1.feed.show` | Aggregated news/community feed |
+| `GET /api/v1/answers` | `api.v1.answers.index` | Quick answers / FAQ widget items |
+| `GET /api/v1/metrics` | `api.v1.metrics.index` | Public platform counters (`10/min`) |
+| `GET /api/v1/app-icon` | `api.v1.app-icon.show` | Resolves mobile app icon from Apple App Store (`store=apple&id=`) or Google Play (`store=google&id=`) |
 
 ---
 
@@ -843,30 +836,30 @@ These endpoints accept either a stateful Web session cookie + CSRF token (`web` 
 
 ### Account, Settings, Board & Muslim Corner
 
-| Method & Canonical Path | Route Name | Legacy Alias | Auth | Rate Limit | Description |
-|---|---|---|---|---|---|
-| `GET /api/v1/user` | `api.v1.user.show` | `GET /api/v1/auth/user`, `GET /api/user`, `GET /user` | Session or Bearer | — | Current user profile + `effective_permissions` + `transit_scope` |
-| `PATCH /api/v1/account` | `api.v1.account.update` | `POST /api/account/update` | Session or Bearer | — | Update account `name` (returns JSON for Bearer requests, Inertia redirect for Web). **`email` is immutable** (bound to Google OAuth): `DashboardController::updateAccount()` accepts the unchanged email submitted by the profile form, but rejects any attempt to change it (`422`). |
-| `POST /api/v1/account/avatar` | `api.v1.account.avatar.store` | `POST /api/account/avatar` | Session or Bearer | `10/min` | Upload profile avatar (`max 2MB`; returns `{ ok, avatar_url, user }` for Bearer requests) |
-| `DELETE /api/v1/account` | `api.v1.account.destroy` | `POST /api/account/delete` | Session or Bearer | — | Soft-delete user account & revoke tokens |
-| `PATCH /api/v1/user/settings` | `api.v1.user.settings.update` | `POST /api/user/settings` | Session or Bearer | `60/min` | Merge whitelisted user preferences (`theme`, `fontFamily`, `governorate`, `customLinks`, the prayer/Quran keys, etc.) |
-| `POST /api/v1/user/radio-usage` | `api.v1.user.radio-usage.store` | `POST /api/user/radio-usage` | Session or Bearer | `60/min` | Add Quran radio streaming delta (`bytes`, `seconds`) under row lock |
-| `DELETE /api/v1/user/radio-usage` | `api.v1.user.radio-usage.destroy` | `POST /api/user/radio-usage/clear` | Session or Bearer | `10/min` | Reset Quran radio usage counters |
-| `GET /api/v1/board` | `api.v1.board.show` | — | Session or Bearer | `60/min` | Fetch user's synced `/board` widget layout |
-| `PUT /api/v1/board` | `api.v1.board.update` | — | Session or Bearer | `60/min` | Save user's `/board` widget layout |
-| `GET /api/v1/quran-bookmarks` | `api.v1.quran-bookmarks.index` | — | Session or Bearer | `60/min` | List user's Quran ayah bookmarks |
-| `POST /api/v1/quran-bookmarks` | `api.v1.quran-bookmarks.store` | — | Session or Bearer | `60/min` | Create/update a Quran ayah bookmark |
-| `DELETE /api/v1/quran-bookmarks/{surah}/{ayah}` | `api.v1.quran-bookmarks.destroy` | — | Session or Bearer | `60/min` | Remove a Quran ayah bookmark |
+| Method & Canonical Path | Route Name | Auth | Rate Limit | Description |
+|---|---|---|---|---|
+| `GET /api/v1/user` | `api.v1.user.show` | Session or Bearer | — | Current user profile + `effective_permissions` + `transit_scope` |
+| `PATCH /api/v1/account` | `api.v1.account.update` | Session or Bearer | — | Update account `name` (returns JSON for Bearer requests, Inertia redirect for Web). **`email` is immutable** (bound to Google OAuth): `DashboardController::updateAccount()` accepts the unchanged email submitted by the profile form, but rejects any attempt to change it (`422`). |
+| `POST /api/v1/account/avatar` | `api.v1.account.avatar.store` | Session or Bearer | `10/min` | Upload profile avatar (`max 2MB`; returns `{ ok, avatar_url, user }` for Bearer requests) |
+| `DELETE /api/v1/account` | `api.v1.account.destroy` | Session or Bearer | — | Soft-delete user account & revoke tokens |
+| `PATCH /api/v1/user/settings` | `api.v1.user.settings.update` | Session or Bearer | `60/min` | Merge whitelisted user preferences (`theme`, `fontFamily`, `governorate`, `customLinks`, the prayer/Quran keys, etc.) |
+| `POST /api/v1/user/radio-usage` | `api.v1.user.radio-usage.store` | Session or Bearer | `60/min` | Add Quran radio streaming delta (`bytes`, `seconds`) under row lock |
+| `DELETE /api/v1/user/radio-usage` | `api.v1.user.radio-usage.destroy` | Session or Bearer | `10/min` | Reset Quran radio usage counters |
+| `GET /api/v1/board` | `api.v1.board.show` | Session or Bearer | `60/min` | Fetch user's synced `/board` widget layout |
+| `PUT /api/v1/board` | `api.v1.board.update` | Session or Bearer | `60/min` | Save user's `/board` widget layout |
+| `GET /api/v1/quran-bookmarks` | `api.v1.quran-bookmarks.index` | Session or Bearer | `60/min` | List user's Quran ayah bookmarks |
+| `POST /api/v1/quran-bookmarks` | `api.v1.quran-bookmarks.store` | Session or Bearer | `60/min` | Create/update a Quran ayah bookmark |
+| `DELETE /api/v1/quran-bookmarks/{surah}/{ayah}` | `api.v1.quran-bookmarks.destroy` | Session or Bearer | `60/min` | Remove a Quran ayah bookmark |
 
 ### Multiplayer Guess Who Game (`web.php`)
 
-| Method & Canonical Path | Route Name | Legacy Alias | Rate Limit | Description |
-|---|---|---|---|---|
-| `POST /api/v1/guesswho/rooms` | `api.v1.guesswho.rooms.store` | `POST /guesswho/rooms` | `10/min` | Create a multiplayer room |
-| `POST /api/v1/guesswho/rooms/{roomCode}/join` | `api.v1.guesswho.rooms.join` | `POST /guesswho/room/{roomCode}/join` | `30/min` | Join an existing room |
-| `POST /api/v1/guesswho/rooms/{roomCode}/actions` | `api.v1.guesswho.rooms.actions.store` | `POST /guesswho/room/{roomCode}/action` | `120/min` | Submit a game turn action (relayed via Reverb) |
-| `GET /api/v1/guesswho/rooms/{roomCode}/state` | `api.v1.guesswho.rooms.state` | `GET /guesswho/room/{roomCode}/state` | `60/min` | Poll/resync room state |
-| `POST /api/v1/guesswho/broadcasting/auth` | `api.v1.guesswho.broadcasting.auth` | `POST /guesswho/broadcasting/auth` | `30/min` | Authenticate Reverb presence channel |
+| Method & Canonical Path | Route Name | Rate Limit | Description |
+|---|---|---|---|
+| `POST /api/v1/guesswho/rooms` | `api.v1.guesswho.rooms.store` | `10/min` | Create a multiplayer room |
+| `POST /api/v1/guesswho/rooms/{roomCode}/join` | `api.v1.guesswho.rooms.join` | `30/min` | Join an existing room |
+| `POST /api/v1/guesswho/rooms/{roomCode}/actions` | `api.v1.guesswho.rooms.actions.store` | `120/min` | Submit a game turn action (relayed via Reverb) |
+| `GET /api/v1/guesswho/rooms/{roomCode}/state` | `api.v1.guesswho.rooms.state` | `60/min` | Poll/resync room state |
+| `POST /api/v1/guesswho/broadcasting/auth` | `api.v1.guesswho.broadcasting.auth` | `30/min` | Authenticate Reverb presence channel |
 
 ---
 
@@ -967,7 +960,7 @@ They are not JSON endpoints — an over-long field comes back as the standard
   - Promise CRUD and the review queue: `POST /promises` (`promises.create`), `PUT /promises/{id}` (`promises.edit`), `DELETE /promises/{id}` (`promises.delete`), `POST /promises/{id}/publish|unpublish|reject` (`promises.review`), `POST /promises/{id}/status` + `DELETE /promises/{id}/status/{updateId}` (`promises.rule`), `POST /promises/{promise}/reschedule` (`promises.rule`), `POST /promises/{id}/updates` + `DELETE /promises/{id}/updates/{updateId}` (`promises.edit`), `POST /promises/{id}/upload-image` (`promises.edit`).
   - Sub-resources (`promises.speakers` unless noted): `/promises/sectors[/{id}]` incl. `reorder` and `toggle`, `/promises/speakers[/{id}]` incl. `upload-image` and `search`; the review verdicts `POST /promises/speakers/{id}/approve|reject` and `POST /promises/reports/{id}/accept|dismiss` take `promises.review`.
 - **Users & Permissions Admin (`routes/admin-users.php` & `routes/web.php`)**:
-  - Ban / unban (`users_admin:users.ban`): `PATCH /api/v1/admin/users/{id}/ban` (legacy alias `POST /api/v1/admin/users/{id}/toggle-ban`).
+  - Ban / unban (`users_admin:users.ban`): `PATCH /api/v1/admin/users/{id}/ban`.
   - User CRUD (`superadmin`, `FirstPartyAdminTransport`, `throttle:120,1`, via `UsersAdminController`): `POST /api/v1/admin/users`, `PUT /api/v1/admin/users/{id}`, `DELETE /api/v1/admin/users/{id}`, `POST /api/v1/admin/users/{id}/restore`.
 - **Civic Datasets Admin CRUD (`routes/admin.php`, `superadmin`, `FirstPartyAdminTransport`)**: runs in the `api` middleware group, so a first-party Bearer token can write without a CSRF token; browser sessions keep CSRF through Sanctum's stateful check.
   - Border Crossings (`CrossingAdminController`): `GET /api/v1/admin/crossings`, `POST /api/v1/admin/crossings`, `PUT|PATCH /api/v1/admin/crossings/{id}`, `DELETE /api/v1/admin/crossings/{id}`.
@@ -980,57 +973,23 @@ They are not JSON endpoints — an over-long field comes back as the standard
   - Site Navigation & Icon Catalog (`site.navigation`): `GET /admin/navigation`, `GET|PUT /api/v1/admin/navigation`.
   - Site Popup (`site.popup`): `GET /admin/site-popup`, `GET|PUT /api/v1/admin/site-popup`.
 - **Superadmin-only (`superadmin`)**:
-  - Agent API Tokens, revoke all for a user: `DELETE /api/v1/admin/users/{userId}/api-tokens` (legacy `POST /api/v1/admin/api-tokens/revoke-all/{userId}`). Minting (`POST /api/v1/admin/api-tokens`) and single revocation (`DELETE /api/v1/admin/api-tokens/{id}`) sit behind `agent_tokens` and are open to any capability holder for their own tokens; see [agent-mcp.md §7](../modules/agent-mcp.md).
+  - Agent API Tokens, revoke all for a user: `DELETE /api/v1/admin/users/{userId}/api-tokens`. Minting (`POST /api/v1/admin/api-tokens`) and single revocation (`DELETE /api/v1/admin/api-tokens/{id}`) sit behind `agent_tokens` and are open to any capability holder for their own tokens; see [agent-mcp.md §7](../modules/agent-mcp.md).
 - **Guess Who content (`guesswho_admin:guesswho.manage`)**:
   - Roster: `POST|PUT|DELETE /api/v1/admin/guesswho/categories[/{id}]`, `POST|PUT|DELETE /api/v1/admin/guesswho/characters[/{id}]`.
 
 ---
 
-## 11. Legacy & Deprecated Endpoint Aliases
+## 11. One Path per Endpoint
 
-> **To be replaced.** Every pair below is two URLs for one endpoint. They are kept for now only because released mobile builds and external integrators may call either spelling; nothing else needs both. The plan: pick one path per endpoint, move the web client and the next mobile release onto it, watch the access logs until the other spelling has no traffic, then delete the alias route and its row here. Do not add new aliases.
+Every endpoint answers on one named `/api/v1` path, with one verb. The older
+aliases (`/api/weather`, `/api/v1/cities`, `/api/v1/studio/*`, `/api/submit`,
+the `POST` copies of admin `PUT`/`PATCH` writes, and the rest) were removed in
+Phase 3 of the API plan; `ApiLayeringTest` fails on any route under `/api`
+that is unnamed or outside `/api/v1`. The one exception is `GET /api/metrics`,
+the Prometheus scrape path, kept where the scraper is configured.
 
-All legacy endpoints below remain **100% functional** and invoke the exact same controller logic as their canonical `/api/v1/*` counterparts. New features, mobile clients, and documentation should use the canonical paths.
-
-Where both rows describe the same module (auth token, global search, transit reads and studio, Compass shares, and the public widgets), the route is defined **once** in `routes/*.php` and mounted under both paths, so an alias cannot drift from its canonical URL. The remaining alias pairs are older controller entry points that still exist on purpose.
-
-| Legacy Path | Canonical `/api/v1/*` Path |
-|---|---|
-| `POST /api/v1/auth/google` | `POST /api/v1/auth/google/token` |
-| `GET /api/v1/global-search` | `GET /api/v1/search/global` |
-| `GET /api/v1/cities` | `GET /api/v1/transit/cities` |
-| `GET /api/v1/cities/{id}/routes` | `GET /api/v1/transit/cities/{id}/routes` |
-| `GET /api/v1/cities/{id}/map-data` | `GET /api/v1/transit/cities/{id}/map` (or `/map-data`) |
-| `GET /api/v1/stops/nearby` | `GET /api/v1/transit/stops/nearby` |
-| `GET /api/v1/search` | `GET /api/v1/transit/search` |
-| `GET /api/v1/geo/poi` | `GET /api/v1/transit/pois` |
-| `GET /api/v1/studio/routes` | `GET /api/v1/transit/studio/routes` |
-| `POST /api/v1/studio/routes` | `POST /api/v1/transit/studio/routes` |
-| `GET\|PUT\|DELETE /api/v1/studio/routes/{id}` | `GET\|PUT\|PATCH\|DELETE /api/v1/transit/studio/routes/{id}` |
-| `GET /api/v1/studio/routes/{id}/from-route` | `GET /api/v1/transit/studio/routes/{id}/from-route` |
-| `POST /api/v1/compass/share` | `POST /api/v1/compass/shares` |
-| `GET /api/v1/compass/share/{shareId}` | `GET /api/v1/compass/shares/{shareId}` |
-| `GET /api/contributors` | `GET /api/v1/contributors` |
-| `GET /api/contributors/{contributor}` | `GET /api/v1/contributors/{contributor}` |
-| `GET /api/population/master` | `GET /api/v1/atlas` |
-| `GET /api/population/env-report` | `GET /api/v1/atlas/environment` |
-| `GET /api/weather` | `GET /api/v1/weather` |
-| `GET /api/prayer-times` | `GET /api/v1/prayer-times` |
-| `GET /api/events/today` | `GET /api/v1/events/today` |
-| `GET /api/recipe-of-the-day` | `GET /api/v1/recipes/today` |
-| `GET /api/feed` | `GET /api/v1/feed` |
-| `GET /api/answers` | `GET /api/v1/answers` |
-| `GET /api/metrics` | `GET /api/v1/metrics` |
-| `GET /api/app-icon` | `GET /api/v1/app-icon` |
-| `GET /api/user` | `GET /api/v1/user` (or `GET /api/v1/auth/user`) |
-| `POST /api/account/update` | `PATCH /api/v1/account` |
-| `POST /api/account/avatar` | `POST /api/v1/account/avatar` |
-| `POST /api/account/delete` | `DELETE /api/v1/account` |
-| `POST /api/user/settings` | `PATCH /api/v1/user/settings` |
-| `POST /api/user/radio-usage` | `POST /api/v1/user/radio-usage` |
-| `POST /api/user/radio-usage/clear` | `DELETE /api/v1/user/radio-usage` |
-| `POST /api/v1/admin/api-tokens/revoke-all/{userId}` | `DELETE /api/v1/admin/users/{userId}/api-tokens` |
-| `POST /api/v1/admin/users/{id}/toggle-ban` | `PATCH /api/v1/admin/users/{id}/ban` |
+A form that uploads a file sends its `PUT` as `POST` with `_method=PUT`
+(Laravel's method override), which routes to the `PUT` endpoint.
 
 ---
 

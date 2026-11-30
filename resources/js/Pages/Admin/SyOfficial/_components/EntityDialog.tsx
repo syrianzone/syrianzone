@@ -36,7 +36,7 @@ export default function EntityDialog({ open, onOpenChange, entity, categories }:
     }, [imagePreview]);
     const imageInputRef = useRef<HTMLInputElement>(null);
 
-    const { data, setData, post, processing, errors, reset } = useJsonForm({
+    const { data, setData, post, put, processing, errors, reset } = useJsonForm({
         id: entity?.id || '',
         category_id: entity?.category_id || (categories[0]?.id || ''),
         name: entity?.name || '',
@@ -89,7 +89,8 @@ export default function EntityDialog({ open, onOpenChange, entity, categories }:
             ? `/api/v1/admin/syofficial/entities/${entity.id}`
             : '/api/v1/admin/syofficial/entities';
 
-        post(endpoint, {
+        // An edit is the PUT (sent as POST with `_method` when it carries a file).
+        (isEditing ? put : post)(endpoint, {
             onSuccess: () => {
                 onOpenChange(false);
                 reset();

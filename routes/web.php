@@ -42,7 +42,6 @@ use App\Http\Controllers\SitePopupAdminController;
 use App\Http\Controllers\SyOfficialAdminController;
 use App\Http\Controllers\SyOfficialController;
 use App\Models\City;
-use App\Http\Routing\GuessWhoRoutes;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
@@ -308,10 +307,6 @@ Route::get('/games/fakenews', [FakeNewsTestController::class, 'index']);
 Route::get('/guesswho', [GuessWhoController::class, 'index']);
 Route::get('/guesswho/room/{roomCode}', [GuessWhoController::class, 'showRoom']);
 
-// Guess Who JSON endpoints for the game page (the older /guesswho paths); the
-// canonical /api/v1/guesswho tree is mounted in routes/api.php. One definition
-// for both: App\Http\Routing\GuessWhoRoutes.
-Route::prefix('guesswho')->group(fn () => GuessWhoRoutes::register('room', 'action', null));
 
 Route::get('/transit', function () {
     return Inertia::render('Transit/Index', [
@@ -376,7 +371,6 @@ Route::get('/places', fn () => redirect('/mishwar'.(request()->getQueryString() 
 // localStorage, and only the sync endpoints below require auth.
 Route::get('/board', [BoardController::class, 'renderIndex']);
 
-Route::get('/user', [AuthController::class, 'user']);
 Route::get('/auth/google', [AuthController::class, 'redirectToProvider'])->name('login');
 Route::get('/auth/google/callback', [AuthController::class, 'handleProviderCallback']);
 Route::post('/logout', [AuthController::class, 'logout']);

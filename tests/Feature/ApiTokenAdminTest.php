@@ -284,7 +284,7 @@ test('revoking every token of a user stays superadmin-only', function () {
     app(TokenIssuer::class)->issue($staff, 'mine', ['places.review']);
 
     $this->actingAs($staff)
-        ->postJson("/api/v1/admin/api-tokens/revoke-all/{$staff->id}")
+        ->deleteJson("/api/v1/admin/users/{$staff->id}/api-tokens")
         ->assertForbidden();
 
     expect($staff->tokens()->count())->toBe(1);
@@ -332,7 +332,7 @@ test('every token for a user can be revoked at once', function () {
     app(TokenIssuer::class)->issue($owner, 'c', ['places.review']);
 
     $this->actingAs(User::factory()->superadmin()->create())
-        ->postJson("/api/v1/admin/api-tokens/revoke-all/{$owner->id}")
+        ->deleteJson("/api/v1/admin/users/{$owner->id}/api-tokens")
         ->assertOk()
         ->assertJsonPath('message', 'تم إبطال 3 رمز');
 

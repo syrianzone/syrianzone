@@ -17,61 +17,18 @@ use PhpParser\ParserFactory;
 
 /*
 |--------------------------------------------------------------------------
-| API layering ratchets
+| API layering rules
 |--------------------------------------------------------------------------
 |
-| Rules from docs/architecture/api-platform-plan.md that the codebase does
-| not meet yet. Each keeps an allow-list of today's exceptions in
-| tests/Fixtures/ratchets/, and fails in both directions:
+| Rules from docs/architecture/api-platform-plan.md, held with no exceptions
+| (they started as shrinking allow-lists; every list reached zero):
 |
-|   - a new exception fails: fix it instead of adding it;
-|   - an exception that is gone fails until it is removed from the list, so
-|     the list only ever shrinks.
-|
-| After removing exceptions, refresh the lists (it never adds new ones):
-|
-|     UPDATE_RATCHETS=1 vendor/bin/pest tests/Feature/Tooling/ApiLayeringRatchetTest.php
+|   - no JSON route in the web middleware group;
+|   - every API route is named and under /api/v1 (one path per endpoint);
+|   - controllers and MCP tools hold no queries and no inline rules;
+|   - every public response documents its shape.
 |
 */
-
-const RATCHET_DIR = 'tests/Fixtures/ratchets';
-
-/**
- * Compare the current exceptions with the allow-list, or shrink the list.
- *
- * @param  array<string, int>  $current  exception => weight (1, or a count)
- */
-function assertRatchet(string $file, array $current, string $rule): void
-{
-    $path = base_path(RATCHET_DIR.'/'.$file);
-    $allowed = json_decode(File::get($path), true);
-
-    $new = [];
-    foreach ($current as $key => $weight) {
-        if ($weight > ($allowed[$key] ?? 0)) {
-            $new[] = $key.(isset($allowed[$key]) ? " ({$allowed[$key]} → {$weight})" : '');
-        }
-    }
-
-    expect($new)->toBe([], "{$rule}. New exceptions:\n  ".implode("\n  ", $new));
-
-    $shrunk = [];
-    foreach ($allowed as $key => $weight) {
-        if (($current[$key] ?? 0) < $weight) {
-            $shrunk[$key] = $current[$key] ?? 0;
-        }
-    }
-
-    if ($shrunk !== [] && getenv('UPDATE_RATCHETS') === '1') {
-        $updated = array_filter(array_replace($allowed, $shrunk));
-        ksort($updated);
-        File::put($path, json_encode($updated, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES)."\n");
-
-        return;
-    }
-
-    expect($shrunk)->toBe([], "Exceptions fixed since {$file} was written. Shrink it: UPDATE_RATCHETS=1 vendor/bin/pest tests/Feature/Tooling/ApiLayeringRatchetTest.php");
-}
 
 it('keeps /api routes out of the web middleware group', function () {
     $current = [];
@@ -81,8 +38,30 @@ it('keeps /api routes out of the web middleware group', function () {
         }
     }
 
-    assertRatchet('web-group-api-routes.json', $current,
-        'A JSON route in the web group needs browser CSRF, so a Bearer client cannot write to it. Add admin routes to routes/admin.php, other JSON routes to routes/api.php');
+    // No ratchet, no exceptions.
+    expect(array_keys($current))->toBe([], 'A JSON route in the web group needs browser CSRF, so a Bearer client cannot write to it. Add admin routes to routes/admin.php, other JSON routes to routes/api.php');
+});
+
+it('serves every API route once, named, under /api/v1', function () {
+    // Phase 3: one path per endpoint. An alias (a second URL or a second verb
+    // for the same action) is unnamed by convention, so an unnamed route is
+    // one; so is anything under /api outside /api/v1. The Prometheus scrape
+    // path is the one exception: the scraper is configured outside this repo.
+    $allowed = ['metrics.scrape'];
+    $current = [];
+
+    foreach (Route::getRoutes() as $route) {
+        $uri = $route->uri();
+        if (! str_starts_with($uri, 'api/') || in_array($route->getName(), $allowed, true)) {
+            continue;
+        }
+
+        if ($route->getName() === null || ! str_starts_with($uri, 'api/v1/')) {
+            $current[] = implode('|', $route->methods()).' '.$uri;
+        }
+    }
+
+    expect($current)->toBe([], 'Add the route under /api/v1 with a name; move callers to it instead of keeping an alias');
 });
 
 /**

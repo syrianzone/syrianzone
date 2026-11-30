@@ -1,11 +1,11 @@
 import type { FeatureCollection as GeoJsonFeatureCollection, Geometry } from 'geojson'
 
 /**
- * A route on the map: `/cities/{id}/map-data` sends exactly these properties —
+ * A route on the map: `/transit/cities/{id}/map-data` sends exactly these properties —
  * and so does the studio's own optimistic copy, which is why the colour
  * travels under one key (`colorIndex`) everywhere in the browser.
  *
- * The published-route list (`/cities/{id}/routes`) sends the same fields plus
+ * The published-route list (`/transit/cities/{id}/routes`) sends the same fields plus
  * `cityId`: the sidebar needs to say which city of a shared map a line belongs
  * to, the map itself does not.
  */

@@ -135,7 +135,7 @@ test('user settings size caps are Arabic validation refusals, not the legacy env
 });
 
 test('guess who endpoints include both standard message and legacy error on refusals', function () {
-    $this->postJson('/guesswho/room/non-existent-room/action', [
+    $this->postJson('/api/v1/guesswho/rooms/non-existent-room/actions', [
         'sender_session' => 'session-1',
         'action' => 'pass_turn',
     ])
@@ -143,14 +143,14 @@ test('guess who endpoints include both standard message and legacy error on refu
         ->assertJsonPath('message', 'الغرفة غير موجودة.')
         ->assertJsonPath('error', 'الغرفة غير موجودة.');
 
-    $this->postJson('/guesswho/broadcasting/auth', [])
+    $this->postJson('/api/v1/guesswho/broadcasting/auth', [])
         ->assertStatus(400)
         ->assertJsonPath('message', 'البيانات غير صالحة.')
         ->assertJsonPath('error', 'البيانات غير صالحة.');
 });
 
 test('app icon endpoint includes standard message while preserving icon null on 400', function () {
-    $this->getJson('/api/app-icon?store=invalid')
+    $this->getJson('/api/v1/app-icon?store=invalid')
         ->assertStatus(400)
         ->assertJsonPath('message', 'المتجر غير مدعوم.')
         ->assertJsonPath('icon', null);

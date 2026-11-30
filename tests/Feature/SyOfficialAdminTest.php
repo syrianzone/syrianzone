@@ -112,7 +112,7 @@ it('creates an entity and defaults its image to the placeholder', function () {
         ->toBe(SyOfficialDirectoryService::PLACEHOLDER_IMAGE);
 });
 
-it('accepts an entity update on both POST and PUT', function () {
+it('accepts an entity update as PUT and as the form\'s POST with _method', function () {
     $entity = OfficialEntity::factory()->create(['name' => 'Old Name']);
     $category = OfficialEntity::find($entity->id)->category;
 
@@ -122,7 +122,8 @@ it('accepts an entity update on both POST and PUT', function () {
         'name_ar' => 'اسم جديد',
     ];
 
-    $this->actingAs($this->admin)->post("{$this->routes['entities']}/{$entity->id}", $payload)
+    // The dashboard sends a file-carrying edit as POST with Laravel's override.
+    $this->actingAs($this->admin)->post("{$this->routes['entities']}/{$entity->id}", [...$payload, '_method' => 'PUT'])
         ->assertSuccessful();
 
     $this->actingAs($this->admin)->put("{$this->routes['entities']}/{$entity->id}", $payload)

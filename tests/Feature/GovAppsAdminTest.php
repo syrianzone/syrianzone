@@ -80,7 +80,7 @@ it('answers 404 when deleting an app that does not exist', function () {
         ->assertNotFound();
 });
 
-it('accepts an update on both POST and PUT and preserves store link keys', function () {
+it('accepts an update as PUT and as the form\'s POST with _method, preserving store link keys', function () {
     $app = GovApp::factory()->create([
         'name' => 'Old Name',
         'links' => ['android' => 'https://play.google.com/store/apps/details?id=sy.old'],
@@ -95,7 +95,8 @@ it('accepts an update on both POST and PUT and preserves store link keys', funct
         ],
     ];
 
-    $this->actingAs($this->admin)->post($this->base.'/'.$app->id, $payload)->assertSuccessful();
+    // The dashboard sends a file-carrying edit as POST with Laravel's override.
+    $this->actingAs($this->admin)->post($this->base.'/'.$app->id, [...$payload, '_method' => 'PUT'])->assertSuccessful();
     $this->actingAs($this->admin)->put($this->base.'/'.$app->id, $payload)->assertSuccessful();
 
     expect($app->fresh()->name)->toBe('New Name')

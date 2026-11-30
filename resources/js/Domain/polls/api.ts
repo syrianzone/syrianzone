@@ -66,7 +66,7 @@ export const pollsApi = {
   },
 
   async setGroupActive(id: string, isActive: boolean): Promise<PollGroup> {
-    return (await client.patch<ApiEnvelope<PollGroup>>(`${API_V1}/admin/polls/candidate-groups/${id}`, { is_active: isActive })).data;
+    return (await client.put<ApiEnvelope<PollGroup>>(`${API_V1}/admin/polls/candidate-groups/${id}`, { is_active: isActive })).data;
   },
 
   reorderGroups(groups: Array<{ id: string; sort_order: number }>): Promise<void> {

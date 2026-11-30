@@ -55,13 +55,17 @@ it('logs a visitor in as the dev superadmin in local', function () {
     config(['app.env' => 'local']);
     withAutoLoginFlag('true');
 
-    expect($this->getJson('/api/v1/auth/user')->assertOk()->json('role'))->toBe('superadmin');
+    $this->get('/')->assertOk();
+
+    expect(auth()->user()?->role)->toBe('superadmin');
 });
 
 it('does not log a visitor in outside the allowed environments', function () {
     config(['app.env' => 'preview']);
     withAutoLoginFlag('true');
 
-    expect($this->getJson('/api/v1/auth/user')->assertOk()->json('id'))->toBeNull();
+    $this->get('/')->assertOk();
+
+    expect(auth()->user())->toBeNull();
     $this->get('/dev/impersonate/superadmin')->assertNotFound();
 });

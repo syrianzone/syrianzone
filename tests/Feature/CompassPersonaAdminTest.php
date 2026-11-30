@@ -62,7 +62,7 @@ it('lets a compass.personas holder and the superadmin manage personas', function
         ->assertJsonPath('data.enabled', false);
 
     $this->actingAs(capabilityUser('compass.personas'))
-        ->postJson("/api/v1/admin/compass/personas/{$created['id']}/toggle")
+        ->patchJson("/api/v1/admin/compass/personas/{$created['id']}/toggle")
         ->assertOk()
         ->assertJsonPath('data.enabled', true);
 

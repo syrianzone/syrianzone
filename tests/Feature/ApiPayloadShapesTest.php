@@ -20,7 +20,7 @@ use App\Models\User;
 it('sends the auth user with exactly the AuthUser keys', function () {
     $user = User::factory()->create();
 
-    $response = $this->actingAs($user)->getJson('/api/v1/auth/user')->assertOk();
+    $response = $this->actingAs($user)->getJson('/api/v1/user')->assertOk();
 
     expect(array_keys($response->json()))->toEqualCanonicalizing([
         'id', 'name', 'email', 'role', 'is_banned', 'avatar_url', 'permissions',
@@ -31,7 +31,7 @@ it('sends the auth user with exactly the AuthUser keys', function () {
 it('encodes permission_scopes as an object whether or not it is empty', function (?array $scopes, string $json) {
     $user = User::factory()->create(['permission_scopes' => $scopes]);
 
-    $body = $this->actingAs($user)->getJson('/api/v1/auth/user')->assertOk()->getContent();
+    $body = $this->actingAs($user)->getJson('/api/v1/user')->assertOk()->getContent();
 
     expect($body)->toContain('"permission_scopes":'.$json);
 })->with([

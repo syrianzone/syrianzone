@@ -77,24 +77,24 @@ export interface RouteUpdatePayload {
 /** One typed client for the transit resources the map, admin, studio and dashboard read. */
 export const transitApi = {
   async mapData(cityId: string, signal?: AbortSignal): Promise<MapDataResponse> {
-    return dataOf(await client.get<ApiEnvelope<MapDataResponse> | MapDataResponse>(`${API_V1}/cities/${cityId}/map-data`, { signal }))
+    return dataOf(await client.get<ApiEnvelope<MapDataResponse> | MapDataResponse>(`${API_V1}/transit/cities/${cityId}/map-data`, { signal }))
   },
 
   async routes(cityId: string, signal?: AbortSignal): Promise<RouteProperties[]> {
     // listOf: the service worker can serve a cached bare array (see listOf).
-    return listOf(await client.get<RouteProperties[] | ApiEnvelope<RouteProperties[]>>(`${API_V1}/cities/${cityId}/routes`, { signal }))
+    return listOf(await client.get<RouteProperties[] | ApiEnvelope<RouteProperties[]>>(`${API_V1}/transit/cities/${cityId}/routes`, { signal }))
   },
 
   async nearbyStops(lat: number, lng: number, radius: number, signal?: AbortSignal): Promise<NearbyStop[]> {
-    return (await client.get<ApiEnvelope<NearbyStop[]>>(`${API_V1}/stops/nearby`, { params: { lat, lng, radius }, signal })).data
+    return (await client.get<ApiEnvelope<NearbyStop[]>>(`${API_V1}/transit/stops/nearby`, { params: { lat, lng, radius }, signal })).data
   },
 
   async search(q: string, cityId: string, signal?: AbortSignal): Promise<{ routes: TransitSearchResult[]; stops: TransitSearchResult[] }> {
-    return dataOf(await client.get<ApiEnvelope<{ routes: TransitSearchResult[]; stops: TransitSearchResult[] }> | { routes: TransitSearchResult[]; stops: TransitSearchResult[] }>(`${API_V1}/search`, { params: { q, city_id: cityId }, signal }))
+    return dataOf(await client.get<ApiEnvelope<{ routes: TransitSearchResult[]; stops: TransitSearchResult[] }> | { routes: TransitSearchResult[]; stops: TransitSearchResult[] }>(`${API_V1}/transit/search`, { params: { q, city_id: cityId }, signal }))
   },
 
   async geocoderPois(q: string, cityId: string, signal?: AbortSignal): Promise<{ places: GeocoderPoi[] }> {
-    const res = await client.get<ApiEnvelope<GeocoderPoi[]>>(`${API_V1}/geo/poi`, { params: { q, city_id: cityId }, signal })
+    const res = await client.get<ApiEnvelope<GeocoderPoi[]>>(`${API_V1}/transit/pois`, { params: { q, city_id: cityId }, signal })
     return { places: res.data ?? [] }
   },
 
@@ -119,7 +119,7 @@ export const transitApi = {
   },
 
   updateRouteStatus(routeId: string, status: string): Promise<unknown> {
-    return client.post(`${API_V1}/admin/routes/${routeId}/status`, { status })
+    return client.patch(`${API_V1}/admin/routes/${routeId}/status`, { status })
   },
 
   moveRoute(routeId: string, cityId: string): Promise<unknown> {
@@ -161,17 +161,17 @@ export const transitApi = {
   },
 
   async studioRoute(id: string): Promise<StudioDraftPayload> {
-    return dataOf(await client.get<ApiEnvelope<StudioDraftPayload> | StudioDraftPayload>(`${API_V1}/studio/routes/${id}`))
+    return dataOf(await client.get<ApiEnvelope<StudioDraftPayload> | StudioDraftPayload>(`${API_V1}/transit/studio/routes/${id}`))
   },
 
   async studioRouteFromRoute(id: string): Promise<StudioDraftPayload> {
-    return dataOf(await client.get<ApiEnvelope<StudioDraftPayload> | StudioDraftPayload>(`${API_V1}/studio/routes/${id}/from-route`))
+    return dataOf(await client.get<ApiEnvelope<StudioDraftPayload> | StudioDraftPayload>(`${API_V1}/transit/studio/routes/${id}/from-route`))
   },
 
   async saveStudioRoute(id: number | null, payload: Record<string, unknown>): Promise<{ id?: number }> {
     const res = id
-      ? await client.put<ApiEnvelope<{ id?: number }> | { id?: number }>(`${API_V1}/studio/routes/${id}`, payload)
-      : await client.post<ApiEnvelope<{ id?: number }> | { id?: number }>(`${API_V1}/studio/routes`, payload)
+      ? await client.put<ApiEnvelope<{ id?: number }> | { id?: number }>(`${API_V1}/transit/studio/routes/${id}`, payload)
+      : await client.post<ApiEnvelope<{ id?: number }> | { id?: number }>(`${API_V1}/transit/studio/routes`, payload)
     return dataOf(res)
   },
 }

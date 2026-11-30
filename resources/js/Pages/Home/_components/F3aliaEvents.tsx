@@ -14,7 +14,7 @@ interface F3aliaEventsProps {
     governorate: string; // local governorate key, e.g., 'damascus'
 }
 
-/** One event exactly as the server proxy (`/api/events/today`) normalizes it. */
+/** One event exactly as the server proxy (`/api/v1/events/today`) normalizes it. */
 interface ProxiedEvent {
     id: string;
     name: string;

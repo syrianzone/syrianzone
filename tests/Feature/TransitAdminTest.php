@@ -156,7 +156,7 @@ it('answers 200 when a route status is already what was asked for', function () 
     $route = transitRoute('route-homs-1', 'homs', ['status' => 'published']);
 
     $this->actingAs(moduleStaff('transit'))
-        ->postJson("/api/v1/admin/routes/{$route->id}/status", ['status' => 'published'])
+        ->patchJson("/api/v1/admin/routes/{$route->id}/status", ['status' => 'published'])
         ->assertOk()
         ->assertJsonPath('meta.message', 'Route route-homs-1 is already published.');
 });
@@ -166,7 +166,7 @@ it('still answers 200 for a no-op on a hidden route', function () {
     $route = transitRoute('route-homs-1', 'homs', ['status' => 'hidden']);
 
     $this->actingAs(moduleStaff('transit'))
-        ->postJson("/api/v1/admin/routes/{$route->id}/status", ['status' => 'hidden'])
+        ->patchJson("/api/v1/admin/routes/{$route->id}/status", ['status' => 'hidden'])
         ->assertOk();
 });
 
@@ -175,7 +175,7 @@ it('applies a real status change and echoes the route', function () {
     $route = transitRoute('route-homs-1', 'homs', ['status' => 'published']);
 
     $this->actingAs(moduleStaff('transit'))
-        ->postJson("/api/v1/admin/routes/{$route->id}/status", ['status' => 'hidden'])
+        ->patchJson("/api/v1/admin/routes/{$route->id}/status", ['status' => 'hidden'])
         ->assertOk()
         ->assertJsonPath('data.status', 'hidden')
         ->assertJsonPath('meta.message', 'Route status updated successfully');
@@ -188,7 +188,7 @@ it('rejects a status outside the allowed vocabulary', function () {
     $route = transitRoute('route-homs-1', 'homs');
 
     $this->actingAs(moduleStaff('transit'))
-        ->postJson("/api/v1/admin/routes/{$route->id}/status", ['status' => 'deleted'])
+        ->patchJson("/api/v1/admin/routes/{$route->id}/status", ['status' => 'deleted'])
         ->assertStatus(422)
         ->assertJsonValidationErrors('status');
 
@@ -367,6 +367,6 @@ it('refuses the moderation routes to a caller with no transit capability', funct
     ['postJson', '/api/v1/admin/route-drafts/{draft}/reject'],
     ['putJson', '/api/v1/admin/routes/{route}'],
     ['deleteJson', '/api/v1/admin/routes/{route}'],
-    ['postJson', '/api/v1/admin/routes/{route}/status'],
+    ['patchJson', '/api/v1/admin/routes/{route}/status'],
     ['postJson', '/api/v1/admin/routes/{route}/move'],
 ]);

@@ -1,6 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { usePage } from '@inertiajs/react';
-import { api } from '@/Lib/api';
+import { api, API_V1 } from '@/Lib/api';
 import { hasCapability, type Capability } from '@/Lib/capabilities';
 import type { AuthProps, AuthUser } from '@/types/auth';
 
@@ -29,7 +29,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     const refreshUser = useCallback(async () => {
         try {
-            const res = await api.get<AuthUser>('/user');
+            const res = await api.get<AuthUser>(`${API_V1}/user`);
             setUser(res);
         } catch {
             setUser(null);

@@ -106,7 +106,7 @@ it('refuses a phonebook.edit holder from toggling visibility', function () {
     $entry = pbEntry(pbCategory()->id);
 
     $this->actingAs(capabilityUser('phonebook.edit'))
-        ->postJson("/api/v1/admin/phonebook/entries/{$entry->id}/toggle")
+        ->patchJson("/api/v1/admin/phonebook/entries/{$entry->id}/toggle")
         ->assertForbidden();
 });
 

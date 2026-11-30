@@ -18,6 +18,6 @@ export const apiTokensApi = {
   },
 
   revokeAllForUser(userId: number): Promise<{ message: string }> {
-    return client.post(`${base}/revoke-all/${userId}`);
+    return client.delete(`${API_V1}/admin/users/${userId}/api-tokens`);
   },
 };

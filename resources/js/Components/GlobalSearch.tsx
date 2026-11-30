@@ -199,7 +199,7 @@ export function useGlobalSearchData(query: string, scope: FilterScope, enabled =
         setLoadingRemote(true);
 
         const timer = setTimeout(() => {
-            api.get<RemoteSearchResults>(`${API_V1}/global-search`, {
+            api.get<RemoteSearchResults>(`${API_V1}/search/global`, {
                 params: { q: trimmed },
                 signal: controller.signal,
             })

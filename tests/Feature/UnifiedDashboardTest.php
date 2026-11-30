@@ -20,7 +20,7 @@ test('banned user cannot submit route drafts', function () {
     $bannedUser = User::factory()->create(['role' => 'user', 'is_banned' => true]);
 
     $this->actingAs($bannedUser)
-        ->postJson('/api/v1/studio/routes', [
+        ->postJson('/api/v1/transit/studio/routes', [
             'city_id' => 'damascus',
             'name_ar' => 'خط المهاجرين',
             'geojson' => [

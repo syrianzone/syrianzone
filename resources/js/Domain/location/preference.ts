@@ -408,7 +408,7 @@ function customPoint(pref: LocationPreference): { lat: number; lon: number } | n
 }
 
 /**
- * The `/api/prayer-times` parameters for this preference: a resolved GPS/IP
+ * The `/api/v1/prayer-times` parameters for this preference: a resolved GPS/IP
  * point, then manual coordinates, then the governorate slug.
  */
 export function resolvePrayerParams(

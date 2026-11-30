@@ -419,7 +419,7 @@ it('lets an unscoped transit editor edit another users draft', function () {
 
     $editor = User::factory()->withPermissions(['transit.edit_routes'])->create();
 
-    $this->actingAs($editor)->getJson("/api/v1/studio/routes/{$draft->id}")->assertOk();
+    $this->actingAs($editor)->getJson("/api/v1/transit/studio/routes/{$draft->id}")->assertOk();
 });
 
 it('keeps a scoped transit editor inside their governorates', function () {
@@ -434,7 +434,7 @@ it('keeps a scoped transit editor inside their governorates', function () {
     ]);
 
     $this->actingAs($editor)
-        ->putJson("/api/v1/studio/routes/{$draft->id}", ['name_ar' => 'مخطط'])
+        ->putJson("/api/v1/transit/studio/routes/{$draft->id}", ['name_ar' => 'مخطط'])
         ->assertStatus(403);
 });
 
@@ -448,7 +448,7 @@ it('does not let a transit approver edit a draft they do not own', function () {
     $approver = User::factory()->withPermissions(['transit.approve'])->create();
 
     $this->actingAs($approver)
-        ->putJson("/api/v1/studio/routes/{$draft->id}", ['name_ar' => 'مخطط'])
+        ->putJson("/api/v1/transit/studio/routes/{$draft->id}", ['name_ar' => 'مخطط'])
         ->assertStatus(403);
 });
 
@@ -458,7 +458,7 @@ it('still lets the owner edit their own draft without a capability', function ()
 
     $draft = transitDraft('damascus', ['user_id' => $owner->id]);
 
-    $this->actingAs($owner)->getJson("/api/v1/studio/routes/{$draft->id}")->assertOk();
+    $this->actingAs($owner)->getJson("/api/v1/transit/studio/routes/{$draft->id}")->assertOk();
 });
 
 it('gates GuessWho on guesswho.manage', function () {

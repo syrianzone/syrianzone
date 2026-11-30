@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Responses\Envelope;
 use App\Models\HouseMember2026;
 use App\Services\Civic\CivicEditor;
 use App\Support\Auth\Actor;
@@ -41,11 +42,7 @@ class HouseAdminController extends Controller
 
         $members = $query->get();
 
-        return response()->json([
-            'success' => true,
-            'members' => $members,
-            'total' => $members->count(),
-        ]);
+        return Envelope::make($members->values());
     }
 
     public function store(Request $request, CivicEditor $editor): JsonResponse
@@ -54,10 +51,7 @@ class HouseAdminController extends Controller
 
         $member = $editor->createMember(Actor::fromRequest($request), $data);
 
-        return response()->json([
-            'success' => true,
-            'member' => $member,
-        ], 201);
+        return Envelope::make($member, 201);
     }
 
     public function update(Request $request, CivicEditor $editor, int $id): JsonResponse
@@ -65,17 +59,14 @@ class HouseAdminController extends Controller
         $member = HouseMember2026::findOrFail($id);
         $data = $request->validate($this->rules($member, isUpdate: true));
 
-        return response()->json([
-            'success' => true,
-            'member' => $editor->updateMember(Actor::fromRequest($request), $member, $data),
-        ]);
+        return Envelope::make($editor->updateMember(Actor::fromRequest($request), $member, $data));
     }
 
     public function destroy(Request $request, CivicEditor $editor, int $id): JsonResponse
     {
         $editor->deleteMember(Actor::fromRequest($request), HouseMember2026::findOrFail($id));
 
-        return response()->json(['success' => true]);
+        return Envelope::make(null);
     }
 
     /**

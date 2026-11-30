@@ -29,7 +29,7 @@ it('records a session write', function () {
     $id = $this->actingAs($this->admin)
         ->postJson('/api/v1/admin/crossings', ['name_ar' => 'معبر', 'name_en' => 'Nasib', 'status' => 'open'])
         ->assertCreated()
-        ->json('crossing.id');
+        ->json('data.id');
 
     $event = AdminAuditEvent::sole();
 
@@ -49,7 +49,7 @@ it('records a Bearer write with its token and route parameters', function () {
     $access = $this->admin->createToken('Phone', ['mobile']);
     $id = $this->actingAs($this->admin)
         ->postJson('/api/v1/admin/sites', ['name' => 'موقع', 'url' => 'https://example.org'])
-        ->json('site.id');
+        ->json('data.id');
     app('auth')->forgetGuards();
 
     $this->withToken($access->plainTextToken)

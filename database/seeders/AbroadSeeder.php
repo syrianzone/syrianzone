@@ -44,6 +44,7 @@ class AbroadSeeder extends Seeder
                     'kind' => (string) $resource['kind'],
                     'name_ar' => (string) $resource['name_ar'],
                     'name_original' => $resource['name_original'] ?? null,
+                    'name_original_lang' => $resource['name_original_lang'] ?? null,
                     'publisher' => $resource['publisher'] ?? null,
                     'url' => (string) $resource['url'],
                     'languages' => array_values($resource['languages'] ?? []),

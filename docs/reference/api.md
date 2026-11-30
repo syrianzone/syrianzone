@@ -200,7 +200,7 @@ Single-call cold-start payload (`App\Http\Controllers\Api\BootstrapController`, 
   - `data.popup`: Homepage popup configuration from `SiteSetting::getPopup()`
   - `data.themes`: `{ defaults: { light, dark }, items: [{ id, nameAr, isDark, bg, primary }] }`
   - `data.reference`: `{ governorates: [{ id, name_ar, name_en, lat, lng, sort_order }], prayerMethods: { default_method, methods: [{ id, name_ar, name_en, detail }] }, mediaBaseUrl }`
-  - `data.datasetVersions`: 12-character SHA-1 fingerprints (cached 60s) for `phonebook`, `syofficial`, `govapps`, `wildlife`, `promises`, `govtcvs`, `crossings`, `ministries`, `sites`, `house`, `compass`, and `governorates` — clients compare hashes and only re-fetch datasets whose version changed.
+  - `data.datasetVersions`: 12-character SHA-1 fingerprints (cached 60s) for `phonebook`, `syofficial`, `govapps`, `wildlife`, `promises`, `govtcvs`, `crossings`, `ministries`, `sites`, `house`, `compass`, `governorates`, and `abroad` — clients compare hashes and only re-fetch datasets whose version changed.
 - The exact shape is in [`openapi.json`](openapi.json) (`GET /v1/bootstrap`), built by `App\Services\Bootstrap\BootstrapPayload`.
 
 ### 2.2 Dynamic Navigation & Exported Module Icons (`/api/v1/navigation`)

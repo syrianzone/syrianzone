@@ -106,6 +106,8 @@ Full contract: [modules/mishwar-places.md](../modules/mishwar-places.md).
 - **phonebook_entries** — category_id, name_ar/en, number, is_whatsapp, source_url, order_column, is_active, `name_ar_fold`
 - **hotels** — hala_syria_id UUID unique, bilingual names/city, slug, lat/lng indexed, star_rating, rating, review_count, now_show_rate, address, phone/email, images JSON, amenity booleans, source_url, last_synced_at (synced from HalaSyria every 2 days)
 - **crossings** (`2026_11_28_100000_create_crossings_table`) — slug unique, name_ar, name_en (nullable), country (indexed), governorate (indexed), type (`crossing` default, indexed), status (`open` default, indexed), hours_ar, notes_ar, phone, lat/lng decimal(10,7), sort_order (indexed), is_active (indexed), meta JSON, timestamps
+- **abroad_countries** (`2026_11_30_200000_create_abroad_tables`) — slug unique, iso2 unique, name_ar, name_en, sort_order (indexed), is_active (indexed), timestamps
+- **abroad_resources** (same migration) — slug unique, abroad_country_id FK nullable (null = every country, nullOnDelete), kind (indexed), name_ar, name_original, name_original_lang, publisher, url, languages JSON, topics JSON, description_ar, channels JSON, internal_path, sensitive, source_url, verified_at date, verified_via, link_status (indexed) / link_http_status / link_checked_at (monthly `abroad:check-links`), sort_order (indexed), is_active (indexed), timestamps
 - **syrian_sites** (`2026_11_28_100100_create_syrian_sites_table`) — slug unique, name, description, url (2048), category (indexed), tags JSON, icon_url (2048), is_active (indexed), sort_order (indexed), timestamps
 
 ## Search fold columns

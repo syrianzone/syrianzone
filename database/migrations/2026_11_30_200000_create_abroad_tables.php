@@ -34,6 +34,8 @@ return new class extends Migration
                 $table->string('kind', 32)->index();
                 $table->string('name_ar');
                 $table->string('name_original')->nullable();
+                // BCP 47 language of name_original, so screen readers pronounce it right.
+                $table->string('name_original_lang', 8)->nullable();
                 $table->string('publisher')->nullable();
                 $table->string('url', 2048);
                 $table->json('languages');
@@ -45,6 +47,11 @@ return new class extends Migration
                 $table->string('source_url', 2048);
                 $table->date('verified_at');
                 $table->string('verified_via', 16);
+                // Monthly automated link check (abroad:check-links): ok, blocked,
+                // broken or unreachable (see CheckAbroadLinks).
+                $table->string('link_status', 16)->nullable()->index();
+                $table->unsignedSmallInteger('link_http_status')->nullable();
+                $table->timestamp('link_checked_at')->nullable();
                 $table->unsignedInteger('sort_order')->default(0)->index();
                 $table->boolean('is_active')->default(true)->index();
                 $table->timestamps();

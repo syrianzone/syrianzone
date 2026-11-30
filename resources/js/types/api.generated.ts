@@ -4248,6 +4248,7 @@ export interface operations {
                                 kind: string;
                                 name_ar: string;
                                 name_original: string | null;
+                                name_original_lang: string | null;
                                 publisher: string | null;
                                 url: string;
                                 languages: string[];
@@ -4309,6 +4310,7 @@ export interface operations {
                             kind: string;
                             name_ar: string;
                             name_original: string | null;
+                            name_original_lang: string | null;
                             publisher: string | null;
                             url: string;
                             languages: string[];

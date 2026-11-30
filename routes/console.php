@@ -24,6 +24,13 @@ if (app()->environment('production')) {
         ->everyFiveMinutes()
         ->withoutOverlapping(10)
         ->onOneServer();
+    // Re-open every link of the Syrians-abroad directory once a month; the
+    // results reach editors in the admin queue. Production only, like the
+    // other jobs that call third-party sites.
+    Schedule::command('abroad:check-links')
+        ->monthlyOn(1, '04:00')
+        ->withoutOverlapping(60)
+        ->onOneServer();
 }
 
 // Sync hotel data from HalaSyria every 2 days at 03:00

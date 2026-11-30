@@ -57,6 +57,9 @@ date or amount creeps in), and a list of hosts a review found unsafe.
 | Public API | `GET /api/v1/abroad/countries`, `GET /api/v1/abroad/countries/{slug}`, `GET /api/v1/abroad/resources?country=&kind=&topic=&language=&q=` (`Api\AbroadApiController`, envelope + ETag) |
 | SEO | `/abroad` in `resources/data/seo.json` (card `abroad`) with an `ItemList` of the countries; each country through `AbroadCountryPreview`: a title and description that name its Syrian missions by city, an `ItemList` of its resources, and its own card (`/og/r/abroad/{country}.png`); all in the sitemap and `llms.txt` |
 | Navigation | Module `abroad` in `resources/data/site-modules.json` (group «اليوم والخدمات», icon `abroad`) |
+| Link check | `php artisan abroad:check-links` (monthly, production): records `ok`, `blocked` (bot walls: 401/403/429/503), `broken` (an error answer) or `unreachable` (no answer) per resource; it never hides a resource |
+| Analytics | `abroad_resource_click` (resource slug, country slug or `global`, kind, target, platform), consent-gated like every event |
+| Mobile and agents | `datasetVersions.abroad` in `GET /api/v1/bootstrap`; the public MCP tool `list-abroad-resources` |
 
 ## Copy
 
@@ -77,15 +80,14 @@ sections below the fold use `content-visibility: auto` with
 ## Verification record (first import, 2026-11-30)
 
 Phase 1 covers Türkiye, Germany, the Netherlands, Lebanon, France, the United
-Kingdom and Sweden, plus the resources for every country: 80 records. Every
+Kingdom and Sweden, plus the resources for every country: 79 records. Every
 URL was opened that day. The research notes behind the selection (search
 results, agents' notes) are not part of the repository.
 
 Syrian government bodies other than the foreign ministry were taken from the
 official websites already recorded in the SyOfficial directory
 (`official_entities`), then opened one by one; only those with something an
-expatriate can use were added (education and higher education, justice, ports
-and customs, civil aviation, the missing-persons and transitional-justice
+expatriate can use were added (education and higher education, justice, civil aviation, the missing-persons and transitional-justice
 commissions, the Central Bank, and the Interior Ministry's two apps).
 
 Editorial decision: SNHR stays listed. It has an office in Damascus and
@@ -96,13 +98,14 @@ documents violations by every party; its card describes it neutrally.
 | What | Why |
 |---|---|
 | `syrianembassy.co.uk` | Presented by a search as the Syrian embassy in London. It is a parked domain **offered for sale** ("Buy this domain"). The ministry lists no mission in the UK. Blocked by `AbroadTest`. |
-| `ambassadesyrie.fr` | Looks like the Paris embassy (notices dated November 2026) but the ministry's missions page does not link it, and it redirects to plain `http`. List it only after the embassy's own accounts or the ministry confirm it. |
+| `ambassadesyrie.fr` | Looks like the Paris embassy (notices dated November 2026), but the ministry's missions page does not link it, it redirects to plain `http`, and a review found it inactive. Not listed (decision, 2026-11-30). |
 | `moi.gov.sy` (Interior Ministry) | Shows only «قيد الإنشاء» (under construction). Its two apps are listed instead. |
 | `ecsc-expat.sy` (electronic consular centre for expatriates) | Cloudflare error 521: the origin server is down. |
-| `ecsc.gov.sy` / `anjez.gov.sy` (Citizen Service Centre, «معاملاتي» / «أنجز») | Timed out when opened from outside Syria (tested from Türkiye); `anjez.gov.sy` is only a frame around `ecsc.gov.sy`. News reports say the property registry runs through these platforms. List them once someone confirms they open from abroad. |
+| `ecsc.gov.sy` / `anjez.gov.sy` (Citizen Service Centre, «معاملاتي» / «أنجز») | Does not open from outside Syria (confirmed by review); `anjez.gov.sy` is only a frame around `ecsc.gov.sy`. Not useful to readers abroad, so not listed. |
+| `gabc.gov.sy` (Ports and Customs Authority) | Some news items look like placeholders (one is titled «فرصة استثمارية لانشاء منتجع سياحي2»). Removed by review decision. |
 | `sytpra.gov.sy` (telecom regulator) | Licensing information only; no page for travellers or phone registration was found. |
 | Gaziantep consulate channels | The ministry lists the X handle `sycgggaziantep` (three g's, possibly a typo) and a Facebook *post* link, not a page. Listed without channels. |
-| Beirut embassy Telegram | The ministry lists `t.me/saemBot`, a bot, not a channel. Listed with Facebook only. |
+| Beirut embassy Telegram | The ministry lists `t.me/saemBot`, a bot, not a channel. Not listed (decision); the embassy keeps its Facebook page. |
 | `france-visas.gouv.fr` family page | Answered 503 on the day. |
 | `informationsverige.se` | Useful Arabic information site, but the publisher is not stated on the page. |
 | UNMAS Syria page | Empty page on the day. |
@@ -112,13 +115,12 @@ documents violations by every party; its card describes it neutrally.
 
 - **Missions not listed by the ministry.** Press reports say missions reopened in
   London, Washington, Tripoli (Lebanon) and Doha, and one opened in Jeddah; the
-  ministry page lists Jeddah without channels, and none of the others. The
-  directory follows the ministry page; re-check it before each release.
+  ministry page lists Jeddah without channels, and none of the others. Decision:
+  leave them out until the ministry lists them.
 - **Return programmes** (`sensitive`): Germany (returningfromgermany.de),
   Sweden (återvandringsbidrag), UK (Returning to Syria). Keep the fixed notice;
   never copy amounts.
 - **Central Bank** (`cb.gov.sy`): the page source contains a hidden template line «نسخة تجريبية للعرض — هذا ليس الموقع الحكومي الرسمي»; the visible banner reads «موقع حكومي رسمي تابع لحكومة الجمهورية العربية السورية». Listed; re-check the banner on the next review.
-- **Ports and Customs Authority** (`gabc.gov.sy`): some news items look like placeholders (one is titled «فرصة استثمارية لانشاء منتجع سياحي2»).
 - **Interior Ministry apps on Google Play** («الشؤون المدنية», «صوتك وصل»): published under the developer account "MOFA SY", the same account as the foreign ministry's app. The package names belong to the ministry (`civilaffairs.moi.gov.sy.mica`, `sy.moi.sw_app`).
 - **Social links.** Facebook and Instagram pages cannot be opened without an
   account; their URLs are exactly as the ministry lists them.

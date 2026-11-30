@@ -19,6 +19,8 @@ export interface AbroadResource {
     kind: string;
     name_ar: string;
     name_original: string | null;
+    /** BCP 47 language of `name_original`. */
+    name_original_lang: string | null;
     publisher: string | null;
     url: string;
     languages: string[];

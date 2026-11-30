@@ -5,8 +5,11 @@ use App\Models\AbroadResource;
 use App\Services\Abroad\AbroadDirectory;
 use App\Services\Abroad\AbroadRules;
 use App\Support\Facts;
+use App\Support\Seo\Preview\Resolvers\AbroadCountryPreview;
 use Database\Seeders\AbroadSeeder;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Http;
 use Inertia\Testing\AssertableInertia as Assert;
 
 /*
@@ -47,6 +50,10 @@ describe('the committed dataset', function () {
             }
             if ($r['country'] !== null) {
                 expect($r['country'])->toBeIn($countries, $r['slug']);
+            }
+            // An original name says which language it is in, so screen readers pronounce it.
+            if ($r['name_original'] !== null) {
+                expect($r['name_original_lang'])->toBeIn(AbroadRules::languages(), $r['slug']);
             }
         }
     });
@@ -188,10 +195,10 @@ describe('the pages', function () {
     it('draws a share card for each country', function () {
         $this->get('/abroad/germany')->assertSee('/og/r/abroad/germany.png?v=', escape: false);
 
-        $card = app(\App\Support\Seo\Preview\Resolvers\AbroadCountryPreview::class)->card('germany');
+        $card = app(AbroadCountryPreview::class)->card('germany');
         expect($card->model['title'])->toBe('السوريون في ألمانيا')
             ->and($card->model['art']['value'])->toBe(count(app(AbroadDirectory::class)->resources('germany')))
-            ->and(app(\App\Support\Seo\Preview\Resolvers\AbroadCountryPreview::class)->card('atlantis'))->toBeNull();
+            ->and(app(AbroadCountryPreview::class)->card('atlantis'))->toBeNull();
     });
 
     it('lists the hub and every country in the sitemap', function () {
@@ -246,5 +253,38 @@ describe('the public API', function () {
         $this->getJson('/api/v1/abroad/resources?kind=broker')
             ->assertUnprocessable()
             ->assertJsonValidationErrors('kind');
+    });
+});
+
+describe('the monthly link check', function () {
+    beforeEach(function () {
+        (new AbroadSeeder)->run();
+    });
+
+    it('records ok, blocked, broken and unreachable links without hiding any', function () {
+        Http::fake([
+            'mofaex.gov.sy/*' => Http::response('ok'),
+            'www.bamf.de/*' => Http::response('', 403),
+            'ind.nl/*' => Http::response('', 404),
+            'mohe.gov.sy/*' => fn () => throw new ConnectionException('timeout'),
+            '*' => Http::response('ok'),
+        ]);
+
+        $this->artisan('abroad:check-links', ['--slug' => ['mofa-portal', 'de-bamf', 'nl-ind', 'mohe']])
+            ->assertSuccessful();
+
+        $status = AbroadResource::whereIn('slug', ['mofa-portal', 'de-bamf', 'nl-ind', 'mohe'])
+            ->pluck('link_status', 'slug')->all();
+        ksort($status);
+        expect($status)->toBe(['de-bamf' => 'blocked', 'mofa-portal' => 'ok', 'mohe' => 'unreachable', 'nl-ind' => 'broken'])
+            ->and(AbroadResource::where('slug', 'nl-ind')->value('link_http_status'))->toBe(404)
+            ->and(app(AbroadDirectory::class)->resources('netherlands'))->not->toBeEmpty();
+    });
+
+    it('is scheduled once a month in production', function () {
+        $source = file_get_contents(base_path('routes/console.php'));
+
+        expect($source)->toContain("Schedule::command('abroad:check-links')")
+            ->and($source)->toContain('->monthlyOn(1,');
     });
 });

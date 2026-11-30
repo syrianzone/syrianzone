@@ -132,6 +132,7 @@ Controllers issue raw spatial SQL (`ST_AsGeoJSON`, `ST_Distance_Sphere`) against
 | Govt CVs (السير الذاتية للمسؤولين) | `/govtcvs`, `/govtcvs/movements`, `/govtcvs/{slug}`; admin `/admin/govtcvs*` | GovtCvController, GovtCvAdminController, `app/Services/GovtCvs/*` | GovtCvs/, Admin/GovtCvs/ | [runbooks/govtcvs-official-updates.md](../runbooks/govtcvs-official-updates.md) |
 | Governorates (المحافظات السورية) | `/governorates`, `/governorates/{id}` | GovernorateController, `app/Services/Governorates/*` | Governorates/ | — |
 | Crossings (المعابر الحدودية) | `/crossings`, `/crossings/{slug}`, `/admin/crossings` | Inertia closures; Admin\CrossingAdminController | Crossings/, Admin/Crossings/ | — |
+| Syrians abroad (دليل السوريين في الخارج) | `/abroad`, `/abroad/{country}`; `/api/v1/abroad/*` | AbroadController, Api\AbroadApiController; `abroad:check-links` (monthly) | Abroad/ | — |
 | Currency (الليرة السورية) | `/currency` | Inertia closure | Currency/ | — |
 | Wildlife (الحياة البرية) | `/wild`, `/wild/{slug}` | WildlifeController | Wild/ | [modules/wildlife.md](../modules/wildlife.md) |
 | Quizzes | `/compass`, `/compass/stats`, `/compass/s/{shareId}`, `/priorities` | CompassController; `/priorities` is a closure | Compass/, Priorities/ | — |

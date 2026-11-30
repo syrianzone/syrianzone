@@ -115,6 +115,7 @@ For `/mcp/admin`, there is no session, no CSRF, and no cookie authentication: a 
 | `list-promises` | List published public promises and their verification statuses |
 | `list-wildlife` | List documented Syrian wildlife species from the published guide |
 | `list-governorates` | List the 14 Syrian governorates and their key civic metadata |
+| `list-abroad-resources` | List verified sources for Syrians abroad per host country (missions, official bodies, UN, legal aid), with each link's last check date |
 | `list-crossings` | List Syrian border crossings, operating hours, and contact info |
 
 It also registers one resource (`CivicModulesCatalogResource`) at URI `syrianzone://catalog/modules` summarizing all public modules.

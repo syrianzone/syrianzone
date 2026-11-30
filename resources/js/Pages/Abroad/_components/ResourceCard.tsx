@@ -4,6 +4,7 @@ import { Badge } from '@/Components/ui/badge';
 import { Button } from '@/Components/ui/button';
 import { abroadKind, abroadLanguageLabel, abroadTopicLabel, abroadVerifiedViaLabel } from '@/Domain/abroad/vocabulary';
 import { socialPlatformLabel, socialVisual } from '@/Domain/syofficial/social';
+import { trackEvent } from '@/Lib/analyticsConsent';
 import { formatGregorianSyrianShort } from '@/Lib/syrian-date';
 import { cn } from '@/Lib/utils';
 import type { AbroadResource } from '../_lib/types';
@@ -41,6 +42,14 @@ export function ResourceCard({
     const verified = formatGregorianSyrianShort(resource.verified_at);
     const hasArabic = resource.languages.includes('ar');
     const headingId = `abroad-${resource.slug}`;
+    const track = (target: 'site' | 'channel' | 'guide' | 'source', platform?: string) =>
+        trackEvent('abroad_resource_click', {
+            resource: resource.slug,
+            country: resource.country ?? 'global',
+            kind: resource.kind,
+            target,
+            ...(platform ? { platform } : {}),
+        });
 
     return (
         <article
@@ -56,7 +65,12 @@ export function ResourceCard({
                     {resource.name_ar}
                 </Heading>
                 {resource.name_original && (
-                    <p dir="ltr" translate="no" className="text-end text-xs text-muted-foreground">
+                    <p
+                        dir="ltr"
+                        lang={resource.name_original_lang ?? undefined}
+                        translate="no"
+                        className="text-end text-xs text-muted-foreground"
+                    >
                         {resource.name_original}
                     </p>
                 )}
@@ -96,7 +110,7 @@ export function ResourceCard({
             <footer className="mt-auto grid gap-2.5 pt-1">
                 <div className="flex flex-wrap items-center gap-2">
                     <Button asChild size="sm" variant={isMission ? 'outline' : 'default'} className="h-9">
-                        <a href={resource.url} target="_blank" rel="noopener noreferrer">
+                        <a href={resource.url} target="_blank" rel="noopener noreferrer" onClick={() => track('site')}>
                             <ExternalLink className="size-4" aria-hidden="true" />
                             {isMission ? (
                                 <span>
@@ -117,7 +131,7 @@ export function ResourceCard({
                     </Button>
                     {resource.internal_path && (
                         <Button asChild size="sm" variant="outline" className="h-9">
-                            <Link href={resource.internal_path}>
+                            <Link href={resource.internal_path} onClick={() => track('guide')}>
                                 <BookOpen className="size-4" aria-hidden="true" />
                                 <span>
                                     قراءة دليل التطبيق
@@ -139,6 +153,7 @@ export function ResourceCard({
                                         href={channel.url}
                                         target="_blank"
                                         rel="noopener noreferrer"
+                                        onClick={() => track('channel', channel.platform)}
                                         aria-label={`${label}: ${resource.name_ar} (يُفتح في نافذة جديدة)`}
                                         className={cn(
                                             'flex size-9 items-center justify-center rounded-md border border-border transition-colors',
@@ -166,6 +181,7 @@ export function ResourceCard({
                                 href={resource.source_url}
                                 target="_blank"
                                 rel="noopener noreferrer"
+                                onClick={() => track('source')}
                                 dir="ltr"
                                 translate="no"
                                 className="underline underline-offset-2 hover:text-foreground"

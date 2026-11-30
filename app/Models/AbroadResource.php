@@ -20,6 +20,7 @@ class AbroadResource extends Model
         'kind',
         'name_ar',
         'name_original',
+        'name_original_lang',
         'publisher',
         'url',
         'languages',
@@ -31,6 +32,9 @@ class AbroadResource extends Model
         'source_url',
         'verified_at',
         'verified_via',
+        'link_status',
+        'link_http_status',
+        'link_checked_at',
         'sort_order',
         'is_active',
     ];
@@ -41,6 +45,8 @@ class AbroadResource extends Model
         'channels' => 'array',
         'sensitive' => 'boolean',
         'verified_at' => 'date',
+        'link_http_status' => 'integer',
+        'link_checked_at' => 'datetime',
         'sort_order' => 'integer',
         'is_active' => 'boolean',
     ];

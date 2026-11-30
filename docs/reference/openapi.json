@@ -183,6 +183,12 @@
                                                                     "null"
                                                                 ]
                                                             },
+                                                            "name_original_lang": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
                                                             "publisher": {
                                                                 "type": [
                                                                     "string",
@@ -250,6 +256,7 @@
                                                             "kind",
                                                             "name_ar",
                                                             "name_original",
+                                                            "name_original_lang",
                                                             "publisher",
                                                             "url",
                                                             "languages",
@@ -443,6 +450,12 @@
                                                             "null"
                                                         ]
                                                     },
+                                                    "name_original_lang": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
                                                     "publisher": {
                                                         "type": [
                                                             "string",
@@ -510,6 +523,7 @@
                                                     "kind",
                                                     "name_ar",
                                                     "name_original",
+                                                    "name_original_lang",
                                                     "publisher",
                                                     "url",
                                                     "languages",

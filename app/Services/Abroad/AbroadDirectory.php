@@ -54,7 +54,7 @@ final class AbroadDirectory
      * Active resources in display order. `$country` is a country slug, `global`
      * for the resources that apply in every country, or null for all of them.
      *
-     * @return list<array{slug: string, country: string|null, kind: string, name_ar: string, name_original: string|null, publisher: string|null, url: string, languages: list<string>, topics: list<string>, description_ar: string, channels: list<array{platform: string, url: string}>, internal_path: string|null, sensitive: bool, source_url: string, verified_at: string, verified_via: string}>
+     * @return list<array{slug: string, country: string|null, kind: string, name_ar: string, name_original: string|null, name_original_lang: string|null, publisher: string|null, url: string, languages: list<string>, topics: list<string>, description_ar: string, channels: list<array{platform: string, url: string}>, internal_path: string|null, sensitive: bool, source_url: string, verified_at: string, verified_via: string}>
      */
     public function resources(?string $country = null): array
     {
@@ -72,7 +72,7 @@ final class AbroadDirectory
     /**
      * One active country with the resources listed for it, or null.
      *
-     * @return array{slug: string, iso2: string, name_ar: string, name_en: string, resource_count: int, mission_count: int, resources: list<array{slug: string, country: string|null, kind: string, name_ar: string, name_original: string|null, publisher: string|null, url: string, languages: list<string>, topics: list<string>, description_ar: string, channels: list<array{platform: string, url: string}>, internal_path: string|null, sensitive: bool, source_url: string, verified_at: string, verified_via: string}>}|null
+     * @return array{slug: string, iso2: string, name_ar: string, name_en: string, resource_count: int, mission_count: int, resources: list<array{slug: string, country: string|null, kind: string, name_ar: string, name_original: string|null, name_original_lang: string|null, publisher: string|null, url: string, languages: list<string>, topics: list<string>, description_ar: string, channels: list<array{platform: string, url: string}>, internal_path: string|null, sensitive: bool, source_url: string, verified_at: string, verified_via: string}>}|null
      */
     public function countryWithResources(string $slug): ?array
     {
@@ -87,7 +87,7 @@ final class AbroadDirectory
      * description (Arabic spelling variants fold together).
      *
      * @param  array{country?: string|null, kind?: string|null, topic?: string|null, language?: string|null, q?: string|null}  $filters
-     * @return list<array{slug: string, country: string|null, kind: string, name_ar: string, name_original: string|null, publisher: string|null, url: string, languages: list<string>, topics: list<string>, description_ar: string, channels: list<array{platform: string, url: string}>, internal_path: string|null, sensitive: bool, source_url: string, verified_at: string, verified_via: string}>
+     * @return list<array{slug: string, country: string|null, kind: string, name_ar: string, name_original: string|null, name_original_lang: string|null, publisher: string|null, url: string, languages: list<string>, topics: list<string>, description_ar: string, channels: list<array{platform: string, url: string}>, internal_path: string|null, sensitive: bool, source_url: string, verified_at: string, verified_via: string}>
      */
     public function search(array $filters): array
     {
@@ -129,7 +129,7 @@ final class AbroadDirectory
     }
 
     /**
-     * @return array{countries: list<array{slug: string, iso2: string, name_ar: string, name_en: string, resource_count: int, mission_count: int}>, resources: list<array{slug: string, country: string|null, kind: string, name_ar: string, name_original: string|null, publisher: string|null, url: string, languages: list<string>, topics: list<string>, description_ar: string, channels: list<array{platform: string, url: string}>, internal_path: string|null, sensitive: bool, source_url: string, verified_at: string, verified_via: string}>}
+     * @return array{countries: list<array{slug: string, iso2: string, name_ar: string, name_en: string, resource_count: int, mission_count: int}>, resources: list<array{slug: string, country: string|null, kind: string, name_ar: string, name_original: string|null, name_original_lang: string|null, publisher: string|null, url: string, languages: list<string>, topics: list<string>, description_ar: string, channels: list<array{platform: string, url: string}>, internal_path: string|null, sensitive: bool, source_url: string, verified_at: string, verified_via: string}>}
      */
     private function snapshot(): array
     {
@@ -172,7 +172,7 @@ final class AbroadDirectory
     }
 
     /**
-     * @return array{slug: string, country: string|null, kind: string, name_ar: string, name_original: string|null, publisher: string|null, url: string, languages: list<string>, topics: list<string>, description_ar: string, channels: list<array{platform: string, url: string}>, internal_path: string|null, sensitive: bool, source_url: string, verified_at: string, verified_via: string}
+     * @return array{slug: string, country: string|null, kind: string, name_ar: string, name_original: string|null, name_original_lang: string|null, publisher: string|null, url: string, languages: list<string>, topics: list<string>, description_ar: string, channels: list<array{platform: string, url: string}>, internal_path: string|null, sensitive: bool, source_url: string, verified_at: string, verified_via: string}
      */
     private static function present(AbroadResource $r, ?string $countrySlug): array
     {
@@ -189,6 +189,7 @@ final class AbroadDirectory
             'kind' => $r->kind,
             'name_ar' => $r->name_ar,
             'name_original' => $r->name_original,
+            'name_original_lang' => $r->name_original_lang,
             'publisher' => $r->publisher,
             'url' => $r->url,
             'languages' => array_values(array_map('strval', $r->languages ?? [])),

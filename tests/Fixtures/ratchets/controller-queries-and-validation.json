@@ -16,7 +16,7 @@
     "app/Http/Controllers/Api/PromisesPublicApiController.php": 2,
     "app/Http/Controllers/Api/SyrianSiteApiController.php": 1,
     "app/Http/Controllers/Api/V1/GlobalSearchController.php": 6,
-    "app/Http/Controllers/Api/V1/PoiSearchController.php": 3,
+    "app/Http/Controllers/Api/V1/PoiSearchController.php": 1,
     "app/Http/Controllers/Api/V1/TransitController.php": 15,
     "app/Http/Controllers/Api/V1/VotingDataController.php": 5,
     "app/Http/Controllers/ApiTokenAdminController.php": 3,

@@ -26,7 +26,7 @@ test('poi search returns photon results without touching google', function () {
         ], 200),
     ]);
 
-    $response = $this->getJson('/api/v1/geo/poi?q=جامع')->assertOk();
+    $response = $this->getJson('/api/v1/geo/poi?q='.urlencode('جامع'))->assertOk();
 
     expect($response->json('data'))->toHaveCount(4)
         ->and($response->json('data.0'))->toMatchArray([
@@ -56,7 +56,7 @@ test('poi search falls back to google on thin photon results', function () {
         ], 200),
     ]);
 
-    $response = $this->getJson('/api/v1/geo/poi?q=جامع')->assertOk();
+    $response = $this->getJson('/api/v1/geo/poi?q='.urlencode('جامع'))->assertOk();
     $places = $response->json('data');
 
     expect($places)->toHaveCount(2)
@@ -70,7 +70,7 @@ test('poi search skips google when no key is configured', function () {
         'photon.komoot.io*' => Http::response(['features' => []], 200),
     ]);
 
-    $this->getJson('/api/v1/geo/poi?q=مقهى')->assertOk()->assertJsonPath('data', []);
+    $this->getJson('/api/v1/geo/poi?q='.urlencode('مقهى'))->assertOk()->assertJsonPath('data', []);
     Http::assertNotSent(fn ($request) => str_contains((string) $request->url(), 'places.googleapis.com'));
 });
 
@@ -81,7 +81,7 @@ test('poi search never 500s when upstreams fail', function () {
         'places.googleapis.com*' => Http::response(null, 500),
     ]);
 
-    $this->getJson('/api/v1/geo/poi?q=مقهى')->assertOk()->assertJsonPath('data', []);
+    $this->getJson('/api/v1/geo/poi?q='.urlencode('مقهى'))->assertOk()->assertJsonPath('data', []);
 });
 
 test('poi search never 500s when photon is unreachable', function () {
@@ -92,7 +92,7 @@ test('poi search never 500s when photon is unreachable', function () {
         throw new ConnectionException('connection refused');
     });
 
-    $this->getJson('/api/v1/geo/poi?q=مقهى')->assertOk()->assertJsonPath('data', []);
+    $this->getJson('/api/v1/geo/poi?q='.urlencode('مقهى'))->assertOk()->assertJsonPath('data', []);
 });
 
 test('poi search caches repeat queries', function () {
@@ -106,8 +106,8 @@ test('poi search caches repeat queries', function () {
         ], 200),
     ]);
 
-    $this->getJson('/api/v1/geo/poi?q=مقهى')->assertOk();
-    $this->getJson('/api/v1/geo/poi?q=مقهى')->assertOk();
+    $this->getJson('/api/v1/geo/poi?q='.urlencode('مقهى'))->assertOk();
+    $this->getJson('/api/v1/geo/poi?q='.urlencode('مقهى'))->assertOk();
 
     // 'مقهى' expands to 3 parallel variants (مقهى/كافيه/قهوة); the second
     // identical call is served from cache, so exactly 3 upstream hits total.
@@ -138,7 +138,7 @@ test('poi search dedupes google rows matching photon coordinates', function () {
         ], 200),
     ]);
 
-    $places = $this->getJson('/api/v1/geo/poi?q=مقهى')->assertOk()->json('data');
+    $places = $this->getJson('/api/v1/geo/poi?q='.urlencode('مقهى'))->assertOk()->json('data');
 
     expect($places)->toHaveCount(2)
         ->and($places[0]['name'])->toBe('مقهى الروضة')
@@ -148,7 +148,7 @@ test('poi search dedupes google rows matching photon coordinates', function () {
 test('poi search biases photon to the syria box without a city', function () {
     Http::fake(['photon.komoot.io*' => Http::response(['features' => []], 200)]);
 
-    $this->getJson('/api/v1/geo/poi?q=مقهى')->assertOk();
+    $this->getJson('/api/v1/geo/poi?q='.urlencode('مقهى'))->assertOk();
 
     Http::assertSent(function ($request) {
         return str_contains((string) $request->url(), 'photon.komoot.io')
@@ -160,13 +160,13 @@ test('poi search biases photon to the syria box without a city', function () {
 });
 
 test('poi search rejects unknown cities', function () {
-    $this->getJson('/api/v1/geo/poi?q=مقهى&city_id=no-such-city')->assertStatus(422);
+    $this->getJson('/api/v1/geo/poi?q='.urlencode('مقهى').'&city_id=no-such-city')->assertStatus(422);
 });
 
 test('poi search expands a single type word into synonym variants', function () {
     Http::fake(['photon.komoot.io*' => Http::response(['features' => []], 200)]);
 
-    $this->getJson('/api/v1/geo/poi?q=جامع السلام')->assertOk();
+    $this->getJson('/api/v1/geo/poi?q='.urlencode('جامع السلام'))->assertOk();
 
     $qs = collect(Http::recorded())
         ->map(function ($r) {
@@ -184,7 +184,7 @@ test('poi search expands a single type word into synonym variants', function () 
 test('poi search expansion keeps the definite article on variants', function () {
     Http::fake(['photon.komoot.io*' => Http::response(['features' => []], 200)]);
 
-    $this->getJson('/api/v1/geo/poi?q=الجامع الأموي')->assertOk();
+    $this->getJson('/api/v1/geo/poi?q='.urlencode('الجامع الأموي'))->assertOk();
 
     $qs = collect(Http::recorded())
         ->map(function ($r) {
@@ -204,12 +204,12 @@ test('poi search expansion keeps the definite article on variants', function () 
 test('poi search does not expand queries without (or with several) type words', function () {
     Http::fake(['photon.komoot.io*' => Http::response(['features' => []], 200)]);
 
-    $this->getJson('/api/v1/geo/poi?q=الروضة')->assertOk();
+    $this->getJson('/api/v1/geo/poi?q='.urlencode('الروضة'))->assertOk();
     Http::assertSentCount(1);
 
     Cache::flush();
 
-    $this->getJson('/api/v1/geo/poi?q=مقهى مطعم الشام')->assertOk();
+    $this->getJson('/api/v1/geo/poi?q='.urlencode('مقهى مطعم الشام'))->assertOk();
     Http::assertSentCount(2);
 });
 
@@ -251,11 +251,54 @@ test('poi search merges variant hits original-first and keeps districts', functi
         return Http::response(['features' => []], 200);
     });
 
-    $places = $this->getJson('/api/v1/geo/poi?q=جامع السلام')->assertOk()->json('data');
+    $places = $this->getJson('/api/v1/geo/poi?q='.urlencode('جامع السلام'))->assertOk()->json('data');
 
     expect($places)->toHaveCount(2)
         ->and($places[0]['name'])->toBe('جامع السلام')
         ->and($places[1])->toMatchArray([
             'name' => 'مسجد السلام', 'district' => 'جرمانا', 'city' => 'ريف دمشق',
         ]);
+});
+
+test('every place answers one documented shape, whichever upstream found it', function () {
+    Http::fake([
+        'photon.komoot.io*' => Http::response([
+            'features' => [
+                photonFeature('جامع الأموي', 'place_of_worship', 36.29, 33.51),
+                photonFeature('مقهى الروضة', 'cafe', 36.28, 33.52),
+                photonFeature('مطعم بيت ورد', 'restaurant', 36.27, 33.53),
+            ],
+        ], 200),
+    ]);
+
+    $response = $this->getJson('/api/v1/transit/pois?q='.urlencode('جامع'))->assertOk();
+
+    expect($response->json('data.0'))->toBe([
+        'name' => 'جامع الأموي', 'category' => 'دار عبادة', 'lat' => 33.51, 'lng' => 36.29,
+        'district' => null, 'city' => 'دمشق', 'address' => null, 'source' => 'osm',
+    ]);
+    assertMatchesContract($response, 'GET', '/v1/transit/pois');
+});
+
+test('a google place answers the same shape, with its address and no district or city', function () {
+    config()->set('services.google_places.key', 'test-key');
+    Http::fake([
+        'photon.komoot.io*' => Http::response(['features' => []], 200),
+        'places.googleapis.com*' => Http::response([
+            'places' => [[
+                'displayName' => ['text' => 'الجامع الأموي الكبير'],
+                'formattedAddress' => ' دمشق القديمة ',
+                'location' => ['latitude' => 33.511, 'longitude' => 36.291],
+                'types' => ['mosque'],
+            ]],
+        ], 200),
+    ]);
+
+    $response = $this->getJson('/api/v1/transit/pois?q='.urlencode('جامع'))->assertOk();
+
+    expect($response->json('data'))->toBe([[
+        'name' => 'الجامع الأموي الكبير', 'category' => 'مسجد', 'lat' => 33.511, 'lng' => 36.291,
+        'district' => null, 'city' => null, 'address' => 'دمشق القديمة', 'source' => 'google',
+    ]]);
+    assertMatchesContract($response, 'GET', '/v1/transit/pois');
 });

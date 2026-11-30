@@ -15632,7 +15632,17 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        data: unknown[];
+                        data: {
+                            name: string;
+                            category: string;
+                            lat: number;
+                            lng: number;
+                            district: string | null;
+                            city: string | null;
+                            address: string | null;
+                            /** @enum {string} */
+                            source: "osm" | "google";
+                        }[];
                     };
                 };
             };

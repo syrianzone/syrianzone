@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Http\Responses\CachedJson;
-use App\Models\GovApp;
 use App\Services\GovApps\GovAppPresenter;
 use App\Services\GovApps\GovAppService;
 use Illuminate\Http\JsonResponse;
@@ -18,6 +17,7 @@ class GovAppsApiController extends Controller
 {
     public function __construct(
         private readonly GovAppPresenter $presenter,
+        private readonly GovAppService $apps,
     ) {}
 
     public function index(Request $request): JsonResponse
@@ -25,12 +25,7 @@ class GovAppsApiController extends Controller
         $query = mb_substr(trim((string) $request->query('q', '')), 0, 120);
 
         $apps = Cache::remember(GovAppService::APPS_CACHE_KEY, 600, function () {
-            return $this->presenter->publicItems(
-                GovApp::with('officialEntity')
-                    ->where('is_active', true)
-                    ->orderBy('order_column')
-                    ->get()
-            );
+            return $this->presenter->publicItems($this->apps->activeApps());
         });
 
         $filtered = $this->presenter->search($apps, $query);
@@ -50,18 +45,9 @@ class GovAppsApiController extends Controller
 
     public function show(Request $request, string $id): JsonResponse
     {
-        $app = GovApp::with('officialEntity')
-            ->where('id', $id)
-            ->where('is_active', true)
-            ->firstOrFail();
+        $app = $this->apps->activeAppOrFail($id);
 
-        $related = GovApp::with('officialEntity')
-            ->where('is_active', true)
-            ->where('id', '!=', $app->id)
-            ->orderByRaw('CASE WHEN official_entity_id IS NOT NULL AND official_entity_id = ? THEN 0 ELSE 1 END', [$app->official_entity_id ?? ''])
-            ->orderBy('order_column')
-            ->limit(4)
-            ->get();
+        $related = $this->apps->relatedApps($app);
 
         $payload = [
             'data' => $this->presenter->publicDetail($app),

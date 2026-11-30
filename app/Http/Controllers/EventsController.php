@@ -4,8 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Exceptions\UpstreamUnavailable;
 use App\Http\Responses\Envelope;
+use App\Services\Events\EventsRules;
 use App\Services\Events\EventsService;
-use App\Support\Facts;
 use Illuminate\Http\Request;
 
 class EventsController extends Controller
@@ -18,43 +18,14 @@ class EventsController extends Controller
   // The governorate key is validated against the shared governorate table
   // rather than passed through, so this cannot become an open GraphQL proxy and
   // the cache stays bounded. The F3alia province id per governorate comes from
-  // that table too (rural Damascus folds into Damascus upstream).
-
-  // the all-syria option: no province filter upstream
-  private const ALL = 'all';
-
-  // `today` is the "happening now" list the widgets show; `upcoming` is the next
-  // event the homepage spotlight shows. Both are answered from the same query.
-  private const SCOPES = ['today', 'upcoming'];
-
-  /**
-   * Governorate id => the F3alia province enum upstream uses.
-   *
-   * @return array<string, string>
-   */
-  private static function provinces(): array
-  {
-    $out = [];
-    foreach (Facts::governorates() as $row) {
-      $out[$row['id']] = $row['f3alia_province'];
-    }
-
-    return $out;
-  }
+  // that table too (rural Damascus folds into Damascus upstream). The accepted
+  // keys and scopes, and the province table, live in EventsRules.
 
   public function today(Request $request, EventsService $events)
   {
-    $provinces = self::provinces();
-    $keys = array_merge(array_keys($provinces), [self::ALL]);
+    $provinces = EventsRules::provinces();
 
-    $validated = $request->validate([
-      'governorate' => 'required|string|in:'.implode(',', $keys),
-      'scope' => 'sometimes|in:'.implode(',', self::SCOPES),
-    ], [
-      'governorate.required' => 'المحافظة مطلوبة',
-      'governorate.in' => 'محافظة غير معروفة',
-      'scope.in' => 'نطاق غير معروف',
-    ]);
+    $validated = $request->validate(EventsRules::today(), EventsRules::todayMessages());
 
     $governorate = $validated['governorate'];
     $scope = $validated['scope'] ?? 'today';

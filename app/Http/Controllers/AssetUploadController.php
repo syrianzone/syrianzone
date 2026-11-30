@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\Admin\AssetRules;
 use Aws\S3\S3Client;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
@@ -47,13 +48,7 @@ class AssetUploadController extends Controller
     ];
 
     /** @var list<string> */
-    private const ALLOWED_EXTENSIONS = [
-        'jpg', 'jpeg', 'png', 'webp', 'gif', 'avif',
-        'pdf', 'txt', 'csv', 'json',
-        'zip',
-        'woff', 'woff2', 'ttf',
-        'mp3', 'mp4', 'webm',
-    ];
+    private const ALLOWED_EXTENSIONS = AssetRules::ALLOWED_EXTENSIONS;
 
     /**
      * List assets from Cloudflare R2 with cursor-based pagination.
@@ -61,11 +56,7 @@ class AssetUploadController extends Controller
      */
     public function list(Request $request)
     {
-        $validated = $request->validate([
-            'cursor' => 'nullable|string|max:2048',
-            'per_page' => 'nullable|integer|min:1|max:200',
-            'refresh' => 'nullable|boolean',
-        ]);
+        $validated = $request->validate(AssetRules::listing());
         $cursor  = $validated['cursor'] ?? null;
         $perPage = min((int) ($validated['per_page'] ?? 50), 200);
         $refresh = (bool) ($validated['refresh'] ?? false);
@@ -148,10 +139,7 @@ class AssetUploadController extends Controller
 
     public function store(Request $request)
     {
-        $request->validate([
-            'file'   => 'required|file|max:51200|mimes:'.implode(',', self::ALLOWED_EXTENSIONS),
-            'folder' => 'nullable|string|max:50',
-        ]);
+        $request->validate(AssetRules::upload());
 
         $file   = $request->file('file');
         $rawFolder = trim((string) $request->input('folder', 'uploads'), '/');
@@ -197,9 +185,7 @@ class AssetUploadController extends Controller
 
     public function destroy(Request $request)
     {
-        $request->validate([
-            'path' => 'required|string|max:1024',
-        ]);
+        $request->validate(AssetRules::destroy());
 
         $path = trim($request->input('path'), '/');
 

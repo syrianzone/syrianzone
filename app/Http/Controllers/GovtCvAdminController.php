@@ -61,11 +61,7 @@ class GovtCvAdminController extends Controller
 
     public function renderSlots(): Response
     {
-        $slots = GovtOfficeSlot::query()
-            ->with(['institution', 'replacedBy', 'tenures.official'])
-            ->withCount('tenures')
-            ->orderBy('title_ar')
-            ->get();
+        $slots = $this->tracker->slots();
         $options = $this->directory->options(forAdmin: true);
 
         return inertia('Admin/GovtCvs/Slots', [
@@ -285,11 +281,7 @@ class GovtCvAdminController extends Controller
 
     public function listSlots(): JsonResponse
     {
-        $slots = GovtOfficeSlot::query()
-            ->with(['institution', 'replacedBy', 'tenures.official'])
-            ->withCount('tenures')
-            ->orderBy('title_ar')
-            ->get();
+        $slots = $this->tracker->slots();
 
         $items = $slots->map(fn (GovtOfficeSlot $s) => $this->presenter->slotItem($s))->values()->all();
 

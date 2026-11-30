@@ -240,6 +240,20 @@ final class TransitRules
     }
 
     /**
+     * The POI search on the transit map: a query of at least three characters,
+     * optionally within one city.
+     *
+     * @return array<string, string>
+     */
+    public static function poiSearch(): array
+    {
+        return [
+            'q' => 'required|string|min:3|max:100',
+            'city_id' => 'sometimes|string|exists:cities,id',
+        ];
+    }
+
+    /**
      * The GeoJSON contract a contributed or imported route is submitted in: one
      * line plus its stops, each geometry typed and coordinate-bearing.
      *

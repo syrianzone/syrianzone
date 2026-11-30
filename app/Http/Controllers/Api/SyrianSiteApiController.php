@@ -4,14 +4,16 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Http\Responses\CachedJson;
-use App\Models\SyrianSite;
+use App\Services\Civic\CivicDirectory;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\Log;
 
 class SyrianSiteApiController extends Controller
 {
+    public function __construct(
+        private readonly CivicDirectory $civic,
+    ) {}
+
     /**
      * Active Syrian sites, filtered by the query.
      *
@@ -19,7 +21,7 @@ class SyrianSiteApiController extends Controller
      */
     public function index(Request $request): JsonResponse
     {
-        $items = $this->loadActiveSites();
+        $items = $this->civic->activeSitePayloads();
 
         $category = trim((string) $request->query('category', ''));
         $tag = trim((string) $request->query('tag', ''));
@@ -68,37 +70,12 @@ class SyrianSiteApiController extends Controller
      */
     public function show(Request $request, string $slug): JsonResponse
     {
-        foreach ($this->loadActiveSites() as $site) {
+        foreach ($this->civic->activeSitePayloads() as $site) {
             if (($site['slug'] ?? null) === $slug) {
                 return CachedJson::make($request, ['data' => $site]);
             }
         }
 
         abort(404);
-    }
-
-    /**
-     * @return list<array<string, mixed>>
-     */
-    private function loadActiveSites(): array
-    {
-        $cached = Cache::get(SyrianSite::CACHE_KEY);
-        if (is_array($cached)) {
-            return $cached;
-        }
-
-        try {
-            $rows = SyrianSite::active()->ordered()->get();
-            if ($rows->isNotEmpty()) {
-                $list = $rows->map(fn (SyrianSite $s) => $s->toPublicPayload())->values()->all();
-                Cache::put(SyrianSite::CACHE_KEY, $list, 300);
-
-                return $list;
-            }
-        } catch (\Throwable $e) {
-            Log::warning('syrian_sites DB read failed', ['error' => $e->getMessage()]);
-        }
-
-        return [];
     }
 }

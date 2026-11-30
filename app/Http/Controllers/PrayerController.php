@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Exceptions\UpstreamUnavailable;
 use App\Http\Responses\Envelope;
+use App\Services\Prayer\PrayerRules;
 use App\Services\Prayer\PrayerTimesService;
 use App\Support\Facts;
 use Illuminate\Http\Request;
@@ -386,15 +387,7 @@ class PrayerController extends Controller
 
   public function show(Request $request, PrayerTimesService $prayerTimes)
   {
-    $validated = $request->validate([
-      'governorate' => 'nullable|string|in:'.implode(',', self::governorateIds()),
-      'latitude' => 'nullable|numeric|between:-90,90',
-      'longitude' => 'nullable|numeric|between:-180,180',
-      'method' => 'nullable|integer|in:'.implode(',', self::methods()),
-    ], [
-      'governorate.in' => 'محافظة غير معروفة',
-      'method.in' => 'طريقة حساب غير معروفة',
-    ]);
+    $validated = $request->validate(PrayerRules::show(), PrayerRules::showMessages());
 
     $method = (int) ($validated['method'] ?? self::defaultMethod());
     $today = now()->timezone(self::timezone());

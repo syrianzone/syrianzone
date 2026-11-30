@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Exceptions\UpstreamUnavailable;
 use App\Http\Responses\Envelope;
+use App\Services\Answers\AnswersRules;
 use App\Services\Answers\AnswersService;
 use Illuminate\Http\Request;
 
@@ -14,17 +15,9 @@ class AnswersController extends Controller
   // caching plus a payload we control (see AnswersService).
   private const DEFAULT_LIMIT = 8;
 
-  private const MAX_LIMIT = 20;
-
   public function index(Request $request, AnswersService $answers)
   {
-    $validated = $request->validate([
-      'limit' => 'sometimes|integer|min:1|max:'.self::MAX_LIMIT,
-    ], [
-      'limit.integer' => 'الحد يجب أن يكون رقماً',
-      'limit.min' => 'الحد أصغر من المسموح',
-      'limit.max' => 'الحد أكبر من المسموح',
-    ]);
+    $validated = $request->validate(AnswersRules::index(), AnswersRules::indexMessages());
 
     $limit = (int) ($validated['limit'] ?? self::DEFAULT_LIMIT);
 

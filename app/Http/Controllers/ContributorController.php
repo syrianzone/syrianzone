@@ -2,17 +2,19 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Contributor;
+use App\Services\Contributors\ContributorDirectory;
 
 class ContributorController extends Controller
 {
+    public function __construct(private readonly ContributorDirectory $contributors) {}
+
     public function index()
     {
-        return Contributor::orderBy('total_contributions', 'desc')->paginate(20);
+        return $this->contributors->paginate();
     }
 
     public function show($id)
     {
-        return Contributor::with('contributions')->findOrFail($id);
+        return $this->contributors->findWithContributionsOrFail($id);
     }
 }

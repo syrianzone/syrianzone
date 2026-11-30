@@ -108,10 +108,7 @@ class GovtCvController extends Controller
 
     private function findPublished(string $slug): GovtOfficial
     {
-        return GovtOfficial::published()
-            ->with(GovtCvPresenter::PUBLIC_DETAIL_WITH)
-            ->where('slug', $slug)
-            ->first() ?? abort(404);
+        return $this->directory->publishedBySlug($slug) ?? abort(404);
     }
 
     /**

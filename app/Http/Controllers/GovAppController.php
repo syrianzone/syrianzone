@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\GovApp;
 use App\Services\GovApps\GovAppPresenter;
 use App\Services\GovApps\GovAppService;
 use App\Support\Seo\SeoMeta;
@@ -13,19 +12,17 @@ use Inertia\Inertia;
 
 class GovAppController extends Controller
 {
-    public function index(GovAppPresenter $presenter)
+    public function index(GovAppPresenter $presenter, GovAppService $service)
     {
-        $apps = Cache::remember(GovAppService::APPS_CACHE_KEY, 600, function () use ($presenter) {
-            if (GovApp::count() === 0) {
+        $apps = Cache::remember(GovAppService::APPS_CACHE_KEY, 600, function () use ($presenter, $service) {
+            if ($service->isEmpty()) {
                 try {
                     (new GovAppsSeeder)->run();
                 } catch (\Exception $e) {
                 }
             }
 
-            return $presenter->publicItems(
-                GovApp::with('officialEntity')->where('is_active', true)->orderBy('order_column')->get()
-            );
+            return $presenter->publicItems($service->activeApps());
         });
 
         return Inertia::render('GovApps/Index', [
@@ -33,22 +30,13 @@ class GovAppController extends Controller
         ]);
     }
 
-    public function show(Request $request, string $id, GovAppPresenter $presenter)
+    public function show(Request $request, string $id, GovAppPresenter $presenter, GovAppService $service)
     {
-        $app = GovApp::with('officialEntity')
-            ->where('id', $id)
-            ->where('is_active', true)
-            ->firstOrFail();
+        $app = $service->activeAppOrFail($id);
 
         SeoMeta::remember($request, 'govapp', $app);
 
-        $related = GovApp::with('officialEntity')
-            ->where('is_active', true)
-            ->where('id', '!=', $app->id)
-            ->orderByRaw('CASE WHEN official_entity_id IS NOT NULL AND official_entity_id = ? THEN 0 ELSE 1 END', [$app->official_entity_id ?? ''])
-            ->orderBy('order_column')
-            ->limit(4)
-            ->get();
+        $related = $service->relatedApps($app);
 
         return Inertia::render('GovApps/Show', [
             'app' => $presenter->publicDetail($app),

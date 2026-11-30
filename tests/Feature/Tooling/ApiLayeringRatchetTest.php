@@ -213,8 +213,8 @@ it('keeps queries and inline validation out of controllers', function () {
         }
     }
 
-    assertRatchet('controller-queries-and-validation.json', $current,
-        'Controllers stay thin: queries belong in a service, validation in the module\'s Rules class');
+    // Every controller is thin: no ratchet, no exceptions.
+    expect($current)->toBe([], 'Controllers stay thin: queries belong in a service, validation in the module\'s Rules class (a static call on an *Rules class, or a call on $rules / $this->rules, as the whole rules argument)');
 });
 
 /**

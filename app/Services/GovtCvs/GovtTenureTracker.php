@@ -10,6 +10,7 @@ use App\Models\GovtTenure;
 use App\Models\OfficialEntity;
 use App\Support\ArabicPersonName;
 use App\Support\Auth\Actor;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -19,6 +20,21 @@ use Illuminate\Support\Facades\DB;
 final class GovtTenureTracker
 {
     public function __construct(private readonly GovtCvPolicy $policy) {}
+
+    /**
+     * Every office slot with its institution, successor and tenures (with
+     * their officials) and a tenure count, by Arabic title.
+     *
+     * @return Collection<int, GovtOfficeSlot>
+     */
+    public function slots(): Collection
+    {
+        return GovtOfficeSlot::query()
+            ->with(['institution', 'replacedBy', 'tenures.official'])
+            ->withCount('tenures')
+            ->orderBy('title_ar')
+            ->get();
+    }
 
     /**
      * @throws GovtCvActionException<404> notFound

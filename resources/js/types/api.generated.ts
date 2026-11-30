@@ -7306,6 +7306,7 @@ export interface operations {
                     };
                 };
             };
+            404: components["responses"]["ModelNotFoundException"];
             422: components["responses"]["ValidationException"];
             /** @description Too many requests */
             429: {
@@ -7355,6 +7356,7 @@ export interface operations {
                     };
                 };
             };
+            404: components["responses"]["ModelNotFoundException"];
             /** @description Too many requests */
             429: {
                 headers: {
@@ -8501,8 +8503,8 @@ export interface operations {
     "v1.events.today": {
         parameters: {
             query: {
-                governorate: "";
-                scope?: string;
+                governorate: "damascus" | "aleppo" | "homs" | "hama" | "latakia" | "tartus" | "deir-ez-zor" | "idlib" | "daraa" | "quneitra" | "sweida" | "rural-damascus" | "hasakah" | "raqqa" | "all";
+                scope?: "today" | "upcoming";
             };
             header?: never;
             path?: never;
@@ -9216,6 +9218,7 @@ export interface operations {
                     };
                 };
             };
+            404: components["responses"]["ModelNotFoundException"];
             /** @description Too many requests */
             429: {
                 headers: {
@@ -13764,6 +13767,7 @@ export interface operations {
                     };
                 };
             };
+            404: components["responses"]["ModelNotFoundException"];
             422: components["responses"]["ValidationException"];
             /** @description Too many requests */
             429: {
@@ -13813,6 +13817,7 @@ export interface operations {
                     };
                 };
             };
+            404: components["responses"]["ModelNotFoundException"];
             /** @description Too many requests */
             429: {
                 headers: {
@@ -17596,10 +17601,10 @@ export interface operations {
     "v1.prayer-times.show": {
         parameters: {
             query?: {
-                governorate?: string | null;
+                governorate?: "damascus" | "aleppo" | "homs" | "hama" | "latakia" | "tartus" | "deir-ez-zor" | "idlib" | "daraa" | "quneitra" | "sweida" | "rural-damascus" | "hasakah" | "raqqa" | null;
                 latitude?: number | null;
                 longitude?: number | null;
-                method?: number | null;
+                method?: "3" | "5" | "4" | "1" | "2" | "8" | "9" | "10" | "11" | "12" | "13" | "0" | "7" | "14" | "15" | "16" | null;
             };
             header?: never;
             path?: never;
@@ -22106,6 +22111,7 @@ export interface operations {
                     };
                 };
             };
+            404: components["responses"]["ModelNotFoundException"];
             422: components["responses"]["ValidationException"];
             /** @description Too many requests */
             429: {
@@ -22155,6 +22161,7 @@ export interface operations {
                     };
                 };
             };
+            404: components["responses"]["ModelNotFoundException"];
             /** @description Too many requests */
             429: {
                 headers: {

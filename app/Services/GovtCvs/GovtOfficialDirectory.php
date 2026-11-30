@@ -38,6 +38,18 @@ final class GovtOfficialDirectory
     }
 
     /**
+     * A published official by slug, with everything the public detail page
+     * shows, or null.
+     */
+    public function publishedBySlug(string $slug): ?GovtOfficial
+    {
+        return GovtOfficial::published()
+            ->with(GovtCvPresenter::PUBLIC_DETAIL_WITH)
+            ->where('slug', $slug)
+            ->first();
+    }
+
+    /**
      * Public listing with filters and summary statistics.
      *
      * @param  array<string, mixed>  $filters

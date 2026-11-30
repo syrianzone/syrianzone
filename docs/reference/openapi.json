@@ -46054,7 +46054,51 @@
                                                 },
                                                 "entities": {
                                                     "type": "array",
-                                                    "items": {}
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "string"
+                                                            },
+                                                            "name": {
+                                                                "type": "string"
+                                                            },
+                                                            "name_ar": {
+                                                                "type": "string"
+                                                            },
+                                                            "description": {
+                                                                "type": "string"
+                                                            },
+                                                            "description_ar": {
+                                                                "type": "string"
+                                                            },
+                                                            "image": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "category": {
+                                                                "type": "string"
+                                                            },
+                                                            "socials": {
+                                                                "type": "object",
+                                                                "additionalProperties": {
+                                                                    "type": "string"
+                                                                }
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "name",
+                                                            "name_ar",
+                                                            "description",
+                                                            "description_ar",
+                                                            "image",
+                                                            "category",
+                                                            "socials"
+                                                        ]
+                                                    }
                                                 }
                                             },
                                             "required": [

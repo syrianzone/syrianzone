@@ -7,75 +7,11 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath, URL } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { SYSTEM_THEME, SYSTEM_THEME_DEFAULTS, THEME_REGISTRY, applyTheme, resolveTheme } from './theme';
+import { appCss, contrastRatio, darkTokens, declarations, hslToHex, lightTokens, themeTokens } from './themeTokens.testing';
 
 const read = (path: string) => readFileSync(fileURLToPath(new URL(path, import.meta.url)), 'utf8');
-const css = read('../../css/app.css').replace(/\/\*[\s\S]*?\*\//g, '');
+const css = appCss;
 const blade = read('../../views/app.blade.php');
-
-// Declarations of the rule whose selector list is exactly `selectors`, later rules winning.
-function declarations(selectors: string[]): Record<string, string> {
-  const wanted = selectors.join(',');
-  const found: Record<string, string> = {};
-  for (const rule of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
-    const selector = rule[1].split(',').map((part) => part.trim()).join(',');
-    if (selector !== wanted) continue;
-    for (const declaration of rule[2].matchAll(/(--[\w-]+)\s*:\s*([^;]+);/g)) {
-      found[declaration[1]] = declaration[2].trim();
-    }
-  }
-  return found;
-}
-
-const lightTokens = declarations([':root']);
-const darkTokens = declarations(['[data-scheme="dark"]']);
-
-function themeTokens(id: string, isDark: boolean): Record<string, string> {
-  return {
-    ...lightTokens,
-    ...(isDark ? darkTokens : {}),
-    ...declarations([`[data-theme="${id}"]`]),
-  };
-}
-
-/** `105 15.2% 36.1%` -> `[r, g, b]` in `0..1`. */
-function hslToRgb(value: string): [number, number, number] {
-  const match = value.match(/^([\d.]+)\s+([\d.]+)%\s+([\d.]+)%$/);
-  if (!match) throw new Error(`"${value}" is not an HSL triple`);
-  const hue = Number(match[1]) / 30;
-  const saturation = Number(match[2]) / 100;
-  const lightness = Number(match[3]) / 100;
-  const a = saturation * Math.min(lightness, 1 - lightness);
-  const channel = (n: number) => {
-    const k = (n + hue) % 12;
-    const scale = Math.max(-1, Math.min(k - 3, 9 - k, 1));
-    return lightness - a * scale;
-  };
-  return [channel(0), channel(8), channel(4)];
-}
-
-/** `105 15.2% 36.1%` -> `#556a4e`; an independent conversion of the CSS token. */
-function hslToHex(value: string): string {
-  const [r, g, b] = hslToRgb(value);
-  const hex = (v: number) => Math.round(v * 255).toString(16).padStart(2, '0');
-  return `#${hex(r)}${hex(g)}${hex(b)}`;
-}
-
-/** WCAG 2.1 relative luminance for an HSL triple token. */
-function relativeLuminance(hsl: string): number {
-  const [r, g, b] = hslToRgb(hsl).map((c) =>
-    c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4,
-  );
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-}
-
-/** WCAG 2.1 contrast ratio between two HSL triple tokens. */
-function contrastRatio(a: string, b: string): number {
-  const l1 = relativeLuminance(a);
-  const l2 = relativeLuminance(b);
-  const lighter = Math.max(l1, l2);
-  const darker = Math.min(l1, l2);
-  return (lighter + 0.05) / (darker + 0.05);
-}
 
 describe('the single theme record', () => {
   it('declares a token block for every theme id', () => {

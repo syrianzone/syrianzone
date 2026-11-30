@@ -2,151 +2,297 @@
 /* ---------------------------------------------------------------------------
    2048 board.
 
-   Tiles are placed with `transform`, never `left`/`top`: a surviving tile keeps
-   its DOM node across moves (keyed by id), so a move is a transform change the
-   browser can transition. Positioning by left/top would jump instead.
+   Sizing. `.sz-2048-stage` is a size container that takes whatever room the
+   page leaves; the column inside it is the largest square (plus the score row
+   above it) that fits both its width and its height, so the whole game stays
+   on screen on a phone in portrait, a phone in landscape and a desktop alike,
+   and a swipe never scrolls the page. The board is an inline-size container
+   too, so every length on it — gaps, radii, digit sizes — is in `cqi` (a
+   hundredth of the board's width) and the board scales as one piece.
 
-   The face is a child element because the slide and the pop both need the
-   transform axis — the pop has to be a second element so it cannot clobber the
-   translate that is doing the sliding.
+   Motion. Tiles are placed with `transform`, never `left`/`top`: a surviving
+   tile keeps its DOM node across moves (keyed by id), so a move is a transform
+   change the compositor can transition without layout. The face is a child
+   element because the slide and the pop both need the transform axis. Tiles
+   that appear or merge wait for the slide to land, the way the eye expects.
 
-   Timings live in custom properties so the component can retune them, and the
-   pop/die are delayed by the slide length so they fire on landing rather than
-   at the start of the movement. */
+   Colour. Every colour is a theme token. The tile ramp lives in
+   `_lib/palette2048.ts`; the board depth lives here, per scheme, and
+   `_lib/palette2048.test.ts` reads these declarations back to check contrast
+   in all 14 themes. */
+
+.sz-2048-stage {
+    container-type: size;
+    display: flex;
+    min-height: 0;
+    flex: 1 1 0%;
+    align-items: flex-start;
+    justify-content: center;
+}
+
+.sz-2048-column {
+    /* Everything in the column besides the board, all fixed height: the score
+       row (h-16 + mb-3) and the hint under the board (mt-3 + one text-xs line).
+       The board gets the rest, so nothing is clipped by the `fit` layout. Keep
+       in step with those utilities in Game2048.tsx. */
+    --sz-2048-chrome: calc(4rem + 0.75rem + 0.75rem + 1rem);
+    width: min(100cqw, 100cqh - var(--sz-2048-chrome), 34rem);
+}
+
+.sz-2048-board {
+    --sz-2048-frame: color-mix(in srgb, hsl(var(--foreground)) 11%, hsl(var(--background)));
+    --sz-2048-slot: color-mix(in srgb, hsl(var(--foreground)) 5%, hsl(var(--background)));
+    --sz-2048-surface: hsl(var(--card));
+    --sz-2048-pad: 2.6cqi;
+    --sz-2048-gap: 2.6cqi;
+    --sz-2048-size: calc((100cqi - 2 * var(--sz-2048-pad) - 3 * var(--sz-2048-gap)) / 4);
+    --sz-2048-pitch: calc(var(--sz-2048-size) + var(--sz-2048-gap));
+    --sz-2048-radius: min(0.75rem, 2.2cqi);
+    --sz-2048-slide: 105ms;
+    --sz-2048-pop: 240ms;
+    --sz-2048-appear: 190ms;
+
+    container-type: inline-size;
+    position: relative;
+    aspect-ratio: 1 / 1;
+    width: 100%;
+    border-radius: min(1rem, 3.2cqi);
+    background: var(--sz-2048-frame);
+    touch-action: none;
+    overscroll-behavior: contain;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
+    cursor: grab;
+}
+
+.sz-2048-board:active {
+    cursor: grabbing;
+}
+
+/* Dark: "raised" means lighter, so the slot sits above the frame and the tile
+   surface above the slot — the same depth order as the light scheme. */
+[data-scheme="dark"] .sz-2048-board {
+    --sz-2048-frame: color-mix(in srgb, hsl(var(--foreground)) 6%, hsl(var(--background)));
+    --sz-2048-slot: color-mix(in srgb, hsl(var(--foreground)) 10%, hsl(var(--background)));
+    --sz-2048-surface: color-mix(in srgb, hsl(var(--foreground)) 19%, hsl(var(--background)));
+}
 
 .sz-2048-cell {
-    /* One grid cell, for both the empty slots and the tiles.
-
-       An absolutely positioned element is laid out against the containing
-       block's PADDING box, so `left: 0` would sit on the border and ignore the
-       board's p-2 — the grid would butt against the top-left and leave the
-       padding stranded on the bottom and right. Offsetting by the pad here is
-       what makes the inset even on all four sides.
-
-       A percentage in `width` resolves against that same padding box (the whole
-       board), so `25%` is a quarter of the board rather than of its content
-       box. Four cells plus three gaps have to fill the content box exactly,
-       which is why each cell gives up its share of the padding and of the three
-       gaps that follow it:
-
-           4·cell + 3·gap = 100% − 2·pad
-           cell = 25% − (2·pad + 3·gap) / 4
-
-       The pitch (distance to the next cell) is then cell + gap, which is what
-       --sz-2048-pitch spells out for the transform below. Keep --sz-2048-pad
-       in step with the board's p-2 utility. */
-    --sz-2048-gap: 0.5rem;
-    --sz-2048-pad: 0.5rem;
-    --sz-2048-pitch: calc(100% + var(--sz-2048-gap));
     position: absolute;
-    left: var(--sz-2048-pad);
     top: var(--sz-2048-pad);
-    width: calc(25% - (2 * var(--sz-2048-pad) + 3 * var(--sz-2048-gap)) / 4);
-    height: calc(25% - (2 * var(--sz-2048-pad) + 3 * var(--sz-2048-gap)) / 4);
+    left: var(--sz-2048-pad);
+    width: var(--sz-2048-size);
+    height: var(--sz-2048-size);
+    transform: translate(calc(var(--x) * var(--sz-2048-pitch)), calc(var(--y) * var(--sz-2048-pitch)));
+}
+
+.sz-2048-slot {
+    border-radius: var(--sz-2048-radius);
+    background: var(--sz-2048-slot);
 }
 
 .sz-2048-tile {
-    transition-property: transform;
-    transition-duration: var(--sz-2048-slide, 140ms);
-    transition-timing-function: cubic-bezier(0.2, 0, 0.2, 1);
+    transition: transform var(--sz-2048-slide) cubic-bezier(0.25, 0.8, 0.35, 1);
     will-change: transform;
 }
 
-/* The tile a merge ate: slides into its killer, then fades out on arrival.
-   --sz-2048-fx/--fy/--tz are unitless cell coordinates, multiplied by the
-   pitch here so the ghost lands on exactly the same grid as a live tile. */
+/* The tile a merge ate: slides into the survivor underneath it and is removed
+   once it lands. It never fades — the survivor covers it. */
 .sz-2048-ghost {
-    position: absolute;
-    animation: sz-2048-slide-into var(--sz-2048-slide, 140ms) cubic-bezier(0.2, 0, 0.2, 1) both;
+    animation: sz-2048-slide-into var(--sz-2048-slide) cubic-bezier(0.25, 0.8, 0.35, 1) both;
 }
 
 @keyframes sz-2048-slide-into {
     from {
-        transform: translate(calc(var(--sz-2048-fx) * var(--sz-2048-pitch)), calc(var(--sz-2048-fy) * var(--sz-2048-pitch)));
+        transform: translate(calc(var(--x) * var(--sz-2048-pitch)), calc(var(--y) * var(--sz-2048-pitch)));
     }
 
     to {
-        transform: translate(calc(var(--sz-2048-tx) * var(--sz-2048-pitch)), calc(var(--sz-2048-ty) * var(--sz-2048-pitch)));
+        transform: translate(calc(var(--tx) * var(--sz-2048-pitch)), calc(var(--ty) * var(--sz-2048-pitch)));
     }
 }
 
 .sz-2048-face {
+    position: absolute;
+    inset: 0;
     display: flex;
-    height: 100%;
-    width: 100%;
     align-items: center;
     justify-content: center;
-    border-radius: 0.75rem;
-    font-weight: 900;
+    border-radius: var(--sz-2048-radius);
+    background: var(--sz-2048-fill);
+    color: var(--sz-2048-ink);
+    box-shadow:
+        inset 0 -0.7cqi 0 color-mix(in srgb, hsl(var(--foreground)) 10%, transparent),
+        0 0 calc(var(--sz-2048-glow) * 5cqi) calc(var(--sz-2048-glow) * 0.8cqi)
+            color-mix(in srgb, var(--sz-2048-fill) calc(var(--sz-2048-glow) * 70%), transparent);
+    font-size: var(--sz-2048-digit);
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.03em;
+    font-variant-numeric: lining-nums;
 }
 
-.sz-2048-face-appear {
-    animation: sz-2048-appear var(--sz-2048-appear, 160ms) cubic-bezier(0.2, 0, 0.2, 1) both;
+/* Spawned tiles grow in once the slide has landed. */
+.sz-2048-appear {
+    animation: sz-2048-appear var(--sz-2048-appear) cubic-bezier(0.2, 0.9, 0.3, 1.2) var(--sz-2048-slide) both;
 }
 
-.sz-2048-face-pop {
-    animation: sz-2048-pop var(--sz-2048-pop, 200ms) cubic-bezier(0.2, 0, 0.2, 1)
-        var(--sz-2048-slide, 140ms) both;
+/* The merge, in three beats, all starting the moment the two tiles meet (one
+   slide length in):
+
+   1. Impact. The two halves (the travelling survivor's old face, `-was`, and
+      the eaten ghost under it) give a little, squashing to 92%, so the meeting
+      reads as a collision rather than an overlap.
+   2. Fusion. The doubled face grows out of the middle of them — from 70%,
+      fading in over the first stretch — so the new tile visibly comes out of
+      the old pair instead of being swapped in.
+   3. Settle. It overshoots to 115%, rebounds to 97% and comes to rest, while a
+      ring in the new tile's colour pulses outward and fades.
+
+   Only transform and opacity animate, so all of it stays on the compositor.
+   The merged tile is lifted above its neighbours for the overshoot. */
+.sz-2048-lift {
+    z-index: 1;
 }
 
-/* A merge that did not travel has nothing to wait for, so it pops at once. */
-.sz-2048-face-pop-now {
-    animation: sz-2048-pop var(--sz-2048-pop, 200ms) cubic-bezier(0.2, 0, 0.2, 1) both;
+.sz-2048-was {
+    animation: sz-2048-impact var(--sz-2048-pop) ease-out var(--sz-2048-slide) both;
 }
 
-.sz-2048-face-die {
-    animation: sz-2048-die var(--sz-2048-die, 160ms) ease-in var(--sz-2048-slide, 140ms) both;
+.sz-2048-ghost .sz-2048-face {
+    animation: sz-2048-impact var(--sz-2048-pop) ease-out var(--sz-2048-slide) both;
 }
 
-@keyframes sz-2048-appear {
+.sz-2048-pop {
+    animation: sz-2048-pop var(--sz-2048-pop) linear var(--sz-2048-slide) both;
+}
+
+.sz-2048-pop::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: 0 0 0 1.1cqi var(--sz-2048-fill);
+    pointer-events: none;
+    animation: sz-2048-ring calc(var(--sz-2048-pop) * 1.6) cubic-bezier(0.2, 0.7, 0.3, 1)
+        var(--sz-2048-slide) both;
+}
+
+@keyframes sz-2048-impact {
     from {
-        transform: scale(0.2);
-        opacity: 0;
+        transform: scale(1);
     }
 
+    40%,
     to {
-        transform: scale(1);
-        opacity: 1;
+        transform: scale(0.92);
     }
 }
 
 @keyframes sz-2048-pop {
     0% {
-        transform: scale(1);
+        opacity: 0;
+        transform: scale(0.7);
+        animation-timing-function: cubic-bezier(0.2, 0.8, 0.4, 1);
     }
 
-    40% {
-        transform: scale(1.22);
-    }
-
-    100% {
-        transform: scale(1);
-    }
-}
-
-@keyframes sz-2048-die {
-    from {
-        transform: scale(1);
+    20% {
         opacity: 1;
     }
 
-    to {
-        transform: scale(0.35);
-        opacity: 0;
+    45% {
+        transform: scale(1.15);
+        animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1);
+    }
+
+    72% {
+        transform: scale(0.97);
+        animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1);
+    }
+
+    100% {
+        opacity: 1;
+        transform: scale(1);
     }
 }
 
-/* A board is a grid of transforms, not of page flow — no reason to animate
-   any of it for someone who asked the OS not to. */
+@keyframes sz-2048-ring {
+    from {
+        opacity: 0.7;
+        transform: scale(1);
+    }
+
+    to {
+        opacity: 0;
+        transform: scale(1.28);
+    }
+}
+
+@keyframes sz-2048-appear {
+    from {
+        opacity: 0;
+        transform: scale(0.3);
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+/* "+16" rising off the score after a merge. */
+.sz-2048-gain {
+    position: absolute;
+    inset-inline: 0;
+    top: 50%;
+    pointer-events: none;
+    animation: sz-2048-gain 650ms ease-out both;
+}
+
+@keyframes sz-2048-gain {
+    from {
+        opacity: 1;
+        transform: translateY(-10%);
+    }
+
+    to {
+        opacity: 0;
+        transform: translateY(-140%);
+    }
+}
+
+/* The end-of-game card waits for the last move to land before it covers it. */
+.sz-2048-overlay {
+    animation: sz-2048-fade 300ms ease-out 350ms both;
+}
+
+@keyframes sz-2048-fade {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
-    .sz-2048-cell,
     .sz-2048-tile,
-    .sz-2048-ghost,
-    .sz-2048-face-appear,
-    .sz-2048-face-pop,
-    .sz-2048-face-pop-now,
-    .sz-2048-face-die {
+    .sz-2048-appear,
+    .sz-2048-pop,
+    .sz-2048-was,
+    .sz-2048-gain,
+    .sz-2048-overlay {
         animation: none;
         transition: none;
+    }
+
+    /* Nothing slides, so there is nothing for an eaten tile to slide into. */
+    .sz-2048-ghost,
+    .sz-2048-gain,
+    .sz-2048-pop::after {
+        display: none;
     }
 }

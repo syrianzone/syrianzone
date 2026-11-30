@@ -172,28 +172,34 @@ export function highestTile(board: Tile[]): number {
   return board.reduce((max, t) => Math.max(max, t.value), 0);
 }
 
-/** Aspect-based tile palette — the 2→2048 ramp every 2048 clone uses. */
-export const TILE_CLASS: Record<number, string> = {
-  2: 'bg-[#eee4da] text-[#776e65]',
-  4: 'bg-[#ede0c8] text-[#776e65]',
-  8: 'bg-[#f2b179] text-[#f9f6f2]',
-  16: 'bg-[#f59563] text-[#f9f6f2]',
-  32: 'bg-[#f67c5f] text-[#f9f6f2]',
-  64: 'bg-[#f65e3b] text-[#f9f6f2]',
-  128: 'bg-[#edcf72] text-[#f9f6f2] shadow-[0_0_12px_rgba(237,207,114,0.55)]',
-  256: 'bg-[#edcc61] text-[#f9f6f2] shadow-[0_0_14px_rgba(237,204,97,0.6)]',
-  512: 'bg-[#edc850] text-[#f9f6f2] shadow-[0_0_16px_rgba(237,200,80,0.65)]',
-  1024: 'bg-[#edc53f] text-[#f9f6f2] shadow-[0_0_18px_rgba(237,197,63,0.7)]',
-  2048: 'bg-[#edc22e] text-[#f9f6f2] shadow-[0_0_22px_rgba(237,194,46,0.8)]',
-};
+/** A saved board: one `[value, row, col]` triple per tile. */
+export type BoardSnapshot = Array<[number, number, number]>;
 
-export function tileClass(value: number): string {
-  return TILE_CLASS[value] ?? 'bg-[#3c3a32] text-[#f9f6f2]';
+export function snapshot(board: Tile[]): BoardSnapshot {
+  return board.map((t) => [t.value, t.row, t.col]);
 }
 
-/** Long values need a smaller face to stay inside the tile. */
-export function tileFontClass(value: number): string {
-  if (value >= 1024) return 'text-xl sm:text-2xl';
-  if (value >= 128) return 'text-2xl sm:text-3xl';
-  return 'text-3xl sm:text-4xl';
+const isPowerOfTwo = (n: number) => Number.isInteger(n) && n >= 2 && (n & (n - 1)) === 0;
+
+/**
+ * Rebuild a board from a snapshot read back from storage, or null when the
+ * data is not a legal board (hand-edited, truncated, or from an older shape).
+ * Restored tiles carry no animation flags, so a reload does not replay a move.
+ */
+export function restore(data: unknown, nextId: () => number): Tile[] | null {
+  if (!Array.isArray(data) || data.length === 0 || data.length > SIZE * SIZE) return null;
+  const seen = new Set<number>();
+  const tiles: Tile[] = [];
+  for (const entry of data) {
+    if (!Array.isArray(entry) || entry.length !== 3) return null;
+    const [value, row, col] = entry as unknown[];
+    if (typeof value !== 'number' || !isPowerOfTwo(value)) return null;
+    if (!Number.isInteger(row) || !Number.isInteger(col)) return null;
+    const r = row as number;
+    const c = col as number;
+    if (r < 0 || r >= SIZE || c < 0 || c >= SIZE || seen.has(r * SIZE + c)) return null;
+    seen.add(r * SIZE + c);
+    tiles.push({ id: nextId(), value, row: r, col: c, fresh: false, merged: false, moved: false, merges: 0 });
+  }
+  return tiles;
 }

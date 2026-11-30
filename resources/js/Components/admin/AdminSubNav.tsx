@@ -11,6 +11,7 @@ import {
     Users,
 } from 'lucide-react';
 import {
+    AbroadIcon,
     CompassIcon,
     CrossingsIcon,
     GovAppsIcon,
@@ -59,6 +60,7 @@ export const ADMIN_SECTION_ICONS: Record<string, React.ComponentType<{ className
     syofficial: SyOfficialIcon,
     govapps: GovAppsIcon,
     phonebook: PhonebookIcon,
+    abroad: AbroadIcon,
     crossings: CrossingsIcon,
     sites: SitesIcon,
     house: HouseIcon,

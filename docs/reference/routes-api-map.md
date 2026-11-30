@@ -5,6 +5,14 @@ Regenerate with `UPDATE_ROUTE_MAP=1 vendor/bin/pest tests/Feature/Tooling/RouteM
 
 Request and response shapes live in [api.md](api.md) and the generated [openapi.json](openapi.json).
 
+## API: /api/v1/abroad
+
+| Method | Path | Name | Handler | Guards |
+|---|---|---|---|---|
+| GET | `/api/v1/abroad/countries/{slug}` | `api.v1.abroad.countries.show` | AbroadApiController@country | `throttle:public-api` |
+| GET | `/api/v1/abroad/countries` | `api.v1.abroad.countries.index` | AbroadApiController@countries | `throttle:public-api` |
+| GET | `/api/v1/abroad/resources` | `api.v1.abroad.resources.index` | AbroadApiController@resources | `throttle:public-api` |
+
 ## API: /api/v1/account
 
 | Method | Path | Name | Handler | Guards |
@@ -320,6 +328,17 @@ Request and response shapes live in [api.md](api.md) and the generated [openapi.
 | GET | `/api/v1/wildlife/{slug}` | `api.v1.wildlife.show` | WildlifeApiController@show | `throttle:public-api` |
 | GET | `/api/v1/wildlife` | `api.v1.wildlife.index` | WildlifeApiController@index | `throttle:public-api` |
 
+## Admin API: /api/v1/admin/abroad
+
+| Method | Path | Name | Handler | Guards |
+|---|---|---|---|---|
+| GET | `/api/v1/admin/abroad/suggestions` | `api.v1.admin.abroad.suggestions.index` | DirectorySuggestionAdminController@index | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `abroad_admin`, `abroad_admin:any` |
+| PATCH | `/api/v1/admin/abroad/resources/{slug}/toggle` | `api.v1.admin.abroad.resources.toggle` | AbroadAdminController@toggleResource | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `abroad_admin`, `abroad_admin:abroad.toggle` |
+| POST | `/api/v1/admin/abroad/resources` | `api.v1.admin.abroad.resources.store` | AbroadAdminController@storeResource | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `abroad_admin`, `abroad_admin:abroad.create` |
+| POST | `/api/v1/admin/abroad/suggestions/{id}/accept` | `api.v1.admin.abroad.suggestions.accept` | DirectorySuggestionAdminController@accept | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `abroad_admin`, `abroad_admin:abroad.edit` |
+| POST | `/api/v1/admin/abroad/suggestions/{id}/dismiss` | `api.v1.admin.abroad.suggestions.dismiss` | DirectorySuggestionAdminController@dismiss | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `abroad_admin`, `abroad_admin:abroad.edit` |
+| PUT | `/api/v1/admin/abroad/resources/{slug}` | `api.v1.admin.abroad.resources.update` | AbroadAdminController@updateResource | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `abroad_admin`, `abroad_admin:abroad.edit` |
+
 ## Admin API: /api/v1/admin/api-tokens
 
 | Method | Path | Name | Handler | Guards |
@@ -608,6 +627,7 @@ Request and response shapes live in [api.md](api.md) and the generated [openapi.
 
 | Method | Path | Name | Handler | Guards |
 |---|---|---|---|---|
+| GET | `/admin/abroad` |  | AbroadAdminController@renderIndex | `auth:web,sanctum`, `abroad_admin`, `abroad_admin:any` |
 | GET | `/admin/api-tokens` |  | ApiTokenAdminController@renderIndex | `auth:web,sanctum`, `agent_tokens` |
 | GET | `/admin/assets` |  | AssetUploadController@index | `auth:web,sanctum`, `assets_admin`, `assets_admin:assets.manage` |
 | GET | `/admin/compass/figures` |  | CompassAdminController@renderFigures | `auth:web,sanctum`, `compass_admin`, `compass_admin:compass.figures` |
@@ -659,6 +679,8 @@ Request and response shapes live in [api.md](api.md) and the generated [openapi.
 | GET | `/_scramble/dev-tools/devtools.js` | `scramble.dev-tools.asset` | closure |  |
 | GET | `/` |  | HomeController@index |  |
 | GET | `/about` |  | AboutController@index |  |
+| GET | `/abroad/{slug}` |  | AbroadController@show |  |
+| GET | `/abroad` |  | AbroadController@index |  |
 | GET | `/alignment` |  | ExternalDataController@alignment |  |
 | GET | `/atlas` |  | PopulationAtlasController@renderIndex |  |
 | GET | `/auth/google/callback` |  | AuthController@handleProviderCallback |  |

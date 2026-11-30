@@ -1,0 +1,44 @@
+{
+  "$comment": "Vocabulary of the Syrians-abroad directory (/abroad): who runs a resource (kinds, in the order a country page lists them), what it is about (topics) and the languages it is written in. resources/data/abroad.json and the abroad tables may only use these keys; Domain/abroad/vocabulary.ts reads the labels and App\\Services\\Abroad\\AbroadRules validates against the keys.",
+  "kinds": [
+    { "key": "mission", "label_ar": "البعثات السورية", "badge_ar": "بعثة سورية" },
+    { "key": "syrian_gov", "label_ar": "جهات سورية رسمية", "badge_ar": "جهة سورية رسمية" },
+    { "key": "host_gov", "label_ar": "جهات رسمية في بلد الإقامة", "badge_ar": "جهة رسمية" },
+    { "key": "international", "label_ar": "الأمم المتحدة والمنظمات الدولية", "badge_ar": "منظمة دولية" },
+    { "key": "ngo", "label_ar": "منظمات المجتمع المدني", "badge_ar": "منظمة مجتمع مدني" },
+    { "key": "media", "label_ar": "وسائل إعلام", "badge_ar": "وسيلة إعلام" },
+    { "key": "data", "label_ar": "بيانات وتقارير", "badge_ar": "بيانات" }
+  ],
+  "topics": [
+    { "key": "consular", "label_ar": "الخدمات القنصلية" },
+    { "key": "residence", "label_ar": "الإقامة واللجوء" },
+    { "key": "family", "label_ar": "الأسرة ولمّ الشمل" },
+    { "key": "return", "label_ar": "العودة" },
+    { "key": "legal_aid", "label_ar": "المساعدة القانونية" },
+    { "key": "education", "label_ar": "التعليم والشهادات" },
+    { "key": "work", "label_ar": "العمل" },
+    { "key": "health", "label_ar": "الصحة" },
+    { "key": "money", "label_ar": "المال والمصارف" },
+    { "key": "missing_persons", "label_ar": "المفقودون" },
+    { "key": "data", "label_ar": "الأرقام والإحصاءات" },
+    { "key": "news", "label_ar": "الأخبار" },
+    { "key": "general", "label_ar": "معلومات عامة" }
+  ],
+  "languages": [
+    { "key": "ar", "label_ar": "العربية" },
+    { "key": "en", "label_ar": "الإنكليزية" },
+    { "key": "de", "label_ar": "الألمانية" },
+    { "key": "fr", "label_ar": "الفرنسية" },
+    { "key": "tr", "label_ar": "التركية" },
+    { "key": "nl", "label_ar": "الهولندية" },
+    { "key": "sv", "label_ar": "السويدية" },
+    { "key": "es", "label_ar": "الإسبانية" },
+    { "key": "fa", "label_ar": "الفارسية" },
+    { "key": "so", "label_ar": "الصومالية" }
+  ],
+  "channels": ["facebook", "instagram", "twitter", "telegram", "youtube", "whatsapp", "website"],
+  "verified_via": [
+    { "key": "browser", "label_ar": "قراءة الصفحة في المتصفح" },
+    { "key": "http", "label_ar": "قراءة نص الصفحة" }
+  ]
+}

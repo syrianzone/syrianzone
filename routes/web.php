@@ -221,6 +221,10 @@ Route::get('/justice', function () {
 });
 // Working hours ship with the page and the open/closed status is computed in the
 // browser against Syria time, so there is nothing to query server-side here.
+// Syrians abroad: a directory of sources and resources per host country.
+Route::get('/abroad', [\App\Http\Controllers\AbroadController::class, 'index']);
+Route::get('/abroad/{slug}', [\App\Http\Controllers\AbroadController::class, 'show'])
+    ->where('slug', '[a-z0-9-]+');
 Route::get('/crossings', function () {
     $data = \App\Models\Crossing::publicDataset();
 
@@ -463,6 +467,11 @@ Route::middleware('auth:web,sanctum')->group(function () {
     Route::middleware('phonebook_admin')->group(function () {
         Route::get('/admin/phonebook', [PhonebookAdminController::class, 'renderIndex'])
             ->middleware('phonebook_admin:any');
+    });
+
+    Route::middleware('abroad_admin')->group(function () {
+        Route::get('/admin/abroad', [\App\Http\Controllers\AbroadAdminController::class, 'renderIndex'])
+            ->middleware('abroad_admin:any');
     });
 
     // 7. Compass Admin Panel: anonymised statistics + character roster.

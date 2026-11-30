@@ -164,6 +164,10 @@ class BootstrapPayload
                     $this->tableStamp((new CompassFigure)->getTable()),
                     $this->tableStamp((new CompassPersona)->getTable()),
                 ]),
+                'abroad' => $this->hashParts([
+                    $this->tableStamp('abroad_countries'),
+                    $this->tableStamp('abroad_resources'),
+                ]),
                 'governorates' => $this->hashParts([
                     $this->fileStamp(resource_path('data/governorates.json')),
                     $this->fileStamp(resource_path('data/governorates/governors.json')),

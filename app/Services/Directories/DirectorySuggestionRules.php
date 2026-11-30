@@ -7,7 +7,7 @@ use Illuminate\Validation\Rule;
 
 /**
  * Validation rules for visitor suggestions across `govtcvs`, `syofficial`,
- * `govapps` and `phonebook`, and for an editor's review of one.
+ * `govapps`, `phonebook` and `abroad`, and for an editor's review of one.
  */
 final class DirectorySuggestionRules
 {
@@ -58,6 +58,7 @@ final class DirectorySuggestionRules
             'payload.official_url.url' => 'يرجى إدخال رابط موقع رسمي صحيح.',
             'payload.android_url.url' => 'يرجى إدخال رابط Google Play صحيح.',
             'payload.apple_url.url' => 'يرجى إدخال رابط App Store صحيح.',
+            'payload.url.url' => 'يرجى إدخال رابط موقع صحيح يبدأ بـ https:// أو http://.',
         ];
     }
 
@@ -133,6 +134,11 @@ final class DirectorySuggestionRules
                     'max:64',
                 ],
                 'payload.is_whatsapp' => ['nullable', 'boolean'],
+            ],
+            'abroad' => [
+                'payload.country' => ['nullable', 'string', 'max:64'],
+                'payload.url' => ['nullable', 'url:http,https', 'max:2048'],
+                'payload.publisher' => ['nullable', 'string', 'max:200'],
             ],
             default => [],
         };

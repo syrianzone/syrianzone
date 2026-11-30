@@ -74,6 +74,7 @@ final class ModuleCapabilityGuard
     public const ALIASES = [
         'transit_admin' => 'transit',
         'syofficial_admin' => 'syofficial',
+        'abroad_admin' => 'abroad',
         'phonebook_admin' => 'phonebook',
         'places_admin' => 'places',
         'polls_admin' => 'polls',

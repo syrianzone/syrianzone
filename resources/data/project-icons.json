@@ -1,5 +1,9 @@
 {
  "icons": {
+  "abroad": {
+   "viewBox": "0 0 32 32",
+   "body": "<circle cx=\"15\" cy=\"17\" r=\"11\" class=\"fill-[#94A3B8]/20 dark:fill-[#CBD5E1]/25 stroke-[#475569] dark:stroke-[#CBD5E1]\" stroke-width=\"2\"></circle><path d=\"M15 6c-3.4 3-5 6.6-5 11s1.6 8 5 11M15 6c3.4 3 5 6.6 5 11s-1.6 8-5 11M4 17h22\" fill=\"none\" class=\"stroke-[#475569] dark:stroke-[#CBD5E1]\" stroke-width=\"2\" stroke-linecap=\"round\"></path><circle cx=\"25\" cy=\"7\" r=\"4\" fill=\"hsl(var(--primary))\"></circle>"
+  },
   "answers": {
    "viewBox": "0 0 32 32",
    "body": "<path d=\"M27 15c0 6.1-5 11-11 11-1.8 0-3.5-.4-5-1.2L4 27l2.4-6.8C5.5 18.7 5 16.9 5 15 5 8.9 9.9 4 16 4s11 4.9 11 11z\" class=\"fill-[#3B82F6]/15 dark:fill-[#60A5FA]/25 stroke-[#2563EB] dark:stroke-[#60A5FA]\" stroke-width=\"2\" stroke-linejoin=\"round\"></path><path d=\"M16 10v5\" class=\"stroke-[#F59E0B] dark:stroke-[#FBBF24]\" stroke-width=\"2.5\" stroke-linecap=\"round\"></path><circle cx=\"16\" cy=\"19.5\" r=\"1.5\" fill=\"hsl(var(--primary))\"></circle>"

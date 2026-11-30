@@ -108,6 +108,71 @@ class SafeRemoteImageFetcher
     }
 
     /**
+     * Resolve an HTTP or HTTPS URL on standard ports (80/443) for server-side
+     * link checking, rejecting credentials, non-standard ports, and any
+     * non-public IPv4/IPv6 address.
+     *
+     * @return array{url: string, host: string, port: int, ips: list<string>, resolve: string|null}|null
+     */
+    public function resolvePublicHttpTarget(string $url): ?array
+    {
+        $url = trim($url);
+        if ($url === '') {
+            return null;
+        }
+
+        $parts = parse_url($url);
+        if (! is_array($parts)) {
+            return null;
+        }
+
+        $scheme = strtolower((string) ($parts['scheme'] ?? ''));
+        $host = (string) ($parts['host'] ?? '');
+        if (! in_array($scheme, ['http', 'https'], true) || $host === '') {
+            return null;
+        }
+
+        if (isset($parts['user']) || isset($parts['pass'])) {
+            return null;
+        }
+
+        $defaultPort = $scheme === 'https' ? 443 : 80;
+        $port = isset($parts['port']) ? (int) $parts['port'] : $defaultPort;
+        if ($port !== $defaultPort) {
+            return null;
+        }
+
+        $ips = $this->resolveHostIps($host);
+        if ($ips === []) {
+            return null;
+        }
+
+        foreach ($ips as $ip) {
+            if (! $this->isPublicIp($ip)) {
+                return null;
+            }
+        }
+
+        $cleanHost = trim($host, '[]');
+        $resolve = null;
+        if (! $this->isIpLiteral($cleanHost)) {
+            $formatted = array_map(
+                static fn (string $ip): string => str_contains($ip, ':') ? "[{$ip}]" : $ip,
+                $ips,
+            );
+            $resolve = "{$cleanHost}:{$port}:".implode(',', $formatted);
+        }
+
+        return [
+            'url' => $url,
+            'host' => $cleanHost,
+            'port' => $port,
+            'ips' => $ips,
+            'resolve' => $resolve,
+        ];
+    }
+
+    /**
      * The URL, its host and every address it resolves to, or null when the URL
      * is not HTTPS on 443, carries credentials, or any address is not public.
      *

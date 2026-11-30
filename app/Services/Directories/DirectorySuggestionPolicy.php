@@ -20,6 +20,7 @@ final class DirectorySuggestionPolicy
         'syofficial' => PermissionCatalogue::SYOFFICIAL_EDIT,
         'govapps' => PermissionCatalogue::GOVAPPS_EDIT,
         'phonebook' => PermissionCatalogue::PHONEBOOK_EDIT,
+        'abroad' => PermissionCatalogue::ABROAD_EDIT,
     ];
 
     /**

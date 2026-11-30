@@ -84,6 +84,15 @@ export interface AnalyticsEventMap {
         slug: string;
         platform: 'android' | 'apple' | 'official';
     };
+    /** An outbound link on a Syrians-abroad resource card. No PII: slugs and keys only. */
+    abroad_resource_click: {
+        resource: string;
+        /** Country slug, or `global` for the resources that apply in every country. */
+        country: string;
+        kind: string;
+        target: 'site' | 'channel' | 'guide' | 'source';
+        platform?: string;
+    };
     syid_asset_action: {
         action: 'download' | 'copy_color' | 'copy_emoji' | 'export_map';
         format?: string;

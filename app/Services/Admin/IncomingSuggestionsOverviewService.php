@@ -42,6 +42,10 @@ final class IncomingSuggestionsOverviewService
             'label' => 'دليل الهاتف',
             'admin_url' => '/admin/phonebook',
         ],
+        'abroad' => [
+            'label' => 'السوريون في الخارج',
+            'admin_url' => '/admin/abroad',
+        ],
         'promises' => [
             'label' => 'عداد الوعود',
             'admin_url' => '/admin/promises/review',
@@ -67,6 +71,7 @@ final class IncomingSuggestionsOverviewService
         'syofficial' => ['syofficial.edit'],
         'govapps' => ['govapps.edit'],
         'phonebook' => ['phonebook.edit'],
+        'abroad' => ['abroad.edit'],
         'promises' => ['promises.review'],
         'places' => ['places.review', 'places.approve'],
         'transit' => ['transit.review_drafts'],

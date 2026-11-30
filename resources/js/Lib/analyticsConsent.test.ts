@@ -214,6 +214,14 @@ describe('custom events', () => {
         expect(trackEvent('compass_quiz_milestone', { step: 'start' })).toBe(false);
     });
 
+    it('sends an abroad resource click with keys and slugs only', () => {
+        const sender = eventContext();
+        const params = { resource: 'de-bamf', country: 'germany', kind: 'host_gov', target: 'site' } as const;
+
+        expect(sendEvent('abroad_resource_click', params, sender)).toBe(true);
+        expect(sender.gtag).toHaveBeenCalledWith('event', 'abroad_resource_click', params);
+    });
+
     it('strips null, undefined, non-finite numbers, and strings longer than 80 chars', () => {
         const sender = eventContext();
         const exact80 = 'a'.repeat(80);

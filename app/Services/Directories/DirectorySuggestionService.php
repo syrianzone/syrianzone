@@ -3,6 +3,7 @@
 namespace App\Services\Directories;
 
 use App\Exceptions\ActionNotAllowed;
+use App\Models\AbroadResource;
 use App\Models\DirectorySuggestion;
 use App\Models\GovApp;
 use App\Models\GovtOfficial;
@@ -20,7 +21,7 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 /**
  * Shared public submission and editorial review workflow for directory
  * suggestions (`add` and `edit`) across `govtcvs`, `syofficial`, `govapps`,
- * and `phonebook`.
+ * `phonebook`, and `abroad`.
  */
 final class DirectorySuggestionService
 {
@@ -200,6 +201,7 @@ final class DirectorySuggestionService
             'syofficial' => $this->resolveSyOfficial($targetId),
             'govapps' => $this->resolveGovApp($targetId),
             'phonebook' => $this->resolvePhonebook($targetId),
+            'abroad' => $this->resolveAbroad($targetId),
             default => null,
         };
     }
@@ -285,6 +287,30 @@ final class DirectorySuggestionService
         ];
     }
 
+    /**
+     * @return array{id: string, label: string}|null
+     */
+    private function resolveAbroad(string $targetId): ?array
+    {
+        $resource = AbroadResource::active()
+            ->where(function ($q) use ($targetId) {
+                $q->where('slug', $targetId);
+                if (ctype_digit($targetId)) {
+                    $q->orWhere('id', (int) $targetId);
+                }
+            })
+            ->first(['id', 'slug', 'name_ar', 'name_original']);
+
+        if (! $resource) {
+            return null;
+        }
+
+        return [
+            'id' => (string) $resource->slug,
+            'label' => $resource->name_ar ?: ($resource->name_original ?: $resource->slug),
+        ];
+    }
+
     private function targetEditUrl(string $module, ?string $targetId): ?string
     {
         if (! $targetId) {
@@ -296,6 +322,7 @@ final class DirectorySuggestionService
             'syofficial' => '/admin/syofficial?edit='.rawurlencode($targetId),
             'govapps' => '/admin/govapps?edit='.rawurlencode($targetId),
             'phonebook' => '/admin/phonebook?edit='.rawurlencode($targetId),
+            'abroad' => '/admin/abroad?edit='.rawurlencode($targetId),
             default => null,
         };
     }
@@ -313,6 +340,7 @@ final class DirectorySuggestionService
             'syofficial' => ['category_id', 'name_en', 'account_url'],
             'govapps' => ['official_url', 'android_url', 'apple_url'],
             'phonebook' => ['category_id', 'number', 'is_whatsapp'],
+            'abroad' => ['country', 'url', 'publisher'],
             default => [],
         };
 

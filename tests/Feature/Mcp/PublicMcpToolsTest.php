@@ -1,5 +1,6 @@
 <?php
 
+use App\Mcp\Tools\Public\ListAbroadResourcesTool;
 use App\Mcp\Tools\Public\ListCrossingsTool;
 use App\Mcp\Tools\Public\ListGovernoratesTool;
 use App\Mcp\Tools\Public\ListMinistriesTool;
@@ -23,6 +24,7 @@ use Illuminate\Support\Facades\DB;
 */
 
 dataset('public tools', [
+    'list-abroad-resources' => [ListAbroadResourcesTool::class, ['countries', 'count', 'resources']],
     'list-crossings' => [ListCrossingsTool::class, ['meta', 'count', 'crossings']],
     'list-governorates' => [ListGovernoratesTool::class, ['count', 'governorates']],
     'list-ministries' => [ListMinistriesTool::class, ['count', 'stats', 'ministries']],

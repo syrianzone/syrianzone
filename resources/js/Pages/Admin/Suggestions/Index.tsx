@@ -27,6 +27,7 @@ import {
     X,
 } from 'lucide-react';
 import {
+    AbroadIcon,
     GovAppsIcon,
     GovtCvsIcon,
     MishwarIcon,
@@ -66,6 +67,7 @@ const SECTION_ICONS: Record<IncomingSectionId, React.ComponentType<{ className?:
     syofficial: SyOfficialIcon,
     govapps: GovAppsIcon,
     phonebook: PhonebookIcon,
+    abroad: AbroadIcon,
     promises: PromisesIcon,
     places: MishwarIcon,
     transit: TransitIcon,
@@ -107,6 +109,9 @@ const PAYLOAD_LABELS: Record<string, string> = {
     apple_url: 'App Store',
     number: 'الرقم',
     is_whatsapp: 'واتساب',
+    country: 'البلد',
+    url: 'رابط المصدر',
+    publisher: 'الجهة الناشرة',
     sources_count: 'المصادر',
     statement_date: 'تاريخ التصريح',
     origin: 'المصدر',

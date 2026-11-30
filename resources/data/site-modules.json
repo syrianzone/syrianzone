@@ -368,6 +368,21 @@
    "groupOrder": 6
   },
   {
+   "id": "abroad",
+   "title": "السوريون في الخارج",
+   "subtitle": "السفارات والجهات الرسمية ومنظمات المساعدة حسب بلد الإقامة",
+   "href": "/abroad",
+   "type": "native",
+   "target": "abroad_directory",
+   "iconKey": "abroad",
+   "iconUrl": null,
+   "isInternal": true,
+   "subCategories": [],
+   "description": "السفارات والجهات الرسمية ومنظمات المساعدة حسب بلد الإقامة",
+   "group": "daily",
+   "groupOrder": 7
+  },
+  {
    "id": "recipes",
    "title": "وصفاتنا",
    "subtitle": "موسوعة وصفات المطبخ السوري التقليدي الأصيل",
@@ -696,6 +711,7 @@
      "syofficial.edit",
      "govapps.edit",
      "phonebook.edit",
+     "abroad.edit",
      "promises.review",
      "places.review",
      "places.approve",
@@ -764,6 +780,15 @@
    "group": "directories",
    "gate": {
     "module": "phonebook"
+   }
+  },
+  {
+   "id": "abroad",
+   "label": "السوريون في الخارج",
+   "href": "/admin/abroad",
+   "group": "directories",
+   "gate": {
+    "module": "abroad"
    }
   },
   {

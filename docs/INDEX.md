@@ -50,6 +50,7 @@ Start with [`AGENTS.md`](../AGENTS.md) for non-negotiable rules and `bash script
 ### Modules
 | Document | Description |
 |---|---|
+| [modules/abroad.md](modules/abroad.md) | Syrians abroad (`/abroad`) — a directory of sources per host country: data model, sourcing rules, verification record |
 | [modules/agent-mcp.md](modules/agent-mcp.md) | Agent/MCP surfaces: authenticated `/mcp/admin` (tokens, permission ceiling, audit trail) and unauthenticated read-only `/mcp/public` |
 | [modules/board.md](modules/board.md) | "لوحتي" widget dashboard at `/board` — normative spec |
 | [modules/crossings.md](modules/crossings.md) | Border crossings and ports at `/crossings` — live status list and the static illustrated map |

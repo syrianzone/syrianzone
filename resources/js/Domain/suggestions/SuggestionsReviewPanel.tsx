@@ -45,6 +45,9 @@ const PAYLOAD_LABELS: Record<string, string> = {
     apple_url: 'App Store',
     number: 'الرقم',
     is_whatsapp: 'واتساب',
+    country: 'البلد',
+    url: 'رابط المصدر',
+    publisher: 'الجهة الناشرة',
 };
 
 function safeExternalUrl(url: string | null | undefined): string | null {

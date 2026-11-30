@@ -4,6 +4,10 @@ namespace App\Mcp\Servers;
 
 use App\Mcp\Resources\AgentPermissionsResource;
 use App\Mcp\Resources\AgentTokenResource;
+use App\Mcp\Tools\Abroad\CreateAbroadResourceTool;
+use App\Mcp\Tools\Abroad\ListAbroadResourcesAdminTool;
+use App\Mcp\Tools\Abroad\ToggleAbroadResourceTool;
+use App\Mcp\Tools\Abroad\UpdateAbroadResourceTool;
 use App\Mcp\Tools\Compass\CreateCompassFigureTool;
 use App\Mcp\Tools\Compass\DeleteCompassFigureTool;
 use App\Mcp\Tools\Compass\ListCompassFiguresTool;
@@ -259,6 +263,7 @@ class AdminServer extends Server
         GetGovAppTool::class,
         ListPhonebookCategoriesTool::class,
         ListPhonebookEntriesTool::class,
+        ListAbroadResourcesAdminTool::class,
         ListCrossingsAdminTool::class,
         ListSyrianSitesAdminTool::class,
         ListHouseMembersAdminTool::class,
@@ -385,6 +390,10 @@ class AdminServer extends Server
             CreatePhonebookEntryTool::class,
             UpdatePhonebookEntryTool::class,
             DeletePhonebookEntryTool::class,
+
+            CreateAbroadResourceTool::class,
+            UpdateAbroadResourceTool::class,
+            ToggleAbroadResourceTool::class,
 
             CreateCrossingTool::class,
             UpdateCrossingTool::class,

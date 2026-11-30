@@ -3,6 +3,7 @@
 namespace App\Mcp\Servers;
 
 use App\Mcp\Resources\CivicModulesCatalogResource;
+use App\Mcp\Tools\Public\ListAbroadResourcesTool;
 use App\Mcp\Tools\Public\ListCrossingsTool;
 use App\Mcp\Tools\Public\ListGovernoratesTool;
 use App\Mcp\Tools\Public\ListMinistriesTool;
@@ -53,6 +54,7 @@ class PublicServer extends Server
         ListWildlifeTool::class,
         ListGovernoratesTool::class,
         ListCrossingsTool::class,
+        ListAbroadResourcesTool::class,
     ];
 
     /**

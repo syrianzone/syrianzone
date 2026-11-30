@@ -15,6 +15,7 @@ use App\Models\Place;
 use App\Models\Poll;
 use App\Models\Promise;
 use App\Models\Route as TransitRoute;
+use App\Services\Abroad\AbroadDirectory;
 use App\Services\ExternalData\ExternalSheetCache;
 use App\Services\Places\PlaceHubService;
 use App\Services\Places\PlaceIndexability;
@@ -44,6 +45,7 @@ class SitemapBuilder
             $this->ministryUrls(),
             $this->govAppUrls(),
             $this->crossingUrls(),
+            $this->abroadUrls(),
             $this->wildlifeUrls(),
             $this->governorateUrls(),
             $this->prayerCityUrls(),
@@ -173,6 +175,30 @@ class SitemapBuilder
                 continue;
             }
             $urls[] = new SitemapUrl('/crossings/'.$slug, 0.7, 'weekly', $asOf);
+        }
+
+        return $urls;
+    }
+
+    /**
+     * One page per host country in the Syrians-abroad directory, dated by the
+     * latest check of a resource it lists.
+     *
+     * @return SitemapUrl[]
+     */
+    private function abroadUrls(): array
+    {
+        $directory = app(AbroadDirectory::class);
+        $urls = [];
+
+        foreach ($directory->countries() as $country) {
+            $dates = array_column($directory->resources($country['slug']), 'verified_at');
+            $urls[] = new SitemapUrl(
+                '/abroad/'.$country['slug'],
+                0.6,
+                'monthly',
+                $dates === [] ? null : Carbon::parse(max($dates)),
+            );
         }
 
         return $urls;

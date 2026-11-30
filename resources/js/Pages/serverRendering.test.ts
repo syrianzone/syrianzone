@@ -1179,4 +1179,50 @@ describe('pages render their content on the server', () => {
         expect(page).toContain('href="/governorates/homs"');
         expect(page).toContain('Charles J. Sharp');
     });
+    it('renders the abroad directory with one h1, crawlable country links and every resource link', async () => {
+        // The props AbroadDirectory builds on the server, from the committed seed.
+        const abroad = JSON.parse(readFileSync(resolve(process.cwd(), 'resources/data/abroad.json'), 'utf8')) as {
+            meta: { missions_source_url: string; verified_at: string };
+            countries: Array<{ slug: string; iso2: string; name_ar: string; name_en: string }>;
+            resources: Array<Record<string, unknown> & { country: string | null; kind: string; url: string }>;
+        };
+        const countries = abroad.countries.map((c) => ({
+            ...c,
+            resource_count: abroad.resources.filter((r) => r.country === c.slug).length,
+            mission_count: abroad.resources.filter((r) => r.country === c.slug && r.kind === 'mission').length,
+        }));
+        const hub = await renderOnServer(
+            'Abroad/Index',
+            {
+                countries,
+                globalResources: abroad.resources.filter((r) => r.country === null),
+                verifiedAt: abroad.meta.verified_at,
+                missionsSourceUrl: abroad.meta.missions_source_url,
+            },
+            '/abroad',
+        );
+        expect(hub.match(/<h1[\s>]/g)).toHaveLength(1);
+        expect(hub.match(/<main[\s>]/g)).toHaveLength(1);
+        for (const c of countries) expect(hub).toContain(`href="/abroad/${c.slug}"`);
+        expect(hub).toContain('href="https://mofaex.gov.sy/diplomatic-missions"');
+
+        const germany = countries.find((c) => c.slug === 'germany')!;
+        const page = await renderOnServer(
+            'Abroad/Show',
+            {
+                country: germany,
+                resources: abroad.resources.filter((r) => r.country === 'germany'),
+                countries,
+                missionsSourceUrl: abroad.meta.missions_source_url,
+                missionsCheckedAt: abroad.meta.verified_at,
+            },
+            '/abroad/germany',
+        );
+        expect(page.match(/<h1[\s>]/g)).toHaveLength(1);
+        expect(page.match(/<main[\s>]/g)).toHaveLength(1);
+        expect(page).toContain('السوريون في ألمانيا');
+        for (const r of abroad.resources.filter((r) => r.country === 'germany')) {
+            expect(page).toContain(`href="${r.url.replace(/&/g, '&amp;')}"`);
+        }
+    });
 });

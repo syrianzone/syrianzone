@@ -33973,36 +33973,220 @@
                                             "type": "object",
                                             "properties": {
                                                 "poll": {
-                                                    "anyOf": [
-                                                        {
-                                                            "$ref": "#/components/schemas/Poll"
-                                                        },
-                                                        {}
-                                                    ]
-                                                },
-                                                "groups": {},
-                                                "status": {},
-                                                "generated_at": {
-                                                    "anyOf": [
-                                                        {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "id": {
                                                             "type": "string"
                                                         },
-                                                        {}
+                                                        "slug": {
+                                                            "type": "string"
+                                                        },
+                                                        "title": {
+                                                            "type": "string"
+                                                        },
+                                                        "timezone": {
+                                                            "type": "string"
+                                                        },
+                                                        "is_active": {
+                                                            "type": "boolean"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "slug",
+                                                        "title",
+                                                        "timezone",
+                                                        "is_active"
                                                     ]
                                                 },
-                                                "history": {
+                                                "status": {
+                                                    "type": "string"
+                                                },
+                                                "generated_at": {
+                                                    "type": "string"
+                                                },
+                                                "groups": {
                                                     "type": "array",
-                                                    "items": {}
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "string"
+                                                            },
+                                                            "name": {
+                                                                "type": "string"
+                                                            },
+                                                            "key": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "rankingKey": {
+                                                                "type": "string"
+                                                            },
+                                                            "sortOrder": {
+                                                                "type": "integer"
+                                                            },
+                                                            "isDefault": {
+                                                                "type": "boolean"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "name",
+                                                            "key",
+                                                            "rankingKey",
+                                                            "sortOrder",
+                                                            "isDefault"
+                                                        ]
+                                                    }
+                                                },
+                                                "rankings": {
+                                                    "type": "object",
+                                                    "additionalProperties": {
+                                                        "type": "array",
+                                                        "items": {
+                                                            "type": "object",
+                                                            "properties": {
+                                                                "candidateId": {
+                                                                    "type": "string"
+                                                                },
+                                                                "name": {
+                                                                    "type": "string"
+                                                                },
+                                                                "title": {
+                                                                    "type": [
+                                                                        "string",
+                                                                        "null"
+                                                                    ]
+                                                                },
+                                                                "xHandle": {
+                                                                    "type": [
+                                                                        "string",
+                                                                        "null"
+                                                                    ]
+                                                                },
+                                                                "imageUrl": {
+                                                                    "type": [
+                                                                        "string",
+                                                                        "null"
+                                                                    ]
+                                                                },
+                                                                "originalUrl": {
+                                                                    "type": [
+                                                                        "string",
+                                                                        "null"
+                                                                    ]
+                                                                },
+                                                                "category": {
+                                                                    "type": [
+                                                                        "string",
+                                                                        "null"
+                                                                    ]
+                                                                },
+                                                                "groupId": {
+                                                                    "type": [
+                                                                        "string",
+                                                                        "null"
+                                                                    ]
+                                                                },
+                                                                "status": {
+                                                                    "type": "string"
+                                                                },
+                                                                "termStartedAt": {
+                                                                    "type": [
+                                                                        "string",
+                                                                        "null"
+                                                                    ]
+                                                                },
+                                                                "termEndedAt": {
+                                                                    "type": [
+                                                                        "string",
+                                                                        "null"
+                                                                    ]
+                                                                },
+                                                                "archiveReason": {
+                                                                    "type": [
+                                                                        "string",
+                                                                        "null"
+                                                                    ]
+                                                                },
+                                                                "successorId": {
+                                                                    "type": [
+                                                                        "string",
+                                                                        "null"
+                                                                    ]
+                                                                },
+                                                                "votes": {
+                                                                    "type": "integer"
+                                                                },
+                                                                "score": {
+                                                                    "type": "integer"
+                                                                },
+                                                                "avg": {
+                                                                    "type": "number"
+                                                                },
+                                                                "rank": {
+                                                                    "type": "integer"
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "candidateId",
+                                                                "name",
+                                                                "title",
+                                                                "xHandle",
+                                                                "imageUrl",
+                                                                "originalUrl",
+                                                                "category",
+                                                                "groupId",
+                                                                "status",
+                                                                "termStartedAt",
+                                                                "termEndedAt",
+                                                                "archiveReason",
+                                                                "successorId",
+                                                                "votes",
+                                                                "score",
+                                                                "avg",
+                                                                "rank"
+                                                            ]
+                                                        }
+                                                    }
+                                                },
+                                                "history": {
+                                                    "type": "object",
+                                                    "additionalProperties": {
+                                                        "type": "array",
+                                                        "items": {
+                                                            "type": "object",
+                                                            "properties": {
+                                                                "date": {
+                                                                    "type": "string"
+                                                                },
+                                                                "votes": {
+                                                                    "type": "integer"
+                                                                },
+                                                                "score": {
+                                                                    "type": "integer"
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "date",
+                                                                "votes",
+                                                                "score"
+                                                            ]
+                                                        }
+                                                    }
                                                 }
                                             },
                                             "required": [
                                                 "poll",
-                                                "groups",
                                                 "status",
                                                 "generated_at",
+                                                "groups",
+                                                "rankings",
                                                 "history"
-                                            ],
-                                            "additionalProperties": {}
+                                            ]
                                         }
                                     },
                                     "required": [

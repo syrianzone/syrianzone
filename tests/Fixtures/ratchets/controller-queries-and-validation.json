@@ -49,7 +49,7 @@
     "app/Http/Controllers/PlaceDiscoveryController.php": 4,
     "app/Http/Controllers/PlaceEngagementController.php": 4,
     "app/Http/Controllers/PlaceReportController.php": 9,
-    "app/Http/Controllers/PollController.php": 22,
+    "app/Http/Controllers/PollController.php": 21,
     "app/Http/Controllers/PrayerController.php": 1,
     "app/Http/Controllers/PromiseController.php": 4,
     "app/Http/Controllers/PromisesAdminController.php": 16,

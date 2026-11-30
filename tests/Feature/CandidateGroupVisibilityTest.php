@@ -78,10 +78,10 @@ test('the leaderboard leaves a disabled category out of its groups and rankings'
         // The client renders one tab per entry in `groups`, so the ranking key
         // it must read has to be shipped with the group.
         ->and(collect($payload['groups'])->pluck('rankingKey')->all())->toBe(['ministers'])
-        ->and(collect($payload['ministers'])->pluck('candidateId')->all())->toBe([$visible->id])
+        ->and(collect($payload['rankings']['ministers'])->pluck('candidateId')->all())->toBe([$visible->id])
         // The disabled category keeps its scores in daily_scores but publishes
-        // an empty bucket: no ranking rows, no history series.
-        ->and($payload['governors'])->toBe([])
+        // nothing: no ranking list, no history series.
+        ->and($payload['rankings'])->not->toHaveKey('governors')
         ->and($payload['history'])->not->toHaveKey($hidden->id);
 });
 
@@ -185,7 +185,7 @@ test('a dashboard candidate edit drops the cached leaderboard, for every status 
     DailyScore::create(['poll_id' => $poll->id, 'candidate_id' => $former->id, 'day' => '2026-10-01', 'votes' => 2, 'score' => 8]);
 
     $names = fn (string $status) => collect($this->getJson("/api/polls/best-ministers/leaderboard?status={$status}")
-        ->assertOk()->json('data.ministers'))->pluck('name')->sort()->values()->all();
+        ->assertOk()->json('data.rankings.ministers'))->pluck('name')->sort()->values()->all();
 
     // Prime the payload cache for each filter.
     expect($names('active'))->toBe(['مرشح ظاهر'])

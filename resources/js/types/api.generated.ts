@@ -15630,13 +15630,51 @@ export interface operations {
                 content: {
                     "application/json": {
                         data: {
-                            poll: components["schemas"]["Poll"] | unknown;
-                            groups: unknown;
-                            status: unknown;
-                            generated_at: string | unknown;
-                            history: unknown[];
-                        } & {
-                            [key: string]: unknown;
+                            poll: {
+                                id: string;
+                                slug: string;
+                                title: string;
+                                timezone: string;
+                                is_active: boolean;
+                            };
+                            status: string;
+                            generated_at: string;
+                            groups: {
+                                id: string;
+                                name: string;
+                                key: string | null;
+                                rankingKey: string;
+                                sortOrder: number;
+                                isDefault: boolean;
+                            }[];
+                            rankings: {
+                                [key: string]: {
+                                    candidateId: string;
+                                    name: string;
+                                    title: string | null;
+                                    xHandle: string | null;
+                                    imageUrl: string | null;
+                                    originalUrl: string | null;
+                                    category: string | null;
+                                    groupId: string | null;
+                                    status: string;
+                                    termStartedAt: string | null;
+                                    termEndedAt: string | null;
+                                    archiveReason: string | null;
+                                    successorId: string | null;
+                                    votes: number;
+                                    score: number;
+                                    avg: number;
+                                    rank: number;
+                                }[];
+                            };
+                            history: {
+                                [key: string]: {
+                                    date: string;
+                                    votes: number;
+                                    score: number;
+                                }[];
+                            };
                         };
                     };
                 };

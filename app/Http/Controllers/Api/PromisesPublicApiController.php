@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use App\Models\Promise;
 use App\Models\PromiseSector;
 use App\Services\Promises\PromisePresenter;
-use App\Support\ArabicSearch;
 use App\Support\Facts;
 use App\Support\Governorates;
 use Illuminate\Http\JsonResponse;
@@ -24,7 +23,7 @@ class PromisesPublicApiController extends Controller
     public function index(Request $request): JsonResponse
     {
         $index = $this->presenter->index();
-        $promises = is_array($index['promises'] ?? null) ? $index['promises'] : [];
+        $promises = $index['promises'];
 
         $query = mb_substr(trim((string) $request->query('q', '')), 0, 120);
         $state = trim((string) $request->query('state', (string) $request->query('status', '')));
@@ -33,74 +32,14 @@ class PromisesPublicApiController extends Controller
         $speakerId = trim((string) $request->query('speaker_id', ''));
         $institutionId = trim((string) $request->query('institution_id', ''));
 
-        $filtered = $promises;
-
-        if ($state !== '') {
-            $filtered = array_values(array_filter(
-                $filtered,
-                fn (array $p): bool => (string) ($p['state'] ?? $p['status'] ?? '') === $state
-                    || (string) ($p['status'] ?? '') === $state,
-            ));
-        }
-
-        if ($sector !== '') {
-            $filtered = array_values(array_filter(
-                $filtered,
-                fn (array $p): bool => (string) ($p['sector']['slug'] ?? $p['sector']['id'] ?? '') === $sector,
-            ));
-        }
-
-        if ($governorate !== '') {
-            $filtered = array_values(array_filter(
-                $filtered,
-                fn (array $p): bool => in_array($governorate, (array) ($p['governorates'] ?? []), true),
-            ));
-        }
-
-        if ($speakerId !== '') {
-            $filtered = array_values(array_filter($filtered, function (array $p) use ($speakerId): bool {
-                if ((string) ($p['speaker']['id'] ?? '') === $speakerId) {
-                    return true;
-                }
-                foreach ((array) ($p['coSpeakers'] ?? []) as $co) {
-                    if ((string) ($co['id'] ?? '') === $speakerId) {
-                        return true;
-                    }
-                }
-
-                return false;
-            }));
-        }
-
-        if ($institutionId !== '') {
-            $filtered = array_values(array_filter(
-                $filtered,
-                fn (array $p): bool => (string) ($p['institution']['id'] ?? '') === $institutionId,
-            ));
-        }
-
-        $folded = ArabicSearch::fold($query);
-        if ($folded !== '') {
-            $filtered = array_values(array_filter($filtered, function (array $p) use ($folded): bool {
-                $haystack = ArabicSearch::fold(implode(' ', [
-                    (string) ($p['number'] ?? ''),
-                    (string) ($p['title'] ?? ''),
-                    (string) ($p['speaker']['name'] ?? ''),
-                    (string) ($p['institution']['name'] ?? ''),
-                    (string) ($p['sector']['name'] ?? ''),
-                    implode(' ', (array) ($p['tags'] ?? [])),
-                ]));
-
-                return str_contains($haystack, $folded);
-            }));
-        }
+        $filtered = $this->presenter->filter($promises, $query, $state, $sector, $governorate, $speakerId, $institutionId);
 
         return response()->json([
             'data' => [
                 'promises' => $filtered,
-                'stats' => $index['stats'] ?? [],
-                'filters' => $index['filters'] ?? [],
-                'due_soon_days' => $index['dueSoonDays'] ?? Promise::DUE_SOON_DAYS,
+                'stats' => $index['stats'],
+                'filters' => $index['filters'],
+                'due_soon_days' => $index['dueSoonDays'],
             ],
             'meta' => [
                 'count' => count($filtered),

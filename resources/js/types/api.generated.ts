@@ -7057,14 +7057,23 @@ export interface operations {
                 "application/json": {
                     /** @enum {string} */
                     version: "short" | "standard" | "full";
-                    answers: string[];
-                    scores?: string[] | null;
-                    align?: string[] | null;
                     topFigure?: string | null;
                     topScore?: number | null;
                     spectrum?: string | null;
                     consistency?: number | null;
                     answered?: number | null;
+                    /** @description Answers keyed by statement (`auth_lib#0`, `align#3`), each -2..2. */
+                    answers: {
+                        [key: string]: number;
+                    };
+                    /** @description Score per axis, -1..1, or null when the axis was not answered. */
+                    scores?: {
+                        [key: string]: number | null;
+                    };
+                    /** @description Summed weight per foreign-alignment bloc. */
+                    align?: {
+                        [key: string]: number;
+                    };
                 };
             };
         };
@@ -7304,15 +7313,24 @@ export interface operations {
                 "application/json": {
                     /** @enum {string} */
                     version: "short" | "standard" | "full";
-                    answers: string[];
-                    scores: string[];
-                    align: string[];
                     topFigure?: string | null;
                     topScore?: number | null;
                     spectrum?: string | null;
                     consistency?: number | null;
                     answered?: number | null;
                     statsConsent?: boolean | null;
+                    /** @description Answers keyed by statement (`auth_lib#0`, `align#3`), each -2..2. */
+                    answers: {
+                        [key: string]: number;
+                    };
+                    /** @description Score per axis, -1..1, or null when the axis was not answered. */
+                    scores: {
+                        [key: string]: number | null;
+                    };
+                    /** @description Summed weight per foreign-alignment bloc. */
+                    align: {
+                        [key: string]: number;
+                    };
                 };
             };
         };
@@ -7466,7 +7484,10 @@ export interface operations {
                 "application/json": {
                     /** @enum {string} */
                     version: "short" | "standard" | "full";
-                    answers: string[];
+                    /** @description Answers keyed by statement (`auth_lib#0`, `align#3`), each -2..2. */
+                    answers: {
+                        [key: string]: number;
+                    };
                 };
             };
         };
@@ -10450,11 +10471,10 @@ export interface operations {
                                 } | null;
                             }[];
                             populationMeta: {
-                                year: null;
-                                source_url: null;
-                                note: null;
-                                /** @constant */
-                                total: 0;
+                                year: string | null;
+                                source_url: string | null;
+                                note: string | null;
+                                total: number;
                             } | null;
                             svgMap: {
                                 viewBox: string;
@@ -19881,12 +19901,40 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": {
-                    tiers: {
-                        /** Format: uuid */
-                        candidateId: string;
-                        pos?: number | null;
-                    }[][];
                     deviceId: string;
+                    /** @description Candidates per tier (S best … F worst), each tier ranked by `pos`. */
+                    tiers: {
+                        S?: {
+                            /** Format: uuid */
+                            candidateId: string;
+                            pos?: number | null;
+                        }[];
+                        A?: {
+                            /** Format: uuid */
+                            candidateId: string;
+                            pos?: number | null;
+                        }[];
+                        B?: {
+                            /** Format: uuid */
+                            candidateId: string;
+                            pos?: number | null;
+                        }[];
+                        C?: {
+                            /** Format: uuid */
+                            candidateId: string;
+                            pos?: number | null;
+                        }[];
+                        D?: {
+                            /** Format: uuid */
+                            candidateId: string;
+                            pos?: number | null;
+                        }[];
+                        F?: {
+                            /** Format: uuid */
+                            candidateId: string;
+                            pos?: number | null;
+                        }[];
+                    };
                 };
             };
         };

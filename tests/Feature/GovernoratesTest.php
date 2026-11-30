@@ -67,6 +67,46 @@ test('governorates hub renders 200 with all 14 governorates, svg map, and SEO me
             ->has('svgMap.shapes', 14));
 });
 
+test('the governorates API sums the population and takes year, source and note in display order', function () {
+    // Damascus comes first in display order but has no source URL, so the
+    // source comes from Aleppo; year and note come from Damascus.
+    PopulationDemographic::create([
+        'data_type' => 'population',
+        'source_id' => 4,
+        'note' => 'Governorate populations',
+        'date' => '2021-01-01',
+        'source_url' => null,
+        'city_name' => 'Damascus',
+        'value' => 2103000,
+    ]);
+    PopulationDemographic::create([
+        'data_type' => 'population',
+        'source_id' => 4,
+        'note' => 'Other note',
+        'date' => '2019-01-01',
+        'source_url' => 'https://www.geo-ref.net/en/syr.htm',
+        'city_name' => 'Aleppo',
+        'value' => 4118000,
+    ]);
+
+    // Strings, not nulls: the OpenAPI spec once documented these three as
+    // always null, and clients generated from it rejected the response.
+    $this->getJson('/api/v1/governorates')
+        ->assertOk()
+        ->assertJsonPath('data.populationMeta', [
+            'year' => '2021',
+            'source_url' => 'https://www.geo-ref.net/en/syr.htm',
+            'note' => 'Governorate populations',
+            'total' => 6221000,
+        ]);
+});
+
+test('the governorates API has no population summary without population data', function () {
+    $this->getJson('/api/v1/governorates')
+        ->assertOk()
+        ->assertJsonPath('data.populationMeta', null);
+});
+
 test('every governorate id returns 200 with a unique title, canonical, and AdministrativeArea JSON-LD', function () {
     fakeAladhanFailure();
 

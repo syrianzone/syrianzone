@@ -13,6 +13,7 @@ use App\Support\Auth\Actor;
 use App\Support\Permissions\PermissionCatalogue;
 use App\Support\Seo\SeoMeta;
 use Carbon\Carbon;
+use Dedoc\Scramble\Attributes\BodyParameter;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -265,6 +266,7 @@ class PollController extends Controller
         return $this->tierlistLeaderboard->publicPayload($poll, $status);
     }
 
+    #[BodyParameter('tiers', description: 'Candidates per tier (S best … F worst), each tier ranked by `pos`.')]
     public function submit(Request $request, VotingService $votingService, string $idOrSlug)
     {
         $data = $request->validate($this->rules->ballot());

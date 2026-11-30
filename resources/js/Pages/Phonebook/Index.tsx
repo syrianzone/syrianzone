@@ -28,6 +28,7 @@ import { ResponsiveTable } from '@/Components/directory/ResponsiveTable';
 import DirectoryResultCount from '@/Components/directory/DirectoryResultCount';
 import { DirectorySearch } from '@/Components/directory/DirectorySearch';
 const DirectorySuggestionDialog = React.lazy(() => import('@/Domain/suggestions/DirectorySuggestionDialog'));
+import { useAutoOpenSuggestion } from '@/Domain/suggestions/useAutoOpenSuggestion';
 import DirectoryViewToggle from '@/Components/directory/DirectoryViewToggle';
 import { ProgressiveListFooter } from '@/Components/directory/ProgressiveListFooter';
 import { useDirectory, type DirectoryFacet } from '@/Components/directory/useDirectory';
@@ -195,6 +196,11 @@ export default function Index({ initialData, categories: serverCategories = [] }
             })),
         [initialData],
     );
+
+    useAutoOpenSuggestion((targetId) => {
+        setSuggestionTarget(targetId ? suggestionTargets.find((t) => t.id === targetId) ?? null : null);
+        setSuggestionOpen(true);
+    });
 
     const suggestionCategories = useMemo<SuggestionCategoryOption[]>(
         () => serverCategories.map((cat) => ({ id: cat.id, label: cat.label_ar })),

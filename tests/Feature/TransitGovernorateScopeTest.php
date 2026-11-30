@@ -323,7 +323,7 @@ test('scoped staff cannot submit studio drafts outside their governorates', func
         ->assertCreated();
 });
 
-test('studio submissions stay open to anonymous and regular users', function () {
+test('studio submissions require sign-in and stay open to regular users', function () {
     seedCity('aleppo');
 
     $payload = [
@@ -332,7 +332,7 @@ test('studio submissions stay open to anonymous and regular users', function () 
         'geojson' => scopeLineGeojson(),
     ];
 
-    $this->postJson('/api/v1/transit/studio/routes', $payload)->assertCreated();
+    $this->postJson('/api/v1/transit/studio/routes', $payload)->assertUnauthorized();
 
     $this->actingAs(User::factory()->create(['role' => 'user', 'permissions' => []]))
         ->postJson('/api/v1/transit/studio/routes', $payload)

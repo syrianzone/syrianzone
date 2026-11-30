@@ -16,6 +16,7 @@ import { useDirectory, type DirectoryFacet } from '@/Components/directory/useDir
 import { PageBody, PageHeader } from '@/Components/layout';
 
 const DirectorySuggestionDialog = React.lazy(() => import('@/Domain/suggestions/DirectorySuggestionDialog'));
+import { useAutoOpenSuggestion } from '@/Domain/suggestions/useAutoOpenSuggestion';
 
 const PLATFORMS = [
     { value: 'android', label: 'أندرويد' },
@@ -129,6 +130,11 @@ export default function GovAppsClient({ initialData }: GovAppsClientProps) {
             })),
         [initialData],
     );
+
+    useAutoOpenSuggestion((targetId) => {
+        setSuggestionTarget(targetId ? suggestionTargets.find((t) => t.id === targetId) ?? null : null);
+        setSuggestionOpen(true);
+    });
 
     const openAddSuggestion = () => {
         setSuggestionTarget(null);

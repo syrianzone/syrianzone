@@ -67,15 +67,8 @@ test('unknown city responds 404 instead of a cached empty payload', function () 
     $this->getJson('/api/v1/transit/cities/no-such-city/map-data')->assertNotFound();
 });
 
-test('guest studio submissions are throttled with an arabic message', function () {
-    for ($i = 0; $i < 5; $i++) {
-        $this->postJson('/api/v1/transit/studio/routes', [])->assertStatus(422);
-    }
-
-    $this->postJson('/api/v1/transit/studio/routes', [])
-        ->assertStatus(429)
-        ->assertJsonPath('message', 'تم تجاوز حد المحاولات المسموح، يرجى الانتظار قليلاً قبل إعادة المحاولة.')
-        ->assertHeader('Retry-After');
+test('guest studio submissions are rejected with 401', function () {
+    $this->postJson('/api/v1/transit/studio/routes', [])->assertUnauthorized();
 });
 
 test('signed-in studio submitters are not held to the guest rate', function () {

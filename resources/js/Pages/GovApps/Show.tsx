@@ -35,6 +35,7 @@ import { formatGregorianSyrianShort } from '@/Lib/syrian-date';
 import { trackEvent } from '@/Lib/analyticsConsent';
 import { useCanAny } from '@/Lib/useCan';
 const DirectorySuggestionDialog = React.lazy(() => import('@/Domain/suggestions/DirectorySuggestionDialog'));
+import { useAutoOpenSuggestion } from '@/Domain/suggestions/useAutoOpenSuggestion';
 
 interface GovAppShowProps {
     app: GovAppDetail;
@@ -115,6 +116,7 @@ export default function GovAppShow({ app, relatedApps }: GovAppShowProps) {
     const canAny = useCanAny();
     const canEdit = canAny('govapps.edit');
     const [suggestionOpen, setSuggestionOpen] = useState(false);
+    useAutoOpenSuggestion(() => setSuggestionOpen(true));
     // Stable identity: the dialog resets its fields whenever fixedTarget changes.
     const suggestionTarget = useMemo(
         () => ({ id: app.id, label: app.name, subtitle: app.description ?? null }),

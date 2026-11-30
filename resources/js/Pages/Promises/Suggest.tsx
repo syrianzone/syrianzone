@@ -8,7 +8,8 @@ import { Input } from '@/Components/ui/input';
 import { Label } from '@/Components/ui/label';
 import { Textarea } from '@/Components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/Components/ui/select';
-import { ArrowRight, CheckCircle2, Loader2, LogIn, Plus, Trash2 } from 'lucide-react';
+import { ArrowRight, CheckCircle2, Loader2, Plus, Trash2 } from 'lucide-react';
+import { SubmissionSignInPrompt } from '@/Components/auth/SubmissionSignInPrompt';
 import { notify } from '@/Lib/notify';
 import { apiErrorMessage, apiFieldErrors } from '@/Lib/api';
 import FieldError, { fieldA11y } from '@/Components/ui/field-error';
@@ -164,16 +165,10 @@ export default function PromisesSuggest({ venues, earliestDate, today }: Props) 
                 </header>
 
                 {!user ? (
-                    <Card>
-                        <CardContent className="flex flex-col items-center gap-4 py-10 text-center">
-                            <p className="text-foreground">سجّل الدخول لإرسال اقتراح، حتى نتمكن من التواصل معك إن احتجنا إلى توضيح.</p>
-                            <Button asChild className="gap-2">
-                                <a href={`/auth/google?redirect=${encodeURIComponent('/promises/suggest')}`}>
-                                    <LogIn className="h-4 w-4" aria-hidden="true" />تسجيل الدخول بحساب Google
-                                </a>
-                            </Button>
-                        </CardContent>
-                    </Card>
+                    <SubmissionSignInPrompt
+                        message="سجّل الدخول لإرسال اقتراح وعد جديد، حتى نتمكن من مراجعته والتواصل معك عند الحاجة."
+                        redirectPath="/promises/suggest"
+                    />
                 ) : done ? (
                     <Card>
                         <CardContent

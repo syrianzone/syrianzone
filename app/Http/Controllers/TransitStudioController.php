@@ -48,13 +48,6 @@ class TransitStudioController extends Controller
             return response()->json(['message' => 'تم حظر حسابك من تقديم المسارات.'], 403);
         }
 
-        // Linked-edit auth must run BEFORE creating the draft: otherwise an
-        // anonymous POST with route_id leaves an orphan pending draft and no
-        // unpublish, and could take routes offline at will.
-        if ($request->filled('route_id') && ! $user) {
-            abort(401, 'يلزم تسجيل الدخول لاقتراح تعديل على مسار منشور.');
-        }
-
         $validated = $request->validate(TransitRules::studioDraft());
 
         $this->ensureStudioTransitCityAccess($request, $validated['city_id']);

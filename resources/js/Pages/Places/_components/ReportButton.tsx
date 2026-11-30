@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Flag, Loader2 } from 'lucide-react';
 import { useAuth } from '@/Contexts/AuthContext';
+import { appendQueryParams, consumeQueryParams } from '@/Lib/authRedirect';
 import { Alert, AlertDescription } from '@/Components/ui/alert';
 import { Button } from '@/Components/ui/button';
 import { cn } from '@/Lib/utils';
@@ -26,6 +27,7 @@ import { api } from '@/Domain/places/api';
 import { apiErrorMessage } from '@/Lib/api';
 import { REPORT_REASONS } from '@/Domain/places/reports';
 import type { PlaceReportReason } from '@/Domain/places/types';
+import { SubmissionSignInPrompt } from '@/Components/auth/SubmissionSignInPrompt';
 
 export function ReportButton(props: { placeId: number; muted?: boolean; className?: string }) {
   const { placeId, muted = false, className } = props;
@@ -35,6 +37,13 @@ export function ReportButton(props: { placeId: number; muted?: boolean; classNam
   const [details, setDetails] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+
+  useEffect(() => {
+    const { report_place } = consumeQueryParams(['report_place']);
+    if (report_place === String(placeId)) {
+      setOpen(true);
+    }
+  }, [placeId]);
 
   const handleOpenChange = (next: boolean) => {
     if (next) {
@@ -82,9 +91,11 @@ export function ReportButton(props: { placeId: number; muted?: boolean; classNam
           <DialogDescription>يراجع فريق الإشراف البلاغ ويخفي المكان إن خالف الشروط.</DialogDescription>
         </DialogHeader>
         {!user ? (
-          <a href="/auth/google" className="text-sm text-primary underline underline-offset-4">
-            سجّل الدخول عبر جوجل للإبلاغ
-          </a>
+          <SubmissionSignInPrompt
+            message="سجّل الدخول للإبلاغ عن هذا المكان حتى يراجعه فريق الإشراف."
+            redirectPath={appendQueryParams(undefined, { report_place: String(placeId) })}
+            onCancel={() => setOpen(false)}
+          />
         ) : (
           <div className="space-y-4">
             {error && (

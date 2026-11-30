@@ -8,6 +8,7 @@ import { SubmitSheet } from './_components/SubmitSheet';
 import { ViewToggle } from './_components/ViewToggle';
 import { BottomSheet } from '@/Components/BottomSheet';
 import { useIsMobile } from '@/Lib/useIsMobile';
+import { consumeQueryParams } from '@/Lib/authRedirect';
 import { api } from '@/Domain/places/api';
 import { apiErrorMessage } from '@/Lib/api';
 import { notify } from '@/Lib/notify';
@@ -38,6 +39,18 @@ export default function Index({
   const [selectedType, setSelectedType] = useState<'place' | 'hotel' | null>(null);
   const [submitPoint, setSubmitPoint] = useState<LatLng | null>(null);
   const [submitOpen, setSubmitOpen] = useState(false);
+
+  useEffect(() => {
+    const { add_lat, add_lng } = consumeQueryParams(['add_lat', 'add_lng']);
+    if (add_lat && add_lng) {
+      const lat = Number(add_lat);
+      const lng = Number(add_lng);
+      if (Number.isFinite(lat) && Number.isFinite(lng) && lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180) {
+        setSubmitPoint({ lat, lng });
+        setSubmitOpen(true);
+      }
+    }
+  }, []);
   const [listPlaces, setListPlaces] = useState<Paginated<PlaceListItem> | null>(() => initialPlaces ?? null);
   const [listLoading, setListLoading] = useState<boolean>(() => initialPlaces == null);
   const [addMode, setAddMode] = useState(false);

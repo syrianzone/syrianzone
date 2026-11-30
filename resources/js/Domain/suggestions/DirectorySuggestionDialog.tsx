@@ -21,9 +21,11 @@ import {
     DialogTitle,
 } from '@/Components/ui/dialog';
 import FieldError, { fieldA11y } from '@/Components/ui/field-error';
-import { CheckCircle2, Loader2, LogIn, PencilLine, PlusCircle, Search, X } from 'lucide-react';
+import { SubmissionSignInPrompt } from '@/Components/auth/SubmissionSignInPrompt';
+import { CheckCircle2, Loader2, PencilLine, PlusCircle, Search, X } from 'lucide-react';
 import { normalizeArabic } from '@/Lib/arabic';
 import { apiErrorMessage, apiFieldErrors } from '@/Lib/api';
+import { appendQueryParams } from '@/Lib/authRedirect';
 import { trackEvent } from '@/Lib/analyticsConsent';
 import { notify } from '@/Lib/notify';
 import { cn } from '@/Lib/utils';
@@ -304,7 +306,6 @@ export default function DirectorySuggestionDialog({
         }
     };
 
-    const loginHref = `/auth/google?redirect=${encodeURIComponent(page.url || '/')}`;
     const effectiveKind: SuggestionKind = fixedTarget ? 'edit' : kind;
 
     return (
@@ -318,27 +319,14 @@ export default function DirectorySuggestionDialog({
                 </DialogHeader>
 
                 {!user ? (
-                    <div className="space-y-4 rounded-xl border border-border bg-muted/30 p-5 text-center">
-                        <p className="text-sm leading-relaxed text-foreground">
-                            يتطلب إرسال الإضافات واقتراحات التعديل تسجيل الدخول بحسابك لضمان موثوقية
-                            المساهمات ومراجعتها تحريرياً.
-                        </p>
-                        <div className="flex flex-wrap items-center justify-center gap-2">
-                            <Button asChild className="gap-2">
-                                <a href={loginHref}>
-                                    <LogIn className="h-4 w-4" aria-hidden="true" />
-                                    تسجيل الدخول عبر Google
-                                </a>
-                            </Button>
-                            <Button
-                                type="button"
-                                variant="outline"
-                                onClick={() => onOpenChange(false)}
-                            >
-                                إلغاء
-                            </Button>
-                        </div>
-                    </div>
+                    <SubmissionSignInPrompt
+                        message="يتطلب إرسال الإضافات واقتراحات التعديل تسجيل الدخول بحسابك لضمان موثوقية المساهمات ومراجعتها تحريرياً."
+                        redirectPath={appendQueryParams(page.url || '/', {
+                            suggest: '1',
+                            suggest_target: fixedTarget?.id ?? null,
+                        })}
+                        onCancel={() => onOpenChange(false)}
+                    />
                 ) : submittedMessage ? (
                     <div
                         ref={doneRef}

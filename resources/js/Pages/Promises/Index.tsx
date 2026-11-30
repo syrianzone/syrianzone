@@ -11,10 +11,13 @@ import { ChartColumn, LayoutGrid, List, Plus, SearchX } from 'lucide-react';
 import { PageBody, PageHeader } from '@/Components/layout';
 import { ProgressiveListFooter } from '@/Components/directory/ProgressiveListFooter';
 import { useProgressiveList } from '@/Lib/useProgressiveList';
+import { consumeQueryParams } from '@/Lib/authRedirect';
 import { toggleFilterValue, type SmartFilterValue } from '@/Lib/smartFilterSearch';
 import { cn } from '@/Lib/utils';
 import PromiseCard, { type PromiseCardLayout } from './_components/PromiseCard';
 const PromiseCharts = React.lazy(() => import('./_components/PromiseCharts'));
+const SuggestPromiseDialog = React.lazy(() => import('./_components/SuggestPromiseDialog'));
+import type { SuggestPromiseMeta } from './_components/SuggestPromiseDialog';
 import Scoreboard from './_components/Scoreboard';
 import { activeScoreboardState, filterPromises, matchesState, narrowFromChart, promiseFilterFacets, promiseListUrl, readPromiseFilters, selectScoreboardState, SORT_OPTIONS, visiblePromises, type PromiseFilterOptions } from './_lib/filters';
 import type { PromiseCardData, PromiseStats } from '@/Domain/promises/types';
@@ -34,9 +37,24 @@ interface Props {
     stats: PromiseStats;
     filters: PromiseFilterOptions;
     dueSoonDays: number;
+    suggestMeta?: SuggestPromiseMeta;
 }
 
-export default function PromisesIndex({ promises, stats, filters, dueSoonDays }: Props) {
+const DEFAULT_SUGGEST_META: SuggestPromiseMeta = {
+    venues: ['speech', 'interview', 'press', 'statement', 'social', 'other'],
+    earliestDate: '2024-12-08',
+    today: new Date().toISOString().slice(0, 10),
+};
+
+export default function PromisesIndex({ promises, stats, filters, dueSoonDays, suggestMeta = DEFAULT_SUGGEST_META }: Props) {
+    const [suggestOpen, setSuggestOpen] = useState(false);
+
+    useEffect(() => {
+        const { suggest } = consumeQueryParams(['suggest']);
+        if (suggest === '1') {
+            setSuggestOpen(true);
+        }
+    }, []);
     const page = usePage();
     const facets = useMemo(() => promiseFilterFacets(filters), [filters]);
     // Remember free text alongside URL filters when navigating Back/Forward.
@@ -113,11 +131,9 @@ export default function PromisesIndex({ promises, stats, filters, dueSoonDays }:
                 description="سجل علني لما وعد به المسؤولون السوريون منذ 8 كانون الأول 2024، بالمصدر والتاريخ والموعد، مع عدّاد لكل وعد يبيّن ما بقي من الوقت أو ما مضى على انقضائه."
                 divider
                 actions={
-                    <Button asChild size="sm" className="h-9 gap-1.5">
-                        <Link href="/promises/suggest">
-                            <Plus className="h-4 w-4" aria-hidden="true" />
-                            <span>اقترح وعداً</span>
-                        </Link>
+                    <Button type="button" size="sm" className="h-9 gap-1.5" onClick={() => setSuggestOpen(true)}>
+                        <Plus className="h-4 w-4" aria-hidden="true" />
+                        <span>اقترح وعداً</span>
                     </Button>
                 }
             />
@@ -261,6 +277,18 @@ export default function PromisesIndex({ promises, stats, filters, dueSoonDays }:
                     </section>
                 )}
             </PageBody>
+
+            {suggestOpen && (
+                <Suspense fallback={null}>
+                    <SuggestPromiseDialog
+                        open={suggestOpen}
+                        onOpenChange={setSuggestOpen}
+                        venues={suggestMeta.venues}
+                        earliestDate={suggestMeta.earliestDate}
+                        today={suggestMeta.today}
+                    />
+                </Suspense>
+            )}
         </MainLayout>
     );
 }

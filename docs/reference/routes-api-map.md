@@ -586,7 +586,10 @@ Request and response shapes live in [api.md](api.md) and the generated [openapi.
 | Method | Path | Name | Handler | Guards |
 |---|---|---|---|---|
 | DELETE | `/api/v1/admin/sites/{id}` | `api.v1.admin.sites.destroy` | SyrianSiteAdminController@destroy | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `superadmin` |
+| GET | `/api/v1/admin/sites/suggestions` | `api.v1.admin.sites.suggestions.index` | DirectorySuggestionAdminController@index | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `superadmin` |
 | GET | `/api/v1/admin/sites` | `api.v1.admin.sites.index` | SyrianSiteAdminController@index | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `superadmin` |
+| POST | `/api/v1/admin/sites/suggestions/{id}/accept` | `api.v1.admin.sites.suggestions.accept` | DirectorySuggestionAdminController@accept | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `superadmin` |
+| POST | `/api/v1/admin/sites/suggestions/{id}/dismiss` | `api.v1.admin.sites.suggestions.dismiss` | DirectorySuggestionAdminController@dismiss | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `superadmin` |
 | POST | `/api/v1/admin/sites` | `api.v1.admin.sites.store` | SyrianSiteAdminController@store | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `superadmin` |
 | PUT | `/api/v1/admin/sites/{id}` | `api.v1.admin.sites.update` | SyrianSiteAdminController@update | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `superadmin` |
 

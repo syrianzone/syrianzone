@@ -221,6 +221,8 @@ class ExternalDataController extends Controller
                 'url' => $urlVal,
                 'type' => $row['نوع الموقع'] ?? '',
                 'description' => $row['توصيف الموقع'] ?? '',
+                'tags' => [],
+                'icon_url' => null,
             ];
         }
 

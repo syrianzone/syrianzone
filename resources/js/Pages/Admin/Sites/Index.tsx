@@ -33,9 +33,12 @@ import {
     type AdminSyrianSite,
     type SyrianSitePayload,
 } from '@/Domain/civicAdmin/api';
+import SuggestionsReviewPanel from '@/Domain/suggestions/SuggestionsReviewPanel';
 import { apiErrorMessage, apiFieldErrors } from '@/Lib/api';
 import { confirmDialog } from '@/Lib/confirm';
 import { notify } from '@/Lib/notify';
+import { useTabList } from '@/Lib/useTabList';
+import { cn } from '@/Lib/utils';
 
 interface SitesAdminIndexProps {
     sites: AdminSyrianSite[];
@@ -85,7 +88,12 @@ function isHttpUrl(value: string): boolean {
     return /^https?:\/\/.+/i.test(value);
 }
 
+const ADMIN_TABS = ['sites', 'suggestions'] as const;
+type AdminTab = (typeof ADMIN_TABS)[number];
+
 export default function SitesAdminIndex({ sites: initialSites }: SitesAdminIndexProps) {
+    const [tab, setTab] = useState<AdminTab>('sites');
+    const tabs = useTabList({ ids: ADMIN_TABS, active: tab, onChange: setTab });
     const [sites, setSites] = useState<AdminSyrianSite[]>(() => sortSites(initialSites));
     const [query, setQuery] = useState('');
     const [categoryFilter, setCategoryFilter] = useState('all');
@@ -166,6 +174,20 @@ export default function SitesAdminIndex({ sites: initialSites }: SitesAdminIndex
         });
         setDialogOpen(true);
     };
+
+    const handledDeepLinkRef = useRef(false);
+    useEffect(() => {
+        if (handledDeepLinkRef.current || typeof window === 'undefined') return;
+        const params = new URLSearchParams(window.location.search);
+        const editParam = params.get('edit');
+        if (editParam) {
+            const match = sites.find((s) => s.slug === editParam || String(s.id) === editParam);
+            if (match) {
+                handledDeepLinkRef.current = true;
+                openEdit(match);
+            }
+        }
+    }, [sites]);
 
     const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
         event.preventDefault();
@@ -291,6 +313,55 @@ export default function SitesAdminIndex({ sites: initialSites }: SitesAdminIndex
             )}
         >
             <div className="space-y-4">
+                <div
+                    role="tablist"
+                    aria-label="أقسام إدارة المواقع السورية"
+                    className="inline-flex rounded-lg border border-border bg-muted/40 p-1"
+                >
+                    <button
+                        {...tabs.tabProps('sites')}
+                        type="button"
+                        className={cn(
+                            'rounded-md px-3 py-1.5 text-sm font-medium transition-colors',
+                            tab === 'sites'
+                                ? 'bg-background text-foreground shadow-xs'
+                                : 'text-muted-foreground hover:text-foreground',
+                        )}
+                    >
+                        المواقع ({sites.length})
+                    </button>
+                    <button
+                        {...tabs.tabProps('suggestions')}
+                        type="button"
+                        className={cn(
+                            'rounded-md px-3 py-1.5 text-sm font-medium transition-colors',
+                            tab === 'suggestions'
+                                ? 'bg-background text-foreground shadow-xs'
+                                : 'text-muted-foreground hover:text-foreground',
+                        )}
+                    >
+                        الاقتراحات
+                    </button>
+                </div>
+
+                {tab === 'suggestions' ? (
+                    <div {...tabs.panelProps('suggestions')}>
+                        <SuggestionsReviewPanel
+                            module="sites"
+                            canReview
+                            onEditTarget={(targetId) => {
+                                const match = sites.find(
+                                    (s) => s.slug === targetId || String(s.id) === targetId,
+                                );
+                                if (match) {
+                                    setTab('sites');
+                                    openEdit(match);
+                                }
+                            }}
+                        />
+                    </div>
+                ) : (
+                <div {...tabs.panelProps('sites')} className="space-y-4">
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
                     <div className="flex-1">
                         <DirectorySearch
@@ -483,6 +554,8 @@ export default function SitesAdminIndex({ sites: initialSites }: SitesAdminIndex
                             </>
                         )}
                     />
+                )}
+                </div>
                 )}
             </div>
 

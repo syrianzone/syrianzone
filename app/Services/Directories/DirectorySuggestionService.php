@@ -9,6 +9,7 @@ use App\Models\GovApp;
 use App\Models\GovtOfficial;
 use App\Models\OfficialEntity;
 use App\Models\PhonebookEntry;
+use App\Models\SyrianSite;
 use App\Models\User;
 use App\Support\Auth\Actor;
 use App\Support\JsonMap;
@@ -202,6 +203,7 @@ final class DirectorySuggestionService
             'govapps' => $this->resolveGovApp($targetId),
             'phonebook' => $this->resolvePhonebook($targetId),
             'abroad' => $this->resolveAbroad($targetId),
+            'sites' => $this->resolveSite($targetId),
             default => null,
         };
     }
@@ -311,6 +313,30 @@ final class DirectorySuggestionService
         ];
     }
 
+    /**
+     * @return array{id: string, label: string}|null
+     */
+    private function resolveSite(string $targetId): ?array
+    {
+        $site = SyrianSite::active()
+            ->where(function ($q) use ($targetId) {
+                $q->where('slug', $targetId);
+                if (ctype_digit($targetId)) {
+                    $q->orWhere('id', (int) $targetId);
+                }
+            })
+            ->first(['id', 'slug', 'name']);
+
+        if (! $site) {
+            return null;
+        }
+
+        return [
+            'id' => (string) $site->slug,
+            'label' => $site->name ?: $site->slug,
+        ];
+    }
+
     private function targetEditUrl(string $module, ?string $targetId): ?string
     {
         if (! $targetId) {
@@ -323,6 +349,7 @@ final class DirectorySuggestionService
             'govapps' => '/admin/govapps?edit='.rawurlencode($targetId),
             'phonebook' => '/admin/phonebook?edit='.rawurlencode($targetId),
             'abroad' => '/admin/abroad?edit='.rawurlencode($targetId),
+            'sites' => '/admin/sites?edit='.rawurlencode($targetId),
             default => null,
         };
     }
@@ -341,6 +368,7 @@ final class DirectorySuggestionService
             'govapps' => ['official_url', 'android_url', 'apple_url'],
             'phonebook' => ['category_id', 'number', 'is_whatsapp'],
             'abroad' => ['country', 'url', 'publisher'],
+            'sites' => ['url', 'category'],
             default => [],
         };
 

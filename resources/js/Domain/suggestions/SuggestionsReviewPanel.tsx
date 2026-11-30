@@ -46,8 +46,9 @@ const PAYLOAD_LABELS: Record<string, string> = {
     number: 'الرقم',
     is_whatsapp: 'واتساب',
     country: 'البلد',
-    url: 'رابط المصدر',
+    url: 'الرابط',
     publisher: 'الجهة الناشرة',
+    category: 'التصنيف',
 };
 
 function safeExternalUrl(url: string | null | undefined): string | null {

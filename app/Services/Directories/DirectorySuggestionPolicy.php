@@ -21,6 +21,7 @@ final class DirectorySuggestionPolicy
         'govapps' => PermissionCatalogue::GOVAPPS_EDIT,
         'phonebook' => PermissionCatalogue::PHONEBOOK_EDIT,
         'abroad' => PermissionCatalogue::ABROAD_EDIT,
+        'sites' => PermissionCatalogue::CIVIC_SITES,
     ];
 
     /**

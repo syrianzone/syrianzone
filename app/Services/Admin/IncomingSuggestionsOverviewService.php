@@ -46,6 +46,10 @@ final class IncomingSuggestionsOverviewService
             'label' => 'السوريون في الخارج',
             'admin_url' => '/admin/abroad',
         ],
+        'sites' => [
+            'label' => 'المواقع السورية',
+            'admin_url' => '/admin/sites',
+        ],
         'promises' => [
             'label' => 'عداد الوعود',
             'admin_url' => '/admin/promises/review',
@@ -72,6 +76,7 @@ final class IncomingSuggestionsOverviewService
         'govapps' => ['govapps.edit'],
         'phonebook' => ['phonebook.edit'],
         'abroad' => ['abroad.edit'],
+        'sites' => ['civic.sites'],
         'promises' => ['promises.review'],
         'places' => ['places.review', 'places.approve'],
         'transit' => ['transit.review_drafts'],

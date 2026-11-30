@@ -140,6 +140,15 @@ final class DirectorySuggestionRules
                 'payload.url' => ['nullable', 'url:http,https', 'max:2048'],
                 'payload.publisher' => ['nullable', 'string', 'max:200'],
             ],
+            'sites' => [
+                'payload.url' => [
+                    Rule::requiredIf(fn () => $kind === 'add'),
+                    'nullable',
+                    'url:http,https',
+                    'max:2048',
+                ],
+                'payload.category' => ['nullable', 'string', 'max:120'],
+            ],
             default => [],
         };
     }

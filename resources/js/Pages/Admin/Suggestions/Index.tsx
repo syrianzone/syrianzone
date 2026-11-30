@@ -33,6 +33,7 @@ import {
     MishwarIcon,
     PhonebookIcon,
     PromisesIcon,
+    SitesIcon,
     SyOfficialIcon,
     TransitIcon,
 } from '@/Components/Icons/ProjectIcons';
@@ -68,6 +69,7 @@ const SECTION_ICONS: Record<IncomingSectionId, React.ComponentType<{ className?:
     govapps: GovAppsIcon,
     phonebook: PhonebookIcon,
     abroad: AbroadIcon,
+    sites: SitesIcon,
     promises: PromisesIcon,
     places: MishwarIcon,
     transit: TransitIcon,

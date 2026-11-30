@@ -83,6 +83,16 @@ Route::prefix('v1/admin')
                 Route::delete('/{id}', [SyrianSiteAdminController::class, 'destroy'])
                     ->whereNumber('id')
                     ->name('api.v1.admin.sites.destroy');
+
+                Route::get('/suggestions', [DirectorySuggestionAdminController::class, 'index'])
+                    ->defaults('module', 'sites')
+                    ->name('api.v1.admin.sites.suggestions.index');
+                Route::post('/suggestions/{id}/accept', [DirectorySuggestionAdminController::class, 'accept'])
+                    ->whereNumber('id')->defaults('module', 'sites')
+                    ->name('api.v1.admin.sites.suggestions.accept');
+                Route::post('/suggestions/{id}/dismiss', [DirectorySuggestionAdminController::class, 'dismiss'])
+                    ->whereNumber('id')->defaults('module', 'sites')
+                    ->name('api.v1.admin.sites.suggestions.dismiss');
             });
 
             Route::prefix('house/members')->group(function () {

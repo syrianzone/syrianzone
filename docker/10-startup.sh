@@ -24,6 +24,9 @@ php /var/www/html/artisan datasets:seed-once crossings || echo "⚠️ Crossings
 echo "🌍 Seeding Syrians-abroad directory if never seeded..."
 php /var/www/html/artisan datasets:seed-once abroad || echo "⚠️ Abroad first seed failed; it is retried on the next boot."
 
+echo "🌐 Seeding Syrian sites directory if never seeded..."
+php /var/www/html/artisan datasets:seed-once sites || echo "⚠️ Syrian sites first seed failed; it is retried on the next boot."
+
 # Docker layers don't preserve symlinks.
 php /var/www/html/artisan storage:link || true
 

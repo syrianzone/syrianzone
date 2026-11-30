@@ -5,11 +5,13 @@ namespace App\Console\Commands;
 use App\Models\AbroadResource;
 use App\Models\Crossing;
 use App\Models\OfficialEntity;
+use App\Models\SyrianSite;
 use App\Services\Abroad\AbroadDirectory;
 use App\Services\SyOfficial\SyOfficialDirectoryService;
 use Database\Seeders\AbroadSeeder;
 use Database\Seeders\CrossingSeeder;
 use Database\Seeders\SyOfficialSeeder;
+use Database\Seeders\SyrianSiteSeeder;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -33,7 +35,7 @@ class SeedDatasetsOnce extends Command
 {
     public const MARKER_PREFIX = 'dataset_seeded:';
 
-    protected $signature = 'datasets:seed-once {dataset?* : crossings, syofficial, abroad (default: all)}';
+    protected $signature = 'datasets:seed-once {dataset?* : crossings, syofficial, abroad, sites (default: all)}';
 
     protected $description = 'Seed a dataset the first time only; never again once it has been seeded or already has rows';
 
@@ -85,6 +87,12 @@ class SeedDatasetsOnce extends Command
                 'empty' => fn (): bool => ! AbroadResource::query()->exists(),
                 'seed' => fn () => (new AbroadSeeder)->run(),
                 'flush' => fn () => AbroadDirectory::forgetCache(),
+            ],
+            'sites' => [
+                'atomic' => true,
+                'empty' => fn (): bool => ! SyrianSite::query()->exists(),
+                'seed' => fn () => (new SyrianSiteSeeder)->run(),
+                'flush' => fn () => SyrianSite::forgetPublicCache(),
             ],
             'syofficial' => [
                 'atomic' => false,

@@ -2,8 +2,8 @@
 
 namespace App\Models;
 
-use App\Services\ExternalData\ExternalSheetCache;
 use App\Models\Concerns\HasUniqueSlug;
+use App\Services\ExternalData\ExternalSheetCache;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Cache;
@@ -53,7 +53,7 @@ class SyrianSite extends Model
     /**
      * Shape expected by `resources/js/Pages/Sites/types.ts` (`Website`).
      *
-     * @return array{id: string, name: string, url: string, type: string, description: string}
+     * @return array{id: string, name: string, url: string, type: string, description: string, tags: list<string>, icon_url: string|null}
      */
     public function toFrontendRow(): array
     {
@@ -63,6 +63,8 @@ class SyrianSite extends Model
             'url' => $this->url,
             'type' => (string) ($this->category ?? ''),
             'description' => (string) ($this->description ?? ''),
+            'tags' => is_array($this->tags) ? array_values(array_map('strval', $this->tags)) : [],
+            'icon_url' => $this->icon_url,
         ];
     }
 

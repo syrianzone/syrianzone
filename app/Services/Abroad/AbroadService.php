@@ -9,6 +9,7 @@ use App\Models\AbroadResource;
 use App\Support\ArabicSearch;
 use App\Support\Auth\Actor;
 use App\Support\Permissions\PermissionCatalogue;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 
@@ -112,14 +113,18 @@ final class AbroadService
             ? (int) $data['sort_order']
             : ((int) AbroadCountry::query()->max('sort_order') + 1);
 
-        $country = AbroadCountry::create([
-            'slug' => $slug,
-            'iso2' => $iso2,
-            'name_ar' => trim((string) $data['name_ar']),
-            'name_en' => trim((string) $data['name_en']),
-            'sort_order' => $nextOrder,
-            'is_active' => array_key_exists('is_active', $data) ? (bool) $data['is_active'] : true,
-        ]);
+        try {
+            $country = AbroadCountry::create([
+                'slug' => $slug,
+                'iso2' => $iso2,
+                'name_ar' => trim((string) $data['name_ar']),
+                'name_en' => trim((string) $data['name_en']),
+                'sort_order' => $nextOrder,
+                'is_active' => array_key_exists('is_active', $data) ? (bool) $data['is_active'] : true,
+            ]);
+        } catch (UniqueConstraintViolationException) {
+            throw DirectoryActionException::idTaken("يوجد بلد بنفس المعرّف ({$slug}) أو رمز الدولة ({$iso2}) مسبقاً.");
+        }
 
         AbroadDirectory::forgetCache();
 

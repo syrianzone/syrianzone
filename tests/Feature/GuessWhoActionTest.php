@@ -200,3 +200,19 @@ test('admin can delete a category and character even when referenced by active o
     expect(GuessWhoGame::find($room->id))->toBeNull();
     expect($mixedRoom->fresh()->player_2_character_id)->toBeNull();
 });
+
+test('the v1 tree runs in the api group and answers like the legacy tree', function () {
+    $room = guessWhoStarted();
+
+    $legacy = $this->getJson("/guesswho/room/{$room->room_code}/state?sender_session=qa-A")->assertOk();
+    $v1 = $this->getJson("/api/v1/guesswho/rooms/{$room->room_code}/state?sender_session=qa-A")->assertOk();
+    expect($v1->json())->toBe($legacy->json());
+
+    $this->getJson("/api/v1/guesswho/rooms/{$room->room_code}/state?sender_session=qa-X")->assertForbidden();
+
+    foreach (['rooms.store', 'rooms.join', 'rooms.actions.store', 'rooms.state', 'broadcasting.auth'] as $name) {
+        $route = app('router')->getRoutes()->getByName("api.v1.guesswho.{$name}");
+        expect($route)->not->toBeNull()
+            ->and($route->gatherMiddleware())->toContain('api')->not->toContain('web');
+    }
+});

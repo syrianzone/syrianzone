@@ -1,7 +1,1 @@
-{
-    "GET|HEAD api/v1/guesswho/rooms/{roomCode}/state": 1,
-    "POST api/v1/guesswho/broadcasting/auth": 1,
-    "POST api/v1/guesswho/rooms": 1,
-    "POST api/v1/guesswho/rooms/{roomCode}/actions": 1,
-    "POST api/v1/guesswho/rooms/{roomCode}/join": 1
-}
+[]

@@ -3,62 +3,47 @@
 namespace App\Http\Controllers;
 
 use App\Http\Responses\Envelope;
-use App\Models\Candidate;
+use App\Services\Polls\PollDirectory;
 use App\Services\Polls\PollEditor;
+use App\Services\Polls\PollRules;
 use App\Support\Auth\Actor;
 use Illuminate\Http\Request;
 
 class CandidateController extends Controller
 {
-    public function __construct(private readonly PollEditor $editor) {}
+    public function __construct(
+        private readonly PollEditor $editor,
+        private readonly PollDirectory $polls,
+        private readonly PollRules $rules,
+    ) {}
 
     public function store(Request $request)
     {
-        $data = $request->validate([
-            'poll_id' => 'required|exists:polls,id',
-            'candidate_group_id' => 'nullable|exists:candidate_groups,id',
-            'name' => 'required|string|max:255',
-            'title' => 'nullable|string|max:255',
-            'x_handle' => ['nullable', 'string', 'regex:/^@?[A-Za-z0-9_]{1,15}$/'],
-            'image_url' => 'nullable|string',
-            'category' => 'nullable|string',
-        ]);
+        $data = $request->validate($this->rules->candidate());
 
         return Envelope::make($this->editor->createCandidate(Actor::fromRequest($request), $data), 201);
     }
 
     public function update(Request $request, $id)
     {
-        $candidate = Candidate::findOrFail($id);
-        $data = $request->validate([
-            'candidate_group_id' => 'nullable|exists:candidate_groups,id',
-            'name' => 'string|max:255',
-            'title' => 'nullable|string|max:255',
-            'x_handle' => ['nullable', 'string', 'regex:/^@?[A-Za-z0-9_]{1,15}$/'],
-            'image_url' => 'nullable|string',
-            'category' => 'nullable|string',
-            'sort' => 'integer',
-        ]);
+        $candidate = $this->polls->findCandidateOrFail($id);
+        $data = $request->validate($this->rules->candidateUpdate());
 
         return Envelope::make($this->editor->updateCandidate(Actor::fromRequest($request), $candidate, $data));
     }
 
     public function destroy(Request $request, $id)
     {
-        $this->editor->deleteCandidate(Actor::fromRequest($request), Candidate::findOrFail($id));
+        $this->editor->deleteCandidate(Actor::fromRequest($request), $this->polls->findCandidateOrFail($id));
 
         return Envelope::make(null);
     }
 
     public function archive(Request $request, $id)
     {
-        $candidate = Candidate::findOrFail($id);
+        $candidate = $this->polls->findCandidateOrFail($id);
 
-        $data = $request->validate([
-            'term_ended_at' => 'nullable|date',
-            'archive_reason' => 'nullable|string|max:200',
-            'successor_id' => 'nullable|exists:candidates,id|different:'.$id,
-        ]);
+        $data = $request->validate($this->rules->candidateArchive($id));
 
         return Envelope::make($this->editor->archiveCandidate(
             Actor::fromRequest($request),
@@ -71,6 +56,6 @@ class CandidateController extends Controller
 
     public function restore(Request $request, $id)
     {
-        return Envelope::make($this->editor->restoreCandidate(Actor::fromRequest($request), Candidate::findOrFail($id)));
+        return Envelope::make($this->editor->restoreCandidate(Actor::fromRequest($request), $this->polls->findCandidateOrFail($id)));
     }
 }

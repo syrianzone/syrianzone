@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\V1;
 use App\Http\Controllers\Controller;
 use App\Http\Responses\Envelope;
 use App\Models\Poll;
+use App\Services\Polls\PollDirectory;
 use App\Services\Polls\PollRules;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -42,13 +43,18 @@ class VotingDataController extends Controller
      */
     private const MAX_DATE_SPAN_DAYS = 31;
 
+    public function __construct(
+        private readonly PollDirectory $polls,
+        private readonly PollRules $rules,
+    ) {}
+
     /**
      * @response array{data: list<array{id: string, slug: string, title: string, timezone: string|null, is_active: bool, created_at: string|null, updated_at: string|null}>}
      */
     public function index()
     {
         return Envelope::make(
-            Poll::where('is_active', true)->orderBy('created_at')->get(self::POLL_COLUMNS)
+            $this->polls->active(self::POLL_COLUMNS)
         );
     }
 
@@ -75,7 +81,7 @@ class VotingDataController extends Controller
         // Same vocabulary as the legacy leaderboard (see PollRules::STATUSES):
         // active | former | all, with 'archived' accepted as an alias of
         // 'former'. Invalid values are a 422, not a silent default.
-        $validated = $request->validate(['status' => app(PollRules::class)->statusFilter()]);
+        $validated = $request->validate($this->rules->statusFilters());
         $status = PollRules::normalizeStatus($validated['status'] ?? 'all');
 
         $query = $poll->candidates()->orderBy('sort');
@@ -93,11 +99,7 @@ class VotingDataController extends Controller
     public function scores(Request $request, $idOrSlug)
     {
         $poll = $this->findPoll($idOrSlug);
-        $filters = $request->validate([
-            'from' => 'nullable|date',
-            'to' => 'nullable|date',
-            'candidate_id' => 'nullable|uuid',
-        ]);
+        $filters = $request->validate($this->rules->scoreFilters());
         $this->assertDateSpan($filters['from'] ?? null, $filters['to'] ?? null);
 
         $query = $poll->dailyScores()
@@ -124,10 +126,7 @@ class VotingDataController extends Controller
     public function ballots(Request $request, $idOrSlug)
     {
         $poll = $this->findPoll($idOrSlug);
-        $filters = $request->validate([
-            'from' => 'nullable|date',
-            'to' => 'nullable|date',
-        ]);
+        $filters = $request->validate($this->rules->ballotFilters());
         $this->assertDateSpan($filters['from'] ?? null, $filters['to'] ?? null);
 
         $query = $poll->ballots()
@@ -148,8 +147,7 @@ class VotingDataController extends Controller
 
     private function findPoll($idOrSlug): Poll
     {
-        return Poll::idOrSlug((string) $idOrSlug)
-            ->firstOrFail(self::POLL_COLUMNS);
+        return $this->polls->findOrFailByIdOrSlug((string) $idOrSlug, self::POLL_COLUMNS);
     }
 
     private function assertDateSpan(?string $from, ?string $to): void

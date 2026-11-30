@@ -37,6 +37,26 @@ test('guides aggregates approved places per user with the exact shape', function
         ->and($response->json('meta.sort'))->toBe('points');
     expect(array_keys($response->json('data.0')))
         ->toBe(['rank', 'user_id', 'name', 'avatar_url', 'approved_count', 'saves_total', 'recent_count', 'points', 'level']);
+    assertMatchesContract($response, 'GET', '/v1/guides');
+});
+
+test('guides rank in order for every sort, and an empty board answers an empty list', function () {
+    $this->getJson('/api/v1/guides?sort=recent')->assertOk()->assertExactJson(['data' => [], 'meta' => ['sort' => 'recent']]);
+
+    $few = User::factory()->create();
+    $many = User::factory()->create();
+    Place::factory()->approved()->create(['user_id' => $few->id, 'saves_count' => 50]);
+    Place::factory()->approved()->count(2)->create(['user_id' => $many->id, 'saves_count' => 0]);
+
+    foreach (['points' => [$few->id, $many->id], 'submissions' => [$many->id, $few->id], 'saves' => [$few->id, $many->id]] as $sort => $order) {
+        cache()->flush();
+        $response = $this->getJson("/api/v1/guides?sort={$sort}")->assertOk();
+        expect(collect($response->json('data'))->pluck('user_id')->all())->toBe($order)
+            ->and(collect($response->json('data'))->pluck('rank')->all())->toBe([1, 2]);
+        assertMatchesContract($response, 'GET', '/v1/guides');
+    }
+
+    $this->getJson('/api/v1/guides?sort=nope')->assertStatus(422);
 });
 
 test('guides points follow the formula: place, photos, long description, saves', function () {

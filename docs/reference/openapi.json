@@ -33149,7 +33149,52 @@
                                     "properties": {
                                         "data": {
                                             "type": "array",
-                                            "items": {}
+                                            "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "rank": {
+                                                        "type": "integer"
+                                                    },
+                                                    "user_id": {
+                                                        "type": "integer"
+                                                    },
+                                                    "name": {
+                                                        "type": "string"
+                                                    },
+                                                    "avatar_url": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "approved_count": {
+                                                        "type": "integer"
+                                                    },
+                                                    "saves_total": {
+                                                        "type": "integer"
+                                                    },
+                                                    "recent_count": {
+                                                        "type": "integer"
+                                                    },
+                                                    "points": {
+                                                        "type": "integer"
+                                                    },
+                                                    "level": {
+                                                        "type": "integer"
+                                                    }
+                                                },
+                                                "required": [
+                                                    "rank",
+                                                    "user_id",
+                                                    "name",
+                                                    "avatar_url",
+                                                    "approved_count",
+                                                    "saves_total",
+                                                    "recent_count",
+                                                    "points",
+                                                    "level"
+                                                ]
+                                            }
                                         },
                                         "meta": {
                                             "type": "object",

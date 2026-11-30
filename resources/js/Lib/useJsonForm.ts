@@ -106,7 +106,7 @@ export function useJsonForm<T extends FormData_>(initial: T) {
  * A one-off admin write answered the same way: a delete button, or a dialog that
  * builds its own body (FormData) and shows its own field errors.
  */
-export async function adminWrite<R = unknown>(method: 'post' | 'put' | 'delete', url: string, body?: unknown, options: SubmitOptions<R> = {}): Promise<boolean> {
+export async function adminWrite<R = unknown>(method: 'post' | 'put' | 'patch' | 'delete', url: string, body?: unknown, options: SubmitOptions<R> = {}): Promise<boolean> {
   try {
     const res = await api[method]<ApiEnvelope<R, Record<string, never>, { message?: string }>>(url, body);
     if (res?.meta?.message) notify.success(res.meta.message);

@@ -599,6 +599,390 @@
                 }
             }
         },
+        "/v1/admin/assets/list": {
+            "get": {
+                "operationId": "v1.admin.assets.index",
+                "summary": "List assets from Cloudflare R2 with cursor-based pagination.\nUses S3 ListObjectsV2 directly so we never fetch the whole bucket",
+                "tags": [
+                    "AssetUpload"
+                ],
+                "parameters": [
+                    {
+                        "name": "cursor",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "maxLength": 2048
+                        }
+                    },
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "integer",
+                                "null"
+                            ],
+                            "minimum": 1,
+                            "maximum": 200
+                        }
+                    },
+                    {
+                        "name": "refresh",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "boolean",
+                                "null"
+                            ]
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean"
+                                        },
+                                        "files": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "path": {
+                                                        "type": "string"
+                                                    },
+                                                    "filename": {
+                                                        "type": "string"
+                                                    },
+                                                    "folder": {
+                                                        "type": "string"
+                                                    },
+                                                    "size": {
+                                                        "type": "integer"
+                                                    },
+                                                    "last_modified": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "url": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                "required": [
+                                                    "path",
+                                                    "filename",
+                                                    "folder",
+                                                    "size",
+                                                    "last_modified",
+                                                    "url"
+                                                ]
+                                            }
+                                        },
+                                        "next_cursor": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        },
+                                        "has_more": {
+                                            "type": "boolean"
+                                        },
+                                        "total_size": {
+                                            "type": "number"
+                                        }
+                                    },
+                                    "required": [
+                                        "success",
+                                        "files",
+                                        "next_cursor",
+                                        "has_more",
+                                        "total_size"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ]
+            }
+        },
+        "/v1/admin/assets/upload": {
+            "post": {
+                "operationId": "v1.admin.assets.store",
+                "tags": [
+                    "AssetUpload"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "multipart/form-data": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "file": {
+                                        "type": "string",
+                                        "format": "binary",
+                                        "contentMediaType": "application/octet-stream",
+                                        "description": "Maximum file size: 51200 kilobytes."
+                                    },
+                                    "folder": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "maxLength": 50
+                                    }
+                                },
+                                "required": [
+                                    "file"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean"
+                                        },
+                                        "url": {
+                                            "type": "string"
+                                        },
+                                        "path": {
+                                            "type": "string"
+                                        },
+                                        "filename": {
+                                            "type": "string"
+                                        },
+                                        "size": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "success",
+                                        "url",
+                                        "path",
+                                        "filename",
+                                        "size"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "403": {
+                        "description": "Refused by a rule of the module",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ]
+            }
+        },
+        "/v1/admin/assets/delete": {
+            "delete": {
+                "operationId": "v1.admin.assets.destroy",
+                "tags": [
+                    "AssetUpload"
+                ],
+                "parameters": [
+                    {
+                        "name": "path",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "maxLength": 1024
+                        }
+                    }
+                ],
+                "responses": {
+                    "404": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean"
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "const": "\u0627\u0644\u0645\u0644\u0641 \u063a\u064a\u0631 \u0645\u0648\u062c\u0648\u062f"
+                                        }
+                                    },
+                                    "required": [
+                                        "success",
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean"
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "const": "\u062a\u0645 \u062d\u0630\u0641 \u0627\u0644\u0645\u0644\u0641 \u0628\u0646\u062c\u0627\u062d"
+                                        }
+                                    },
+                                    "required": [
+                                        "success",
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "403": {
+                        "description": "Refused by a rule of the module",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ]
+            }
+        },
         "/v1/auth/google/token": {
             "post": {
                 "operationId": "v1.auth.google.token",
@@ -1091,323 +1475,6 @@
                     },
                     "422": {
                         "$ref": "#/components/responses/ValidationException"
-                    }
-                }
-            }
-        },
-        "/v1/auth/user": {
-            "get": {
-                "operationId": "v1.auth.user",
-                "tags": [
-                    "Auth"
-                ],
-                "responses": {
-                    "200": {
-                        "description": "",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "id": {
-                                            "type": "integer"
-                                        },
-                                        "name": {
-                                            "type": "string"
-                                        },
-                                        "email": {
-                                            "type": "string"
-                                        },
-                                        "role": {
-                                            "type": "string"
-                                        },
-                                        "is_banned": {
-                                            "type": "boolean"
-                                        },
-                                        "avatar_url": {
-                                            "type": [
-                                                "string",
-                                                "null"
-                                            ]
-                                        },
-                                        "permissions": {
-                                            "type": "array",
-                                            "items": {
-                                                "type": "string"
-                                            }
-                                        },
-                                        "effective_permissions": {
-                                            "type": "array",
-                                            "items": {
-                                                "type": "string"
-                                            }
-                                        },
-                                        "permission_scopes": {
-                                            "type": "object",
-                                            "additionalProperties": {
-                                                "type": "array",
-                                                "items": {
-                                                    "type": "string"
-                                                }
-                                            }
-                                        },
-                                        "transit_scope": {
-                                            "type": [
-                                                "array",
-                                                "null"
-                                            ],
-                                            "items": {
-                                                "type": "string"
-                                            }
-                                        },
-                                        "settings": {
-                                            "type": [
-                                                "object",
-                                                "null"
-                                            ],
-                                            "properties": {
-                                                "theme": {
-                                                    "type": [
-                                                        "string",
-                                                        "null"
-                                                    ]
-                                                },
-                                                "fontFamily": {
-                                                    "type": [
-                                                        "string",
-                                                        "null"
-                                                    ],
-                                                    "enum": [
-                                                        "ibm-plex",
-                                                        "system",
-                                                        null
-                                                    ]
-                                                },
-                                                "governorate": {
-                                                    "type": [
-                                                        "string",
-                                                        "null"
-                                                    ]
-                                                },
-                                                "eventsGovernorate": {
-                                                    "type": [
-                                                        "string",
-                                                        "null"
-                                                    ]
-                                                },
-                                                "showWeather": {
-                                                    "type": [
-                                                        "boolean",
-                                                        "null"
-                                                    ]
-                                                },
-                                                "showPrayerTimes": {
-                                                    "type": [
-                                                        "boolean",
-                                                        "null"
-                                                    ]
-                                                },
-                                                "showEvents": {
-                                                    "type": [
-                                                        "boolean",
-                                                        "null"
-                                                    ]
-                                                },
-                                                "useCustomCoords": {
-                                                    "type": [
-                                                        "boolean",
-                                                        "null"
-                                                    ]
-                                                },
-                                                "customLat": {
-                                                    "type": [
-                                                        "number",
-                                                        "null"
-                                                    ]
-                                                },
-                                                "customLon": {
-                                                    "type": [
-                                                        "number",
-                                                        "null"
-                                                    ]
-                                                },
-                                                "muslimCity": {
-                                                    "type": [
-                                                        "string",
-                                                        "null"
-                                                    ]
-                                                },
-                                                "muslimMethod": {
-                                                    "type": [
-                                                        "integer",
-                                                        "null"
-                                                    ]
-                                                },
-                                                "muslimUseCustomCoords": {
-                                                    "type": [
-                                                        "boolean",
-                                                        "null"
-                                                    ]
-                                                },
-                                                "muslimLat": {
-                                                    "type": [
-                                                        "number",
-                                                        "null"
-                                                    ]
-                                                },
-                                                "muslimLon": {
-                                                    "type": [
-                                                        "number",
-                                                        "null"
-                                                    ]
-                                                },
-                                                "prayerLog": {
-                                                    "type": [
-                                                        "object",
-                                                        "null"
-                                                    ],
-                                                    "additionalProperties": {
-                                                        "type": [
-                                                            "object",
-                                                            "null"
-                                                        ],
-                                                        "additionalProperties": {
-                                                            "type": "boolean"
-                                                        }
-                                                    }
-                                                },
-                                                "quranLastPage": {
-                                                    "type": [
-                                                        "integer",
-                                                        "null"
-                                                    ]
-                                                },
-                                                "quranLastJuz": {
-                                                    "type": [
-                                                        "integer",
-                                                        "null"
-                                                    ]
-                                                },
-                                                "quranPageAt": {
-                                                    "type": [
-                                                        "integer",
-                                                        "null"
-                                                    ]
-                                                },
-                                                "quranReciterId": {
-                                                    "type": [
-                                                        "string",
-                                                        "null"
-                                                    ]
-                                                },
-                                                "quranRadioBytes": {
-                                                    "type": [
-                                                        "integer",
-                                                        "null"
-                                                    ]
-                                                },
-                                                "quranRadioSeconds": {
-                                                    "type": [
-                                                        "integer",
-                                                        "null"
-                                                    ]
-                                                },
-                                                "customLinks": {
-                                                    "type": [
-                                                        "array",
-                                                        "null"
-                                                    ],
-                                                    "items": {
-                                                        "type": "object",
-                                                        "properties": {
-                                                            "id": {
-                                                                "type": "string"
-                                                            },
-                                                            "label": {
-                                                                "type": [
-                                                                    "string",
-                                                                    "null"
-                                                                ]
-                                                            },
-                                                            "name": {
-                                                                "type": [
-                                                                    "string",
-                                                                    "null"
-                                                                ]
-                                                            },
-                                                            "title": {
-                                                                "type": [
-                                                                    "string",
-                                                                    "null"
-                                                                ]
-                                                            },
-                                                            "url": {
-                                                                "type": "string"
-                                                            }
-                                                        },
-                                                        "required": [
-                                                            "id",
-                                                            "url"
-                                                        ]
-                                                    }
-                                                }
-                                            }
-                                        }
-                                    },
-                                    "required": [
-                                        "id",
-                                        "name",
-                                        "email",
-                                        "role",
-                                        "is_banned",
-                                        "avatar_url",
-                                        "permissions",
-                                        "effective_permissions",
-                                        "permission_scopes",
-                                        "transit_scope",
-                                        "settings"
-                                    ]
-                                }
-                            }
-                        }
-                    },
-                    "403": {
-                        "description": "",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "message": {
-                                            "type": "string",
-                                            "const": "\u062a\u0645 \u062d\u0638\u0631 \u062d\u0633\u0627\u0628\u0643."
-                                        }
-                                    },
-                                    "required": [
-                                        "message"
-                                    ]
-                                }
-                            }
-                        }
-                    },
-                    "429": {
-                        "description": "Too many requests",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "message": {
-                                            "type": "string",
-                                            "description": "Error overview."
-                                        }
-                                    },
-                                    "required": [
-                                        "message"
-                                    ]
-                                }
-                            }
-                        }
                     }
                 }
             }
@@ -49513,282 +49580,6 @@
             }
         },
         "/v1/admin/navigation": {
-            "get": {
-                "operationId": "v1.admin.navigation.show",
-                "summary": "The site navigation: the sections and tools, their order and grouping",
-                "tags": [
-                    "SiteNavigationAdmin"
-                ],
-                "responses": {
-                    "200": {
-                        "description": "",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "navbarTopCount": {
-                                            "type": "integer"
-                                        },
-                                        "useSeparateNavbarOrder": {
-                                            "type": "boolean"
-                                        },
-                                        "navbarOrder": {
-                                            "type": "array",
-                                            "items": {
-                                                "type": "string"
-                                            }
-                                        },
-                                        "groups": {
-                                            "type": "array",
-                                            "items": {
-                                                "type": "object",
-                                                "properties": {
-                                                    "id": {
-                                                        "type": "string"
-                                                    },
-                                                    "title": {
-                                                        "type": "string"
-                                                    }
-                                                },
-                                                "required": [
-                                                    "id",
-                                                    "title"
-                                                ]
-                                            }
-                                        },
-                                        "items": {
-                                            "type": "array",
-                                            "items": {
-                                                "type": "object",
-                                                "properties": {
-                                                    "id": {
-                                                        "type": "string"
-                                                    },
-                                                    "title": {
-                                                        "type": "string"
-                                                    },
-                                                    "subtitle": {
-                                                        "type": "string"
-                                                    },
-                                                    "text": {
-                                                        "type": "string"
-                                                    },
-                                                    "href": {
-                                                        "type": "string"
-                                                    },
-                                                    "type": {
-                                                        "type": "string"
-                                                    },
-                                                    "target": {
-                                                        "type": "string"
-                                                    },
-                                                    "iconKey": {
-                                                        "type": [
-                                                            "string",
-                                                            "null"
-                                                        ]
-                                                    },
-                                                    "iconUrl": {
-                                                        "type": [
-                                                            "string",
-                                                            "null"
-                                                        ]
-                                                    },
-                                                    "iconUrlDark": {
-                                                        "type": [
-                                                            "string",
-                                                            "null"
-                                                        ]
-                                                    },
-                                                    "image": {
-                                                        "type": [
-                                                            "string",
-                                                            "null"
-                                                        ]
-                                                    },
-                                                    "imageDark": {
-                                                        "type": [
-                                                            "string",
-                                                            "null"
-                                                        ]
-                                                    },
-                                                    "group": {
-                                                        "type": [
-                                                            "string",
-                                                            "null"
-                                                        ]
-                                                    },
-                                                    "groupOrder": {
-                                                        "type": [
-                                                            "integer",
-                                                            "null"
-                                                        ]
-                                                    },
-                                                    "isFlag": {
-                                                        "type": "boolean"
-                                                    },
-                                                    "external": {
-                                                        "type": "boolean"
-                                                    },
-                                                    "isInternal": {
-                                                        "type": "boolean"
-                                                    },
-                                                    "enabled": {
-                                                        "type": "boolean"
-                                                    },
-                                                    "showOnHome": {
-                                                        "type": "boolean"
-                                                    },
-                                                    "showInNavbar": {
-                                                        "type": "boolean"
-                                                    },
-                                                    "surfaces": {
-                                                        "type": "array",
-                                                        "items": {
-                                                            "type": "string"
-                                                        }
-                                                    },
-                                                    "subCategories": {
-                                                        "type": "array",
-                                                        "items": {
-                                                            "type": "object",
-                                                            "properties": {
-                                                                "id": {
-                                                                    "type": "string"
-                                                                },
-                                                                "title": {
-                                                                    "type": "string"
-                                                                },
-                                                                "subtitle": {
-                                                                    "type": "string"
-                                                                },
-                                                                "href": {
-                                                                    "type": "string"
-                                                                },
-                                                                "type": {
-                                                                    "type": "string",
-                                                                    "enum": [
-                                                                        "native",
-                                                                        "web",
-                                                                        "external"
-                                                                    ]
-                                                                },
-                                                                "target": {
-                                                                    "type": "string"
-                                                                },
-                                                                "iconKey": {
-                                                                    "type": [
-                                                                        "string",
-                                                                        "null"
-                                                                    ]
-                                                                },
-                                                                "iconUrl": {
-                                                                    "type": [
-                                                                        "string",
-                                                                        "null"
-                                                                    ]
-                                                                },
-                                                                "iconUrlDark": {
-                                                                    "type": [
-                                                                        "string",
-                                                                        "null"
-                                                                    ]
-                                                                }
-                                                            },
-                                                            "required": [
-                                                                "id",
-                                                                "title",
-                                                                "subtitle",
-                                                                "href",
-                                                                "type",
-                                                                "target",
-                                                                "iconKey",
-                                                                "iconUrl",
-                                                                "iconUrlDark"
-                                                            ]
-                                                        }
-                                                    },
-                                                    "sortOrder": {
-                                                        "type": "integer"
-                                                    },
-                                                    "isCustom": {
-                                                        "type": "boolean"
-                                                    }
-                                                },
-                                                "required": [
-                                                    "id",
-                                                    "title",
-                                                    "subtitle",
-                                                    "text",
-                                                    "href",
-                                                    "type",
-                                                    "target",
-                                                    "iconKey",
-                                                    "iconUrl",
-                                                    "iconUrlDark",
-                                                    "image",
-                                                    "imageDark",
-                                                    "group",
-                                                    "groupOrder",
-                                                    "isFlag",
-                                                    "external",
-                                                    "isInternal",
-                                                    "enabled",
-                                                    "showOnHome",
-                                                    "showInNavbar",
-                                                    "surfaces",
-                                                    "subCategories",
-                                                    "sortOrder",
-                                                    "isCustom"
-                                                ]
-                                            }
-                                        },
-                                        "version": {
-                                            "type": "integer"
-                                        }
-                                    },
-                                    "required": [
-                                        "navbarTopCount",
-                                        "useSeparateNavbarOrder",
-                                        "navbarOrder",
-                                        "groups",
-                                        "items",
-                                        "version"
-                                    ]
-                                }
-                            }
-                        }
-                    },
-                    "429": {
-                        "description": "Too many requests",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "message": {
-                                            "type": "string",
-                                            "description": "Error overview."
-                                        }
-                                    },
-                                    "required": [
-                                        "message"
-                                    ]
-                                }
-                            }
-                        }
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/AuthenticationException"
-                    }
-                },
-                "security": [
-                    {
-                        "bearer": []
-                    }
-                ]
-            },
             "put": {
                 "operationId": "v1.admin.navigation.update",
                 "summary": "Save the navigation (or restore the defaults with `reset` or an empty\n`items`), answering with the saved navigation",
@@ -52849,251 +52640,6 @@
         "/v1/transit/cities/{id}/map-data": {
             "get": {
                 "operationId": "v1.transit.cities.map-data",
-                "tags": [
-                    "Transit"
-                ],
-                "parameters": [
-                    {
-                        "name": "id",
-                        "in": "path",
-                        "required": true,
-                        "schema": {
-                            "type": "string"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "data": {
-                                            "type": "object",
-                                            "properties": {
-                                                "routes": {
-                                                    "type": "object",
-                                                    "properties": {
-                                                        "type": {
-                                                            "type": "string",
-                                                            "const": "FeatureCollection"
-                                                        },
-                                                        "features": {
-                                                            "type": "array",
-                                                            "items": {
-                                                                "type": "object",
-                                                                "properties": {
-                                                                    "type": {
-                                                                        "type": "string",
-                                                                        "const": "Feature"
-                                                                    },
-                                                                    "geometry": {
-                                                                        "type": "object",
-                                                                        "properties": {
-                                                                            "type": {
-                                                                                "type": "string"
-                                                                            },
-                                                                            "coordinates": {
-                                                                                "anyOf": [
-                                                                                    {
-                                                                                        "type": "array",
-                                                                                        "items": {
-                                                                                            "type": "number"
-                                                                                        }
-                                                                                    },
-                                                                                    {
-                                                                                        "type": "array",
-                                                                                        "items": {
-                                                                                            "type": "array",
-                                                                                            "items": {
-                                                                                                "type": "number"
-                                                                                            }
-                                                                                        }
-                                                                                    },
-                                                                                    {
-                                                                                        "type": "array",
-                                                                                        "items": {
-                                                                                            "type": "array",
-                                                                                            "items": {
-                                                                                                "type": "array",
-                                                                                                "items": {
-                                                                                                    "type": "number"
-                                                                                                }
-                                                                                            }
-                                                                                        }
-                                                                                    }
-                                                                                ]
-                                                                            }
-                                                                        },
-                                                                        "required": [
-                                                                            "type",
-                                                                            "coordinates"
-                                                                        ]
-                                                                    },
-                                                                    "properties": {
-                                                                        "type": "object",
-                                                                        "properties": {
-                                                                            "id": {
-                                                                                "type": "string"
-                                                                            },
-                                                                            "nameAr": {
-                                                                                "type": "string"
-                                                                            },
-                                                                            "nameEn": {
-                                                                                "type": [
-                                                                                    "string",
-                                                                                    "null"
-                                                                                ]
-                                                                            },
-                                                                            "colorIndex": {
-                                                                                "type": "integer"
-                                                                            },
-                                                                            "priceOld": {
-                                                                                "type": [
-                                                                                    "integer",
-                                                                                    "null"
-                                                                                ]
-                                                                            },
-                                                                            "priceNew": {
-                                                                                "type": [
-                                                                                    "integer",
-                                                                                    "null"
-                                                                                ]
-                                                                            }
-                                                                        },
-                                                                        "required": [
-                                                                            "id",
-                                                                            "nameAr",
-                                                                            "nameEn",
-                                                                            "colorIndex",
-                                                                            "priceOld",
-                                                                            "priceNew"
-                                                                        ]
-                                                                    }
-                                                                },
-                                                                "required": [
-                                                                    "type",
-                                                                    "geometry",
-                                                                    "properties"
-                                                                ]
-                                                            }
-                                                        }
-                                                    },
-                                                    "required": [
-                                                        "type",
-                                                        "features"
-                                                    ]
-                                                },
-                                                "stops": {
-                                                    "type": "object",
-                                                    "properties": {
-                                                        "type": {
-                                                            "type": "string",
-                                                            "const": "FeatureCollection"
-                                                        },
-                                                        "features": {
-                                                            "type": "array",
-                                                            "items": {
-                                                                "type": "object",
-                                                                "properties": {
-                                                                    "type": {
-                                                                        "type": "string",
-                                                                        "const": "Feature"
-                                                                    },
-                                                                    "geometry": {
-                                                                        "type": "object",
-                                                                        "properties": {
-                                                                            "type": {
-                                                                                "type": "string"
-                                                                            },
-                                                                            "coordinates": {
-                                                                                "type": "array",
-                                                                                "items": {
-                                                                                    "type": "number"
-                                                                                }
-                                                                            }
-                                                                        },
-                                                                        "required": [
-                                                                            "type",
-                                                                            "coordinates"
-                                                                        ]
-                                                                    },
-                                                                    "properties": {
-                                                                        "type": "object",
-                                                                        "properties": {
-                                                                            "id": {
-                                                                                "type": "string"
-                                                                            },
-                                                                            "nameAr": {
-                                                                                "type": "string"
-                                                                            },
-                                                                            "routeIds": {
-                                                                                "type": "array",
-                                                                                "items": {
-                                                                                    "type": "string"
-                                                                                }
-                                                                            }
-                                                                        },
-                                                                        "required": [
-                                                                            "id",
-                                                                            "nameAr"
-                                                                        ]
-                                                                    }
-                                                                },
-                                                                "required": [
-                                                                    "type",
-                                                                    "geometry",
-                                                                    "properties"
-                                                                ]
-                                                            }
-                                                        }
-                                                    },
-                                                    "required": [
-                                                        "type",
-                                                        "features"
-                                                    ]
-                                                }
-                                            },
-                                            "required": [
-                                                "routes",
-                                                "stops"
-                                            ]
-                                        }
-                                    },
-                                    "required": [
-                                        "data"
-                                    ]
-                                }
-                            }
-                        }
-                    },
-                    "429": {
-                        "description": "Too many requests",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "message": {
-                                            "type": "string",
-                                            "description": "Error overview."
-                                        }
-                                    },
-                                    "required": [
-                                        "message"
-                                    ]
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        },
-        "/v1/transit/cities/{id}/map": {
-            "get": {
-                "operationId": "v1.transit.cities.map",
                 "tags": [
                     "Transit"
                 ],

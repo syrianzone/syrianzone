@@ -160,7 +160,7 @@ export default function PhonebookAdminIndex({
         setEntrySaving(true);
         setEntryErrors({});
         const url = editingEntry ? `/api/v1/admin/phonebook/entries/${editingEntry.id}` : '/api/v1/admin/phonebook/entries';
-        void adminWrite('post', url, entryForm, {
+        void adminWrite(editingEntry ? 'put' : 'post', url, entryForm, {
             onSuccess: () => setEntryModalOpen(false),
             onFieldErrors: (errors) => {
                 setEntryErrors(errors);
@@ -175,7 +175,7 @@ export default function PhonebookAdminIndex({
     };
 
     const handleToggleActive = (id: string) => {
-        void adminWrite('post', `/api/v1/admin/phonebook/entries/${id}/toggle`);
+        void adminWrite('patch', `/api/v1/admin/phonebook/entries/${id}/toggle`);
     };
 
     const handleDeleteEntry = async (id: string) => {

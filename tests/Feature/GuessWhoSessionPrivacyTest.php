@@ -54,7 +54,7 @@ test('the custom broadcasting auth signs a slot, not the session id', function (
     $room = privacyRoom();
 
     $response = $this->withHeader('X-Guess-Who-Session-ID', 'secret-session-a')
-        ->postJson('/guesswho/broadcasting/auth', [
+        ->postJson('/api/v1/guesswho/broadcasting/auth', [
             'socket_id' => '1.1',
             'channel_name' => "presence-guesswho.{$room->room_code}",
         ])
@@ -68,13 +68,13 @@ test('state broadcasts carry slots, never session ids', function () {
     Event::fake([GuessWhoStateEvent::class]);
     $room = privacyRoom();
 
-    $this->postJson("/guesswho/room/{$room->room_code}/action", [
+    $this->postJson("/api/v1/guesswho/rooms/{$room->room_code}/actions", [
         'sender_session' => 'secret-session-a', 'action' => 'select_ready', 'payload' => ['id' => $room->character_ids[0]],
     ])->assertOk();
-    $this->postJson("/guesswho/room/{$room->room_code}/action", [
+    $this->postJson("/api/v1/guesswho/rooms/{$room->room_code}/actions", [
         'sender_session' => 'secret-session-b', 'action' => 'select_ready', 'payload' => ['id' => $room->character_ids[1]],
     ])->assertOk();
-    $this->postJson("/guesswho/room/{$room->room_code}/action", [
+    $this->postJson("/api/v1/guesswho/rooms/{$room->room_code}/actions", [
         'sender_session' => 'secret-session-a', 'action' => 'guess', 'payload' => ['character_id' => $room->character_ids[1]],
     ])->assertOk()->assertJsonPath('state.winner', 'player_1');
 
@@ -93,7 +93,7 @@ test('a player cannot change their secret once play has started', function () {
     $room->player_2_character_id = $room->character_ids[1];
     $room->save();
 
-    $this->postJson("/guesswho/room/{$room->room_code}/action", [
+    $this->postJson("/api/v1/guesswho/rooms/{$room->room_code}/actions", [
         'sender_session' => 'secret-session-b', 'action' => 'select_ready', 'payload' => ['id' => $room->character_ids[2]],
     ])->assertStatus(409);
 
@@ -105,7 +105,7 @@ test('a player cannot change their secret once play has started', function () {
 test('a finished game cannot be reopened by selecting again', function () {
     $room = privacyRoom(['status' => 'finished', 'winner_session' => 'secret-session-a']);
 
-    $this->postJson("/guesswho/room/{$room->room_code}/action", [
+    $this->postJson("/api/v1/guesswho/rooms/{$room->room_code}/actions", [
         'sender_session' => 'secret-session-b', 'action' => 'select_ready', 'payload' => ['id' => $room->character_ids[0]],
     ])->assertStatus(409);
 

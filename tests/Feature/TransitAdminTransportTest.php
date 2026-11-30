@@ -57,7 +57,7 @@ it('keeps the POST status alias the dashboard calls', function () {
     $route = transitRoute('route-homs-1', 'homs', ['status' => 'published']);
 
     $this->actingAs(moduleStaff('transit'))
-        ->postJson("/api/v1/admin/routes/{$route->id}/status", ['status' => 'hidden'])
+        ->patchJson("/api/v1/admin/routes/{$route->id}/status", ['status' => 'hidden'])
         ->assertOk();
 
     expect($route->fresh()->status)->toBe('hidden');

@@ -30,19 +30,18 @@ it('returns a created and an updated entry as data', function () {
     expect($id)->not->toBeNull()->and($created->json('meta.message'))->toBe('تم إضافة الرقم بنجاح');
     assertMatchesContract($created, 'POST', '/v1/admin/phonebook/entries');
 
-    $this->actingAs($this->admin)->postJson("/api/v1/admin/phonebook/entries/{$id}", [
+    $this->actingAs($this->admin)->putJson("/api/v1/admin/phonebook/entries/{$id}", [
         'category_id' => 'emergency', 'name_ar' => 'الإسعاف السريع', 'number' => '110',
     ])->assertOk()->assertJsonPath('data.name_ar', 'الإسعاف السريع');
 
-    $toggled = $this->actingAs($this->admin)->postJson("/api/v1/admin/phonebook/entries/{$id}/toggle")->assertOk();
-    // The POST the page sends is the twin of the documented PATCH.
+    $toggled = $this->actingAs($this->admin)->patchJson("/api/v1/admin/phonebook/entries/{$id}/toggle")->assertOk();
     assertMatchesContract($toggled, 'PATCH', '/v1/admin/phonebook/entries/{id}/toggle');
 });
 
 it('returns a toggled entry with its new visibility, and null data for deletes', function () {
     $entry = PhonebookEntry::create(['id' => 'police', 'category_id' => 'emergency', 'name_ar' => 'الشرطة', 'number' => '112', 'is_active' => true, 'order_column' => 1]);
 
-    $this->actingAs($this->admin)->postJson('/api/v1/admin/phonebook/entries/police/toggle')
+    $this->actingAs($this->admin)->patchJson('/api/v1/admin/phonebook/entries/police/toggle')
         ->assertOk()
         ->assertJsonPath('data.is_active', false)
         ->assertJsonPath('meta.message', 'تم إخفاء الرقم بنجاح');
@@ -72,10 +71,10 @@ it('lets an editor save the form unchanged in visibility, but not show or hide t
     PhonebookEntry::create(['id' => 'police', 'category_id' => 'emergency', 'name_ar' => 'الشرطة', 'number' => '112', 'is_active' => true, 'order_column' => 1]);
     $form = ['category_id' => 'emergency', 'name_ar' => 'الشرطة', 'number' => '113'];
 
-    $this->actingAs($editor)->postJson('/api/v1/admin/phonebook/entries/police', [...$form, 'is_active' => true])
+    $this->actingAs($editor)->putJson('/api/v1/admin/phonebook/entries/police', [...$form, 'is_active' => true])
         ->assertOk()->assertJsonPath('data.number', '113');
 
-    $this->actingAs($editor)->postJson('/api/v1/admin/phonebook/entries/police', [...$form, 'is_active' => false])
+    $this->actingAs($editor)->putJson('/api/v1/admin/phonebook/entries/police', [...$form, 'is_active' => false])
         ->assertForbidden();
 
     expect(PhonebookEntry::find('police')->is_active)->toBeTrue();

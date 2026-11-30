@@ -1,6 +1,6 @@
 /**
  * The shape of `auth.user` as `User::toAuthPayload()` shares it (through the
- * Inertia page props and the `/user` endpoint).
+ * Inertia page props and the `/api/v1/user` endpoint).
  *
  * `effective_permissions` is the resolved list (role implications already
  * applied server-side); `permissions` is the raw stored array, which only the

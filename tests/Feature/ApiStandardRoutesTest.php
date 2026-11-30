@@ -8,13 +8,11 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 
 /*
-| Where a canonical and a legacy URL are served by one controller action in
-| routes/api.php, these tests only assert that each URL answers what it should.
-| Payload equality between two URLs is not asserted: they run the same method,
-| so it cannot drift, and an assertion on it would only pin the second mount.
+| Every endpoint answers on one canonical /api/v1 path. The older aliases are
+| gone (no external consumers), and the last test here keeps them gone.
 */
 
-test('transit reads answer on the canonical /api/v1/transit prefix and at the root of /api/v1', function () {
+test('transit reads answer under /api/v1/transit', function () {
     if (DB::connection()->getDriverName() === 'sqlite') {
         DB::connection()->getPdo()->sqliteCreateFunction('ST_AsGeoJSON', fn ($value) => $value, 1);
     }
@@ -24,24 +22,13 @@ test('transit reads answer on the canonical /api/v1/transit prefix and at the ro
     Cache::forget('transit:routes:homs');
     Cache::forget('transit:map-data:homs');
 
-    foreach (['/api/v1/transit/cities', '/api/v1/cities'] as $path) {
-        $this->getJson($path)->assertOk()->assertJsonFragment(['id' => 'homs']);
-    }
-
-    foreach (['/api/v1/transit/cities/homs/routes', '/api/v1/cities/homs/routes'] as $path) {
-        $this->getJson($path)->assertOk();
-    }
-
-    foreach (['/api/v1/transit/cities/homs/map', '/api/v1/transit/cities/homs/map-data', '/api/v1/cities/homs/map-data'] as $path) {
-        $this->getJson($path)->assertOk();
-    }
-
-    foreach (['/api/v1/transit/search?q=', '/api/v1/search?q='] as $path) {
-        $this->getJson($path)->assertOk()->assertJson(['data' => ['routes' => [], 'stops' => []]]);
-    }
+    $this->getJson('/api/v1/transit/cities')->assertOk()->assertJsonFragment(['id' => 'homs']);
+    $this->getJson('/api/v1/transit/cities/homs/routes')->assertOk();
+    $this->getJson('/api/v1/transit/cities/homs/map-data')->assertOk();
+    $this->getJson('/api/v1/transit/search?q=')->assertOk()->assertJson(['data' => ['routes' => [], 'stops' => []]]);
 });
 
-test('canonical /api/v1/transit/pois and legacy /api/v1/geo/poi both validate and serve POI search', function () {
+test('/api/v1/transit/pois validates and serves POI search', function () {
     Http::fake([
         'photon.komoot.io/*' => Http::response([
             'features' => [photonFeature('جامع خالد بن الوليد', 'place_of_worship', 36.71, 34.73)],
@@ -49,21 +36,13 @@ test('canonical /api/v1/transit/pois and legacy /api/v1/geo/poi both validate an
     ]);
 
     $this->getJson('/api/v1/transit/pois?q=ab')->assertStatus(422);
-    $this->getJson('/api/v1/geo/poi?q=ab')->assertStatus(422);
 
-    $canonical = $this->getJson('/api/v1/transit/pois?q=جامع')->assertOk()->json();
-    $legacy = $this->getJson('/api/v1/geo/poi?q=جامع')->assertOk()->json();
-    expect($canonical['data'])->toHaveCount(1)
-        ->and($legacy['data'])->toHaveCount(1);
+    expect($this->getJson('/api/v1/transit/pois?q='.urlencode('جامع'))->assertOk()->json('data'))->toHaveCount(1);
 });
 
-test('canonical /api/v1/search/global and legacy /api/v1/global-search both serve cross-module results', function () {
-    $canonical = $this->getJson('/api/v1/search/global?q=a')->assertOk()->json();
-    $legacy = $this->getJson('/api/v1/global-search?q=a')->assertOk()->json();
-
-    $keys = ['routes', 'places', 'phonebook', 'officials', 'govapps', 'govtcvs'];
-    expect($canonical)->toHaveKeys($keys)
-        ->and($legacy)->toHaveKeys($keys);
+test('/api/v1/search/global serves cross-module results', function () {
+    expect($this->getJson('/api/v1/search/global?q=a')->assertOk()->json())
+        ->toHaveKeys(['routes', 'places', 'phonebook', 'officials', 'govapps', 'govtcvs']);
 });
 
 test('global search returns published government officials by name, alias, and role while hiding drafts', function () {
@@ -96,7 +75,7 @@ test('global search returns published government officials by name, alias, and r
     ]);
 
     // Arabic name search
-    $byName = $this->getJson('/api/v1/global-search?q='.urlencode('رواد'))->assertOk()->json();
+    $byName = $this->getJson('/api/v1/search/global?q='.urlencode('رواد'))->assertOk()->json();
     expect($byName['govtcvs'])->toHaveCount(1)
         ->and($byName['govtcvs'][0]['slug'])->toBe('ahmad-rawwad-ramadan')
         ->and($byName['govtcvs'][0]['roleTitleAr'])->toBe('وزير الاقتصاد والتجارة الخارجية');
@@ -107,12 +86,12 @@ test('global search returns published government officials by name, alias, and r
         ->and($byAlias['govtcvs'][0]['slug'])->toBe('ahmad-rawwad-ramadan');
 
     // Role title search
-    $byRole = $this->getJson('/api/v1/global-search?q='.urlencode('وزير الاقتصاد'))->assertOk()->json();
+    $byRole = $this->getJson('/api/v1/search/global?q='.urlencode('وزير الاقتصاد'))->assertOk()->json();
     expect($byRole['govtcvs'])->toHaveCount(1)
         ->and($byRole['govtcvs'][0]['slug'])->toBe('ahmad-rawwad-ramadan');
 });
 
-test('canonical /api/v1/polls/{idOrSlug}/ballots and /api/v1/polls/{idOrSlug}/leaderboard work alongside legacy poll endpoints', function () {
+test('/api/v1/polls/{idOrSlug}/ballots and /api/v1/polls/{idOrSlug}/leaderboard answer', function () {
     $poll = Poll::create([
         'id' => '00000000-0000-0000-0000-000000000099',
         'title' => 'Standard Poll',
@@ -133,12 +112,10 @@ test('canonical /api/v1/polls/{idOrSlug}/ballots and /api/v1/polls/{idOrSlug}/le
         ->assertJsonPath('message', 'يجب اختيار 3 مرشحين على الأقل.');
 });
 
-test('the atlas answers under /api/v1/atlas and the legacy /api/population/master', function () {
-    foreach (['/api/v1/atlas', '/api/population/master'] as $path) {
-        $this->getJson($path)
-            ->assertOk()
-            ->assertJsonStructure(['groups', 'rainfall_data']);
-    }
+test('the atlas answers under /api/v1/atlas', function () {
+    $this->getJson('/api/v1/atlas')
+        ->assertOk()
+        ->assertJsonStructure(['groups', 'rainfall_data']);
 
     $this->getJson('/api/v1/app-icon?store=invalid')
         ->assertStatus(400)
@@ -176,4 +153,50 @@ test('the account and settings writes answer one verb each', function () {
     $this->actingAs($user)->putJson('/api/v1/account', ['name' => 'x'])->assertStatus(405);
     $this->actingAs($user)->putJson('/api/v1/user/settings', ['settings' => []])->assertStatus(405);
     $this->actingAs($user)->postJson('/api/v1/user/settings', ['settings' => []])->assertStatus(405);
+});
+
+test('the old aliases are gone', function (string $method, string $path) {
+    // Phase 3 of docs/architecture/api-platform-plan.md: one path per endpoint.
+    expect($this->json($method, $path)->getStatusCode())->toBeIn([404, 405]);
+})->with([
+    ['GET', '/api/weather'],
+    ['GET', '/api/prayer-times'],
+    ['GET', '/api/events/today'],
+    ['GET', '/api/feed'],
+    ['GET', '/api/answers'],
+    ['GET', '/api/recipe-of-the-day'],
+    ['GET', '/api/v1/recipe-of-the-day'],
+    ['GET', '/api/app-icon'],
+    ['GET', '/api/contributors'],
+    ['GET', '/api/v1/population/master'],
+    ['GET', '/api/v1/transit/cities/homs/map'],
+    ['PATCH', '/api/v1/transit/studio/routes/1'],
+    ['POST', '/api/v1/auth/google'],
+    ['POST', '/api/v1/compass/share'],
+    ['POST', '/api/v1/admin/users/1/toggle-ban'],
+]);
+
+test('the previous web release\'s paths answer one more release, marked deprecated', function () {
+    // Pages opened before the Phase 3 deploy still call these (ADR-0003).
+    // routes/api-previous-client.php and the `previous_client` blocks in
+    // routes/admin.php and routes/web.php are deleted in the next release;
+    // move these paths to the list above then.
+    if (DB::connection()->getDriverName() === 'sqlite') {
+        DB::connection()->getPdo()->sqliteCreateFunction('ST_AsGeoJSON', fn ($value) => $value, 1);
+    }
+    seedCity('homs', ['name_ar' => 'حمص', 'name_en' => 'Homs']);
+
+    foreach (['/api/v1/cities', '/api/v1/cities/homs/routes', '/api/v1/cities/homs/map-data', '/api/v1/search?q=', '/api/v1/global-search?q=a', '/api/population/master'] as $path) {
+        $this->getJson($path)->assertOk()->assertHeader('Deprecation', 'true');
+    }
+
+    // Same validation and auth as the canonical routes.
+    $this->getJson('/api/v1/stops/nearby')->assertUnprocessable()->assertHeader('Deprecation', 'true');
+    $this->getJson('/api/v1/geo/poi?q=ab')->assertUnprocessable();
+    $this->getJson('/api/v1/studio/routes')->assertUnauthorized();
+    // Shipped mobile builds refresh the account here: null for a guest.
+    $this->getJson('/api/v1/auth/user')->assertOk()->assertHeader('Deprecation', 'true');
+    $this->getJson('/guesswho/room/ZZZZZZ/state?sender_session=x')->assertNotFound()->assertHeader('Deprecation', 'true');
+    $this->postJson('/api/v1/admin/routes/1/status', ['status' => 'hidden'])->assertUnauthorized();
+    $this->postJson('/api/v1/admin/api-tokens/revoke-all/1')->assertUnauthorized();
 });

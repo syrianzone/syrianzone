@@ -88,6 +88,11 @@ them without being asked.
 - **Admin console** — all `/admin/*` pages are Inertia pages wrapped by
   `AdminLayout` (`/admin/users` is the users console; `/superadmin` 301-redirects).
   `/dashboard` is the Personal & Contributor Hub with a workspace switcher to `/admin`.
+- **API changes regenerate their docs** — after changing a route, a rule or a
+  response, regenerate the spec, types and route map, or the tooling tests fail:
+  `UPDATE_OPENAPI=1 vendor/bin/pest tests/Feature/Tooling/OpenApiSpecTest.php`,
+  `npm run api:types`, `UPDATE_ROUTE_MAP=1 vendor/bin/pest tests/Feature/Tooling/RouteMapTest.php`.
+  Every endpoint has one named `/api/v1` path and one verb: move callers, never add an alias.
 - **Do not re-derive permissions in TypeScript** — use `useCan()` (`Lib/useCan.ts`) against
   the server-resolved `effective_permissions`.
 - When you finish a UI change, run the axe sweep and `tsc`; don't claim it works

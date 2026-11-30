@@ -30,7 +30,7 @@ export async function initEcho() {
             enabledTransports: ['ws', 'wss'],
             activityTimeout: 25000,
             pongTimeout: 10000,
-            authEndpoint: '/guesswho/broadcasting/auth',
+            authEndpoint: '/api/v1/guesswho/broadcasting/auth',
             auth: {
                 headers: {
                     'X-Guess-Who-Session-ID': sessionId,

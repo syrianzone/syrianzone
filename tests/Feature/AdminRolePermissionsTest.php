@@ -201,7 +201,7 @@ test('the /user endpoint returns the same payload shape as the page props', func
     $user = moduleStaff('transit');
 
     $this->actingAs($user)
-        ->getJson('/user')
+        ->getJson('/api/v1/user')
         ->assertOk()
         ->assertJsonPath('role', 'user')
         ->assertJsonPath('effective_permissions', PermissionCatalogue::forModule('transit'));

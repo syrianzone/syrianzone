@@ -105,6 +105,7 @@ return Application::configure(basePath: dirname(__DIR__))
             // Session-or-bearer mounts: resolves a Sanctum token where the route
             // does not require auth:sanctum, so the action reads $request->user().
             'api_user'        => \App\Http\Middleware\ResolveApiUser::class,
+            'previous_client' => \App\Http\Middleware\PreviousClientRoute::class,
         ]);
         $middleware->statefulApi();
         $middleware->validateCsrfTokens(except: [
@@ -115,11 +116,12 @@ return Application::configure(basePath: dirname(__DIR__))
             // voter_key) unique index, not by CSRF. Do not add CAPTCHA here
             // without a UX review — it would block legitimate guest voting.
             'api/v1/transit/studio/routes',
-            'api/v1/studio/routes',
             'api/v1/auth/google/token',
-            'api/v1/auth/google',
-            'api/submit',
+            // The previous release's paths (PreviousClientRoute), until it is gone.
+            'api/v1/studio/routes',
             'guesswho/broadcasting/auth',
+            // Echo's presence-channel auth sends only its session header.
+            'api/v1/guesswho/broadcasting/auth',
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {

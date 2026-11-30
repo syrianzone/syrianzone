@@ -152,7 +152,7 @@ test('scoped transit admin cannot edit routes outside scope', function () {
 
     $this->actingAs($user)->putJson('/api/v1/admin/routes/route-aleppo-1', ['name_ar' => 'ممنوع'])
         ->assertForbidden();
-    $this->actingAs($user)->postJson('/api/v1/admin/routes/route-aleppo-1/status', ['status' => 'hidden'])
+    $this->actingAs($user)->patchJson('/api/v1/admin/routes/route-aleppo-1/status', ['status' => 'hidden'])
         ->assertForbidden();
 
     $this->assertDatabaseHas('routes', [
@@ -170,7 +170,7 @@ test('scoped transit admin can edit routes inside scope', function () {
 
     $this->actingAs($user)->putJson('/api/v1/admin/routes/route-homs-1', ['name_ar' => 'خط محدث'])
         ->assertOk();
-    $this->actingAs($user)->postJson('/api/v1/admin/routes/route-homs-1/status', ['status' => 'hidden'])
+    $this->actingAs($user)->patchJson('/api/v1/admin/routes/route-homs-1/status', ['status' => 'hidden'])
         ->assertOk();
 
     $this->assertDatabaseHas('routes', [
@@ -315,11 +315,11 @@ test('scoped staff cannot submit studio drafts outside their governorates', func
     ];
 
     $this->actingAs(capabilityUser(['transit.review_drafts'], ['homs']))
-        ->postJson('/api/v1/studio/routes', $payload)
+        ->postJson('/api/v1/transit/studio/routes', $payload)
         ->assertForbidden();
 
     $this->actingAs(capabilityUser(['transit.review_drafts'], ['homs']))
-        ->postJson('/api/v1/studio/routes', array_merge($payload, ['city_id' => 'homs']))
+        ->postJson('/api/v1/transit/studio/routes', array_merge($payload, ['city_id' => 'homs']))
         ->assertCreated();
 });
 
@@ -332,10 +332,10 @@ test('studio submissions stay open to anonymous and regular users', function () 
         'geojson' => scopeLineGeojson(),
     ];
 
-    $this->postJson('/api/v1/studio/routes', $payload)->assertCreated();
+    $this->postJson('/api/v1/transit/studio/routes', $payload)->assertCreated();
 
     $this->actingAs(User::factory()->create(['role' => 'user', 'permissions' => []]))
-        ->postJson('/api/v1/studio/routes', $payload)
+        ->postJson('/api/v1/transit/studio/routes', $payload)
         ->assertCreated();
 });
 
@@ -348,9 +348,9 @@ test('scoped staff cannot open out-of-scope drafts or routes in studio', functio
     $outsideDraft = transitDraft('aleppo');
     $outsideRoute = transitRoute('route-aleppo-1', 'aleppo');
 
-    $this->actingAs($user)->getJson("/api/v1/studio/routes/{$ownDraft->id}")->assertOk();
-    $this->actingAs($user)->getJson("/api/v1/studio/routes/{$outsideDraft->id}")->assertForbidden();
-    $this->actingAs($user)->getJson("/api/v1/studio/routes/{$outsideRoute->id}/from-route")->assertForbidden();
+    $this->actingAs($user)->getJson("/api/v1/transit/studio/routes/{$ownDraft->id}")->assertOk();
+    $this->actingAs($user)->getJson("/api/v1/transit/studio/routes/{$outsideDraft->id}")->assertForbidden();
+    $this->actingAs($user)->getJson("/api/v1/transit/studio/routes/{$outsideRoute->id}/from-route")->assertForbidden();
 });
 
 test('updating user permissions via admin API preserves unknown capabilities like wildcard', function () {

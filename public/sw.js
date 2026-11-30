@@ -4,8 +4,8 @@
 // signed-in route is not covered by the no-cache list. Keep the path literals
 // inside these constants so the test can read them.
 const CACHE_NAME = 'syrian-zone-cache-v4';
-// v5: drops cached API bodies in the pre-envelope shapes (bare Transit lists).
-const RUNTIME_CACHE = 'syrian-zone-runtime-v5';
+// v6: drops cached bodies of the removed /api/* and /api/v1 alias paths.
+const RUNTIME_CACHE = 'syrian-zone-runtime-v6';
 
 // Public pages precached so an offline visit still opens the shell.
 const PRECACHE_PAGES = [
@@ -44,21 +44,14 @@ const IMMUTABLE_PATH_PREFIXES = [
 
 // Public GET API endpoints that should work offline with stale-while-revalidate
 const OFFLINE_API_PATHS = [
-    '/api/prayer-times',
     '/api/v1/prayer-times',
     '/api/v1/quran-bookmarks',
-    '/api/weather',
     '/api/v1/weather',
-    '/api/events/today',
     '/api/v1/events/today',
-    '/api/recipe-of-the-day',
     '/api/v1/recipes/today',
-    '/api/feed',
     '/api/v1/feed',
-    // what the web client actually requests (Board/_lib/sources.ts,
-    // Transit/admin + Components/GlobalSearch), not only the canonical mounts
-    '/api/v1/cities',
-    '/api/v1/global-search',
+    '/api/v1/transit/cities',
+    '/api/v1/search/global',
     '/api/v1/places',
     '/api/v1/places/map',
     '/api/v1/hotels/map',
@@ -67,8 +60,8 @@ const OFFLINE_API_PATHS = [
 // Generated bundle files the client reads, cached the same way.
 const OFFLINE_BUILD_PATHS = ['/build/manifest.json'];
 
-// Transit city routes & GeoJSON map data (/api/v1/cities/{id}/routes | map-data)
-const OFFLINE_API_PATTERNS = [/^\/api\/v1\/cities\/[^/]+\/(routes|map-data)$/];
+// Transit city routes & GeoJSON map data (/api/v1/transit/cities/{id}/routes | map-data)
+const OFFLINE_API_PATTERNS = [/^\/api\/v1\/transit\/cities\/[^/]+\/(routes|map-data)$/];
 
 // Signed-in and admin areas, never cached.
 const NO_CACHE_PREFIXES = [
@@ -77,7 +70,7 @@ const NO_CACHE_PREFIXES = [
     '/transit/admin',
     '/api/v1/admin',
     '/auth/',
-    '/user',
+    '/api/v1/user',
     '/mcp',
     '/dashboard',
 ];

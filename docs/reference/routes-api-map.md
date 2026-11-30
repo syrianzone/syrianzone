@@ -1,164 +1,811 @@
 # Routes & API Map
 
-Generated from `routes/web.php`, `routes/api.php`, `routes/ai.php`, and the modular route files:
-- Public APIs: `routes/api-bootstrap.php` (`/api/v1/bootstrap`), `routes/api-public-civic.php` (public read-only civic datasets), `routes/api-civic-crud.php` (public read-only crossings, sites, house members)
-- Admin console & pages: `routes/admin-console.php` (`/admin`, `/admin/polls`), `routes/admin-users.php` (`/admin/users` + users CRUD API), `routes/admin-civic-pages.php` (`/admin/crossings`, `/admin/sites`, `/admin/house`)
-- Admin APIs: `routes/admin.php` (the `api` middleware group: Bearer tokens without CSRF, browser sessions with it; today `/api/v1/admin/{crossings,sites,house/members}`, `/api/v1/admin/govtcvs/*` and `/api/v1/admin/promises/*`) and `routes/web.php` (the module admin JSON still under `/api/v1/admin/*`, moving to `routes/admin.php` module by module)
+Generated from the registered routes by `tests/Feature/Tooling/RouteMapTest.php`; do not edit by hand.
+Regenerate with `UPDATE_ROUTE_MAP=1 vendor/bin/pest tests/Feature/Tooling/RouteMapTest.php`.
 
-Grouped by feature area, matching the module docs.
+Request and response shapes live in [api.md](api.md) and the generated [openapi.json](openapi.json).
 
-> [!TIP]
-> For detailed request/response schemas, query parameters, rate limits, error envelopes, and the full canonical-to-legacy alias map, see the **[Central API Reference (`docs/reference/api.md`)](api.md)**.
+## API: /api
 
-Modules served under more than one prefix (transit admin, polls admin, asset manager, Guess Who, transit API/studio, Compass shares, the public widgets) are written **once** in the route files as a closure and mounted at each prefix, with the mount carrying the prefix, the route-name prefix and any per-prefix difference (an extra route, a different segment, a legacy-only throttle). Adding a route to either URL therefore means editing one place.
+| Method | Path | Name | Handler | Guards |
+|---|---|---|---|---|
+| GET | `/api/metrics` | `metrics.scrape` | MetricsController@index | `throttle:10,1` |
+| GET | `/api/population/env-report` |  | PopulationAtlasController@getEnvironmentalDetails | `previous_client`, `throttle:60,1` |
+| GET | `/api/population/master` |  | PopulationAtlasController@getData | `previous_client`, `throttle:60,1` |
 
-## Public web pages (`web.php`)
+## API: /api/v1/account
 
-### Core / meta
-| Method | Path | Handler |
-|---|---|---|
-| GET | `/` | HomeController@index — customizable links portal |
-| GET | `/healthcheck` | closure → "OK" |
-| GET | `/sitemap.xml` | SitemapController@index (DB-driven, 1h cache) |
-| GET | `/up` | Laravel health endpoint |
+| Method | Path | Name | Handler | Guards |
+|---|---|---|---|---|
+| DELETE | `/api/v1/account` | `api.v1.account.destroy` | DashboardController@deleteAccount | `auth:sanctum` |
+| PATCH | `/api/v1/account` | `api.v1.account.update` | DashboardController@updateAccount | `auth:sanctum` |
+| POST | `/api/v1/account/avatar` | `api.v1.account.avatar.store` | DashboardController@updateAvatar | `auth:sanctum`, `throttle:10,1` |
 
-### Polls / Tier list
-- `GET /polls`, `GET /polls/{slug}`, `GET /polls/{slug}/leaderboard`
-- `GET /tierlist`, `GET /tierlist/leaderboard`
+## API: /api/v1/answers
 
-### Promises tracker (عداد الوعود)
-- `GET /promises` (list) · `GET /promises/{number}` (detail, numeric) · `GET /promises/suggest`
-- Canonical JSON API (`/api/v1/promises/*`, in `api.php`): `POST /promises` (suggest, signed in), `GET /promises/speakers`, `POST /promises/{number}/reports`, `POST /promises/{number}/vote`
+| Method | Path | Name | Handler | Guards |
+|---|---|---|---|---|
+| GET | `/api/v1/answers` | `api.v1.answers.index` | AnswersController@index | `throttle:60,1` |
 
-### Directories & data pages
-- `GET /syofficial`, `/phonebook`, `/govapps`, `/atlas` (canonical; `/population` 301-redirects to `/atlas`)
-- Inertia closures: `/priorities`, `/roznama`, `/shawarma`, `/justice`, `/crossings`, `/stats`, `/privacy`, `/terms`
-- CompassController: `/compass`, `/compass/stats` (public anonymous aggregate), `/compass/s/{shareId}` (shared result card)
-- AboutController: `/about` (fetches the repo's GitHub contributors, bots excluded, cached 1h)
-- ExternalDataController: `/syid`, `/syrian-contributors`, `/sites`, `/house`, `/alignment` (`/party` 301-redirects to `/`)
+## API: /api/v1/app-icon
 
-### Guess Who
-- Pages: `GET /guesswho` · `GET /guesswho/room/{roomCode}`
-- Canonical JSON API (`/api/v1/guesswho/*`): `POST /rooms` (10/min) · `POST /rooms/{roomCode}/join` (30/min) · `POST /rooms/{roomCode}/actions` (120/min) · `GET /rooms/{roomCode}/state` (60/min) · `POST /broadcasting/auth` (30/min)
-- Legacy JSON aliases (`/guesswho/*`): `POST /guesswho/rooms`, `POST /guesswho/room/{roomCode}/join`, `POST /guesswho/room/{roomCode}/action`, `GET /guesswho/room/{roomCode}/state`, `POST /guesswho/broadcasting/auth`
+| Method | Path | Name | Handler | Guards |
+|---|---|---|---|---|
+| GET | `/api/v1/app-icon` | `api.v1.app-icon.show` | AppIconController@show | `throttle:60,1` |
 
-### Games
-- `GET /games` · `GET /games/2048` · `GET /games/solitare` · `GET /games/tarneeb` · `GET /games/trix` (Inertia closures; records are device-local, no API)
+## API: /api/v1/atlas
 
-### Muslim Corner
-- `GET /muslim` (hub) · `GET /muslim/prayer` · `GET /muslim/quran` · `GET /muslim/radio` (Inertia closures; old `/muslim?tab=` links 301 to the matching sub-page)
-- Quran bookmarks API: `GET`/`POST /api/v1/quran-bookmarks`, `DELETE /api/v1/quran-bookmarks/{surah}/{ayah}` (auth)
-- Radio data usage: canonical `POST /api/v1/user/radio-usage`, `DELETE /api/v1/user/radio-usage` (legacy `POST /api/user/radio-usage`, `POST /api/user/radio-usage/clear`)
+| Method | Path | Name | Handler | Guards |
+|---|---|---|---|---|
+| GET | `/api/v1/atlas/environment` | `api.v1.atlas.environment` | PopulationAtlasController@getEnvironmentalDetails | `throttle:60,1` |
+| GET | `/api/v1/atlas` | `api.v1.atlas.index` | PopulationAtlasController@getData | `throttle:60,1` |
 
-### Transit
-- `GET /transit` (closure; cached cities with `ST_AsGeoJSON`)
-- `GET /transit/city/{id}` → `Transit/city/[id]/Index`
-- Old map URLs 301-redirect · `GET /transit/studio` · `GET /admin/transit` & `GET /transit/admin` (`transit_admin:any`)
+## API: /api/v1/auth
 
-### Mishwar (hidden places)
-- `GET /mishwar` (old `/places` → 301)
-- `GET /board` → Board dashboard (guest mode via localStorage)
+| Method | Path | Name | Handler | Guards |
+|---|---|---|---|---|
+| GET | `/api/v1/auth/user` |  | AuthController@user | `previous_client`, `api_user`, `throttle:60,1` |
+| POST | `/api/v1/auth/google/token` | `api.v1.auth.google.token` | AuthController@googleToken | `throttle:20,1` |
+| POST | `/api/v1/auth/logout-devices` | `api.v1.auth.logout-devices` | AuthController@apiLogoutAllDevices | `auth:sanctum`, `throttle:10,1` |
+| POST | `/api/v1/auth/logout` | `api.v1.auth.logout` | AuthController@apiLogout | `auth:sanctum`, `throttle:30,1` |
+| POST | `/api/v1/auth/token/refresh` | `api.v1.auth.token.refresh` | AuthController@refreshToken | `auth:sanctum`, `throttle:10,1` |
 
-### Auth & dashboard
-- Web OAuth & session: `GET /user`, `GET /auth/google` + `GET /auth/google/callback`, `POST /logout`
-- Cross-platform mobile token OAuth (`api.php`): `POST /api/v1/auth/google/token` (alias `POST /api/v1/auth/google`), `GET /api/v1/auth/user`, `POST /api/v1/auth/logout`, `POST /api/v1/auth/logout-devices`, `POST /api/v1/auth/token/refresh`
-- User settings: canonical `PATCH|PUT|POST /api/v1/user/settings` (legacy `POST /api/user/settings`)
-- `GET /dev/impersonate/{role}` (dev only)
+## API: /api/v1/board
 
-## Authenticated (`web.php` & `api.php`)
+| Method | Path | Name | Handler | Guards |
+|---|---|---|---|---|
+| GET | `/api/v1/board` | `api.v1.board.show` | BoardController@show | `auth:sanctum`, `throttle:60,1` |
+| PUT | `/api/v1/board` | `api.v1.board.update` | BoardController@update | `auth:sanctum`, `throttle:60,1` |
 
-- Dashboard (`web.php`): `GET /dashboard`
-- Admin console (`routes/admin-console.php`, `routes/admin-users.php`, `routes/admin-civic-pages.php`, `routes/web.php`):
-  - `GET /admin` (`AdminOverviewController@index`) · `GET /admin/polls` (`AdminOverviewController@polls`, `polls_admin:any`)
-  - `GET /admin/users` (`UsersAdminController@index`, `users_admin:users.ban`; `/superadmin` and `/superadmin/{any}` 301-redirect to `/admin/users`)
-  - `GET /admin/crossings`, `GET /admin/sites`, `GET /admin/house` (`CivicAdminPagesController`, `superadmin`)
-  - `GET /admin/suggestions` + `GET /api/v1/admin/suggestions/overview` (`IncomingSuggestionsAdminController`, capability-scoped)
-- Legacy account aliases (`web.php`): `/api/user`, `POST /api/account/update|avatar|delete`, `POST /api/user/settings`, `POST /api/user/radio-usage(/clear)`
-- Superadmin (`web.php`):
-  - Revoke every agent token of a user: `DELETE /api/v1/admin/users/{userId}/api-tokens` (legacy `POST /api/v1/admin/api-tokens/revoke-all/{userId}`) — the only route in the `superadmin` group.
-- Site-wide settings (`web.php`, `site_admin` group, capability per route):
-  - Asset explorer (`assets_admin:assets.manage`): `/admin/assets` + `GET /api/v1/admin/assets/list`, `POST /api/v1/admin/assets/upload`, `DELETE /api/v1/admin/assets/delete`
-  - Site navigation & icon catalog (`site.navigation`): `/admin/navigation` + `GET|PUT /api/v1/admin/navigation`
-  - Homepage popup (`site.popup`): `/admin/site-popup` + `GET|PUT /api/v1/admin/site-popup`
-- Agent API tokens (`web.php`, `agent_tokens` middleware: any capability holder, own tokens only; superadmins manage all; bearer-token callers refused): `/admin/api-tokens` + `POST /api/v1/admin/api-tokens`, `DELETE /api/v1/admin/api-tokens/{id}`
+## API: /api/v1/bootstrap
 
-### Admin moderation panels (capability-gated)
+| Method | Path | Name | Handler | Guards |
+|---|---|---|---|---|
+| GET | `/api/v1/bootstrap` | `api.v1.bootstrap.show` | BootstrapController@show | `throttle:60,1` |
 
-Every panel below is gated by a single per-route capability, not by module membership. `ModuleCapabilityGuard` (in `app/Http/Middleware/`) denies any route inside these groups that does not name a capability, so a capability such as `phonebook.reorder` no longer implies `phonebook.delete`. Page shells and read-only indexes are tagged `any`, meaning "any one capability in this module". Adding a route to one of these groups therefore requires choosing its capability; `ModuleCapabilityRoutesTest` fails the build if one is missing, is not a real capability, is used on the wrong module's middleware, or if `any` appears on a mutating route.
+## API: /api/v1/cities
 
-| Area | Pages | API |
-|---|---|---|
-| Admin Console | `/admin` (`AdminOverviewController@index`), `/admin/suggestions` | `GET /api/v1/admin/suggestions/overview` (capability-scoped) |
-| Polls | `/admin/polls` (`polls_admin:any`, `routes/admin-console.php`) | `/api/v1/admin/polls*` (writes, `routes/admin.php`); public reads and ballots `/api/v1/polls*` |
-| Places | `/admin/places` (`places_admin:any`) | `/api/v1/admin/places*`, `/api/v1/admin/place-photos*` and `/api/v1/admin/place-reports*` (`routes/admin.php`) |
-| Transit | `/admin/transit`, `/transit/admin` (`transit_admin:any`) | `/api/v1/admin/route-drafts*`, `/api/v1/admin/routes*` (`routes/admin.php`) |
-| Guess Who | `/admin/guesswho` (`guesswho_admin:guesswho.manage`) | `/api/v1/admin/guesswho/categories*`, `/api/v1/admin/guesswho/characters*` |
-| Site navigation | `/admin/navigation` (`site_admin:site.navigation`) | `GET\|PUT /api/v1/admin/navigation` |
-| Site popup | `/admin/site-popup` (`site_admin:site.popup`) | `GET\|PUT /api/v1/admin/site-popup` |
-| SyOfficial | `/admin/syofficial` (`syofficial_admin:any`) | `/api/v1/admin/syofficial/categories*`, `/api/v1/admin/syofficial/entities*` |
-| Gov apps | `/admin/govapps` (`govapps_admin:any`) | `/api/v1/admin/govapps*` |
-| Phonebook | `/admin/phonebook` (`phonebook_admin:any`) | `/api/v1/admin/phonebook/categories*`, `/api/v1/admin/phonebook/entries*` |
-| Compass | `/admin/compass*` (`compass_admin:compass.*`) | `/api/v1/admin/compass/figures*`, `/api/v1/admin/compass/personas*` |
-| Users & Permissions | `/admin/users` (`users_admin:users.ban`, `routes/admin-users.php`; `/superadmin*` → 301) | `PATCH /api/v1/admin/users/{id}/ban` (`users.ban`), `POST /api/v1/admin/users`, `PUT\|DELETE /api/v1/admin/users/{id}`, `POST /api/v1/admin/users/{id}/restore` (`superadmin`) |
-| Civic Datasets | `/admin/crossings`, `/admin/sites`, `/admin/house` (`superadmin`, `routes/admin-civic-pages.php`) | `GET\|POST\|PUT\|PATCH\|DELETE /api/v1/admin/{crossings,sites,house/members}` (`superadmin`, `routes/admin.php`) |
-| Promises | `/admin/promises`, `/admin/promises/{id}/edit`, `/admin/promises/review`, `/admin/promises/speakers`, `/admin/promises/sectors` (`promises_admin:<capability>`) | `/api/v1/admin/promises*` |
+| Method | Path | Name | Handler | Guards |
+|---|---|---|---|---|
+| GET | `/api/v1/cities/{id}/map-data` |  | TransitController@getMapData | `previous_client`, `throttle:60,1` |
+| GET | `/api/v1/cities/{id}/routes` |  | TransitController@getRoutes | `previous_client`, `throttle:60,1` |
+| GET | `/api/v1/cities` |  | TransitController@getCities | `previous_client`, `throttle:60,1` |
 
-### Agent / MCP surface (`routes/ai.php`, no session, no CSRF)
+## API: /api/v1/compass
 
-| Route | Auth | Notes |
-|---|---|---|
-| `POST\|GET\|DELETE /mcp/admin` | `auth:sanctum` + `RequireApiToken` + `throttle:mcp` | Only registered when `MCP_ENABLED=true`; session cookies and mobile user tokens (any token carrying the `mobile` ability) are refused. Effective permission = user's live permission AND token abilities. See [modules/agent-mcp.md](../modules/agent-mcp.md) |
-| `POST\|GET\|DELETE /mcp/public` | Public + `throttle:public-api` | Only registered when `MCP_ENABLED=true`; strictly read-only, zero-PII public civic MCP server (`PublicServer`, 8 tools + `syrianzone://catalog/modules` resource). See [modules/agent-mcp.md](../modules/agent-mcp.md) |
+| Method | Path | Name | Handler | Guards |
+|---|---|---|---|---|
+| DELETE | `/api/v1/compass/results/{id}` | `api.v1.compass.results.destroy` | CompassResultController@destroy | `auth:sanctum`, `throttle:60,1` |
+| DELETE | `/api/v1/compass/results` | `api.v1.compass.results.destroy-all` | CompassResultController@destroyAll | `auth:sanctum`, `throttle:60,1` |
+| DELETE | `/api/v1/compass/stats` | `api.v1.compass.stats.destroy` | CompassStatsController@destroy | `throttle:30,1` |
+| GET | `/api/v1/compass/config` | `api.v1.compass.config` | CompassPublicApiController@config | `throttle:public-api` |
+| GET | `/api/v1/compass/results` | `api.v1.compass.results.index` | CompassResultController@index | `auth:sanctum`, `throttle:60,1` |
+| GET | `/api/v1/compass/shares/{shareId}` | `api.v1.compass.shares.show` | CompassShareController@show | `throttle:30,1` |
+| GET | `/api/v1/compass/stats` | `api.v1.compass.stats.index` | CompassPublicApiController@stats | `throttle:public-api` |
+| POST | `/api/v1/compass/results` | `api.v1.compass.results.store` | CompassResultController@store | `auth:sanctum`, `throttle:60,1`, `throttle:20,1,compass-results` |
+| POST | `/api/v1/compass/shares` | `api.v1.compass.shares.store` | CompassShareController@store | `throttle:30,1` |
+| POST | `/api/v1/compass/stats` | `api.v1.compass.stats.store` | CompassStatsController@store | `throttle:30,1`, `throttle:compass-stats` |
 
-## JSON API (`api.php` — Canonical `/api/v1/*` + Legacy Aliases)
+## API: /api/v1/contributors
 
-See **[docs/reference/api.md](api.md)** for full payload schemas and parameter tables.
+| Method | Path | Name | Handler | Guards |
+|---|---|---|---|---|
+| GET | `/api/v1/contributors/{contributor}` | `api.v1.contributors.show` | ContributorController@show | `throttle:60,1` |
+| GET | `/api/v1/contributors` | `api.v1.contributors.index` | ContributorController@index | `throttle:60,1` |
 
-- **Auth (`/api/v1/auth/*`)**:
-  - `POST /api/v1/auth/google/token` (alias `POST /api/v1/auth/google`)
-  - `GET /api/v1/auth/user`, `POST /api/v1/auth/logout`, `POST /api/v1/auth/logout-devices`, `POST /api/v1/auth/token/refresh`
-- **Account, Preferences, Board & Bookmarks (`auth:sanctum`)**:
-  - Account: `GET /api/v1/user`, `PATCH|PUT /api/v1/account`, `POST /api/v1/account/avatar` (10/min), `DELETE /api/v1/account`
-  - User settings & radio usage: `PATCH|PUT|POST /api/v1/user/settings` (60/min), `POST /api/v1/user/radio-usage` (60/min), `DELETE /api/v1/user/radio-usage` (10/min)
-  - Board sync: `GET|PUT /api/v1/board` (60/min)
-  - Quran bookmarks: `GET|POST /api/v1/quran-bookmarks`, `DELETE /api/v1/quran-bookmarks/{surah}/{ayah}` (60/min)
-- **Bootstrap, Navigation & Icon Catalog (`/api/v1/bootstrap`, `/api/v1/navigation`)**:
-  - `GET /api/v1/bootstrap` (`routes/api-bootstrap.php`, ETag/304, `navigation`, `popup`, `themes`, `reference`, `datasetVersions`)
-  - `GET /api/v1/navigation` (optional `?surface=home|navbar|mobile_menubar` & `?include_disabled=1`)
-- **Public Read-Only Civic Datasets (`routes/api-public-civic.php` & `routes/api-civic-crud.php`, `throttle:public-api`)**:
-  - `GET /api/v1/phonebook`, `GET /api/v1/syofficial`, `GET /api/v1/govapps[/{id}]`, `GET /api/v1/wildlife[/{slug}]`
-  - `GET /api/v1/promises`, `GET /api/v1/promises/options`, `GET /api/v1/promises/{number}`
-  - `GET /api/v1/ministries[/{slug}]`, `GET /api/v1/governorates[/{id}]`, `GET /api/v1/compass/stats`, `GET /api/v1/compass/config`
-  - `GET /api/v1/crossings[/{slug}]`, `GET /api/v1/sites[/{slug}]`, `GET /api/v1/house/members[/{member_number}]`
-- **Search**:
-  - `GET /api/v1/search/global` (legacy `GET /api/v1/global-search`)
-  - `GET /api/v1/transit/search` (legacy `GET /api/v1/search`)
-  - `GET /api/v1/transit/pois` (legacy `GET /api/v1/geo/poi`)
-  - `GET /api/v1/places`, `GET /api/v1/places/geocode`
-- **Transit (`/api/v1/transit/*`)**:
-  - `GET /api/v1/transit/cities` (legacy `/api/v1/cities`)
-  - `GET /api/v1/transit/cities/{id}/routes` (legacy `/api/v1/cities/{id}/routes`)
-  - `GET /api/v1/transit/cities/{id}/map` & `/map-data` (legacy `/api/v1/cities/{id}/map-data`)
-  - `GET /api/v1/transit/stops/nearby` (legacy `/api/v1/stops/nearby`)
-  - `GET /api/v1/transit/search` (legacy `/api/v1/search`)
-  - `GET /api/v1/transit/pois` (legacy `/api/v1/geo/poi`)
-  - Transit Studio: `GET|POST /api/v1/transit/studio/routes`, `GET|PUT|PATCH|DELETE /api/v1/transit/studio/routes/{id}`, `GET .../from-route` (legacy `/api/v1/studio/routes*`)
-- **Polls & Voting (`/api/v1/polls/*`)**:
-  - `GET /api/v1/polls`, `GET /api/v1/polls/{idOrSlug}`, `GET .../candidates`, `GET .../scores`, `GET .../ballots`, `GET .../leaderboard`
-  - `POST /api/v1/polls/{idOrSlug}/ballots`
-- **Places & Hotels (`/api/v1/places/*`, `/api/v1/my/*`, `/api/v1/hotels/*`)**:
-  - Public reads: `GET /api/v1/places`, `/places/map`, `/places/nearby`, `/places/geocode`, `/places/photos`, `/places/{id}`, `/guides`
-  - Authenticated writes & saves (`auth:sanctum`): `POST /api/v1/places`, `GET /api/v1/my/places`, `PATCH /api/v1/my/places/{id}`, `PATCH .../location`, `POST .../photos`, `POST .../resubmit`, `DELETE /api/v1/my/places/{id}`, `DELETE|POST /api/v1/my/place-photos/{id}(/rotate)`, `GET /api/v1/my/saves`, `POST|DELETE /api/v1/places/{id}/save`
-  - Hotels: `GET /api/v1/hotels`, `/hotels/map`, `/hotels/{id}`
-- **Compass (`/api/v1/compass/*`)**:
-  - `GET|POST|DELETE /api/v1/compass/results[/{id}]`, `POST|GET /api/v1/compass/shares[/{shareId}]` (legacy `/share`), `POST|DELETE /api/v1/compass/stats`
-- **Promises tracker (`/api/v1/promises/*`)**:
-  - `POST /api/v1/promises` (suggest a promise, `auth:sanctum`, `10/60min`), `GET /api/v1/promises/speakers` (`public-api`), `POST /api/v1/promises/{number}/reports` (`auth:sanctum`, `20/60min`), `POST /api/v1/promises/{number}/vote` (`promise-voting`)
-  - Admin: `/api/v1/admin/promises*`, `/api/v1/admin/promises/sectors*`, `/api/v1/admin/promises/speakers*`, `/api/v1/admin/promises/reports/*` (one capability per route)
-- **Atlas, Contributors, Widgets & Utilities (`/api/v1/*` + legacy `/api/*`)**:
-  - `GET /api/v1/atlas`, `GET /api/v1/atlas/environment` (legacy `/api/population/master`, `/api/population/env-report`)
-  - `GET /api/v1/contributors[/{contributor}]` (legacy `/api/contributors*`)
-  - `GET /api/v1/weather`, `/prayer-times`, `/events/today`, `/recipes/today` (legacy `/recipe-of-the-day`), `/feed`, `/answers`, `/metrics`, `/app-icon`
+## API: /api/v1/crossings
 
-## Broadcasting channels (`channels.php`)
-Private/presence channels for Guess Who room state.
+| Method | Path | Name | Handler | Guards |
+|---|---|---|---|---|
+| GET | `/api/v1/crossings/{slug}` | `api.v1.crossings.show` | CrossingApiController@show | `throttle:public-api` |
+| GET | `/api/v1/crossings` | `api.v1.crossings.index` | CrossingApiController@index | `throttle:public-api` |
+
+## API: /api/v1/events
+
+| Method | Path | Name | Handler | Guards |
+|---|---|---|---|---|
+| GET | `/api/v1/events/today` | `api.v1.events.today` | EventsController@today | `throttle:60,1` |
+
+## API: /api/v1/fakenews
+
+| Method | Path | Name | Handler | Guards |
+|---|---|---|---|---|
+| GET | `/api/v1/fakenews/stats` | `api.v1.fakenews.stats` | FakeNewsTestController@stats |  |
+| POST | `/api/v1/fakenews/answer` | `api.v1.fakenews.answer` | FakeNewsTestController@recordAnswer | `throttle:120,1` |
+| POST | `/api/v1/fakenews/result` | `api.v1.fakenews.result` | FakeNewsTestController@recordResult | `throttle:30,1` |
+
+## API: /api/v1/feed
+
+| Method | Path | Name | Handler | Guards |
+|---|---|---|---|---|
+| GET | `/api/v1/feed` | `api.v1.feed.show` | FeedController@show | `throttle:60,1` |
+
+## API: /api/v1/geo
+
+| Method | Path | Name | Handler | Guards |
+|---|---|---|---|---|
+| GET | `/api/v1/geo/poi` |  | PoiSearchController@search | `previous_client`, `throttle:60,1` |
+
+## API: /api/v1/global-search
+
+| Method | Path | Name | Handler | Guards |
+|---|---|---|---|---|
+| GET | `/api/v1/global-search` |  | GlobalSearchController@search | `previous_client`, `throttle:60,1` |
+
+## API: /api/v1/govapps
+
+| Method | Path | Name | Handler | Guards |
+|---|---|---|---|---|
+| GET | `/api/v1/govapps/{id}` | `api.v1.govapps.show` | GovAppsApiController@show | `throttle:public-api` |
+| GET | `/api/v1/govapps` | `api.v1.govapps.index` | GovAppsApiController@index | `throttle:public-api` |
+
+## API: /api/v1/governorates
+
+| Method | Path | Name | Handler | Guards |
+|---|---|---|---|---|
+| GET | `/api/v1/governorates/{id}` | `api.v1.governorates.show` | GovernoratesApiController@show | `throttle:public-api` |
+| GET | `/api/v1/governorates` | `api.v1.governorates.index` | GovernoratesApiController@index | `throttle:public-api` |
+
+## API: /api/v1/govtcvs
+
+| Method | Path | Name | Handler | Guards |
+|---|---|---|---|---|
+| GET | `/api/v1/govtcvs/movements` | `api.v1.govtcvs.movements` | GovtCvController@apiMovements | `throttle:public-api` |
+| GET | `/api/v1/govtcvs/options` | `api.v1.govtcvs.options` | GovtCvController@apiOptions | `throttle:public-api` |
+| GET | `/api/v1/govtcvs/{slug}` | `api.v1.govtcvs.show` | GovtCvController@apiShow | `throttle:public-api` |
+| GET | `/api/v1/govtcvs` | `api.v1.govtcvs.index` | GovtCvController@apiIndex | `throttle:public-api` |
+
+## API: /api/v1/guesswho
+
+| Method | Path | Name | Handler | Guards |
+|---|---|---|---|---|
+| GET | `/api/v1/guesswho/rooms/{roomCode}/state` | `api.v1.guesswho.rooms.state` | GuessWhoController@state | `throttle:60,1` |
+| POST | `/api/v1/guesswho/broadcasting/auth` | `api.v1.guesswho.broadcasting.auth` | GuessWhoController@authenticateBroadcasting | `throttle:30,1` |
+| POST | `/api/v1/guesswho/rooms/{roomCode}/actions` | `api.v1.guesswho.rooms.actions.store` | GuessWhoController@action | `throttle:120,1` |
+| POST | `/api/v1/guesswho/rooms/{roomCode}/join` | `api.v1.guesswho.rooms.join` | GuessWhoController@joinRoom | `throttle:30,1` |
+| POST | `/api/v1/guesswho/rooms` | `api.v1.guesswho.rooms.store` | GuessWhoController@createRoom | `throttle:10,1` |
+
+## API: /api/v1/guides
+
+| Method | Path | Name | Handler | Guards |
+|---|---|---|---|---|
+| GET | `/api/v1/guides` | `api.v1.guides.index` | PlaceDiscoveryController@guides | `api_user`, `throttle:60,1` |
+
+## API: /api/v1/hotels
+
+| Method | Path | Name | Handler | Guards |
+|---|---|---|---|---|
+| GET | `/api/v1/hotels/map` | `api.v1.hotels.map` | HotelController@mapData | `api_user`, `throttle:60,1` |
+| GET | `/api/v1/hotels/{id}` | `api.v1.hotels.show` | HotelController@show | `api_user`, `throttle:60,1` |
+| GET | `/api/v1/hotels` | `api.v1.hotels.index` | HotelController@index | `api_user`, `throttle:60,1` |
+
+## API: /api/v1/house
+
+| Method | Path | Name | Handler | Guards |
+|---|---|---|---|---|
+| GET | `/api/v1/house/members/{member_number}` | `api.v1.house.members.show` | HouseApiController@show | `throttle:public-api` |
+| GET | `/api/v1/house/members` | `api.v1.house.members.index` | HouseApiController@index | `throttle:public-api` |
+
+## API: /api/v1/metrics
+
+| Method | Path | Name | Handler | Guards |
+|---|---|---|---|---|
+| GET | `/api/v1/metrics` | `api.v1.metrics.index` | MetricsController@index | `throttle:10,1` |
+
+## API: /api/v1/ministries
+
+| Method | Path | Name | Handler | Guards |
+|---|---|---|---|---|
+| GET | `/api/v1/ministries/{slug}` | `api.v1.ministries.show` | MinistriesApiController@show | `throttle:public-api` |
+| GET | `/api/v1/ministries` | `api.v1.ministries.index` | MinistriesApiController@index | `throttle:public-api` |
+
+## API: /api/v1/my
+
+| Method | Path | Name | Handler | Guards |
+|---|---|---|---|---|
+| DELETE | `/api/v1/my/place-photos/{id}` | `api.v1.my.place-photos.destroy` | PlaceController@deletePhoto | `auth:sanctum`, `throttle:20,60` |
+| DELETE | `/api/v1/my/places/{id}` | `api.v1.my.places.destroy` | PlaceController@destroy | `auth:sanctum`, `throttle:20,60` |
+| GET | `/api/v1/my/places` | `api.v1.my.places.index` | PlaceController@mine | `auth:sanctum`, `throttle:60,1` |
+| GET | `/api/v1/my/saves` | `api.v1.my.saves.index` | PlaceEngagementController@mySaves | `auth:sanctum`, `throttle:60,1` |
+| PATCH | `/api/v1/my/places/{id}/location` | `api.v1.my.places.location.update` | PlaceController@updateLocation | `auth:sanctum`, `throttle:20,60` |
+| PATCH | `/api/v1/my/places/{id}` | `api.v1.my.places.update` | PlaceController@updateDetails | `auth:sanctum`, `throttle:20,60` |
+| POST | `/api/v1/my/place-photos/{id}/rotate` | `api.v1.my.place-photos.rotate` | PlaceController@rotatePhoto | `auth:sanctum`, `throttle:20,60` |
+| POST | `/api/v1/my/places/{id}/photos` | `api.v1.my.places.photos.store` | PlaceController@addPhoto | `auth:sanctum`, `throttle:20,60` |
+| POST | `/api/v1/my/places/{id}/resubmit` | `api.v1.my.places.resubmit` | PlaceController@resubmit | `auth:sanctum`, `throttle:20,60` |
+
+## API: /api/v1/navigation
+
+| Method | Path | Name | Handler | Guards |
+|---|---|---|---|---|
+| GET | `/api/v1/navigation` | `api.v1.navigation.show` | SiteNavigationAdminController@show | `throttle:60,1` |
+
+## API: /api/v1/phonebook
+
+| Method | Path | Name | Handler | Guards |
+|---|---|---|---|---|
+| GET | `/api/v1/phonebook` | `api.v1.phonebook.index` | PhonebookApiController@index | `throttle:public-api` |
+
+## API: /api/v1/places
+
+| Method | Path | Name | Handler | Guards |
+|---|---|---|---|---|
+| DELETE | `/api/v1/places/{id}/save` | `api.v1.places.save.destroy` | PlaceEngagementController@unsave | `auth:sanctum`, `throttle:60,1` |
+| GET | `/api/v1/places/geocode` | `api.v1.places.geocode` | PlaceController@geocode | `api_user`, `throttle:60,1` |
+| GET | `/api/v1/places/map` | `api.v1.places.map` | PlaceController@mapData | `api_user`, `throttle:60,1` |
+| GET | `/api/v1/places/nearby` | `api.v1.places.nearby` | PlaceController@nearby | `api_user`, `throttle:60,1` |
+| GET | `/api/v1/places/photos` | `api.v1.places.photos` | PlaceDiscoveryController@photos | `api_user`, `throttle:60,1` |
+| GET | `/api/v1/places/{id}` | `api.v1.places.show` | PlaceController@show | `api_user`, `throttle:60,1` |
+| GET | `/api/v1/places` | `api.v1.places.index` | PlaceController@index | `api_user`, `throttle:60,1` |
+| POST | `/api/v1/places/{id}/report` | `api.v1.places.report.store` | PlaceReportController@store | `auth:sanctum`, `throttle:10,60` |
+| POST | `/api/v1/places/{id}/save` | `api.v1.places.save.store` | PlaceEngagementController@save | `auth:sanctum`, `throttle:60,1` |
+| POST | `/api/v1/places` | `api.v1.places.store` | PlaceController@store | `auth:sanctum`, `throttle:60,1` |
+
+## API: /api/v1/polls
+
+| Method | Path | Name | Handler | Guards |
+|---|---|---|---|---|
+| GET | `/api/v1/polls/{idOrSlug}/ballots` | `api.v1.polls.ballots.index` | VotingDataController@ballots | `throttle:public-api` |
+| GET | `/api/v1/polls/{idOrSlug}/candidates` | `api.v1.polls.candidates.index` | VotingDataController@candidates | `throttle:public-api` |
+| GET | `/api/v1/polls/{idOrSlug}/leaderboard` | `api.v1.polls.leaderboard` | PollController@leaderboard | `throttle:public-api` |
+| GET | `/api/v1/polls/{idOrSlug}/scores` | `api.v1.polls.scores.index` | VotingDataController@scores | `throttle:public-api` |
+| GET | `/api/v1/polls/{idOrSlug}` | `api.v1.polls.show` | PollController@show | `throttle:public-api`, `api_user` |
+| GET | `/api/v1/polls` | `api.v1.polls.index` | VotingDataController@index | `throttle:public-api` |
+| POST | `/api/v1/polls/{idOrSlug}/ballots` | `api.v1.polls.ballots.store` | PollController@submit | `throttle:voting` |
+
+## API: /api/v1/prayer-times
+
+| Method | Path | Name | Handler | Guards |
+|---|---|---|---|---|
+| GET | `/api/v1/prayer-times` | `api.v1.prayer-times.show` | PrayerController@show | `throttle:60,1` |
+
+## API: /api/v1/promises
+
+| Method | Path | Name | Handler | Guards |
+|---|---|---|---|---|
+| GET | `/api/v1/promises/options` | `api.v1.promises.options` | PromisesPublicApiController@options | `throttle:public-api` |
+| GET | `/api/v1/promises/speakers` | `api.v1.promises.speakers` | PromiseController@speakers | `throttle:public-api` |
+| GET | `/api/v1/promises/{number}` | `api.v1.promises.show` | PromisesPublicApiController@show | `throttle:public-api` |
+| GET | `/api/v1/promises` | `api.v1.promises.index` | PromisesPublicApiController@index | `throttle:public-api` |
+| POST | `/api/v1/promises/{number}/reports` | `api.v1.promises.reports.store` | PromiseController@storeReport | `auth:sanctum`, `throttle:20,60` |
+| POST | `/api/v1/promises/{number}/vote` | `api.v1.promises.vote` | PromiseController@vote | `api_user`, `throttle:promise-voting` |
+| POST | `/api/v1/promises` | `api.v1.promises.store` | PromiseController@storeSuggestion | `auth:sanctum`, `throttle:10,60` |
+
+## API: /api/v1/quran-bookmarks
+
+| Method | Path | Name | Handler | Guards |
+|---|---|---|---|---|
+| DELETE | `/api/v1/quran-bookmarks/{surah}/{ayah}` | `api.v1.quran-bookmarks.destroy` | QuranBookmarkController@destroy | `auth:sanctum`, `throttle:60,1` |
+| GET | `/api/v1/quran-bookmarks` | `api.v1.quran-bookmarks.index` | QuranBookmarkController@index | `auth:sanctum`, `throttle:60,1` |
+| POST | `/api/v1/quran-bookmarks` | `api.v1.quran-bookmarks.store` | QuranBookmarkController@store | `auth:sanctum`, `throttle:60,1` |
+
+## API: /api/v1/recipes
+
+| Method | Path | Name | Handler | Guards |
+|---|---|---|---|---|
+| GET | `/api/v1/recipes/today` | `api.v1.recipes.today` | RecipeController@ofTheDay | `throttle:60,1` |
+
+## API: /api/v1/search
+
+| Method | Path | Name | Handler | Guards |
+|---|---|---|---|---|
+| GET | `/api/v1/search/global` | `api.v1.search.global` | GlobalSearchController@search | `throttle:60,1` |
+| GET | `/api/v1/search` |  | TransitController@search | `previous_client`, `throttle:60,1` |
+
+## API: /api/v1/sites
+
+| Method | Path | Name | Handler | Guards |
+|---|---|---|---|---|
+| GET | `/api/v1/sites/{slug}` | `api.v1.sites.show` | SyrianSiteApiController@show | `throttle:public-api` |
+| GET | `/api/v1/sites` | `api.v1.sites.index` | SyrianSiteApiController@index | `throttle:public-api` |
+
+## API: /api/v1/stops
+
+| Method | Path | Name | Handler | Guards |
+|---|---|---|---|---|
+| GET | `/api/v1/stops/nearby` |  | TransitController@getNearbyStops | `previous_client`, `throttle:60,1` |
+
+## API: /api/v1/studio
+
+| Method | Path | Name | Handler | Guards |
+|---|---|---|---|---|
+| DELETE | `/api/v1/studio/routes/{id}` |  | TransitStudioController@destroy | `previous_client`, `auth:sanctum`, `throttle:10,1` |
+| GET | `/api/v1/studio/routes/{id}/from-route` |  | TransitStudioController@showForEdit | `previous_client`, `auth:sanctum` |
+| GET | `/api/v1/studio/routes/{id}` |  | TransitStudioController@show | `previous_client`, `auth:sanctum` |
+| GET | `/api/v1/studio/routes` |  | TransitStudioController@index | `previous_client`, `auth:sanctum`, `throttle:60,1` |
+| POST | `/api/v1/studio/routes` |  | TransitStudioController@store | `previous_client`, `api_user`, `throttle:studio-submit` |
+| PUT | `/api/v1/studio/routes/{id}` |  | TransitStudioController@update | `previous_client`, `auth:sanctum`, `throttle:60,1` |
+
+## API: /api/v1/suggestions
+
+| Method | Path | Name | Handler | Guards |
+|---|---|---|---|---|
+| POST | `/api/v1/suggestions/{module}` | `api.v1.suggestions.store` | DirectorySuggestionController@store | `auth:sanctum`, `throttle:15,60` |
+
+## API: /api/v1/syofficial
+
+| Method | Path | Name | Handler | Guards |
+|---|---|---|---|---|
+| GET | `/api/v1/syofficial` | `api.v1.syofficial.index` | SyOfficialApiController@index | `throttle:public-api` |
+
+## API: /api/v1/transit
+
+| Method | Path | Name | Handler | Guards |
+|---|---|---|---|---|
+| DELETE | `/api/v1/transit/studio/routes/{id}` | `api.v1.transit.studio.routes.destroy` | TransitStudioController@destroy | `auth:sanctum`, `throttle:10,1` |
+| GET | `/api/v1/transit/cities/{id}/map-data` | `api.v1.transit.cities.map-data` | TransitController@getMapData | `throttle:60,1` |
+| GET | `/api/v1/transit/cities/{id}/routes` | `api.v1.transit.cities.routes.index` | TransitController@getRoutes | `throttle:60,1` |
+| GET | `/api/v1/transit/cities` | `api.v1.transit.cities.index` | TransitController@getCities | `throttle:60,1` |
+| GET | `/api/v1/transit/pois` | `api.v1.transit.pois.index` | PoiSearchController@search | `throttle:60,1` |
+| GET | `/api/v1/transit/search` | `api.v1.transit.search` | TransitController@search | `throttle:60,1` |
+| GET | `/api/v1/transit/stops/nearby` | `api.v1.transit.stops.nearby` | TransitController@getNearbyStops | `throttle:60,1` |
+| GET | `/api/v1/transit/studio/routes/{id}/from-route` | `api.v1.transit.studio.routes.from-route` | TransitStudioController@showForEdit | `auth:sanctum` |
+| GET | `/api/v1/transit/studio/routes/{id}` | `api.v1.transit.studio.routes.show` | TransitStudioController@show | `auth:sanctum` |
+| GET | `/api/v1/transit/studio/routes` | `api.v1.transit.studio.routes.index` | TransitStudioController@index | `auth:sanctum`, `throttle:60,1` |
+| POST | `/api/v1/transit/studio/routes` | `api.v1.transit.studio.routes.store` | TransitStudioController@store | `api_user`, `throttle:studio-submit` |
+| PUT | `/api/v1/transit/studio/routes/{id}` | `api.v1.transit.studio.routes.update` | TransitStudioController@update | `auth:sanctum`, `throttle:60,1` |
+
+## API: /api/v1/user
+
+| Method | Path | Name | Handler | Guards |
+|---|---|---|---|---|
+| DELETE | `/api/v1/user/radio-usage` | `api.v1.user.radio-usage.destroy` | RadioUsageController@clear | `auth:sanctum`, `throttle:10,1` |
+| GET | `/api/v1/user` | `api.v1.user.show` | AuthController@user | `auth:sanctum`, `throttle:60,1` |
+| PATCH | `/api/v1/user/settings` | `api.v1.user.settings.update` | UserSettingsController@update | `auth:sanctum`, `throttle:60,1` |
+| POST | `/api/v1/user/radio-usage` | `api.v1.user.radio-usage.store` | RadioUsageController@add | `auth:sanctum`, `throttle:60,1` |
+
+## API: /api/v1/weather
+
+| Method | Path | Name | Handler | Guards |
+|---|---|---|---|---|
+| GET | `/api/v1/weather` | `api.v1.weather.show` | WeatherController@show | `throttle:60,1` |
+
+## API: /api/v1/wildlife
+
+| Method | Path | Name | Handler | Guards |
+|---|---|---|---|---|
+| GET | `/api/v1/wildlife/{slug}` | `api.v1.wildlife.show` | WildlifeApiController@show | `throttle:public-api` |
+| GET | `/api/v1/wildlife` | `api.v1.wildlife.index` | WildlifeApiController@index | `throttle:public-api` |
+
+## Admin API: /api/v1/admin/api-tokens
+
+| Method | Path | Name | Handler | Guards |
+|---|---|---|---|---|
+| DELETE | `/api/v1/admin/api-tokens/{id}` | `api.v1.admin.api-tokens.destroy` | ApiTokenAdminController@destroy | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `agent_tokens` |
+| POST | `/api/v1/admin/api-tokens/revoke-all/{userId}` |  | ApiTokenAdminController@revokeAllForUser | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `agent_tokens`, `superadmin`, `previous_client` |
+| POST | `/api/v1/admin/api-tokens` | `api.v1.admin.api-tokens.store` | ApiTokenAdminController@store | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `agent_tokens` |
+
+## Admin API: /api/v1/admin/assets
+
+| Method | Path | Name | Handler | Guards |
+|---|---|---|---|---|
+| DELETE | `/api/v1/admin/assets/delete` | `api.v1.admin.assets.destroy` | AssetUploadController@destroy | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `assets_admin`, `assets_admin:assets.manage` |
+| GET | `/api/v1/admin/assets/list` | `api.v1.admin.assets.index` | AssetUploadController@list | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `assets_admin`, `assets_admin:assets.manage` |
+| POST | `/api/v1/admin/assets/upload` | `api.v1.admin.assets.store` | AssetUploadController@store | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `assets_admin`, `assets_admin:assets.manage` |
+
+## Admin API: /api/v1/admin/compass
+
+| Method | Path | Name | Handler | Guards |
+|---|---|---|---|---|
+| DELETE | `/api/v1/admin/compass/figures/{id}` | `api.v1.admin.compass.figures.destroy` | CompassAdminController@destroyFigure | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `compass_admin`, `compass_admin:compass.figures` |
+| DELETE | `/api/v1/admin/compass/personas/{id}` | `api.v1.admin.compass.personas.destroy` | CompassAdminController@destroyPersona | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `compass_admin`, `compass_admin:compass.personas` |
+| GET | `/api/v1/admin/compass/figures` | `api.v1.admin.compass.figures.index` | CompassAdminController@figuresList | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `compass_admin`, `compass_admin:compass.figures` |
+| GET | `/api/v1/admin/compass/personas` | `api.v1.admin.compass.personas.index` | CompassAdminController@personasList | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `compass_admin`, `compass_admin:compass.personas` |
+| PATCH | `/api/v1/admin/compass/figures/{id}/toggle` | `api.v1.admin.compass.figures.toggle` | CompassAdminController@toggleFigure | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `compass_admin`, `compass_admin:compass.figures` |
+| PATCH | `/api/v1/admin/compass/personas/{id}/toggle` | `api.v1.admin.compass.personas.toggle` | CompassAdminController@togglePersona | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `compass_admin`, `compass_admin:compass.personas` |
+| POST | `/api/v1/admin/compass/figures/upload-image` | `api.v1.admin.compass.figures.upload-image` | CompassAdminController@uploadFigureImage | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `compass_admin`, `compass_admin:compass.figures` |
+| POST | `/api/v1/admin/compass/figures/{id}/toggle` |  | CompassAdminController@toggleFigure | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `compass_admin`, `compass_admin:compass.figures`, `previous_client` |
+| POST | `/api/v1/admin/compass/figures` | `api.v1.admin.compass.figures.store` | CompassAdminController@storeFigure | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `compass_admin`, `compass_admin:compass.figures` |
+| POST | `/api/v1/admin/compass/personas/{id}/toggle` |  | CompassAdminController@togglePersona | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `compass_admin`, `compass_admin:compass.personas`, `previous_client` |
+| POST | `/api/v1/admin/compass/personas` | `api.v1.admin.compass.personas.store` | CompassAdminController@storePersona | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `compass_admin`, `compass_admin:compass.personas` |
+| PUT | `/api/v1/admin/compass/figures/{id}` | `api.v1.admin.compass.figures.update` | CompassAdminController@updateFigure | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `compass_admin`, `compass_admin:compass.figures` |
+| PUT | `/api/v1/admin/compass/personas/{id}` | `api.v1.admin.compass.personas.update` | CompassAdminController@updatePersona | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `compass_admin`, `compass_admin:compass.personas` |
+
+## Admin API: /api/v1/admin/crossings
+
+| Method | Path | Name | Handler | Guards |
+|---|---|---|---|---|
+| DELETE | `/api/v1/admin/crossings/{id}` | `api.v1.admin.crossings.destroy` | CrossingAdminController@destroy | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `superadmin` |
+| GET | `/api/v1/admin/crossings` | `api.v1.admin.crossings.index` | CrossingAdminController@index | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `superadmin` |
+| POST | `/api/v1/admin/crossings` | `api.v1.admin.crossings.store` | CrossingAdminController@store | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `superadmin` |
+| PUT | `/api/v1/admin/crossings/{id}` | `api.v1.admin.crossings.update` | CrossingAdminController@update | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `superadmin` |
+
+## Admin API: /api/v1/admin/govapps
+
+| Method | Path | Name | Handler | Guards |
+|---|---|---|---|---|
+| DELETE | `/api/v1/admin/govapps/{id}` | `api.v1.admin.govapps.destroy` | GovAppsAdminController@destroy | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `govapps_admin`, `govapps_admin:govapps.delete` |
+| GET | `/api/v1/admin/govapps/suggestions` | `api.v1.admin.govapps.suggestions.index` | DirectorySuggestionAdminController@index | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `govapps_admin`, `govapps_admin:any` |
+| POST | `/api/v1/admin/govapps/reorder` | `api.v1.admin.govapps.reorder` | GovAppsAdminController@reorder | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `govapps_admin`, `govapps_admin:govapps.reorder` |
+| POST | `/api/v1/admin/govapps/suggestions/{id}/accept` | `api.v1.admin.govapps.suggestions.accept` | DirectorySuggestionAdminController@accept | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `govapps_admin`, `govapps_admin:govapps.edit` |
+| POST | `/api/v1/admin/govapps/suggestions/{id}/dismiss` | `api.v1.admin.govapps.suggestions.dismiss` | DirectorySuggestionAdminController@dismiss | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `govapps_admin`, `govapps_admin:govapps.edit` |
+| POST | `/api/v1/admin/govapps` | `api.v1.admin.govapps.store` | GovAppsAdminController@store | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `govapps_admin`, `govapps_admin:govapps.create` |
+| PUT | `/api/v1/admin/govapps/{id}` | `api.v1.admin.govapps.update` | GovAppsAdminController@update | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `govapps_admin`, `govapps_admin:govapps.edit` |
+
+## Admin API: /api/v1/admin/govtcvs
+
+| Method | Path | Name | Handler | Guards |
+|---|---|---|---|---|
+| DELETE | `/api/v1/admin/govtcvs/cv-entries/{entryId}` | `api.v1.admin.govtcvs.cv-entries.destroy` | GovtCvAdminController@destroyCvEntry | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `govtcvs_admin`, `govtcvs_admin:govtcvs.edit` |
+| DELETE | `/api/v1/admin/govtcvs/evidence/{evidenceId}` | `api.v1.admin.govtcvs.evidence.destroy` | GovtCvAdminController@destroyEvidence | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `govtcvs_admin`, `govtcvs_admin:govtcvs.edit` |
+| DELETE | `/api/v1/admin/govtcvs/officials/{id}` | `api.v1.admin.govtcvs.officials.destroy` | GovtCvAdminController@destroyOfficial | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `govtcvs_admin`, `govtcvs_admin:govtcvs.delete` |
+| DELETE | `/api/v1/admin/govtcvs/slots/{id}` | `api.v1.admin.govtcvs.slots.destroy` | GovtCvAdminController@destroySlot | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `govtcvs_admin`, `govtcvs_admin:govtcvs.slots` |
+| DELETE | `/api/v1/admin/govtcvs/tenures/{tenureId}` | `api.v1.admin.govtcvs.tenures.destroy` | GovtCvAdminController@destroyTenure | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `govtcvs_admin`, `govtcvs_admin:govtcvs.edit` |
+| GET | `/api/v1/admin/govtcvs/officials/{id}` | `api.v1.admin.govtcvs.officials.show` | GovtCvAdminController@getOfficial | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `govtcvs_admin`, `govtcvs_admin:any` |
+| GET | `/api/v1/admin/govtcvs/officials` | `api.v1.admin.govtcvs.officials.index` | GovtCvAdminController@listOfficials | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `govtcvs_admin`, `govtcvs_admin:any` |
+| GET | `/api/v1/admin/govtcvs/options` | `api.v1.admin.govtcvs.options` | GovtCvAdminController@options | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `govtcvs_admin`, `govtcvs_admin:any` |
+| GET | `/api/v1/admin/govtcvs/slots` | `api.v1.admin.govtcvs.slots.index` | GovtCvAdminController@listSlots | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `govtcvs_admin`, `govtcvs_admin:any` |
+| GET | `/api/v1/admin/govtcvs/suggestions` | `api.v1.admin.govtcvs.suggestions.index` | DirectorySuggestionAdminController@index | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `govtcvs_admin`, `govtcvs_admin:any` |
+| PATCH | `/api/v1/admin/govtcvs/officials/{id}/archive` | `api.v1.admin.govtcvs.officials.archive` | GovtCvAdminController@archiveOfficial | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `govtcvs_admin`, `govtcvs_admin:govtcvs.publish` |
+| PATCH | `/api/v1/admin/govtcvs/officials/{id}/publish` | `api.v1.admin.govtcvs.officials.publish` | GovtCvAdminController@publishOfficial | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `govtcvs_admin`, `govtcvs_admin:govtcvs.publish` |
+| POST | `/api/v1/admin/govtcvs/officials/{id}/cv-entries/reorder` | `api.v1.admin.govtcvs.cv-entries.reorder` | GovtCvAdminController@reorderCvEntries | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `govtcvs_admin`, `govtcvs_admin:govtcvs.edit` |
+| POST | `/api/v1/admin/govtcvs/officials/{id}/cv-entries` | `api.v1.admin.govtcvs.cv-entries.store` | GovtCvAdminController@storeCvEntry | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `govtcvs_admin`, `govtcvs_admin:govtcvs.edit` |
+| POST | `/api/v1/admin/govtcvs/officials/{id}/evidence` | `api.v1.admin.govtcvs.evidence.store` | GovtCvAdminController@storeEvidence | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `govtcvs_admin`, `govtcvs_admin:govtcvs.edit` |
+| POST | `/api/v1/admin/govtcvs/officials/{id}/portrait` | `api.v1.admin.govtcvs.officials.portrait` | GovtCvAdminController@uploadPortrait | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `govtcvs_admin`, `govtcvs_admin:govtcvs.edit` |
+| POST | `/api/v1/admin/govtcvs/officials/{id}/tenures` | `api.v1.admin.govtcvs.tenures.store` | GovtCvAdminController@storeTenure | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `govtcvs_admin`, `govtcvs_admin:govtcvs.edit` |
+| POST | `/api/v1/admin/govtcvs/officials` | `api.v1.admin.govtcvs.officials.store` | GovtCvAdminController@storeOfficial | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `govtcvs_admin`, `govtcvs_admin:govtcvs.create` |
+| POST | `/api/v1/admin/govtcvs/slots` | `api.v1.admin.govtcvs.slots.store` | GovtCvAdminController@storeSlot | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `govtcvs_admin`, `govtcvs_admin:govtcvs.slots` |
+| POST | `/api/v1/admin/govtcvs/suggestions/{id}/accept` | `api.v1.admin.govtcvs.suggestions.accept` | DirectorySuggestionAdminController@accept | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `govtcvs_admin`, `govtcvs_admin:govtcvs.edit` |
+| POST | `/api/v1/admin/govtcvs/suggestions/{id}/dismiss` | `api.v1.admin.govtcvs.suggestions.dismiss` | DirectorySuggestionAdminController@dismiss | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `govtcvs_admin`, `govtcvs_admin:govtcvs.edit` |
+| PUT | `/api/v1/admin/govtcvs/cv-entries/{entryId}` | `api.v1.admin.govtcvs.cv-entries.update` | GovtCvAdminController@updateCvEntry | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `govtcvs_admin`, `govtcvs_admin:govtcvs.edit` |
+| PUT | `/api/v1/admin/govtcvs/officials/{id}` | `api.v1.admin.govtcvs.officials.update` | GovtCvAdminController@updateOfficial | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `govtcvs_admin`, `govtcvs_admin:govtcvs.edit` |
+| PUT | `/api/v1/admin/govtcvs/slots/{id}` | `api.v1.admin.govtcvs.slots.update` | GovtCvAdminController@updateSlot | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `govtcvs_admin`, `govtcvs_admin:govtcvs.slots` |
+| PUT | `/api/v1/admin/govtcvs/tenures/{tenureId}` | `api.v1.admin.govtcvs.tenures.update` | GovtCvAdminController@updateTenure | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `govtcvs_admin`, `govtcvs_admin:govtcvs.edit` |
+
+## Admin API: /api/v1/admin/guesswho
+
+| Method | Path | Name | Handler | Guards |
+|---|---|---|---|---|
+| DELETE | `/api/v1/admin/guesswho/categories/{id}` | `api.v1.admin.guesswho.categories.destroy` | GuessWhoAdminController@destroyCategory | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `guesswho_admin`, `guesswho_admin:guesswho.manage` |
+| DELETE | `/api/v1/admin/guesswho/characters/{id}` | `api.v1.admin.guesswho.characters.destroy` | GuessWhoAdminController@destroyCharacter | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `guesswho_admin`, `guesswho_admin:guesswho.manage` |
+| POST | `/api/v1/admin/guesswho/categories` | `api.v1.admin.guesswho.categories.store` | GuessWhoAdminController@storeCategory | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `guesswho_admin`, `guesswho_admin:guesswho.manage` |
+| POST | `/api/v1/admin/guesswho/characters` | `api.v1.admin.guesswho.characters.store` | GuessWhoAdminController@storeCharacter | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `guesswho_admin`, `guesswho_admin:guesswho.manage` |
+| PUT | `/api/v1/admin/guesswho/categories/{id}` | `api.v1.admin.guesswho.categories.update` | GuessWhoAdminController@updateCategory | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `guesswho_admin`, `guesswho_admin:guesswho.manage` |
+| PUT | `/api/v1/admin/guesswho/characters/{id}` | `api.v1.admin.guesswho.characters.update` | GuessWhoAdminController@updateCharacter | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `guesswho_admin`, `guesswho_admin:guesswho.manage` |
+
+## Admin API: /api/v1/admin/house
+
+| Method | Path | Name | Handler | Guards |
+|---|---|---|---|---|
+| DELETE | `/api/v1/admin/house/members/{id}` | `api.v1.admin.house.members.destroy` | HouseAdminController@destroy | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `superadmin` |
+| GET | `/api/v1/admin/house/members` | `api.v1.admin.house.members.index` | HouseAdminController@index | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `superadmin` |
+| POST | `/api/v1/admin/house/members` | `api.v1.admin.house.members.store` | HouseAdminController@store | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `superadmin` |
+| PUT | `/api/v1/admin/house/members/{id}` | `api.v1.admin.house.members.update` | HouseAdminController@update | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `superadmin` |
+
+## Admin API: /api/v1/admin/navigation
+
+| Method | Path | Name | Handler | Guards |
+|---|---|---|---|---|
+| PUT | `/api/v1/admin/navigation` | `api.v1.admin.navigation.update` | SiteNavigationAdminController@update | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `site_admin`, `site_admin:site.navigation` |
+
+## Admin API: /api/v1/admin/phonebook
+
+| Method | Path | Name | Handler | Guards |
+|---|---|---|---|---|
+| DELETE | `/api/v1/admin/phonebook/categories/{id}` | `api.v1.admin.phonebook.categories.destroy` | PhonebookAdminController@destroyCategory | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `phonebook_admin`, `phonebook_admin:phonebook.delete` |
+| DELETE | `/api/v1/admin/phonebook/entries/{id}` | `api.v1.admin.phonebook.entries.destroy` | PhonebookAdminController@destroyEntry | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `phonebook_admin`, `phonebook_admin:phonebook.delete` |
+| GET | `/api/v1/admin/phonebook/suggestions` | `api.v1.admin.phonebook.suggestions.index` | DirectorySuggestionAdminController@index | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `phonebook_admin`, `phonebook_admin:any` |
+| PATCH | `/api/v1/admin/phonebook/entries/{id}/toggle` | `api.v1.admin.phonebook.entries.toggle` | PhonebookAdminController@toggleEntryActive | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `phonebook_admin`, `phonebook_admin:phonebook.toggle` |
+| POST | `/api/v1/admin/phonebook/categories/reorder` | `api.v1.admin.phonebook.categories.reorder` | PhonebookAdminController@reorderCategories | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `phonebook_admin`, `phonebook_admin:phonebook.reorder` |
+| POST | `/api/v1/admin/phonebook/categories` | `api.v1.admin.phonebook.categories.store` | PhonebookAdminController@storeCategory | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `phonebook_admin`, `phonebook_admin:phonebook.create` |
+| POST | `/api/v1/admin/phonebook/entries/reorder` | `api.v1.admin.phonebook.entries.reorder` | PhonebookAdminController@reorderEntries | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `phonebook_admin`, `phonebook_admin:phonebook.reorder` |
+| POST | `/api/v1/admin/phonebook/entries/{id}/toggle` |  | PhonebookAdminController@toggleEntryActive | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `phonebook_admin`, `phonebook_admin:phonebook.toggle`, `previous_client` |
+| POST | `/api/v1/admin/phonebook/entries/{id}` |  | PhonebookAdminController@updateEntry | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `phonebook_admin`, `phonebook_admin:phonebook.edit`, `previous_client` |
+| POST | `/api/v1/admin/phonebook/entries` | `api.v1.admin.phonebook.entries.store` | PhonebookAdminController@storeEntry | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `phonebook_admin`, `phonebook_admin:phonebook.create` |
+| POST | `/api/v1/admin/phonebook/suggestions/{id}/accept` | `api.v1.admin.phonebook.suggestions.accept` | DirectorySuggestionAdminController@accept | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `phonebook_admin`, `phonebook_admin:phonebook.edit` |
+| POST | `/api/v1/admin/phonebook/suggestions/{id}/dismiss` | `api.v1.admin.phonebook.suggestions.dismiss` | DirectorySuggestionAdminController@dismiss | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `phonebook_admin`, `phonebook_admin:phonebook.edit` |
+| PUT | `/api/v1/admin/phonebook/categories/{id}` | `api.v1.admin.phonebook.categories.update` | PhonebookAdminController@updateCategory | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `phonebook_admin`, `phonebook_admin:phonebook.edit` |
+| PUT | `/api/v1/admin/phonebook/entries/{id}` | `api.v1.admin.phonebook.entries.update` | PhonebookAdminController@updateEntry | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `phonebook_admin`, `phonebook_admin:phonebook.edit` |
+
+## Admin API: /api/v1/admin/place-photos
+
+| Method | Path | Name | Handler | Guards |
+|---|---|---|---|---|
+| DELETE | `/api/v1/admin/place-photos/{id}` | `api.v1.admin.place-photos.destroy` | PlaceAdminController@deletePhoto | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `places_admin`, `throttle:60,1,places-admin`, `places_admin:places.moderate_photos` |
+| POST | `/api/v1/admin/place-photos/{id}/replace` | `api.v1.admin.place-photos.replace` | PlaceAdminController@replacePhoto | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `places_admin`, `throttle:60,1,places-admin`, `places_admin:places.moderate_photos` |
+| POST | `/api/v1/admin/place-photos/{id}/rotate` | `api.v1.admin.place-photos.rotate` | PlaceAdminController@rotatePhoto | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `places_admin`, `throttle:60,1,places-admin`, `places_admin:places.moderate_photos` |
+
+## Admin API: /api/v1/admin/place-reports
+
+| Method | Path | Name | Handler | Guards |
+|---|---|---|---|---|
+| GET | `/api/v1/admin/place-reports` | `api.v1.admin.place-reports.index` | PlaceReportController@index | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `places_admin`, `throttle:60,1,places-admin`, `places_admin:places.review` |
+| POST | `/api/v1/admin/place-reports/{id}/resolve` | `api.v1.admin.place-reports.resolve` | PlaceReportController@resolve | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `places_admin`, `throttle:60,1,places-admin`, `places_admin:places.approve` |
+
+## Admin API: /api/v1/admin/places
+
+| Method | Path | Name | Handler | Guards |
+|---|---|---|---|---|
+| DELETE | `/api/v1/admin/places/{id}` | `api.v1.admin.places.destroy` | PlaceAdminController@destroy | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `places_admin`, `throttle:60,1,places-admin`, `places_admin:places.delete` |
+| GET | `/api/v1/admin/places` | `api.v1.admin.places.index` | PlaceAdminController@index | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `places_admin`, `throttle:60,1,places-admin`, `places_admin:places.review` |
+| PATCH | `/api/v1/admin/places/{id}` | `api.v1.admin.places.update` | PlaceAdminController@update | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `places_admin`, `throttle:60,1,places-admin`, `places_admin:places.edit` |
+| POST | `/api/v1/admin/places/{id}/approve` | `api.v1.admin.places.approve` | PlaceAdminController@approve | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `places_admin`, `throttle:60,1,places-admin`, `places_admin:places.approve` |
+| POST | `/api/v1/admin/places/{id}/photos` | `api.v1.admin.places.photos.store` | PlaceAdminController@addPhoto | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `places_admin`, `throttle:60,1,places-admin`, `places_admin:places.edit` |
+| POST | `/api/v1/admin/places/{id}/reject` | `api.v1.admin.places.reject` | PlaceAdminController@reject | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `places_admin`, `throttle:60,1,places-admin`, `places_admin:places.approve` |
+
+## Admin API: /api/v1/admin/polls
+
+| Method | Path | Name | Handler | Guards |
+|---|---|---|---|---|
+| DELETE | `/api/v1/admin/polls/candidate-groups/{id}` | `api.v1.admin.polls.candidate-groups.destroy` | CandidateGroupController@destroy | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `polls_admin`, `polls_admin:polls.delete` |
+| DELETE | `/api/v1/admin/polls/candidates/{id}` | `api.v1.admin.polls.candidates.destroy` | CandidateController@destroy | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `polls_admin`, `polls_admin:polls.delete` |
+| DELETE | `/api/v1/admin/polls/{id}` | `api.v1.admin.polls.destroy` | PollController@destroy | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `polls_admin`, `polls_admin:polls.delete` |
+| GET | `/api/v1/admin/polls/candidate-groups/{id}` | `api.v1.admin.polls.candidate-groups.show` | CandidateGroupController@show | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `polls_admin`, `polls_admin:any` |
+| GET | `/api/v1/admin/polls/candidate-groups` | `api.v1.admin.polls.candidate-groups.index` | CandidateGroupController@index | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `polls_admin`, `polls_admin:any` |
+| PATCH | `/api/v1/admin/polls/candidate-groups/{id}` |  | CandidateGroupController@update | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `polls_admin`, `polls_admin:polls.edit`, `previous_client` |
+| PATCH | `/api/v1/admin/polls/candidates/{id}/archive` | `api.v1.admin.polls.candidates.archive` | CandidateController@archive | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `polls_admin`, `polls_admin:polls.edit` |
+| PATCH | `/api/v1/admin/polls/candidates/{id}/restore` | `api.v1.admin.polls.candidates.restore` | CandidateController@restore | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `polls_admin`, `polls_admin:polls.edit` |
+| POST | `/api/v1/admin/polls/candidate-groups/reorder` | `api.v1.admin.polls.candidate-groups.reorder` | CandidateGroupController@reorder | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `polls_admin`, `polls_admin:polls.edit` |
+| POST | `/api/v1/admin/polls/candidate-groups/{id}/default` | `api.v1.admin.polls.candidate-groups.default` | CandidateGroupController@setDefault | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `polls_admin`, `polls_admin:polls.edit` |
+| POST | `/api/v1/admin/polls/candidate-groups` | `api.v1.admin.polls.candidate-groups.store` | CandidateGroupController@store | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `polls_admin`, `polls_admin:polls.create` |
+| POST | `/api/v1/admin/polls/candidates` | `api.v1.admin.polls.candidates.store` | CandidateController@store | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `polls_admin`, `polls_admin:polls.create` |
+| POST | `/api/v1/admin/polls` | `api.v1.admin.polls.store` | PollController@store | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `polls_admin`, `polls_admin:polls.create` |
+| PUT | `/api/v1/admin/polls/candidate-groups/{id}` | `api.v1.admin.polls.candidate-groups.update` | CandidateGroupController@update | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `polls_admin`, `polls_admin:polls.edit` |
+| PUT | `/api/v1/admin/polls/candidates/{id}` | `api.v1.admin.polls.candidates.update` | CandidateController@update | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `polls_admin`, `polls_admin:polls.edit` |
+| PUT | `/api/v1/admin/polls/{id}` | `api.v1.admin.polls.update` | PollController@update | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `polls_admin`, `polls_admin:polls.edit` |
+
+## Admin API: /api/v1/admin/promises
+
+| Method | Path | Name | Handler | Guards |
+|---|---|---|---|---|
+| DELETE | `/api/v1/admin/promises/sectors/{id}` | `api.v1.admin.promises.sectors.destroy` | PromisesAdminController@destroySector | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `promises_admin`, `promises_admin:promises.speakers` |
+| DELETE | `/api/v1/admin/promises/speakers/{id}` | `api.v1.admin.promises.speakers.destroy` | PromisesAdminController@destroySpeaker | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `promises_admin`, `promises_admin:promises.speakers` |
+| DELETE | `/api/v1/admin/promises/{id}/status/{updateId}` | `api.v1.admin.promises.status.undo` | PromisesAdminController@undoStatusChange | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `promises_admin`, `promises_admin:promises.rule` |
+| DELETE | `/api/v1/admin/promises/{id}/updates/{updateId}` | `api.v1.admin.promises.updates.destroy` | PromisesAdminController@removeUpdate | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `promises_admin`, `promises_admin:promises.edit` |
+| DELETE | `/api/v1/admin/promises/{id}` | `api.v1.admin.promises.destroy` | PromisesAdminController@destroy | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `promises_admin`, `promises_admin:promises.delete` |
+| GET | `/api/v1/admin/promises/speakers/search` | `api.v1.admin.promises.speakers.search` | PromisesAdminController@searchSpeakers | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `promises_admin`, `promises_admin:any` |
+| PATCH | `/api/v1/admin/promises/sectors/{id}/toggle` | `api.v1.admin.promises.sectors.toggle` | PromisesAdminController@toggleSector | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `promises_admin`, `promises_admin:promises.speakers` |
+| POST | `/api/v1/admin/promises/reports/{id}/accept` | `api.v1.admin.promises.reports.accept` | PromisesAdminController@acceptReport | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `promises_admin`, `promises_admin:promises.review` |
+| POST | `/api/v1/admin/promises/reports/{id}/dismiss` | `api.v1.admin.promises.reports.dismiss` | PromisesAdminController@dismissReport | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `promises_admin`, `promises_admin:promises.review` |
+| POST | `/api/v1/admin/promises/sectors/reorder` | `api.v1.admin.promises.sectors.reorder` | PromisesAdminController@reorderSectors | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `promises_admin`, `promises_admin:promises.speakers` |
+| POST | `/api/v1/admin/promises/sectors` | `api.v1.admin.promises.sectors.store` | PromisesAdminController@storeSector | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `promises_admin`, `promises_admin:promises.speakers` |
+| POST | `/api/v1/admin/promises/speakers/upload-image` | `api.v1.admin.promises.speakers.upload-image` | PromisesAdminController@uploadImage | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `promises_admin`, `promises_admin:promises.speakers` |
+| POST | `/api/v1/admin/promises/speakers/{id}/approve` | `api.v1.admin.promises.speakers.approve` | PromisesAdminController@approveSpeaker | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `promises_admin`, `promises_admin:promises.review` |
+| POST | `/api/v1/admin/promises/speakers/{id}/reject` | `api.v1.admin.promises.speakers.reject` | PromisesAdminController@rejectSpeaker | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `promises_admin`, `promises_admin:promises.review` |
+| POST | `/api/v1/admin/promises/speakers` | `api.v1.admin.promises.speakers.store` | PromisesAdminController@storeSpeaker | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `promises_admin`, `promises_admin:promises.speakers` |
+| POST | `/api/v1/admin/promises/upload-image` | `api.v1.admin.promises.upload-image` | PromisesAdminController@uploadImage | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `promises_admin`, `promises_admin:promises.edit` |
+| POST | `/api/v1/admin/promises/{id}/publish` | `api.v1.admin.promises.publish` | PromisesAdminController@publish | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `promises_admin`, `promises_admin:promises.review` |
+| POST | `/api/v1/admin/promises/{id}/reject` | `api.v1.admin.promises.reject` | PromisesAdminController@reject | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `promises_admin`, `promises_admin:promises.review` |
+| POST | `/api/v1/admin/promises/{id}/status` | `api.v1.admin.promises.status` | PromisesAdminController@changeStatus | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `promises_admin`, `promises_admin:promises.rule` |
+| POST | `/api/v1/admin/promises/{id}/unpublish` | `api.v1.admin.promises.unpublish` | PromisesAdminController@unpublish | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `promises_admin`, `promises_admin:promises.review` |
+| POST | `/api/v1/admin/promises/{id}/updates` | `api.v1.admin.promises.updates.store` | PromisesAdminController@addUpdate | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `promises_admin`, `promises_admin:promises.edit` |
+| POST | `/api/v1/admin/promises/{promise}/reschedule` | `api.v1.admin.promises.reschedule` | PromisesAdminController@reschedule | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `promises_admin`, `promises_admin:promises.rule` |
+| POST | `/api/v1/admin/promises` | `api.v1.admin.promises.store` | PromisesAdminController@store | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `promises_admin`, `promises_admin:promises.create` |
+| PUT | `/api/v1/admin/promises/sectors/{id}` | `api.v1.admin.promises.sectors.update` | PromisesAdminController@updateSector | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `promises_admin`, `promises_admin:promises.speakers` |
+| PUT | `/api/v1/admin/promises/speakers/{id}` | `api.v1.admin.promises.speakers.update` | PromisesAdminController@updateSpeaker | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `promises_admin`, `promises_admin:promises.speakers` |
+| PUT | `/api/v1/admin/promises/{id}` | `api.v1.admin.promises.update` | PromisesAdminController@update | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `promises_admin`, `promises_admin:promises.edit` |
+
+## Admin API: /api/v1/admin/route-drafts
+
+| Method | Path | Name | Handler | Guards |
+|---|---|---|---|---|
+| GET | `/api/v1/admin/route-drafts` | `api.v1.admin.transit.drafts.index` | TransitAdminController@index | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `transit_admin`, `transit_admin:transit.review_drafts` |
+| POST | `/api/v1/admin/route-drafts/{id}/approve` | `api.v1.admin.transit.drafts.approve` | TransitAdminController@approve | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `transit_admin`, `transit_admin:transit.approve` |
+| POST | `/api/v1/admin/route-drafts/{id}/reject` | `api.v1.admin.transit.drafts.reject` | TransitAdminController@reject | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `transit_admin`, `transit_admin:transit.reject` |
+
+## Admin API: /api/v1/admin/routes
+
+| Method | Path | Name | Handler | Guards |
+|---|---|---|---|---|
+| DELETE | `/api/v1/admin/routes/{id}` | `api.v1.admin.transit.routes.destroy` | TransitAdminController@destroy | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `transit_admin`, `transit_admin:transit.delete_routes` |
+| GET | `/api/v1/admin/routes/logs` | `api.v1.admin.transit.routes.logs` | TransitAdminController@getLogs | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `transit_admin`, `transit_admin:transit.review_drafts` |
+| GET | `/api/v1/admin/routes/{id}/geojson` | `api.v1.admin.transit.routes.geojson` | TransitAdminController@getRouteGeoJson | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `transit_admin`, `transit_admin:transit.review_drafts` |
+| GET | `/api/v1/admin/routes/{id}/stops` | `api.v1.admin.transit.routes.stops` | TransitAdminController@getRouteStops | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `transit_admin`, `transit_admin:transit.review_drafts` |
+| GET | `/api/v1/admin/routes` | `api.v1.admin.transit.routes.index` | TransitAdminController@getPublishedRoutes | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `transit_admin`, `transit_admin:transit.review_drafts` |
+| PATCH | `/api/v1/admin/routes/{id}/status` | `api.v1.admin.transit.routes.status` | TransitAdminController@updateRouteStatus | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `transit_admin`, `transit_admin:transit.edit_routes` |
+| POST | `/api/v1/admin/routes/combine` | `api.v1.admin.transit.routes.combine` | TransitAdminController@combineRoutes | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `transit_admin`, `transit_admin:transit.edit_routes` |
+| POST | `/api/v1/admin/routes/import-preview` | `api.v1.admin.transit.import.preview` | TransitImportController@preview | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `transit_admin`, `transit_admin:transit.review_drafts`, `throttle:30,1,transit-import` |
+| POST | `/api/v1/admin/routes/import-publish` | `api.v1.admin.transit.import.publish` | TransitImportController@publish | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `transit_admin`, `transit_admin:transit.edit_routes`, `throttle:30,1,transit-import` |
+| POST | `/api/v1/admin/routes/split` | `api.v1.admin.transit.routes.split` | TransitAdminController@splitRoute | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `transit_admin`, `transit_admin:transit.edit_routes` |
+| POST | `/api/v1/admin/routes/{id}/move` | `api.v1.admin.transit.routes.move` | TransitAdminController@moveRoute | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `transit_admin`, `transit_admin:transit.edit_routes` |
+| POST | `/api/v1/admin/routes/{id}/status` |  | TransitAdminController@updateRouteStatus | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `transit_admin`, `transit_admin:transit.edit_routes`, `previous_client` |
+| PUT | `/api/v1/admin/routes/{id}` | `api.v1.admin.transit.routes.update` | TransitAdminController@updateRoute | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `transit_admin`, `transit_admin:transit.edit_routes` |
+
+## Admin API: /api/v1/admin/site-popup
+
+| Method | Path | Name | Handler | Guards |
+|---|---|---|---|---|
+| GET | `/api/v1/admin/site-popup` | `api.v1.admin.site-popup.show` | SitePopupAdminController@show | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `site_admin`, `site_admin:site.popup` |
+| PUT | `/api/v1/admin/site-popup` | `api.v1.admin.site-popup.update` | SitePopupAdminController@update | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `site_admin`, `site_admin:site.popup` |
+
+## Admin API: /api/v1/admin/sites
+
+| Method | Path | Name | Handler | Guards |
+|---|---|---|---|---|
+| DELETE | `/api/v1/admin/sites/{id}` | `api.v1.admin.sites.destroy` | SyrianSiteAdminController@destroy | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `superadmin` |
+| GET | `/api/v1/admin/sites` | `api.v1.admin.sites.index` | SyrianSiteAdminController@index | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `superadmin` |
+| POST | `/api/v1/admin/sites` | `api.v1.admin.sites.store` | SyrianSiteAdminController@store | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `superadmin` |
+| PUT | `/api/v1/admin/sites/{id}` | `api.v1.admin.sites.update` | SyrianSiteAdminController@update | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `superadmin` |
+
+## Admin API: /api/v1/admin/suggestions
+
+| Method | Path | Name | Handler | Guards |
+|---|---|---|---|---|
+| GET | `/api/v1/admin/suggestions/overview` | `api.v1.admin.suggestions.overview` | IncomingSuggestionsAdminController@index | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites` |
+
+## Admin API: /api/v1/admin/syofficial
+
+| Method | Path | Name | Handler | Guards |
+|---|---|---|---|---|
+| DELETE | `/api/v1/admin/syofficial/categories/{id}` | `api.v1.admin.syofficial.categories.destroy` | SyOfficialAdminController@destroyCategory | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `syofficial_admin`, `syofficial_admin:syofficial.delete` |
+| DELETE | `/api/v1/admin/syofficial/entities/{id}` | `api.v1.admin.syofficial.entities.destroy` | SyOfficialAdminController@destroyEntity | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `syofficial_admin`, `syofficial_admin:syofficial.delete` |
+| GET | `/api/v1/admin/syofficial/suggestions` | `api.v1.admin.syofficial.suggestions.index` | DirectorySuggestionAdminController@index | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `syofficial_admin`, `syofficial_admin:any` |
+| POST | `/api/v1/admin/syofficial/categories/reorder` | `api.v1.admin.syofficial.categories.reorder` | SyOfficialAdminController@reorderCategories | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `syofficial_admin`, `syofficial_admin:syofficial.reorder` |
+| POST | `/api/v1/admin/syofficial/categories` | `api.v1.admin.syofficial.categories.store` | SyOfficialAdminController@storeCategory | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `syofficial_admin`, `syofficial_admin:syofficial.create` |
+| POST | `/api/v1/admin/syofficial/entities/reorder` | `api.v1.admin.syofficial.entities.reorder` | SyOfficialAdminController@reorderEntities | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `syofficial_admin`, `syofficial_admin:syofficial.reorder` |
+| POST | `/api/v1/admin/syofficial/entities/{id}` |  | SyOfficialAdminController@updateEntity | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `syofficial_admin`, `syofficial_admin:syofficial.edit`, `previous_client` |
+| POST | `/api/v1/admin/syofficial/entities` | `api.v1.admin.syofficial.entities.store` | SyOfficialAdminController@storeEntity | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `syofficial_admin`, `syofficial_admin:syofficial.create` |
+| POST | `/api/v1/admin/syofficial/suggestions/{id}/accept` | `api.v1.admin.syofficial.suggestions.accept` | DirectorySuggestionAdminController@accept | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `syofficial_admin`, `syofficial_admin:syofficial.edit` |
+| POST | `/api/v1/admin/syofficial/suggestions/{id}/dismiss` | `api.v1.admin.syofficial.suggestions.dismiss` | DirectorySuggestionAdminController@dismiss | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `syofficial_admin`, `syofficial_admin:syofficial.edit` |
+| PUT | `/api/v1/admin/syofficial/categories/{id}` | `api.v1.admin.syofficial.categories.update` | SyOfficialAdminController@updateCategory | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `syofficial_admin`, `syofficial_admin:syofficial.edit` |
+| PUT | `/api/v1/admin/syofficial/entities/{id}` | `api.v1.admin.syofficial.entities.update` | SyOfficialAdminController@updateEntity | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `syofficial_admin`, `syofficial_admin:syofficial.edit` |
+
+## Admin API: /api/v1/admin/users
+
+| Method | Path | Name | Handler | Guards |
+|---|---|---|---|---|
+| DELETE | `/api/v1/admin/users/{id}` | `api.v1.admin.users.destroy` | UsersAdminController@destroy | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `superadmin` |
+| DELETE | `/api/v1/admin/users/{userId}/api-tokens` | `api.v1.admin.users.api-tokens.destroy-all` | ApiTokenAdminController@revokeAllForUser | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `superadmin`, `agent_tokens` |
+| PATCH | `/api/v1/admin/users/{id}/ban` | `api.v1.admin.users.ban` | DashboardController@toggleBan | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `users_admin`, `users_admin:users.ban` |
+| POST | `/api/v1/admin/users/{id}/restore` | `api.v1.admin.users.restore` | UsersAdminController@restore | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `superadmin` |
+| POST | `/api/v1/admin/users` | `api.v1.admin.users.store` | UsersAdminController@store | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `superadmin` |
+| PUT | `/api/v1/admin/users/{id}` | `api.v1.admin.users.update` | UsersAdminController@update | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `superadmin` |
+
+## Admin pages: /admin
+
+| Method | Path | Name | Handler | Guards |
+|---|---|---|---|---|
+| GET | `/admin/api-tokens` |  | ApiTokenAdminController@renderIndex | `auth:web,sanctum`, `agent_tokens` |
+| GET | `/admin/assets` |  | AssetUploadController@index | `auth:web,sanctum`, `assets_admin`, `assets_admin:assets.manage` |
+| GET | `/admin/compass/figures` |  | CompassAdminController@renderFigures | `auth:web,sanctum`, `compass_admin`, `compass_admin:compass.figures` |
+| GET | `/admin/compass/personas` |  | CompassAdminController@renderPersonas | `auth:web,sanctum`, `compass_admin`, `compass_admin:compass.personas` |
+| GET | `/admin/compass` |  | CompassAdminController@renderIndex | `auth:web,sanctum`, `compass_admin`, `compass_admin:compass.stats` |
+| GET | `/admin/crossings` | `admin.crossings.index` | CivicAdminPagesController@crossings | `auth`, `superadmin` |
+| GET | `/admin/govapps` |  | GovAppsAdminController@renderIndex | `auth:web,sanctum`, `govapps_admin`, `govapps_admin:any` |
+| GET | `/admin/govtcvs/new` |  | GovtCvAdminController@renderEditor | `auth:web,sanctum`, `govtcvs_admin`, `govtcvs_admin:govtcvs.create` |
+| GET | `/admin/govtcvs/officials/{id}` |  | GovtCvAdminController@renderEditor | `auth:web,sanctum`, `govtcvs_admin`, `govtcvs_admin:any` |
+| GET | `/admin/govtcvs/slots` |  | GovtCvAdminController@renderSlots | `auth:web,sanctum`, `govtcvs_admin`, `govtcvs_admin:any` |
+| GET | `/admin/govtcvs` |  | GovtCvAdminController@renderIndex | `auth:web,sanctum`, `govtcvs_admin`, `govtcvs_admin:any` |
+| GET | `/admin/guesswho` |  | GuessWhoAdminController@renderIndex | `auth:web,sanctum`, `guesswho_admin`, `guesswho_admin:guesswho.manage` |
+| GET | `/admin/house` | `admin.house.index` | CivicAdminPagesController@house | `auth`, `superadmin` |
+| GET | `/admin/navigation` |  | SiteNavigationAdminController@renderIndex | `auth:web,sanctum`, `site_admin`, `site_admin:site.navigation` |
+| GET | `/admin/phonebook` |  | PhonebookAdminController@renderIndex | `auth:web,sanctum`, `phonebook_admin`, `phonebook_admin:any` |
+| GET | `/admin/places` |  | PlaceAdminController@renderIndex | `auth:web,sanctum`, `places_admin`, `places_admin:any` |
+| GET | `/admin/polls` | `admin.polls.index` | AdminOverviewController@polls | `auth`, `polls_admin:any` |
+| GET | `/admin/promises/new` |  | PromisesAdminController@renderEditor | `auth:web,sanctum`, `promises_admin`, `promises_admin:promises.create` |
+| GET | `/admin/promises/review` |  | PromisesAdminController@renderReview | `auth:web,sanctum`, `promises_admin`, `promises_admin:promises.review` |
+| GET | `/admin/promises/sectors` |  | PromisesAdminController@renderSectors | `auth:web,sanctum`, `promises_admin`, `promises_admin:promises.speakers` |
+| GET | `/admin/promises/speakers` |  | PromisesAdminController@renderSpeakers | `auth:web,sanctum`, `promises_admin`, `promises_admin:promises.speakers` |
+| GET | `/admin/promises/{id}/edit` |  | PromisesAdminController@renderEditor | `auth:web,sanctum`, `promises_admin`, `promises_admin:any` |
+| GET | `/admin/promises` |  | PromisesAdminController@renderIndex | `auth:web,sanctum`, `promises_admin`, `promises_admin:any` |
+| GET | `/admin/site-popup` |  | SitePopupAdminController@renderIndex | `auth:web,sanctum`, `site_admin`, `site_admin:site.popup` |
+| GET | `/admin/sites` | `admin.sites.index` | CivicAdminPagesController@sites | `auth`, `superadmin` |
+| GET | `/admin/suggestions` | `admin.suggestions.index` | IncomingSuggestionsAdminController@renderIndex | `auth:web,sanctum` |
+| GET | `/admin/syofficial` |  | SyOfficialAdminController@renderIndex | `auth:web,sanctum`, `syofficial_admin`, `syofficial_admin:any` |
+| GET | `/admin/transit` | `admin.transit.index` | closure | `auth:web,sanctum`, `transit_admin`, `transit_admin:any` |
+| GET | `/admin/users` | `admin.users.index` | UsersAdminController@index | `auth`, `users_admin:users.ban` |
+| GET | `/admin` | `admin.index` | AdminOverviewController@index | `auth` |
+| GET\|POST\|PUT\|PATCH\|DELETE\|OPTIONS | `/admin/polls/create` |  | RedirectController | `auth:web,sanctum` |
+| GET\|POST\|PUT\|PATCH\|DELETE\|OPTIONS | `/admin/polls/{id}/edit` |  | RedirectController | `auth:web,sanctum` |
+| POST | `/admin/promises/{promise}/reschedule` | `admin.promises.reschedule` | PromisesAdminController@reschedule | `auth:web,sanctum`, `promises_admin`, `promises_admin:promises.rule` |
+
+## MCP: /mcp
+
+| Method | Path | Name | Handler | Guards |
+|---|---|---|---|---|
+| DELETE | `/mcp/admin` |  | closure |  |
+| DELETE | `/mcp/public` |  | closure |  |
+| GET | `/mcp/admin` |  | closure |  |
+| GET | `/mcp/public` |  | closure |  |
+| POST | `/mcp/admin` |  | closure | `auth:sanctum`, `RequireApiToken`, `throttle:mcp` |
+| POST | `/mcp/public` |  | closure | `throttle:public-api` |
+
+## Web pages
+
+| Method | Path | Name | Handler | Guards |
+|---|---|---|---|---|
+| GET | `/_scramble/dev-tools/devtools.js` | `scramble.dev-tools.asset` | closure |  |
+| GET | `/` |  | HomeController@index |  |
+| GET | `/about` |  | AboutController@index |  |
+| GET | `/alignment` |  | ExternalDataController@alignment |  |
+| GET | `/atlas` |  | PopulationAtlasController@renderIndex |  |
+| GET | `/auth/google/callback` |  | AuthController@handleProviderCallback |  |
+| GET | `/auth/google` | `login` | AuthController@redirectToProvider |  |
+| GET | `/board` |  | BoardController@renderIndex |  |
+| GET | `/compass/s/{shareId}` |  | CompassController@shared |  |
+| GET | `/compass/stats` |  | CompassController@stats |  |
+| GET | `/compass` |  | CompassController@index |  |
+| GET | `/crossings/{slug}` |  | closure |  |
+| GET | `/crossings` |  | closure |  |
+| GET | `/currency` |  | closure |  |
+| GET | `/dashboard` | `dashboard` | DashboardController@index | `auth:web,sanctum` |
+| GET | `/dev/impersonate/{role}` | `dev.impersonate` | DevController@impersonate |  |
+| GET | `/games/2048` |  | closure |  |
+| GET | `/games/fakenews` |  | FakeNewsTestController@index |  |
+| GET | `/games/solitare` |  | closure |  |
+| GET | `/games/tarneeb` |  | closure |  |
+| GET | `/games/trix` |  | closure |  |
+| GET | `/games` |  | closure |  |
+| GET | `/govapps/{id}` |  | GovAppController@show |  |
+| GET | `/govapps` |  | GovAppController@index |  |
+| GET | `/governorates/{id}` |  | GovernorateController@show |  |
+| GET | `/governorates` |  | GovernorateController@index |  |
+| GET | `/govtcvs/movements` |  | GovtCvController@movements |  |
+| GET | `/govtcvs/{slug}` |  | GovtCvController@show |  |
+| GET | `/govtcvs` |  | GovtCvController@index |  |
+| GET | `/guesswho/room/{roomCode}/state` |  | GuessWhoController@state | `previous_client`, `throttle:60,1` |
+| GET | `/guesswho/room/{roomCode}` |  | GuessWhoController@showRoom |  |
+| GET | `/guesswho` |  | GuessWhoController@index |  |
+| GET | `/healthcheck` |  | closure |  |
+| GET | `/house/members/{member_number}` |  | ExternalDataController@houseMember |  |
+| GET | `/house` |  | ExternalDataController@house |  |
+| GET | `/justice` |  | closure |  |
+| GET | `/llms.txt` |  | LlmsTxtController@show |  |
+| GET | `/ministries/{slug}` |  | MinistryController@show |  |
+| GET | `/ministries` |  | MinistryController@index |  |
+| GET | `/mishwar/{governorate}/{category}` |  | PlaceHubController@category |  |
+| GET | `/mishwar/{governorate}` |  | PlaceHubController@governorate |  |
+| GET | `/mishwar/{place}` |  | PlaceController@renderShow |  |
+| GET | `/mishwar` |  | PlaceController@renderIndex |  |
+| GET | `/muslim/prayer/{city}` |  | closure |  |
+| GET | `/muslim/prayer` |  | closure |  |
+| GET | `/muslim/quran` |  | closure |  |
+| GET | `/muslim/radio` |  | closure |  |
+| GET | `/muslim/ramadan/{city}` |  | closure |  |
+| GET | `/muslim/ramadan` |  | closure |  |
+| GET | `/muslim` |  | closure |  |
+| GET | `/og/r/{type}/{key}.{format}` |  | OgCardController@show | `throttle:300,1` |
+| GET | `/phonebook` |  | PhonebookController@index |  |
+| GET | `/places` |  | closure |  |
+| GET | `/polls/{slug}/leaderboard` |  | PollController@renderLeaderboard |  |
+| GET | `/polls/{slug}` |  | PollController@renderShow |  |
+| GET | `/polls` |  | PollController@renderIndex |  |
+| GET | `/priorities` |  | closure |  |
+| GET | `/privacy` |  | closure |  |
+| GET | `/promises/suggest` |  | PromiseController@suggest |  |
+| GET | `/promises/{number}` |  | PromiseController@show |  |
+| GET | `/promises` |  | PromiseController@index |  |
+| GET | `/roznama` |  | closure |  |
+| GET | `/shawarma` |  | closure |  |
+| GET | `/sitemap-images.xml` |  | SitemapController@images |  |
+| GET | `/sitemap.xml` |  | SitemapController@index |  |
+| GET | `/sites` |  | ExternalDataController@sites |  |
+| GET | `/spotify/{any}` |  | closure |  |
+| GET | `/stats` |  | closure |  |
+| GET | `/syid/flag` |  | ExternalDataController@syidFlag |  |
+| GET | `/syid/logo` |  | ExternalDataController@syidLogo |  |
+| GET | `/syid/materials/{file}` |  | LegacyRedirectController@syidMaterial |  |
+| GET | `/syid` |  | ExternalDataController@syid |  |
+| GET | `/syofficial/images/governorates/{file}.webp` |  | LegacyRedirectController@syofficialGovernorate |  |
+| GET | `/syofficial/images/{path}` |  | LegacyRedirectController@syofficialImage |  |
+| GET | `/syofficial` |  | SyOfficialController@index |  |
+| GET | `/syriafy/{any}` |  | closure |  |
+| GET | `/syrian-contributors` |  | ExternalDataController@contributors |  |
+| GET | `/terms` |  | closure |  |
+| GET | `/tierlist/leaderboard` |  | PollController@renderTierListLeaderboard |  |
+| GET | `/tierlist` |  | PollController@renderTierList |  |
+| GET | `/transit/admin` |  | closure | `auth:web,sanctum`, `transit_admin`, `transit_admin:any` |
+| GET | `/transit/city/{id}/map` |  | closure |  |
+| GET | `/transit/city/{id}/route/{routeId}` |  | closure |  |
+| GET | `/transit/city/{id}` |  | closure |  |
+| GET | `/transit/studio` |  | closure |  |
+| GET | `/transit` |  | closure |  |
+| GET | `/user` |  | AuthController@user | `previous_client` |
+| GET | `/wild/{slug}` |  | WildlifeController@show |  |
+| GET | `/wild` |  | WildlifeController@index |  |
+| GET | `/{key}.txt` |  | IndexNowController@key |  |
+| GET\|POST | `/broadcasting/auth` |  | BroadcastController@authenticate |  |
+| GET\|POST\|PUT\|PATCH\|DELETE\|OPTIONS | `/bingo` |  | RedirectController |  |
+| GET\|POST\|PUT\|PATCH\|DELETE\|OPTIONS | `/games/solitaire` |  | RedirectController |  |
+| GET\|POST\|PUT\|PATCH\|DELETE\|OPTIONS | `/leaderboard` |  | RedirectController |  |
+| GET\|POST\|PUT\|PATCH\|DELETE\|OPTIONS | `/party` |  | RedirectController |  |
+| GET\|POST\|PUT\|PATCH\|DELETE\|OPTIONS | `/population` |  | RedirectController |  |
+| GET\|POST\|PUT\|PATCH\|DELETE\|OPTIONS | `/spotify` |  | RedirectController |  |
+| GET\|POST\|PUT\|PATCH\|DELETE\|OPTIONS | `/superadmin/{any}` |  | RedirectController |  |
+| GET\|POST\|PUT\|PATCH\|DELETE\|OPTIONS | `/superadmin` |  | RedirectController |  |
+| GET\|POST\|PUT\|PATCH\|DELETE\|OPTIONS | `/syid/materials` |  | RedirectController |  |
+| GET\|POST\|PUT\|PATCH\|DELETE\|OPTIONS | `/syriafy` |  | RedirectController |  |
+| POST | `/guesswho/broadcasting/auth` |  | GuessWhoController@authenticateBroadcasting | `previous_client`, `throttle:30,1` |
+| POST | `/guesswho/room/{roomCode}/action` |  | GuessWhoController@action | `previous_client`, `throttle:120,1` |
+| POST | `/guesswho/room/{roomCode}/join` |  | GuessWhoController@joinRoom | `previous_client`, `throttle:30,1` |
+| POST | `/guesswho/rooms` |  | GuessWhoController@createRoom | `previous_client`, `throttle:10,1` |
+| POST | `/logout` |  | AuthController@logout |  |

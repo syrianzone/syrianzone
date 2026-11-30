@@ -67,7 +67,7 @@ it('seeds a clean checkout from the tracked population.csv', function () {
 it('serves the seeded demographics from the master endpoint instead of empty groups', function () {
     seedPopulationAtlas();
 
-    $groups = $this->getJson('/api/population/master')->assertOk()->json('groups');
+    $groups = $this->getJson('/api/v1/atlas')->assertOk()->json('groups');
 
     expect($groups)->toHaveKeys(['population', 'idp', 'idp_returnees']);
 });

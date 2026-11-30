@@ -56,7 +56,7 @@ function guessWhoStarted(): GuessWhoGame
 
 function act(GuessWhoGame $room, string $session, string $action, array $payload = [])
 {
-    return test()->postJson("/guesswho/room/{$room->room_code}/action", [
+    return test()->postJson("/api/v1/guesswho/rooms/{$room->room_code}/actions", [
         'sender_session' => $session,
         'action' => $action,
         'payload' => $payload,
@@ -148,7 +148,7 @@ test('the snapshot reports the requesting player own view', function () {
     $room->player_1_eliminated = [$room->character_ids[0]];
     $room->save();
 
-    $this->getJson("/guesswho/room/{$room->room_code}/state?sender_session=qa-A")
+    $this->getJson("/api/v1/guesswho/rooms/{$room->room_code}/state?sender_session=qa-A")
         ->assertOk()
         ->assertJson([
             'self' => 'player_1',
@@ -159,7 +159,7 @@ test('the snapshot reports the requesting player own view', function () {
             'opponentRemaining' => 3,
         ]);
 
-    $this->getJson("/guesswho/room/{$room->room_code}/state?sender_session=qa-X")->assertForbidden();
+    $this->getJson("/api/v1/guesswho/rooms/{$room->room_code}/state?sender_session=qa-X")->assertForbidden();
 });
 
 test('admin can delete a category and character even when referenced by active or finished games', function () {
@@ -201,12 +201,10 @@ test('admin can delete a category and character even when referenced by active o
     expect($mixedRoom->fresh()->player_2_character_id)->toBeNull();
 });
 
-test('the v1 tree runs in the api group and answers like the legacy tree', function () {
+test('the game routes run in the api group and answer only the room\'s players', function () {
     $room = guessWhoStarted();
 
-    $legacy = $this->getJson("/guesswho/room/{$room->room_code}/state?sender_session=qa-A")->assertOk();
-    $v1 = $this->getJson("/api/v1/guesswho/rooms/{$room->room_code}/state?sender_session=qa-A")->assertOk();
-    expect($v1->json())->toBe($legacy->json());
+    $this->getJson("/api/v1/guesswho/rooms/{$room->room_code}/state?sender_session=qa-A")->assertOk();
 
     $this->getJson("/api/v1/guesswho/rooms/{$room->room_code}/state?sender_session=qa-X")->assertForbidden();
 
@@ -245,7 +243,7 @@ test('a client with no cookies and no CSRF token can play a whole game on the v1
         ->assertOk()->assertJsonStructure(['auth', 'channel_data']);
 });
 
-test('only the legacy tree runs the CSRF check; the v1 tree does not', function () {
+test('the game routes carry no CSRF check of their own', function () {
     // Laravel skips the CSRF check while running tests, so read it off the
     // routes' resolved middleware instead of sending a request without a token.
     $router = app('router');
@@ -257,9 +255,6 @@ test('only the legacy tree runs the CSRF check; the v1 tree does not', function 
 
     expect($csrf('api.v1.guesswho.rooms.store'))->toBeFalse()
         ->and($csrf('api.v1.guesswho.broadcasting.auth'))->toBeFalse();
-
-    $legacy = collect($router->getRoutes()->getRoutes())->first(fn ($r) => $r->uri() === 'guesswho/rooms' && in_array('POST', $r->methods(), true));
-    expect(in_array(\Illuminate\Foundation\Http\Middleware\PreventRequestForgery::class, $router->gatherRouteMiddleware($legacy), true))->toBeTrue();
 });
 
 test('the v1 state and presence-auth answers match the documented contract', function () {

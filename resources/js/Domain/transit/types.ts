@@ -35,7 +35,7 @@ export interface RouteDraftRow {
 }
 
 /**
- * The city row `GET /api/v1/cities` sends and the transit landing page receives:
+ * The city row `GET /api/v1/transit/cities` sends and the transit landing page receives:
  * the card fields every surface reads (the search palette's city group and the
  * 404 grid's cards) plus the map view the admin and the lander fit. The rideable
  * count is the table's, so a city with no published route says "قريباً" instead
@@ -52,7 +52,7 @@ export interface TransitCity {
   zoom: number
   /**
    * The cities drawn on the same map, itself included (Damascus and Rif
-   * Dimashq are one network). `GET /api/v1/cities` composes it from
+   * Dimashq are one network). `GET /api/v1/transit/cities` composes it from
    * `City::mapGroup()`; the client never spells a pair of ids itself.
    */
   mapGroup: string[]

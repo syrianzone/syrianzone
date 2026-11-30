@@ -42,7 +42,6 @@ use App\Http\Controllers\SitePopupAdminController;
 use App\Http\Controllers\SyOfficialAdminController;
 use App\Http\Controllers\SyOfficialController;
 use App\Models\City;
-use App\Http\Routing\GuessWhoRoutes;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
@@ -308,10 +307,18 @@ Route::get('/games/fakenews', [FakeNewsTestController::class, 'index']);
 Route::get('/guesswho', [GuessWhoController::class, 'index']);
 Route::get('/guesswho/room/{roomCode}', [GuessWhoController::class, 'showRoom']);
 
-// Guess Who JSON endpoints for the game page (the older /guesswho paths); the
-// canonical /api/v1/guesswho tree is mounted in routes/api.php. One definition
-// for both: App\Http\Routing\GuessWhoRoutes.
-Route::prefix('guesswho')->group(fn () => GuessWhoRoutes::register('room', 'action', null));
+// The previous web release's Guess Who JSON paths and /user, for one release
+// (PreviousClientRoute): pages opened before the Phase 3 deploy still call
+// them. The canonical tree is /api/v1/guesswho in routes/api.php.
+Route::middleware('previous_client')->group(function () {
+    Route::post('/guesswho/rooms', [GuessWhoController::class, 'createRoom'])->middleware('throttle:10,1');
+    Route::post('/guesswho/room/{roomCode}/join', [GuessWhoController::class, 'joinRoom'])->middleware('throttle:30,1');
+    Route::post('/guesswho/room/{roomCode}/action', [GuessWhoController::class, 'action'])->middleware('throttle:120,1');
+    Route::get('/guesswho/room/{roomCode}/state', [GuessWhoController::class, 'state'])->middleware('throttle:60,1');
+    Route::post('/guesswho/broadcasting/auth', [GuessWhoController::class, 'authenticateBroadcasting'])->middleware('throttle:30,1');
+    Route::get('/user', [AuthController::class, 'user']);
+});
+
 
 Route::get('/transit', function () {
     return Inertia::render('Transit/Index', [
@@ -376,7 +383,6 @@ Route::get('/places', fn () => redirect('/mishwar'.(request()->getQueryString() 
 // localStorage, and only the sync endpoints below require auth.
 Route::get('/board', [BoardController::class, 'renderIndex']);
 
-Route::get('/user', [AuthController::class, 'user']);
 Route::get('/auth/google', [AuthController::class, 'redirectToProvider'])->name('login');
 Route::get('/auth/google/callback', [AuthController::class, 'handleProviderCallback']);
 Route::post('/logout', [AuthController::class, 'logout']);

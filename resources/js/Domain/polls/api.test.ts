@@ -38,7 +38,7 @@ describe('polls admin client', () => {
     post.mockResolvedValueOnce({ data: group });
     expect(await pollsApi.createGroup({ poll_id: 'p-1', name: 'الحكومة' })).toBe(group);
 
-    patch.mockResolvedValueOnce({ data: { ...group, is_active: false } });
+    put.mockResolvedValueOnce({ data: { ...group, is_active: false } });
     expect(await pollsApi.setGroupActive('g-1', false)).toEqual({ ...group, is_active: false });
   });
 });

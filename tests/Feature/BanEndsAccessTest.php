@@ -62,7 +62,7 @@ test('a session opened before the ban is refused on admin JSON routes', function
     $staff->is_banned = true;
     $staff->save();
 
-    $this->postJson("/api/v1/admin/users/{$target->id}/toggle-ban")->assertForbidden();
+    $this->patchJson("/api/v1/admin/users/{$target->id}/ban")->assertForbidden();
     expect($target->fresh()->is_banned)->toBeFalse();
 });
 

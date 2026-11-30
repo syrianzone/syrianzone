@@ -4,7 +4,7 @@
 // live in `./preference`; this module knows nothing about prayer or weather.
 //
 // GPS and IP resolve to coordinates consumed by the existing
-// /api/prayer-times?latitude=&longitude= path; manual city lists stay as the
+// /api/v1/prayer-times?latitude=&longitude= path; manual city lists stay as the
 // last resort everywhere. Geo state is device-local (localStorage only, never
 // synced to the account — a phone and a laptop are rarely in one place).
 

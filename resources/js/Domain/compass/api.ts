@@ -20,7 +20,7 @@ export const compassAdminApi = {
   },
 
   toggleFigure(id: number | string): Promise<unknown> {
-    return client.post(`${FIGURES}/${id}/toggle`);
+    return client.patch(`${FIGURES}/${id}/toggle`);
   },
 
   removeFigure(id: number | string): Promise<void> {
@@ -32,7 +32,7 @@ export const compassAdminApi = {
   },
 
   togglePersona(id: number | string): Promise<unknown> {
-    return client.post(`${PERSONAS}/${id}/toggle`);
+    return client.patch(`${PERSONAS}/${id}/toggle`);
   },
 
   removePersona(id: number | string): Promise<void> {

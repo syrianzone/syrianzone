@@ -68,7 +68,7 @@ What blocks "one API":
 Rules every module follows once migrated:
 
 1. Controllers and MCP tools are thin: no queries, no inline rules, no
-   hand-built arrays (`ApiLayeringRatchetTest`, no exceptions).
+   hand-built arrays (`ApiLayeringTest`, no exceptions).
 2. Every write takes an `Actor` (user, channel `web|bearer|mcp`, token id)
    and the action authorizes through a policy. Each transport has exactly one
    audit writer at its edge: `AuditAdminWrites` for `routes/admin.php`
@@ -123,15 +123,15 @@ its own. The steps are independent and can merge in any order.
 5. Generated TS types (`openapi-typescript`) into
    `resources/js/types/api.generated.ts`; `Domain/<module>/api.ts` imports
    from it. Spec + type generation check added to `scripts/gate.sh`.
-6. Guard tests (start as shrinking allow-lists in `tests/Fixtures/ratchets/`,
-   enforced by `tests/Feature/Tooling/ApiLayeringRatchetTest.php`; a new
+6. Guard tests (started as shrinking allow-lists in `tests/Fixtures/ratchets/`, now plain rules,
+   enforced by `tests/Feature/Tooling/ApiLayeringTest.php`; a new
    exception fails, and a fixed one must be removed from the list):
    - every `api/v1/*` route appears in the spec;
    - no `/api/*` route in `routes/web.php`;
    - no `DB::`, `::where`, `->validate(` in controllers (now a hard rule
      with no exceptions: validation passes the module's Rules class whole,
      and every validated /v1 input must appear in the spec);
-   - every alias route carries the `Deprecated` middleware.
+   - no aliases: every API route is named and under `/api/v1` (Phase 3).
 
 ## Phase 2 — One PR per module
 
@@ -190,14 +190,26 @@ Order, and what is special in each:
 | 8 | GuessWho, Compass | New services; redirects → JSON; Compass persona `id` vs slug. |
 | 9 | Account, Board, Dashboard, settings | `deleteAccount` ownership transfer into a service; collapse `PATCH/PUT/POST` settings and account aliases. |
 
-## Phase 3 — Aliases and clean-up (ongoing)
+## Phase 3 — Aliases and clean-up
 
-1. `Deprecated` middleware on every alias: `Deprecation`, `Sunset` and `Link`
-   headers plus a per-alias hit counter.
-2. Remove an alias once its counter is zero for a release (the web client
-   is migrated in the module PRs).
-3. Make `docs/reference/routes-api-map.md` generated from the route table, or
-   drop the "Generated" claim.
+**Done (2026-11-30).** With only first-party callers, aliases were removed
+outright instead of deprecated with headers and hit counters:
+
+1. Every endpoint answers on one named `/api/v1` path with one verb. The web
+   client, the service worker and the Guess Who realtime auth moved to the
+   canonical paths; the unversioned `/api/*` widgets, the `/api/v1` transit,
+   studio, search, atlas, Compass share and Google token aliases, the web-group
+   Guess Who JSON routes, `/user`, the duplicate `/api/v1/auth/user` and
+   transit `/map`, and the `POST`/`PATCH` copies of admin writes are gone. A
+   file-carrying form sends its `PUT` as `POST` with `_method=PUT`.
+2. `ApiLayeringTest` fails on any route under `/api` that is unnamed or outside
+   `/api/v1`. The one exception is `GET /api/metrics`, the Prometheus scrape
+   path, kept where the scraper is configured outside this repository.
+3. `docs/reference/routes-api-map.md` is generated from the route table
+   (`RouteMapTest`), so it cannot drift.
+
+The layering guards are now plain rules: every allow-list reached zero and
+`tests/Fixtures/ratchets/` is gone.
 
 ## Later (when a public API becomes a goal)
 

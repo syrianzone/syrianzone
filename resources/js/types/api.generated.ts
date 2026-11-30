@@ -94,6 +94,58 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/admin/assets/list": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List assets from Cloudflare R2 with cursor-based pagination.
+         *     Uses S3 ListObjectsV2 directly so we never fetch the whole bucket
+         */
+        get: operations["v1.admin.assets.index"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/assets/upload": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["v1.admin.assets.store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/assets/delete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["v1.admin.assets.destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/auth/google/token": {
         parameters: {
             query?: never;
@@ -112,22 +164,6 @@ export interface paths {
          *     user is resolved against the same `users` table as the web app.
          */
         post: operations["v1.auth.google.token"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/auth/user": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["v1.auth.user"];
-        put?: never;
-        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -3080,8 +3116,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** The site navigation: the sections and tools, their order and grouping */
-        get: operations["v1.admin.navigation.show"];
+        get?: never;
         /**
          * Save the navigation (or restore the defaults with `reset` or an empty
          *     `items`), answering with the saved navigation
@@ -3332,22 +3367,6 @@ export interface paths {
             cookie?: never;
         };
         get: operations["v1.transit.cities.map-data"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/transit/cities/{id}/map": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["v1.transit.cities.map"];
         put?: never;
         post?: never;
         delete?: never;
@@ -4470,6 +4489,181 @@ export interface operations {
             };
         };
     };
+    "v1.admin.assets.index": {
+        parameters: {
+            query?: {
+                cursor?: string | null;
+                per_page?: number | null;
+                refresh?: boolean | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success: boolean;
+                        files: {
+                            path: string;
+                            filename: string;
+                            folder: string;
+                            size: number;
+                            last_modified: string | null;
+                            url: string;
+                        }[];
+                        next_cursor: string | null;
+                        has_more: boolean;
+                        total_size: number;
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
+    "v1.admin.assets.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /**
+                     * Format: binary
+                     * @description Maximum file size: 51200 kilobytes.
+                     */
+                    file: string;
+                    folder?: string | null;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success: boolean;
+                        url: string;
+                        path: string;
+                        filename: string;
+                        size: string;
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description Refused by a rule of the module */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
+    "v1.admin.assets.destroy": {
+        parameters: {
+            query: {
+                path: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success: boolean;
+                        /** @constant */
+                        message: "تم حذف الملف بنجاح";
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description Refused by a rule of the module */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                    };
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success: boolean;
+                        /** @constant */
+                        message: "الملف غير موجود";
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
     "v1.auth.google.token": {
         parameters: {
             query?: never;
@@ -4613,97 +4807,6 @@ export interface operations {
                     } | {
                         /** @constant */
                         message: "Google sign-in is not configured.";
-                    };
-                };
-            };
-        };
-    };
-    "v1.auth.user": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        id: number;
-                        name: string;
-                        email: string;
-                        role: string;
-                        is_banned: boolean;
-                        avatar_url: string | null;
-                        permissions: string[];
-                        effective_permissions: string[];
-                        permission_scopes: {
-                            [key: string]: string[];
-                        };
-                        transit_scope: string[] | null;
-                        settings: {
-                            theme?: string | null;
-                            /** @enum {string|null} */
-                            fontFamily?: "ibm-plex" | "system" | null;
-                            governorate?: string | null;
-                            eventsGovernorate?: string | null;
-                            showWeather?: boolean | null;
-                            showPrayerTimes?: boolean | null;
-                            showEvents?: boolean | null;
-                            useCustomCoords?: boolean | null;
-                            customLat?: number | null;
-                            customLon?: number | null;
-                            muslimCity?: string | null;
-                            muslimMethod?: number | null;
-                            muslimUseCustomCoords?: boolean | null;
-                            muslimLat?: number | null;
-                            muslimLon?: number | null;
-                            prayerLog?: {
-                                [key: string]: {
-                                    [key: string]: boolean;
-                                } | null;
-                            } | null;
-                            quranLastPage?: number | null;
-                            quranLastJuz?: number | null;
-                            quranPageAt?: number | null;
-                            quranReciterId?: string | null;
-                            quranRadioBytes?: number | null;
-                            quranRadioSeconds?: number | null;
-                            customLinks?: {
-                                id: string;
-                                label?: string | null;
-                                name?: string | null;
-                                title?: string | null;
-                                url: string;
-                            }[] | null;
-                        } | null;
-                    };
-                };
-            };
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** @constant */
-                        message: "تم حظر حسابك.";
-                    };
-                };
-            };
-            /** @description Too many requests */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** @description Error overview. */
-                        message: string;
                     };
                 };
             };
@@ -21538,84 +21641,6 @@ export interface operations {
             };
         };
     };
-    "v1.admin.navigation.show": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        navbarTopCount: number;
-                        useSeparateNavbarOrder: boolean;
-                        navbarOrder: string[];
-                        groups: {
-                            id: string;
-                            title: string;
-                        }[];
-                        items: {
-                            id: string;
-                            title: string;
-                            subtitle: string;
-                            text: string;
-                            href: string;
-                            type: string;
-                            target: string;
-                            iconKey: string | null;
-                            iconUrl: string | null;
-                            iconUrlDark: string | null;
-                            image: string | null;
-                            imageDark: string | null;
-                            group: string | null;
-                            groupOrder: number | null;
-                            isFlag: boolean;
-                            external: boolean;
-                            isInternal: boolean;
-                            enabled: boolean;
-                            showOnHome: boolean;
-                            showInNavbar: boolean;
-                            surfaces: string[];
-                            subCategories: {
-                                id: string;
-                                title: string;
-                                subtitle: string;
-                                href: string;
-                                /** @enum {string} */
-                                type: "native" | "web" | "external";
-                                target: string;
-                                iconKey: string | null;
-                                iconUrl: string | null;
-                                iconUrlDark: string | null;
-                            }[];
-                            sortOrder: number;
-                            isCustom: boolean;
-                        }[];
-                        version: number;
-                    };
-                };
-            };
-            401: components["responses"]["AuthenticationException"];
-            /** @description Too many requests */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** @description Error overview. */
-                        message: string;
-                    };
-                };
-            };
-        };
-    };
     "v1.admin.navigation.update": {
         parameters: {
             query?: never;
@@ -22871,79 +22896,6 @@ export interface operations {
         };
     };
     "v1.transit.cities.map-data": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data: {
-                            routes: {
-                                /** @constant */
-                                type: "FeatureCollection";
-                                features: {
-                                    /** @constant */
-                                    type: "Feature";
-                                    geometry: {
-                                        type: string;
-                                        coordinates: number[] | number[][] | number[][][];
-                                    };
-                                    properties: {
-                                        id: string;
-                                        nameAr: string;
-                                        nameEn: string | null;
-                                        colorIndex: number;
-                                        priceOld: number | null;
-                                        priceNew: number | null;
-                                    };
-                                }[];
-                            };
-                            stops: {
-                                /** @constant */
-                                type: "FeatureCollection";
-                                features: {
-                                    /** @constant */
-                                    type: "Feature";
-                                    geometry: {
-                                        type: string;
-                                        coordinates: number[];
-                                    };
-                                    properties: {
-                                        id: string;
-                                        nameAr: string;
-                                        routeIds?: string[];
-                                    };
-                                }[];
-                            };
-                        };
-                    };
-                };
-            };
-            /** @description Too many requests */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** @description Error overview. */
-                        message: string;
-                    };
-                };
-            };
-        };
-    };
-    "v1.transit.cities.map": {
         parameters: {
             query?: never;
             header?: never;

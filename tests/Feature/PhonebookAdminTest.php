@@ -66,7 +66,7 @@ test('admin can create, toggle active state, and delete phonebook entries', func
     // Toggle active state
     $toggleResponse = $this->withoutMiddleware(AutoLoginDevUser::class)
         ->actingAs($superadmin)
-        ->post('/api/v1/admin/phonebook/entries/test_entry_123/toggle');
+        ->patch('/api/v1/admin/phonebook/entries/test_entry_123/toggle');
     $toggleResponse->assertSuccessful();
 
     $this->assertDatabaseHas('phonebook_entries', [

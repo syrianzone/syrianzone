@@ -11,6 +11,7 @@
 
 const RECORD_PREFIX = 'sz-games-record-';
 const MATCH_PREFIX = 'sz-games-stats-';
+const SAVE_PREFIX = 'sz-games-save-';
 
 /** Games whose record is one best number. */
 export const GAMES_RECORD_KEYS = {
@@ -24,7 +25,13 @@ export const GAMES_MATCH_KEYS = {
   trix: `${MATCH_PREFIX}trix`,
 } as const;
 
+/** Games that keep the run in progress, so a reload or a closed tab resumes it. */
+export const GAMES_SAVE_KEYS = {
+  '2048': `${SAVE_PREFIX}2048`,
+} as const;
+
 type GameSlug = keyof typeof GAMES_RECORD_KEYS;
+type SaveSlug = keyof typeof GAMES_SAVE_KEYS;
 type MatchSlug = keyof typeof GAMES_MATCH_KEYS;
 
 /** 2048 wants the biggest score; solitaire wants the shortest time. */
@@ -110,4 +117,34 @@ export function recordMatch(slug: MatchSlug, result: 'win' | 'loss' | 'draw'): M
     // private mode: the match still counts for this session
   }
   return next;
+}
+
+/**
+ * The saved run of a game, parsed but not validated: the game owns its shape
+ * and must check it. Null when nothing is saved or the JSON is unreadable.
+ */
+export function readSave(slug: SaveSlug): unknown {
+  const raw = storage()?.getItem(GAMES_SAVE_KEYS[slug]);
+  if (!raw) return null;
+  try {
+    return JSON.parse(raw) as unknown;
+  } catch {
+    return null;
+  }
+}
+
+export function writeSave(slug: SaveSlug, data: unknown): void {
+  try {
+    storage()?.setItem(GAMES_SAVE_KEYS[slug], JSON.stringify(data));
+  } catch {
+    // private mode or a full quota: the run just won't survive a reload
+  }
+}
+
+export function clearSave(slug: SaveSlug): void {
+  try {
+    storage()?.removeItem(GAMES_SAVE_KEYS[slug]);
+  } catch {
+    // nothing to clear
+  }
 }

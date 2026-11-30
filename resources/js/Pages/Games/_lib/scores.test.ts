@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { readRecord, readStats, recordMatch, recordResult } from './scores';
+import { clearSave, readRecord, readSave, readStats, recordMatch, recordResult, writeSave } from './scores';
 
 /** A Map-backed localStorage, since the node test environment has no window. */
 function fakeStorage(): Storage {
@@ -66,5 +66,20 @@ describe('without a browser', () => {
     expect(readRecord('2048')).toBe(0);
     expect(readStats('tarneeb')).toEqual({ played: 0, wins: 0, losses: 0, draws: 0 });
     expect(() => recordMatch('tarneeb', 'win')).not.toThrow();
+  });
+});
+
+describe('saved runs', () => {
+  it('round-trips a run and forgets it when cleared', () => {
+    expect(readSave('2048')).toBeNull();
+    writeSave('2048', { v: 1, score: 12 });
+    expect(readSave('2048')).toEqual({ v: 1, score: 12 });
+    clearSave('2048');
+    expect(readSave('2048')).toBeNull();
+  });
+
+  it('reads an unparseable save as nothing', () => {
+    window.localStorage.setItem('sz-games-save-2048', '{oops');
+    expect(readSave('2048')).toBeNull();
   });
 });

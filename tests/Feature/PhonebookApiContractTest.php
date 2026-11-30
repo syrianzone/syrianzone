@@ -43,7 +43,13 @@ it('lists one category in its documented shape, active entries only', function (
 });
 
 it('searches names, numbers and category labels, and a miss returns none', function () {
-    foreach (['police' => ['zz_police'], 'الاطفاء' => ['zz_fire'], '113' => ['zz_fire']] as $q => $ids) {
+    foreach ([
+        'police' => ['zz_police'],
+        'الاطفاء' => ['zz_fire'],
+        '113' => ['zz_fire'],
+        'طوارئ' => ['zz_police', 'zz_fire'],
+        'Emergency' => ['zz_police', 'zz_fire'],
+    ] as $q => $ids) {
         $res = $this->getJson('/api/v1/phonebook?category_id=zz_emergency&q='.urlencode($q))->assertOk();
         expect(collect($res->json('data.entries'))->pluck('id')->all())->toBe($ids);
     }

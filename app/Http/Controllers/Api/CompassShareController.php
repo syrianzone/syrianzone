@@ -3,7 +3,9 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Responses\Envelope;
 use App\Models\CompassResult;
+use App\Support\JsonMap;
 use Illuminate\Http\Request;
 
 class CompassShareController extends Controller
@@ -38,18 +40,25 @@ class CompassShareController extends Controller
             ]);
         }
 
-        return response()->json(['share_id' => $shareId]);
+        return Envelope::make(['share_id' => $shareId]);
     }
 
+    /**
+     * A shared run: its quiz version and its answers, keyed by question id.
+     *
+     * @response array{data: array{version: 'short'|'standard'|'full', answers: array<string, float>}}
+     */
     public function show($shareId)
     {
         $row = CompassResult::where('share_id', $shareId)->first();
         if (! $row) {
-            return response()->json(['message' => 'العنصر غير موجود.'], 404);
+            abort(404, 'العنصر غير موجود.');
         }
-        return response()->json(['data' => [
+
+        // The answers are keyed by question id: always a JSON object.
+        return Envelope::make([
             'version' => $row->version,
-            'answers' => $row->answers,
-        ]]);
+            'answers' => JsonMap::of($row->answers ?? []),
+        ]);
     }
 }

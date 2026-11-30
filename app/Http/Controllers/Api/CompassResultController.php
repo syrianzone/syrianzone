@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Responses\Envelope;
 use App\Models\CompassResult;
 use Illuminate\Http\Request;
 
@@ -16,7 +17,7 @@ class CompassResultController extends Controller
             ->get()
             ->map(fn ($r) => $r->toPayload());
 
-        return response()->json(['data' => $results]);
+        return Envelope::make($results);
     }
 
     public function store(Request $request)
@@ -48,18 +49,20 @@ class CompassResultController extends Controller
             'stats_consent' => $data['statsConsent'] ?? false,
         ]);
 
-        return response()->json(['data' => $result->toPayload()], 201);
+        return Envelope::make($result->toPayload(), 201);
     }
 
     public function destroy(Request $request, $id)
     {
         $deleted = CompassResult::where('user_id', $request->user()->id)->where('id', $id)->delete();
-        return response()->json(['deleted' => (bool) $deleted]);
+
+        return Envelope::make(null, meta: ['deleted' => (int) $deleted]);
     }
 
     public function destroyAll(Request $request)
     {
         $count = CompassResult::where('user_id', $request->user()->id)->delete();
-        return response()->json(['deleted' => $count]);
+
+        return Envelope::make(null, meta: ['deleted' => (int) $count]);
     }
 }

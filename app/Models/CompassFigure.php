@@ -48,7 +48,7 @@ class CompassFigure extends Model
             'name' => $this->name,
             'category' => $this->category,
             'align' => $this->align,
-            'positions' => $this->positions ?? [],
+            'positions' => JsonMap::of($this->positions ?? []),
             'image' => $this->image_url ?: null,
         ];
     }

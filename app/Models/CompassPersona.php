@@ -53,8 +53,8 @@ class CompassPersona extends Model
             'short' => $this->short ?? '',
             'stances' => $this->stances ?? [],
             'factoid' => $this->factoid ?? '',
-            'center' => $this->center ?? [],
-            'ranges' => $this->ranges ?? [],
+            'center' => JsonMap::of($this->center ?? []),
+            'ranges' => JsonMap::of($this->ranges ?? []),
         ];
     }
 

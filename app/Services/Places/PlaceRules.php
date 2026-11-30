@@ -163,6 +163,7 @@ final class PlaceRules
             'q' => ['sometimes', 'string', 'max:100'],
             'sort' => ['sometimes', Rule::in(['newest', 'popular'])],
             'user_id' => ['sometimes', 'integer', 'min:1'],
+            'page' => ['sometimes', 'integer', 'min:1'],
         ];
     }
 

@@ -54,6 +54,7 @@ struct SavedItem: Codable, Equatable, Identifiable, Sendable {
     case phone(PhonebookEntry)
     case official(slug: String)
     case officialAccount(OfficialAccount)
+    case place(id: Int)
   }
 
   var kind: Kind
@@ -74,6 +75,7 @@ struct SavedItem: Codable, Equatable, Identifiable, Sendable {
     case .phone(let entry): "phone:\(entry.id)"
     case .official(let slug): "cv:\(slug)"
     case .officialAccount(let account): "account:\(account.id)"
+    case .place(let id): "place:\(id)"
     }
   }
 
@@ -91,6 +93,7 @@ struct SavedItem: Codable, Equatable, Identifiable, Sendable {
     case .phone: nil
     case .official(let slug): .cv(CVDetailFeature.State(slug: slug, name: title))
     case .officialAccount(let account): .officialAccount(OfficialAccountFeature.State(account: account, categoryLabel: nil))
+    case .place(let id): .place(PlaceDetailFeature.State(id: id, name: title))
     }
   }
 
@@ -107,6 +110,7 @@ struct SavedItem: Codable, Equatable, Identifiable, Sendable {
     case .phone(let entry): entry.isWhatsapp ? "message.fill" : "phone.fill"
     case .official: "person.text.rectangle.fill"
     case .officialAccount: "checkmark.seal.fill"
+    case .place: "mappin.and.ellipse"
     }
   }
 }

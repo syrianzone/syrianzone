@@ -35,6 +35,9 @@ internal protocol APIProtocol: Sendable {
     /// - Remark: HTTP `GET /v1/crossings`.
     /// - Remark: Generated from `#/paths//v1/crossings/get(v1.crossings.index)`.
     func v1_crossings_index(_ input: Operations.V1_crossings_index.Input) async throws -> Operations.V1_crossings_index.Output
+    /// - Remark: HTTP `GET /v1/events/today`.
+    /// - Remark: Generated from `#/paths//v1/events/today/get(v1.events.today)`.
+    func v1_events_today(_ input: Operations.V1_events_today.Input) async throws -> Operations.V1_events_today.Output
     /// The site-wide search box: a few matches per module, keyed by module. A
     /// query under two characters answers every module empty
     ///
@@ -73,6 +76,12 @@ internal protocol APIProtocol: Sendable {
     /// - Remark: HTTP `GET /v1/phonebook`.
     /// - Remark: Generated from `#/paths//v1/phonebook/get(v1.phonebook.index)`.
     func v1_phonebook_index(_ input: Operations.V1_phonebook_index.Input) async throws -> Operations.V1_phonebook_index.Output
+    /// - Remark: HTTP `GET /v1/places`.
+    /// - Remark: Generated from `#/paths//v1/places/get(v1.places.index)`.
+    func v1_places_index(_ input: Operations.V1_places_index.Input) async throws -> Operations.V1_places_index.Output
+    /// - Remark: HTTP `GET /v1/places/{id}`.
+    /// - Remark: Generated from `#/paths//v1/places/{id}/get(v1.places.show)`.
+    func v1_places_show(_ input: Operations.V1_places_show.Input) async throws -> Operations.V1_places_show.Output
     /// - Remark: HTTP `GET /v1/polls/{idOrSlug}`.
     /// - Remark: Generated from `#/paths//v1/polls/{idOrSlug}/get(v1.polls.show)`.
     func v1_polls_show(_ input: Operations.V1_polls_show.Input) async throws -> Operations.V1_polls_show.Output
@@ -82,6 +91,9 @@ internal protocol APIProtocol: Sendable {
     /// - Remark: HTTP `POST /v1/polls/{idOrSlug}/ballots`.
     /// - Remark: Generated from `#/paths//v1/polls/{idOrSlug}/ballots/post(v1.polls.ballots.store)`.
     func v1_polls_ballots_store(_ input: Operations.V1_polls_ballots_store.Input) async throws -> Operations.V1_polls_ballots_store.Output
+    /// - Remark: HTTP `GET /v1/prayer-times`.
+    /// - Remark: Generated from `#/paths//v1/prayer-times/get(v1.prayer-times.show)`.
+    func v1_prayerTimes_show(_ input: Operations.V1_prayerTimes_show.Input) async throws -> Operations.V1_prayerTimes_show.Output
     /// - Remark: HTTP `GET /v1/promises`.
     /// - Remark: Generated from `#/paths//v1/promises/get(v1.promises.index)`.
     func v1_promises_index(_ input: Operations.V1_promises_index.Input) async throws -> Operations.V1_promises_index.Output
@@ -97,6 +109,9 @@ internal protocol APIProtocol: Sendable {
     /// - Remark: HTTP `GET /v1/transit/cities/{id}/routes`.
     /// - Remark: Generated from `#/paths//v1/transit/cities/{id}/routes/get(v1.transit.cities.routes.index)`.
     func v1_transit_cities_routes_index(_ input: Operations.V1_transit_cities_routes_index.Input) async throws -> Operations.V1_transit_cities_routes_index.Output
+    /// - Remark: HTTP `GET /v1/weather`.
+    /// - Remark: Generated from `#/paths//v1/weather/get(v1.weather.show)`.
+    func v1_weather_show(_ input: Operations.V1_weather_show.Input) async throws -> Operations.V1_weather_show.Output
     /// - Remark: HTTP `GET /v1/wildlife`.
     /// - Remark: Generated from `#/paths//v1/wildlife/get(v1.wildlife.index)`.
     func v1_wildlife_index(_ input: Operations.V1_wildlife_index.Input) async throws -> Operations.V1_wildlife_index.Output
@@ -179,6 +194,17 @@ extension APIProtocol {
         headers: Operations.V1_crossings_index.Input.Headers = .init()
     ) async throws -> Operations.V1_crossings_index.Output {
         try await v1_crossings_index(Operations.V1_crossings_index.Input(
+            query: query,
+            headers: headers
+        ))
+    }
+    /// - Remark: HTTP `GET /v1/events/today`.
+    /// - Remark: Generated from `#/paths//v1/events/today/get(v1.events.today)`.
+    internal func v1_events_today(
+        query: Operations.V1_events_today.Input.Query,
+        headers: Operations.V1_events_today.Input.Headers = .init()
+    ) async throws -> Operations.V1_events_today.Output {
+        try await v1_events_today(Operations.V1_events_today.Input(
             query: query,
             headers: headers
         ))
@@ -297,6 +323,28 @@ extension APIProtocol {
             headers: headers
         ))
     }
+    /// - Remark: HTTP `GET /v1/places`.
+    /// - Remark: Generated from `#/paths//v1/places/get(v1.places.index)`.
+    internal func v1_places_index(
+        query: Operations.V1_places_index.Input.Query = .init(),
+        headers: Operations.V1_places_index.Input.Headers = .init()
+    ) async throws -> Operations.V1_places_index.Output {
+        try await v1_places_index(Operations.V1_places_index.Input(
+            query: query,
+            headers: headers
+        ))
+    }
+    /// - Remark: HTTP `GET /v1/places/{id}`.
+    /// - Remark: Generated from `#/paths//v1/places/{id}/get(v1.places.show)`.
+    internal func v1_places_show(
+        path: Operations.V1_places_show.Input.Path,
+        headers: Operations.V1_places_show.Input.Headers = .init()
+    ) async throws -> Operations.V1_places_show.Output {
+        try await v1_places_show(Operations.V1_places_show.Input(
+            path: path,
+            headers: headers
+        ))
+    }
     /// - Remark: HTTP `GET /v1/polls/{idOrSlug}`.
     /// - Remark: Generated from `#/paths//v1/polls/{idOrSlug}/get(v1.polls.show)`.
     internal func v1_polls_show(
@@ -334,6 +382,17 @@ extension APIProtocol {
             path: path,
             headers: headers,
             body: body
+        ))
+    }
+    /// - Remark: HTTP `GET /v1/prayer-times`.
+    /// - Remark: Generated from `#/paths//v1/prayer-times/get(v1.prayer-times.show)`.
+    internal func v1_prayerTimes_show(
+        query: Operations.V1_prayerTimes_show.Input.Query = .init(),
+        headers: Operations.V1_prayerTimes_show.Input.Headers = .init()
+    ) async throws -> Operations.V1_prayerTimes_show.Output {
+        try await v1_prayerTimes_show(Operations.V1_prayerTimes_show.Input(
+            query: query,
+            headers: headers
         ))
     }
     /// - Remark: HTTP `GET /v1/promises`.
@@ -376,6 +435,17 @@ extension APIProtocol {
     ) async throws -> Operations.V1_transit_cities_routes_index.Output {
         try await v1_transit_cities_routes_index(Operations.V1_transit_cities_routes_index.Input(
             path: path,
+            headers: headers
+        ))
+    }
+    /// - Remark: HTTP `GET /v1/weather`.
+    /// - Remark: Generated from `#/paths//v1/weather/get(v1.weather.show)`.
+    internal func v1_weather_show(
+        query: Operations.V1_weather_show.Input.Query = .init(),
+        headers: Operations.V1_weather_show.Input.Headers = .init()
+    ) async throws -> Operations.V1_weather_show.Output {
+        try await v1_weather_show(Operations.V1_weather_show.Input(
+            query: query,
             headers: headers
         ))
     }

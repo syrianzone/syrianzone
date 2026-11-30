@@ -17367,6 +17367,7 @@ export interface operations {
                 q?: string;
                 sort?: "newest" | "popular";
                 user_id?: number;
+                page?: number;
             };
             header?: never;
             path?: never;

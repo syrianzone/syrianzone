@@ -122,3 +122,23 @@ struct ItemRow: View {
     .accessibilityElement(children: .combine)
   }
 }
+
+/// A filter capsule for a horizontal row of categories.
+struct CategoryChip: View {
+  let title: String
+  let selected: Bool
+  let action: () -> Void
+
+  var body: some View {
+    Button(action: action) {
+      Text(title)
+        .font(.subheadline)
+        .padding(.horizontal, 12)
+        .padding(.vertical, 6)
+        .background(selected ? Color.accentColor.opacity(0.18) : Color(.tertiarySystemFill), in: Capsule())
+        .foregroundStyle(selected ? Color.accentColor : .primary)
+    }
+    .buttonStyle(.plain)
+    .accessibilityAddTraits(selected ? .isSelected : [])
+  }
+}

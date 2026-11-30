@@ -4,10 +4,10 @@ Native iOS app built with SwiftUI and [The Composable Architecture](https://gith
 
 ## Setup
 
-Requirements: Xcode 16+ (iOS 18 deployment target), [XcodeGen](https://github.com/yonaskolb/XcodeGen) 2.46+, and [Bun](https://bun.sh) for the compass data export.
+Requirements: Xcode 16+ (iOS 18 deployment target), [XcodeGen](https://github.com/yonaskolb/XcodeGen) 2.46+, [Bun](https://bun.sh) for the compass and Roznama data exports, and jq.
 
 ```bash
-brew install xcodegen oven-sh/bun/bun
+brew install xcodegen oven-sh/bun/bun jq
 mobile/ios/scripts/generate.sh
 open mobile/ios/SyrianZone.xcodeproj
 ```

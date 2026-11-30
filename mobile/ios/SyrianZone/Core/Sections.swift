@@ -47,7 +47,9 @@ struct AppSection: Equatable, Identifiable, Sendable {
     "tierlist": { .tierList(TierListFeature.State()) },
     "compass": { .compass(CompassFeature.State()) },
     "govtcvs": { .cvs(CVsFeature.State()) },
-    "syofficial": { .syOfficial(SyOfficialFeature.State()) }
+    "syofficial": { .syOfficial(SyOfficialFeature.State()) },
+    "roznama": { .roznama(RoznamaFeature.State()) },
+    "mishwar": { .places(PlacesFeature.State()) }
   ]
 
   /// The website's section icons are SVGs, which the app can't draw, so each

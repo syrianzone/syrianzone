@@ -44,6 +44,12 @@ struct APIClient: Sendable {
   var officials: @Sendable () async throws -> CVDirectory
   var official: @Sendable (_ slug: String) async throws -> CVDetail
   var officialAccounts: @Sendable () async throws -> OfficialAccounts
+  var places: @Sendable (_ query: PlacesQuery) async throws -> PlacesPage
+  var place: @Sendable (_ id: Int) async throws -> PlaceDetail
+  var prayerTimes: @Sendable (_ governorate: SyrianGovernorate, _ method: Int) async throws -> PrayerTimes
+  var weather: @Sendable (_ governorate: SyrianGovernorate) async throws -> Weather
+  /// Today's and upcoming events in a governorate, or in all of them for nil.
+  var events: @Sendable (_ governorate: SyrianGovernorate?) async throws -> TodayEvents
 }
 
 extension DependencyValues {
@@ -195,6 +201,32 @@ extension APIClient: DependencyKey {
       },
       officialAccounts: {
         try await client.v1_syofficial_index().ok.body.json.data
+      },
+      places: { query in
+        try await client.v1_places_index(query: .init(
+          category: query.category,
+          q: Optional(query.search).nonEmpty,
+          sort: query.sort,
+          page: query.page
+        )).ok.body.json
+      },
+      place: { id in
+        try await client.v1_places_show(path: .init(id: id)).ok.body.json.data
+      },
+      prayerTimes: { governorate, method in
+        try await client.v1_prayerTimes_show(query: .init(
+          governorate: .init(rawValue: governorate.rawValue),
+          method: .init(rawValue: method)
+        )).ok.body.json.data
+      },
+      weather: { governorate in
+        try await client.v1_weather_show(query: .init(governorate: governorate.rawValue)).ok.body.json.data
+      },
+      events: { governorate in
+        guard let scope = Operations.V1_events_today.Input.Query.GovernoratePayload(rawValue: governorate?.rawValue ?? "all") else {
+          throw MissingDataError()
+        }
+        return try await client.v1_events_today(query: .init(governorate: scope)).ok.body.json.data
       }
     )
   }()
@@ -248,6 +280,23 @@ typealias CompassConfig = Operations.V1_compass_config.Output.Ok.Body.JsonPayloa
 typealias CVDetail = Operations.V1_govtcvs_show.Output.Ok.Body.JsonPayload.DataPayload
 typealias OfficialAccounts = Operations.V1_syofficial_index.Output.Ok.Body.JsonPayload.DataPayload
 typealias OfficialAccount = OfficialAccounts.EntitiesPayloadPayload
+typealias PlacesPage = Operations.V1_places_index.Output.Ok.Body.JsonPayload
+typealias PlaceSummary = PlacesPage.DataPayloadPayload
+typealias PlaceDetail = Operations.V1_places_show.Output.Ok.Body.JsonPayload.DataPayload
+typealias PlaceCategory = Operations.V1_places_index.Input.Query.CategoryPayload
+typealias PlaceSort = Operations.V1_places_index.Input.Query.SortPayload
+typealias PrayerTimes = Operations.V1_prayerTimes_show.Output.Ok.Body.JsonPayload.DataPayload
+typealias Weather = Operations.V1_weather_show.Output.Ok.Body.JsonPayload.DataPayload
+typealias TodayEvents = Operations.V1_events_today.Output.Ok.Body.JsonPayload.DataPayload
+typealias TodayEvent = TodayEvents.EventsPayloadPayload
+
+/// One page of the places list, filtered and sorted the way the web does.
+struct PlacesQuery: Equatable, Sendable {
+  var category: PlaceCategory?
+  var search = ""
+  var sort: PlaceSort = .newest
+  var page = 1
+}
 
 /// A poll with the categories and candidates people rank.
 struct PollBoard: Equatable, Sendable {

@@ -31,6 +31,9 @@ enum Route {
   case cv(CVDetailFeature)
   case syOfficial(SyOfficialFeature)
   case officialAccount(OfficialAccountFeature)
+  case roznama(RoznamaFeature)
+  case places(PlacesFeature)
+  case place(PlaceDetailFeature)
 }
 
 extension Route.State: Equatable {}
@@ -118,6 +121,16 @@ extension Route.State {
         .queryItems?.first { $0.name == "q" }?.value?
         .replacingOccurrences(of: "+", with: " ") ?? ""
       self = .syOfficial(SyOfficialFeature.State(query: query))
+    case "mishwar":
+      // `/mishwar/{id}-{slug}` is a place; `/mishwar/{governorate}/{category}`
+      // is a hub, which opens the list on its category (the list has no
+      // governorate filter).
+      if let id = parts.dropFirst().first.flatMap({ Int($0.prefix { $0.isNumber }) }) {
+        self = .place(PlaceDetailFeature.State(id: id))
+      } else {
+        self = .places(PlacesFeature.State(category: parts.dropFirst(2).first.flatMap(PlaceCategory.init(rawValue:))))
+      }
+    case "roznama": self = .roznama(RoznamaFeature.State())
     case "phonebook": self = .phonebook(PhonebookFeature.State())
     // Crossing and member pages need the whole record, so their links open the list.
     case "crossings": self = .crossings(CrossingsFeature.State())
@@ -142,6 +155,8 @@ extension Route.State {
     case .compass: "compass"
     case .cvs: "govtcvs"
     case .syOfficial: "syofficial"
+    case .roznama: "roznama"
+    case .places: "mishwar"
     default: nil
     }
   }
@@ -169,6 +184,8 @@ extension Route.State {
       SavedItem(kind: .official(slug: state.slug), title: state.name.isEmpty ? state.slug : state.name, subtitle: "السير الذاتية للمسؤولين")
     case .officialAccount(let state):
       SavedItem(kind: .officialAccount(state.account), title: state.account.nameAr, subtitle: "الحسابات الرسمية")
+    case .place(let state):
+      SavedItem(kind: .place(id: state.id), title: state.name.isEmpty ? "مكان رقم \(state.id)" : state.name, subtitle: "مشوار")
     default:
       nil
     }
@@ -201,6 +218,10 @@ extension Route.State {
     case .cv(let state): "/govtcvs/\(state.slug)"
     case .syOfficial(let state): state.query.isEmpty ? "/syofficial" : "/syofficial?q=\(state.query.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? "")"
     case .officialAccount(let state): "/syofficial?q=\(state.account.nameAr.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? "")"
+    case .roznama: "/roznama"
+    case .places: "/mishwar"
+    // The server's canonical link carries the slug; the id alone also resolves.
+    case .place(let state): state.detail?.url ?? "/mishwar/\(state.id)"
     }
     return path.flatMap(Site.url)
   }
@@ -247,6 +268,9 @@ struct RouteView: View {
     case .cv(let store): CVDetailView(store: store)
     case .syOfficial(let store): SyOfficialView(store: store)
     case .officialAccount(let store): OfficialAccountView(store: store)
+    case .roznama(let store): RoznamaView(store: store)
+    case .places(let store): PlacesView(store: store)
+    case .place(let store): PlaceDetailView(store: store)
     }
   }
 }

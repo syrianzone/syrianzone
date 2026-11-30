@@ -1,5 +1,5 @@
 # Which parts of docs/reference/openapi.json become Swift.
-# Adding a feature: add its operationIds here, then run scripts/generate-api.sh.
+# Adding a feature: add its operationIds here, then run scripts/generate.sh.
 generate:
   - types
   - client
@@ -35,3 +35,8 @@ filter:
     - v1.govtcvs.index
     - v1.govtcvs.show
     - v1.syofficial.index
+    - v1.places.index
+    - v1.places.show
+    - v1.events.today
+    - v1.prayer-times.show
+    - v1.weather.show

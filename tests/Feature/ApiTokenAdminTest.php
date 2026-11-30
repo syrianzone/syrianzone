@@ -111,6 +111,16 @@ test('a token with no usable capability is refused rather than minted inert', fu
 });
 
 test('minting validates its input', function () {
+    // A superadmin mints for anyone, so must name the owner.
+    $this->actingAs(User::factory()->superadmin()->create())
+        ->postJson('/api/v1/admin/api-tokens', [
+            'name' => 'x',
+            'ttl' => '30d',
+            'permissions' => ['places.approve'],
+        ])
+        ->assertStatus(422)
+        ->assertJsonValidationErrors('user_id');
+
     $this->actingAs(User::factory()->superadmin()->create())
         ->postJson('/api/v1/admin/api-tokens', [
             'user_id' => 999999,

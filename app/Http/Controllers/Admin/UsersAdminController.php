@@ -4,23 +4,22 @@ namespace App\Http\Controllers\Admin;
 
 use App\Exceptions\Users\UserModerationException;
 use App\Http\Controllers\Controller;
-use App\Models\City;
 use App\Models\User;
-use App\Services\Users\UserModerationService;
+use App\Services\Users\UserAdminService;
+use App\Services\Users\UserRules;
 use App\Support\Permissions\PermissionCatalogue;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Hash;
-use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class UsersAdminController extends Controller
 {
-    private const ALLOWED_ROLES = ['superadmin', 'user'];
-
     private const ALLOWED_STATUSES = ['all', 'active', 'banned', 'trashed'];
+
+    public function __construct(
+        private readonly UserAdminService $users,
+    ) {}
 
     /**
      * Role options and their Arabic labels (mirrors UserResource::roleOptions).
@@ -41,7 +40,7 @@ class UsersAdminController extends Controller
         $role = (string) $request->query('role', 'all');
         $status = (string) $request->query('status', 'all');
 
-        if (! in_array($role, ['all', ...self::ALLOWED_ROLES], true)) {
+        if (! in_array($role, ['all', ...UserRules::ROLES], true)) {
             $role = 'all';
         }
 
@@ -49,30 +48,7 @@ class UsersAdminController extends Controller
             $status = 'all';
         }
 
-        $query = match ($status) {
-            'trashed' => User::onlyTrashed(),
-            'active' => User::query()->where('is_banned', false),
-            'banned' => User::query()->where('is_banned', true),
-            default => User::withTrashed(),
-        };
-
-        if ($role !== 'all') {
-            $query->where('role', $role);
-        }
-
-        if ($q !== '') {
-            $like = '%'.addcslashes($q, '%_\\').'%';
-            $query->where(function ($sub) use ($like) {
-                $sub->where('name', 'like', $like)
-                    ->orWhere('email', 'like', $like);
-            });
-        }
-
-        $users = $query
-            ->orderByDesc('created_at')
-            ->orderByDesc('id')
-            ->paginate(25)
-            ->withQueryString()
+        $users = $this->users->search($q, $role, $status)
             ->through(fn (User $user): array => $this->serializeUser($user));
 
         return Inertia::render('Admin/Users/Index', [
@@ -84,46 +60,23 @@ class UsersAdminController extends Controller
             ],
             'permissionGroups' => PermissionCatalogue::groups(),
             'permissionGroupMeta' => PermissionCatalogue::groupMeta(),
-            'cities' => City::query()->orderBy('name_ar')->get(['id', 'name_ar']),
+            'cities' => $this->users->scopeCities(),
             'roleOptions' => self::roleOptions(),
             'canManageUsers' => (bool) $request->user()?->isSuperAdmin(),
             'canBanUsers' => true,
         ]);
     }
 
-    public function store(Request $request, UserModerationService $moderation): JsonResponse
+    public function store(Request $request): JsonResponse
     {
-        $data = $request->validate($this->rules(isUpdate: false));
+        $data = $request->validate(UserRules::account(isUpdate: false));
 
         $wantsBanned = (bool) ($data['is_banned'] ?? false);
         if ($data['role'] === 'superadmin' && $wantsBanned) {
             throw UserModerationException::targetIsSuperadmin($data['name']);
         }
 
-        $permissions = $this->mergePermissions($data['permissions'] ?? [], []);
-        $permissionScopes = $this->mergePermissionScopes(
-            $data['transit_scope'] ?? [],
-            [],
-            $this->hasTransitPermissions($permissions),
-        );
-
-        $user = DB::transaction(function () use ($data, $permissions, $permissionScopes, $wantsBanned, $moderation, $request): User {
-            $created = User::create([
-                'name' => trim($data['name']),
-                'email' => trim($data['email']),
-                'password' => Hash::make($data['password']),
-                'role' => $data['role'],
-                'is_banned' => false,
-                'permissions' => $permissions,
-                'permission_scopes' => $permissionScopes,
-            ]);
-
-            if ($wantsBanned) {
-                $moderation->setBanned($created, true, $request->user());
-            }
-
-            return $created->fresh();
-        });
+        $user = $this->users->create($data, $wantsBanned, $request->user());
 
         return response()->json([
             'ok' => true,
@@ -132,12 +85,12 @@ class UsersAdminController extends Controller
         ], 201);
     }
 
-    public function update(Request $request, int $id, UserModerationService $moderation): JsonResponse
+    public function update(Request $request, int $id): JsonResponse
     {
-        $user = User::withTrashed()->findOrFail($id);
-        $data = $request->validate($this->rules($user, isUpdate: true));
+        $user = $this->users->findWithTrashedOrFail($id);
+        $data = $request->validate(UserRules::account($user, isUpdate: true));
 
-        if ($user->isSuperAdmin() && $data['role'] !== 'superadmin' && ! $this->hasOtherSuperAdmin($user)) {
+        if ($user->isSuperAdmin() && $data['role'] !== 'superadmin' && ! $this->users->hasOtherSuperAdmin($user)) {
             return response()->json([
                 'ok' => false,
                 'message' => 'لا يمكن تغيير دور آخر مدير عام في النظام',
@@ -151,41 +104,7 @@ class UsersAdminController extends Controller
             throw UserModerationException::targetIsSuperadmin($data['name']);
         }
 
-        $updated = DB::transaction(function () use ($user, $data, $hasBanChange, $targetBanned, $moderation, $request): User {
-            $user->name = trim($data['name']);
-            $user->email = trim($data['email']);
-            $user->role = $data['role'];
-
-            if (filled($data['password'] ?? null)) {
-                $user->password = Hash::make($data['password']);
-            }
-
-            if (array_key_exists('permissions', $data)) {
-                $user->permissions = $this->mergePermissions(
-                    is_array($data['permissions']) ? $data['permissions'] : [],
-                    is_array($user->permissions) ? $user->permissions : [],
-                );
-            }
-
-            if (array_key_exists('transit_scope', $data)) {
-                $mergedPermissions = is_array($user->permissions) ? $user->permissions : [];
-                $user->permission_scopes = $this->mergePermissionScopes(
-                    is_array($data['transit_scope']) ? $data['transit_scope'] : [],
-                    is_array($user->permission_scopes) ? $user->permission_scopes : [],
-                    $this->hasTransitPermissions($mergedPermissions),
-                );
-            }
-
-            $user->save();
-
-            // Enforce ban changes through UserModerationService so superadmin/self-ban
-            // refusals and session/token revocation match every other surface.
-            if ($hasBanChange && $targetBanned !== (bool) $user->is_banned) {
-                $moderation->setBanned($user, $targetBanned, $request->user());
-            }
-
-            return $user->fresh();
-        });
+        $updated = $this->users->update($user, $data, $hasBanChange, $targetBanned, $request->user());
 
         return response()->json([
             'ok' => true,
@@ -196,7 +115,7 @@ class UsersAdminController extends Controller
 
     public function destroy(Request $request, int $id): JsonResponse
     {
-        $user = User::findOrFail($id);
+        $user = $this->users->findOrFail($id);
 
         if ($request->user()?->is($user)) {
             return response()->json([
@@ -205,7 +124,7 @@ class UsersAdminController extends Controller
             ], 422);
         }
 
-        if ($user->isSuperAdmin() && ! $this->hasOtherSuperAdmin($user)) {
+        if ($user->isSuperAdmin() && ! $this->users->hasOtherSuperAdmin($user)) {
             return response()->json([
                 'ok' => false,
                 'message' => 'لا يمكن حذف آخر مدير عام في النظام',
@@ -222,7 +141,7 @@ class UsersAdminController extends Controller
 
     public function restore(int $id): JsonResponse
     {
-        $user = User::onlyTrashed()->findOrFail($id);
+        $user = $this->users->findTrashedOrFail($id);
         $user->restore();
 
         return response()->json([
@@ -230,124 +149,6 @@ class UsersAdminController extends Controller
             'user' => $this->serializeUser($user->fresh()),
             'message' => 'تم استعادة المستخدم بنجاح',
         ]);
-    }
-
-    /**
-     * @return array<string, mixed>
-     */
-    private function rules(?User $user = null, bool $isUpdate = false): array
-    {
-        return [
-            'name' => ['required', 'string', 'max:255'],
-            'email' => [
-                'required',
-                'string',
-                'email',
-                'max:255',
-                Rule::unique('users', 'email')->ignore($user?->id),
-            ],
-            'password' => $isUpdate
-                ? ['nullable', 'string', 'min:8', 'max:255']
-                : ['required', 'string', 'min:8', 'max:255'],
-            'role' => ['required', 'string', Rule::in(self::ALLOWED_ROLES)],
-            'is_banned' => ['sometimes', 'boolean'],
-            'permissions' => ['sometimes', 'array'],
-            'permissions.*' => ['string'],
-            'transit_scope' => ['sometimes', 'array'],
-            'transit_scope.*' => ['string', 'exists:cities,id'],
-        ];
-    }
-
-    /**
-     * Merge selected known capabilities with any unknown capabilities already
-     * stored on the user (such as '*' or future module capabilities), matching
-     * UserResource::mergePermissionFormData().
-     *
-     * @param  array<int, mixed>  $submitted
-     * @param  array<int, mixed>  $existing
-     * @return array<int, string>
-     */
-    private function mergePermissions(array $submitted, array $existing): array
-    {
-        $known = PermissionCatalogue::all();
-
-        $selected = array_values(array_filter(
-            $known,
-            fn (string $capability): bool => in_array($capability, $submitted, true),
-        ));
-
-        $existingStrings = array_values(array_filter(
-            $existing,
-            fn ($item): bool => is_string($item) && $item !== '',
-        ));
-
-        $unknown = array_values(array_diff($existingStrings, $known));
-
-        return array_values(array_unique(array_merge($selected, $unknown)));
-    }
-
-    /**
-     * Whether a user's stored permissions grant any transit capability
-     * (including the wildcard '*' grant).
-     *
-     * @param  array<int, mixed>  $permissions
-     */
-    private function hasTransitPermissions(array $permissions): bool
-    {
-        if (in_array('*', $permissions, true)) {
-            return true;
-        }
-
-        $transitKeys = array_keys(PermissionCatalogue::groups()['transit'] ?? []);
-
-        foreach ($permissions as $permission) {
-            if (is_string($permission) && in_array($permission, $transitKeys, true)) {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    /**
-     * Merge submitted transit city scopes into permission_scopes while keeping
-     * any non-transit module scopes intact, matching UserResource::mergePermissionFormData().
-     *
-     * @param  array<int, mixed>  $transitScope
-     * @param  array<string, mixed>  $existingScopes
-     * @return array<string, array<int, string>>|null
-     */
-    private function mergePermissionScopes(
-        array $transitScope,
-        array $existingScopes,
-        bool $hasTransitPermissions = true,
-    ): ?array {
-        if (! $hasTransitPermissions) {
-            unset($existingScopes['transit']);
-
-            return $existingScopes === [] ? null : $existingScopes;
-        }
-
-        $cleanCities = array_values(array_unique(array_filter(
-            array_map(fn ($city): string => is_string($city) ? trim($city) : '', $transitScope),
-            fn (string $city): bool => $city !== '',
-        )));
-
-        if ($cleanCities !== []) {
-            $existingScopes['transit'] = $cleanCities;
-        } else {
-            unset($existingScopes['transit']);
-        }
-
-        return $existingScopes === [] ? null : $existingScopes;
-    }
-
-    private function hasOtherSuperAdmin(User $excluding): bool
-    {
-        return User::query()
-            ->where('role', 'superadmin')
-            ->where('id', '!=', $excluding->id)
-            ->exists();
     }
 
     /**

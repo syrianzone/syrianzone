@@ -2,7 +2,8 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\QuranBookmark;
+use App\Services\Account\AccountRules;
+use App\Services\Account\QuranBookmarks;
 use Illuminate\Http\Request;
 
 class QuranBookmarkController extends Controller
@@ -10,47 +11,29 @@ class QuranBookmarkController extends Controller
   // Ayah bookmarks for logged-in users. Mirrors
   // PlaceEngagementController::save/unsave/mySaves: updateOrCreate +
   // unique(user,surah,ayah), session + CSRF (lives in web.php auth group).
-  public function index(Request $request)
+  public function index(Request $request, QuranBookmarks $bookmarks)
   {
-    $bookmarks = QuranBookmark::where('user_id', $request->user()->id)
-      ->orderByDesc('created_at')
-      ->limit(200)
-      ->get(['surah', 'ayah', 'page', 'juz', 'created_at']);
+    $bookmarks = $bookmarks->forUser($request->user()->id);
 
     return response()->json(['bookmarks' => $bookmarks]);
   }
 
-  public function store(Request $request)
+  public function store(Request $request, QuranBookmarks $bookmarks)
   {
-    $validated = $request->validate([
-      'surah' => 'required|integer|min:1|max:114',
-      'ayah' => 'required|integer|min:1|max:286',
-      'page' => 'required|integer|min:1|max:604',
-      'juz' => 'required|integer|min:1|max:30',
-    ]);
+    $validated = $request->validate(AccountRules::quranBookmark());
 
-    QuranBookmark::updateOrCreate(
-      [
-        'user_id' => $request->user()->id,
-        'surah' => $validated['surah'],
-        'ayah' => $validated['ayah'],
-      ],
-      ['page' => $validated['page'], 'juz' => $validated['juz']],
-    );
+    $bookmarks->save($request->user()->id, $validated);
 
     return response()->json(['saved' => true, 'surah' => $validated['surah'], 'ayah' => $validated['ayah']]);
   }
 
-  public function destroy(Request $request, int $surah, int $ayah)
+  public function destroy(Request $request, QuranBookmarks $bookmarks, int $surah, int $ayah)
   {
     if ($surah < 1 || $surah > 114 || $ayah < 1 || $ayah > 286) {
       return response()->json(['message' => 'العنصر غير موجود.'], 404);
     }
 
-    QuranBookmark::where('user_id', $request->user()->id)
-      ->where('surah', $surah)
-      ->where('ayah', $ayah)
-      ->delete();
+    $bookmarks->remove($request->user()->id, $surah, $ayah);
 
     return response()->json(['saved' => false, 'surah' => $surah, 'ayah' => $ayah]);
   }

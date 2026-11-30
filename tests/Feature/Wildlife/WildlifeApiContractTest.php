@@ -21,14 +21,22 @@ it('answers the hub in the documented shape, and filters it', function () {
     expect($hub->json('meta.count'))->toBe($cards->count())->toBeGreaterThan(0);
 
     $first = $cards->first();
-    $byGroup = $this->getJson('/api/v1/wildlife?group='.$first['group'])->assertOk();
-    expect(collect($byGroup->json('data.species'))->pluck('group')->unique()->all())->toBe([$first['group']]);
+    $slugs = fn (string $query) => collect($this->getJson('/api/v1/wildlife?'.$query)->assertOk()->json('data.species'))->pluck('slug')->all();
 
-    $byStatus = $this->getJson('/api/v1/wildlife?status='.$first['iucn']['category'])->assertOk();
-    expect(collect($byStatus->json('data.species'))->pluck('slug'))->toContain($first['slug']);
+    // Each filter returns exactly the cards that match it, not just a list
+    // that happens to contain the first one.
+    expect($slugs('group='.$first['group']))
+        ->toBe($cards->where('group', $first['group'])->pluck('slug')->all());
 
-    $byName = $this->getJson('/api/v1/wildlife?q='.urlencode($first['nameAr']))->assertOk();
-    expect(collect($byName->json('data.species'))->pluck('slug'))->toContain($first['slug']);
+    $category = $first['iucn']['category'];
+    expect($slugs('status='.$category))
+        ->toBe($cards->filter(fn ($c) => $c['iucn']['category'] === $category || $c['syriaStatus'] === $category)->pluck('slug')->all())
+        ->and(count($slugs('status='.$category)))->toBeLessThan($cards->count());
+
+    expect($slugs('q='.urlencode($first['scientific'])))->toBe([$first['slug']]);
+    $byArabicName = $slugs('q='.urlencode($first['nameAr']));
+    expect($byArabicName)->toContain($first['slug'])->and(count($byArabicName))->toBeLessThan($cards->count());
+    expect($slugs('q=no-such-animal-anywhere'))->toBe([]);
 });
 
 it('answers every species in the documented shape', function () {

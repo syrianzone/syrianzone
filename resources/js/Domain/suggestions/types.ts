@@ -86,6 +86,7 @@ export type IncomingItemType =
     | 'promise_report_progress'
     | 'promise_report_error'
     | 'place_submission'
+    | 'place_edit_suggestion'
     | 'place_report'
     | 'transit_new_route'
     | 'transit_route_edit';

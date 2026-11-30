@@ -581,4 +581,33 @@ final class PlaceRules
             'lng.required' => 'أدخل الإحداثيات',
         ]);
     }
+
+    /**
+     * Visitor-proposed structured edit to a published place.
+     *
+     * @return array<string, mixed>
+     */
+    public function editSuggestion(): array
+    {
+        return [
+            'name' => ['nullable', 'string', 'min:2', 'max:'.self::MAX_NAME],
+            'category' => ['nullable', 'string', Rule::in(self::categories())],
+            'description' => ['nullable', 'string', 'min:'.self::MIN_DESCRIPTION, 'max:'.self::MAX_DESCRIPTION],
+            'lat' => ['nullable', 'required_with:lng', 'numeric', 'between:'.self::latMin().','.self::latMax()],
+            'lng' => ['nullable', 'required_with:lat', 'numeric', 'between:'.self::lngMin().','.self::lngMax()],
+            'note' => ['nullable', 'string', 'max:1000'],
+        ];
+    }
+
+    /**
+     * Optional resolution note when approving or rejecting a place edit suggestion.
+     *
+     * @return array<string, mixed>
+     */
+    public function reviewEditSuggestion(): array
+    {
+        return [
+            'resolution_note' => ['nullable', 'string', 'max:1000'],
+        ];
+    }
 }

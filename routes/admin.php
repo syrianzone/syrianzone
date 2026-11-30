@@ -17,6 +17,7 @@ use App\Http\Controllers\GuessWhoAdminController;
 use App\Http\Controllers\IncomingSuggestionsAdminController;
 use App\Http\Controllers\PhonebookAdminController;
 use App\Http\Controllers\PlaceAdminController;
+use App\Http\Controllers\PlaceEditSuggestionController;
 use App\Http\Controllers\PlaceReportController;
 use App\Http\Controllers\PollController;
 use App\Http\Controllers\PromisesAdminController;
@@ -230,6 +231,15 @@ Route::prefix('v1/admin')
             Route::post('/place-reports/{id}/resolve', [PlaceReportController::class, 'resolve'])->whereNumber('id')
                 ->middleware('places_admin:places.approve')
                 ->name('api.v1.admin.place-reports.resolve');
+            Route::get('/place-edit-suggestions', [PlaceEditSuggestionController::class, 'index'])
+                ->middleware('places_admin:places.review')
+                ->name('api.v1.admin.place-edit-suggestions.index');
+            Route::post('/place-edit-suggestions/{id}/approve', [PlaceEditSuggestionController::class, 'approve'])->whereNumber('id')
+                ->middleware('places_admin:places.edit')
+                ->name('api.v1.admin.place-edit-suggestions.approve');
+            Route::post('/place-edit-suggestions/{id}/reject', [PlaceEditSuggestionController::class, 'reject'])->whereNumber('id')
+                ->middleware('places_admin:places.review')
+                ->name('api.v1.admin.place-edit-suggestions.reject');
         });
 
         // Transit (المواصلات): route drafts, published routes, their stops

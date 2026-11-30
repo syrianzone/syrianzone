@@ -82,6 +82,7 @@ const ITEM_TYPE_META: Record<
     promise_report_progress: { label: 'تحديث وعد', category: 'reports', variant: 'secondary' },
     promise_report_error: { label: 'بلاغ خطأ', category: 'reports', variant: 'destructive' },
     place_submission: { label: 'مكان جديد', category: 'additions', variant: 'default' },
+    place_edit_suggestion: { label: 'تعديل مكان', category: 'edits', variant: 'secondary' },
     place_report: { label: 'بلاغ على مكان', category: 'reports', variant: 'destructive' },
     transit_new_route: { label: 'مسار جديد', category: 'additions', variant: 'default' },
     transit_route_edit: { label: 'تعديل مسار', category: 'edits', variant: 'secondary' },

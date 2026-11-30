@@ -2359,6 +2359,70 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/places/{id}/edit-suggestions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["v1.places.edit-suggestions.store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/place-edit-suggestions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["v1.admin.place-edit-suggestions.index"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/place-edit-suggestions/{id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["v1.admin.place-edit-suggestions.approve"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/place-edit-suggestions/{id}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["v1.admin.place-edit-suggestions.reject"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/my/saves": {
         parameters: {
             query?: never;
@@ -19126,6 +19190,345 @@ export interface operations {
                         meta?: {
                             sort: string | "points";
                         };
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.places.edit-suggestions.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    name?: string | null;
+                    /** @enum {string|null} */
+                    category?: "historical" | "natural" | "cultural" | "religious" | "abandoned" | "viewpoint" | "market" | "food" | "other" | null;
+                    description?: string | null;
+                    lat?: number | null;
+                    lng?: number | null;
+                    note?: string | null;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: number;
+                        };
+                        meta?: {
+                            /** @constant */
+                            message: "شكراً لمساهمتك، وصل اقتراح التعديل وسيراجعه المشرفون.";
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.admin.place-edit-suggestions.index": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: number;
+                            place_id: number;
+                            status: string;
+                            proposed: {
+                                name: string | null;
+                                category: string | null;
+                                description: string | null;
+                                lat: number | null;
+                                lng: number | null;
+                            };
+                            note: string | null;
+                            resolution_note: string | null;
+                            created_at: string | null;
+                            reviewed_at: string | null;
+                            user: {
+                                id: number;
+                                name: string;
+                            } | null;
+                            reviewer: {
+                                id: number;
+                                name: string;
+                            } | null;
+                            place: {
+                                id: number;
+                                name: string;
+                                category: string;
+                                description: string;
+                                lat: number;
+                                lng: number;
+                                status: string;
+                            } | null;
+                        }[];
+                        meta?: {
+                            current_page: number;
+                            last_page: number;
+                            per_page: number;
+                            total: number;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.admin.place-edit-suggestions.approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    resolution_note?: string | null;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: number;
+                            place_id: number;
+                            status: string;
+                            proposed: {
+                                name: string | null;
+                                category: string | null;
+                                description: string | null;
+                                lat: number | null;
+                                lng: number | null;
+                            };
+                            note: string | null;
+                            resolution_note: string | null;
+                            created_at: string | null;
+                            reviewed_at: string | null;
+                            user: {
+                                id: number;
+                                name: string;
+                            } | null;
+                            reviewer: {
+                                id: number;
+                                name: string;
+                            } | null;
+                            place: {
+                                id: number;
+                                name: string;
+                                category: string;
+                                description: string;
+                                lat: number;
+                                lng: number;
+                                status: string;
+                            } | null;
+                        };
+                        meta?: {
+                            /** @constant */
+                            message: "تم اعتماد التعديل وتطبيقه على المكان بنجاح.";
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description Refused by a rule of the module */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.admin.place-edit-suggestions.reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    resolution_note?: string | null;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: number;
+                            place_id: number;
+                            status: string;
+                            proposed: {
+                                name: string | null;
+                                category: string | null;
+                                description: string | null;
+                                lat: number | null;
+                                lng: number | null;
+                            };
+                            note: string | null;
+                            resolution_note: string | null;
+                            created_at: string | null;
+                            reviewed_at: string | null;
+                            user: {
+                                id: number;
+                                name: string;
+                            } | null;
+                            reviewer: {
+                                id: number;
+                                name: string;
+                            } | null;
+                            place: {
+                                id: number;
+                                name: string;
+                                category: string;
+                                description: string;
+                                lat: number;
+                                lng: number;
+                                status: string;
+                            } | null;
+                        };
+                        meta?: {
+                            /** @constant */
+                            message: "تم رفض اقتراح التعديل.";
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description Refused by a rule of the module */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
                     };
                 };
             };

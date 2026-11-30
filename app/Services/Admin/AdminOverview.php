@@ -6,6 +6,7 @@ use App\Models\Crossing;
 use App\Models\DirectorySuggestion;
 use App\Models\HouseMember2026;
 use App\Models\Place;
+use App\Models\PlaceEditSuggestion;
 use App\Models\PlaceReport;
 use App\Models\Poll;
 use App\Models\Promise;
@@ -42,7 +43,8 @@ class AdminOverview
 
         if ($this->canModule($user, 'places')) {
             $pendingCounts['places'] = Place::where('status', 'pending')->count()
-                + PlaceReport::where('status', 'open')->whereHas('place')->count();
+                + PlaceReport::where('status', 'open')->whereHas('place')->count()
+                + PlaceEditSuggestion::pending()->whereHas('place')->count();
         }
 
         if ($user->hasPermission('transit.review_drafts')) {

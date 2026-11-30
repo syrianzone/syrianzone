@@ -1,10 +1,18 @@
-import { useEffect, useRef } from 'react'
-import { Navigation, ChevronRight, Plus } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { Navigation, ChevronRight, PencilLine, Plus } from 'lucide-react'
 import { Link } from '@inertiajs/react'
 import { useMapStore } from '../_store/useMapStore'
 import { useAuth } from '@/Contexts/AuthContext'
+import { SubmissionSignInPrompt } from '@/Components/auth/SubmissionSignInPrompt'
 import { Button } from '@/Components/ui/button'
 import { Card, CardContent } from '@/Components/ui/card'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from '@/Components/ui/dialog'
 import { ScrollArea } from '@/Components/ui/scroll-area'
 import { Separator } from '@/Components/ui/separator'
 import { getRouteColor } from '../_lib/mapColors'
@@ -26,6 +34,7 @@ function formatPriceAr(value: unknown): string {
 export function SidebarRouteDetail({ route, city, stops }: SidebarRouteDetailProps) {
   const { setSelectedRouteId } = useMapStore()
   const { user } = useAuth()
+  const [editAuthOpen, setEditAuthOpen] = useState(false)
   const titleRef = useRef<HTMLHeadingElement>(null)
 
   // Opening from a list card unmounts that card under focus: move focus to the
@@ -89,14 +98,51 @@ export function SidebarRouteDetail({ route, city, stops }: SidebarRouteDetailPro
           </Card>
         </div>
 
-        {user && (
-          <Button asChild className="mt-3 w-full" size="sm">
-            <Link href={`/transit/studio?city=${city.id}`}>
-              <Plus className="h-4 w-4" />
-              إضافة مسار
-            </Link>
-          </Button>
-        )}
+        <div className="mt-3 grid grid-cols-1 gap-2">
+          {user ? (
+            <Button asChild variant="outline" className="w-full gap-1.5" size="sm">
+              <Link href={`/transit/studio?city=${encodeURIComponent(city.id)}&edit=${encodeURIComponent(route.id)}`}>
+                <PencilLine className="h-4 w-4" aria-hidden="true" />
+                <span>اقتراح تعديل المسار</span>
+              </Link>
+            </Button>
+          ) : (
+            <Button
+              type="button"
+              variant="outline"
+              className="w-full gap-1.5"
+              size="sm"
+              onClick={() => setEditAuthOpen(true)}
+            >
+              <PencilLine className="h-4 w-4" aria-hidden="true" />
+              <span>اقتراح تعديل المسار</span>
+            </Button>
+          )}
+          {user && (
+            <Button asChild className="w-full gap-1.5" size="sm">
+              <Link href={`/transit/studio?city=${encodeURIComponent(city.id)}`}>
+                <Plus className="h-4 w-4" aria-hidden="true" />
+                <span>إضافة مسار</span>
+              </Link>
+            </Button>
+          )}
+        </div>
+
+        <Dialog open={editAuthOpen} onOpenChange={setEditAuthOpen}>
+          <DialogContent dir="rtl" className="sm:max-w-lg">
+            <DialogHeader className="text-start">
+              <DialogTitle>اقتراح تعديل المسار</DialogTitle>
+              <DialogDescription>
+                عدّل خط المسار أو المواقف أو التعرفة في استوديو ترانزيت، وسيراجع المشرفون تعديلك قبل نشره.
+              </DialogDescription>
+            </DialogHeader>
+            <SubmissionSignInPrompt
+              message="سجّل الدخول لفتح هذا المسار في استوديو ترانزيت واقتراح تعديلاتك عليه."
+              redirectPath={`/transit/studio?city=${encodeURIComponent(city.id)}&edit=${encodeURIComponent(route.id)}`}
+              onCancel={() => setEditAuthOpen(false)}
+            />
+          </DialogContent>
+        </Dialog>
       </div>
 
       <Separator />

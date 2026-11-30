@@ -11,6 +11,7 @@ import { apiErrorMessage } from '@/Lib/api';
 import { CATEGORY_LABELS } from '@/Domain/places/categories';
 import type { PlaceDetail } from '@/Domain/places/types';
 import { EngagementBar } from './EngagementBar';
+import { SuggestPlaceEditButton } from './SuggestPlaceEditButton';
 import { LevelBadge } from './LevelBadge';
 import { PhotoGallery } from './PhotoGallery';
 
@@ -101,16 +102,21 @@ export function PlaceDetailView(props: { placeId: number; onClose: () => void })
               </Button>
             </div>
             {place.status === 'approved' ? (
-              <EngagementBar
-                key={place.id}
-                placeId={place.id}
-                placeName={place.name}
-                placeUrl={place.url}
-                lat={place.lat}
-                lng={place.lng}
-                initialSaved={place.saved_by_me}
-                initialSaves={place.saves_count}
-              />
+              <div className="space-y-2">
+                <EngagementBar
+                  key={place.id}
+                  placeId={place.id}
+                  placeName={place.name}
+                  placeUrl={place.url}
+                  lat={place.lat}
+                  lng={place.lng}
+                  initialSaved={place.saved_by_me}
+                  initialSaves={place.saves_count}
+                />
+                <div className="flex justify-end">
+                  <SuggestPlaceEditButton place={place} muted />
+                </div>
+              </div>
             ) : (
               // engagement endpoints 404 for non-approved places, show the status instead
               <Badge variant={place.status === 'pending' ? 'secondary' : 'destructive'}>

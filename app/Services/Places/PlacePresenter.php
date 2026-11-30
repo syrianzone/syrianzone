@@ -3,6 +3,7 @@
 namespace App\Services\Places;
 
 use App\Models\Place;
+use App\Models\PlaceEditSuggestion;
 use App\Models\PlacePhoto;
 use App\Models\PlaceReport;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
@@ -213,6 +214,43 @@ class PlacePresenter
                 'lat' => (float) $photo->place_lat,
                 'lng' => (float) $photo->place_lng,
             ],
+        ];
+    }
+
+    /**
+     * A visitor-proposed edit to a published place, paired with the place's
+     * current values so moderators see a before/after diff.
+     *
+     * @return array{id: int, place_id: int, status: string, proposed: array{name: string|null, category: string|null, description: string|null, lat: float|null, lng: float|null}, note: string|null, resolution_note: string|null, created_at: string|null, reviewed_at: string|null, user: array{id: int, name: string}|null, reviewer: array{id: int, name: string}|null, place: array{id: int, name: string, category: string, description: string, lat: float, lng: float, status: string}|null}
+     */
+    public function editSuggestion(PlaceEditSuggestion $s): array
+    {
+        return [
+            'id' => $s->id,
+            'place_id' => $s->place_id,
+            'status' => $s->status,
+            'proposed' => [
+                'name' => $s->name,
+                'category' => $s->category,
+                'description' => $s->description,
+                'lat' => $s->lat !== null ? (float) $s->lat : null,
+                'lng' => $s->lng !== null ? (float) $s->lng : null,
+            ],
+            'note' => $s->note,
+            'resolution_note' => $s->resolution_note,
+            'created_at' => $s->created_at?->toIso8601String(),
+            'reviewed_at' => $s->reviewed_at?->toIso8601String(),
+            'user' => $s->user ? ['id' => $s->user->id, 'name' => $s->user->name] : null,
+            'reviewer' => $s->reviewer ? ['id' => $s->reviewer->id, 'name' => $s->reviewer->name] : null,
+            'place' => $s->place ? [
+                'id' => $s->place->id,
+                'name' => $s->place->name,
+                'category' => $s->place->category,
+                'description' => $s->place->description,
+                'lat' => (float) $s->place->lat,
+                'lng' => (float) $s->place->lng,
+                'status' => $s->place->status,
+            ] : null,
         ];
     }
 }

@@ -207,6 +207,7 @@ Request and response shapes live in [api.md](api.md) and the generated [openapi.
 | GET | `/api/v1/places/photos` | `api.v1.places.photos` | PlaceDiscoveryController@photos | `api_user`, `throttle:60,1` |
 | GET | `/api/v1/places/{id}` | `api.v1.places.show` | PlaceController@show | `api_user`, `throttle:60,1` |
 | GET | `/api/v1/places` | `api.v1.places.index` | PlaceController@index | `api_user`, `throttle:60,1` |
+| POST | `/api/v1/places/{id}/edit-suggestions` | `api.v1.places.edit-suggestions.store` | PlaceEditSuggestionController@store | `auth:sanctum`, `throttle:15,60` |
 | POST | `/api/v1/places/{id}/report` | `api.v1.places.report.store` | PlaceReportController@store | `auth:sanctum`, `throttle:10,60` |
 | POST | `/api/v1/places/{id}/save` | `api.v1.places.save.store` | PlaceEngagementController@save | `auth:sanctum`, `throttle:60,1` |
 | POST | `/api/v1/places` | `api.v1.places.store` | PlaceController@store | `auth:sanctum`, `throttle:places-submit` |
@@ -443,6 +444,14 @@ Request and response shapes live in [api.md](api.md) and the generated [openapi.
 | POST | `/api/v1/admin/phonebook/suggestions/{id}/dismiss` | `api.v1.admin.phonebook.suggestions.dismiss` | DirectorySuggestionAdminController@dismiss | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `phonebook_admin`, `phonebook_admin:phonebook.edit` |
 | PUT | `/api/v1/admin/phonebook/categories/{id}` | `api.v1.admin.phonebook.categories.update` | PhonebookAdminController@updateCategory | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `phonebook_admin`, `phonebook_admin:phonebook.edit` |
 | PUT | `/api/v1/admin/phonebook/entries/{id}` | `api.v1.admin.phonebook.entries.update` | PhonebookAdminController@updateEntry | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `phonebook_admin`, `phonebook_admin:phonebook.edit` |
+
+## Admin API: /api/v1/admin/place-edit-suggestions
+
+| Method | Path | Name | Handler | Guards |
+|---|---|---|---|---|
+| GET | `/api/v1/admin/place-edit-suggestions` | `api.v1.admin.place-edit-suggestions.index` | PlaceEditSuggestionController@index | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `places_admin`, `throttle:60,1,places-admin`, `places_admin:places.review` |
+| POST | `/api/v1/admin/place-edit-suggestions/{id}/approve` | `api.v1.admin.place-edit-suggestions.approve` | PlaceEditSuggestionController@approve | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `places_admin`, `throttle:60,1,places-admin`, `places_admin:places.edit` |
+| POST | `/api/v1/admin/place-edit-suggestions/{id}/reject` | `api.v1.admin.place-edit-suggestions.reject` | PlaceEditSuggestionController@reject | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `places_admin`, `throttle:60,1,places-admin`, `places_admin:places.review` |
 
 ## Admin API: /api/v1/admin/place-photos
 

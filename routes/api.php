@@ -35,6 +35,7 @@ use App\Http\Controllers\SiteNavigationAdminController;
 use App\Http\Controllers\TransitStudioController;
 use App\Http\Controllers\UserSettingsController;
 use App\Http\Controllers\WeatherController;
+use App\Http\Routing\GuessWhoRoutes;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -86,6 +87,10 @@ $publicWidgetRoutes = function (?string $namePrefix): void {
         ->middleware('throttle:10,1')
         ->name($name('metrics.index'));
 };
+
+// Guess Who, the canonical tree (the game page still calls the older
+// /guesswho paths in routes/web.php; one definition for both).
+Route::prefix('v1/guesswho')->group(fn () => GuessWhoRoutes::register('rooms', 'actions', 'api.v1.guesswho.'));
 
 Route::prefix('v1')->group(function () use ($pollBallotRoutes, $pollLeaderboardRoutes, $publicWidgetRoutes) {
     Route::prefix('auth')->group(function () {

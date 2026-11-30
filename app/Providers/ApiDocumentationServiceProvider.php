@@ -9,6 +9,7 @@ use App\Support\ApiDocs\DocumentedStaticArrayShapeExtension;
 use App\Support\ApiDocs\EnvelopeTypeExtension;
 use App\Support\ApiDocs\FreeFormJsonToSchema;
 use App\Support\ApiDocs\GeoJsonCoordinates;
+use App\Support\ApiDocs\IntegerEnumRule;
 use App\Support\ApiDocs\JsonMapTypeExtension;
 use App\Support\ApiDocs\RefusalToResponse;
 use App\Support\ApiDocs\RequiredWithoutRule;
@@ -90,7 +91,7 @@ final class ApiDocumentationServiceProvider extends ServiceProvider
             // Only routes behind auth:sanctum require a token; every other
             // operation stays open (no security requirement), including the
             // ones that read an optional signed-in user.
-            ->withRuleTransformers(RequiredWithoutRule::class)
+            ->withRuleTransformers([RequiredWithoutRule::class, IntegerEnumRule::class])
             ->withOperationTransformers(new GeoJsonCoordinates)
             ->withOperationTransformers(function (Operation $operation, RouteInfo $routeInfo): void {
                 $middleware = $routeInfo->route->gatherMiddleware();

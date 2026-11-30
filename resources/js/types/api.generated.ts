@@ -17604,7 +17604,7 @@ export interface operations {
                 governorate?: "damascus" | "aleppo" | "homs" | "hama" | "latakia" | "tartus" | "deir-ez-zor" | "idlib" | "daraa" | "quneitra" | "sweida" | "rural-damascus" | "hasakah" | "raqqa" | null;
                 latitude?: number | null;
                 longitude?: number | null;
-                method?: "3" | "5" | "4" | "1" | "2" | "8" | "9" | "10" | "11" | "12" | "13" | "0" | "7" | "14" | "15" | "16" | null;
+                method?: 3 | 5 | 4 | 1 | 2 | 8 | 9 | 10 | 11 | 12 | 13 | 0 | 7 | 14 | 15 | 16 | null;
             };
             header?: never;
             path?: never;

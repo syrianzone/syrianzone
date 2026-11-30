@@ -98,3 +98,41 @@ it('documents the input of every endpoint that validates it', function () {
     expect($checked)->toBeGreaterThan(50)
         ->and($missing)->toBe([]);
 });
+
+/**
+ * Paths to every schema in the spec that is typed integer but lists a
+ * non-integer enum value.
+ *
+ * @return list<string>
+ */
+function integerSchemasWithStringEnums(mixed $node, string $path = ''): array
+{
+    if (! is_array($node)) {
+        return [];
+    }
+
+    $found = [];
+    $types = (array) ($node['type'] ?? []);
+    if (in_array('integer', $types, true) && isset($node['enum'])) {
+        foreach ($node['enum'] as $value) {
+            if ($value !== null && ! is_int($value)) {
+                $found[] = $path;
+                break;
+            }
+        }
+    }
+
+    foreach ($node as $key => $child) {
+        array_push($found, ...integerSchemasWithStringEnums($child, "{$path}/{$key}"));
+    }
+
+    return $found;
+}
+
+it('documents the allowed values of an integer field as integers', function () {
+    $spec = json_decode(File::get(base_path('docs/reference/openapi.json')), true);
+
+    // `integer|in:1,2` must read as numbers: a string enum on an integer
+    // schema admits no value at all (see App\Support\ApiDocs\IntegerEnumRule).
+    expect(integerSchemasWithStringEnums($spec))->toBe([]);
+});

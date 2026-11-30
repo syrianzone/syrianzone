@@ -84,6 +84,8 @@ struct TierListFeature: Sendable {
 
   enum Action {
     case task
+    /// The app came back to the foreground: the voting day may have changed.
+    case becameActive
     case retryTapped
     case loaded(PollBoard)
     case failed
@@ -102,8 +104,17 @@ struct TierListFeature: Sendable {
     Reduce<State, Action> { state, action in
       switch action {
       case .task:
-        guard state.board == nil, state.loading != .loading else { return .none }
+        // The screen can stay in a stack overnight: re-read the day on return.
+        if state.board != nil {
+          refreshVoteDay(&state)
+          return .none
+        }
+        guard state.loading != .loading else { return .none }
         return load(&state)
+
+      case .becameActive:
+        refreshVoteDay(&state)
+        return .none
 
       case .retryTapped:
         return load(&state)
@@ -111,7 +122,7 @@ struct TierListFeature: Sendable {
       case .loaded(let board):
         state.loading = .idle
         state.board = board
-        state.voteDay = TierList.voteDay(now: now, timeZone: board.poll.timezone)
+        refreshVoteDay(&state)
         if state.selectedGroupID == nil || !state.groups.contains(where: { $0.id == state.selectedGroupID }) {
           state.selectedGroupID = (state.groups.first(where: \.isDefault) ?? state.groups.first)?.id
         }
@@ -157,6 +168,8 @@ struct TierListFeature: Sendable {
         return .none
 
       case .submitTapped:
+        // A ballot counts for the day it's sent on, not the day the screen opened.
+        refreshVoteDay(&state)
         guard state.canSubmit else { return .none }
         if state.deviceID.isEmpty {
           let id = uuid().uuidString.lowercased()
@@ -186,6 +199,11 @@ struct TierListFeature: Sendable {
     }
   }
 
+  private func refreshVoteDay(_ state: inout State) {
+    guard let board = state.board else { return }
+    state.voteDay = TierList.voteDay(now: now, timeZone: board.poll.timezone)
+  }
+
   private func load(_ state: inout State) -> Effect<Action> {
     state.loading = .loading
     return .run { [apiClient] send in
@@ -198,6 +216,7 @@ struct TierListFeature: Sendable {
 
 struct TierListView: View {
   let store: StoreOf<TierListFeature>
+  @Environment(\.scenePhase) private var scenePhase
 
   var body: some View {
     LoadingContainer(state: store.loading, isEmpty: store.board == nil) {
@@ -272,6 +291,11 @@ struct TierListView: View {
     }
     .navigationTitle("تقييم الحكومة")
     .task { await store.send(.task).finish() }
+    .onChange(of: scenePhase) { _, phase in
+      if phase == .active {
+        store.send(.becameActive)
+      }
+    }
   }
 
   @ViewBuilder

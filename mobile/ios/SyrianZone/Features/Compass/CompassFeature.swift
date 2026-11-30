@@ -32,6 +32,16 @@ extension SharedKey where Self == FileStorageKey<[CompassRun]>.Default {
   }
 }
 
+extension SharedKey where Self == FileStorageKey<[String]>.Default {
+  /// Statistics tokens of deleted runs the server hasn't confirmed removing
+  /// yet. A token is the only way to take an anonymous run out of the
+  /// statistics, so it stays here until the removal succeeds (offline, a
+  /// failed request, a run trimmed from the history, a late submission).
+  static var compassPendingWithdrawals: Self {
+    Self[.fileStorage(.documentsDirectory.appending(path: "compass-pending-withdrawals.json")), default: []]
+  }
+}
+
 extension CompassEngine {
   /// The engine over the quiz data shipped in the app (`Resources/compass.json`).
   static let shared: CompassEngine = {
@@ -91,6 +101,7 @@ struct CompassFeature: Sendable {
 
     @Shared(.compassProgress) var progress
     @Shared(.compassRuns) var runs
+    @Shared(.compassPendingWithdrawals) var pendingWithdrawals
 
     init(sharedID: String? = nil) {
       self.sharedID = sharedID
@@ -142,6 +153,7 @@ struct CompassFeature: Sendable {
     case statsToggled(Bool)
     case statsShared(runID: CompassRun.ID, token: String)
     case statsWithdrawn(runID: CompassRun.ID)
+    case withdrawalConfirmed(token: String)
     case statsFailed(String)
     case shareTapped
     case shareCreated(URL)
@@ -165,7 +177,8 @@ struct CompassFeature: Sendable {
             try await send(.configLoaded(apiClient.compassConfig()))
           } catch: { _, _ in
             // Keep the bundled spectra; the quiz works offline.
-          }
+          },
+          retryWithdrawals(state)
         ]
         if let id = state.sharedID, case .intro = state.phase {
           state.loadingShared = true
@@ -238,7 +251,7 @@ struct CompassFeature: Sendable {
       case .deleteRuns(let offsets):
         let removed = offsets.map { state.runs[$0] }
         state.$runs.withLock { $0.remove(atOffsets: offsets) }
-        return withdraw(removed)
+        return withdraw(tokens: removed.compactMap(\.statsToken), from: &state)
 
       case .deleteAllTapped:
         state.alert = AlertState {
@@ -256,7 +269,7 @@ struct CompassFeature: Sendable {
         state.$runs.withLock { $0 = [] }
         state.$progress.withLock { $0 = nil }
         state.phase = .intro
-        return withdraw(removed)
+        return withdraw(tokens: removed.compactMap(\.statsToken), from: &state)
 
       case .alert:
         return .none
@@ -293,7 +306,15 @@ struct CompassFeature: Sendable {
 
       case .statsShared(let id, let token):
         state.statsBusy = false
+        // The run was deleted while the submission was in flight: withdraw it.
+        guard state.runs.contains(where: { $0.id == id }) else {
+          return withdraw(tokens: [token], from: &state)
+        }
         update(&state, run: id) { $0.statsToken = token }
+        return .none
+
+      case .withdrawalConfirmed(let token):
+        state.$pendingWithdrawals.withLock { $0.removeAll { $0 == token } }
         return .none
 
       case .statsWithdrawn(let id):
@@ -350,14 +371,17 @@ struct CompassFeature: Sendable {
       return .none
     }
     let run = CompassRun(id: uuid(), version: state.version, answers: state.answers, createdAt: now)
+    var trimmed: [CompassRun] = []
     state.$runs.withLock { runs in
       runs.insert(run, at: 0)
+      trimmed = Array(runs.dropFirst(Self.maxStoredRuns))
       runs = Array(runs.prefix(Self.maxStoredRuns))
     }
     state.$progress.withLock { $0 = nil }
     state.shareURL = nil
     state.phase = .result(run)
-    return .none
+    // A run that falls off the history leaves the statistics with it.
+    return withdraw(tokens: trimmed.compactMap(\.statsToken), from: &state)
   }
 
   private func saveProgress(_ state: State) {
@@ -377,13 +401,27 @@ struct CompassFeature: Sendable {
     }
   }
 
-  /// Deleting a run also takes it out of the anonymous statistics.
-  private func withdraw(_ runs: [CompassRun]) -> Effect<Action> {
-    let tokens = runs.compactMap(\.statsToken)
+  /// Deleting a run also takes it out of the anonymous statistics. Its token
+  /// is kept until the server confirms, and retried on the next visit.
+  private func withdraw(tokens: [String], from state: inout State) -> Effect<Action> {
     guard !tokens.isEmpty else { return .none }
-    return .run { [apiClient] _ in
+    state.$pendingWithdrawals.withLock { pending in
+      pending += tokens.filter { !pending.contains($0) }
+    }
+    return remove(tokens)
+  }
+
+  private func retryWithdrawals(_ state: State) -> Effect<Action> {
+    remove(state.pendingWithdrawals)
+  }
+
+  /// Removal is idempotent on the server, so retrying a token is safe.
+  private func remove(_ tokens: [String]) -> Effect<Action> {
+    guard !tokens.isEmpty else { return .none }
+    return .run { [apiClient] send in
       for token in tokens {
-        try? await apiClient.removeCompassStats(token)
+        guard await (try? apiClient.removeCompassStats(token)) != nil else { continue }
+        await send(.withdrawalConfirmed(token: token))
       }
     }
   }

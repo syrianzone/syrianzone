@@ -85,7 +85,7 @@ struct CrossingsView: View {
             Text([crossing.typeLabel, crossing.country, crossing.governorate].compactMap(\.self).joined(separator: " · "))
               .font(.subheadline)
               .foregroundStyle(.secondary)
-            Pill(text: crossing.statusLabel, color: crossing.statusColor)
+            CrossingStatusPill(crossing: crossing)
           }
           .padding(.vertical, 2)
         }
@@ -121,7 +121,7 @@ struct CrossingDetailView: View {
     List {
       Section {
         VStack(alignment: .leading, spacing: 8) {
-          Pill(text: crossing.statusLabel, color: crossing.statusColor)
+          CrossingStatusPill(crossing: crossing)
           Text(crossing.nameAr).font(.title3.bold())
           if let message = crossing.override?.message.nonEmpty {
             Text(message).foregroundStyle(.orange)
@@ -152,22 +152,72 @@ struct CrossingDetailView: View {
   }
 }
 
+/// Whether a crossing is open right now, re-read every minute while shown.
+struct CrossingStatusPill: View {
+  let crossing: Crossing
+
+  var body: some View {
+    TimelineView(.everyMinute) { context in
+      let status = crossing.liveStatus(at: context.date)
+      Pill(text: status.label, color: status.color)
+    }
+  }
+}
+
 extension Crossing {
-  var statusLabel: String {
-    switch status {
-    case "open": "مفتوح"
-    case "opening_soon": "يفتتح قريباً"
-    case "closed": "مغلق"
-    default: status
+  enum LiveStatus: Equatable {
+    case open, closed, opening
+
+    var label: String {
+      switch self {
+      case .open: "مفتوح الآن"
+      case .closed: "مغلق الآن"
+      case .opening: "قيد الافتتاح"
+      }
+    }
+
+    var color: Color {
+      switch self {
+      case .open: .green
+      case .opening: .orange
+      case .closed: .red
+      }
     }
   }
 
-  var statusColor: Color {
-    switch status {
-    case "open": .green
-    case "opening_soon": .orange
-    default: .red
+  /// The web's `statusOf`: the stored `status` is not "open now" (ordinary
+  /// crossings are stored open whatever their hours), so the state comes from
+  /// `openingSoon`, then an override, then the working windows in Damascus time.
+  func liveStatus(at now: Date) -> LiveStatus {
+    if openingSoon {
+      return .opening
     }
+    if let forced = override?.status, forced == "open" || forced == "closed" {
+      return forced == "open" ? .open : .closed
+    }
+    let parts = SyriaCalendar.gregorian.dateComponents([.hour, .minute], from: now)
+    let minute = (parts.hour ?? 0) * 60 + (parts.minute ?? 0)
+    return windows.contains { Self.isOpen($0, at: minute) } ? .open : .closed
+  }
+
+  private static func isOpen(_ window: WindowsPayloadPayload, at minute: Int) -> Bool {
+    if window.h24 == true {
+      return true
+    }
+    guard let start = minutes(window.start), let end = minutes(window.end) else { return false }
+    if start == end {
+      return true
+    }
+    if start < end {
+      return minute >= start && minute < end
+    }
+    // A window past midnight, e.g. 09:00 – 05:00.
+    return minute >= start || minute < end
+  }
+
+  private static func minutes(_ time: String?) -> Int? {
+    let parts = (time ?? "").split(separator: ":").compactMap { Int($0) }
+    return parts.count >= 2 ? parts[0] * 60 + parts[1] : nil
   }
 
   var typeLabel: String {

@@ -7066,14 +7066,14 @@ export interface operations {
                     answers: {
                         [key: string]: number;
                     };
-                    /** @description Score per axis, -1..1, or null when the axis was not answered. */
+                    /** @description Score per axis, -1..1, or null when the axis was not answered. The whole map may be null. */
                     scores?: {
                         [key: string]: number | null;
-                    };
-                    /** @description Summed weight per foreign-alignment bloc. */
+                    } | null;
+                    /** @description Summed weight per foreign-alignment bloc, or null. */
                     align?: {
                         [key: string]: number;
-                    };
+                    } | null;
                 };
             };
         };

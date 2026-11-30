@@ -7050,8 +7050,11 @@
                                         }
                                     },
                                     "scores": {
-                                        "type": "object",
-                                        "description": "Score per axis, -1..1, or null when the axis was not answered.",
+                                        "type": [
+                                            "object",
+                                            "null"
+                                        ],
+                                        "description": "Score per axis, -1..1, or null when the axis was not answered. The whole map may be null.",
                                         "additionalProperties": {
                                             "type": [
                                                 "number",
@@ -7060,8 +7063,11 @@
                                         }
                                     },
                                     "align": {
-                                        "type": "object",
-                                        "description": "Summed weight per foreign-alignment bloc.",
+                                        "type": [
+                                            "object",
+                                            "null"
+                                        ],
+                                        "description": "Summed weight per foreign-alignment bloc, or null.",
                                         "additionalProperties": {
                                             "type": "number"
                                         }

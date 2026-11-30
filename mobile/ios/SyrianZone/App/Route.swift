@@ -286,7 +286,7 @@ private struct RouteActions: View {
       FavoriteSectionButton(sectionID: sectionID)
     }
     if let item = route.savedItem {
-      SaveItemButton(item: item, latest: { [store] in store.withState(\.savedItem) })
+      SaveItemButton(item: item, latest: { [store] in store.state.savedItem })
     }
     if let url = route.webURL {
       ShareLink(item: url) {

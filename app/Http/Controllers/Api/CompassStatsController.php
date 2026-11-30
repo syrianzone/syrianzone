@@ -20,8 +20,8 @@ class CompassStatsController extends Controller
     /** Anonymous stats submission: store a run detached from any account.
      *  Both logged-in and logged-out users may call this; consent is explicit. */
     #[BodyParameter('answers', description: 'Answers keyed by statement (`auth_lib#0`, `align#3`), each -2..2.', type: 'array<string, int>')]
-    #[BodyParameter('scores', description: 'Score per axis, -1..1, or null when the axis was not answered.', type: 'array<string, float|null>')]
-    #[BodyParameter('align', description: 'Summed weight per foreign-alignment bloc.', type: 'array<string, float>')]
+    #[BodyParameter('scores', description: 'Score per axis, -1..1, or null when the axis was not answered. The whole map may be null.', type: 'array<string, float|null>|null')]
+    #[BodyParameter('align', description: 'Summed weight per foreign-alignment bloc, or null.', type: 'array<string, float>|null')]
     public function store(Request $request)
     {
         $data = $request->validate($this->rules->anonymousRun());

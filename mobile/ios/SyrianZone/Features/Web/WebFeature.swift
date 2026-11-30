@@ -80,13 +80,19 @@ struct WebSheet: View {
     }
   }
 
+  /// SwiftUI's `WebView` ships with the iOS 26 SDK (Xcode 26, Swift 6.2);
+  /// older toolchains and systems use the UIKit web view.
   @ViewBuilder
   private var page: some View {
+    #if compiler(>=6.2)
     if #available(iOS 26.0, *) {
       WebKit.WebView(url: store.url)
     } else {
       LegacyWebView(url: store.url)
     }
+    #else
+    LegacyWebView(url: store.url)
+    #endif
   }
 }
 

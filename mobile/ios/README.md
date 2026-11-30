@@ -4,7 +4,7 @@ Native iOS app built with SwiftUI and [The Composable Architecture](https://gith
 
 ## Setup
 
-Requirements: Xcode 16+ (iOS 18 deployment target), [XcodeGen](https://github.com/yonaskolb/XcodeGen) 2.46+, [Bun](https://bun.sh) for the compass and Roznama data exports, and jq.
+Requirements: Xcode 26+ (built with Xcode 27; iOS 18 deployment target), [XcodeGen](https://github.com/yonaskolb/XcodeGen) 2.46+, [Bun](https://bun.sh) for the compass and Roznama data exports, and jq.
 
 ```bash
 brew install xcodegen oven-sh/bun/bun jq

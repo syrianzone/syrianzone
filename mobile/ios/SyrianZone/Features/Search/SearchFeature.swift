@@ -229,7 +229,8 @@ private struct SearchResultSections: View {
     if !results.officials.isEmpty {
       Section("الحسابات الرسمية") {
         ForEach(results.officials, id: \.id) { entity in
-          WebResultRow(title: entity.nameAr, subtitle: nil, systemImage: "checkmark.seal", path: "/syofficial")
+          // The directory filters by `?q=`, so the result opens on this account.
+          WebResultRow(title: entity.nameAr, subtitle: nil, systemImage: "checkmark.seal", path: "/syofficial?q=\(Self.queryValue(entity.nameAr))")
         }
       }
     }
@@ -240,6 +241,16 @@ private struct SearchResultSections: View {
         }
       }
     }
+  }
+}
+
+extension SearchResultSections {
+  /// A query-string value: `+`, `&` and `=` are escaped so a name can't end
+  /// the parameter early (the router reads `+` as a space).
+  static func queryValue(_ text: String) -> String {
+    var allowed = CharacterSet.urlQueryAllowed
+    allowed.remove(charactersIn: "+&=")
+    return text.addingPercentEncoding(withAllowedCharacters: allowed) ?? ""
   }
 }
 

@@ -138,6 +138,21 @@ extension PhonebookEntry {
   /// `tel:` for a phone number, `wa.me` for a WhatsApp one.
   var callURL: URL? {
     let digits = number.filter { $0.isNumber || $0 == "+" }
-    return isWhatsapp ? URL(string: "https://wa.me/\(digits)") : URL(string: "tel:\(digits)")
+    return isWhatsapp ? URL(string: "https://wa.me/\(Self.whatsAppNumber(digits))") : URL(string: "tel:\(digits)")
+  }
+
+  /// `wa.me` takes international digits only: no `+` or `00`, and a local
+  /// Syrian mobile (`09…`, ten digits) gains the 963 code. The web's rule.
+  static func whatsAppNumber(_ digits: String) -> String {
+    var cleaned = digits
+    if cleaned.hasPrefix("00") {
+      cleaned.removeFirst(2)
+    } else if cleaned.hasPrefix("+") {
+      cleaned.removeFirst()
+    }
+    if cleaned.hasPrefix("09"), cleaned.count == 10 {
+      cleaned = "963" + cleaned.dropFirst()
+    }
+    return cleaned
   }
 }

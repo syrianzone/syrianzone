@@ -958,7 +958,7 @@ internal enum Operations {
                     ///
                     /// - Remark: Generated from `#/paths/v1/compass/stats/POST/requestBody/json/answers`.
                     internal var answers: Operations.V1_compass_stats_store.Input.Body.JsonPayload.AnswersPayload
-                    /// Score per axis, -1..1, or null when the axis was not answered.
+                    /// Score per axis, -1..1, or null when the axis was not answered. The whole map may be null.
                     ///
                     /// - Remark: Generated from `#/paths/v1/compass/stats/POST/requestBody/json/scores`.
                     internal struct ScoresPayload: Codable, Hashable, Sendable {
@@ -978,11 +978,11 @@ internal enum Operations {
                             try encoder.encodeAdditionalProperties(additionalProperties)
                         }
                     }
-                    /// Score per axis, -1..1, or null when the axis was not answered.
+                    /// Score per axis, -1..1, or null when the axis was not answered. The whole map may be null.
                     ///
                     /// - Remark: Generated from `#/paths/v1/compass/stats/POST/requestBody/json/scores`.
                     internal var scores: Operations.V1_compass_stats_store.Input.Body.JsonPayload.ScoresPayload?
-                    /// Summed weight per foreign-alignment bloc.
+                    /// Summed weight per foreign-alignment bloc, or null.
                     ///
                     /// - Remark: Generated from `#/paths/v1/compass/stats/POST/requestBody/json/align`.
                     internal struct AlignPayload: Codable, Hashable, Sendable {
@@ -1002,7 +1002,7 @@ internal enum Operations {
                             try encoder.encodeAdditionalProperties(additionalProperties)
                         }
                     }
-                    /// Summed weight per foreign-alignment bloc.
+                    /// Summed weight per foreign-alignment bloc, or null.
                     ///
                     /// - Remark: Generated from `#/paths/v1/compass/stats/POST/requestBody/json/align`.
                     internal var align: Operations.V1_compass_stats_store.Input.Body.JsonPayload.AlignPayload?
@@ -1016,8 +1016,8 @@ internal enum Operations {
                     ///   - consistency:
                     ///   - answered:
                     ///   - answers: Answers keyed by statement (`auth_lib#0`, `align#3`), each -2..2.
-                    ///   - scores: Score per axis, -1..1, or null when the axis was not answered.
-                    ///   - align: Summed weight per foreign-alignment bloc.
+                    ///   - scores: Score per axis, -1..1, or null when the axis was not answered. The whole map may be null.
+                    ///   - align: Summed weight per foreign-alignment bloc, or null.
                     internal init(
                         version: Operations.V1_compass_stats_store.Input.Body.JsonPayload.VersionPayload,
                         topFigure: Swift.String? = nil,

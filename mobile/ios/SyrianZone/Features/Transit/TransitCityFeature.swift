@@ -102,6 +102,7 @@ struct TransitCityFeature: Sendable {
 
 struct TransitCityView: View {
   @Bindable var store: StoreOf<TransitCityFeature>
+  @Environment(\.openWebPage) private var openWebPage
 
   var body: some View {
     LoadingContainer(state: store.loading, isEmpty: store.routes.isEmpty, emptyTitle: "لا توجد خطوط بعد") {
@@ -122,7 +123,9 @@ struct TransitCityView: View {
         }
         if let url = store.websiteURL {
           Section {
-            Link(destination: url) { Label("عرض الخريطة على الموقع", systemImage: "map") }
+            // `/transit/city/{id}` routes back to this screen, so the map opens
+            // in the web sheet directly.
+            Button { openWebPage(url) } label: { Label("عرض الخريطة على الموقع", systemImage: "map") }
           }
         }
       }

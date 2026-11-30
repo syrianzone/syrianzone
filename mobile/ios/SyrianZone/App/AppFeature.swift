@@ -48,6 +48,9 @@ struct AppFeature: Sendable {
     case task
     case navigationLoaded(SiteNavigation)
     case openURL(URL)
+    /// A website page in the web sheet, even when the app has a native screen
+    /// for its path (a page's map, which the native screen doesn't draw).
+    case openWebPage(URL)
     /// A link from outside the app (`syrianzone://…`, another app, a widget).
     case deepLink(URL)
     case home(HomeFeature.Action)
@@ -87,6 +90,10 @@ struct AppFeature: Sendable {
 
       case .openURL(let url):
         return open(url, in: &state)
+
+      case .openWebPage(let url):
+        state.web = WebFeature.State(url: url, style: .webView)
+        return .none
 
       case .deepLink(let url):
         // Land somewhere predictable: Home, with the linked screen on top of
@@ -167,6 +174,7 @@ struct AppView: View {
       WebSheet(store: store)
     }
     // Every `Link` and `openURL` in the app lands here instead of Safari.
+    .environment(\.openWebPage, OpenWebPageAction { url in store.send(.openWebPage(url)) })
     .environment(\.openURL, OpenURLAction { url in
       store.send(.openURL(url))
       return .handled
@@ -174,4 +182,18 @@ struct AppView: View {
     .onOpenURL { store.send(.deepLink($0)) }
     .task { await store.send(.task).finish() }
   }
+}
+
+/// Opens a website page in the in-app web sheet, skipping native routing.
+struct OpenWebPageAction: Sendable {
+  let handler: @MainActor @Sendable (URL) -> Void
+
+  @MainActor
+  func callAsFunction(_ url: URL) {
+    handler(url)
+  }
+}
+
+extension EnvironmentValues {
+  @Entry var openWebPage = OpenWebPageAction { _ in }
 }

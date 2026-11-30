@@ -44230,85 +44230,80 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "anyOf": [
-                                        {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
                                             "type": "object",
                                             "properties": {
-                                                "recipe": {
+                                                "id": {
                                                     "type": [
-                                                        "object",
+                                                        "integer",
                                                         "null"
-                                                    ],
-                                                    "properties": {
-                                                        "id": {},
-                                                        "name": {},
-                                                        "url": {
-                                                            "type": "string",
-                                                            "description": "verified against the live app: /recipes/{slug} renders Recipes/Show and\nself-references as the canonical url, an unknown slug 404s"
-                                                        },
-                                                        "image_url": {
-                                                            "type": [
-                                                                "string",
-                                                                "null"
-                                                            ]
-                                                        },
-                                                        "city": {
-                                                            "type": "null"
-                                                        },
-                                                        "time_needed": {
-                                                            "type": "array",
-                                                            "items": {
-                                                                "type": "object",
-                                                                "properties": {
-                                                                    "label": {
-                                                                        "type": "string"
-                                                                    },
-                                                                    "value": {
-                                                                        "type": "string"
-                                                                    }
-                                                                },
-                                                                "required": [
-                                                                    "label",
-                                                                    "value"
-                                                                ]
-                                                            }
-                                                        },
-                                                        "difficulty": {},
-                                                        "tags": {
-                                                            "type": "array",
-                                                            "items": {
-                                                                "type": [
-                                                                    "string",
-                                                                    "null"
-                                                                ]
-                                                            }
-                                                        }
-                                                    },
-                                                    "required": [
-                                                        "id",
-                                                        "name",
-                                                        "url",
-                                                        "image_url",
-                                                        "city",
-                                                        "time_needed",
-                                                        "difficulty",
-                                                        "tags"
                                                     ]
+                                                },
+                                                "name": {
+                                                    "type": "string"
+                                                },
+                                                "url": {
+                                                    "type": "string"
+                                                },
+                                                "image_url": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "city": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "time_needed": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "label": {
+                                                                "type": "string"
+                                                            },
+                                                            "value": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "label",
+                                                            "value"
+                                                        ]
+                                                    }
+                                                },
+                                                "difficulty": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "tags": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "string"
+                                                    }
                                                 }
                                             },
                                             "required": [
-                                                "recipe"
-                                            ]
-                                        },
-                                        {
-                                            "type": "object",
-                                            "properties": {
-                                                "recipe": {}
-                                            },
-                                            "required": [
-                                                "recipe"
+                                                "id",
+                                                "name",
+                                                "url",
+                                                "image_url",
+                                                "city",
+                                                "time_needed",
+                                                "difficulty",
+                                                "tags"
                                             ]
                                         }
+                                    },
+                                    "required": [
+                                        "data"
                                     ]
                                 }
                             }

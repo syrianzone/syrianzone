@@ -86,8 +86,7 @@ export const sources = {
   },
 
   async recipeOfTheDay(): Promise<Recipe> {
-    const data = await client.get<{ recipe: Recipe }>(`${API_ROOT}/recipe-of-the-day`);
-    return data.recipe;
+    return dataOf(await client.get<ApiEnvelope<Recipe>>(`${API_V1}/recipes/today`));
   },
 
   // plus the "happening today" filter, which the upstream graphql query cannot express

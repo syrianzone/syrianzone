@@ -8786,31 +8786,6 @@
                                             "full"
                                         ]
                                     },
-                                    "answers": {
-                                        "type": "array",
-                                        "items": {
-                                            "type": "string"
-                                        },
-                                        "minItems": 1
-                                    },
-                                    "scores": {
-                                        "type": [
-                                            "array",
-                                            "null"
-                                        ],
-                                        "items": {
-                                            "type": "string"
-                                        }
-                                    },
-                                    "align": {
-                                        "type": [
-                                            "array",
-                                            "null"
-                                        ],
-                                        "items": {
-                                            "type": "string"
-                                        }
-                                    },
                                     "topFigure": {
                                         "type": [
                                             "string",
@@ -8849,6 +8824,36 @@
                                         ],
                                         "minimum": 0,
                                         "maximum": 500
+                                    },
+                                    "answers": {
+                                        "type": "object",
+                                        "description": "Answers keyed by statement (`auth_lib#0`, `align#3`), each -2..2.",
+                                        "additionalProperties": {
+                                            "type": "integer"
+                                        }
+                                    },
+                                    "scores": {
+                                        "type": [
+                                            "object",
+                                            "null"
+                                        ],
+                                        "description": "Score per axis, -1..1, or null when the axis was not answered. The whole map may be null.",
+                                        "additionalProperties": {
+                                            "type": [
+                                                "number",
+                                                "null"
+                                            ]
+                                        }
+                                    },
+                                    "align": {
+                                        "type": [
+                                            "object",
+                                            "null"
+                                        ],
+                                        "description": "Summed weight per foreign-alignment bloc, or null.",
+                                        "additionalProperties": {
+                                            "type": "number"
+                                        }
                                     }
                                 },
                                 "required": [
@@ -9425,27 +9430,6 @@
                                             "full"
                                         ]
                                     },
-                                    "answers": {
-                                        "type": "array",
-                                        "items": {
-                                            "type": "string"
-                                        },
-                                        "minItems": 1
-                                    },
-                                    "scores": {
-                                        "type": "array",
-                                        "items": {
-                                            "type": "string"
-                                        },
-                                        "minItems": 1
-                                    },
-                                    "align": {
-                                        "type": "array",
-                                        "items": {
-                                            "type": "string"
-                                        },
-                                        "minItems": 1
-                                    },
                                     "topFigure": {
                                         "type": [
                                             "string",
@@ -9490,6 +9474,30 @@
                                             "boolean",
                                             "null"
                                         ]
+                                    },
+                                    "answers": {
+                                        "type": "object",
+                                        "description": "Answers keyed by statement (`auth_lib#0`, `align#3`), each -2..2.",
+                                        "additionalProperties": {
+                                            "type": "integer"
+                                        }
+                                    },
+                                    "scores": {
+                                        "type": "object",
+                                        "description": "Score per axis, -1..1, or null when the axis was not answered.",
+                                        "additionalProperties": {
+                                            "type": [
+                                                "number",
+                                                "null"
+                                            ]
+                                        }
+                                    },
+                                    "align": {
+                                        "type": "object",
+                                        "description": "Summed weight per foreign-alignment bloc.",
+                                        "additionalProperties": {
+                                            "type": "number"
+                                        }
                                     }
                                 },
                                 "required": [
@@ -9825,11 +9833,11 @@
                                         ]
                                     },
                                     "answers": {
-                                        "type": "array",
-                                        "items": {
-                                            "type": "string"
-                                        },
-                                        "minItems": 1
+                                        "type": "object",
+                                        "description": "Answers keyed by statement (`auth_lib#0`, `align#3`), each -2..2.",
+                                        "additionalProperties": {
+                                            "type": "integer"
+                                        }
                                     }
                                 },
                                 "required": [
@@ -18750,17 +18758,25 @@
                                                     ],
                                                     "properties": {
                                                         "year": {
-                                                            "type": "null"
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
                                                         },
                                                         "source_url": {
-                                                            "type": "null"
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
                                                         },
                                                         "note": {
-                                                            "type": "null"
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
                                                         },
                                                         "total": {
-                                                            "type": "integer",
-                                                            "const": 0
+                                                            "type": "integer"
                                                         }
                                                     },
                                                     "required": [
@@ -39741,6 +39757,14 @@
                             "type": "integer",
                             "minimum": 1
                         }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
                     }
                 ],
                 "responses": {
@@ -45988,41 +46012,165 @@
                             "schema": {
                                 "type": "object",
                                 "properties": {
-                                    "tiers": {
-                                        "type": "array",
-                                        "items": {
-                                            "type": "array",
-                                            "items": {
-                                                "type": "object",
-                                                "properties": {
-                                                    "candidateId": {
-                                                        "type": "string",
-                                                        "format": "uuid"
-                                                    },
-                                                    "pos": {
-                                                        "type": [
-                                                            "integer",
-                                                            "null"
-                                                        ],
-                                                        "minimum": 0,
-                                                        "maximum": 500
-                                                    }
-                                                },
-                                                "required": [
-                                                    "candidateId"
-                                                ]
-                                            }
-                                        }
-                                    },
                                     "deviceId": {
                                         "type": "string",
                                         "minLength": 8,
                                         "maxLength": 128
+                                    },
+                                    "tiers": {
+                                        "type": "object",
+                                        "description": "Candidates per tier (S best \u2026 F worst), each tier ranked by `pos`.",
+                                        "properties": {
+                                            "S": {
+                                                "type": "array",
+                                                "items": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "candidateId": {
+                                                            "type": "string",
+                                                            "format": "uuid"
+                                                        },
+                                                        "pos": {
+                                                            "type": [
+                                                                "integer",
+                                                                "null"
+                                                            ],
+                                                            "minimum": 0,
+                                                            "maximum": 500
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "candidateId"
+                                                    ]
+                                                },
+                                                "maxItems": 500
+                                            },
+                                            "A": {
+                                                "type": "array",
+                                                "items": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "candidateId": {
+                                                            "type": "string",
+                                                            "format": "uuid"
+                                                        },
+                                                        "pos": {
+                                                            "type": [
+                                                                "integer",
+                                                                "null"
+                                                            ],
+                                                            "minimum": 0,
+                                                            "maximum": 500
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "candidateId"
+                                                    ]
+                                                },
+                                                "maxItems": 500
+                                            },
+                                            "B": {
+                                                "type": "array",
+                                                "items": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "candidateId": {
+                                                            "type": "string",
+                                                            "format": "uuid"
+                                                        },
+                                                        "pos": {
+                                                            "type": [
+                                                                "integer",
+                                                                "null"
+                                                            ],
+                                                            "minimum": 0,
+                                                            "maximum": 500
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "candidateId"
+                                                    ]
+                                                },
+                                                "maxItems": 500
+                                            },
+                                            "C": {
+                                                "type": "array",
+                                                "items": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "candidateId": {
+                                                            "type": "string",
+                                                            "format": "uuid"
+                                                        },
+                                                        "pos": {
+                                                            "type": [
+                                                                "integer",
+                                                                "null"
+                                                            ],
+                                                            "minimum": 0,
+                                                            "maximum": 500
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "candidateId"
+                                                    ]
+                                                },
+                                                "maxItems": 500
+                                            },
+                                            "D": {
+                                                "type": "array",
+                                                "items": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "candidateId": {
+                                                            "type": "string",
+                                                            "format": "uuid"
+                                                        },
+                                                        "pos": {
+                                                            "type": [
+                                                                "integer",
+                                                                "null"
+                                                            ],
+                                                            "minimum": 0,
+                                                            "maximum": 500
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "candidateId"
+                                                    ]
+                                                },
+                                                "maxItems": 500
+                                            },
+                                            "F": {
+                                                "type": "array",
+                                                "items": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "candidateId": {
+                                                            "type": "string",
+                                                            "format": "uuid"
+                                                        },
+                                                        "pos": {
+                                                            "type": [
+                                                                "integer",
+                                                                "null"
+                                                            ],
+                                                            "minimum": 0,
+                                                            "maximum": 500
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "candidateId"
+                                                    ]
+                                                },
+                                                "maxItems": 500
+                                            }
+                                        }
                                     }
                                 },
                                 "required": [
-                                    "tiers",
-                                    "deviceId"
+                                    "deviceId",
+                                    "tiers"
                                 ]
                             }
                         }

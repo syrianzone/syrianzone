@@ -299,20 +299,10 @@ final class GovernorateDataService
         usort($ordered, fn (array $a, array $b) => ((int) $a['sort_order']) <=> ((int) $b['sort_order']));
 
         $items = [];
-        $totalPopulation = 0;
-        $popYear = null;
-        $popSourceUrl = null;
-        $popNote = null;
 
         foreach ($ordered as $gov) {
             $id = (string) $gov['id'];
             $pop = $populations[$id] ?? null;
-            if ($pop !== null) {
-                $totalPopulation += $pop['value'];
-                $popYear ??= $pop['year'];
-                $popSourceUrl ??= $pop['source_url'];
-                $popNote ??= $pop['note'];
-            }
 
             $items[] = [
                 'id' => $id,
@@ -328,21 +318,50 @@ final class GovernorateDataService
             ];
         }
 
-        $populationMeta = $totalPopulation > 0
-            ? [
-                'year' => $popYear,
-                'source_url' => $popSourceUrl,
-                'note' => $popNote,
-                'total' => $totalPopulation,
-            ]
-            : null;
-
         return [
             'governorates' => $items,
-            'populationMeta' => $populationMeta,
+            'populationMeta' => $this->populationSummary($populations, array_map(fn (array $gov) => (string) $gov['id'], $ordered)),
             'svgMap' => $this->geometry->svgMap(),
             'iconCredit' => self::ICON_CREDIT,
         ];
+    }
+
+    /**
+     * The national population total, with the first year, source and note
+     * found walking the governorates in display order; null when none has a
+     * figure.
+     *
+     * Its own method with a complete shape so the API docs take the types from
+     * here. Inferred from a loop's `??=` instead, year, source_url and note
+     * were documented as always null, and generated clients rejected the
+     * response.
+     *
+     * @param  array<string, array{value: int, year: ?string, source_url: ?string, note: ?string}>  $populations
+     * @param  list<string>  $orderedIds
+     * @return ?array{year: ?string, source_url: ?string, note: ?string, total: int}
+     */
+    private function populationSummary(array $populations, array $orderedIds): ?array
+    {
+        $total = 0;
+        $year = null;
+        $sourceUrl = null;
+        $note = null;
+
+        foreach ($orderedIds as $id) {
+            $pop = $populations[$id] ?? null;
+            if ($pop === null) {
+                continue;
+            }
+
+            $total += $pop['value'];
+            $year ??= $pop['year'];
+            $sourceUrl ??= $pop['source_url'];
+            $note ??= $pop['note'];
+        }
+
+        return $total > 0
+            ? ['year' => $year, 'source_url' => $sourceUrl, 'note' => $note, 'total' => $total]
+            : null;
     }
 
     /**

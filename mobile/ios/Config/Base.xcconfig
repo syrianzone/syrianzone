@@ -1,0 +1,7 @@
+// Build settings shared by every configuration. project.yml points both Debug
+// and Release here.
+
+// Per-developer overrides — the signing team, mostly. Copy
+// Local.xcconfig.example to Local.xcconfig (git-ignored) and fill it in.
+// Setting the team here instead of in Xcode keeps it across `xcodegen generate`.
+#include? "Local.xcconfig"

@@ -1,0 +1,3 @@
+// Copy to Local.xcconfig (git-ignored) to build on a device.
+// Your team ID is in Xcode → Settings → Accounts, or developer.apple.com → Membership.
+DEVELOPMENT_TEAM = YOUR_TEAM_ID

@@ -1,0 +1,78 @@
+# XcodeGen spec for the iOS app. SyrianZone.xcodeproj is generated from this
+# file and not tracked: edit here, then run scripts/generate.sh.
+name: SyrianZone
+options:
+  bundleIdPrefix: zone.syrian
+  deploymentTarget:
+    iOS: "18.0"
+  developmentLanguage: ar
+  createIntermediateGroups: true
+  minimumXcodeGenVersion: "2.46.0"
+configFiles:
+  Debug: Config/Base.xcconfig
+  Release: Config/Base.xcconfig
+packages:
+  ComposableArchitecture:
+    url: https://github.com/pointfreeco/swift-composable-architecture
+    from: 1.26.0
+  OpenAPIRuntime:
+    url: https://github.com/apple/swift-openapi-runtime
+    from: 1.13.0
+  OpenAPIURLSession:
+    url: https://github.com/apple/swift-openapi-urlsession
+    from: 1.4.0
+  Nuke:
+    url: https://github.com/kean/Nuke
+    from: 14.0.0
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    CODE_SIGN_STYLE: Automatic
+targets:
+  SyrianZone:
+    type: application
+    platform: iOS
+    sources:
+      # A synced folder: files added under SyrianZone/ show up in Xcode
+      # without regenerating the project.
+      - path: SyrianZone
+        type: syncedFolder
+    dependencies:
+      - package: ComposableArchitecture
+      - package: OpenAPIRuntime
+      - package: OpenAPIURLSession
+      - package: Nuke
+        product: Nuke
+      - package: Nuke
+        product: NukeUI
+    info:
+      # Merged with the generated Info.plist; kept outside the synced folder so
+      # it isn't also copied as a resource.
+      path: Config/Info.plist
+      properties:
+        CFBundleURLTypes:
+          - CFBundleURLName: zone.syrian.ios
+            CFBundleURLSchemes: [syrianzone]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: zone.syrian.ios
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: "المساحة السورية"
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+        INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
+        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+schemes:
+  SyrianZone:
+    build:
+      targets:
+        SyrianZone: all
+    run:
+      config: Debug
+    archive:
+      config: Release

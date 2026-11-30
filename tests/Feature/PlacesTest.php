@@ -83,6 +83,20 @@ test('list rejects unknown category', function () {
     $this->getJson('/api/v1/places?category=bogus')->assertStatus(422);
 });
 
+test('list pages through the approved places', function () {
+    Place::factory()->approved()->count(21)->create();
+
+    $this->getJson('/api/v1/places?page=2')
+        ->assertOk()
+        ->assertJsonCount(1, 'data')
+        ->assertJsonPath('meta.pagination.current_page', 2)
+        ->assertJsonPath('meta.pagination.last_page', 2);
+});
+
+test('list rejects a page below one', function () {
+    $this->getJson('/api/v1/places?page=0')->assertStatus(422);
+});
+
 test('list searches name and description', function () {
     Place::factory()->approved()->create(['name' => 'مقهى النوفرة', 'description' => str_repeat('وصف عادي ', 5)]);
     Place::factory()->approved()->create(['name' => 'مكان آخر', 'description' => 'قرب النوفرة القديمة في دمشق']);

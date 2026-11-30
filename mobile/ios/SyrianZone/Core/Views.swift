@@ -1,0 +1,144 @@
+import Nuke
+import NukeUI
+import SwiftUI
+
+/// Shows a spinner, an error with a retry button, or the content, depending on
+/// the loading state and whether any data has arrived yet.
+struct LoadingContainer<Content: View>: View {
+  let state: LoadingState
+  let isEmpty: Bool
+  var emptyTitle = "لا توجد نتائج"
+  let retry: () -> Void
+  @ViewBuilder let content: () -> Content
+
+  var body: some View {
+    if isEmpty {
+      switch state {
+      case .idle:
+        ContentUnavailableView(emptyTitle, systemImage: "tray")
+      case .loading:
+        ProgressView()
+          .frame(maxWidth: .infinity, maxHeight: .infinity)
+      case .failed:
+        ContentUnavailableView {
+          Label("تعذّر التحميل", systemImage: "wifi.exclamationmark")
+        } description: {
+          Text("تحقّق من اتصالك بالإنترنت ثم أعد المحاولة.")
+        } actions: {
+          Button("إعادة المحاولة", action: retry)
+            .buttonStyle(.borderedProminent)
+        }
+      }
+    } else {
+      content()
+    }
+  }
+}
+
+/// A remote image with a neutral placeholder; used for portraits, icons and photos.
+/// Loaded by Nuke: decoded at the size shown and kept in the disk cache, so a
+/// list scrolled twice doesn't download its images twice.
+struct RemoteImage: View {
+  let url: URL?
+  var size: CGFloat = 44
+  var cornerRadius: CGFloat = 8
+  var systemImage = "photo"
+
+  var body: some View {
+    LazyImage(request: url.map {
+      ImageRequest(url: $0, processors: [.resize(size: CGSize(width: size, height: size), contentMode: .aspectFill, crop: true)])
+    }) { state in
+      if let image = state.image {
+        image.resizable().scaledToFill()
+      } else {
+        Image(systemName: systemImage)
+          .foregroundStyle(.secondary)
+          .frame(maxWidth: .infinity, maxHeight: .infinity)
+          .background(.quaternary)
+      }
+    }
+    .frame(width: size, height: size)
+    .clipShape(RoundedRectangle(cornerRadius: cornerRadius))
+    .accessibilityHidden(true)
+  }
+}
+
+/// A small coloured status label.
+struct Pill: View {
+  let text: String
+  var color: Color = .accentColor
+
+  var body: some View {
+    Text(text)
+      .font(.caption.weight(.semibold))
+      .padding(.horizontal, 8)
+      .padding(.vertical, 3)
+      .foregroundStyle(color)
+      .background(color.opacity(0.15), in: Capsule())
+  }
+}
+
+/// A titled value row that hides itself when the value is missing.
+struct InfoRow: View {
+  let title: String
+  let value: String?
+
+  init(_ title: String, _ value: String?) {
+    self.title = title
+    self.value = value
+  }
+
+  var body: some View {
+    if let value = value.nonEmpty {
+      LabeledContent(title, value: value)
+    }
+  }
+}
+
+/// A list row with a thumbnail, a title and up to two lines of detail.
+struct ItemRow: View {
+  let title: String
+  var subtitle: String?
+  var detail: String?
+  var imageURL: URL?
+  var systemImage = "photo"
+  var showsImage = true
+
+  var body: some View {
+    HStack(spacing: 12) {
+      if showsImage {
+        RemoteImage(url: imageURL, systemImage: systemImage)
+      }
+      VStack(alignment: .leading, spacing: 2) {
+        Text(title).font(.body.weight(.medium))
+        if let subtitle = subtitle.nonEmpty {
+          Text(subtitle).font(.subheadline).foregroundStyle(.secondary)
+        }
+        if let detail = detail.nonEmpty {
+          Text(detail).font(.caption).foregroundStyle(.secondary).lineLimit(2)
+        }
+      }
+    }
+    .accessibilityElement(children: .combine)
+  }
+}
+
+/// A filter capsule for a horizontal row of categories.
+struct CategoryChip: View {
+  let title: String
+  let selected: Bool
+  let action: () -> Void
+
+  var body: some View {
+    Button(action: action) {
+      Text(title)
+        .font(.subheadline)
+        .padding(.horizontal, 12)
+        .padding(.vertical, 6)
+        .background(selected ? Color.accentColor.opacity(0.18) : Color(.tertiarySystemFill), in: Capsule())
+        .foregroundStyle(selected ? Color.accentColor : .primary)
+    }
+    .buttonStyle(.plain)
+    .accessibilityAddTraits(selected ? .isSelected : [])
+  }
+}

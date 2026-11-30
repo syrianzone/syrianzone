@@ -1,0 +1,316 @@
+import ComposableArchitecture
+import SwiftUI
+
+/// Home: the person's pinned sections, what they opened last, and the items
+/// they saved. Everything someone checks often is one tap from launch.
+@Reducer
+struct HomeFeature: Sendable {
+  // MARK: - Destination
+
+  @Reducer
+  enum Destination {
+    case editFavorites(EditFavoritesFeature)
+  }
+
+  // MARK: - State
+
+  @ObservableState
+  struct State: Equatable {
+    var path = StackState<Route.State>()
+    @Presents var destination: Destination.State?
+
+    @Shared(.siteNavigation) var navigation
+    @Shared(.favoriteSectionIDs) var favoriteIDs
+    @Shared(.recentSectionIDs) var recents
+    @Shared(.savedItems) var savedItems
+
+    var catalog: SectionCatalog {
+      SectionCatalog(navigation: navigation)
+    }
+
+    var favorites: [AppSection] {
+      let catalog = catalog
+      return (favoriteIDs ?? catalog.defaultFavoriteIDs).compactMap(catalog.section)
+    }
+
+    /// Recently opened sections that aren't already pinned.
+    var recentSections: [AppSection] {
+      let catalog = catalog
+      let pinned = Set(favoriteIDs ?? catalog.defaultFavoriteIDs)
+      return recents.filter { !pinned.contains($0) }.compactMap(catalog.section)
+    }
+  }
+
+  // MARK: - Action
+
+  enum Action {
+    case path(StackActionOf<Route>)
+    case destination(PresentationAction<Destination.Action>)
+    case editFavoritesTapped
+    case favoriteTapped(Route.State)
+    case removeFavorite(String)
+    case removeSavedItems(IndexSet)
+  }
+
+  // MARK: - Logic
+
+  var body: some ReducerOf<Self> {
+    Reduce<State, Action> { state, action in
+      switch action {
+      case .path(.push(_, let route)):
+        state.$recents.recordSection(of: route)
+        return .none
+
+      case .path, .destination:
+        return .none
+
+      case .favoriteTapped(let route):
+        // A grid tile pushes directly: inside a List a NavigationLink would
+        // draw a disclosure chevron beside every tile.
+        state.path.append(route)
+        state.$recents.recordSection(of: route)
+        return .none
+
+      case .editFavoritesTapped:
+        state.destination = .editFavorites(EditFavoritesFeature.State())
+        return .none
+
+      case .removeFavorite(let id):
+        let current = state.favorites.map(\.id)
+        state.$favoriteIDs.withLock { $0 = current.filter { $0 != id } }
+        return .none
+
+      case .removeSavedItems(let offsets):
+        state.$savedItems.withLock { $0.remove(atOffsets: offsets) }
+        return .none
+      }
+    }
+    .forEach(\.path, action: \.path)
+    .ifLet(\.$destination, action: \.destination)
+  }
+}
+
+extension HomeFeature.Destination.State: Equatable {}
+
+struct HomeView: View {
+  @Bindable var store: StoreOf<HomeFeature>
+  @Environment(\.openURL) private var openURL
+
+  private let columns = [GridItem(.adaptive(minimum: 84, maximum: 120), spacing: 12)]
+
+  var body: some View {
+    NavigationStack(path: $store.scope(state: \.path, action: \.path)) {
+      List {
+        favoritesSection
+        if !store.recentSections.isEmpty {
+          Section("آخر ما زرت") {
+            ForEach(store.recentSections) { section in
+              SectionLink(section: section) { SectionRow(section: section) }
+            }
+          }
+        }
+        if !store.savedItems.isEmpty {
+          Section("المحفوظات") {
+            ForEach(store.savedItems) { item in
+              SavedItemRow(item: item)
+            }
+            .onDelete { store.send(.removeSavedItems($0)) }
+          }
+        }
+      }
+      .navigationTitle("المساحة السورية")
+      .toolbar {
+        ToolbarItem(placement: .primaryAction) {
+          Button("تعديل المفضلة", systemImage: "slider.horizontal.3") {
+            store.send(.editFavoritesTapped)
+          }
+        }
+      }
+      .sheet(item: $store.scope(state: \.destination?.editFavorites, action: \.destination.editFavorites)) { store in
+        EditFavoritesView(store: store)
+      }
+    } destination: { store in
+      RouteView(store: store)
+    }
+  }
+
+  private var favoritesSection: some View {
+    Section {
+      if store.favorites.isEmpty {
+        Text("ثبّت الأقسام التي تستخدمها كثيراً بزر النجمة ☆ لتظهر هنا.")
+          .font(.subheadline)
+          .foregroundStyle(.secondary)
+      } else {
+        LazyVGrid(columns: columns, spacing: 16) {
+          ForEach(store.favorites) { section in
+            Button {
+              if let route = section.route {
+                store.send(.favoriteTapped(route))
+              } else if let url = section.webURL {
+                openURL(url)
+              }
+            } label: {
+              SectionTile(section: section)
+            }
+            .buttonStyle(.plain)
+            .contextMenu {
+              Button("إزالة من المفضلة", systemImage: "star.slash", role: .destructive) {
+                store.send(.removeFavorite(section.id))
+              }
+            }
+          }
+        }
+        .padding(.vertical, 8)
+      }
+    } header: {
+      Text("المفضلة")
+    }
+  }
+}
+
+private struct SavedItemRow: View {
+  let item: SavedItem
+
+  var body: some View {
+    if let route = item.route {
+      NavigationLink(state: route) { label }
+    } else if case .phone(let entry) = item.kind, let url = entry.callURL {
+      Link(destination: url) { label }
+        .foregroundStyle(.primary)
+        .accessibilityHint(entry.isWhatsapp ? "مراسلة عبر واتساب" : "اتصال")
+    }
+  }
+
+  private var label: some View {
+    Label {
+      VStack(alignment: .leading, spacing: 2) {
+        Text(item.title)
+        if case .phone(let entry) = item.kind {
+          Text(entry.number)
+            .font(.caption.monospacedDigit())
+            .foregroundStyle(.secondary)
+            .environment(\.layoutDirection, .leftToRight)
+        } else if let subtitle = item.subtitle {
+          Text(subtitle).font(.caption).foregroundStyle(.secondary)
+        }
+      }
+    } icon: {
+      Image(systemName: item.systemImage).foregroundStyle(.tint)
+    }
+  }
+}
+
+// MARK: - Edit favorites
+
+/// Reorder, remove and add pinned sections.
+@Reducer
+struct EditFavoritesFeature: Sendable {
+  @Dependency(\.dismiss) private var dismiss
+
+  @ObservableState
+  struct State: Equatable {
+    @Shared(.siteNavigation) var navigation
+    @Shared(.favoriteSectionIDs) var favoriteIDs
+
+    var catalog: SectionCatalog {
+      SectionCatalog(navigation: navigation)
+    }
+
+    var ids: [String] {
+      favoriteIDs ?? catalog.defaultFavoriteIDs
+    }
+
+    var favorites: [AppSection] {
+      ids.compactMap(catalog.section)
+    }
+
+    var others: [SectionCatalog.Group] {
+      let pinned = Set(ids)
+      return catalog.groups.compactMap { group in
+        let sections = group.sections.filter { !pinned.contains($0.id) }
+        return sections.isEmpty ? nil : .init(id: group.id, title: group.title, sections: sections)
+      }
+    }
+  }
+
+  enum Action {
+    case move(IndexSet, Int)
+    case delete(IndexSet)
+    case add(String)
+    case doneTapped
+  }
+
+  var body: some ReducerOf<Self> {
+    Reduce<State, Action> { state, action in
+      switch action {
+      case .move(let offsets, let destination):
+        var ids = state.favorites.map(\.id)
+        ids.move(fromOffsets: offsets, toOffset: destination)
+        state.$favoriteIDs.withLock { $0 = ids }
+        return .none
+
+      case .delete(let offsets):
+        var ids = state.favorites.map(\.id)
+        ids.remove(atOffsets: offsets)
+        state.$favoriteIDs.withLock { $0 = ids }
+        return .none
+
+      case .add(let id):
+        let ids = state.favorites.map(\.id) + [id]
+        state.$favoriteIDs.withLock { $0 = ids }
+        return .none
+
+      case .doneTapped:
+        return .run { [dismiss] _ in await dismiss() }
+      }
+    }
+  }
+}
+
+struct EditFavoritesView: View {
+  let store: StoreOf<EditFavoritesFeature>
+
+  var body: some View {
+    NavigationStack {
+      List {
+        Section {
+          ForEach(store.favorites) { section in
+            SectionRow(section: section)
+          }
+          .onMove { store.send(.move($0, $1)) }
+          .onDelete { store.send(.delete($0)) }
+        } header: {
+          Text("المفضلة")
+        } footer: {
+          Text("اسحب لإعادة الترتيب.")
+        }
+
+        ForEach(store.others) { group in
+          Section(group.title) {
+            ForEach(group.sections) { section in
+              Button {
+                store.send(.add(section.id))
+              } label: {
+                HStack {
+                  SectionRow(section: section)
+                  Spacer()
+                  Image(systemName: "plus.circle.fill").foregroundStyle(.green)
+                }
+              }
+              .foregroundStyle(.primary)
+              .accessibilityLabel("أضف \(section.title) إلى المفضلة")
+            }
+          }
+        }
+      }
+      .environment(\.editMode, .constant(.active))
+      .navigationTitle("تعديل المفضلة")
+      .toolbarTitleDisplayMode(.inline)
+      .toolbar {
+        ToolbarItem(placement: .confirmationAction) {
+          Button("تم") { store.send(.doneTapped) }
+        }
+      }
+    }
+  }
+}

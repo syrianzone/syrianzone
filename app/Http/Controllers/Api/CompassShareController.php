@@ -7,6 +7,7 @@ use App\Http\Responses\Envelope;
 use App\Services\Compass\CompassRules;
 use App\Services\Compass\CompassRuns;
 use App\Support\JsonMap;
+use Dedoc\Scramble\Attributes\BodyParameter;
 use Illuminate\Http\Request;
 
 class CompassShareController extends Controller
@@ -19,6 +20,7 @@ class CompassShareController extends Controller
     /** Create (or return) an account-independent share key for a result.
      *  Identical version + answers always hash to the same key, so different
      *  users with the same result get the exact same share link. */
+    #[BodyParameter('answers', description: 'Answers keyed by statement (`auth_lib#0`, `align#3`), each -2..2.', type: 'array<string, int>')]
     public function store(Request $request)
     {
         $data = $request->validate($this->rules->share());

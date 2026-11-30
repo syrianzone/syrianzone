@@ -1,0 +1,37 @@
+# macOS
+.DS_Store
+
+# Xcode project — generated from project.yml by XcodeGen (scripts/generate.sh).
+# Only the SwiftPM pins inside it are tracked, so every checkout resolves the
+# same package versions.
+SyrianZone.xcodeproj/*
+!SyrianZone.xcodeproj/project.xcworkspace/
+SyrianZone.xcodeproj/project.xcworkspace/*
+!SyrianZone.xcodeproj/project.xcworkspace/xcshareddata/
+SyrianZone.xcodeproj/project.xcworkspace/xcshareddata/*
+!SyrianZone.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/
+
+# Per-developer Xcode state
+xcuserdata/
+*.xcuserstate
+*.xcscmblueprint
+*.xccheckout
+
+# Per-developer build settings (signing team, etc.)
+Config/Local.xcconfig
+
+# Build output
+DerivedData/
+build/
+*.ipa
+*.dSYM
+*.dSYM.zip
+*.xcarchive
+*.xcresult
+
+# SwiftPM (Tools/ builds the OpenAPI generator here)
+.build/
+.swiftpm/
+
+# Generated from project.yml by XcodeGen
+Config/Info.plist

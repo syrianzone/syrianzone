@@ -15223,7 +15223,17 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        data: unknown[];
+                        data: {
+                            rank: number;
+                            user_id: number;
+                            name: string;
+                            avatar_url: string | null;
+                            approved_count: number;
+                            saves_total: number;
+                            recent_count: number;
+                            points: number;
+                            level: number;
+                        }[];
                         meta?: {
                             sort: string | "points";
                         };

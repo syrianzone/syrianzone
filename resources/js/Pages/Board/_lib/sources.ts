@@ -94,8 +94,8 @@ export const sources = {
     return dataOf(await client.get<ApiEnvelope<TodayEvents>>(`${API_V1}/events/today`, { params: { governorate } }));
   },
 
-  feed(source: string): Promise<Feed> {
-    return client.get(`${API_ROOT}/feed`, { params: { source } });
+  async feed(source: string): Promise<Feed> {
+    return dataOf(await client.get<ApiEnvelope<Feed>>(`${API_V1}/feed`, { params: { source } }));
   },
 
   // The one client for the endpoint; the widget's react-query supplies caching.

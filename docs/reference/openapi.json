@@ -10655,7 +10655,13 @@
                         "in": "query",
                         "required": true,
                         "schema": {
-                            "type": "string"
+                            "type": "string",
+                            "enum": [
+                                "jard",
+                                "sana",
+                                "halab-today",
+                                "syrian-observer"
+                            ]
                         }
                     }
                 ],
@@ -10665,12 +10671,10 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "anyOf": [
-                                        {
-                                            "type": [
-                                                "object",
-                                                "null"
-                                            ],
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
                                             "properties": {
                                                 "source": {
                                                     "type": "string"
@@ -10681,10 +10685,7 @@
                                                 "items": {
                                                     "type": "array",
                                                     "items": {
-                                                        "type": [
-                                                            "object",
-                                                            "null"
-                                                        ],
+                                                        "type": "object",
                                                         "properties": {
                                                             "title": {
                                                                 "type": "string"
@@ -10715,8 +10716,10 @@
                                                 "title",
                                                 "items"
                                             ]
-                                        },
-                                        {}
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
                                     ]
                                 }
                             }

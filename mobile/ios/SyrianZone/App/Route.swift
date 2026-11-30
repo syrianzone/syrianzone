@@ -122,13 +122,16 @@ extension Route.State {
         .replacingOccurrences(of: "+", with: " ") ?? ""
       self = .syOfficial(SyOfficialFeature.State(query: query))
     case "mishwar":
-      // `/mishwar/{id}-{slug}` is a place; `/mishwar/{governorate}/{category}`
-      // is a hub, which opens the list on its category (the list has no
-      // governorate filter).
-      if let id = parts.dropFirst().first.flatMap({ Int($0.prefix { $0.isNumber }) }) {
+      // `/mishwar/{id}-{slug}` is a place and `/mishwar` the list. Hubs
+      // (`/mishwar/{governorate}[/{category}]`) filter by governorate, which
+      // the places API can't, so they stay on the website.
+      let next = parts.dropFirst().first
+      if let id = next.flatMap({ Int($0.prefix { $0.isNumber }) }) {
         self = .place(PlaceDetailFeature.State(id: id))
+      } else if next == nil {
+        self = .places(PlacesFeature.State())
       } else {
-        self = .places(PlacesFeature.State(category: parts.dropFirst(2).first.flatMap(PlaceCategory.init(rawValue:))))
+        return nil
       }
     case "roznama": self = .roznama(RoznamaFeature.State())
     case "phonebook": self = .phonebook(PhonebookFeature.State())

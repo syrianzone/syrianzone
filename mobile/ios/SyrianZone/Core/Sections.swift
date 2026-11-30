@@ -202,6 +202,16 @@ enum Site {
     return URL(string: string)
   }
 
+  /// `syrianzone://mishwar/hama?x=1` → `https://syrian.zone/mishwar/hama?x=1`.
+  static func url(appLink: URL) -> URL? {
+    guard var components = URLComponents(url: appLink, resolvingAgainstBaseURL: false) else { return nil }
+    let host = components.host ?? ""
+    components.scheme = baseURL.scheme
+    components.host = baseURL.host()
+    components.path = "/" + host + components.path
+    return components.url
+  }
+
   static func isSite(_ url: URL) -> Bool {
     guard let host = url.host()?.lowercased() else { return false }
     return host == "syrian.zone" || host == "www.syrian.zone"

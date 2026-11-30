@@ -114,6 +114,10 @@ struct AppFeature: Sendable {
   /// Native screen if the app has one, the system for calls, messages and
   /// store links, and the in-app web sheet for everything else.
   private func open(_ url: URL, in state: inout State) -> Effect<Action> {
+    // An app link without a native screen is the same page on the website.
+    if url.scheme == "syrianzone", Route.State(url: url) == nil, let page = Site.url(appLink: url) {
+      return open(page, in: &state)
+    }
     if let route = Route.State(url: url) {
       state.web = nil
       state.push(route)

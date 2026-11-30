@@ -11,6 +11,7 @@ struct RoznamaFeature: Sendable {
   // MARK: - Dependencies
 
   @Dependency(\.apiClient) private var apiClient
+  @Dependency(\.date.now) private var now
 
   // MARK: - State
 
@@ -20,6 +21,8 @@ struct RoznamaFeature: Sendable {
     @Shared(.prayerMethod) var prayerMethod
     @Shared(.hidePassedHolidays) var hidePassedHolidays
     var prayer: PrayerTimes?
+    /// The Damascus day (`2026-11-30`) the prayer times and events are for.
+    var loadedDay: String?
     var prayerLoading: LoadingState = .idle
     /// Weather is a nicety: when it fails the card just doesn't show.
     var weather: Weather?
@@ -32,6 +35,9 @@ struct RoznamaFeature: Sendable {
 
   enum Action {
     case task
+    /// The screen reappeared, the app came back, or midnight passed: reload
+    /// when the Damascus day is no longer the one on screen.
+    case dayCheck
     case refresh
     case governorateSelected(SyrianGovernorate)
     case prayerMethodSelected(Int)
@@ -56,7 +62,16 @@ struct RoznamaFeature: Sendable {
     Reduce<State, Action> { state, action in
       switch action {
       case .task:
-        guard state.prayer == nil, state.prayerLoading != .loading else { return .none }
+        guard state.prayer == nil, state.prayerLoading != .loading else {
+          return .send(.dayCheck)
+        }
+        return .merge(loadPrayer(&state), loadWeather(state), loadEvents(&state))
+
+      case .dayCheck:
+        guard let day = state.loadedDay, day != SyriaCalendar.isoDay(now) else { return .none }
+        // Yesterday's timings and Hijri date must not sit on today.
+        state.prayer = nil
+        state.events = nil
         return .merge(loadPrayer(&state), loadWeather(state), loadEvents(&state))
 
       case .refresh:
@@ -93,6 +108,7 @@ struct RoznamaFeature: Sendable {
       case .prayerLoaded(let prayer):
         state.prayerLoading = .idle
         state.prayer = prayer
+        state.loadedDay = SyriaCalendar.isoDay(now)
         return .none
 
       case .prayerFailed:
@@ -157,6 +173,7 @@ extension PrayerTimes {
 
 struct RoznamaView: View {
   let store: StoreOf<RoznamaFeature>
+  @Environment(\.scenePhase) private var scenePhase
 
   var body: some View {
     // Once a minute is enough for the day, the next prayer and the holiday
@@ -170,9 +187,15 @@ struct RoznamaView: View {
         RoznamaHolidaysSection(store: store, now: now)
         RoznamaEventsSection(store: store, now: now)
       }
+      .onChange(of: SyriaCalendar.isoDay(now)) { store.send(.dayCheck) }
     }
     .refreshable { await store.send(.refresh).finish() }
     .navigationTitle("الروزنامة")
     .task { await store.send(.task).finish() }
+    .onChange(of: scenePhase) { _, phase in
+      if phase == .active {
+        store.send(.dayCheck)
+      }
+    }
   }
 }

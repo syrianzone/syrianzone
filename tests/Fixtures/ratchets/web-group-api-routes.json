@@ -1,12 +1,5 @@
 {
-    "GET|HEAD api/user": 1,
     "GET|HEAD api/v1/guesswho/rooms/{roomCode}/state": 1,
-    "POST api/account/avatar": 1,
-    "POST api/account/delete": 1,
-    "POST api/account/update": 1,
-    "POST api/user/radio-usage": 1,
-    "POST api/user/radio-usage/clear": 1,
-    "POST api/user/settings": 1,
     "POST api/v1/guesswho/broadcasting/auth": 1,
     "POST api/v1/guesswho/rooms": 1,
     "POST api/v1/guesswho/rooms/{roomCode}/actions": 1,

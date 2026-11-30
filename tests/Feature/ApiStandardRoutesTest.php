@@ -162,7 +162,9 @@ test('canonical /api/v1/user/settings and /api/v1/account routes work for authen
             'name' => 'Updated Name',
             'email' => $user->email,
         ])
-        ->assertRedirect();
+        // JSON, not a redirect: the browser would replay the PATCH elsewhere.
+        ->assertOk()
+        ->assertJsonPath('user.name', 'Updated Name');
 
     expect($user->fresh()->name)->toBe('Updated Name');
 });

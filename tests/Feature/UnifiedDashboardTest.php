@@ -51,7 +51,7 @@ test('deleting user account soft deletes user and delegates polls and routes to 
 
     // Perform delete account action
     $this->actingAs($admin)
-        ->postJson('/api/account/delete')
+        ->deleteJson('/api/v1/account')
         ->assertOk();
 
     // Verify user is soft-deleted
@@ -69,11 +69,24 @@ test('deleting user account soft deletes user and delegates polls and routes to 
     ]);
 });
 
+test('the web app saves its profile over the session and gets JSON back, not a redirect', function () {
+    $user = User::factory()->create(['name' => 'قديم']);
+
+    // A redirect would make the browser repeat the PATCH against /dashboard.
+    $this->actingAs($user)
+        ->patchJson('/api/v1/account', ['name' => 'جديد', 'email' => $user->email])
+        ->assertOk()
+        ->assertJsonPath('message', 'تم تحديث الحساب بنجاح')
+        ->assertJsonPath('user.name', 'جديد');
+
+    expect($user->fresh()->name)->toBe('جديد');
+});
+
 test('account update rejects a blank name and a malformed email in arabic', function () {
     $user = User::factory()->create();
 
     $this->actingAs($user)
-        ->postJson('/api/account/update', [
+        ->patchJson('/api/v1/account', [
             'name' => '',
             'email' => 'not-an-email',
         ])
@@ -87,7 +100,7 @@ test('account update rejects an email another account already uses in arabic', f
     $user = User::factory()->create();
 
     $this->actingAs($user)
-        ->postJson('/api/account/update', [
+        ->patchJson('/api/v1/account', [
             'name' => 'اسم جديد',
             'email' => 'taken@example.com',
         ])

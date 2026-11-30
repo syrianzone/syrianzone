@@ -95,21 +95,19 @@ test('voting rate limiter returns both standard message and legacy error key on 
         ->assertHeader('Retry-After');
 });
 
-test('unauthenticated user settings and radio usage endpoints include standard message and legacy error', function () {
-    $this->postJson('/api/user/settings', ['settings' => ['theme' => 'dark']])
-        ->assertStatus(401)
-        ->assertJsonPath('message', 'Unauthenticated.')
-        ->assertJsonPath('error', 'Unauthenticated');
-
-    $this->postJson('/api/user/radio-usage', ['bytes' => 100, 'seconds' => 10])
-        ->assertStatus(401)
-        ->assertJsonPath('message', 'Unauthenticated.')
-        ->assertJsonPath('error', 'Unauthenticated');
-
-    $this->postJson('/api/user/radio-usage/clear')
-        ->assertStatus(401)
-        ->assertJsonPath('message', 'Unauthenticated.')
-        ->assertJsonPath('error', 'Unauthenticated');
+test('unauthenticated user settings and radio usage endpoints answer the standard 401', function () {
+    // The v1 routes sit behind auth:sanctum, so a guest gets the API's
+    // standard body; the legacy `error` key belonged to the retired
+    // unversioned routes.
+    foreach ([
+        ['POST', '/api/v1/user/settings', ['settings' => ['theme' => 'dark']]],
+        ['POST', '/api/v1/user/radio-usage', ['bytes' => 100, 'seconds' => 10]],
+        ['DELETE', '/api/v1/user/radio-usage', []],
+    ] as [$method, $url, $body]) {
+        $this->json($method, $url, $body)
+            ->assertStatus(401)
+            ->assertExactJson(['message' => 'Unauthenticated.']);
+    }
 });
 
 test('user settings size caps are Arabic validation refusals, not the legacy envelope', function () {
@@ -125,7 +123,7 @@ test('user settings size caps are Arabic validation refusals, not the legacy env
     }
 
     $this->actingAs($user)
-        ->postJson('/api/user/settings', [
+        ->postJson('/api/v1/user/settings', [
             'settings' => [
                 'customLinks' => $links,
             ],

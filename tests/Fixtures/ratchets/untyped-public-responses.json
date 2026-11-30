@@ -1,9 +1,0 @@
-{
-    "GET /v1/board": 1,
-    "GET /v1/bootstrap": 1,
-    "GET /v1/transit/studio/routes": 1,
-    "GET /v1/transit/studio/routes/{id}": 1,
-    "GET /v1/transit/studio/routes/{routeId}/from-route": 1,
-    "POST /v1/transit/studio/routes": 1,
-    "PUT /v1/transit/studio/routes/{id}": 1
-}

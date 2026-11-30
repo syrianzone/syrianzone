@@ -4110,7 +4110,15 @@ export interface components {
             geojson: {
                 type: string;
                 features: {
-                    [key: string]: unknown;
+                    type?: string;
+                    geometry: {
+                        type: string;
+                        coordinates: number[] | number[][] | number[][][];
+                    };
+                    /** @description Free-form JSON object: its keys are chosen by its author and are not part of this contract. */
+                    properties?: {
+                        [key: string]: unknown;
+                    } | null;
                 }[];
             };
             status: string;
@@ -4966,7 +4974,25 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        document: unknown[] | null;
+                        document: {
+                            v: number;
+                            activeId: string;
+                            updatedAt: string;
+                            dashboards: {
+                                id: string;
+                                name: string;
+                                widgets: {
+                                    i: string;
+                                    d: string;
+                                    w: number;
+                                    h: number;
+                                    /** @description Free-form JSON object: its keys are chosen by its author and are not part of this contract. */
+                                    c: {
+                                        [key: string]: unknown;
+                                    };
+                                }[];
+                            }[];
+                        } | null;
                         updated_at: string | null;
                     };
                 };
@@ -5056,7 +5082,103 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": Record<string, never> | string;
+                    "application/json": {
+                        data: {
+                            apiVersion: string;
+                            navigation: {
+                                navbarTopCount: number;
+                                useSeparateNavbarOrder: boolean;
+                                navbarOrder: string[];
+                                groups: {
+                                    id: string;
+                                    title: string;
+                                }[];
+                                items: {
+                                    id: string;
+                                    title: string;
+                                    subtitle: string;
+                                    text: string;
+                                    href: string;
+                                    type: string;
+                                    target: string;
+                                    iconKey: string | null;
+                                    iconUrl: string | null;
+                                    iconUrlDark: string | null;
+                                    image: string | null;
+                                    imageDark: string | null;
+                                    group: string | null;
+                                    groupOrder: number | null;
+                                    isFlag: boolean;
+                                    external: boolean;
+                                    isInternal: boolean;
+                                    enabled: boolean;
+                                    showOnHome: boolean;
+                                    showInNavbar: boolean;
+                                    surfaces: string[];
+                                    subCategories: {
+                                        id: string;
+                                        title: string;
+                                        subtitle: string;
+                                        href: string;
+                                        /** @enum {string} */
+                                        type: "native" | "web" | "external";
+                                        target: string;
+                                        iconKey: string | null;
+                                        iconUrl: string | null;
+                                        iconUrlDark: string | null;
+                                    }[];
+                                    sortOrder: number;
+                                    isCustom: boolean;
+                                }[];
+                                version: number;
+                            };
+                            popup: {
+                                enabled: boolean;
+                                title: string;
+                                description: string;
+                                buttonText: string;
+                                dismissText: string;
+                                link: string;
+                                version: number;
+                            };
+                            themes: {
+                                defaults: {
+                                    light: string;
+                                    dark: string;
+                                };
+                                items: {
+                                    id: string;
+                                    nameAr: string;
+                                    isDark: boolean;
+                                    bg: string;
+                                    primary: string;
+                                }[];
+                            };
+                            reference: {
+                                governorates: {
+                                    id: string;
+                                    name_ar: string;
+                                    name_en: string;
+                                    lat: number;
+                                    lng: number;
+                                    sort_order: number;
+                                }[];
+                                prayerMethods: {
+                                    default_method: number;
+                                    methods: {
+                                        id: number;
+                                        name_ar: string;
+                                        name_en: string;
+                                        detail: string;
+                                    }[];
+                                };
+                                mediaBaseUrl: string;
+                            };
+                            datasetVersions: {
+                                [key: string]: string;
+                            };
+                        };
+                    };
                 };
             };
             304: {
@@ -23175,6 +23297,7 @@ export interface operations {
                                 /** @description GeoJSON positions, each `[longitude, latitude]`: one for a `Point`, a list for a `LineString`, a list of lists for a `MultiLineString`. */
                                 coordinates: number[] | number[][] | number[][][];
                             };
+                            properties?: string[] | null;
                         }[];
                     };
                 };
@@ -23289,6 +23412,7 @@ export interface operations {
                                 /** @description GeoJSON positions, each `[longitude, latitude]`: one for a `Point`, a list for a `LineString`, a list of lists for a `MultiLineString`. */
                                 coordinates: number[] | number[][] | number[][][];
                             };
+                            properties?: string[] | null;
                         }[];
                     };
                 };
@@ -23412,6 +23536,7 @@ export interface operations {
                                 /** @description GeoJSON positions, each `[longitude, latitude]`: one for a `Point`, a list for a `LineString`, a list of lists for a `MultiLineString`. */
                                 coordinates?: number[] | number[][] | number[][][];
                             };
+                            properties?: string[] | null;
                         }[];
                     };
                 };
@@ -23553,24 +23678,19 @@ export interface operations {
                             geojson: {
                                 /** @constant */
                                 type: "FeatureCollection";
-                                features: ({
+                                features: {
                                     /** @constant */
                                     type: "Feature";
                                     properties: {
-                                        /** @constant */
-                                        type: "route";
+                                        /** @enum {string} */
+                                        type: "route" | "stop";
+                                        nameAr?: string;
                                     };
-                                    geometry: unknown;
-                                } | {
-                                    /** @constant */
-                                    type: "Feature";
-                                    properties: {
-                                        /** @constant */
-                                        type: "stop";
-                                        nameAr: string;
+                                    geometry: {
+                                        type: string;
+                                        coordinates: number[] | number[][] | number[][][];
                                     };
-                                    geometry: unknown;
-                                })[];
+                                }[];
                             };
                             /** @constant */
                             status: "published";

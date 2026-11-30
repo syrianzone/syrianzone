@@ -6,7 +6,6 @@
     "app/Http/Controllers/Admin/SyrianSiteAdminController.php": 5,
     "app/Http/Controllers/Admin/UsersAdminController.php": 14,
     "app/Http/Controllers/AnswersController.php": 1,
-    "app/Http/Controllers/Api/BootstrapController.php": 1,
     "app/Http/Controllers/Api/CompassPublicApiController.php": 3,
     "app/Http/Controllers/Api/CompassResultController.php": 5,
     "app/Http/Controllers/Api/CompassShareController.php": 4,
@@ -60,6 +59,6 @@
     "app/Http/Controllers/SyOfficialAdminController.php": 6,
     "app/Http/Controllers/TransitAdminController.php": 21,
     "app/Http/Controllers/TransitImportController.php": 16,
-    "app/Http/Controllers/TransitStudioController.php": 13,
+    "app/Http/Controllers/TransitStudioController.php": 12,
     "app/Http/Controllers/UserSettingsController.php": 1
 }

@@ -19,11 +19,13 @@ This document is the single canonical reference for all JSON API endpoints in **
   ```
 - On a development machine, `/docs/api` serves a browsable reference of the same spec. The deployed images (production and staging) install without dev dependencies, so they have no docs routes; production also refuses to register them as a second guard.
 - `resources/js/types/api.generated.ts` holds TypeScript types generated from the spec (`npm run api:types`, never edited by hand). The gate runs `npm run api:types:check`, which fails when the file does not match the spec. Frontend code reads a response type as `paths['/v1/places']['get']['responses'][200]['content']['application/json']`. `Domain/<module>/api.ts` switches to these types module by module.
-- The spec describes request parameters and validation precisely. Response bodies come from what Scramble can infer, with three project rules on top (`app/Support/ApiDocs/`):
-  - `Envelope::make()` is documented as `{data, included?, meta?}`, with `data` typed from its first argument. The deprecated `legacy` keys are left out.
-  - A service method that states its exact array shape (`@return array{...}` or `list<array{...}>`) is documented with that shape, not with Scramble's guess.
-  - Where a controller builds its response in a way inference can't follow, a `@response array{...}` tag on the controller method states the shape.
+- The spec describes request parameters and validation precisely. Response bodies come from what Scramble can infer, with these project rules on top (`app/Support/ApiDocs/`):
+  - `Envelope::make()` is documented as `{data, included?, meta?}`, with `data` typed from its first argument.
+  - A service or model method that states its exact array shape (`@return array{...}` or `list<array{...}>`) is documented with that shape, not with Scramble's guess. This holds for instance and static calls alike.
+  - A value that is open by design (a board widget's own settings, a GeoJSON feature's `properties`) is written as `\App\Support\ApiDocs\FreeFormJson` inside such a shape. It is documented as an object of any keys, marked `x-free-form: true`. Use it only where the keys really belong to the value's author.
+  - Where a controller builds its response in a way inference can't follow, a `@response array{...}` tag on the controller method states the shape. Prefer typing at the source: a `@response` tag replaces the inferred error responses.
   - **Refusals.** A service that refuses with a module exception (`DomainActionException`) states the status in its docblock: `@throws PromiseActionException<409> votingClosed`. Every endpoint whose call chain reaches that method then documents the status, with an Arabic `{message}` body. The status lives in the exception's `kind`, so it is written by hand. `tests/Feature/Tooling/RefusalDocsTest.php` calls each named factory and fails when a tag's status is not the one it answers. A bare `@throws PromiseActionException` documents nothing.
+- **Every public response is typed.** `tests/Feature/Tooling/ApiLayeringRatchetTest.php` fails the gate when a public (non-admin) success response documents any untyped part. The only open parts it accepts are the marked free-form objects above.
 - **Documented shapes are tested.** `tests/Feature/Tooling/ApiContractTest.php` calls each enveloped public endpoint with realistic data and validates the real body against the schema the spec documents (`tests/Support/Contract.php`). A module's endpoints join that test in the PR that moves them to the envelope. When it fails, fix the code or its annotation so inference is right, then regenerate the spec; never hand-edit the spec.
 
 ### Required Headers
@@ -183,13 +185,14 @@ Every JSON error response (`HTTP >= 400`) returns a standardized JSON object wit
 Single-call cold-start payload (`App\Http\Controllers\Api\BootstrapController`, mounted in `routes/api-bootstrap.php`, `throttle:60,1`, route name `api.v1.bootstrap.show`) designed for mobile and static clients so they can hydrate navigation, popup announcements, themes, reference constants, and dataset change fingerprints in one request.
 
 - **Caching & Conditional Requests**: Returns a strong `ETag` (16-char SHA-1 prefix of the JSON payload) and `Cache-Control: public, max-age=300, stale-while-revalidate=3600`. Clients sending a matching `If-None-Match` receive `304 Not Modified` with an empty body.
-- **Top-level Payload Keys**:
-  - `apiVersion`: `"1"`
-  - `navigation`: Normalized navigation & icon catalog from `SiteSetting::getNavigation()`
-  - `popup`: Homepage popup configuration from `SiteSetting::getPopup()`
-  - `themes`: `{ defaults: { light, dark }, items: [{ id, nameAr, isDark, bg, primary }] }`
-  - `reference`: `{ governorates, prayerMethods, mediaBaseUrl }`
-  - `datasetVersions`: 12-character SHA-1 fingerprints (cached 60s) for `phonebook`, `syofficial`, `govapps`, `wildlife`, `promises`, `govtcvs`, `crossings`, `ministries`, `sites`, `house`, `compass`, and `governorates` — clients compare hashes and only re-fetch datasets whose version changed.
+- **Response (`200 OK`)**: the payload is under `data`, like every enveloped endpoint (`{ "data": { … } }`):
+  - `data.apiVersion`: `"1"`
+  - `data.navigation`: Normalized navigation & icon catalog from `SiteSetting::getNavigation()`
+  - `data.popup`: Homepage popup configuration from `SiteSetting::getPopup()`
+  - `data.themes`: `{ defaults: { light, dark }, items: [{ id, nameAr, isDark, bg, primary }] }`
+  - `data.reference`: `{ governorates: [{ id, name_ar, name_en, lat, lng, sort_order }], prayerMethods: { default_method, methods: [{ id, name_ar, name_en, detail }] }, mediaBaseUrl }`
+  - `data.datasetVersions`: 12-character SHA-1 fingerprints (cached 60s) for `phonebook`, `syofficial`, `govapps`, `wildlife`, `promises`, `govtcvs`, `crossings`, `ministries`, `sites`, `house`, `compass`, and `governorates` — clients compare hashes and only re-fetch datasets whose version changed.
+- The exact shape is in [`openapi.json`](openapi.json) (`GET /v1/bootstrap`), built by `App\Services\Bootstrap\BootstrapPayload`.
 
 ### 2.2 Dynamic Navigation & Exported Module Icons (`/api/v1/navigation`)
 

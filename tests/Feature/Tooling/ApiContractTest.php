@@ -267,6 +267,8 @@ describe('Transit', function () {
         ];
 
         $created = $as->postJson('/api/v1/transit/studio/routes', $payload)->assertCreated();
+        // PHP stores the empty `{}` as `[]`; GeoJSON properties must still go out as an object.
+        expect($created->getContent())->toContain('"properties":{}');
         assertMatchesContract($created, 'POST', '/v1/transit/studio/routes');
         $id = $created->json('data.id');
 
@@ -276,9 +278,31 @@ describe('Transit', function () {
         assertMatchesContract($as->deleteJson("/api/v1/transit/studio/routes/{$id}")->assertOk(), 'DELETE', '/v1/transit/studio/routes/{id}');
     });
 
+    it('documents a draft feature with null properties, and refuses properties that are not an object', function () {
+        $as = $this->actingAs(User::factory()->create());
+        $line = ['type' => 'LineString', 'coordinates' => [[36.70, 34.72], [36.74, 34.75]]];
+
+        // GeoJSON allows null properties.
+        $created = $as->postJson('/api/v1/transit/studio/routes', [
+            'city_id' => 'homs', 'name_ar' => 'خط بلا خصائص',
+            'geojson' => ['type' => 'FeatureCollection', 'features' => [['type' => 'Feature', 'properties' => null, 'geometry' => $line]]],
+        ])->assertCreated();
+        expect($created->json('data.geojson.features.0.properties'))->toBeNull();
+        assertMatchesContract($created, 'POST', '/v1/transit/studio/routes');
+
+        $as->postJson('/api/v1/transit/studio/routes', [
+            'city_id' => 'homs', 'name_ar' => 'خط بخصائص نصية',
+            'geojson' => ['type' => 'FeatureCollection', 'features' => [['type' => 'Feature', 'properties' => 'route', 'geometry' => $line]]],
+        ])->assertUnprocessable()->assertJsonValidationErrors('geojson.features.0.properties');
+    });
+
     it('documents a published route opened for editing in the studio', function () {
         $res = $this->actingAs(User::factory()->create())->getJson("/api/v1/transit/studio/routes/{$this->route->id}/from-route")->assertOk();
 
+        expect($res->json('data.geojson.features'))->toBe([
+            ['type' => 'Feature', 'properties' => ['type' => 'route'], 'geometry' => ['type' => 'LineString', 'coordinates' => [[36.7, 34.72], [36.74, 34.75]]]],
+            ['type' => 'Feature', 'properties' => ['type' => 'stop', 'nameAr' => 'موقف الساعة'], 'geometry' => ['type' => 'Point', 'coordinates' => [36.72, 34.73]]],
+        ]);
         assertMatchesContract($res, 'GET', '/v1/transit/studio/routes/{routeId}/from-route');
     });
 });

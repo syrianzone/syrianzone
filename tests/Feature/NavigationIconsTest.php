@@ -111,16 +111,16 @@ test('GET /api/v1/bootstrap returns the complete mobile bootstrap payload and su
     expect($etag)->toBeString()->not->toBeEmpty()
         ->and($cacheControl)->toContain('max-age=300')
         ->and($cacheControl)->toContain('stale-while-revalidate=3600')
-        ->and($first->json('apiVersion'))->toBe('1')
-        ->and($first->json('navigation.items'))->toBeArray()->not->toBeEmpty()
-        ->and($first->json('popup'))->toBeArray()->toHaveKeys(['enabled', 'title', 'version'])
-        ->and($first->json('themes.defaults'))->toBe(['light' => 'nili', 'dark' => 'nili-night'])
-        ->and($first->json('themes.items'))->toBeArray()->not->toBeEmpty()
-        ->and($first->json('themes.items.0'))->toHaveKeys(['id', 'nameAr', 'isDark', 'bg', 'primary'])
-        ->and($first->json('reference.governorates'))->toBeArray()->toHaveCount(14)
-        ->and($first->json('reference.prayerMethods'))->toBeArray()->toHaveKeys(['default_method', 'methods'])
-        ->and($first->json('reference.mediaBaseUrl'))->toBeString()->toMatch('/^https?:\/\//')
-        ->and($first->json('datasetVersions'))->toHaveKeys([
+        ->and($first->json('data.apiVersion'))->toBe('1')
+        ->and($first->json('data.navigation.items'))->toBeArray()->not->toBeEmpty()
+        ->and($first->json('data.popup'))->toBeArray()->toHaveKeys(['enabled', 'title', 'version'])
+        ->and($first->json('data.themes.defaults'))->toBe(['light' => 'nili', 'dark' => 'nili-night'])
+        ->and($first->json('data.themes.items'))->toBeArray()->not->toBeEmpty()
+        ->and($first->json('data.themes.items.0'))->toHaveKeys(['id', 'nameAr', 'isDark', 'bg', 'primary'])
+        ->and($first->json('data.reference.governorates'))->toBeArray()->toHaveCount(14)
+        ->and($first->json('data.reference.prayerMethods'))->toBeArray()->toHaveKeys(['default_method', 'methods'])
+        ->and($first->json('data.reference.mediaBaseUrl'))->toBeString()->toMatch('/^https?:\/\//')
+        ->and($first->json('data.datasetVersions'))->toHaveKeys([
             'phonebook',
             'syofficial',
             'govapps',
@@ -132,7 +132,7 @@ test('GET /api/v1/bootstrap returns the complete mobile bootstrap payload and su
         ]);
 
     // Every navigation item in bootstrap also has an absolute iconUrl
-    foreach ($first->json('navigation.items') as $item) {
+    foreach ($first->json('data.navigation.items') as $item) {
         expect($item['iconUrl'])->toMatch('/^https?:\/\//');
     }
 
@@ -142,4 +142,9 @@ test('GET /api/v1/bootstrap returns the complete mobile bootstrap payload and su
 
     $second->assertStatus(304);
     expect($second->headers->get('ETag'))->toBe($etag);
+
+    // The documented shape, and only the public part of each governorate row.
+    expect(array_keys($first->json()))->toBe(['data'])
+        ->and(array_keys($first->json('data.reference.governorates.0')))->toBe(['id', 'name_ar', 'name_en', 'lat', 'lng', 'sort_order']);
+    assertMatchesContract($first, 'GET', '/v1/bootstrap');
 });

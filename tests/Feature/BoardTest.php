@@ -26,10 +26,11 @@ test('the board page is public', function () {
 });
 
 test('a user with no board reads a null document', function () {
-  $this->actingAs(User::factory()->create())->getJson('/api/v1/board')
+  $response = $this->actingAs(User::factory()->create())->getJson('/api/v1/board')
     ->assertOk()
     ->assertJsonPath('document', null)
     ->assertJsonPath('updated_at', null);
+  assertMatchesContract($response, 'GET', '/v1/board');
 });
 
 test('put creates then updates a single row', function () {
@@ -116,4 +117,20 @@ test('deleting a user deletes their board', function () {
   $user->forceDelete();
 
   $this->assertDatabaseCount('boards', 0);
+});
+
+test('a stored board answers its documented shape, a widget with no settings included', function () {
+  $user = User::factory()->create();
+
+  $this->actingAs($user)->putJson('/api/v1/board', ['document' => boardDoc([
+    ['i' => 'w_a', 'd' => 'clock', 'w' => 4, 'h' => 1, 'c' => []],
+    ['i' => 'w_b', 'd' => 'notes', 'w' => 12, 'h' => 2, 'c' => ['text' => 'مرحبا', 'pinned' => ['x', 'y']]],
+  ])])->assertOk();
+
+  $response = $this->actingAs($user)->getJson('/api/v1/board')->assertOk();
+
+  // PHP stores the empty `{}` as `[]`; it must still go out as an object.
+  expect($response->getContent())->toContain('"c":{}')
+    ->and($response->json('document.dashboards.0.widgets.1.c'))->toBe(['text' => 'مرحبا', 'pinned' => ['x', 'y']]);
+  assertMatchesContract($response, 'GET', '/v1/board');
 });

@@ -583,6 +583,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** A shared run: its quiz version and its answers, keyed by question id */
         get: operations["v1.compass.shares.show"];
         put?: never;
         post?: never;
@@ -6222,8 +6223,9 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        ok: boolean;
-                        token: string;
+                        data: {
+                            token: string;
+                        };
                     };
                 };
             };
@@ -6259,7 +6261,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        ok: boolean;
+                        data: null;
                     };
                 };
             };
@@ -6357,10 +6359,17 @@ export interface operations {
                     "application/json": {
                         data: {
                             id: number;
-                            version: string;
-                            scores: unknown[];
-                            align: unknown[];
-                            answers: unknown[];
+                            /** @enum {string} */
+                            version: "short" | "standard" | "full";
+                            scores: {
+                                [key: string]: number | null;
+                            };
+                            align: {
+                                [key: string]: number;
+                            };
+                            answers: {
+                                [key: string]: number;
+                            };
                             topFigure: string | null;
                             topScore: number | null;
                             spectrum: string | null;
@@ -6420,10 +6429,17 @@ export interface operations {
                     "application/json": {
                         data: {
                             id: number;
-                            version: string;
-                            scores: unknown[];
-                            align: unknown[];
-                            answers: unknown[];
+                            /** @enum {string} */
+                            version: "short" | "standard" | "full";
+                            scores: {
+                                [key: string]: number | null;
+                            };
+                            align: {
+                                [key: string]: number;
+                            };
+                            answers: {
+                                [key: string]: number;
+                            };
                             topFigure: string | null;
                             topScore: number | null;
                             spectrum: string | null;
@@ -6466,7 +6482,10 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        deleted: unknown;
+                        data: null;
+                        meta?: {
+                            deleted: number;
+                        };
                     };
                 };
             };
@@ -6502,7 +6521,10 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        deleted: boolean;
+                        data: null;
+                        meta?: {
+                            deleted: number;
+                        };
                     };
                 };
             };
@@ -6544,7 +6566,9 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        share_id: string;
+                        data: {
+                            share_id: string;
+                        };
                     };
                 };
             };
@@ -6581,20 +6605,12 @@ export interface operations {
                 content: {
                     "application/json": {
                         data: {
-                            version: string;
-                            answers: unknown[];
+                            /** @enum {string} */
+                            version: "short" | "standard" | "full";
+                            answers: {
+                                [key: string]: number;
+                            };
                         };
-                    };
-                };
-            };
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** @constant */
-                        message: "العنصر غير موجود.";
                     };
                 };
             };

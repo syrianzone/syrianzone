@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Responses\Envelope;
 use App\Models\CompassResult;
 use App\Support\Compass\CompassStats;
 use Illuminate\Http\Request;
@@ -43,7 +44,7 @@ class CompassStatsController extends Controller
         // if the user opts back out (the client never sees the numeric id).
         CompassStats::forgetPublicCache();
 
-        return response()->json(['ok' => true, 'token' => $this->tokenFor($row)]);
+        return Envelope::make(['token' => $this->tokenFor($row)]);
     }
 
     public function destroy(Request $request)
@@ -54,21 +55,26 @@ class CompassStatsController extends Controller
             CompassResult::where('id', $id)->whereNull('user_id')->where('stats_consent', true)->delete();
             CompassStats::forgetPublicCache();
         }
-        return response()->json(['ok' => true]);
+
+        return Envelope::make(null);
     }
 
     private function tokenFor(CompassResult $row): string
     {
         $sig = hash_hmac('sha256', (string) $row->id, (string) config('app.key'));
+
         return $row->id.'.'.substr($sig, 0, 24);
     }
 
     private function idFromToken(string $token): ?int
     {
         $parts = explode('.', $token, 2);
-        if (count($parts) !== 2) return null;
+        if (count($parts) !== 2) {
+            return null;
+        }
         [$id, $sig] = $parts;
         $expect = substr(hash_hmac('sha256', $id, (string) config('app.key')), 0, 24);
+
         return hash_equals($expect, $sig) ? (int) $id : null;
     }
 }

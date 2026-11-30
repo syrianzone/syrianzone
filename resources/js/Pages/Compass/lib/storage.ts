@@ -189,8 +189,8 @@ export function deleteAccountResult(id: number | string): Promise<void> {
 /** Submit a run anonymously for statistics (works for guests and users).
  *  Returns an opaque delete token for opting back out. */
 export async function submitStats(result: CompassResult): Promise<string | null> {
-  const json = await client.post<{ token?: string | null }>(`${API_V1}/compass/stats`, result);
-  return json.token ?? null;
+  const json = await client.post<{ data?: { token?: string | null } }>(`${API_V1}/compass/stats`, result);
+  return json.data?.token ?? null;
 }
 
 export function removeStats(token: string): Promise<void> {

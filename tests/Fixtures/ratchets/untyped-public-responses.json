@@ -11,7 +11,6 @@
     "GET /v1/transit/studio/routes": 1,
     "GET /v1/transit/studio/routes/{id}": 1,
     "GET /v1/transit/studio/routes/{routeId}/from-route": 1,
-    "GET /v1/weather": 1,
     "POST /v1/transit/studio/routes": 1,
     "PUT /v1/transit/studio/routes/{id}": 1
 }

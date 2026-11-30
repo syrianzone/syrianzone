@@ -21946,14 +21946,19 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        governorate: unknown[] | null | string;
-                        temp: number;
-                        description: unknown;
-                        icon: unknown;
-                        main: unknown;
-                        weather: unknown;
-                        forecast: unknown[];
-                    } | unknown;
+                        data: {
+                            governorate: string;
+                            temp: number;
+                            description: string;
+                            icon: string;
+                            forecast: {
+                                date: string;
+                                min: number;
+                                max: number;
+                                code: number;
+                            }[];
+                        };
+                    };
                 };
             };
             422: {

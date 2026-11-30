@@ -47,6 +47,7 @@ const OFFLINE_API_PATHS = [
     '/api/prayer-times',
     '/api/v1/quran-bookmarks',
     '/api/weather',
+    '/api/v1/weather',
     '/api/events/today',
     '/api/recipe-of-the-day',
     '/api/feed',

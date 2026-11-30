@@ -48,9 +48,9 @@ it('lets a compass.personas holder and the superadmin manage personas', function
             'center' => ['auth_lib' => 0.4, 'central_federal' => -0.6],
             'ranges' => ['central_federal' => ['min' => -1, 'max' => -0.3]],
         ])
-        ->assertOk()
-        ->assertJsonPath('persona.slug', 'nmt-gdyd')
-        ->json('persona');
+        ->assertCreated()
+        ->assertJsonPath('data.slug', 'nmt-gdyd')
+        ->json('data');
 
     $this->actingAs(capabilityUser('compass.personas'))
         ->putJson("/api/v1/admin/compass/personas/{$created['id']}", [
@@ -59,12 +59,12 @@ it('lets a compass.personas holder and the superadmin manage personas', function
             'center' => ['auth_lib' => 0.2],
         ])
         ->assertOk()
-        ->assertJsonPath('persona.enabled', false);
+        ->assertJsonPath('data.enabled', false);
 
     $this->actingAs(capabilityUser('compass.personas'))
         ->postJson("/api/v1/admin/compass/personas/{$created['id']}/toggle")
         ->assertOk()
-        ->assertJsonPath('enabled', true);
+        ->assertJsonPath('data.enabled', true);
 
     $this->actingAs(capabilityUser('compass.personas'))
         ->deleteJson("/api/v1/admin/compass/personas/{$created['id']}")
@@ -84,8 +84,8 @@ it('drops blank range rows rather than storing them', function () {
                 'auth_lib' => ['min' => 0.2, 'max' => ''],
             ],
         ])
-        ->assertOk()
-        ->json('persona');
+        ->assertCreated()
+        ->json('data');
 
     expect($created['ranges'])->toHaveKey('auth_lib')
         ->and($created['ranges'])->not->toHaveKey('central_federal');

@@ -51,7 +51,7 @@ it('lets a compass.figures holder and the superadmin manage the roster', functio
     $this->actingAs(capabilityUser('compass.figures'))
         ->getJson('/api/v1/admin/compass/figures')
         ->assertOk()
-        ->assertJsonStructure(['success', 'figures']);
+        ->assertJsonStructure(['data']);
 
     $this->actingAs(capabilityUser('compass.figures'))
         ->postJson('/api/v1/admin/compass/figures', [
@@ -61,8 +61,8 @@ it('lets a compass.figures holder and the superadmin manage the roster', functio
             'enabled' => true,
             'positions' => ['auth_lib' => 0.3, 'rel_sec' => -0.2],
         ])
-        ->assertOk()
-        ->assertJsonPath('figure.enabled', true);
+        ->assertCreated()
+        ->assertJsonPath('data.enabled', true);
 
     $this->actingAs(capabilityUser('compass.figures'))
         ->putJson("/api/v1/admin/compass/figures/{$figure->id}", [
@@ -73,12 +73,12 @@ it('lets a compass.figures holder and the superadmin manage the roster', functio
             'positions' => ['auth_lib' => 0.9],
         ])
         ->assertOk()
-        ->assertJsonPath('figure.enabled', true);
+        ->assertJsonPath('data.enabled', true);
 
     $this->actingAs(capabilityUser('compass.figures'))
         ->postJson("/api/v1/admin/compass/figures/{$figure->id}/toggle")
         ->assertOk()
-        ->assertJsonPath('enabled', false);
+        ->assertJsonPath('data.enabled', false);
 
     $this->actingAs(capabilityUser('compass.figures'))
         ->deleteJson("/api/v1/admin/compass/figures/{$figure->id}")

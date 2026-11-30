@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Responses\Envelope;
 use App\Models\CompassFigure;
 use App\Models\CompassPersona;
 use App\Models\CompassResult;
@@ -57,10 +58,14 @@ class CompassAdminController extends Controller
         ]);
     }
 
-    /** JSON list for the manager (kept alongside the Inertia props for refresh). */
+    /**
+     * The figure roster as JSON, beside the page's Inertia props.
+     *
+     * @response array{data: list<array{id: int, name: string, category: string, align: string, positions: array<string, float|null>, imagePath: string|null, imageUrl: string|null, enabled: bool, sortOrder: int}>}
+     */
     public function figuresList()
     {
-        return response()->json(['success' => true, 'figures' => $this->allFigures()]);
+        return Envelope::make($this->allFigures());
     }
 
     public function storeFigure(Request $request)
@@ -72,7 +77,7 @@ class CompassAdminController extends Controller
             'positions' => CompassEditor::positions($data['positions'] ?? []),
         ]);
 
-        return response()->json(['success' => true, 'figure' => $figure->toAdminPayload()]);
+        return Envelope::make($figure->toAdminPayload(), 201);
     }
 
     public function updateFigure(Request $request, $id)
@@ -91,7 +96,7 @@ class CompassAdminController extends Controller
             'sort_order' => (int) ($data['sort_order'] ?? $figure->sort_order),
         ]);
 
-        return response()->json(['success' => true, 'figure' => $figure->toAdminPayload()]);
+        return Envelope::make($figure->toAdminPayload());
     }
 
     public function destroyFigure(Request $request, $id)
@@ -99,14 +104,14 @@ class CompassAdminController extends Controller
         // The portrait goes too, when no other figure still uses it.
         $this->editor->deleteFigure(Actor::fromRequest($request), CompassFigure::findOrFail($id));
 
-        return response()->json(['success' => true]);
+        return Envelope::make(null);
     }
 
     public function toggleFigure(Request $request, $id)
     {
         $figure = $this->editor->toggleFigure(Actor::fromRequest($request), CompassFigure::findOrFail($id));
 
-        return response()->json(['success' => true, 'enabled' => $figure->enabled]);
+        return Envelope::make($figure->toAdminPayload());
     }
 
     /**
@@ -121,20 +126,17 @@ class CompassAdminController extends Controller
 
         $stored = $this->editor->storeFigureImage(Actor::fromRequest($request), $request->file('image'));
 
-        return response()->json(['success' => true, ...$stored]);
+        return Envelope::make($stored);
     }
 
-    /**
-     * @return array<int, array<string, mixed>>
-     */
     private function allFigures(): array
     {
-        return CompassFigure::query()
-            ->orderBy('sort_order')
-            ->orderBy('id')
-            ->get()
-            ->map->toAdminPayload()
-            ->all();
+        $rows = [];
+        foreach (CompassFigure::query()->orderBy('sort_order')->orderBy('id')->get() as $row) {
+            $rows[] = $row->toAdminPayload();
+        }
+
+        return $rows;
     }
 
     /**
@@ -164,9 +166,14 @@ class CompassAdminController extends Controller
         ]);
     }
 
+    /**
+     * The persona roster as JSON, beside the page's Inertia props.
+     *
+     * @response array{data: list<array{id: int, slug: string, name: string, icon: string, short: string, stances: list<string>, factoid: string, center: array<string, float|null>, ranges: array<string, array{min: float, max: float}>, enabled: bool, sortOrder: int}>}
+     */
     public function personasList()
     {
-        return response()->json(['success' => true, 'personas' => $this->allPersonas()]);
+        return Envelope::make($this->allPersonas());
     }
 
     public function storePersona(Request $request)
@@ -185,7 +192,7 @@ class CompassAdminController extends Controller
             'sort_order' => (int) ($data['sort_order'] ?? ((int) CompassPersona::max('sort_order')) + 1),
         ]);
 
-        return response()->json(['success' => true, 'persona' => $persona->toAdminPayload()]);
+        return Envelope::make($persona->toAdminPayload(), 201);
     }
 
     public function updatePersona(Request $request, $id)
@@ -206,34 +213,31 @@ class CompassAdminController extends Controller
             'sort_order' => (int) ($data['sort_order'] ?? $persona->sort_order),
         ]);
 
-        return response()->json(['success' => true, 'persona' => $persona->toAdminPayload()]);
+        return Envelope::make($persona->toAdminPayload());
     }
 
     public function destroyPersona(Request $request, $id)
     {
         $this->editor->deletePersona(Actor::fromRequest($request), CompassPersona::findOrFail($id));
 
-        return response()->json(['success' => true]);
+        return Envelope::make(null);
     }
 
     public function togglePersona(Request $request, $id)
     {
         $persona = $this->editor->togglePersona(Actor::fromRequest($request), CompassPersona::findOrFail($id));
 
-        return response()->json(['success' => true, 'enabled' => $persona->enabled]);
+        return Envelope::make($persona->toAdminPayload());
     }
 
-    /**
-     * @return array<int, array<string, mixed>>
-     */
     private function allPersonas(): array
     {
-        return CompassPersona::query()
-            ->orderBy('sort_order')
-            ->orderBy('id')
-            ->get()
-            ->map->toAdminPayload()
-            ->all();
+        $rows = [];
+        foreach (CompassPersona::query()->orderBy('sort_order')->orderBy('id')->get() as $row) {
+            $rows[] = $row->toAdminPayload();
+        }
+
+        return $rows;
     }
 
     /**

@@ -376,7 +376,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** JSON list for the manager (kept alongside the Inertia props for refresh) */
+        /** The figure roster as JSON, beside the page's Inertia props */
         get: operations["v1.admin.compass.figures.index"];
         put?: never;
         post: operations["v1.admin.compass.figures.store"];
@@ -445,6 +445,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** The persona roster as JSON, beside the page's Inertia props */
         get: operations["v1.admin.compass.personas.index"];
         put?: never;
         post: operations["v1.admin.compass.personas.store"];
@@ -5566,9 +5567,18 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
-                        figures: {
-                            [key: string]: unknown;
+                        data: {
+                            id: number;
+                            name: string;
+                            category: string;
+                            align: string;
+                            positions: {
+                                [key: string]: number | null;
+                            };
+                            imagePath: string | null;
+                            imageUrl: string | null;
+                            enabled: boolean;
+                            sortOrder: number;
                         }[];
                     };
                 };
@@ -5611,19 +5621,20 @@ export interface operations {
             };
         };
         responses: {
-            200: {
+            201: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
-                        figure: {
+                        data: {
                             id: number;
                             name: string;
                             category: string;
                             align: string;
-                            positions: unknown[];
+                            positions: {
+                                [key: string]: number | null;
+                            };
                             imagePath: string | null;
                             imageUrl: string | null;
                             enabled: boolean;
@@ -5673,9 +5684,10 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
-                        path: string;
-                        url: string;
+                        data: {
+                            path: string;
+                            url: string;
+                        };
                     };
                 };
             };
@@ -5726,13 +5738,14 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
-                        figure: {
+                        data: {
                             id: number;
                             name: string;
                             category: string;
                             align: string;
-                            positions: unknown[];
+                            positions: {
+                                [key: string]: number | null;
+                            };
                             imagePath: string | null;
                             imageUrl: string | null;
                             enabled: boolean;
@@ -5774,7 +5787,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        data: null;
                     };
                 };
             };
@@ -5810,8 +5823,19 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
-                        enabled: boolean;
+                        data: {
+                            id: number;
+                            name: string;
+                            category: string;
+                            align: string;
+                            positions: {
+                                [key: string]: number | null;
+                            };
+                            imagePath: string | null;
+                            imageUrl: string | null;
+                            enabled: boolean;
+                            sortOrder: number;
+                        };
                     };
                 };
             };
@@ -5845,9 +5869,25 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
-                        personas: {
-                            [key: string]: unknown;
+                        data: {
+                            id: number;
+                            slug: string;
+                            name: string;
+                            icon: string;
+                            short: string;
+                            stances: string[];
+                            factoid: string;
+                            center: {
+                                [key: string]: number | null;
+                            };
+                            ranges: {
+                                [key: string]: {
+                                    min: number;
+                                    max: number;
+                                };
+                            };
+                            enabled: boolean;
+                            sortOrder: number;
                         }[];
                     };
                 };
@@ -5893,23 +5933,29 @@ export interface operations {
             };
         };
         responses: {
-            200: {
+            201: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
-                        persona: {
+                        data: {
                             id: number;
                             slug: string;
                             name: string;
-                            icon: string | null;
-                            short: string | null;
-                            stances: unknown[];
-                            factoid: string | null;
-                            center: unknown[];
-                            ranges: unknown[];
+                            icon: string;
+                            short: string;
+                            stances: string[];
+                            factoid: string;
+                            center: {
+                                [key: string]: number | null;
+                            };
+                            ranges: {
+                                [key: string]: {
+                                    min: number;
+                                    max: number;
+                                };
+                            };
                             enabled: boolean;
                             sortOrder: number;
                         };
@@ -5966,17 +6012,23 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
-                        persona: {
+                        data: {
                             id: number;
                             slug: string;
                             name: string;
-                            icon: string | null;
-                            short: string | null;
-                            stances: unknown[];
-                            factoid: string | null;
-                            center: unknown[];
-                            ranges: unknown[];
+                            icon: string;
+                            short: string;
+                            stances: string[];
+                            factoid: string;
+                            center: {
+                                [key: string]: number | null;
+                            };
+                            ranges: {
+                                [key: string]: {
+                                    min: number;
+                                    max: number;
+                                };
+                            };
                             enabled: boolean;
                             sortOrder: number;
                         };
@@ -6016,7 +6068,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        data: null;
                     };
                 };
             };
@@ -6052,8 +6104,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
-                        enabled: boolean;
+                        data: {
+                            id: number;
+                            slug: string;
+                            name: string;
+                            icon: string;
+                            short: string;
+                            stances: string[];
+                            factoid: string;
+                            center: {
+                                [key: string]: number | null;
+                            };
+                            ranges: {
+                                [key: string]: {
+                                    min: number;
+                                    max: number;
+                                };
+                            };
+                            enabled: boolean;
+                            sortOrder: number;
+                        };
                     };
                 };
             };

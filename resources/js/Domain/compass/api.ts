@@ -1,4 +1,4 @@
-import { api as client, API_V1 } from '@/Lib/api';
+import { api as client, API_V1, type ApiEnvelope } from '@/Lib/api';
 
 /**
  * The compass admin's two catalogues: alignment figures and personas. Each row
@@ -9,10 +9,10 @@ const FIGURES = `${API_V1}/admin/compass/figures`;
 const PERSONAS = `${API_V1}/admin/compass/personas`;
 
 export const compassAdminApi = {
-  uploadFigureImage(file: File): Promise<{ url: string; path: string }> {
+  async uploadFigureImage(file: File): Promise<{ url: string; path: string }> {
     const form = new FormData();
     form.append('image', file);
-    return client.post(`${FIGURES}/upload-image`, form);
+    return (await client.post<ApiEnvelope<{ url: string; path: string }>>(`${FIGURES}/upload-image`, form)).data;
   },
 
   saveFigure(id: number | string | null, payload: unknown): Promise<unknown> {

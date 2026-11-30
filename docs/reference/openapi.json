@@ -3380,7 +3380,7 @@
         "/v1/admin/compass/figures": {
             "get": {
                 "operationId": "v1.admin.compass.figures.index",
-                "summary": "JSON list for the manager (kept alongside the Inertia props for refresh)",
+                "summary": "The figure roster as JSON, beside the page's Inertia props",
                 "tags": [
                     "CompassAdmin"
                 ],
@@ -3392,20 +3392,67 @@
                                 "schema": {
                                     "type": "object",
                                     "properties": {
-                                        "success": {
-                                            "type": "boolean"
-                                        },
-                                        "figures": {
+                                        "data": {
                                             "type": "array",
                                             "items": {
                                                 "type": "object",
-                                                "additionalProperties": {}
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "integer"
+                                                    },
+                                                    "name": {
+                                                        "type": "string"
+                                                    },
+                                                    "category": {
+                                                        "type": "string"
+                                                    },
+                                                    "align": {
+                                                        "type": "string"
+                                                    },
+                                                    "positions": {
+                                                        "type": "object",
+                                                        "additionalProperties": {
+                                                            "type": [
+                                                                "number",
+                                                                "null"
+                                                            ]
+                                                        }
+                                                    },
+                                                    "imagePath": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "imageUrl": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "enabled": {
+                                                        "type": "boolean"
+                                                    },
+                                                    "sortOrder": {
+                                                        "type": "integer"
+                                                    }
+                                                },
+                                                "required": [
+                                                    "id",
+                                                    "name",
+                                                    "category",
+                                                    "align",
+                                                    "positions",
+                                                    "imagePath",
+                                                    "imageUrl",
+                                                    "enabled",
+                                                    "sortOrder"
+                                                ]
                                             }
                                         }
                                     },
                                     "required": [
-                                        "success",
-                                        "figures"
+                                        "data"
                                     ]
                                 }
                             }
@@ -3523,17 +3570,14 @@
                     }
                 },
                 "responses": {
-                    "200": {
+                    "201": {
                         "description": "",
                         "content": {
                             "application/json": {
                                 "schema": {
                                     "type": "object",
                                     "properties": {
-                                        "success": {
-                                            "type": "boolean"
-                                        },
-                                        "figure": {
+                                        "data": {
                                             "type": "object",
                                             "properties": {
                                                 "id": {
@@ -3549,8 +3593,13 @@
                                                     "type": "string"
                                                 },
                                                 "positions": {
-                                                    "type": "array",
-                                                    "items": {}
+                                                    "type": "object",
+                                                    "additionalProperties": {
+                                                        "type": [
+                                                            "number",
+                                                            "null"
+                                                        ]
+                                                    }
                                                 },
                                                 "imagePath": {
                                                     "type": [
@@ -3585,8 +3634,7 @@
                                         }
                                     },
                                     "required": [
-                                        "success",
-                                        "figure"
+                                        "data"
                                     ]
                                 }
                             }
@@ -3661,20 +3709,24 @@
                                 "schema": {
                                     "type": "object",
                                     "properties": {
-                                        "success": {
-                                            "type": "boolean"
-                                        },
-                                        "path": {
-                                            "type": "string"
-                                        },
-                                        "url": {
-                                            "type": "string"
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "path": {
+                                                    "type": "string"
+                                                },
+                                                "url": {
+                                                    "type": "string"
+                                                }
+                                            },
+                                            "required": [
+                                                "path",
+                                                "url"
+                                            ]
                                         }
                                     },
                                     "required": [
-                                        "success",
-                                        "path",
-                                        "url"
+                                        "data"
                                     ]
                                 }
                             }
@@ -3814,10 +3866,7 @@
                                 "schema": {
                                     "type": "object",
                                     "properties": {
-                                        "success": {
-                                            "type": "boolean"
-                                        },
-                                        "figure": {
+                                        "data": {
                                             "type": "object",
                                             "properties": {
                                                 "id": {
@@ -3833,8 +3882,13 @@
                                                     "type": "string"
                                                 },
                                                 "positions": {
-                                                    "type": "array",
-                                                    "items": {}
+                                                    "type": "object",
+                                                    "additionalProperties": {
+                                                        "type": [
+                                                            "number",
+                                                            "null"
+                                                        ]
+                                                    }
                                                 },
                                                 "imagePath": {
                                                     "type": [
@@ -3869,8 +3923,7 @@
                                         }
                                     },
                                     "required": [
-                                        "success",
-                                        "figure"
+                                        "data"
                                     ]
                                 }
                             }
@@ -3931,12 +3984,12 @@
                                 "schema": {
                                     "type": "object",
                                     "properties": {
-                                        "success": {
-                                            "type": "boolean"
+                                        "data": {
+                                            "type": "null"
                                         }
                                     },
                                     "required": [
-                                        "success"
+                                        "data"
                                     ]
                                 }
                             }
@@ -3996,16 +4049,64 @@
                                 "schema": {
                                     "type": "object",
                                     "properties": {
-                                        "success": {
-                                            "type": "boolean"
-                                        },
-                                        "enabled": {
-                                            "type": "boolean"
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "id": {
+                                                    "type": "integer"
+                                                },
+                                                "name": {
+                                                    "type": "string"
+                                                },
+                                                "category": {
+                                                    "type": "string"
+                                                },
+                                                "align": {
+                                                    "type": "string"
+                                                },
+                                                "positions": {
+                                                    "type": "object",
+                                                    "additionalProperties": {
+                                                        "type": [
+                                                            "number",
+                                                            "null"
+                                                        ]
+                                                    }
+                                                },
+                                                "imagePath": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "imageUrl": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "enabled": {
+                                                    "type": "boolean"
+                                                },
+                                                "sortOrder": {
+                                                    "type": "integer"
+                                                }
+                                            },
+                                            "required": [
+                                                "id",
+                                                "name",
+                                                "category",
+                                                "align",
+                                                "positions",
+                                                "imagePath",
+                                                "imageUrl",
+                                                "enabled",
+                                                "sortOrder"
+                                            ]
                                         }
                                     },
                                     "required": [
-                                        "success",
-                                        "enabled"
+                                        "data"
                                     ]
                                 }
                             }
@@ -4044,6 +4145,7 @@
         "/v1/admin/compass/personas": {
             "get": {
                 "operationId": "v1.admin.compass.personas.index",
+                "summary": "The persona roster as JSON, beside the page's Inertia props",
                 "tags": [
                     "CompassAdmin"
                 ],
@@ -4055,20 +4157,87 @@
                                 "schema": {
                                     "type": "object",
                                     "properties": {
-                                        "success": {
-                                            "type": "boolean"
-                                        },
-                                        "personas": {
+                                        "data": {
                                             "type": "array",
                                             "items": {
                                                 "type": "object",
-                                                "additionalProperties": {}
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "integer"
+                                                    },
+                                                    "slug": {
+                                                        "type": "string"
+                                                    },
+                                                    "name": {
+                                                        "type": "string"
+                                                    },
+                                                    "icon": {
+                                                        "type": "string"
+                                                    },
+                                                    "short": {
+                                                        "type": "string"
+                                                    },
+                                                    "stances": {
+                                                        "type": "array",
+                                                        "items": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "factoid": {
+                                                        "type": "string"
+                                                    },
+                                                    "center": {
+                                                        "type": "object",
+                                                        "additionalProperties": {
+                                                            "type": [
+                                                                "number",
+                                                                "null"
+                                                            ]
+                                                        }
+                                                    },
+                                                    "ranges": {
+                                                        "type": "object",
+                                                        "additionalProperties": {
+                                                            "type": "object",
+                                                            "properties": {
+                                                                "min": {
+                                                                    "type": "number"
+                                                                },
+                                                                "max": {
+                                                                    "type": "number"
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "min",
+                                                                "max"
+                                                            ]
+                                                        }
+                                                    },
+                                                    "enabled": {
+                                                        "type": "boolean"
+                                                    },
+                                                    "sortOrder": {
+                                                        "type": "integer"
+                                                    }
+                                                },
+                                                "required": [
+                                                    "id",
+                                                    "slug",
+                                                    "name",
+                                                    "icon",
+                                                    "short",
+                                                    "stances",
+                                                    "factoid",
+                                                    "center",
+                                                    "ranges",
+                                                    "enabled",
+                                                    "sortOrder"
+                                                ]
                                             }
                                         }
                                     },
                                     "required": [
-                                        "success",
-                                        "personas"
+                                        "data"
                                     ]
                                 }
                             }
@@ -4213,17 +4382,14 @@
                     }
                 },
                 "responses": {
-                    "200": {
+                    "201": {
                         "description": "",
                         "content": {
                             "application/json": {
                                 "schema": {
                                     "type": "object",
                                     "properties": {
-                                        "success": {
-                                            "type": "boolean"
-                                        },
-                                        "persona": {
+                                        "data": {
                                             "type": "object",
                                             "properties": {
                                                 "id": {
@@ -4236,34 +4402,46 @@
                                                     "type": "string"
                                                 },
                                                 "icon": {
-                                                    "type": [
-                                                        "string",
-                                                        "null"
-                                                    ]
+                                                    "type": "string"
                                                 },
                                                 "short": {
-                                                    "type": [
-                                                        "string",
-                                                        "null"
-                                                    ]
+                                                    "type": "string"
                                                 },
                                                 "stances": {
                                                     "type": "array",
-                                                    "items": {}
+                                                    "items": {
+                                                        "type": "string"
+                                                    }
                                                 },
                                                 "factoid": {
-                                                    "type": [
-                                                        "string",
-                                                        "null"
-                                                    ]
+                                                    "type": "string"
                                                 },
                                                 "center": {
-                                                    "type": "array",
-                                                    "items": {}
+                                                    "type": "object",
+                                                    "additionalProperties": {
+                                                        "type": [
+                                                            "number",
+                                                            "null"
+                                                        ]
+                                                    }
                                                 },
                                                 "ranges": {
-                                                    "type": "array",
-                                                    "items": {}
+                                                    "type": "object",
+                                                    "additionalProperties": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "min": {
+                                                                "type": "number"
+                                                            },
+                                                            "max": {
+                                                                "type": "number"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "min",
+                                                            "max"
+                                                        ]
+                                                    }
                                                 },
                                                 "enabled": {
                                                     "type": "boolean"
@@ -4288,8 +4466,7 @@
                                         }
                                     },
                                     "required": [
-                                        "success",
-                                        "persona"
+                                        "data"
                                     ]
                                 }
                             }
@@ -4456,10 +4633,7 @@
                                 "schema": {
                                     "type": "object",
                                     "properties": {
-                                        "success": {
-                                            "type": "boolean"
-                                        },
-                                        "persona": {
+                                        "data": {
                                             "type": "object",
                                             "properties": {
                                                 "id": {
@@ -4472,34 +4646,46 @@
                                                     "type": "string"
                                                 },
                                                 "icon": {
-                                                    "type": [
-                                                        "string",
-                                                        "null"
-                                                    ]
+                                                    "type": "string"
                                                 },
                                                 "short": {
-                                                    "type": [
-                                                        "string",
-                                                        "null"
-                                                    ]
+                                                    "type": "string"
                                                 },
                                                 "stances": {
                                                     "type": "array",
-                                                    "items": {}
+                                                    "items": {
+                                                        "type": "string"
+                                                    }
                                                 },
                                                 "factoid": {
-                                                    "type": [
-                                                        "string",
-                                                        "null"
-                                                    ]
+                                                    "type": "string"
                                                 },
                                                 "center": {
-                                                    "type": "array",
-                                                    "items": {}
+                                                    "type": "object",
+                                                    "additionalProperties": {
+                                                        "type": [
+                                                            "number",
+                                                            "null"
+                                                        ]
+                                                    }
                                                 },
                                                 "ranges": {
-                                                    "type": "array",
-                                                    "items": {}
+                                                    "type": "object",
+                                                    "additionalProperties": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "min": {
+                                                                "type": "number"
+                                                            },
+                                                            "max": {
+                                                                "type": "number"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "min",
+                                                            "max"
+                                                        ]
+                                                    }
                                                 },
                                                 "enabled": {
                                                     "type": "boolean"
@@ -4524,8 +4710,7 @@
                                         }
                                     },
                                     "required": [
-                                        "success",
-                                        "persona"
+                                        "data"
                                     ]
                                 }
                             }
@@ -4586,12 +4771,12 @@
                                 "schema": {
                                     "type": "object",
                                     "properties": {
-                                        "success": {
-                                            "type": "boolean"
+                                        "data": {
+                                            "type": "null"
                                         }
                                     },
                                     "required": [
-                                        "success"
+                                        "data"
                                     ]
                                 }
                             }
@@ -4651,16 +4836,84 @@
                                 "schema": {
                                     "type": "object",
                                     "properties": {
-                                        "success": {
-                                            "type": "boolean"
-                                        },
-                                        "enabled": {
-                                            "type": "boolean"
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "id": {
+                                                    "type": "integer"
+                                                },
+                                                "slug": {
+                                                    "type": "string"
+                                                },
+                                                "name": {
+                                                    "type": "string"
+                                                },
+                                                "icon": {
+                                                    "type": "string"
+                                                },
+                                                "short": {
+                                                    "type": "string"
+                                                },
+                                                "stances": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                "factoid": {
+                                                    "type": "string"
+                                                },
+                                                "center": {
+                                                    "type": "object",
+                                                    "additionalProperties": {
+                                                        "type": [
+                                                            "number",
+                                                            "null"
+                                                        ]
+                                                    }
+                                                },
+                                                "ranges": {
+                                                    "type": "object",
+                                                    "additionalProperties": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "min": {
+                                                                "type": "number"
+                                                            },
+                                                            "max": {
+                                                                "type": "number"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "min",
+                                                            "max"
+                                                        ]
+                                                    }
+                                                },
+                                                "enabled": {
+                                                    "type": "boolean"
+                                                },
+                                                "sortOrder": {
+                                                    "type": "integer"
+                                                }
+                                            },
+                                            "required": [
+                                                "id",
+                                                "slug",
+                                                "name",
+                                                "icon",
+                                                "short",
+                                                "stances",
+                                                "factoid",
+                                                "center",
+                                                "ranges",
+                                                "enabled",
+                                                "sortOrder"
+                                            ]
                                         }
                                     },
                                     "required": [
-                                        "success",
-                                        "enabled"
+                                        "data"
                                     ]
                                 }
                             }

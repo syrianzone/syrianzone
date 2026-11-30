@@ -3,7 +3,9 @@
 namespace App\Mcp\Tools\House;
 
 use App\Models\HouseMember2026;
+use App\Services\Civic\CivicEditor;
 use App\Support\Agents\AgentContext;
+use App\Support\Auth\Actor;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
@@ -103,18 +105,11 @@ class UpdateHouseMemberTool extends HouseTool
             return Response::error('Provide at least one field to update.');
         }
 
-        if (array_key_exists('gender', $data) && $data['gender'] !== null) {
-            $data['gender'] = strtoupper((string) $data['gender']);
-        }
-
-        $member->fill($data);
-        $member->save();
-
-        HouseMember2026::forgetRosterCache();
+        $member = app(CivicEditor::class)->updateMember(Actor::fromAgent($context), $member, $data);
 
         return Response::structured([
             'updated' => true,
-            'member' => $this->present($member->fresh()),
+            'member' => $this->present($member),
         ]);
     }
 }

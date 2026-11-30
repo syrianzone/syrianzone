@@ -3,7 +3,9 @@
 namespace App\Mcp\Tools\Sites;
 
 use App\Models\SyrianSite;
+use App\Services\Civic\CivicEditor;
 use App\Support\Agents\AgentContext;
+use App\Support\Auth\Actor;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
@@ -84,14 +86,11 @@ class UpdateSyrianSiteTool extends SyrianSitesTool
             return Response::error('Provide at least one field to update.');
         }
 
-        $site->fill($data);
-        $site->save();
-
-        SyrianSite::forgetPublicCache();
+        $site = app(CivicEditor::class)->updateSite(Actor::fromAgent($context), $site, $data);
 
         return Response::structured([
             'updated' => true,
-            'site' => $this->present($site->fresh()),
+            'site' => $this->present($site),
         ]);
     }
 }

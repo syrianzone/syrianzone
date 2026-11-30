@@ -3,7 +3,9 @@
 namespace App\Mcp\Tools\Crossings;
 
 use App\Models\Crossing;
+use App\Services\Civic\CivicEditor;
 use App\Support\Agents\AgentContext;
+use App\Support\Auth\Actor;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
@@ -103,14 +105,11 @@ class UpdateCrossingTool extends CrossingsTool
             return Response::error('Provide at least one field to update.');
         }
 
-        $crossing->fill($data);
-        $crossing->save();
-
-        Crossing::forgetPublicCache();
+        $crossing = app(CivicEditor::class)->updateCrossing(Actor::fromAgent($context), $crossing, $data);
 
         return Response::structured([
             'updated' => true,
-            'crossing' => $this->present($crossing->fresh()),
+            'crossing' => $this->present($crossing),
         ]);
     }
 }

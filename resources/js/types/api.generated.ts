@@ -6891,7 +6891,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         success: boolean;
-                        crossing: components["schemas"]["Crossing"] | null;
+                        crossing: components["schemas"]["Crossing"];
                     };
                 };
             };
@@ -12643,7 +12643,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         success: boolean;
-                        member: components["schemas"]["HouseMember2026"] | null;
+                        member: components["schemas"]["HouseMember2026"];
                     };
                 };
             };
@@ -19321,7 +19321,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         success: boolean;
-                        site: components["schemas"]["SyrianSite"] | null;
+                        site: components["schemas"]["SyrianSite"];
                     };
                 };
             };

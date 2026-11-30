@@ -6779,14 +6779,7 @@
                                             "type": "boolean"
                                         },
                                         "crossing": {
-                                            "anyOf": [
-                                                {
-                                                    "$ref": "#/components/schemas/Crossing"
-                                                },
-                                                {
-                                                    "type": "null"
-                                                }
-                                            ]
+                                            "$ref": "#/components/schemas/Crossing"
                                         }
                                     },
                                     "required": [
@@ -25738,14 +25731,7 @@
                                             "type": "boolean"
                                         },
                                         "member": {
-                                            "anyOf": [
-                                                {
-                                                    "$ref": "#/components/schemas/HouseMember2026"
-                                                },
-                                                {
-                                                    "type": "null"
-                                                }
-                                            ]
+                                            "$ref": "#/components/schemas/HouseMember2026"
                                         }
                                     },
                                     "required": [
@@ -44486,14 +44472,7 @@
                                             "type": "boolean"
                                         },
                                         "site": {
-                                            "anyOf": [
-                                                {
-                                                    "$ref": "#/components/schemas/SyrianSite"
-                                                },
-                                                {
-                                                    "type": "null"
-                                                }
-                                            ]
+                                            "$ref": "#/components/schemas/SyrianSite"
                                         }
                                     },
                                     "required": [

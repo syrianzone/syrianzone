@@ -3,7 +3,9 @@
 namespace App\Mcp\Tools\Crossings;
 
 use App\Models\Crossing;
+use App\Services\Civic\CivicEditor;
 use App\Support\Agents\AgentContext;
+use App\Support\Auth\Actor;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
@@ -48,9 +50,7 @@ class DeleteCrossingTool extends CrossingsTool
 
         $id = (int) $crossing->id;
         $slug = $crossing->slug;
-        $crossing->delete();
-
-        Crossing::forgetPublicCache();
+        app(CivicEditor::class)->deleteCrossing(Actor::fromAgent($context), $crossing);
 
         return Response::structured([
             'deleted' => true,

@@ -4,25 +4,21 @@ namespace App\Http\Controllers;
 
 use App\Http\Controllers\Concerns\ChecksTransitScope;
 use App\Http\Responses\Envelope;
-use App\Models\Route;
 use App\Models\RouteDraft;
-use App\Models\TransitRouteLog;
 use App\Models\User;
-use App\Services\Transit\TransitAdminService;
-use App\Services\Transit\TransitCache;
+use App\Services\Transit\StudioDrafts;
 use App\Services\Transit\TransitPresenter;
 use App\Services\Transit\TransitRules;
 use App\Support\Auth\Actor;
 use App\Support\Permissions\PermissionCatalogue;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 
 class TransitStudioController extends Controller
 {
     use ChecksTransitScope;
 
-    public function __construct(private readonly TransitCache $cache) {}
+    public function __construct(private readonly StudioDrafts $drafts) {}
 
     /**
      * List the authenticated user's own route drafts (newest first).
@@ -34,16 +30,10 @@ class TransitStudioController extends Controller
             abort(401, 'سجل الدخول للمتابعة');
         }
 
-        $query = RouteDraft::where('user_id', $user->id)
-            ->with(['city:id,name_ar,name_en', 'linkedRoute:id,name_ar,name_en'])
-            ->orderBy('created_at', 'desc');
-
         $status = $request->query('status');
-        if (is_string($status) && in_array($status, TransitRules::DRAFT_STATUSES, true)) {
-            $query->where('status', $status);
-        }
+        $status = is_string($status) && in_array($status, TransitRules::DRAFT_STATUSES, true) ? $status : null;
 
-        $drafts = $query->get();
+        $drafts = $this->drafts->ownedBy($user->id, $status);
 
         return response()->json([
             'data' => $drafts,
@@ -65,22 +55,14 @@ class TransitStudioController extends Controller
             abort(401, 'يلزم تسجيل الدخول لاقتراح تعديل على مسار منشور.');
         }
 
-        $validated = $request->validate([
-            'city_id' => 'required|exists:cities,id',
-            'name_ar' => 'required|string|max:255',
-            'name_en' => 'nullable|string|max:255',
-            'price' => 'nullable|integer',
-            'color_index' => TransitRules::colorIndex(),
-            'notes' => 'nullable|string',
-            'route_id' => 'nullable|exists:routes,id',
-        ] + TransitRules::routeGeoJson());
+        $validated = $request->validate(TransitRules::studioDraft());
 
         $this->ensureStudioTransitCityAccess($request, $validated['city_id']);
 
         // A linked edit must target a route in the same city, otherwise the
         // draft would unpublish an unrelated live route on approve.
         if (! empty($validated['route_id'])) {
-            $linked = Route::find($validated['route_id']);
+            $linked = $this->drafts->findRoute($validated['route_id']);
             if (! $linked || $linked->city_id !== $validated['city_id']) {
                 abort(422, 'يجب أن ينتمي المسار المرتبط إلى المدينة نفسها.');
             }
@@ -88,7 +70,7 @@ class TransitStudioController extends Controller
 
         $geojson = $this->normalizeGeoJson($request->input('geojson'));
 
-        $draft = RouteDraft::create([
+        $draft = $this->drafts->create([
             'user_id' => $user?->id,
             'city_id' => $validated['city_id'],
             'name_ar' => $validated['name_ar'],
@@ -98,7 +80,6 @@ class TransitStudioController extends Controller
             'notes' => $validated['notes'] ?? null,
             'geojson' => $geojson,
             'route_id' => $validated['route_id'] ?? null,
-            'status' => 'pending',
         ]);
 
         // A transit editor's edit to a published route takes it off the map
@@ -106,7 +87,7 @@ class TransitStudioController extends Controller
         // live route alone: otherwise any signed-in account could take every
         // route in a city offline by filing edits.
         if ($draft->route_id && $this->mayWithdrawLiveRoute($user, $draft->city_id)) {
-            $this->unpublishLinkedRoute($draft->route_id, $draft->id, $user?->id);
+            $this->drafts->withdrawLiveRoute($draft->route_id, $draft->id, $user?->id);
         }
 
         // fresh(): the row as stored, with every column and not only the ones
@@ -116,7 +97,7 @@ class TransitStudioController extends Controller
 
     public function show(Request $request, $id)
     {
-        $draft = RouteDraft::with(['user:id,name', 'city:id,name_ar,name_en', 'linkedRoute:id,name_ar,name_en'])->findOrFail($id);
+        $draft = $this->drafts->findForDetailOrFail($id);
 
         if (! $this->canEditDraft($request, $draft)) {
             abort(403, 'لا تملك صلاحية تنفيذ هذا الإجراء');
@@ -131,7 +112,7 @@ class TransitStudioController extends Controller
             abort(401, 'سجل الدخول للمتابعة');
         }
 
-        $route = Route::with(['city:id,name_ar,name_en'])->findOrFail($routeId);
+        $route = $this->drafts->findRouteOrFail($routeId);
 
         $this->ensureStudioTransitCityAccess($request, $route->city_id);
 
@@ -167,20 +148,13 @@ class TransitStudioController extends Controller
     public function update(Request $request, $id)
     {
         $user = $request->user();
-        $draft = RouteDraft::findOrFail($id);
+        $draft = $this->drafts->findOrFail($id);
 
         if (! $this->canEditDraft($request, $draft)) {
             abort(403, 'لا تملك صلاحية تنفيذ هذا الإجراء');
         }
 
-        $validated = $request->validate([
-            'city_id' => 'sometimes|exists:cities,id',
-            'name_ar' => 'sometimes|string|max:255',
-            'name_en' => 'nullable|string|max:255',
-            'price' => 'nullable|integer',
-            'color_index' => TransitRules::colorIndex(),
-            'notes' => 'nullable|string',
-        ] + TransitRules::routeGeoJson(sometimes: true));
+        $validated = $request->validate(TransitRules::studioDraftUpdate());
 
         $updateData = [];
         if ($request->has('city_id')) {
@@ -216,7 +190,7 @@ class TransitStudioController extends Controller
         }
 
         if ($draft->route_id && $this->mayWithdrawLiveRoute($user, $draft->city_id)) {
-            $this->unpublishLinkedRoute($draft->route_id, $draft->id, $user?->id);
+            $this->drafts->withdrawLiveRoute($draft->route_id, $draft->id, $user?->id);
         }
 
         $draft->update($updateData);
@@ -295,7 +269,7 @@ class TransitStudioController extends Controller
      */
     public function destroy(Request $request, $id)
     {
-        $draft = RouteDraft::findOrFail($id);
+        $draft = $this->drafts->findOrFail($id);
 
         if (! $this->canEditDraft($request, $draft)) {
             abort(403, 'لا تملك صلاحية تنفيذ هذا الإجراء');
@@ -305,17 +279,10 @@ class TransitStudioController extends Controller
             abort(422, 'لا يمكن سحب إلا المسودة التي ما زالت قيد المراجعة.');
         }
 
-        DB::transaction(function () use ($draft, $request) {
-            // Withdrawing an edit ends its review, exactly as rejecting it
-            // does, so a route it took offline goes back on the map. The
-            // contributor holds no transit capability; canEditDraft() above
-            // is the rule, so this is a trusted call made on their behalf.
-            if ($draft->route_id) {
-                app(TransitAdminService::class)->restoreLinkedRoute(Actor::system($request->user()), $draft);
-            }
-
-            $draft->delete();
-        });
+        // The contributor holds no transit capability; canEditDraft() above is
+        // the rule, so restoring a route it took offline is a trusted call made
+        // on their behalf.
+        $this->drafts->withdraw(Actor::system($request->user()), $draft);
 
         return Envelope::make(null);
     }
@@ -331,39 +298,5 @@ class TransitStudioController extends Controller
         return $user instanceof User
             && $user->hasPermission(PermissionCatalogue::TRANSIT_EDIT_ROUTES)
             && ($user->isSuperAdmin() || $this->canActInTransitCity($user, $cityId));
-    }
-
-    /**
-     * Unpublish a route that is being edited via a draft submission.
-     *
-     * The live (published) route is taken offline immediately so the public map
-     * does not show stale geometry/data while the edit is pending review. The
-     * route is set to 'disapproved' (the same off-map status used elsewhere) and
-     * a log entry records why it was withdrawn.
-     */
-    private function unpublishLinkedRoute($routeId, $draftId, ?int $userId = null)
-    {
-        if (! $routeId) {
-            return;
-        }
-
-        $route = Route::find($routeId);
-        if (! $route || $route->status !== 'published') {
-            return;
-        }
-
-        $route->status = 'disapproved';
-        // Only this draft's review may put the route back (see Route::booted).
-        $route->withdrawn_for_draft_id = (int) $draftId;
-        $route->save();
-
-        TransitRouteLog::create([
-            'route_id' => $route->id,
-            'action' => 'unpublished_for_edit',
-            'description' => "سحب الخط '{$route->name_ar}' مؤقتاً من الخريطة بانتظار مراجعة التعديلات (مساهمة #{$draftId})",
-            'user_id' => $userId ?? auth()->id(),
-        ]);
-
-        $this->cache->forgetCity($route->city_id);
     }
 }

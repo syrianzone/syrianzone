@@ -4,23 +4,18 @@ namespace App\Http\Controllers;
 
 use App\Http\Controllers\Concerns\ChecksTransitScope;
 use App\Http\Responses\Envelope;
-use App\Models\Route;
-use App\Models\RouteDraft;
-use App\Models\TransitRouteLog;
-use App\Services\Transit\TransitCache;
+use App\Services\Transit\TransitImports;
 use App\Services\Transit\TransitRules;
 use App\Services\TransitKmlImportService;
 use App\Support\Permissions\PermissionCatalogue;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 
 class TransitImportController extends Controller
 {
     use ChecksTransitScope;
 
-    public function __construct(private readonly TransitCache $cache) {}
+    public function __construct(private readonly TransitImports $imports) {}
 
     /**
      * Preview a Google My Maps share (or uploaded KML/KMZ/GeoJSON) without
@@ -29,12 +24,7 @@ class TransitImportController extends Controller
      */
     public function preview(Request $request, TransitKmlImportService $importer)
     {
-        $validated = $request->validate([
-            'url' => 'nullable|string|max:2048',
-            'mid' => 'nullable|string|max:128',
-            'city_id' => 'nullable|string|exists:cities,id',
-            'file' => 'nullable|file|max:5120',
-        ]);
+        $validated = $request->validate(TransitRules::importPreview());
 
         $hasUrl = ! empty($validated['url']);
         $hasMid = ! empty($validated['mid']);
@@ -73,7 +63,7 @@ class TransitImportController extends Controller
         }
 
         foreach ($candidates as &$c) {
-            $c['suggested_city_id'] = $override ?? $this->suggestCityForBounds($c['bounds']);
+            $c['suggested_city_id'] = $override ?? $this->imports->suggestCity($c['bounds']);
         }
         unset($c);
 
@@ -105,16 +95,7 @@ class TransitImportController extends Controller
      */
     public function publish(Request $request)
     {
-        $validated = $request->validate([
-            'city_id' => 'required|string|exists:cities,id',
-            'name_ar' => 'required|string|max:255',
-            'name_en' => 'nullable|string|max:255',
-            'price' => 'nullable|integer|min:0|max:1000000',
-            'color_index' => TransitRules::colorIndex(),
-            'notes' => 'nullable|string|max:5000',
-            'mode' => 'nullable|string|in:draft,direct',
-            'source_mid' => 'nullable|string|max:128',
-        ] + TransitRules::routeGeoJson());
+        $validated = $request->validate(TransitRules::importPublish());
 
         $this->ensureTransitCityAccess($request, $validated['city_id'], [
             PermissionCatalogue::TRANSIT_REVIEW_DRAFTS,
@@ -140,7 +121,9 @@ class TransitImportController extends Controller
             return $this->publishDirect($validated, $geojson, $notes);
         }
 
-        $draft = RouteDraft::create([
+        // As stored, with every column (route_id, rejection_reason) and not
+        // only the attributes set here.
+        $draft = $this->imports->createDraft([
             'user_id' => auth()->id(),
             'city_id' => $validated['city_id'],
             'name_ar' => trim($validated['name_ar']),
@@ -149,14 +132,9 @@ class TransitImportController extends Controller
             'color_index' => $validated['color_index'] ?? 0,
             'notes' => $notes,
             'geojson' => $geojson,
-            'status' => 'pending',
         ]);
 
         $message = 'تم إنشاء المسودة — راجعها في تبويب المسودات ثم وافق للنشر';
-
-        // fresh(): the row as stored, with every column (route_id,
-        // rejection_reason) and not only the attributes set here.
-        $draft = $draft->fresh();
 
         return Envelope::make($draft, 201, meta: ['message' => $message]);
     }
@@ -226,140 +204,21 @@ class TransitImportController extends Controller
     }
 
     /**
-     * Immediate publish (trusted bulk path). Mirrors the new-route branch of
-     * TransitAdminController@approve so geometry/stops/pivot/cache handling
-     * stays identical.
+     * Immediate publish (trusted bulk path), through the same writes as a
+     * draft approval's new-route branch.
      */
     private function publishDirect(array $validated, array $geojson, ?string $notes)
     {
-        $cityName = DB::table('cities')->where('id', $validated['city_id'])->value('name_en')
-            ?? DB::table('cities')->where('id', $validated['city_id'])->value('name_ar')
-            ?? 'transit';
-
-        DB::beginTransaction();
         try {
-            $routeId = 'route-'.Str::slug($cityName).'-'.Str::uuid();
-
-            $route = Route::create([
-                'id' => $routeId,
-                'city_id' => $validated['city_id'],
-                'name_ar' => trim($validated['name_ar']),
-                'name_en' => ! empty($validated['name_en']) ? trim($validated['name_en']) : null,
-                'color_index' => (int) ($validated['color_index'] ?? 0),
-                'price_old' => null,
-                'price_new' => $validated['price'] ?? null,
-                'status' => 'published',
-                'user_id' => auth()->id(),
-            ]);
-
-            $routeLine = null;
-            $stops = [];
-            foreach ($geojson['features'] ?? [] as $feature) {
-                $type = $feature['geometry']['type'] ?? null;
-                if ($type === 'LineString' || $type === 'MultiLineString') {
-                    $len = $type === 'LineString'
-                        ? count($feature['geometry']['coordinates'] ?? [])
-                        : array_sum(array_map(fn ($r) => is_array($r) ? count($r) : 0, $feature['geometry']['coordinates'] ?? []));
-                    $prevLen = $routeLine === null ? -1 : ($routeLine['_len'] ?? 0);
-                    if ($len > $prevLen) {
-                        $routeLine = $feature['geometry'];
-                        $routeLine['_len'] = $len;
-                    }
-                } elseif ($type === 'Point') {
-                    $stops[] = $feature;
-                }
-            }
-            if (is_array($routeLine)) {
-                unset($routeLine['_len']);
-            }
-
-            if ($routeLine) {
-                DB::statement(
-                    'INSERT INTO route_geometries (route_id, geometry, created_at, updated_at) VALUES (?, ST_GeomFromGeoJSON(?), ?, ?)',
-                    [$routeId, json_encode($routeLine), now(), now()]
-                );
-            }
-
-            $order = 1;
-            foreach ($stops as $stopFeature) {
-                $stopPoint = $stopFeature['geometry'];
-                $nameAr = trim($stopFeature['properties']['nameAr'] ?? $stopFeature['properties']['name'] ?? '') ?: ('محطة '.$order);
-                $stopId = 'stop-'.Str::slug($cityName).'-'.Str::uuid();
-
-                DB::statement(
-                    'INSERT INTO stops (id, city_id, name_ar, geometry, created_at, updated_at) VALUES (?, ?, ?, ST_GeomFromGeoJSON(?), ?, ?)',
-                    [$stopId, $validated['city_id'], $nameAr, json_encode($stopPoint), now(), now()]
-                );
-
-                DB::table('route_stop')->insert([
-                    'route_id' => $routeId,
-                    'stop_id' => $stopId,
-                    'order' => $order++,
-                    'created_at' => now(),
-                    'updated_at' => now(),
-                ]);
-            }
-
-            TransitRouteLog::create([
-                'route_id' => $route->id,
-                'action' => 'imported',
-                'description' => "استيراد الخط '{$route->name_ar}' من Google My Maps".(! empty($validated['source_mid']) ? " (mid: {$validated['source_mid']})" : ''),
-                'user_id' => auth()->id(),
-            ]);
-
-            DB::commit();
-
-            $this->cache->forgetCity($validated['city_id']);
-
-            $message = 'تم نشر الخط المستورد';
-
-            return Envelope::make($route, 201, meta: ['message' => $message]);
+            $route = $this->imports->publishDirect($validated, $geojson, auth()->id());
         } catch (\Exception $e) {
-            DB::rollBack();
             report($e);
 
             return response()->json(['message' => 'فشل نشر الخط'], 500);
         }
-    }
 
-    /**
-     * Suggest a city whose bounds contain the candidate centroid. Returns
-     * null when nothing contains it (admin picks manually).
-     */
-    private function suggestCityForBounds(?array $bounds): ?string
-    {
-        if (! is_array($bounds) || count($bounds) < 4) {
-            return null;
-        }
-        [$minLng, $minLat, $maxLng, $maxLat] = $bounds;
-        $centLng = ($minLng + $maxLng) / 2;
-        $centLat = ($minLat + $maxLat) / 2;
+        $message = 'تم نشر الخط المستورد';
 
-        try {
-            $cities = DB::table('cities')->select('id', DB::raw('ST_AsGeoJSON(bounds) as geojson'))->get();
-        } catch (\Throwable) {
-            // sqlite (tests) has no spatial functions: the bounds column
-            // itself holds the raw GeoJSON inserted by the seeder/test.
-            try {
-                $cities = DB::table('cities')->select('id', 'bounds as geojson')->get();
-            } catch (\Throwable) {
-                return null;
-            }
-        }
-
-        foreach ($cities as $city) {
-            $geo = json_decode($city->geojson ?? '', true);
-            $ring = $geo['coordinates'][0] ?? null;
-            if (! is_array($ring) || $ring === []) {
-                continue;
-            }
-            $lngs = array_map(fn ($c) => (float) $c[0], $ring);
-            $lats = array_map(fn ($c) => (float) $c[1], $ring);
-            if ($centLng >= min($lngs) && $centLng <= max($lngs) && $centLat >= min($lats) && $centLat <= max($lats)) {
-                return $city->id;
-            }
-        }
-
-        return null;
+        return Envelope::make($route, 201, meta: ['message' => $message]);
     }
 }

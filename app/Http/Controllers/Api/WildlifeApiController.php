@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Responses\CachedJson;
 use App\Services\Wildlife\WildlifeData;
-use App\Support\ArabicSearch;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -20,54 +19,16 @@ class WildlifeApiController extends Controller
 
     public function index(Request $request): JsonResponse
     {
-        $hub = $this->data->forHub();
-        $species = is_array($hub['species'] ?? null) ? $hub['species'] : [];
-
         $query = mb_substr(trim((string) $request->query('q', '')), 0, 120);
         $group = trim((string) $request->query('group', ''));
         $status = trim((string) $request->query('status', ''));
 
-        $filtered = $species;
-
-        if ($group !== '') {
-            $filtered = array_values(array_filter(
-                $filtered,
-                fn (array $s): bool => (string) ($s['group'] ?? $s['taxon_group'] ?? '') === $group,
-            ));
-        }
-
-        if ($status !== '') {
-            $filtered = array_values(array_filter(
-                $filtered,
-                fn (array $s): bool => (string) ($s['iucn']['category'] ?? $s['iucn_status'] ?? '') === $status
-                    || (string) ($s['syriaStatus'] ?? $s['status'] ?? '') === $status,
-            ));
-        }
-
-        $folded = ArabicSearch::fold($query);
-        if ($folded !== '') {
-            $filtered = array_values(array_filter($filtered, function (array $s) use ($folded): bool {
-                $altNames = is_array($s['altNamesAr'] ?? null) ? implode(' ', $s['altNamesAr']) : '';
-                $haystack = ArabicSearch::fold(implode(' ', [
-                    (string) ($s['slug'] ?? ''),
-                    (string) ($s['nameAr'] ?? $s['name_ar'] ?? ''),
-                    $altNames,
-                    (string) ($s['nameEn'] ?? $s['name_en'] ?? ''),
-                    (string) ($s['scientific'] ?? $s['scientific_name'] ?? ''),
-                    (string) ($s['subspecies'] ?? ''),
-                    (string) ($s['summary_ar'] ?? ''),
-                ]));
-
-                return str_contains($haystack, $folded);
-            }));
-        }
-
-        $hub['species'] = $filtered;
+        $hub = $this->data->filteredHub($query, $group, $status);
 
         $payload = [
             'data' => $hub,
             'meta' => [
-                'count' => count($filtered),
+                'count' => count($hub['species']),
                 'filters' => [
                     'q' => $query !== '' ? $query : null,
                     'group' => $group !== '' ? $group : null,

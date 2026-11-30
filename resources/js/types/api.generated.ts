@@ -21835,13 +21835,32 @@ export interface operations {
                 content: {
                     "application/json": {
                         data: {
-                            species: unknown[];
+                            species: {
+                                slug: string;
+                                nameAr: string;
+                                altNamesAr: string[];
+                                nameEn: string;
+                                scientific: string;
+                                subspecies?: string;
+                                group: string;
+                                iucn: {
+                                    category: string;
+                                };
+                                syriaStatus: string;
+                                image: {
+                                    commonsFile: string;
+                                    r2Key: string | null;
+                                };
+                            }[];
                             stats: {
                                 total: number;
                                 threatened: number;
                                 sources: number;
                             };
-                            sources: unknown[];
+                            sources: {
+                                title: string;
+                                url: string;
+                            }[];
                         };
                         meta: {
                             count: number;
@@ -21887,10 +21906,62 @@ export interface operations {
                     "application/json": {
                         data: {
                             species: {
-                                [key: string]: unknown;
+                                slug: string;
+                                nameAr: string;
+                                altNamesAr: string[];
+                                nameEn: string;
+                                scientific: string;
+                                subspecies?: string;
+                                group: string;
+                                iucn: {
+                                    category: string;
+                                    url: string;
+                                };
+                                iucnNoteAr?: string;
+                                syriaStatus: string;
+                                statusNoteAr?: string;
+                                habitats: string[];
+                                governorates: string[];
+                                summaryAr: string;
+                                summarySources: number[];
+                                factsAr: {
+                                    text: string;
+                                    sources: number[];
+                                }[];
+                                threatsAr: {
+                                    text: string;
+                                    sources: number[];
+                                }[];
+                                image: {
+                                    commonsFile: string;
+                                    author: string;
+                                    license: string;
+                                    licenseUrl?: string | null;
+                                    captionAr: string;
+                                    r2Key: string | null;
+                                };
+                                sources: {
+                                    title: string;
+                                    url: string;
+                                }[];
+                                lastReviewed: string;
                             };
                             related: {
-                                [key: string]: unknown;
+                                slug: string;
+                                nameAr: string;
+                                altNamesAr: string[];
+                                nameEn: string;
+                                scientific: string;
+                                subspecies?: string;
+                                group: string;
+                                iucn: {
+                                    category: string;
+                                };
+                                syriaStatus: string;
+                                image: {
+                                    commonsFile: string;
+                                    r2Key: string | null;
+                                };
                             }[];
                         } | null;
                         meta: {

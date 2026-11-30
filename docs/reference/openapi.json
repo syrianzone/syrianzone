@@ -51923,7 +51923,78 @@
                                             "properties": {
                                                 "species": {
                                                     "type": "array",
-                                                    "items": {}
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "slug": {
+                                                                "type": "string"
+                                                            },
+                                                            "nameAr": {
+                                                                "type": "string"
+                                                            },
+                                                            "altNamesAr": {
+                                                                "type": "array",
+                                                                "items": {
+                                                                    "type": "string"
+                                                                }
+                                                            },
+                                                            "nameEn": {
+                                                                "type": "string"
+                                                            },
+                                                            "scientific": {
+                                                                "type": "string"
+                                                            },
+                                                            "subspecies": {
+                                                                "type": "string"
+                                                            },
+                                                            "group": {
+                                                                "type": "string"
+                                                            },
+                                                            "iucn": {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "category": {
+                                                                        "type": "string"
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "category"
+                                                                ]
+                                                            },
+                                                            "syriaStatus": {
+                                                                "type": "string"
+                                                            },
+                                                            "image": {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "commonsFile": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "r2Key": {
+                                                                        "type": [
+                                                                            "string",
+                                                                            "null"
+                                                                        ]
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "commonsFile",
+                                                                    "r2Key"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "slug",
+                                                            "nameAr",
+                                                            "altNamesAr",
+                                                            "nameEn",
+                                                            "scientific",
+                                                            "group",
+                                                            "iucn",
+                                                            "syriaStatus",
+                                                            "image"
+                                                        ]
+                                                    }
                                                 },
                                                 "stats": {
                                                     "type": "object",
@@ -51946,7 +52017,21 @@
                                                 },
                                                 "sources": {
                                                     "type": "array",
-                                                    "items": {}
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "title": {
+                                                                "type": "string"
+                                                            },
+                                                            "url": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "title",
+                                                            "url"
+                                                        ]
+                                                    }
                                                 }
                                             },
                                             "required": [
@@ -52058,13 +52143,269 @@
                                             "properties": {
                                                 "species": {
                                                     "type": "object",
-                                                    "additionalProperties": {}
+                                                    "properties": {
+                                                        "slug": {
+                                                            "type": "string"
+                                                        },
+                                                        "nameAr": {
+                                                            "type": "string"
+                                                        },
+                                                        "altNamesAr": {
+                                                            "type": "array",
+                                                            "items": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "nameEn": {
+                                                            "type": "string"
+                                                        },
+                                                        "scientific": {
+                                                            "type": "string"
+                                                        },
+                                                        "subspecies": {
+                                                            "type": "string"
+                                                        },
+                                                        "group": {
+                                                            "type": "string"
+                                                        },
+                                                        "iucn": {
+                                                            "type": "object",
+                                                            "properties": {
+                                                                "category": {
+                                                                    "type": "string"
+                                                                },
+                                                                "url": {
+                                                                    "type": "string"
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "category",
+                                                                "url"
+                                                            ]
+                                                        },
+                                                        "iucnNoteAr": {
+                                                            "type": "string"
+                                                        },
+                                                        "syriaStatus": {
+                                                            "type": "string"
+                                                        },
+                                                        "statusNoteAr": {
+                                                            "type": "string"
+                                                        },
+                                                        "habitats": {
+                                                            "type": "array",
+                                                            "items": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "governorates": {
+                                                            "type": "array",
+                                                            "items": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "summaryAr": {
+                                                            "type": "string"
+                                                        },
+                                                        "summarySources": {
+                                                            "type": "array",
+                                                            "items": {
+                                                                "type": "integer"
+                                                            }
+                                                        },
+                                                        "factsAr": {
+                                                            "type": "array",
+                                                            "items": {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "text": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "sources": {
+                                                                        "type": "array",
+                                                                        "items": {
+                                                                            "type": "integer"
+                                                                        }
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "text",
+                                                                    "sources"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "threatsAr": {
+                                                            "type": "array",
+                                                            "items": {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "text": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "sources": {
+                                                                        "type": "array",
+                                                                        "items": {
+                                                                            "type": "integer"
+                                                                        }
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "text",
+                                                                    "sources"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "image": {
+                                                            "type": "object",
+                                                            "properties": {
+                                                                "commonsFile": {
+                                                                    "type": "string"
+                                                                },
+                                                                "author": {
+                                                                    "type": "string"
+                                                                },
+                                                                "license": {
+                                                                    "type": "string"
+                                                                },
+                                                                "licenseUrl": {
+                                                                    "type": [
+                                                                        "string",
+                                                                        "null"
+                                                                    ]
+                                                                },
+                                                                "captionAr": {
+                                                                    "type": "string"
+                                                                },
+                                                                "r2Key": {
+                                                                    "type": [
+                                                                        "string",
+                                                                        "null"
+                                                                    ]
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "commonsFile",
+                                                                "author",
+                                                                "license",
+                                                                "captionAr",
+                                                                "r2Key"
+                                                            ]
+                                                        },
+                                                        "sources": {
+                                                            "type": "array",
+                                                            "items": {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "title": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "url": {
+                                                                        "type": "string"
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "title",
+                                                                    "url"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "lastReviewed": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "slug",
+                                                        "nameAr",
+                                                        "altNamesAr",
+                                                        "nameEn",
+                                                        "scientific",
+                                                        "group",
+                                                        "iucn",
+                                                        "syriaStatus",
+                                                        "habitats",
+                                                        "governorates",
+                                                        "summaryAr",
+                                                        "summarySources",
+                                                        "factsAr",
+                                                        "threatsAr",
+                                                        "image",
+                                                        "sources",
+                                                        "lastReviewed"
+                                                    ]
                                                 },
                                                 "related": {
                                                     "type": "array",
                                                     "items": {
                                                         "type": "object",
-                                                        "additionalProperties": {}
+                                                        "properties": {
+                                                            "slug": {
+                                                                "type": "string"
+                                                            },
+                                                            "nameAr": {
+                                                                "type": "string"
+                                                            },
+                                                            "altNamesAr": {
+                                                                "type": "array",
+                                                                "items": {
+                                                                    "type": "string"
+                                                                }
+                                                            },
+                                                            "nameEn": {
+                                                                "type": "string"
+                                                            },
+                                                            "scientific": {
+                                                                "type": "string"
+                                                            },
+                                                            "subspecies": {
+                                                                "type": "string"
+                                                            },
+                                                            "group": {
+                                                                "type": "string"
+                                                            },
+                                                            "iucn": {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "category": {
+                                                                        "type": "string"
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "category"
+                                                                ]
+                                                            },
+                                                            "syriaStatus": {
+                                                                "type": "string"
+                                                            },
+                                                            "image": {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "commonsFile": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "r2Key": {
+                                                                        "type": [
+                                                                            "string",
+                                                                            "null"
+                                                                        ]
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "commonsFile",
+                                                                    "r2Key"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "slug",
+                                                            "nameAr",
+                                                            "altNamesAr",
+                                                            "nameEn",
+                                                            "scientific",
+                                                            "group",
+                                                            "iucn",
+                                                            "syriaStatus",
+                                                            "image"
+                                                        ]
                                                     }
                                                 }
                                             },

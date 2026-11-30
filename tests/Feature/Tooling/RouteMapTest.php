@@ -39,7 +39,7 @@ function routeMapGuards(RoutingRoute $route): string
 {
     $shown = array_filter($route->gatherMiddleware(), fn ($m) => is_string($m) && (
         str_starts_with($m, 'auth') || str_starts_with($m, 'throttle:') || str_contains($m, '_admin')
-        || in_array($m, ['superadmin', 'api_user', 'agent_tokens', 'guest'], true)
+        || in_array($m, ['superadmin', 'api_user', 'agent_tokens', 'guest', 'previous_client'], true)
     ));
 
     return implode(', ', array_map(fn (string $m) => '`'.$m.'`', array_values(array_unique($shown))));

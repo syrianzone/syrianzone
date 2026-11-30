@@ -410,6 +410,9 @@ require __DIR__.'/api-civic-crud.php';
 // The admin JSON API: Bearer tokens without CSRF, sessions with it.
 require __DIR__.'/admin.php';
 
+// The previous web release's paths, for one release (see the file).
+require __DIR__.'/api-previous-client.php';
+
 /*
 |--------------------------------------------------------------------------
 | Outside /api/v1

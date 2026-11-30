@@ -56,6 +56,12 @@ it('serves every API route once, named, under /api/v1', function () {
             continue;
         }
 
+        // The previous web release's paths, kept one release behind
+        // PreviousClientRoute (routes/api-previous-client.php).
+        if (in_array('previous_client', $route->gatherMiddleware(), true)) {
+            continue;
+        }
+
         if ($route->getName() === null || ! str_starts_with($uri, 'api/v1/')) {
             $current[] = implode('|', $route->methods()).' '.$uri;
         }

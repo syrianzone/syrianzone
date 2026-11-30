@@ -168,23 +168,33 @@ test('the old aliases are gone', function (string $method, string $path) {
     ['GET', '/api/v1/recipe-of-the-day'],
     ['GET', '/api/app-icon'],
     ['GET', '/api/contributors'],
-    ['GET', '/api/population/master'],
     ['GET', '/api/v1/population/master'],
-    ['GET', '/api/v1/cities'],
-    ['GET', '/api/v1/cities/homs/map-data'],
     ['GET', '/api/v1/transit/cities/homs/map'],
-    ['GET', '/api/v1/stops/nearby'],
-    ['GET', '/api/v1/search'],
-    ['GET', '/api/v1/geo/poi'],
-    ['GET', '/api/v1/global-search'],
-    ['POST', '/api/v1/studio/routes'],
     ['PATCH', '/api/v1/transit/studio/routes/1'],
     ['POST', '/api/v1/auth/google'],
     ['POST', '/api/v1/compass/share'],
-    ['POST', '/guesswho/rooms'],
-    ['POST', '/guesswho/room/ABCDEF/join'],
-    ['POST', '/guesswho/broadcasting/auth'],
-    ['POST', '/api/v1/admin/routes/1/status'],
     ['POST', '/api/v1/admin/users/1/toggle-ban'],
-    ['POST', '/api/v1/admin/api-tokens/revoke-all/1'],
 ]);
+
+test('the previous web release\'s paths answer one more release, marked deprecated', function () {
+    // Pages opened before the Phase 3 deploy still call these (ADR-0003).
+    // routes/api-previous-client.php and the `previous_client` blocks in
+    // routes/admin.php and routes/web.php are deleted in the next release;
+    // move these paths to the list above then.
+    if (DB::connection()->getDriverName() === 'sqlite') {
+        DB::connection()->getPdo()->sqliteCreateFunction('ST_AsGeoJSON', fn ($value) => $value, 1);
+    }
+    seedCity('homs', ['name_ar' => 'حمص', 'name_en' => 'Homs']);
+
+    foreach (['/api/v1/cities', '/api/v1/cities/homs/routes', '/api/v1/cities/homs/map-data', '/api/v1/search?q=', '/api/v1/global-search?q=a', '/api/population/master'] as $path) {
+        $this->getJson($path)->assertOk()->assertHeader('Deprecation', 'true');
+    }
+
+    // Same validation and auth as the canonical routes.
+    $this->getJson('/api/v1/stops/nearby')->assertUnprocessable()->assertHeader('Deprecation', 'true');
+    $this->getJson('/api/v1/geo/poi?q=ab')->assertUnprocessable();
+    $this->getJson('/api/v1/studio/routes')->assertUnauthorized();
+    $this->getJson('/guesswho/room/ZZZZZZ/state?sender_session=x')->assertNotFound()->assertHeader('Deprecation', 'true');
+    $this->postJson('/api/v1/admin/routes/1/status', ['status' => 'hidden'])->assertUnauthorized();
+    $this->postJson('/api/v1/admin/api-tokens/revoke-all/1')->assertUnauthorized();
+});

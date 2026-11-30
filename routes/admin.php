@@ -260,6 +260,8 @@ Route::prefix('v1/admin')
             Route::patch('/routes/{id}/status', [TransitAdminController::class, 'updateRouteStatus'])
                 ->middleware('transit_admin:transit.edit_routes')
                 ->name('api.v1.admin.transit.routes.status');
+            Route::post('/routes/{id}/status', [TransitAdminController::class, 'updateRouteStatus'])
+                ->middleware(['transit_admin:transit.edit_routes', 'previous_client']);
             Route::put('/routes/{id}', [TransitAdminController::class, 'updateRoute'])
                 ->middleware('transit_admin:transit.edit_routes')
                 ->name('api.v1.admin.transit.routes.update');
@@ -434,6 +436,8 @@ Route::prefix('v1/admin')
             Route::put('/entities/{id}', [SyOfficialAdminController::class, 'updateEntity'])
                 ->middleware('syofficial_admin:syofficial.edit')
                 ->name('api.v1.admin.syofficial.entities.update');
+            Route::post('/entities/{id}', [SyOfficialAdminController::class, 'updateEntity'])
+                ->middleware(['syofficial_admin:syofficial.edit', 'previous_client']);
             Route::delete('/entities/{id}', [SyOfficialAdminController::class, 'destroyEntity'])
                 ->middleware('syofficial_admin:syofficial.delete')
                 ->name('api.v1.admin.syofficial.entities.destroy');
@@ -504,9 +508,13 @@ Route::prefix('v1/admin')
             Route::put('/entries/{id}', [PhonebookAdminController::class, 'updateEntry'])
                 ->middleware('phonebook_admin:phonebook.edit')
                 ->name('api.v1.admin.phonebook.entries.update');
+            Route::post('/entries/{id}', [PhonebookAdminController::class, 'updateEntry'])
+                ->middleware(['phonebook_admin:phonebook.edit', 'previous_client']);
             Route::patch('/entries/{id}/toggle', [PhonebookAdminController::class, 'toggleEntryActive'])
                 ->middleware('phonebook_admin:phonebook.toggle')
                 ->name('api.v1.admin.phonebook.entries.toggle');
+            Route::post('/entries/{id}/toggle', [PhonebookAdminController::class, 'toggleEntryActive'])
+                ->middleware(['phonebook_admin:phonebook.toggle', 'previous_client']);
             Route::delete('/entries/{id}', [PhonebookAdminController::class, 'destroyEntry'])
                 ->middleware('phonebook_admin:phonebook.delete')
                 ->name('api.v1.admin.phonebook.entries.destroy');
@@ -578,6 +586,9 @@ Route::prefix('v1/admin')
                 ->whereUuid('id')
                 ->middleware('polls_admin:polls.edit')
                 ->name('api.v1.admin.polls.candidate-groups.update');
+            Route::patch('/candidate-groups/{id}', [CandidateGroupController::class, 'update'])
+                ->whereUuid('id')
+                ->middleware(['polls_admin:polls.edit', 'previous_client']);
             Route::delete('/candidate-groups/{id}', [CandidateGroupController::class, 'destroy'])
                 ->whereUuid('id')
                 ->middleware('polls_admin:polls.delete')
@@ -630,6 +641,7 @@ Route::prefix('v1/admin')
                 Route::patch('/{id}/toggle', [CompassAdminController::class, 'toggleFigure'])
                     ->whereNumber('id')
                     ->name('api.v1.admin.compass.figures.toggle');
+                Route::post('/{id}/toggle', [CompassAdminController::class, 'toggleFigure'])->whereNumber('id')->middleware('previous_client');
             });
 
         Route::prefix('compass/personas')
@@ -648,6 +660,7 @@ Route::prefix('v1/admin')
                 Route::patch('/{id}/toggle', [CompassAdminController::class, 'togglePersona'])
                     ->whereNumber('id')
                     ->name('api.v1.admin.compass.personas.toggle');
+                Route::post('/{id}/toggle', [CompassAdminController::class, 'togglePersona'])->whereNumber('id')->middleware('previous_client');
             });
 
         // Users and permissions: account CRUD is superadmin-only; banning
@@ -689,6 +702,9 @@ Route::prefix('v1/admin')
             Route::delete('/{id}', [ApiTokenAdminController::class, 'destroy'])
                 ->whereNumber('id')
                 ->name('api.v1.admin.api-tokens.destroy');
+            Route::post('/revoke-all/{userId}', [ApiTokenAdminController::class, 'revokeAllForUser'])
+                ->whereNumber('userId')
+                ->middleware(['superadmin', 'previous_client']);
         });
 
         // The hosted-file manager (`assets.manage`, held by superadmins).

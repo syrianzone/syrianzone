@@ -2,11 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Exceptions\DomainActionException;
 use App\Http\Controllers\Concerns\ChecksTransitScope;
 use App\Http\Responses\Envelope;
 use App\Services\Transit\TransitImports;
 use App\Services\Transit\TransitRules;
 use App\Services\TransitKmlImportService;
+use App\Support\Auth\Actor;
 use App\Support\Permissions\PermissionCatalogue;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
@@ -103,7 +105,7 @@ class TransitImportController extends Controller
         ]);
 
         $geojson = $request->input('geojson');
-        $check = $this->validateGeoJsonGeometry($geojson);
+        $check = TransitRules::geoJsonProblem($geojson);
         if ($check !== null) {
             return response()->json(['message' => $check], 422);
         }
@@ -118,13 +120,14 @@ class TransitImportController extends Controller
         $mode = $validated['mode'] ?? 'draft';
 
         if ($mode === 'direct') {
-            return $this->publishDirect($validated, $geojson, $notes);
+            $this->ensureTransitCityAccess($request, $validated['city_id'], [PermissionCatalogue::TRANSIT_APPROVE]);
+
+            return $this->publishDirect(Actor::fromRequest($request), $validated, $geojson);
         }
 
         // As stored, with every column (route_id, rejection_reason) and not
         // only the attributes set here.
-        $draft = $this->imports->createDraft([
-            'user_id' => auth()->id(),
+        $draft = $this->imports->createDraft(Actor::fromRequest($request), [
             'city_id' => $validated['city_id'],
             'name_ar' => trim($validated['name_ar']),
             'name_en' => ! empty($validated['name_en']) ? trim($validated['name_en']) : null,
@@ -140,77 +143,15 @@ class TransitImportController extends Controller
     }
 
     /**
-     * Deep geometry check beyond the structural `in:` rule above: every
-     * coordinate must be a finite [lng, lat] pair in range, every line must
-     * have ≥2 vertices. Returns an Arabic error or null when valid.
-     */
-    private function validateGeoJsonGeometry(array $geojson): ?string
-    {
-        $vertexTotal = 0;
-
-        foreach ($geojson['features'] ?? [] as $feature) {
-            $geom = $feature['geometry'] ?? null;
-            $type = $geom['type'] ?? null;
-            $coords = $geom['coordinates'] ?? null;
-
-            if (! is_array($coords)) {
-                return 'إحداثيات غير صالحة في أحد المعالم';
-            }
-
-            if ($type === 'Point') {
-                if ($this->cleanPair($coords) === null) {
-                    return 'إحداثيات محطة غير صالحة — يجب أن تكون [خط طول, خط عرض] ضمن النطاقات';
-                }
-
-                continue;
-            }
-
-            $rings = $type === 'MultiLineString' ? $coords : [$coords];
-            foreach ($rings as $ring) {
-                if (! is_array($ring) || count($ring) < 2) {
-                    return 'خط المسار يجب أن يحتوي نقطتين على الأقل';
-                }
-                foreach ($ring as $pair) {
-                    if ($this->cleanPair($pair) === null) {
-                        return 'إحداثيات خط غير صالحة — يجب أن تكون [خط طول, خط عرض] ضمن النطاقات';
-                    }
-                    $vertexTotal++;
-                    if ($vertexTotal > TransitKmlImportService::MAX_VERTICES_PER_ROUTE) {
-                        return 'عدد نقاط الخط كبير جداً (الحد 5000 نقطة)';
-                    }
-                }
-            }
-        }
-
-        return null;
-    }
-
-    /** @return ?array{0:float, 1:float} */
-    private function cleanPair(mixed $pair): ?array
-    {
-        if (! is_array($pair) || count($pair) < 2 || ! is_numeric($pair[0]) || ! is_numeric($pair[1])) {
-            return null;
-        }
-        $lng = (float) $pair[0];
-        $lat = (float) $pair[1];
-        if (! is_finite($lng) || ! is_finite($lat)) {
-            return null;
-        }
-        if ($lng < -180 || $lng > 180 || $lat < -90 || $lat > 90 || ($lng === 0.0 && $lat === 0.0)) {
-            return null;
-        }
-
-        return [$lng, $lat];
-    }
-
-    /**
      * Immediate publish (trusted bulk path), through the same writes as a
      * draft approval's new-route branch.
      */
-    private function publishDirect(array $validated, array $geojson, ?string $notes)
+    private function publishDirect(Actor $actor, array $validated, array $geojson)
     {
         try {
-            $route = $this->imports->publishDirect($validated, $geojson, auth()->id());
+            $route = $this->imports->publishDirect($actor, $validated, $geojson);
+        } catch (DomainActionException $e) {
+            throw $e;
         } catch (\Exception $e) {
             report($e);
 

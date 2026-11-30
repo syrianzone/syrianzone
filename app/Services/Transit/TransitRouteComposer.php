@@ -2,9 +2,11 @@
 
 namespace App\Services\Transit;
 
+use App\Exceptions\ActionNotAllowed;
 use App\Exceptions\Transit\TransitActionException;
 use App\Models\Route;
 use App\Models\TransitRouteLog;
+use App\Support\Auth\Actor;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -23,7 +25,10 @@ use Illuminate\Support\Str;
  */
 class TransitRouteComposer
 {
-    public function __construct(private readonly TransitCache $cache) {}
+    public function __construct(
+        private readonly TransitCache $cache,
+        private readonly TransitPolicy $policy,
+    ) {}
 
     /**
      * Merge two routes of the same governorate into a new one, disapproving
@@ -31,10 +36,21 @@ class TransitRouteComposer
      *
      * @param  array{name_ar: string, name_en?: string|null, price?: int|null}  $input
      *
+     * @throws ActionNotAllowed<403> missing
+     * @throws TransitActionException<422> sameRoute
      * @throws TransitActionException<400> crossCity
      */
-    public function combine(Route $routeA, Route $routeB, array $input, ?int $actorId): CombineResult
+    public function combine(Actor $actor, Route $routeA, Route $routeB, array $input): CombineResult
     {
+        $this->policy->authorizeIn($actor, TransitPolicy::EDIT_ROUTES, $routeA->city_id, $routeB->city_id);
+        $actorId = $actor->id();
+
+        // A route combined with itself would be copied whole and then taken
+        // off the map.
+        if ((string) $routeA->id === (string) $routeB->id) {
+            throw TransitActionException::sameRoute();
+        }
+
         if ($routeA->city_id !== $routeB->city_id) {
             throw TransitActionException::crossCity('Routes must belong to the same city');
         }
@@ -91,10 +107,14 @@ class TransitRouteComposer
      *
      * @param  array{name_a_ar: string, name_a_en?: string|null, name_b_ar: string, name_b_en?: string|null}  $names
      *
+     * @throws ActionNotAllowed<403> missing
      * @throws TransitActionException<400> invalidSplitStop
      */
-    public function split(Route $route, string $splitStopId, array $names, ?int $actorId): SplitResult
+    public function split(Actor $actor, Route $route, string $splitStopId, array $names): SplitResult
     {
+        $this->policy->authorizeIn($actor, TransitPolicy::EDIT_ROUTES, $route->city_id);
+        $actorId = $actor->id();
+
         $cityId = $route->city_id;
         $cityName = $this->cityName($cityId, 'name_en') ?? 'transit';
 

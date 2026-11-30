@@ -1,5 +1,6 @@
 <?php
 
+use App\Support\Google\PlacesBudget;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
@@ -82,6 +83,78 @@ test('poi search never 500s when upstreams fail', function () {
     ]);
 
     $this->getJson('/api/v1/transit/pois?q='.urlencode('مقهى'))->assertOk()->assertJsonPath('data', []);
+});
+
+test('poi search does not send a photon outage to google, or cache it', function () {
+    config()->set('services.google_places.key', 'test-key');
+    Http::fake([
+        'photon.komoot.io*' => Http::sequence()
+            ->push(null, 500)
+            ->push(['features' => [
+                photonFeature('مطعم أ', 'restaurant', 36.28, 33.52),
+                photonFeature('مطعم ب', 'restaurant', 36.27, 33.53),
+                photonFeature('مطعم ج', 'restaurant', 36.26, 33.54),
+            ]], 200),
+        'places.googleapis.com*' => Http::response(['places' => []], 200),
+    ]);
+
+    $this->getJson('/api/v1/transit/pois?q='.urlencode('بيت ورد'))->assertOk()->assertJsonPath('data', []);
+    Http::assertNotSent(fn ($request) => str_contains((string) $request->url(), 'places.googleapis.com'));
+
+    // Photon is back: the empty answer was not kept.
+    $this->getJson('/api/v1/transit/pois?q='.urlencode('بيت ورد'))->assertOk()->assertJsonCount(3, 'data');
+});
+
+test('poi search stops calling google once the site-wide budget is spent', function () {
+    config()->set('services.google_places.key', 'test-key');
+    config()->set('services.google_places.budget_per_minute', 2);
+    Http::fake([
+        'photon.komoot.io*' => Http::response(['features' => []], 200),
+        'places.googleapis.com*' => Http::response(['places' => []], 200),
+    ]);
+
+    foreach (['بيت ورد ١', 'بيت ورد ٢', 'بيت ورد ٣', 'بيت ورد ٤'] as $query) {
+        $this->getJson('/api/v1/transit/pois?q='.urlencode($query))->assertOk()->assertJsonPath('data', []);
+    }
+
+    Http::assertSentCount(4 + 2);
+});
+
+test('a result google could not top up is kept only briefly', function () {
+    config()->set('services.google_places.key', 'test-key');
+    Http::fake([
+        'photon.komoot.io*' => Http::response(['features' => []], 200),
+        'places.googleapis.com*' => Http::sequence()
+            ->push(null, 500)
+            ->push(['places' => [[
+                'displayName' => ['text' => 'بيت ورد'],
+                'location' => ['latitude' => 33.511, 'longitude' => 36.291],
+            ]]], 200),
+    ]);
+
+    $this->getJson('/api/v1/transit/pois?q='.urlencode('بيت ورد'))->assertOk()->assertJsonPath('data', []);
+
+    // Inside the short window the degraded answer stands...
+    $this->travel(5)->minutes();
+    $this->getJson('/api/v1/transit/pois?q='.urlencode('بيت ورد'))->assertOk()->assertJsonPath('data', []);
+
+    // ...and after it Google is asked again, not a day later.
+    $this->travel(6)->minutes();
+    $this->getJson('/api/v1/transit/pois?q='.urlencode('بيت ورد'))->assertOk()->assertJsonPath('data.0.name', 'بيت ورد');
+});
+
+test('the places budget counts per minute and per day, and refuses past either', function () {
+    config()->set('services.google_places.budget_per_minute', 2);
+    config()->set('services.google_places.budget_per_day', 3);
+    $budget = app(PlacesBudget::class);
+
+    expect([$budget->allow(), $budget->allow(), $budget->allow()])->toBe([true, true, false]);
+
+    $this->travel(1)->minutes();
+    expect([$budget->allow(), $budget->allow()])->toBe([true, false]);
+
+    $this->travel(1)->days();
+    expect($budget->allow())->toBeTrue();
 });
 
 test('poi search never 500s when photon is unreachable', function () {

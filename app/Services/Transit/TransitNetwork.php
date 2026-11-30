@@ -56,8 +56,19 @@ class TransitNetwork
                 json_decode($r->geojson, true),
             ));
 
+            // A stop only unpublished routes serve is as hidden as they are.
+            // One no route serves at all stays, as it always has.
             $stops = DB::table('stops')
                 ->whereIn('city_id', $cityIds)
+                ->where(fn ($q) => $q
+                    ->whereExists(fn ($served) => $served->select(DB::raw(1))
+                        ->from('route_stop')
+                        ->join('routes', 'route_stop.route_id', '=', 'routes.id')
+                        ->whereColumn('route_stop.stop_id', 'stops.id')
+                        ->where('routes.status', 'published'))
+                    ->orWhereNotExists(fn ($linked) => $linked->select(DB::raw(1))
+                        ->from('route_stop')
+                        ->whereColumn('route_stop.stop_id', 'stops.id')))
                 ->select('id', 'name_ar', DB::raw('ST_AsGeoJSON(geometry) as geojson'))
                 ->get();
 

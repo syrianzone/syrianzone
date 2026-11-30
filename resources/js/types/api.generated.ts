@@ -8967,7 +8967,9 @@ export interface operations {
     };
     "v1.search.global": {
         parameters: {
-            query?: never;
+            query?: {
+                q?: string | null;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -9027,6 +9029,7 @@ export interface operations {
                     };
                 };
             };
+            422: components["responses"]["ValidationException"];
             /** @description Too many requests */
             429: {
                 headers: {
@@ -23050,8 +23053,8 @@ export interface operations {
     "v1.transit.search": {
         parameters: {
             query?: {
-                q?: string;
-                city_id?: string;
+                q?: string | null;
+                city_id?: string | null;
             };
             header?: never;
             path?: never;
@@ -23091,6 +23094,7 @@ export interface operations {
                     };
                 };
             };
+            422: components["responses"]["ValidationException"];
             /** @description Too many requests */
             429: {
                 headers: {
@@ -23120,7 +23124,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        data: components["schemas"]["RouteDraft"][];
+                        data: (components["schemas"]["RouteDraft"] | string)[];
                     };
                 };
             };
@@ -23870,6 +23874,18 @@ export interface operations {
                 };
             };
             401: components["responses"]["AuthenticationException"];
+            /** @description Refused by a rule of the module */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                    };
+                };
+            };
             422: components["responses"]["ValidationException"];
             /** @description Too many requests */
             429: {
@@ -24099,7 +24115,11 @@ export interface operations {
                 };
             };
             401: components["responses"]["AuthenticationException"];
-            /** @description An error */
+            /**
+             * @description An error
+             *
+             *     Refused by a rule of the module
+             */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -24110,6 +24130,9 @@ export interface operations {
                          * @description Error overview.
                          * @example لا تملك صلاحية تنفيذ هذا الإجراء
                          */
+                        message: string;
+                    } | {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -24152,7 +24175,11 @@ export interface operations {
                 };
             };
             401: components["responses"]["AuthenticationException"];
-            /** @description An error */
+            /**
+             * @description An error
+             *
+             *     Refused by a rule of the module
+             */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -24164,11 +24191,18 @@ export interface operations {
                          * @example لا تملك صلاحية تنفيذ هذا الإجراء
                          */
                         message: string;
+                    } | {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
                     };
                 };
             };
             404: components["responses"]["ModelNotFoundException"];
-            /** @description An error */
+            /**
+             * @description An error
+             *
+             *     Refused by a rule of the module
+             */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -24179,6 +24213,9 @@ export interface operations {
                          * @description Error overview.
                          * @example لا يمكن سحب إلا المسودة التي ما زالت قيد المراجعة.
                          */
+                        message: string;
+                    } | {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };

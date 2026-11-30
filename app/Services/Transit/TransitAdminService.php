@@ -12,6 +12,7 @@ use App\Support\Auth\Actor;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
 /**
@@ -40,6 +41,15 @@ use Illuminate\Support\Str;
  */
 class TransitAdminService
 {
+    /**
+     * Above these stored sizes a draft is listed without its geometry. Twice
+     * what a new submission may be (TransitRules), since the database stores
+     * JSON less compactly than it arrives.
+     */
+    private const LISTED_GEOJSON_BYTES = 2 * TransitRules::MAX_GEOJSON_BYTES;
+
+    private const LISTED_NOTES_BYTES = 40000;
+
     public function __construct(
         private readonly TransitCache $cache,
         private readonly TransitPolicy $policy,
@@ -55,18 +65,51 @@ class TransitAdminService
      * collection it runs after the limit, so "the pending drafts" silently
      * becomes "the pending ones among the newest N of any status".
      *
+     * A draft stored before the size rules existed can be megabytes. Such a
+     * row is listed without its geometry (`geojson` null) and with its notes
+     * cut short, so a few of them cannot make the queue too large to open; a
+     * reviewer can still see it is there and reject it.
+     *
      * @param  array<int, string>|null  $allowedCities  Null means unrestricted.
      * @param  string|null  $status  Null means every status.
      * @return Collection<int, RouteDraft>
      */
     public function drafts(?array $allowedCities = null, int $limit = 500, ?string $status = null)
     {
-        return RouteDraft::with(['user:id,name', 'city:id,name_ar,name_en', 'linkedRoute:id,name_ar,name_en'])
+        // The database measures the rows, so an oversized one is never loaded.
+        $page = RouteDraft::query()
             ->when($allowedCities !== null, fn ($q) => $q->whereIn('city_id', $allowedCities))
             ->when($status !== null, fn ($q) => $q->where('status', $status))
             ->orderBy('created_at', 'desc')
             ->limit($limit)
+            ->toBase()
+            ->selectRaw(
+                'id, (LENGTH(CAST(geojson AS TEXT)) > ? OR COALESCE(LENGTH(notes), 0) > ?) as oversized',
+                [self::LISTED_GEOJSON_BYTES, self::LISTED_NOTES_BYTES],
+            )
             ->get();
+
+        $relations = ['user:id,name', 'city:id,name_ar,name_en', 'linkedRoute:id,name_ar,name_en'];
+        $oversized = $page->filter(fn ($row) => (bool) $row->oversized)->pluck('id')->all();
+
+        $drafts = RouteDraft::with($relations)->whereKey($page->pluck('id')->diff($oversized)->all())->get();
+
+        if ($oversized !== []) {
+            $columns = array_diff(Schema::getColumnListing('route_drafts'), ['geojson', 'notes']);
+
+            $drafts = $drafts->concat(
+                RouteDraft::with($relations)
+                    ->whereKey($oversized)
+                    ->select($columns)
+                    ->selectRaw('SUBSTR(notes, 1, 2000) as notes')
+                    ->get()
+                    ->each(fn (RouteDraft $draft) => $draft->setAttribute('geojson', null))
+            );
+        }
+
+        $order = $page->pluck('id')->flip();
+
+        return $drafts->sortBy(fn (RouteDraft $draft) => $order[$draft->id])->values();
     }
 
     /**
@@ -163,15 +206,22 @@ class TransitAdminService
         $this->policy->authorizeIn($actor, TransitPolicy::APPROVE, ...$this->draftCities($draft));
         $actorId = $actor->id();
 
-        if ($draft->status !== 'pending') {
-            throw TransitActionException::draftNotPending($draft->status, (int) $draft->id);
-        }
+        return DB::transaction(function () use ($draft, $colorIndex, $actorId) {
+            // Read under a row lock, not from the model the caller loaded: two
+            // approvals of one draft (a double click) would otherwise both see
+            // it pending and publish two routes.
+            $status = RouteDraft::whereKey($draft->id)->lockForUpdate()->value('status') ?? $draft->status;
 
-        $resolvedColor = $colorIndex ?? $draft->color_index;
+            if ($status !== 'pending') {
+                throw TransitActionException::draftNotPending($status, (int) $draft->id);
+            }
 
-        return $draft->route_id
-            ? $this->approveLinkedDraft($draft, $resolvedColor, $actorId)
-            : $this->approveNewDraft($draft, $resolvedColor, $actorId);
+            $resolvedColor = $colorIndex ?? $draft->color_index;
+
+            return $draft->route_id
+                ? $this->approveLinkedDraft($draft, $resolvedColor, $actorId)
+                : $this->approveNewDraft($draft, $resolvedColor, $actorId);
+        });
     }
 
     /**
@@ -184,6 +234,9 @@ class TransitAdminService
      * approving has to put it back — otherwise accepting an edit would leave the
      * route permanently offline. rejectDraft() does the same restoration; both
      * paths must, or the route vanishes depending only on which button was hit.
+     *
+     * Only 'disapproved' is put back. A route an admin hid stays hidden: the
+     * edit is applied to it, and showing it again is the admin's call.
      */
     protected function approveLinkedDraft(RouteDraft $draft, ?int $colorIndex, ?int $actorId): Route
     {
@@ -192,7 +245,10 @@ class TransitAdminService
 
             $route->name_ar = $draft->name_ar;
             $route->name_en = $draft->name_en;
-            $route->price_new = $draft->price;
+            // A suggestion that says nothing about the fare keeps the fare.
+            if ($draft->price !== null) {
+                $route->price_new = $draft->price;
+            }
 
             if ($colorIndex !== null) {
                 $route->color_index = (int) $colorIndex;
@@ -200,7 +256,9 @@ class TransitAdminService
 
             // Republish: the submitter took it offline, and this is the moment
             // the reviewed data is allowed to go live.
-            $route->status = 'published';
+            if ($route->status === 'disapproved') {
+                $route->status = 'published';
+            }
             $route->save();
 
             $this->replaceGeometryFromDraft($route, $draft);

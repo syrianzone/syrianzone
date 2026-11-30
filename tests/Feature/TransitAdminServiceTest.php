@@ -327,9 +327,9 @@ it('refuses an end-stop split without leaving a transaction open', function () {
 
     try {
         // s3 is the last stop, so this is refused.
-        app(TransitRouteComposer::class)->split($route, 's3', [
+        app(TransitRouteComposer::class)->split(Actor::system($this->actor), $route, 's3', [
             'name_a_ar' => 'أ', 'name_b_ar' => 'ب',
-        ], $this->actor->id);
+        ]);
 
         $this->fail('Expected the split to be refused.');
     } catch (TransitActionException $e) {

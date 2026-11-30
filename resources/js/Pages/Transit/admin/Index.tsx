@@ -818,6 +818,7 @@ function TransitAdminPageContent() {
               cities={visibleCities}
               canReview={can('transit.review_drafts')}
               canEdit={can('transit.edit_routes')}
+              canApprove={can('transit.approve')}
               showToast={showToast}
               onPreview={(geojson, colorIdx, city) => {
                 setImportPreviewGeoJson(geojson)

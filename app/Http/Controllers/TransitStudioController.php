@@ -68,7 +68,7 @@ class TransitStudioController extends Controller
             }
         }
 
-        $geojson = $this->normalizeGeoJson($request->input('geojson'));
+        $geojson = $this->checkedGeoJson($request->input('geojson'));
 
         $draft = $this->drafts->create([
             'user_id' => $user?->id,
@@ -114,6 +114,12 @@ class TransitStudioController extends Controller
 
         $route = $this->drafts->findRouteOrFail($routeId);
 
+        // A route off the public map is as unknown to a contributor here as it
+        // is there. Editors of its governorate still open it to fix it.
+        if ($route->status !== 'published' && ! $this->mayWithdrawLiveRoute($request->user(), $route->city_id)) {
+            abort(404, 'الخط غير موجود.');
+        }
+
         $this->ensureStudioTransitCityAccess($request, $route->city_id);
 
         $features = $presenter->editableFeatures($route);
@@ -154,11 +160,14 @@ class TransitStudioController extends Controller
             abort(403, 'لا تملك صلاحية تنفيذ هذا الإجراء');
         }
 
+        $this->drafts->ensureOpenTo($user, $draft, $this->mayWithdrawLiveRoute($user, $draft->city_id));
+
         $validated = $request->validate(TransitRules::studioDraftUpdate());
 
         $updateData = [];
         if ($request->has('city_id')) {
             $this->ensureStudioTransitCityAccess($request, $validated['city_id']);
+            $this->drafts->ensureCityKept($draft, $validated['city_id']);
             $updateData['city_id'] = $validated['city_id'];
         }
         if ($request->has('name_ar')) {
@@ -177,7 +186,7 @@ class TransitStudioController extends Controller
             $updateData['notes'] = $validated['notes'];
         }
         if ($request->has('geojson')) {
-            $updateData['geojson'] = $this->normalizeGeoJson($request->input('geojson'));
+            $updateData['geojson'] = $this->checkedGeoJson($request->input('geojson'));
         }
 
         // Any edit submission is a resubmission for review: the draft always goes
@@ -204,6 +213,22 @@ class TransitStudioController extends Controller
     private function draftResponse(RouteDraft $draft, int $status = 200): JsonResponse
     {
         return Envelope::make($draft, $status);
+    }
+
+    /**
+     * The submitted GeoJSON, normalized, or a 422 naming what is wrong with
+     * its geometry.
+     */
+    private function checkedGeoJson(mixed $geojson): mixed
+    {
+        $geojson = $this->normalizeGeoJson($geojson);
+
+        $problem = is_array($geojson) ? TransitRules::geoJsonProblem($geojson) : null;
+        if ($problem !== null) {
+            abort(422, $problem);
+        }
+
+        return $geojson;
     }
 
     /**
@@ -274,6 +299,8 @@ class TransitStudioController extends Controller
         if (! $this->canEditDraft($request, $draft)) {
             abort(403, 'لا تملك صلاحية تنفيذ هذا الإجراء');
         }
+
+        $this->drafts->ensureOpenTo($request->user(), $draft, $this->mayWithdrawLiveRoute($request->user(), $draft->city_id));
 
         if ($draft->status !== 'pending') {
             abort(422, 'لا يمكن سحب إلا المسودة التي ما زالت قيد المراجعة.');

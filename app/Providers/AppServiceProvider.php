@@ -141,8 +141,15 @@ class AppServiceProvider extends ServiceProvider
                     ->response($response);
             }
 
-            return Limit::perMinute(5)->by('ip:'.$request->ip())
-                ->response($response);
+            // Anonymous drafts are stored and reviewed by people: a day's
+            // ceiling per address, roomy enough for a shared NAT, keeps one
+            // address from filling the review queue.
+            return [
+                Limit::perMinute(5)->by('ip:'.$request->ip())
+                    ->response($response),
+                Limit::perDay(100)->by('studio-day:ip:'.$request->ip())
+                    ->response($response),
+            ];
         });
 
         // Agent/MCP traffic. Keyed by API token so one runaway agent cannot

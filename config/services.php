@@ -40,6 +40,10 @@ return [
 
     'google_places' => [
         'key' => env('GOOGLE_PLACES_API_KEY'),
+        // Site-wide ceiling on paid calls, shared by every endpoint that
+        // reaches Google (App\Support\Google\PlacesBudget).
+        'budget_per_minute' => (int) env('GOOGLE_PLACES_BUDGET_PER_MINUTE', 20),
+        'budget_per_day' => (int) env('GOOGLE_PLACES_BUDGET_PER_DAY', 1000),
     ],
 
     'openweather' => [

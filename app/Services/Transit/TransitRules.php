@@ -2,6 +2,7 @@
 
 namespace App\Services\Transit;
 
+use App\Services\TransitKmlImportService;
 use App\Support\Facts;
 use App\Support\RejectionReason;
 
@@ -32,6 +33,18 @@ final class TransitRules
         'disapproved' => 'ملغى (مرفوض)',
         'hidden' => 'مخفي',
     ];
+
+    /** Keys one feature's `properties` may carry; the studio and imports send one. */
+    public const MAX_FEATURE_PROPERTIES = 20;
+
+    /** Encoded size of one feature's `properties`, in bytes. */
+    public const MAX_FEATURE_PROPERTIES_BYTES = 2048;
+
+    /**
+     * Encoded size of a whole submitted route, in bytes: about twice what the
+     * vertex and feature ceilings allow a real route to reach.
+     */
+    public const MAX_GEOJSON_BYTES = 512 * 1024;
 
     public static function colorIndexMax(): int
     {
@@ -129,7 +142,7 @@ final class TransitRules
     {
         return [
             'route_a_id' => 'required|string|exists:routes,id',
-            'route_b_id' => 'required|string|exists:routes,id',
+            'route_b_id' => 'required|string|different:route_a_id|exists:routes,id',
             'name_ar' => 'required|string|max:255',
             'name_en' => 'nullable|string|max:255',
             'price' => 'nullable|integer',
@@ -200,9 +213,9 @@ final class TransitRules
             'city_id' => 'required|exists:cities,id',
             'name_ar' => 'required|string|max:255',
             'name_en' => 'nullable|string|max:255',
-            'price' => 'nullable|integer',
+            'price' => 'nullable|integer|min:0|max:1000000',
             'color_index' => self::colorIndex(),
-            'notes' => 'nullable|string',
+            'notes' => 'nullable|string|max:5000',
             'route_id' => 'nullable|exists:routes,id',
         ] + self::routeGeoJson();
     }
@@ -218,9 +231,9 @@ final class TransitRules
             'city_id' => 'sometimes|exists:cities,id',
             'name_ar' => 'sometimes|string|max:255',
             'name_en' => 'nullable|string|max:255',
-            'price' => 'nullable|integer',
+            'price' => 'nullable|integer|min:0|max:1000000',
             'color_index' => self::colorIndex(),
-            'notes' => 'nullable|string',
+            'notes' => 'nullable|string|max:5000',
         ] + self::routeGeoJson(sometimes: true);
     }
 
@@ -233,9 +246,23 @@ final class TransitRules
     public static function nearbyStops(): array
     {
         return [
-            'lat' => 'required|numeric',
-            'lng' => 'required|numeric',
+            'lat' => 'required|numeric|between:-90,90',
+            'lng' => 'required|numeric|between:-180,180',
             'radius' => 'nullable|numeric|min:1|max:'.Facts::transit()['nearby_stops_radius_max_m'],
+        ];
+    }
+
+    /**
+     * The route and stop search: an optional query (the search box sends from
+     * the first character), optionally within one city.
+     *
+     * @return array<string, string>
+     */
+    public static function search(): array
+    {
+        return [
+            'q' => 'nullable|string|max:100',
+            'city_id' => 'nullable|string|max:64',
         ];
     }
 
@@ -382,7 +409,82 @@ final class TransitRules
             'geojson.features.*.geometry.type' => $required.'string|in:LineString,MultiLineString,Point',
             'geojson.features.*.geometry.coordinates' => $required.'array|min:1',
             // GeoJSON: an object of the author's own keys, or null.
-            'geojson.features.*.properties' => 'sometimes|nullable|array',
+            'geojson.features.*.properties' => 'sometimes|nullable|array|max:'.self::MAX_FEATURE_PROPERTIES,
         ];
+    }
+
+    /**
+     * What is wrong with a submitted route's geometry, in Arabic, or null.
+     *
+     * The rules above only check structure. This walks the coordinates: every
+     * one a finite `[lng, lat]` pair in range, every line at least two
+     * vertices and the whole route within the vertex ceiling, so nothing that
+     * the spatial insert would refuse at approval is stored, and no draft is
+     * larger than a real route can be.
+     *
+     * @param  array<string, mixed>  $geojson
+     */
+    public static function geoJsonProblem(array $geojson): ?string
+    {
+        // Checked first: it also bounds every key the walk below does not read.
+        if (strlen((string) json_encode($geojson)) > self::MAX_GEOJSON_BYTES) {
+            return 'بيانات المسار أكبر من الحجم المسموح';
+        }
+
+        $vertexTotal = 0;
+
+        foreach ($geojson['features'] ?? [] as $feature) {
+            $geom = $feature['geometry'] ?? null;
+            $type = $geom['type'] ?? null;
+            $coords = $geom['coordinates'] ?? null;
+
+            if (! is_array($coords)) {
+                return 'إحداثيات غير صالحة في أحد المعالم';
+            }
+
+            $properties = $feature['properties'] ?? null;
+            if ($properties !== null && strlen((string) json_encode($properties)) > self::MAX_FEATURE_PROPERTIES_BYTES) {
+                return 'خصائص أحد المعالم أكبر من المسموح';
+            }
+
+            if ($type === 'Point') {
+                if (! self::isCoordinatePair($coords)) {
+                    return 'إحداثيات محطة غير صالحة — يجب أن تكون [خط طول, خط عرض] ضمن النطاقات';
+                }
+
+                continue;
+            }
+
+            $rings = $type === 'MultiLineString' ? $coords : [$coords];
+            foreach ($rings as $ring) {
+                if (! is_array($ring) || count($ring) < 2) {
+                    return 'خط المسار يجب أن يحتوي نقطتين على الأقل';
+                }
+                foreach ($ring as $pair) {
+                    if (! self::isCoordinatePair($pair)) {
+                        return 'إحداثيات خط غير صالحة — يجب أن تكون [خط طول, خط عرض] ضمن النطاقات';
+                    }
+                    $vertexTotal++;
+                    if ($vertexTotal > TransitKmlImportService::MAX_VERTICES_PER_ROUTE) {
+                        return 'عدد نقاط الخط كبير جداً (الحد 5000 نقطة)';
+                    }
+                }
+            }
+        }
+
+        return null;
+    }
+
+    private static function isCoordinatePair(mixed $pair): bool
+    {
+        if (! is_array($pair) || count($pair) < 2 || ! is_numeric($pair[0] ?? null) || ! is_numeric($pair[1] ?? null)) {
+            return false;
+        }
+        $lng = (float) $pair[0];
+        $lat = (float) $pair[1];
+
+        return is_finite($lng) && is_finite($lat)
+            && $lng >= -180 && $lng <= 180 && $lat >= -90 && $lat <= 90
+            && ! ($lng === 0.0 && $lat === 0.0);
     }
 }

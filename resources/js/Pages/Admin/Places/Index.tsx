@@ -41,8 +41,14 @@ const STATUS_OPTIONS: { value: StatusFilter; label: string }[] = [
   { value: 'all', label: 'الكل' },
 ];
 
+function initialTabFromUrl(): Tab {
+  if (typeof window === 'undefined') return 'places';
+  const param = new URLSearchParams(window.location.search).get('tab');
+  return TABS.includes(param as Tab) ? (param as Tab) : 'places';
+}
+
 export default function Index() {
-  const [tab, setTab] = useState<Tab>('places');
+  const [tab, setTab] = useState<Tab>(initialTabFromUrl);
   const tabs = useTabList({ ids: TABS, active: tab, onChange: setTab });
   const [status, setStatus] = useState<StatusFilter>('pending');
   const [page, setPage] = useState(1);

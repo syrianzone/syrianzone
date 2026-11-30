@@ -462,7 +462,7 @@ final class IncomingSuggestionsOverviewService
                     'submitter_name' => $report->user?->name ?? 'مستخدم محذوف',
                     'created_at' => $report->created_at?->toIso8601String(),
                     'section_admin_url' => '/admin/places',
-                    'item_admin_url' => '/admin/places',
+                    'item_admin_url' => '/admin/places?tab=reports',
                     'action_meta' => [
                         'report_reason' => $report->reason,
                         'place_status' => $report->place?->status ?? 'approved',
@@ -493,7 +493,7 @@ final class IncomingSuggestionsOverviewService
                     'submitter_name' => $edit->user?->name ?? 'مستخدم محذوف',
                     'created_at' => $edit->created_at?->toIso8601String(),
                     'section_admin_url' => '/admin/places',
-                    'item_admin_url' => '/admin/places',
+                    'item_admin_url' => '/admin/places?tab=edits',
                     'action_meta' => [
                         'place_id' => $edit->place_id,
                     ],

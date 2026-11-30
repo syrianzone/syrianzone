@@ -102,7 +102,7 @@ final class PlaceEditSuggestionService
             throw ActionNotAllowed::missing(PermissionCatalogue::PLACES_EDIT);
         }
 
-        return DB::transaction(function () use ($actor, $id, $note): PlaceEditSuggestion {
+        $approved = DB::transaction(function () use ($actor, $id, $note): PlaceEditSuggestion {
             $suggestion = PlaceEditSuggestion::query()
                 ->with('place')
                 ->whereKey($id)
@@ -147,6 +147,10 @@ final class PlaceEditSuggestionService
 
             return $suggestion->fresh(['user:id,name', 'reviewer:id,name', 'place']) ?? $suggestion;
         });
+
+        PlaceModerationService::forgetMapCache();
+
+        return $approved;
     }
 
     /**

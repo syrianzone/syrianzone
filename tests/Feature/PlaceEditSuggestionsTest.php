@@ -77,11 +77,12 @@ it('submits structured place edits, shows them in admin and inbox, and applies t
         ->assertCreated()
         ->json('data.id');
 
-    // Unified inbox reflects pending place edits
+    // Unified inbox reflects pending place edits and links directly to the edits tab
     $this->actingAs($reviewerOnly)
         ->getJson('/api/v1/admin/suggestions/overview')
         ->assertOk()
-        ->assertJsonPath('data.total_pending', 2);
+        ->assertJsonPath('data.total_pending', 2)
+        ->assertJsonPath('data.items.0.item_admin_url', '/admin/places?tab=edits');
 
     // Admin queue lists both pending suggestions
     $listRes = $this->actingAs($reviewerOnly)
@@ -103,7 +104,12 @@ it('submits structured place edits, shows them in admin and inbox, and applies t
         ->assertJsonPath('data.status', 'rejected');
     assertMatchesContract($rejectRes, 'POST', '/v1/admin/place-edit-suggestions/{id}/reject');
 
-    // Editor approves the first edit -> Place row is updated in-place
+    // Prime the public map GeoJSON cache before approval
+    $this->getJson('/api/v1/places/map')
+        ->assertOk()
+        ->assertJsonPath('features.0.properties.name', 'مقهى النوفرة');
+
+    // Editor approves the first edit -> Place row is updated in-place and map cache is flushed
     $approveRes = $this->actingAs($editor)
         ->postJson("/api/v1/admin/place-edit-suggestions/{$editId}/approve", [
             'resolution_note' => 'تم التحقق والتطبيق.',
@@ -118,6 +124,11 @@ it('submits structured place edits, shows them in admin and inbox, and applies t
         ->and($place->description)->toBe('أقدم مقهى تراثي في دمشق القديمة بجانب الباب الشرقي للجامع الأموي.')
         ->and((float) $place->lat)->toBe(33.512)
         ->and((float) $place->lng)->toBe(36.3085);
+
+    $this->getJson('/api/v1/places/map')
+        ->assertOk()
+        ->assertJsonPath('features.0.properties.name', 'مقهى النوفرة التاريخي')
+        ->assertJsonPath('features.0.properties.category', 'historical');
 
     // Approving an already-handled suggestion returns 409
     $this->actingAs($editor)

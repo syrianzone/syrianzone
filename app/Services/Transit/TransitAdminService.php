@@ -2,6 +2,7 @@
 
 namespace App\Services\Transit;
 
+use App\Exceptions\ActionNotAllowed;
 use App\Exceptions\Transit\TransitActionException;
 use App\Models\Route;
 use App\Models\RouteDraft;
@@ -118,7 +119,8 @@ class TransitAdminService
      *
      * A contributor's colour survives when the reviewer does not re-pick one.
      *
-     * @throws TransitActionException when the draft is no longer pending
+     * @throws ActionNotAllowed<403> missing
+     * @throws TransitActionException<400> draftNotPending
      */
     public function approveDraft(Actor $actor, RouteDraft $draft, ?int $colorIndex): Route
     {
@@ -223,7 +225,8 @@ class TransitAdminService
      * the same reason approveLinkedDraft() republishes it: the withdrawal was
      * temporary and the review is now over.
      *
-     * @throws TransitActionException when the draft is no longer pending
+     * @throws ActionNotAllowed<403> missing
+     * @throws TransitActionException<400> draftNotPending
      */
     public function rejectDraft(Actor $actor, RouteDraft $draft, ?string $reason): RouteDraft
     {
@@ -255,6 +258,8 @@ class TransitAdminService
      * off the map on behalf of this exact draft. A route an admin disapproved
      * for its own reasons, or one another pending edit withdrew, stays off the
      * map, or ending one suggestion's review could republish it.
+     *
+     * @throws ActionNotAllowed<403> missing
      */
     public function restoreLinkedRoute(Actor $actor, RouteDraft $draft): void
     {
@@ -289,7 +294,8 @@ class TransitAdminService
     /**
      * @param  'published'|'disapproved'|'hidden'  $status
      *
-     * @throws TransitActionException when the route already has that status
+     * @throws ActionNotAllowed<403> missing
+     * @throws TransitActionException<400> statusUnchanged
      */
     public function setRouteStatus(Actor $actor, Route $route, string $status): Route
     {
@@ -325,7 +331,8 @@ class TransitAdminService
      *
      * @param  array<string, mixed>  $data
      *
-     * @throws TransitActionException when $data carries nothing recognisable
+     * @throws ActionNotAllowed<403> missing
+     * @throws TransitActionException<422> noChanges
      */
     public function updateRoute(Actor $actor, Route $route, array $data): Route
     {
@@ -359,7 +366,8 @@ class TransitAdminService
      * copied, because the other route's copy must keep its original city. This
      * is the one spatial read in this service.
      *
-     * @throws TransitActionException when the route is already in that city
+     * @throws ActionNotAllowed<403> missing
+     * @throws TransitActionException<400> sameCity
      */
     public function moveRoute(Actor $actor, Route $route, string $targetCityId): Route
     {
@@ -433,6 +441,8 @@ class TransitAdminService
      * belonging to no route at all.
      *
      * @return int Number of orphaned stops removed.
+     *
+     * @throws ActionNotAllowed<403> missing
      */
     public function destroyRoute(Actor $actor, Route $route): int
     {

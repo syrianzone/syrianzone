@@ -154,6 +154,9 @@ class SyOfficialDirectoryService
         return OfficialEntity::with('category')->orderBy('order_column')->get();
     }
 
+    /**
+     * @throws DirectoryActionException<404> notFound
+     */
     public function findCategory(string $id): OfficialCategory
     {
         $category = OfficialCategory::find($id);
@@ -165,6 +168,9 @@ class SyOfficialDirectoryService
         return $category;
     }
 
+    /**
+     * @throws DirectoryActionException<404> notFound
+     */
     public function findEntity(string $id): OfficialEntity
     {
         $entity = OfficialEntity::with('category')->find($id);
@@ -178,6 +184,8 @@ class SyOfficialDirectoryService
 
     /**
      * @param  array<string, mixed>  $attributes
+     *
+     * @throws DirectoryActionException<422> idRequired, idTaken
      */
     public function createCategory(array $attributes): OfficialCategory
     {
@@ -195,6 +203,8 @@ class SyOfficialDirectoryService
 
     /**
      * @param  array<string, mixed>  $attributes
+     *
+     * @throws DirectoryActionException<404> notFound
      */
     public function updateCategory(string $id, array $attributes): OfficialCategory
     {
@@ -207,6 +217,9 @@ class SyOfficialDirectoryService
         return $category;
     }
 
+    /**
+     * @throws DirectoryActionException<404> notFound
+     */
     public function setCategoryActive(string $id, bool $isActive): OfficialCategory
     {
         return $this->updateCategory($id, ['is_active' => $isActive]);
@@ -215,6 +228,8 @@ class SyOfficialDirectoryService
     /**
      * Hard delete. The entities in this category go with it via the foreign
      * key's ON DELETE CASCADE, so report the count before calling.
+     *
+     * @throws DirectoryActionException<404> notFound
      */
     public function deleteCategory(string $id): int
     {
@@ -232,6 +247,9 @@ class SyOfficialDirectoryService
     /**
      * @param  array<string, mixed>  $attributes
      * @param  array<string, string>  $socials  Platform key => URL.
+     *
+     * @throws DirectoryActionException<404> categoryNotFound
+     * @throws DirectoryActionException<422> idRequired, idTaken, socialsNotKeyed
      */
     public function createEntity(array $attributes, array $socials = [], ?UploadedFile $image = null): OfficialEntity
     {
@@ -277,6 +295,9 @@ class SyOfficialDirectoryService
     /**
      * @param  array<string, mixed>  $attributes
      * @param  array<string, string>|null  $socials  Null leaves the existing map alone.
+     *
+     * @throws DirectoryActionException<404> categoryNotFound, notFound
+     * @throws DirectoryActionException<422> socialsNotKeyed
      */
     public function updateEntity(string $id, array $attributes, ?array $socials = null, ?UploadedFile $image = null): OfficialEntity
     {
@@ -333,6 +354,9 @@ class SyOfficialDirectoryService
         return $this->images->storeSquareWebpFromBytes($bytes, self::IMAGE_DIR, $entityId);
     }
 
+    /**
+     * @throws DirectoryActionException<404> notFound
+     */
     public function setEntityActive(string $id, bool $isActive): OfficialEntity
     {
         $entity = $this->findEntity($id);
@@ -345,6 +369,9 @@ class SyOfficialDirectoryService
         return $entity;
     }
 
+    /**
+     * @throws DirectoryActionException<404> notFound
+     */
     public function deleteEntity(string $id): void
     {
         $this->findEntity($id)->delete();

@@ -2,6 +2,7 @@
 
 namespace App\Services\Promises;
 
+use App\Exceptions\ActionNotAllowed;
 use App\Exceptions\Promises\PromiseActionException;
 use App\Models\Promise;
 use App\Models\PromiseReport;
@@ -27,6 +28,12 @@ class PromiseSubmissionService
      * person, who is created `pending` and reviewed with the promise.
      *
      * @param  array<string, mixed>  $data  validated input
+     *
+     * @throws ActionNotAllowed<403> missing
+     * @throws PromiseActionException<403> banned
+     * @throws PromiseActionException<404> notFound
+     * @throws PromiseActionException<409> sameStatus
+     * @throws PromiseActionException<422> badRestatement, badSpeakerRef, dateOutOfOrder, sourceRequired, speakerNotApproved, statementAfterLog
      */
     public function suggest(User $user, array $data): Promise
     {
@@ -78,6 +85,9 @@ class PromiseSubmissionService
 
     /**
      * @param  array{kind: string, body: string, source_url?: string|null}  $data
+     *
+     * @throws PromiseActionException<403> banned
+     * @throws PromiseActionException<404> notFound
      */
     public function report(User $user, Promise $promise, array $data): PromiseReport
     {

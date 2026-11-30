@@ -35,6 +35,9 @@ class PromiseVoteService
 
     /**
      * @return array{yes: int, no: int}
+     *
+     * @throws PromiseActionException<409> votingClosed
+     * @throws PromiseActionException<422> missingVoter
      */
     public function cast(Promise $promise, bool $believes, ?User $user, ?string $deviceId, ?string $ip): array
     {

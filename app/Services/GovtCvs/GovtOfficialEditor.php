@@ -2,6 +2,7 @@
 
 namespace App\Services\GovtCvs;
 
+use App\Exceptions\ActionNotAllowed;
 use App\Exceptions\GovtCvActionException;
 use App\Models\GovtCvEntry;
 use App\Models\GovtEvidenceLink;
@@ -26,6 +27,9 @@ final class GovtOfficialEditor
         private readonly GovtCvPolicy $policy,
     ) {}
 
+    /**
+     * @throws GovtCvActionException<404> notFound
+     */
     public function findOfficial(string $id): GovtOfficial
     {
         return GovtOfficial::find($id)
@@ -33,6 +37,9 @@ final class GovtOfficialEditor
             ?? throw GovtCvActionException::notFound();
     }
 
+    /**
+     * @throws GovtCvActionException<404> notFound
+     */
     public function findCvEntry(string $id, ?GovtOfficial $official = null): GovtCvEntry
     {
         $query = GovtCvEntry::query();
@@ -43,6 +50,9 @@ final class GovtOfficialEditor
         return $query->find($id) ?? throw GovtCvActionException::notFound('بند السيرة الذاتية');
     }
 
+    /**
+     * @throws GovtCvActionException<404> notFound
+     */
     public function findEvidenceLink(string $id, ?GovtOfficial $official = null): GovtEvidenceLink
     {
         $query = GovtEvidenceLink::query();
@@ -61,6 +71,10 @@ final class GovtOfficialEditor
      * and recomputes derived official summary fields.
      *
      * @param  array<string, mixed>  $data
+     *
+     * @throws ActionNotAllowed<403> missing
+     * @throws GovtCvActionException<404> notFound
+     * @throws GovtCvActionException<409> slugTaken, staleEdit
      */
     public function saveOfficial(Actor $actor, ?GovtOfficial $official, array $data): GovtOfficial
     {
@@ -72,6 +86,10 @@ final class GovtOfficialEditor
     /**
      * Take an official back to draft. A publish-state change, so it needs the
      * publish capability like publish() and archive(), not the edit one.
+     *
+     * @throws ActionNotAllowed<403> missing
+     * @throws GovtCvActionException<404> notFound
+     * @throws GovtCvActionException<409> slugTaken, staleEdit
      */
     public function unpublish(Actor $actor, GovtOfficial $official): GovtOfficial
     {
@@ -179,6 +197,9 @@ final class GovtOfficialEditor
         });
     }
 
+    /**
+     * @throws ActionNotAllowed<403> missing
+     */
     public function publish(Actor $actor, GovtOfficial $official): GovtOfficial
     {
         $this->policy->authorize($actor, GovtCvPolicy::PUBLISH);
@@ -192,6 +213,9 @@ final class GovtOfficialEditor
         return $official->fresh();
     }
 
+    /**
+     * @throws ActionNotAllowed<403> missing
+     */
     public function archive(Actor $actor, GovtOfficial $official): GovtOfficial
     {
         $this->policy->authorize($actor, GovtCvPolicy::PUBLISH);
@@ -204,6 +228,9 @@ final class GovtOfficialEditor
         return $official->fresh();
     }
 
+    /**
+     * @throws ActionNotAllowed<403> missing
+     */
     public function deleteOfficial(Actor $actor, GovtOfficial $official): void
     {
         $this->policy->authorize($actor, GovtCvPolicy::DELETE);
@@ -214,6 +241,8 @@ final class GovtOfficialEditor
     /**
      * Upload a portrait photo for an official to R2 (or local public disk fallback)
      * under `govtcvs/portraits/`.
+     *
+     * @throws ActionNotAllowed<403> missing
      */
     public function uploadPortrait(Actor $actor, GovtOfficial $official, UploadedFile $file): GovtOfficial
     {
@@ -244,6 +273,8 @@ final class GovtOfficialEditor
      * Create or update a CV entry on an official.
      *
      * @param  array<string, mixed>  $data
+     *
+     * @throws ActionNotAllowed<403> missing
      */
     public function saveCvEntry(Actor $actor, GovtOfficial $official, ?GovtCvEntry $entry, array $data): GovtCvEntry
     {
@@ -279,6 +310,9 @@ final class GovtOfficialEditor
         });
     }
 
+    /**
+     * @throws ActionNotAllowed<403> missing
+     */
     public function deleteCvEntry(Actor $actor, GovtCvEntry $entry): void
     {
         $this->policy->authorize($actor, GovtCvPolicy::EDIT);
@@ -297,6 +331,8 @@ final class GovtOfficialEditor
      * Reorder CV entries on an official according to the given ordered IDs.
      *
      * @param  array<int, string>  $orderedIds
+     *
+     * @throws ActionNotAllowed<403> missing
      */
     public function reorderCvEntries(Actor $actor, GovtOfficial $official, array $orderedIds): void
     {
@@ -317,6 +353,8 @@ final class GovtOfficialEditor
      * Create or update a sourced evidence link on an official.
      *
      * @param  array<string, mixed>  $data
+     *
+     * @throws ActionNotAllowed<403> missing
      */
     public function saveEvidenceLink(Actor $actor, GovtOfficial $official, ?GovtEvidenceLink $evidence, array $data): GovtEvidenceLink
     {
@@ -357,6 +395,9 @@ final class GovtOfficialEditor
         });
     }
 
+    /**
+     * @throws ActionNotAllowed<403> missing
+     */
     public function deleteEvidenceLink(Actor $actor, GovtEvidenceLink $evidence): void
     {
         $this->policy->authorize($actor, GovtCvPolicy::EDIT);

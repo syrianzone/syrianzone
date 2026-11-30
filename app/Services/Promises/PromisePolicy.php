@@ -33,6 +33,9 @@ final class PromisePolicy
     /** Manage speakers and sectors. */
     public const SPEAKERS = PermissionCatalogue::PROMISES_SPEAKERS;
 
+    /**
+     * @throws ActionNotAllowed<403> missing
+     */
     public function authorize(Actor $actor, string $capability): void
     {
         if (! $actor->can($capability)) {

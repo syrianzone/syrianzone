@@ -2,6 +2,7 @@
 
 namespace App\Services\Places;
 
+use App\Exceptions\ActionNotAllowed;
 use App\Exceptions\Places\PlaceActionException;
 use App\Models\Place;
 use App\Models\PlacePhoto;
@@ -44,6 +45,10 @@ class PlaceModerationService
 
     /**
      * @param  array<string, mixed>  $attributes
+     *
+     * @throws ActionNotAllowed<403> missing
+     * @throws PlaceActionException<400> notPending
+     * @throws PlaceActionException<404> notFound
      */
     public function approve(Actor $actor, int $id, array $attributes = []): Place
     {
@@ -60,6 +65,11 @@ class PlaceModerationService
         return $place;
     }
 
+    /**
+     * @throws ActionNotAllowed<403> missing
+     * @throws PlaceActionException<400> notPending
+     * @throws PlaceActionException<404> notFound
+     */
     public function reject(Actor $actor, int $id, ?string $reason = null): Place
     {
         $this->policy->authorize($actor, PlacePolicy::APPROVE);
@@ -77,6 +87,10 @@ class PlaceModerationService
      * Take a published place off the public map and send it back to the review
      * queue (used when a report is upheld). It can then be rejected, edited or
      * re-approved through the normal pending flow.
+     *
+     * @throws ActionNotAllowed<403> missing
+     * @throws PlaceActionException<400> notApproved
+     * @throws PlaceActionException<404> notFound
      */
     public function unpublish(Actor $actor, int $id): Place
     {
@@ -97,6 +111,9 @@ class PlaceModerationService
 
     /**
      * @param  array<string, mixed>  $attributes
+     *
+     * @throws ActionNotAllowed<403> missing
+     * @throws PlaceActionException<404> notFound
      */
     public function update(Actor $actor, int $id, array $attributes): Place
     {
@@ -112,6 +129,10 @@ class PlaceModerationService
         return $place;
     }
 
+    /**
+     * @throws ActionNotAllowed<403> missing
+     * @throws PlaceActionException<404> notFound
+     */
     public function delete(Actor $actor, int $id): void
     {
         $place = Place::with('photos')->find($id);
@@ -139,6 +160,10 @@ class PlaceModerationService
      * photo puts the place back in the review queue with any prior verdict
      * cleared. The dashboard and the agent tools do not, because a moderator
      * adding material is not a new submission.
+     *
+     * @throws ActionNotAllowed<403> missing
+     * @throws PlaceActionException<404> notFound
+     * @throws PlaceActionException<422> photoLimit
      */
     public function addPhoto(Actor $actor, int $placeId, UploadedFile $file, bool $reentersModeration = false): PlacePhoto
     {
@@ -173,6 +198,9 @@ class PlaceModerationService
         return $photo;
     }
 
+    /**
+     * @throws ActionNotAllowed<403> missing
+     */
     public function replacePhoto(Actor $actor, int $photoId, UploadedFile $file): PlacePhoto
     {
         $this->policy->authorize($actor, PlacePolicy::MODERATE_PHOTOS);
@@ -191,6 +219,9 @@ class PlaceModerationService
      * `$withRecoveryHint` carries the one wording difference between the two
      * surfaces that can hit a missing file: the dashboard/agent refusal says
      * what to do next, the owner endpoint has never included that sentence.
+     *
+     * @throws ActionNotAllowed<403> missing
+     * @throws PlaceActionException<422> photoFileMissing
      */
     public function rotatePhoto(Actor $actor, int $photoId, bool $withRecoveryHint = true): PlacePhoto
     {
@@ -214,6 +245,9 @@ class PlaceModerationService
     /**
      * @param  bool  $reentersModeration  See addPhoto(): the owner surface sends
      *                                    the place back to review, moderation does not.
+     *
+     * @throws ActionNotAllowed<403> missing
+     * @throws PlaceActionException<422> lastPhoto
      */
     public function deletePhoto(Actor $actor, int $photoId, bool $reentersModeration = false): void
     {
@@ -248,6 +282,9 @@ class PlaceModerationService
         self::forgetMapCache();
     }
 
+    /**
+     * @throws PlaceActionException<404> notFound
+     */
     public function findOrFail(int $id): Place
     {
         $place = Place::find($id);
@@ -275,6 +312,8 @@ class PlaceModerationService
      * status change that has not committed yet.
      *
      * @param  array<string, mixed>  $attributes
+     *
+     * @throws ActionNotAllowed<403> missing
      */
     public function returnToModeration(Actor $actor, Place $place, array $attributes = []): void
     {

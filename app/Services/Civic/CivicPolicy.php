@@ -12,6 +12,9 @@ use App\Support\Auth\Actor;
  */
 final class CivicPolicy
 {
+    /**
+     * @throws ActionNotAllowed<403> superadminOnly
+     */
     public function authorize(Actor $actor): void
     {
         if (! $actor->isSuperAdmin()) {

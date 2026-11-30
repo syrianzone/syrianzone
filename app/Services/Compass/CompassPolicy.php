@@ -20,6 +20,9 @@ final class CompassPolicy
     /** Create, edit, toggle or delete a persona. */
     public const PERSONAS = PermissionCatalogue::COMPASS_PERSONAS;
 
+    /**
+     * @throws ActionNotAllowed<403> missing
+     */
     public function authorize(Actor $actor, string $capability): void
     {
         if (! $actor->can($capability)) {

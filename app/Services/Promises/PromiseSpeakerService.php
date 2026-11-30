@@ -2,6 +2,7 @@
 
 namespace App\Services\Promises;
 
+use App\Exceptions\ActionNotAllowed;
 use App\Exceptions\Promises\PromiseActionException;
 use App\Models\Promise;
 use App\Models\PromiseSpeaker;
@@ -27,6 +28,9 @@ class PromiseSpeakerService
         private readonly PromisePolicy $policy,
     ) {}
 
+    /**
+     * @throws PromiseActionException<404> notFound
+     */
     public function find(string $id): PromiseSpeaker
     {
         return PromiseSpeaker::find($id) ?? throw PromiseActionException::notFound('الشخص');
@@ -55,6 +59,9 @@ class PromiseSpeakerService
 
     /**
      * @param  array<string, mixed>  $data  validated input: a `ref`, or a name and details
+     *
+     * @throws ActionNotAllowed<403> missing
+     * @throws PromiseActionException<422> badSpeakerRef
      */
     public function create(Actor $actor, array $data): PromiseSpeaker
     {
@@ -69,6 +76,8 @@ class PromiseSpeakerService
 
     /**
      * @param  array<string, mixed>  $data  validated input
+     *
+     * @throws ActionNotAllowed<403> missing
      */
     public function update(Actor $actor, PromiseSpeaker $speaker, array $data): PromiseSpeaker
     {
@@ -79,6 +88,10 @@ class PromiseSpeakerService
         return $speaker->fresh()->loadCount('promises');
     }
 
+    /**
+     * @throws ActionNotAllowed<403> missing
+     * @throws PromiseActionException<422> speakerInUse
+     */
     public function delete(Actor $actor, PromiseSpeaker $speaker): void
     {
         $this->policy->authorize($actor, PromisePolicy::SPEAKERS);

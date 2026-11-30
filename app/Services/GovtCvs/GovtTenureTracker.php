@@ -2,6 +2,7 @@
 
 namespace App\Services\GovtCvs;
 
+use App\Exceptions\ActionNotAllowed;
 use App\Exceptions\GovtCvActionException;
 use App\Models\GovtOfficeSlot;
 use App\Models\GovtOfficial;
@@ -19,11 +20,17 @@ final class GovtTenureTracker
 {
     public function __construct(private readonly GovtCvPolicy $policy) {}
 
+    /**
+     * @throws GovtCvActionException<404> notFound
+     */
     public function findSlot(string $id): GovtOfficeSlot
     {
         return GovtOfficeSlot::find($id) ?? throw GovtCvActionException::notFound('المنصب');
     }
 
+    /**
+     * @throws GovtCvActionException<404> notFound
+     */
     public function findTenure(string $id, ?GovtOfficial $official = null): GovtTenure
     {
         $query = GovtTenure::query();
@@ -38,6 +45,9 @@ final class GovtTenureTracker
      * Create or update an office slot.
      *
      * @param  array<string, mixed>  $data
+     *
+     * @throws ActionNotAllowed<403> missing
+     * @throws GovtCvActionException<409> slugTaken
      */
     public function saveSlot(Actor $actor, ?GovtOfficeSlot $slot, array $data): GovtOfficeSlot
     {
@@ -85,6 +95,10 @@ final class GovtTenureTracker
         });
     }
 
+    /**
+     * @throws ActionNotAllowed<403> missing
+     * @throws GovtCvActionException<409> slotInUse
+     */
     public function deleteSlot(Actor $actor, GovtOfficeSlot $slot): void
     {
         $this->policy->authorize($actor, GovtCvPolicy::SLOTS);
@@ -110,6 +124,9 @@ final class GovtTenureTracker
      * Recomputes summary fields for both the target official and any auto-closed incumbent.
      *
      * @param  array<string, mixed>  $data
+     *
+     * @throws ActionNotAllowed<403> missing
+     * @throws GovtCvActionException<422> dateOutOfOrder
      */
     public function saveTenure(Actor $actor, GovtOfficial $official, ?GovtTenure $tenure, array $data): GovtTenure
     {
@@ -224,6 +241,9 @@ final class GovtTenureTracker
         });
     }
 
+    /**
+     * @throws ActionNotAllowed<403> missing
+     */
     public function deleteTenure(Actor $actor, GovtTenure $tenure): void
     {
         $this->policy->authorize($actor, GovtCvPolicy::EDIT);

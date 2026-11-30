@@ -2,6 +2,7 @@
 
 namespace App\Services\Promises;
 
+use App\Exceptions\ActionNotAllowed;
 use App\Exceptions\Promises\PromiseActionException;
 use App\Models\Promise;
 use App\Models\PromiseReport;
@@ -37,6 +38,12 @@ class PromiseModerationService
         private readonly PromisePolicy $policy,
     ) {}
 
+    /**
+     * @throws ActionNotAllowed<403> missing
+     * @throws PromiseActionException<404> notFound
+     * @throws PromiseActionException<409> alreadyPublished, notPending, sameStatus
+     * @throws PromiseActionException<422> dateOutOfOrder, promiseNeedsSource, sourceRequired, speakerNotApproved
+     */
     public function publish(Actor $actor, Promise $promise): Promise
     {
         $this->policy->authorize($actor, PromisePolicy::REVIEW);
@@ -89,7 +96,13 @@ class PromiseModerationService
         });
     }
 
-    /** Take a published promise off the public site. It keeps its number. */
+    /**
+     * Take a published promise off the public site. It keeps its number.
+     *
+     * @throws ActionNotAllowed<403> missing
+     * @throws PromiseActionException<404> notFound
+     * @throws PromiseActionException<409> notPublished
+     */
     public function unpublish(Actor $actor, Promise $promise): Promise
     {
         $this->policy->authorize($actor, PromisePolicy::REVIEW);
@@ -113,6 +126,11 @@ class PromiseModerationService
         });
     }
 
+    /**
+     * @throws ActionNotAllowed<403> missing
+     * @throws PromiseActionException<404> notFound
+     * @throws PromiseActionException<409> notPending
+     */
     public function reject(Actor $actor, Promise $promise, ?string $reason = null): Promise
     {
         $this->policy->authorize($actor, PromisePolicy::REVIEW);
@@ -137,6 +155,11 @@ class PromiseModerationService
         });
     }
 
+    /**
+     * @throws ActionNotAllowed<403> missing
+     * @throws PromiseActionException<404> notFound
+     * @throws PromiseActionException<409> notPending
+     */
     public function approveSpeaker(Actor $actor, PromiseSpeaker $speaker): PromiseSpeaker
     {
         $this->policy->authorize($actor, PromisePolicy::REVIEW);
@@ -156,6 +179,12 @@ class PromiseModerationService
         });
     }
 
+    /**
+     * @throws ActionNotAllowed<403> missing
+     * @throws PromiseActionException<404> notFound
+     * @throws PromiseActionException<409> notPending
+     * @throws PromiseActionException<422> speakerHasPublishedPromises
+     */
     public function rejectSpeaker(Actor $actor, PromiseSpeaker $speaker, ?string $reason = null): PromiseSpeaker
     {
         $this->policy->authorize($actor, PromisePolicy::REVIEW);
@@ -183,6 +212,11 @@ class PromiseModerationService
      * Accept a report. An accepted progress report becomes a public log entry
      * carrying the reporter's source; an accepted error report is closed and
      * the editor fixes the promise itself.
+     *
+     * @throws ActionNotAllowed<403> missing
+     * @throws PromiseActionException<404> notFound
+     * @throws PromiseActionException<409> notPending
+     * @throws PromiseActionException<422> dateOutOfOrder, sourceRequired
      */
     public function acceptReport(Actor $actor, PromiseReport $report, ?string $note = null): PromiseReport
     {
@@ -215,6 +249,11 @@ class PromiseModerationService
         });
     }
 
+    /**
+     * @throws ActionNotAllowed<403> missing
+     * @throws PromiseActionException<404> notFound
+     * @throws PromiseActionException<409> notPending
+     */
     public function dismissReport(Actor $actor, PromiseReport $report, ?string $note = null): PromiseReport
     {
         $this->policy->authorize($actor, PromisePolicy::REVIEW);
@@ -234,6 +273,9 @@ class PromiseModerationService
         });
     }
 
+    /**
+     * @throws PromiseActionException<404> notFound
+     */
     public function findReport(int $id): PromiseReport
     {
         return PromiseReport::with('promise')->find($id) ?? throw PromiseActionException::notFound('البلاغ');

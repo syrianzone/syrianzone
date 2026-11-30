@@ -2,6 +2,7 @@
 
 namespace App\Services\Polls;
 
+use App\Exceptions\ActionNotAllowed;
 use App\Exceptions\Polls\PollActionException;
 use App\Models\Candidate;
 use App\Models\CandidateGroup;
@@ -30,7 +31,11 @@ final class PollEditor
 
     // ── Polls ──────────────────────────────────────────────────────────
 
-    /** @param  array<string, mixed>  $attributes */
+    /**
+     * @param  array<string, mixed>  $attributes
+     *
+     * @throws ActionNotAllowed<403> missing
+     */
     public function createPoll(Actor $actor, array $attributes): Poll
     {
         $this->policy->authorize($actor, PollPolicy::CREATE);
@@ -44,7 +49,12 @@ final class PollEditor
         ])->fresh();
     }
 
-    /** @param  array<string, mixed>  $attributes */
+    /**
+     * @param  array<string, mixed>  $attributes
+     *
+     * @throws ActionNotAllowed<403> missing
+     * @throws PollActionException<403> corePollRename
+     */
     public function updatePoll(Actor $actor, Poll $poll, array $attributes): Poll
     {
         $this->policy->authorize($actor, PollPolicy::EDIT);
@@ -62,6 +72,10 @@ final class PollEditor
         return $poll;
     }
 
+    /**
+     * @throws ActionNotAllowed<403> missing
+     * @throws PollActionException<403> corePollDelete
+     */
     public function deletePoll(Actor $actor, Poll $poll): void
     {
         $this->policy->authorize($actor, PollPolicy::DELETE);
@@ -75,7 +89,11 @@ final class PollEditor
 
     // ── Candidate groups (categories) ──────────────────────────────────
 
-    /** @param  array{poll_id: string, name: string}  $attributes */
+    /**
+     * @param  array{poll_id: string, name: string}  $attributes
+     *
+     * @throws ActionNotAllowed<403> missing
+     */
     public function createGroup(Actor $actor, array $attributes): CandidateGroup
     {
         $this->policy->authorize($actor, PollPolicy::CREATE);
@@ -99,6 +117,8 @@ final class PollEditor
      * the default one, since "default" means "what a guest lands on".
      *
      * @param  array<string, mixed>  $attributes
+     *
+     * @throws ActionNotAllowed<403> missing
      */
     public function updateGroup(Actor $actor, CandidateGroup $group, array $attributes): CandidateGroup
     {
@@ -115,6 +135,9 @@ final class PollEditor
         return $group;
     }
 
+    /**
+     * @throws ActionNotAllowed<403> missing
+     */
     public function deleteGroup(Actor $actor, CandidateGroup $group): void
     {
         $this->policy->authorize($actor, PollPolicy::DELETE);
@@ -125,7 +148,11 @@ final class PollEditor
         $this->forgetLeaderboard($pollId);
     }
 
-    /** @param  list<array{id: string, sort_order: int}>  $order */
+    /**
+     * @param  list<array{id: string, sort_order: int}>  $order
+     *
+     * @throws ActionNotAllowed<403> missing
+     */
     public function reorderGroups(Actor $actor, array $order): void
     {
         $this->policy->authorize($actor, PollPolicy::EDIT);
@@ -143,6 +170,10 @@ final class PollEditor
         $this->forgetLeaderboard($pollIds->first());
     }
 
+    /**
+     * @throws ActionNotAllowed<403> missing
+     * @throws PollActionException<422> inactiveDefault
+     */
     public function setDefaultGroup(Actor $actor, CandidateGroup $group): CandidateGroup
     {
         $this->policy->authorize($actor, PollPolicy::EDIT);
@@ -166,6 +197,8 @@ final class PollEditor
      * passes its own (`id`, `category`, `sort`).
      *
      * @param  array<string, mixed>  $attributes  must include `poll_id`
+     *
+     * @throws ActionNotAllowed<403> missing
      */
     public function createCandidate(Actor $actor, array $attributes): Candidate
     {
@@ -183,7 +216,11 @@ final class PollEditor
         return $candidate->fresh();
     }
 
-    /** @param  array<string, mixed>  $attributes */
+    /**
+     * @param  array<string, mixed>  $attributes
+     *
+     * @throws ActionNotAllowed<403> missing
+     */
     public function updateCandidate(Actor $actor, Candidate $candidate, array $attributes): Candidate
     {
         $this->policy->authorize($actor, PollPolicy::EDIT);
@@ -195,6 +232,9 @@ final class PollEditor
         return $candidate;
     }
 
+    /**
+     * @throws ActionNotAllowed<403> missing
+     */
     public function deleteCandidate(Actor $actor, Candidate $candidate): void
     {
         $this->policy->authorize($actor, PollPolicy::DELETE);
@@ -208,6 +248,8 @@ final class PollEditor
     /**
      * Archive a candidate who left office. The term ends today unless given,
      * and a named successor whose term has no start yet starts it that day.
+     *
+     * @throws ActionNotAllowed<403> missing
      */
     public function archiveCandidate(
         Actor $actor,
@@ -239,6 +281,9 @@ final class PollEditor
         return $candidate->fresh();
     }
 
+    /**
+     * @throws ActionNotAllowed<403> missing
+     */
     public function restoreCandidate(Actor $actor, Candidate $candidate): Candidate
     {
         $this->policy->authorize($actor, PollPolicy::EDIT);

@@ -26,6 +26,8 @@ final class GovtOfficialDirectory
 
     /**
      * Find a published official by slug, or throw 404 domain refusal.
+     *
+     * @throws GovtCvActionException<404> notFound
      */
     public function findPublishedBySlug(string $slug): GovtOfficial
     {

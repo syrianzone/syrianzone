@@ -34,6 +34,10 @@ final class WildlifeEditor
      * A new species, as a draft that is not on the public site until published.
      *
      * @param  array<string, mixed>  $record
+     *
+     * @throws WildlifeActionException<404> notFound
+     * @throws WildlifeActionException<409> slugTaken
+     * @throws WildlifeActionException<422> invalid
      */
     public function create(array $record, ?User $by, ?string $afterSlug = null): WildlifeSpecies
     {
@@ -66,6 +70,10 @@ final class WildlifeEditor
      * unchanged until the draft is published.
      *
      * @param  array<string, mixed>  $record
+     *
+     * @throws WildlifeActionException<404> notFound
+     * @throws WildlifeActionException<409> stale
+     * @throws WildlifeActionException<422> invalid, slugChanged
      */
     public function saveDraft(string $slug, array $record, int $expectedVersion, ?User $by): WildlifeSpecies
     {
@@ -105,7 +113,12 @@ final class WildlifeEditor
         return $draft;
     }
 
-    /** Drop the pending draft; the published record, if any, is untouched. */
+    /**
+     * Drop the pending draft; the published record, if any, is untouched.
+     *
+     * @throws WildlifeActionException<404> notFound
+     * @throws WildlifeActionException<409> stale
+     */
     public function discardDraft(string $slug, int $expectedVersion): WildlifeSpecies
     {
         return $this->write($slug, $expectedVersion, function (WildlifeSpecies $species) {
@@ -119,6 +132,10 @@ final class WildlifeEditor
      * Make the species public: its draft becomes the published record, or a
      * hidden species with no draft is shown again. The draft is checked
      * against the rules once more, in case they changed since it was saved.
+     *
+     * @throws WildlifeActionException<404> notFound
+     * @throws WildlifeActionException<409> nothingToPublish, stale
+     * @throws WildlifeActionException<422> invalid
      */
     public function publish(string $slug, int $expectedVersion, ?User $by): WildlifeSpecies
     {
@@ -143,7 +160,12 @@ final class WildlifeEditor
         }));
     }
 
-    /** Take a species off the public site, keeping its record and any draft. */
+    /**
+     * Take a species off the public site, keeping its record and any draft.
+     *
+     * @throws WildlifeActionException<404> notFound
+     * @throws WildlifeActionException<409> notPublic, stale
+     */
     public function unpublish(string $slug, int $expectedVersion): WildlifeSpecies
     {
         return $this->announced($slug, $this->write($slug, $expectedVersion, function (WildlifeSpecies $species) use ($slug) {
@@ -154,7 +176,12 @@ final class WildlifeEditor
         }));
     }
 
-    /** Place the species right after another one in the guide's order, or first when $afterSlug is null. */
+    /**
+     * Place the species right after another one in the guide's order, or first when $afterSlug is null.
+     *
+     * @throws WildlifeActionException<404> notFound
+     * @throws WildlifeActionException<409> stale
+     */
     public function move(string $slug, ?string $afterSlug, int $expectedVersion): WildlifeSpecies
     {
         return DB::transaction(function () use ($slug, $afterSlug, $expectedVersion) {
@@ -168,7 +195,12 @@ final class WildlifeEditor
         });
     }
 
-    /** Remove the species for good, published record and draft alike. */
+    /**
+     * Remove the species for good, published record and draft alike.
+     *
+     * @throws WildlifeActionException<404> notFound
+     * @throws WildlifeActionException<409> stale
+     */
     public function delete(string $slug, int $expectedVersion): void
     {
         DB::transaction(function () use ($slug, $expectedVersion) {
@@ -199,6 +231,8 @@ final class WildlifeEditor
      * file, so publishing the draft does not drop the key. A housekeeping write
      * by the system, so it needs no version and no review. Returns whether
      * anything changed.
+     *
+     * @throws WildlifeActionException<404> notFound
      */
     public function recordMirroredPhoto(string $slug, string $commonsFile, string $r2Key): bool
     {

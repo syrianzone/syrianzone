@@ -205,6 +205,8 @@ class SpeakerDirectory
      * Ensure every publicly listed Tierlist candidate and Officials-directory
      * person has a linked PromiseSpeaker row, and link any existing speaker
      * whose normalised name matches unambiguously.
+     *
+     * @throws PromiseActionException<422> badSpeakerRef
      */
     public function syncKnownPeople(): void
     {
@@ -345,6 +347,8 @@ class SpeakerDirectory
     /**
      * Turn a picker ref into a speaker row, creating the linked row on first
      * use. Visitors can only resolve people the site shows publicly.
+     *
+     * @throws PromiseActionException<422> badSpeakerRef
      */
     public function resolve(string $ref, bool $forStaff = false): PromiseSpeaker
     {

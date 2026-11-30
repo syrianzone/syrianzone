@@ -6872,6 +6872,7 @@
         "/v1/crossings": {
             "get": {
                 "operationId": "v1.crossings.index",
+                "summary": "Active border crossings and ports, filtered by the query",
                 "tags": [
                     "CrossingApi"
                 ],
@@ -6883,22 +6884,196 @@
                                 "schema": {
                                     "type": "object",
                                     "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "id": {
+                                                        "type": [
+                                                            "integer",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "slug": {
+                                                        "type": "string"
+                                                    },
+                                                    "name_ar": {
+                                                        "type": "string"
+                                                    },
+                                                    "name_en": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "country": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "governorate": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "type": {
+                                                        "type": "string"
+                                                    },
+                                                    "status": {
+                                                        "type": "string"
+                                                    },
+                                                    "hours_ar": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "notes_ar": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "phone": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "lat": {
+                                                        "type": [
+                                                            "number",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "lng": {
+                                                        "type": [
+                                                            "number",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "sort_order": {
+                                                        "type": "integer"
+                                                    },
+                                                    "direction": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "operation_type": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "windows": {
+                                                        "type": "array",
+                                                        "items": {
+                                                            "type": "object",
+                                                            "properties": {
+                                                                "h24": {
+                                                                    "type": "boolean"
+                                                                },
+                                                                "start": {
+                                                                    "type": "string"
+                                                                },
+                                                                "end": {
+                                                                    "type": "string"
+                                                                },
+                                                                "label": {
+                                                                    "type": "string"
+                                                                }
+                                                            }
+                                                        }
+                                                    },
+                                                    "maps_url": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "opening_soon": {
+                                                        "type": "boolean"
+                                                    },
+                                                    "override": {
+                                                        "type": [
+                                                            "object",
+                                                            "null"
+                                                        ],
+                                                        "properties": {
+                                                            "status": {
+                                                                "type": "string"
+                                                            },
+                                                            "message": {
+                                                                "type": "string"
+                                                            }
+                                                        }
+                                                    }
+                                                },
+                                                "required": [
+                                                    "id",
+                                                    "slug",
+                                                    "name_ar",
+                                                    "name_en",
+                                                    "country",
+                                                    "governorate",
+                                                    "type",
+                                                    "status",
+                                                    "hours_ar",
+                                                    "notes_ar",
+                                                    "phone",
+                                                    "lat",
+                                                    "lng",
+                                                    "sort_order",
+                                                    "direction",
+                                                    "operation_type",
+                                                    "windows",
+                                                    "maps_url",
+                                                    "opening_soon",
+                                                    "override"
+                                                ]
+                                            }
+                                        },
                                         "meta": {
                                             "type": "object",
-                                            "additionalProperties": {}
-                                        },
-                                        "crossings": {
-                                            "type": "array",
-                                            "items": {}
-                                        },
-                                        "total": {
-                                            "type": "integer"
+                                            "properties": {
+                                                "total": {
+                                                    "type": "integer"
+                                                },
+                                                "source": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "source_url": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "as_of": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "total",
+                                                "source",
+                                                "source_url",
+                                                "as_of"
+                                            ]
                                         }
                                     },
                                     "required": [
-                                        "meta",
-                                        "crossings",
-                                        "total"
+                                        "data",
+                                        "meta"
                                     ]
                                 }
                             }
@@ -6929,6 +7104,7 @@
         "/v1/crossings/{slug}": {
             "get": {
                 "operationId": "v1.crossings.show",
+                "summary": "One active crossing by its slug",
                 "tags": [
                     "CrossingApi"
                 ],
@@ -6950,16 +7126,188 @@
                                 "schema": {
                                     "type": "object",
                                     "properties": {
-                                        "crossing": {
-                                            "type": "string"
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "id": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "slug": {
+                                                    "type": "string"
+                                                },
+                                                "name_ar": {
+                                                    "type": "string"
+                                                },
+                                                "name_en": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "country": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "governorate": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "type": {
+                                                    "type": "string"
+                                                },
+                                                "status": {
+                                                    "type": "string"
+                                                },
+                                                "hours_ar": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "notes_ar": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "phone": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "lat": {
+                                                    "type": [
+                                                        "number",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "lng": {
+                                                    "type": [
+                                                        "number",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "sort_order": {
+                                                    "type": "integer"
+                                                },
+                                                "direction": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "operation_type": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "windows": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "h24": {
+                                                                "type": "boolean"
+                                                            },
+                                                            "start": {
+                                                                "type": "string"
+                                                            },
+                                                            "end": {
+                                                                "type": "string"
+                                                            },
+                                                            "label": {
+                                                                "type": "string"
+                                                            }
+                                                        }
+                                                    }
+                                                },
+                                                "maps_url": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "opening_soon": {
+                                                    "type": "boolean"
+                                                },
+                                                "override": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "properties": {
+                                                        "status": {
+                                                            "type": "string"
+                                                        },
+                                                        "message": {
+                                                            "type": "string"
+                                                        }
+                                                    }
+                                                }
+                                            },
+                                            "required": [
+                                                "id",
+                                                "slug",
+                                                "name_ar",
+                                                "name_en",
+                                                "country",
+                                                "governorate",
+                                                "type",
+                                                "status",
+                                                "hours_ar",
+                                                "notes_ar",
+                                                "phone",
+                                                "lat",
+                                                "lng",
+                                                "sort_order",
+                                                "direction",
+                                                "operation_type",
+                                                "windows",
+                                                "maps_url",
+                                                "opening_soon",
+                                                "override"
+                                            ]
                                         },
                                         "meta": {
                                             "type": "object",
-                                            "additionalProperties": {}
+                                            "properties": {
+                                                "source": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "source_url": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "as_of": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "source",
+                                                "source_url",
+                                                "as_of"
+                                            ]
                                         }
                                     },
                                     "required": [
-                                        "crossing",
+                                        "data",
                                         "meta"
                                     ]
                                 }
@@ -25811,6 +26159,7 @@
         "/v1/house/members": {
             "get": {
                 "operationId": "v1.house.members.index",
+                "summary": "Members of the People's Assembly (2026), filtered by the query",
                 "tags": [
                     "HouseApi"
                 ],
@@ -25822,22 +26171,148 @@
                                 "schema": {
                                     "type": "object",
                                     "properties": {
-                                        "members": {
+                                        "data": {
                                             "type": "array",
-                                            "items": {}
+                                            "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "id": {
+                                                        "type": [
+                                                            "integer",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "name_ar": {
+                                                        "type": "string"
+                                                    },
+                                                    "governorate_ar": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "governorate_display_ar": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "governorate_id": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "district": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "town": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "gender": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "birth_year": {
+                                                        "type": [
+                                                            "integer",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "age": {
+                                                        "type": [
+                                                            "integer",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "selection_method": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "category": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "status": {
+                                                        "type": "string"
+                                                    },
+                                                    "member_number": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "management_position": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "facebook_url": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "twitter_url": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    }
+                                                },
+                                                "required": [
+                                                    "id",
+                                                    "name_ar",
+                                                    "governorate_ar",
+                                                    "governorate_display_ar",
+                                                    "governorate_id",
+                                                    "district",
+                                                    "town",
+                                                    "gender",
+                                                    "birth_year",
+                                                    "age",
+                                                    "selection_method",
+                                                    "category",
+                                                    "status",
+                                                    "member_number",
+                                                    "management_position",
+                                                    "facebook_url",
+                                                    "twitter_url"
+                                                ]
+                                            }
                                         },
-                                        "total": {
-                                            "type": "integer"
-                                        },
-                                        "source_url": {
-                                            "type": "string",
-                                            "const": "https://omrandirasat.org/maps/%D9%85%D8%AE%D8%B7%D8%B7-%D8%AA%D9%81%D8%A7%D8%B9%D9%84%D9%8A-%D9%85%D8%AC%D9%84%D8%B3-%D8%A7%D9%84%D8%B4%D8%B9%D8%A8-%D8%A7%D9%84%D8%B3%D9%88%D8%B1%D9%8A-2026/"
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "total": {
+                                                    "type": "integer"
+                                                },
+                                                "source_url": {
+                                                    "type": "string"
+                                                }
+                                            },
+                                            "required": [
+                                                "total",
+                                                "source_url"
+                                            ]
                                         }
                                     },
                                     "required": [
-                                        "members",
-                                        "total",
-                                        "source_url"
+                                        "data",
+                                        "meta"
                                     ]
                                 }
                             }
@@ -25868,6 +26343,7 @@
         "/v1/house/members/{memberNumber}": {
             "get": {
                 "operationId": "v1.house.members.show",
+                "summary": "One member by their assembly member number",
                 "tags": [
                     "HouseApi"
                 ],
@@ -25889,17 +26365,141 @@
                                 "schema": {
                                     "type": "object",
                                     "properties": {
-                                        "member": {
-                                            "type": "string"
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "id": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "name_ar": {
+                                                    "type": "string"
+                                                },
+                                                "governorate_ar": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "governorate_display_ar": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "governorate_id": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "district": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "town": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "gender": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "birth_year": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "age": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "selection_method": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "category": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "status": {
+                                                    "type": "string"
+                                                },
+                                                "member_number": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "management_position": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "facebook_url": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "twitter_url": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "id",
+                                                "name_ar",
+                                                "governorate_ar",
+                                                "governorate_display_ar",
+                                                "governorate_id",
+                                                "district",
+                                                "town",
+                                                "gender",
+                                                "birth_year",
+                                                "age",
+                                                "selection_method",
+                                                "category",
+                                                "status",
+                                                "member_number",
+                                                "management_position",
+                                                "facebook_url",
+                                                "twitter_url"
+                                            ]
                                         },
-                                        "source_url": {
-                                            "type": "string",
-                                            "const": "https://omrandirasat.org/maps/%D9%85%D8%AE%D8%B7%D8%B7-%D8%AA%D9%81%D8%A7%D8%B9%D9%84%D9%8A-%D9%85%D8%AC%D9%84%D8%B3-%D8%A7%D9%84%D8%B4%D8%B9%D8%A8-%D8%A7%D9%84%D8%B3%D9%88%D8%B1%D9%8A-2026/"
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "source_url": {
+                                                    "type": "string"
+                                                }
+                                            },
+                                            "required": [
+                                                "source_url"
+                                            ]
                                         }
                                     },
                                     "required": [
-                                        "member",
-                                        "source_url"
+                                        "data",
+                                        "meta"
                                     ]
                                 }
                             }
@@ -45547,6 +46147,7 @@
         "/v1/sites": {
             "get": {
                 "operationId": "v1.sites.index",
+                "summary": "Active Syrian sites, filtered by the query",
                 "tags": [
                     "SyrianSiteApi"
                 ],
@@ -45558,17 +46159,86 @@
                                 "schema": {
                                     "type": "object",
                                     "properties": {
-                                        "sites": {
+                                        "data": {
                                             "type": "array",
-                                            "items": {}
+                                            "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "integer"
+                                                    },
+                                                    "slug": {
+                                                        "type": "string"
+                                                    },
+                                                    "name": {
+                                                        "type": "string"
+                                                    },
+                                                    "description": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "url": {
+                                                        "type": "string"
+                                                    },
+                                                    "category": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "type": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "tags": {
+                                                        "type": "array",
+                                                        "items": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "icon_url": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "sort_order": {
+                                                        "type": "integer"
+                                                    }
+                                                },
+                                                "required": [
+                                                    "id",
+                                                    "slug",
+                                                    "name",
+                                                    "description",
+                                                    "url",
+                                                    "category",
+                                                    "type",
+                                                    "tags",
+                                                    "icon_url",
+                                                    "sort_order"
+                                                ]
+                                            }
                                         },
-                                        "total": {
-                                            "type": "integer"
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "total": {
+                                                    "type": "integer"
+                                                }
+                                            },
+                                            "required": [
+                                                "total"
+                                            ]
                                         }
                                     },
                                     "required": [
-                                        "sites",
-                                        "total"
+                                        "data",
+                                        "meta"
                                     ]
                                 }
                             }
@@ -45599,6 +46269,7 @@
         "/v1/sites/{slug}": {
             "get": {
                 "operationId": "v1.sites.show",
+                "summary": "One active site by its slug",
                 "tags": [
                     "SyrianSiteApi"
                 ],
@@ -45620,12 +46291,71 @@
                                 "schema": {
                                     "type": "object",
                                     "properties": {
-                                        "site": {
-                                            "type": "string"
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "id": {
+                                                    "type": "integer"
+                                                },
+                                                "slug": {
+                                                    "type": "string"
+                                                },
+                                                "name": {
+                                                    "type": "string"
+                                                },
+                                                "description": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "url": {
+                                                    "type": "string"
+                                                },
+                                                "category": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "type": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "tags": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                "icon_url": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "sort_order": {
+                                                    "type": "integer"
+                                                }
+                                            },
+                                            "required": [
+                                                "id",
+                                                "slug",
+                                                "name",
+                                                "description",
+                                                "url",
+                                                "category",
+                                                "type",
+                                                "tags",
+                                                "icon_url",
+                                                "sort_order"
+                                            ]
                                         }
                                     },
                                     "required": [
-                                        "site"
+                                        "data"
                                     ]
                                 }
                             }

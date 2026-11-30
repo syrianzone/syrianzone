@@ -10,6 +10,11 @@ use Illuminate\Http\Request;
 
 class CrossingApiController extends Controller
 {
+    /**
+     * Active border crossings and ports, filtered by the query.
+     *
+     * @response array{data: list<array{id: int|null, slug: string, name_ar: string, name_en: string|null, country: string|null, governorate: string|null, type: string, status: string, hours_ar: string|null, notes_ar: string|null, phone: string|null, lat: float|null, lng: float|null, sort_order: int, direction: string|null, operation_type: string|null, windows: list<array{h24?: bool, start?: string, end?: string, label?: string}>, maps_url: string|null, opening_soon: bool, override: array{status?: string, message?: string}|null}>, meta: array{total: int, source: string|null, source_url: string|null, as_of: string|null}}
+     */
     public function index(Request $request): JsonResponse
     {
         $payload = Crossing::publicDataset();
@@ -54,12 +59,16 @@ class CrossingApiController extends Controller
         }
 
         return CachedJson::make($request, [
-            'meta' => $payload['meta'],
-            'crossings' => $items,
-            'total' => count($items),
+            'data' => array_map(self::present(...), $items),
+            'meta' => ['total' => count($items), ...self::source($payload['meta'])],
         ]);
     }
 
+    /**
+     * One active crossing by its slug.
+     *
+     * @response array{data: array{id: int|null, slug: string, name_ar: string, name_en: string|null, country: string|null, governorate: string|null, type: string, status: string, hours_ar: string|null, notes_ar: string|null, phone: string|null, lat: float|null, lng: float|null, sort_order: int, direction: string|null, operation_type: string|null, windows: list<array{h24?: bool, start?: string, end?: string, label?: string}>, maps_url: string|null, opening_soon: bool, override: array{status?: string, message?: string}|null}, meta: array{source: string|null, source_url: string|null, as_of: string|null}}
+     */
     public function show(Request $request, string $slug): JsonResponse
     {
         $payload = Crossing::publicDataset();
@@ -67,12 +76,84 @@ class CrossingApiController extends Controller
         foreach ($payload['crossings'] as $item) {
             if (($item['slug'] ?? null) === $slug) {
                 return CachedJson::make($request, [
-                    'crossing' => $item,
-                    'meta' => $payload['meta'],
+                    'data' => self::present($item),
+                    'meta' => self::source($payload['meta']),
                 ]);
             }
         }
 
         abort(404);
+    }
+
+    /**
+     * A crossing as the API documents it, whichever store it came from (the
+     * table, or the JSON snapshot it falls back to). Only the documented
+     * keys of a work window or an override are passed on.
+     *
+     * @param  array<string, mixed>  $c
+     * @return array<string, mixed>
+     */
+    private static function present(array $c): array
+    {
+        $string = fn (mixed $v): ?string => is_scalar($v) && (string) $v !== '' ? (string) $v : null;
+        $float = fn (mixed $v): ?float => is_numeric($v) ? (float) $v : null;
+
+        $windows = [];
+        foreach (is_array($c['windows'] ?? null) ? $c['windows'] : [] as $window) {
+            if (! is_array($window)) {
+                continue;
+            }
+            $windows[] = (object) array_filter([
+                'h24' => isset($window['h24']) ? (bool) $window['h24'] : null,
+                'start' => $string($window['start'] ?? null),
+                'end' => $string($window['end'] ?? null),
+                'label' => $string($window['label'] ?? null),
+            ], fn ($v) => $v !== null);
+        }
+
+        $override = is_array($c['override'] ?? null)
+            ? (object) array_filter([
+                'status' => $string($c['override']['status'] ?? null),
+                'message' => $string($c['override']['message'] ?? null),
+            ], fn ($v) => $v !== null)
+            : null;
+
+        return [
+            'id' => isset($c['id']) ? (int) $c['id'] : null,
+            'slug' => (string) $c['slug'],
+            'name_ar' => (string) ($c['name_ar'] ?? ''),
+            'name_en' => $string($c['name_en'] ?? null),
+            'country' => $string($c['country'] ?? null),
+            'governorate' => $string($c['governorate'] ?? null),
+            'type' => (string) ($c['type'] ?? 'crossing'),
+            'status' => (string) ($c['status'] ?? 'unknown'),
+            'hours_ar' => $string($c['hours_ar'] ?? null),
+            'notes_ar' => $string($c['notes_ar'] ?? null),
+            'phone' => $string($c['phone'] ?? null),
+            'lat' => $float($c['lat'] ?? null),
+            'lng' => $float($c['lng'] ?? null),
+            'sort_order' => (int) ($c['sort_order'] ?? 0),
+            'direction' => $string($c['direction'] ?? null),
+            'operation_type' => $string($c['opType'] ?? null),
+            'windows' => $windows,
+            'maps_url' => $string($c['mapsUrl'] ?? null),
+            'opening_soon' => (bool) ($c['openingSoon'] ?? false),
+            'override' => $override,
+        ];
+    }
+
+    /**
+     * Where the dataset comes from, as the snapshot names it.
+     *
+     * @param  array<string, mixed>  $meta
+     * @return array{source: string|null, source_url: string|null, as_of: string|null}
+     */
+    private static function source(array $meta): array
+    {
+        return [
+            'source' => isset($meta['source']) ? (string) $meta['source'] : null,
+            'source_url' => isset($meta['sourceUrl']) ? (string) $meta['sourceUrl'] : null,
+            'as_of' => isset($meta['asOf']) ? (string) $meta['asOf'] : null,
+        ];
     }
 }

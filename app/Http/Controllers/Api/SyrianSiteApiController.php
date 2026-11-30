@@ -12,6 +12,11 @@ use Illuminate\Support\Facades\Log;
 
 class SyrianSiteApiController extends Controller
 {
+    /**
+     * Active Syrian sites, filtered by the query.
+     *
+     * @response array{data: list<array{id: int, slug: string, name: string, description: string|null, url: string, category: string|null, type: string|null, tags: list<string>, icon_url: string|null, sort_order: int}>, meta: array{total: int}}
+     */
     public function index(Request $request): JsonResponse
     {
         $items = $this->loadActiveSites();
@@ -51,18 +56,21 @@ class SyrianSiteApiController extends Controller
         }
 
         return CachedJson::make($request, [
-            'sites' => $items,
-            'total' => count($items),
+            'data' => $items,
+            'meta' => ['total' => count($items)],
         ]);
     }
 
+    /**
+     * One active site by its slug.
+     *
+     * @response array{data: array{id: int, slug: string, name: string, description: string|null, url: string, category: string|null, type: string|null, tags: list<string>, icon_url: string|null, sort_order: int}}
+     */
     public function show(Request $request, string $slug): JsonResponse
     {
         foreach ($this->loadActiveSites() as $site) {
             if (($site['slug'] ?? null) === $slug) {
-                return CachedJson::make($request, [
-                    'site' => $site,
-                ]);
+                return CachedJson::make($request, ['data' => $site]);
             }
         }
 

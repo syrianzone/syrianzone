@@ -3063,7 +3063,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -3200,7 +3200,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -3285,7 +3285,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -3397,7 +3397,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -3484,7 +3484,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -3650,7 +3650,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -3822,7 +3822,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -3919,7 +3919,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -4039,7 +4039,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -4126,7 +4126,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -4145,7 +4145,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -4457,7 +4457,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -4568,7 +4568,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -4784,7 +4784,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -4869,7 +4869,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -5005,7 +5005,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -5384,7 +5384,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -5647,7 +5647,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -5732,7 +5732,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -5888,7 +5888,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -7511,7 +7511,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -7708,7 +7708,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -7793,7 +7793,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -8822,7 +8822,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -12628,7 +12628,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -12725,7 +12725,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -20657,7 +20657,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -20676,7 +20676,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -20695,7 +20695,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -20783,7 +20783,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -21073,7 +21073,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -21092,7 +21092,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -21111,7 +21111,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -21196,7 +21196,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -21215,7 +21215,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -21300,7 +21300,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -21319,7 +21319,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -21338,7 +21338,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -21423,7 +21423,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -21442,7 +21442,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -21552,7 +21552,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -21571,7 +21571,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -22211,7 +22211,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -22230,7 +22230,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -22865,7 +22865,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -22884,7 +22884,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -22996,7 +22996,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -23015,7 +23015,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -23277,7 +23277,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -23296,7 +23296,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -23556,7 +23556,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -23575,7 +23575,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -23687,7 +23687,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -23706,7 +23706,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -23814,7 +23814,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -23833,7 +23833,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -24132,7 +24132,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -24151,7 +24151,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -24265,7 +24265,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -24284,7 +24284,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -25040,7 +25040,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -25059,7 +25059,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -25487,7 +25487,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -25506,7 +25506,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -25525,7 +25525,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -25610,7 +25610,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -25629,7 +25629,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -25648,7 +25648,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -28060,7 +28060,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -28263,7 +28263,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -28348,7 +28348,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -31597,7 +31597,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -31694,7 +31694,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -32077,7 +32077,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -32174,7 +32174,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -32273,7 +32273,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -33603,7 +33603,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -33752,7 +33752,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -33819,7 +33819,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -33838,7 +33838,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -33968,7 +33968,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -33987,7 +33987,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -34106,7 +34106,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -34203,7 +34203,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -34222,7 +34222,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -34322,7 +34322,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -34341,7 +34341,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -34665,7 +34665,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -34684,7 +34684,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -34703,7 +34703,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -34818,7 +34818,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -34837,7 +34837,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -34856,7 +34856,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -35106,7 +35106,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -35125,7 +35125,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -35195,7 +35195,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -35214,7 +35214,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -35339,7 +35339,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -35358,7 +35358,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -35461,7 +35461,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -35480,7 +35480,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -35601,7 +35601,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -35673,7 +35673,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -35692,7 +35692,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -36784,7 +36784,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -36803,7 +36803,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -36822,7 +36822,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -37607,7 +37607,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -37722,7 +37722,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -37807,7 +37807,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -38542,7 +38542,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -38561,7 +38561,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -38580,7 +38580,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -39309,7 +39309,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -39328,7 +39328,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -39452,7 +39452,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -40458,7 +40458,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -40477,7 +40477,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -40496,7 +40496,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -41214,7 +41214,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -41233,7 +41233,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -41252,7 +41252,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -41337,7 +41337,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -41815,7 +41815,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -41834,7 +41834,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -41853,7 +41853,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -42298,7 +42298,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -42317,7 +42317,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -42336,7 +42336,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -42829,7 +42829,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -43325,7 +43325,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -43770,7 +43770,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -43789,7 +43789,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -43808,7 +43808,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -44242,7 +44242,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -44261,7 +44261,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -44280,7 +44280,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -44299,7 +44299,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -44733,7 +44733,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -44752,7 +44752,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -44771,7 +44771,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -45223,7 +45223,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -45242,7 +45242,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -45261,7 +45261,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -45395,7 +45395,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -45530,7 +45530,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -45549,7 +45549,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -45634,7 +45634,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -45653,7 +45653,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -45672,7 +45672,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -45756,7 +45756,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -45775,7 +45775,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -45794,7 +45794,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -45896,7 +45896,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -45915,7 +45915,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -45934,7 +45934,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -46039,7 +46039,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -46058,7 +46058,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -46077,7 +46077,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -46182,7 +46182,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -46201,7 +46201,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -46220,7 +46220,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -46330,7 +46330,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -46430,7 +46430,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -46544,7 +46544,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -46563,7 +46563,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -46648,7 +46648,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -46667,7 +46667,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -46686,7 +46686,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -46771,7 +46771,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -46790,7 +46790,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -49986,7 +49986,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -50083,7 +50083,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -50240,7 +50240,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -50509,7 +50509,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -50606,7 +50606,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -50981,7 +50981,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -51131,7 +51131,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -51216,7 +51216,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -52718,7 +52718,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -52737,7 +52737,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -53249,7 +53249,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -53268,7 +53268,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [
@@ -53435,7 +53435,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Why the request was refused, in Arabic."
+                                            "description": "Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English."
                                         }
                                     },
                                     "required": [

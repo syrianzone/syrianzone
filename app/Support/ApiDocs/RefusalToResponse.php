@@ -15,7 +15,7 @@ use Dedoc\Scramble\Support\Type\Type;
 
 /**
  * Documents a service refusal (a DomainActionException) the way the global
- * handler answers it: its status, and `{message}` in Arabic.
+ * handler answers it: its status, and a `{message}` saying why.
  *
  * A refusal's status lives in the exception's `kind`, not its class, so a
  * service states it in the tag: `@throws PromiseActionException<409> when
@@ -38,7 +38,7 @@ final class RefusalToResponse extends ExceptionToResponseExtension
             return null;
         }
 
-        $message = (new StringType)->setDescription('Why the request was refused, in Arabic.');
+        $message = (new StringType)->setDescription('Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English.');
 
         return Response::make($status->value)
             ->setDescription('Refused by a rule of the module')

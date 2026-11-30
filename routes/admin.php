@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AbroadAdminController;
 use App\Http\Controllers\Admin\CrossingAdminController;
 use App\Http\Controllers\Admin\HouseAdminController;
 use App\Http\Controllers\Admin\SyrianSiteAdminController;
@@ -524,7 +525,17 @@ Route::prefix('v1/admin')
                 ->name('api.v1.admin.phonebook.suggestions.dismiss');
         });
 
-        Route::prefix('abroad')->middleware('abroad_admin')->group(function () {
+        Route::prefix('abroad')->middleware('abroad_admin')->where(['slug' => '[a-z0-9-]+'])->group(function () {
+            Route::post('/resources', [AbroadAdminController::class, 'storeResource'])
+                ->middleware('abroad_admin:abroad.create')
+                ->name('api.v1.admin.abroad.resources.store');
+            Route::put('/resources/{slug}', [AbroadAdminController::class, 'updateResource'])
+                ->middleware('abroad_admin:abroad.edit')
+                ->name('api.v1.admin.abroad.resources.update');
+            Route::patch('/resources/{slug}/toggle', [AbroadAdminController::class, 'toggleResource'])
+                ->middleware('abroad_admin:abroad.toggle')
+                ->name('api.v1.admin.abroad.resources.toggle');
+
             Route::get('/suggestions', [DirectorySuggestionAdminController::class, 'index'])
                 ->defaults('module', 'abroad')
                 ->middleware('abroad_admin:any')

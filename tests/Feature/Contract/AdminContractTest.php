@@ -269,6 +269,7 @@ it('answers a module queue as data with its counts in meta, and a review as the 
     'syofficial' => ['syofficial', ['name_en' => 'Agency', 'account_url' => 'https://x.com/agency']],
     'govapps' => ['govapps', ['official_url' => 'https://app.example']],
     'phonebook' => ['phonebook', ['number' => '113', 'is_whatsapp' => true]],
+    'abroad' => ['abroad', ['country' => 'turkey', 'url' => 'https://example.org', 'publisher' => 'منظمة']],
 ]);
 
 // The overview is checked, with every section filled, in

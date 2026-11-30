@@ -25,6 +25,16 @@ export const ABROAD_TOPICS: { key: string; labelAr: string }[] = raw.topics.map(
     labelAr: topic.label_ar,
 }));
 
+export const ABROAD_LANGUAGES: { key: string; labelAr: string }[] = raw.languages.map((language) => ({
+    key: language.key,
+    labelAr: language.label_ar,
+}));
+
+export const ABROAD_VERIFIED_VIA: { key: string; labelAr: string }[] = raw.verified_via.map((via) => ({
+    key: via.key,
+    labelAr: via.label_ar,
+}));
+
 const LANGUAGE_LABELS: Record<string, string> = Object.fromEntries(
     raw.languages.map((language) => [language.key, language.label_ar]),
 );

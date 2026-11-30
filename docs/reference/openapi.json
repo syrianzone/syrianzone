@@ -11,6 +11,1191 @@
         }
     ],
     "paths": {
+        "/v1/admin/abroad/resources": {
+            "post": {
+                "operationId": "v1.admin.abroad.resources.store",
+                "tags": [
+                    "AbroadAdmin"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "slug": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+                                        "maxLength": 120
+                                    },
+                                    "country": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "pattern": "^[a-z0-9-]+$",
+                                        "maxLength": 64
+                                    },
+                                    "kind": {
+                                        "type": "string",
+                                        "enum": [
+                                            "mission",
+                                            "syrian_gov",
+                                            "host_gov",
+                                            "international",
+                                            "ngo",
+                                            "media",
+                                            "data"
+                                        ]
+                                    },
+                                    "name_ar": {
+                                        "type": "string",
+                                        "minLength": 2,
+                                        "maxLength": 200
+                                    },
+                                    "name_original": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "maxLength": 200
+                                    },
+                                    "name_original_lang": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "maxLength": 16
+                                    },
+                                    "publisher": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "maxLength": 200
+                                    },
+                                    "url": {
+                                        "type": "string",
+                                        "format": "uri",
+                                        "maxLength": 2048
+                                    },
+                                    "languages": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "string",
+                                            "enum": [
+                                                "ar",
+                                                "en",
+                                                "de",
+                                                "fr",
+                                                "tr",
+                                                "nl",
+                                                "sv",
+                                                "es",
+                                                "fa",
+                                                "so"
+                                            ]
+                                        },
+                                        "minItems": 1
+                                    },
+                                    "topics": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "string",
+                                            "enum": [
+                                                "consular",
+                                                "residence",
+                                                "family",
+                                                "return",
+                                                "legal_aid",
+                                                "education",
+                                                "work",
+                                                "health",
+                                                "money",
+                                                "missing_persons",
+                                                "data",
+                                                "news",
+                                                "general"
+                                            ]
+                                        },
+                                        "minItems": 1
+                                    },
+                                    "description_ar": {
+                                        "type": "string",
+                                        "minLength": 10,
+                                        "maxLength": 1000
+                                    },
+                                    "channels": {
+                                        "type": [
+                                            "array",
+                                            "null"
+                                        ],
+                                        "items": {
+                                            "type": "object",
+                                            "properties": {
+                                                "platform": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "facebook",
+                                                        "instagram",
+                                                        "twitter",
+                                                        "telegram",
+                                                        "youtube",
+                                                        "whatsapp",
+                                                        "website"
+                                                    ]
+                                                },
+                                                "url": {
+                                                    "type": "string",
+                                                    "format": "uri",
+                                                    "maxLength": 2048
+                                                }
+                                            },
+                                            "required": [
+                                                "platform",
+                                                "url"
+                                            ]
+                                        },
+                                        "maxItems": 10
+                                    },
+                                    "internal_path": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "pattern": "^\\/[a-zA-Z0-9\\/_-]*$",
+                                        "maxLength": 255
+                                    },
+                                    "sensitive": {
+                                        "type": "boolean"
+                                    },
+                                    "source_url": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "format": "uri",
+                                        "maxLength": 2048
+                                    },
+                                    "verified_at": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "format": "date"
+                                    },
+                                    "verified_via": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "enum": [
+                                            "browser",
+                                            "http",
+                                            null
+                                        ]
+                                    },
+                                    "sort_order": {
+                                        "type": [
+                                            "integer",
+                                            "null"
+                                        ],
+                                        "minimum": 0,
+                                        "maximum": 100000
+                                    },
+                                    "is_active": {
+                                        "type": "boolean"
+                                    }
+                                },
+                                "required": [
+                                    "kind",
+                                    "name_ar",
+                                    "url",
+                                    "languages",
+                                    "topics",
+                                    "description_ar"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "slug": {
+                                                    "type": "string"
+                                                },
+                                                "country": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "country_name_ar": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "kind": {
+                                                    "type": "string"
+                                                },
+                                                "name_ar": {
+                                                    "type": "string"
+                                                },
+                                                "name_original": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "name_original_lang": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "publisher": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "url": {
+                                                    "type": "string"
+                                                },
+                                                "languages": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                "topics": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                "description_ar": {
+                                                    "type": "string"
+                                                },
+                                                "channels": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "platform": {
+                                                                "type": "string"
+                                                            },
+                                                            "url": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "platform",
+                                                            "url"
+                                                        ]
+                                                    }
+                                                },
+                                                "internal_path": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "sensitive": {
+                                                    "type": "boolean"
+                                                },
+                                                "source_url": {
+                                                    "type": "string"
+                                                },
+                                                "verified_at": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "verified_via": {
+                                                    "type": "string"
+                                                },
+                                                "link_status": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "link_http_status": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "link_checked_at": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "sort_order": {
+                                                    "type": "integer"
+                                                },
+                                                "is_active": {
+                                                    "type": "boolean"
+                                                }
+                                            },
+                                            "required": [
+                                                "slug",
+                                                "country",
+                                                "country_name_ar",
+                                                "kind",
+                                                "name_ar",
+                                                "name_original",
+                                                "name_original_lang",
+                                                "publisher",
+                                                "url",
+                                                "languages",
+                                                "topics",
+                                                "description_ar",
+                                                "channels",
+                                                "internal_path",
+                                                "sensitive",
+                                                "source_url",
+                                                "verified_at",
+                                                "verified_via",
+                                                "link_status",
+                                                "link_http_status",
+                                                "link_checked_at",
+                                                "sort_order",
+                                                "is_active"
+                                            ]
+                                        },
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "message": {
+                                                    "type": "string",
+                                                    "const": "\u062a\u0645 \u0625\u0636\u0627\u0641\u0629 \u0627\u0644\u0645\u0635\u062f\u0631 \u0628\u0646\u062c\u0627\u062d"
+                                                }
+                                            },
+                                            "required": [
+                                                "message"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Refused by a rule of the module",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English."
+                                        },
+                                        "code": {
+                                            "type": "string",
+                                            "description": "The kind of error, by status. Switch on this, not on `message`.",
+                                            "enum": [
+                                                "forbidden"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "message",
+                                        "code"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        },
+                                        "code": {
+                                            "type": "string",
+                                            "description": "The kind of error, by status. Switch on this, not on `message`.",
+                                            "enum": [
+                                                "too_many_requests"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "message",
+                                        "code"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ]
+            }
+        },
+        "/v1/admin/abroad/resources/{slug}": {
+            "put": {
+                "operationId": "v1.admin.abroad.resources.update",
+                "tags": [
+                    "AbroadAdmin"
+                ],
+                "parameters": [
+                    {
+                        "name": "slug",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "country": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "pattern": "^[a-z0-9-]+$",
+                                        "maxLength": 64
+                                    },
+                                    "kind": {
+                                        "type": "string",
+                                        "enum": [
+                                            "mission",
+                                            "syrian_gov",
+                                            "host_gov",
+                                            "international",
+                                            "ngo",
+                                            "media",
+                                            "data"
+                                        ]
+                                    },
+                                    "name_ar": {
+                                        "type": "string",
+                                        "minLength": 2,
+                                        "maxLength": 200
+                                    },
+                                    "name_original": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "maxLength": 200
+                                    },
+                                    "name_original_lang": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "maxLength": 16
+                                    },
+                                    "publisher": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "maxLength": 200
+                                    },
+                                    "url": {
+                                        "type": "string",
+                                        "format": "uri",
+                                        "maxLength": 2048
+                                    },
+                                    "languages": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "string",
+                                            "enum": [
+                                                "ar",
+                                                "en",
+                                                "de",
+                                                "fr",
+                                                "tr",
+                                                "nl",
+                                                "sv",
+                                                "es",
+                                                "fa",
+                                                "so"
+                                            ]
+                                        },
+                                        "minItems": 1
+                                    },
+                                    "topics": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "string",
+                                            "enum": [
+                                                "consular",
+                                                "residence",
+                                                "family",
+                                                "return",
+                                                "legal_aid",
+                                                "education",
+                                                "work",
+                                                "health",
+                                                "money",
+                                                "missing_persons",
+                                                "data",
+                                                "news",
+                                                "general"
+                                            ]
+                                        },
+                                        "minItems": 1
+                                    },
+                                    "description_ar": {
+                                        "type": "string",
+                                        "minLength": 10,
+                                        "maxLength": 1000
+                                    },
+                                    "channels": {
+                                        "type": [
+                                            "array",
+                                            "null"
+                                        ],
+                                        "items": {
+                                            "type": "object",
+                                            "properties": {
+                                                "platform": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "facebook",
+                                                        "instagram",
+                                                        "twitter",
+                                                        "telegram",
+                                                        "youtube",
+                                                        "whatsapp",
+                                                        "website"
+                                                    ]
+                                                },
+                                                "url": {
+                                                    "type": "string",
+                                                    "format": "uri",
+                                                    "maxLength": 2048
+                                                }
+                                            },
+                                            "required": [
+                                                "platform",
+                                                "url"
+                                            ]
+                                        },
+                                        "maxItems": 10
+                                    },
+                                    "internal_path": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "pattern": "^\\/[a-zA-Z0-9\\/_-]*$",
+                                        "maxLength": 255
+                                    },
+                                    "sensitive": {
+                                        "type": "boolean"
+                                    },
+                                    "source_url": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "format": "uri",
+                                        "maxLength": 2048
+                                    },
+                                    "verified_at": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "format": "date"
+                                    },
+                                    "verified_via": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "enum": [
+                                            "browser",
+                                            "http",
+                                            null
+                                        ]
+                                    },
+                                    "sort_order": {
+                                        "type": "integer",
+                                        "minimum": 0,
+                                        "maximum": 100000
+                                    },
+                                    "is_active": {
+                                        "type": "boolean"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "slug": {
+                                                    "type": "string"
+                                                },
+                                                "country": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "country_name_ar": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "kind": {
+                                                    "type": "string"
+                                                },
+                                                "name_ar": {
+                                                    "type": "string"
+                                                },
+                                                "name_original": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "name_original_lang": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "publisher": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "url": {
+                                                    "type": "string"
+                                                },
+                                                "languages": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                "topics": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                "description_ar": {
+                                                    "type": "string"
+                                                },
+                                                "channels": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "platform": {
+                                                                "type": "string"
+                                                            },
+                                                            "url": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "platform",
+                                                            "url"
+                                                        ]
+                                                    }
+                                                },
+                                                "internal_path": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "sensitive": {
+                                                    "type": "boolean"
+                                                },
+                                                "source_url": {
+                                                    "type": "string"
+                                                },
+                                                "verified_at": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "verified_via": {
+                                                    "type": "string"
+                                                },
+                                                "link_status": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "link_http_status": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "link_checked_at": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "sort_order": {
+                                                    "type": "integer"
+                                                },
+                                                "is_active": {
+                                                    "type": "boolean"
+                                                }
+                                            },
+                                            "required": [
+                                                "slug",
+                                                "country",
+                                                "country_name_ar",
+                                                "kind",
+                                                "name_ar",
+                                                "name_original",
+                                                "name_original_lang",
+                                                "publisher",
+                                                "url",
+                                                "languages",
+                                                "topics",
+                                                "description_ar",
+                                                "channels",
+                                                "internal_path",
+                                                "sensitive",
+                                                "source_url",
+                                                "verified_at",
+                                                "verified_via",
+                                                "link_status",
+                                                "link_http_status",
+                                                "link_checked_at",
+                                                "sort_order",
+                                                "is_active"
+                                            ]
+                                        },
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "message": {
+                                                    "type": "string",
+                                                    "const": "\u062a\u0645 \u062a\u062d\u062f\u064a\u062b \u0628\u064a\u0627\u0646\u0627\u062a \u0627\u0644\u0645\u0635\u062f\u0631 \u0628\u0646\u062c\u0627\u062d"
+                                                }
+                                            },
+                                            "required": [
+                                                "message"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Refused by a rule of the module",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English."
+                                        },
+                                        "code": {
+                                            "type": "string",
+                                            "description": "The kind of error, by status. Switch on this, not on `message`.",
+                                            "enum": [
+                                                "forbidden"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "message",
+                                        "code"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        },
+                                        "code": {
+                                            "type": "string",
+                                            "description": "The kind of error, by status. Switch on this, not on `message`.",
+                                            "enum": [
+                                                "too_many_requests"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "message",
+                                        "code"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ]
+            }
+        },
+        "/v1/admin/abroad/resources/{slug}/toggle": {
+            "patch": {
+                "operationId": "v1.admin.abroad.resources.toggle",
+                "tags": [
+                    "AbroadAdmin"
+                ],
+                "parameters": [
+                    {
+                        "name": "slug",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "is_active": {
+                                        "type": "boolean"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "slug": {
+                                                    "type": "string"
+                                                },
+                                                "country": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "country_name_ar": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "kind": {
+                                                    "type": "string"
+                                                },
+                                                "name_ar": {
+                                                    "type": "string"
+                                                },
+                                                "name_original": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "name_original_lang": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "publisher": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "url": {
+                                                    "type": "string"
+                                                },
+                                                "languages": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                "topics": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                "description_ar": {
+                                                    "type": "string"
+                                                },
+                                                "channels": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "platform": {
+                                                                "type": "string"
+                                                            },
+                                                            "url": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "platform",
+                                                            "url"
+                                                        ]
+                                                    }
+                                                },
+                                                "internal_path": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "sensitive": {
+                                                    "type": "boolean"
+                                                },
+                                                "source_url": {
+                                                    "type": "string"
+                                                },
+                                                "verified_at": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "verified_via": {
+                                                    "type": "string"
+                                                },
+                                                "link_status": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "link_http_status": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "link_checked_at": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "sort_order": {
+                                                    "type": "integer"
+                                                },
+                                                "is_active": {
+                                                    "type": "boolean"
+                                                }
+                                            },
+                                            "required": [
+                                                "slug",
+                                                "country",
+                                                "country_name_ar",
+                                                "kind",
+                                                "name_ar",
+                                                "name_original",
+                                                "name_original_lang",
+                                                "publisher",
+                                                "url",
+                                                "languages",
+                                                "topics",
+                                                "description_ar",
+                                                "channels",
+                                                "internal_path",
+                                                "sensitive",
+                                                "source_url",
+                                                "verified_at",
+                                                "verified_via",
+                                                "link_status",
+                                                "link_http_status",
+                                                "link_checked_at",
+                                                "sort_order",
+                                                "is_active"
+                                            ]
+                                        },
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "message": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "\u062a\u0645 \u0625\u0638\u0647\u0627\u0631 \u0627\u0644\u0645\u0635\u062f\u0631 \u0628\u0646\u062c\u0627\u062d",
+                                                        "\u062a\u0645 \u0625\u062e\u0641\u0627\u0621 \u0627\u0644\u0645\u0635\u062f\u0631 \u0628\u0646\u062c\u0627\u062d"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "message"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Refused by a rule of the module",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English."
+                                        },
+                                        "code": {
+                                            "type": "string",
+                                            "description": "The kind of error, by status. Switch on this, not on `message`.",
+                                            "enum": [
+                                                "forbidden"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "message",
+                                        "code"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        },
+                                        "code": {
+                                            "type": "string",
+                                            "description": "The kind of error, by status. Switch on this, not on `message`.",
+                                            "enum": [
+                                                "too_many_requests"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "message",
+                                        "code"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ]
+            }
+        },
         "/v1/abroad/countries": {
             "get": {
                 "operationId": "v1.abroad.countries.index",

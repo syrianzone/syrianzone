@@ -1,41 +1,27 @@
 import { useEffect, useMemo, useState } from 'react';
+import { router } from '@inertiajs/react';
 import AdminLayout from '@/Components/admin/AdminLayout';
 import DirectoryResultCount from '@/Components/directory/DirectoryResultCount';
 import { DirectorySearch } from '@/Components/directory/DirectorySearch';
 import { useDirectory } from '@/Components/directory/useDirectory';
 import { Badge } from '@/Components/ui/badge';
+import { Button } from '@/Components/ui/button';
 import { Card } from '@/Components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/Components/ui/table';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/Components/ui/tabs';
+import {
+    abroadAdminApi,
+    type AdminAbroadCountry,
+    type AdminAbroadResource,
+} from '@/Domain/abroad/api';
 import { abroadKind } from '@/Domain/abroad/vocabulary';
 import SuggestionsReviewPanel from '@/Domain/suggestions/SuggestionsReviewPanel';
+import { apiErrorMessage } from '@/Lib/api';
+import { notify } from '@/Lib/notify';
 import { formatGregorianSyrianShort } from '@/Lib/syrian-date';
 import { useCan } from '@/Lib/useCan';
-import { ExternalLink, Globe2, Inbox } from 'lucide-react';
-
-interface AdminAbroadCountry {
-    id: number;
-    slug: string;
-    name_ar: string;
-    name_en: string;
-    is_active: boolean;
-}
-
-interface AdminAbroadResource {
-    slug: string;
-    country_slug: string | null;
-    country_name_ar: string | null;
-    kind: string;
-    name_ar: string;
-    name_original: string | null;
-    publisher: string | null;
-    url: string;
-    verified_at: string | null;
-    link_status: string | null;
-    link_http_status: number | null;
-    link_checked_at: string | null;
-    is_active: boolean;
-}
+import { Edit3, ExternalLink, Eye, EyeOff, Globe2, Inbox, Plus } from 'lucide-react';
+import ResourceDialog from './_components/ResourceDialog';
 
 interface AdminAbroadProps {
     countries: AdminAbroadCountry[];
@@ -65,11 +51,15 @@ export default function AbroadAdminIndex({
     pendingSuggestionsCount: initialPendingSuggestionsCount = 0,
 }: AdminAbroadProps) {
     const can = useCan();
-    const canReview = can('abroad.edit');
+    const canCreate = can('abroad.create');
+    const canEdit = can('abroad.edit');
+    const canToggle = can('abroad.toggle');
 
     const [activeTab, setActiveTab] = useState<'suggestions' | 'resources'>('suggestions');
-    const [highlightedSlug, setHighlightedSlug] = useState<string | null>(null);
     const [pendingSuggestionsCount, setPendingSuggestionsCount] = useState(initialPendingSuggestionsCount);
+    const [dialogOpen, setDialogOpen] = useState(false);
+    const [selectedResource, setSelectedResource] = useState<AdminAbroadResource | null>(null);
+    const [togglingSlug, setTogglingSlug] = useState<string | null>(null);
 
     useEffect(() => {
         setPendingSuggestionsCount(initialPendingSuggestionsCount);
@@ -85,19 +75,39 @@ export default function AbroadAdminIndex({
     useEffect(() => {
         const params = new URLSearchParams(window.location.search);
         const editSlug = params.get('edit');
-        if (editSlug) {
-            setActiveTab('resources');
-            setHighlightedSlug(editSlug);
-            directory.setQuery(editSlug);
+        if (!editSlug) return;
+        const target = resources.find((r) => r.slug === editSlug);
+        setActiveTab('resources');
+        directory.setQuery(editSlug);
+        if (target && canEdit) {
+            setSelectedResource(target);
+            setDialogOpen(true);
         }
         // Run once on initial load to honour ?edit=<slug> deep links from the inbox.
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
     const handleOpenTarget = (targetId: string) => {
+        const target = resources.find((r) => r.slug === targetId);
         setActiveTab('resources');
-        setHighlightedSlug(targetId);
         directory.setQuery(targetId);
+        if (target && canEdit) {
+            setSelectedResource(target);
+            setDialogOpen(true);
+        }
+    };
+
+    const handleToggle = async (resource: AdminAbroadResource) => {
+        setTogglingSlug(resource.slug);
+        try {
+            const res = await abroadAdminApi.toggleResource(resource.slug, !resource.is_active);
+            notify.success(res.message);
+            router.reload({ only: ['resources'] });
+        } catch (err) {
+            notify.error(apiErrorMessage(err, 'تعذّر تحديث حالة الظهور'));
+        } finally {
+            setTogglingSlug(null);
+        }
     };
 
     const brokenCount = useMemo(
@@ -108,10 +118,25 @@ export default function AbroadAdminIndex({
     return (
         <AdminLayout
             title="إدارة دليل السوريين في الخارج"
-            subtitle={`مراجعة اقتراحات الزوار ومتابعة حالة الروابط عبر ${countries.length} بلداً و${resources.length} مصدراً.`}
+            subtitle={`إدارة المصادر ومراجعة اقتراحات الزوار ومتابعة حالة الروابط عبر ${countries.length} بلداً و${resources.length} مصدراً.`}
             activeSection="abroad"
             publicHref="/abroad"
             publicLabel="عرض دليل السوريين في الخارج"
+            actions={
+                canCreate ? (
+                    <Button
+                        size="sm"
+                        onClick={() => {
+                            setSelectedResource(null);
+                            setDialogOpen(true);
+                        }}
+                        className="gap-2"
+                    >
+                        <Plus className="size-4" aria-hidden="true" />
+                        <span>إضافة مصدر جديد</span>
+                    </Button>
+                ) : undefined
+            }
         >
             <Tabs
                 value={activeTab}
@@ -145,7 +170,7 @@ export default function AbroadAdminIndex({
                 <TabsContent value="suggestions" className="mt-6">
                     <SuggestionsReviewPanel
                         module="abroad"
-                        canReview={canReview}
+                        canReview={canEdit}
                         onPendingCountChange={setPendingSuggestionsCount}
                         onEditTarget={handleOpenTarget}
                     />
@@ -155,10 +180,7 @@ export default function AbroadAdminIndex({
                     <div className="flex flex-wrap items-center justify-between gap-3">
                         <DirectorySearch
                             value={directory.query}
-                            onChange={(next) => {
-                                setHighlightedSlug(null);
-                                directory.setQuery(next);
-                            }}
+                            onChange={directory.setQuery}
                             ariaLabel="ابحث في مصادر دليل السوريين في الخارج"
                             placeholder="ابحث بالاسم أو البلد أو المعرّف..."
                             className="w-full max-w-md"
@@ -177,26 +199,33 @@ export default function AbroadAdminIndex({
                                     <TableHead>التصنيف</TableHead>
                                     <TableHead>حالة الرابط</TableHead>
                                     <TableHead>آخر تحقق</TableHead>
-                                    <TableHead className="text-end">الرابط</TableHead>
+                                    <TableHead className="text-end">إجراءات</TableHead>
                                 </TableRow>
                             </TableHeader>
                             <TableBody>
                                 {filteredResources.map((resource) => {
                                     const kind = abroadKind(resource.kind);
-                                    const isHighlighted = highlightedSlug === resource.slug;
                                     return (
                                         <TableRow
                                             key={resource.slug}
-                                            className={isHighlighted ? 'bg-primary/10' : undefined}
+                                            className={!resource.is_active ? 'opacity-60' : undefined}
                                         >
                                             <TableCell className="min-w-0">
-                                                <div className="font-semibold text-foreground">{resource.name_ar}</div>
+                                                <div className="flex items-center gap-2">
+                                                    <span className="font-semibold text-foreground">
+                                                        {resource.name_ar}
+                                                    </span>
+                                                    {!resource.is_active && <Badge variant="outline">مخفي</Badge>}
+                                                </div>
                                                 {resource.publisher && (
                                                     <div className="text-xs text-muted-foreground">
                                                         {resource.publisher}
                                                     </div>
                                                 )}
-                                                <div dir="ltr" className="text-end font-mono text-[11px] text-muted-foreground">
+                                                <div
+                                                    dir="ltr"
+                                                    className="text-end font-mono text-[11px] text-muted-foreground"
+                                                >
                                                     {resource.slug}
                                                 </div>
                                             </TableCell>
@@ -215,15 +244,55 @@ export default function AbroadAdminIndex({
                                                     : '—'}
                                             </TableCell>
                                             <TableCell className="text-end">
-                                                <a
-                                                    href={resource.url}
-                                                    target="_blank"
-                                                    rel="noopener noreferrer"
-                                                    className="inline-flex items-center gap-1 text-xs text-primary underline underline-offset-2"
-                                                >
-                                                    <span>فتح</span>
-                                                    <ExternalLink className="size-3.5" aria-hidden="true" />
-                                                </a>
+                                                <div className="inline-flex items-center gap-1">
+                                                    <Button asChild variant="ghost" size="icon">
+                                                        <a
+                                                            href={resource.url}
+                                                            target="_blank"
+                                                            rel="noopener noreferrer"
+                                                            aria-label={`فتح الموقع: ${resource.name_ar}`}
+                                                            title="فتح الموقع"
+                                                        >
+                                                            <ExternalLink className="size-4" aria-hidden="true" />
+                                                        </a>
+                                                    </Button>
+                                                    {canEdit && (
+                                                        <Button
+                                                            type="button"
+                                                            variant="ghost"
+                                                            size="icon"
+                                                            onClick={() => {
+                                                                setSelectedResource(resource);
+                                                                setDialogOpen(true);
+                                                            }}
+                                                            aria-label={`تعديل: ${resource.name_ar}`}
+                                                            title="تعديل"
+                                                        >
+                                                            <Edit3 className="size-4" aria-hidden="true" />
+                                                        </Button>
+                                                    )}
+                                                    {canToggle && (
+                                                        <Button
+                                                            type="button"
+                                                            variant="ghost"
+                                                            size="icon"
+                                                            disabled={togglingSlug === resource.slug}
+                                                            onClick={() => void handleToggle(resource)}
+                                                            aria-label={
+                                                                resource.is_active
+                                                                    ? `إخفاء: ${resource.name_ar}`
+                                                                    : `إظهار: ${resource.name_ar}`
+                                                            }
+                                                            title={resource.is_active ? 'إخفاء' : 'إظهار'}
+                                                        >
+                                                            {resource.is_active ? (
+                                                                <EyeOff className="size-4" aria-hidden="true" />
+                                                            ) : (
+                                                                <Eye className="size-4" aria-hidden="true" />
+                                                            )}
+                                                        </Button>
+                                                    )}
+                                                </div>
                                             </TableCell>
                                         </TableRow>
                                     );
@@ -233,6 +302,13 @@ export default function AbroadAdminIndex({
                     </Card>
                 </TabsContent>
             </Tabs>
+
+            <ResourceDialog
+                open={dialogOpen}
+                onOpenChange={setDialogOpen}
+                resource={selectedResource}
+                countries={countries}
+            />
         </AdminLayout>
     );
 }

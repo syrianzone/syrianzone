@@ -4,6 +4,54 @@
  */
 
 export interface paths {
+    "/v1/admin/abroad/resources": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["v1.admin.abroad.resources.store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/abroad/resources/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["v1.admin.abroad.resources.update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/abroad/resources/{slug}/toggle": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["v1.admin.abroad.resources.toggle"];
+        trace?: never;
+    };
     "/v1/abroad/countries": {
         parameters: {
             query?: never;
@@ -4222,6 +4270,347 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    "v1.admin.abroad.resources.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    slug?: string | null;
+                    country?: string | null;
+                    /** @enum {string} */
+                    kind: "mission" | "syrian_gov" | "host_gov" | "international" | "ngo" | "media" | "data";
+                    name_ar: string;
+                    name_original?: string | null;
+                    name_original_lang?: string | null;
+                    publisher?: string | null;
+                    /** Format: uri */
+                    url: string;
+                    languages: ("ar" | "en" | "de" | "fr" | "tr" | "nl" | "sv" | "es" | "fa" | "so")[];
+                    topics: ("consular" | "residence" | "family" | "return" | "legal_aid" | "education" | "work" | "health" | "money" | "missing_persons" | "data" | "news" | "general")[];
+                    description_ar: string;
+                    channels?: {
+                        /** @enum {string} */
+                        platform: "facebook" | "instagram" | "twitter" | "telegram" | "youtube" | "whatsapp" | "website";
+                        /** Format: uri */
+                        url: string;
+                    }[] | null;
+                    internal_path?: string | null;
+                    sensitive?: boolean;
+                    /** Format: uri */
+                    source_url?: string | null;
+                    /** Format: date */
+                    verified_at?: string | null;
+                    /** @enum {string|null} */
+                    verified_via?: "browser" | "http" | null;
+                    sort_order?: number | null;
+                    is_active?: boolean;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            slug: string;
+                            country: string | null;
+                            country_name_ar: string | null;
+                            kind: string;
+                            name_ar: string;
+                            name_original: string | null;
+                            name_original_lang: string | null;
+                            publisher: string | null;
+                            url: string;
+                            languages: string[];
+                            topics: string[];
+                            description_ar: string;
+                            channels: {
+                                platform: string;
+                                url: string;
+                            }[];
+                            internal_path: string | null;
+                            sensitive: boolean;
+                            source_url: string;
+                            verified_at: string | null;
+                            verified_via: string;
+                            link_status: string | null;
+                            link_http_status: number | null;
+                            link_checked_at: string | null;
+                            sort_order: number;
+                            is_active: boolean;
+                        };
+                        meta?: {
+                            /** @constant */
+                            message: "تم إضافة المصدر بنجاح";
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description Refused by a rule of the module */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.admin.abroad.resources.update": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    country?: string | null;
+                    /** @enum {string} */
+                    kind?: "mission" | "syrian_gov" | "host_gov" | "international" | "ngo" | "media" | "data";
+                    name_ar?: string;
+                    name_original?: string | null;
+                    name_original_lang?: string | null;
+                    publisher?: string | null;
+                    /** Format: uri */
+                    url?: string;
+                    languages?: ("ar" | "en" | "de" | "fr" | "tr" | "nl" | "sv" | "es" | "fa" | "so")[];
+                    topics?: ("consular" | "residence" | "family" | "return" | "legal_aid" | "education" | "work" | "health" | "money" | "missing_persons" | "data" | "news" | "general")[];
+                    description_ar?: string;
+                    channels?: {
+                        /** @enum {string} */
+                        platform: "facebook" | "instagram" | "twitter" | "telegram" | "youtube" | "whatsapp" | "website";
+                        /** Format: uri */
+                        url: string;
+                    }[] | null;
+                    internal_path?: string | null;
+                    sensitive?: boolean;
+                    /** Format: uri */
+                    source_url?: string | null;
+                    /** Format: date */
+                    verified_at?: string | null;
+                    /** @enum {string|null} */
+                    verified_via?: "browser" | "http" | null;
+                    sort_order?: number;
+                    is_active?: boolean;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            slug: string;
+                            country: string | null;
+                            country_name_ar: string | null;
+                            kind: string;
+                            name_ar: string;
+                            name_original: string | null;
+                            name_original_lang: string | null;
+                            publisher: string | null;
+                            url: string;
+                            languages: string[];
+                            topics: string[];
+                            description_ar: string;
+                            channels: {
+                                platform: string;
+                                url: string;
+                            }[];
+                            internal_path: string | null;
+                            sensitive: boolean;
+                            source_url: string;
+                            verified_at: string | null;
+                            verified_via: string;
+                            link_status: string | null;
+                            link_http_status: number | null;
+                            link_checked_at: string | null;
+                            sort_order: number;
+                            is_active: boolean;
+                        };
+                        meta?: {
+                            /** @constant */
+                            message: "تم تحديث بيانات المصدر بنجاح";
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description Refused by a rule of the module */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.admin.abroad.resources.toggle": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    is_active?: boolean;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            slug: string;
+                            country: string | null;
+                            country_name_ar: string | null;
+                            kind: string;
+                            name_ar: string;
+                            name_original: string | null;
+                            name_original_lang: string | null;
+                            publisher: string | null;
+                            url: string;
+                            languages: string[];
+                            topics: string[];
+                            description_ar: string;
+                            channels: {
+                                platform: string;
+                                url: string;
+                            }[];
+                            internal_path: string | null;
+                            sensitive: boolean;
+                            source_url: string;
+                            verified_at: string | null;
+                            verified_via: string;
+                            link_status: string | null;
+                            link_http_status: number | null;
+                            link_checked_at: string | null;
+                            sort_order: number;
+                            is_active: boolean;
+                        };
+                        meta?: {
+                            /** @enum {string} */
+                            message: "تم إظهار المصدر بنجاح" | "تم إخفاء المصدر بنجاح";
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description Refused by a rule of the module */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
     "v1.abroad.countries.index": {
         parameters: {
             query?: never;

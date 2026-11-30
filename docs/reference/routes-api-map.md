@@ -332,8 +332,11 @@ Request and response shapes live in [api.md](api.md) and the generated [openapi.
 | Method | Path | Name | Handler | Guards |
 |---|---|---|---|---|
 | GET | `/api/v1/admin/abroad/suggestions` | `api.v1.admin.abroad.suggestions.index` | DirectorySuggestionAdminController@index | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `abroad_admin`, `abroad_admin:any` |
+| PATCH | `/api/v1/admin/abroad/resources/{slug}/toggle` | `api.v1.admin.abroad.resources.toggle` | AbroadAdminController@toggleResource | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `abroad_admin`, `abroad_admin:abroad.toggle` |
+| POST | `/api/v1/admin/abroad/resources` | `api.v1.admin.abroad.resources.store` | AbroadAdminController@storeResource | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `abroad_admin`, `abroad_admin:abroad.create` |
 | POST | `/api/v1/admin/abroad/suggestions/{id}/accept` | `api.v1.admin.abroad.suggestions.accept` | DirectorySuggestionAdminController@accept | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `abroad_admin`, `abroad_admin:abroad.edit` |
 | POST | `/api/v1/admin/abroad/suggestions/{id}/dismiss` | `api.v1.admin.abroad.suggestions.dismiss` | DirectorySuggestionAdminController@dismiss | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `abroad_admin`, `abroad_admin:abroad.edit` |
+| PUT | `/api/v1/admin/abroad/resources/{slug}` | `api.v1.admin.abroad.resources.update` | AbroadAdminController@updateResource | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `abroad_admin`, `abroad_admin:abroad.edit` |
 
 ## Admin API: /api/v1/admin/api-tokens
 

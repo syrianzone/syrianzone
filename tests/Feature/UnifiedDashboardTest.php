@@ -51,7 +51,7 @@ test('deleting user account soft deletes user and delegates polls and routes to 
 
     // Perform delete account action
     $this->actingAs($admin)
-        ->postJson('/api/account/delete')
+        ->deleteJson('/api/v1/account')
         ->assertOk();
 
     // Verify user is soft-deleted
@@ -73,7 +73,7 @@ test('account update rejects a blank name and a malformed email in arabic', func
     $user = User::factory()->create();
 
     $this->actingAs($user)
-        ->postJson('/api/account/update', [
+        ->patchJson('/api/v1/account', [
             'name' => '',
             'email' => 'not-an-email',
         ])
@@ -87,7 +87,7 @@ test('account update rejects an email another account already uses in arabic', f
     $user = User::factory()->create();
 
     $this->actingAs($user)
-        ->postJson('/api/account/update', [
+        ->patchJson('/api/v1/account', [
             'name' => 'اسم جديد',
             'email' => 'taken@example.com',
         ])

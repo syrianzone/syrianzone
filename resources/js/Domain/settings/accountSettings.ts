@@ -2,7 +2,7 @@ import { api, apiErrorMessage } from '@/Lib/api';
 import { notify } from '@/Lib/notify';
 
 /**
- * The account-settings write path: `POST /api/user/settings`.
+ * The account-settings write path: `POST /api/v1/user/settings`.
  *
  * One module owns the URL, the `{ settings }` envelope, the debounce, the
  * flush-on-hide and the failure policy, so the surfaces that mirror a device
@@ -14,7 +14,7 @@ import { notify } from '@/Lib/notify';
  * synced preference means adding it here as well.
  */
 
-const USER_SETTINGS_URL = '/api/user/settings';
+const USER_SETTINGS_URL = '/api/v1/user/settings';
 
 /** Long enough that a burst of toggles is one request, short enough that a
  * navigation away does not need the unload flush. */

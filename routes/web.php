@@ -36,13 +36,11 @@ use App\Http\Controllers\PlaceController;
 use App\Http\Controllers\PollController;
 use App\Http\Controllers\PromiseController;
 use App\Http\Controllers\PromisesAdminController;
-use App\Http\Controllers\RadioUsageController;
 use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\SiteNavigationAdminController;
 use App\Http\Controllers\SitePopupAdminController;
 use App\Http\Controllers\SyOfficialAdminController;
 use App\Http\Controllers\SyOfficialController;
-use App\Http\Controllers\UserSettingsController;
 use App\Models\City;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -409,14 +407,6 @@ Route::get('/dev/impersonate/{role}', [DevController::class, 'impersonate'])->na
 Route::middleware('auth:web,sanctum')->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
-    Route::post('/api/account/update', [DashboardController::class, 'updateAccount']);
-    Route::post('/api/account/avatar', [DashboardController::class, 'updateAvatar'])->middleware('throttle:10,1');
-    Route::post('/api/account/delete', [DashboardController::class, 'deleteAccount']);
-
-    Route::prefix('api')->group(function () {
-        Route::get('/user', [AuthController::class, 'user']);
-    });
-
     // Cross-section incoming suggestions overview (superadmins + capability-scoped moderators).
     Route::get('/admin/suggestions', [IncomingSuggestionsAdminController::class, 'renderIndex'])
         ->name('admin.suggestions.index');
@@ -562,13 +552,6 @@ Route::middleware('auth:web,sanctum')->group(function () {
             ->middleware('govtcvs_admin:any');
     });
 });
-
-Route::post('/api/user/settings', [UserSettingsController::class, 'update'])
-    ->middleware(['api_user', 'throttle:60,1']);
-Route::post('/api/user/radio-usage', [RadioUsageController::class, 'add'])
-    ->middleware(['api_user', 'throttle:60,1']);
-Route::post('/api/user/radio-usage/clear', [RadioUsageController::class, 'clear'])
-    ->middleware(['api_user', 'throttle:10,1']);
 
 // The Filament superadmin panel was replaced by the Inertia users console.
 Route::redirect('/superadmin', '/admin/users', 301);

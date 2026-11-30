@@ -45,7 +45,7 @@ export async function clearAllUsage(): Promise<void> {
   });
   if (!isLoggedIn) return;
   try {
-    await api.post('/api/user/radio-usage/clear');
+    await api.delete('/api/v1/user/radio-usage');
   } catch {
     /* local counters are already gone; the account clears next time */
   }
@@ -103,7 +103,7 @@ export function useUsageTracker(): void {
     pushing.current = true;
     persistUsage();
     try {
-      const res = await api.post<{ totals?: { bytes: number; seconds: number } }>('/api/user/radio-usage', pending);
+      const res = await api.post<{ totals?: { bytes: number; seconds: number } }>('/api/v1/user/radio-usage', pending);
       const totals = res.totals;
       if (totals) {
         useUsageStore.setState({

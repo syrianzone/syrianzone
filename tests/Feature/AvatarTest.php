@@ -21,7 +21,7 @@ function fakeGoogleLogin(string $email): void {
 test('guest cannot upload an avatar', function () {
   Storage::fake('public');
 
-  $this->postJson('/api/account/avatar', [
+  $this->postJson('/api/v1/account/avatar', [
     'avatar' => UploadedFile::fake()->image('a.jpg', 300, 300),
   ])->assertUnauthorized();
 });
@@ -31,7 +31,7 @@ test('user can upload an avatar', function () {
   $user = User::factory()->create();
 
   $response = $this->actingAs($user)
-    ->postJson('/api/account/avatar', [
+    ->postJson('/api/v1/account/avatar', [
       'avatar' => UploadedFile::fake()->image('a.jpg', 640, 480),
     ])
     ->assertOk();
@@ -56,12 +56,12 @@ test('a second upload deletes the previous hosted avatar file', function () {
   Storage::fake('public');
   $user = User::factory()->create();
 
-  $this->actingAs($user)->postJson('/api/account/avatar', [
+  $this->actingAs($user)->postJson('/api/v1/account/avatar', [
     'avatar' => UploadedFile::fake()->image('a.jpg', 300, 300),
   ])->assertOk();
   $firstPath = Storage::disk('public')->files("avatars/{$user->id}")[0];
 
-  $this->actingAs($user)->postJson('/api/account/avatar', [
+  $this->actingAs($user)->postJson('/api/v1/account/avatar', [
     'avatar' => UploadedFile::fake()->image('b.png', 300, 300),
   ])->assertOk();
 
@@ -73,7 +73,7 @@ test('a google-hosted old avatar url is left alone, only the row is updated', fu
   Storage::fake('public');
   $user = User::factory()->create(['avatar_url' => 'https://lh3.googleusercontent.com/a/old-avatar=s96-c']);
 
-  $response = $this->actingAs($user)->postJson('/api/account/avatar', [
+  $response = $this->actingAs($user)->postJson('/api/v1/account/avatar', [
     'avatar' => UploadedFile::fake()->image('a.jpg', 300, 300),
   ])->assertOk();
 
@@ -84,7 +84,7 @@ test('a google-hosted old avatar url is left alone, only the row is updated', fu
 test('rejects a non-image upload', function () {
   Storage::fake('public');
 
-  $this->actingAs(User::factory()->create())->postJson('/api/account/avatar', [
+  $this->actingAs(User::factory()->create())->postJson('/api/v1/account/avatar', [
     'avatar' => UploadedFile::fake()->create('doc.pdf', 100, 'application/pdf'),
   ])->assertStatus(422)
     ->assertJsonValidationErrors('avatar')
@@ -94,7 +94,7 @@ test('rejects a non-image upload', function () {
 test('rejects an unsupported image format with the arabic mimes message', function () {
   Storage::fake('public');
 
-  $this->actingAs(User::factory()->create())->postJson('/api/account/avatar', [
+  $this->actingAs(User::factory()->create())->postJson('/api/v1/account/avatar', [
     'avatar' => UploadedFile::fake()->image('a.gif', 300, 300),
   ])->assertStatus(422)
     ->assertJsonPath('errors.avatar.0', 'الصورة يجب أن تكون بصيغة JPG أو PNG أو WebP');
@@ -103,7 +103,7 @@ test('rejects an unsupported image format with the arabic mimes message', functi
 test('rejects a missing avatar with the arabic required message', function () {
   Storage::fake('public');
 
-  $this->actingAs(User::factory()->create())->postJson('/api/account/avatar', [])
+  $this->actingAs(User::factory()->create())->postJson('/api/v1/account/avatar', [])
     ->assertStatus(422)
     ->assertJsonPath('errors.avatar.0', 'اختر صورة');
 });
@@ -111,7 +111,7 @@ test('rejects a missing avatar with the arabic required message', function () {
 test('rejects an upload above 4MB', function () {
   Storage::fake('public');
 
-  $this->actingAs(User::factory()->create())->postJson('/api/account/avatar', [
+  $this->actingAs(User::factory()->create())->postJson('/api/v1/account/avatar', [
     'avatar' => UploadedFile::fake()->image('big.jpg')->size(5000),
   ])->assertStatus(422)
     ->assertJsonValidationErrors('avatar')
@@ -121,7 +121,7 @@ test('rejects an upload above 4MB', function () {
 test('rejects a too-small avatar with the arabic dimensions message', function () {
   Storage::fake('public');
 
-  $this->actingAs(User::factory()->create())->postJson('/api/account/avatar', [
+  $this->actingAs(User::factory()->create())->postJson('/api/v1/account/avatar', [
     'avatar' => UploadedFile::fake()->image('small.png', 32, 32),
   ])->assertStatus(422)
     ->assertJsonPath('errors.avatar.0', 'أبعاد الصورة يجب أن تكون بين 64x64 و 6000x6000 بكسل');
@@ -131,11 +131,15 @@ test('google login does not clobber a custom avatar', function () {
   Storage::fake('public');
   $user = User::factory()->create();
 
-  $this->actingAs($user)->postJson('/api/account/avatar', [
+  $this->actingAs($user)->postJson('/api/v1/account/avatar', [
     'avatar' => UploadedFile::fake()->image('a.jpg', 300, 300),
   ])->assertOk();
   $custom = $user->fresh()->avatar_url;
 
+  // The upload ran under the api (Sanctum) guard; a real callback is a fresh
+  // request on the web guard, so reset the guards as a new request would.
+  $this->app['auth']->shouldUse('web');
+  $this->app['auth']->forgetGuards();
   fakeGoogleLogin($user->email);
   $this->get('/auth/google/callback')->assertRedirect();
 

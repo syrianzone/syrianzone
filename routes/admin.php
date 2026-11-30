@@ -37,16 +37,15 @@ use Illuminate\Support\Facades\Route;
 | Required from routes/api.php, so it runs in the `api` middleware group
 | rather than `web`:
 |
-|   - a first-party Bearer token (the mobile app) writes without CSRF;
-|   - the browser admin pages still authenticate with their session, and
-|     Sanctum's stateful check (statefulApi) still enforces CSRF for them.
+|   - the browser admin pages authenticate with their session, and Sanctum's
+|     stateful check (statefulApi) enforces CSRF for them.
 |
-| FirstPartyAdminTransport refuses agent tokens (they use /mcp) and banned
-| owners, and marks every answer no-store.
+| FirstPartyAdminTransport refuses every Bearer token (mobile tokens until an
+| app admin feature exists; agent tokens use /mcp) and banned owners, and
+| marks every answer no-store.
 |
 | AuditAdminWrites records every successful write in admin_audit_events: who,
-| over a session or which Bearer token, the route, its parameters and the
-| redacted input.
+| the route, its parameters and the redacted input.
 |
 | Module admin routes move here from routes/web.php one module at a time
 | (docs/architecture/api-platform-plan.md, Phase 2).

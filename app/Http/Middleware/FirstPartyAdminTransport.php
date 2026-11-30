@@ -2,13 +2,19 @@
 
 namespace App\Http\Middleware;
 
-use App\Support\Agents\TokenAbilities;
 use Closure;
 use Illuminate\Http\Request;
 use Laravel\Sanctum\PersonalAccessToken;
 use Symfony\Component\HttpFoundation\Response;
 
-/** Native admin routes accept user sessions, while scoped agents keep their MCP authorizer. */
+/**
+ * The admin JSON API is for the browser admin pages: a signed-in session only.
+ *
+ * Every Bearer token is refused. A mobile token would carry its owner's full
+ * admin rights, without CSRF, for as long as it keeps being refreshed, and no
+ * app screen uses these routes; agent tokens never authenticate here at all
+ * (TokenAbilities) and keep their own authorizer on /mcp.
+ */
 final class FirstPartyAdminTransport
 {
     public function handle(Request $request, Closure $next): Response
@@ -19,8 +25,8 @@ final class FirstPartyAdminTransport
         }
 
         $token = $user?->currentAccessToken();
-        if ($token instanceof PersonalAccessToken && ! TokenAbilities::isMobileToken($token)) {
-            return response()->json(['message' => 'استخدم واجهة الوكلاء المخصصة لهذا النوع من الرموز.'], 403);
+        if ($token instanceof PersonalAccessToken) {
+            return response()->json(['message' => 'لوحة الإدارة متاحة من المتصفح فقط، ولا تقبل رموز التطبيق.'], 403);
         }
 
         $response = $next($request);

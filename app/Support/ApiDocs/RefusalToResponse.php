@@ -38,7 +38,7 @@ final class RefusalToResponse extends ExceptionToResponseExtension
             return null;
         }
 
-        $message = (new StringType)->setDescription('Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English.');
+        $message = (new StringType)->setDescription('Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English.');
 
         return Response::make($status->value)
             ->setDescription('Refused by a rule of the module')

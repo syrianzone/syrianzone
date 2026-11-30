@@ -5240,7 +5240,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -5301,7 +5301,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -5350,7 +5350,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -5407,7 +5407,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -5456,7 +5456,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -5546,7 +5546,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -5639,7 +5639,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -5692,7 +5692,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -5751,7 +5751,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -5800,7 +5800,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -5812,7 +5812,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -5930,7 +5930,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -5990,7 +5990,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -6065,7 +6065,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -6114,7 +6114,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -6174,7 +6174,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -6309,7 +6309,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -6394,7 +6394,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -6443,7 +6443,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -6510,7 +6510,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -7190,7 +7190,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -7261,7 +7261,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -7310,7 +7310,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -7661,7 +7661,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -8965,7 +8965,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -9018,7 +9018,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -10916,7 +10916,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -10928,7 +10928,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -10940,7 +10940,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -10989,7 +10989,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -11073,7 +11073,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -11085,7 +11085,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -11097,7 +11097,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -11146,7 +11146,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -11158,7 +11158,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -11206,7 +11206,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -11218,7 +11218,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -11230,7 +11230,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -11278,7 +11278,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -11290,7 +11290,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -11348,7 +11348,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -11360,7 +11360,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -11503,7 +11503,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -11515,7 +11515,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -11658,7 +11658,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -11670,7 +11670,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -11722,7 +11722,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -11734,7 +11734,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -11813,7 +11813,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -11825,7 +11825,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -11905,7 +11905,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -11917,7 +11917,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -11969,7 +11969,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -11981,7 +11981,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -12035,7 +12035,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -12047,7 +12047,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -12133,7 +12133,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -12145,7 +12145,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -12197,7 +12197,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -12209,7 +12209,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -12413,7 +12413,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -12425,7 +12425,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -12544,7 +12544,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -12556,7 +12556,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -12568,7 +12568,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -12617,7 +12617,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -12629,7 +12629,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -12641,7 +12641,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -13642,7 +13642,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -13712,7 +13712,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -13761,7 +13761,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -14662,7 +14662,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -14715,7 +14715,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -14881,7 +14881,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -14934,7 +14934,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -14986,7 +14986,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -15493,7 +15493,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -15539,7 +15539,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -15551,7 +15551,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -15615,7 +15615,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -15681,7 +15681,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -15693,7 +15693,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -15757,7 +15757,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -15809,7 +15809,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -15821,7 +15821,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -15873,7 +15873,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -15885,7 +15885,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -16007,7 +16007,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -16020,7 +16020,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -16032,7 +16032,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -16089,7 +16089,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -16102,7 +16102,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -16114,7 +16114,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -16160,7 +16160,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -16172,7 +16172,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -16257,7 +16257,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -16269,7 +16269,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -16333,7 +16333,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -16345,7 +16345,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -16398,7 +16398,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -16410,7 +16410,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -16472,7 +16472,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -16518,7 +16518,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -16530,7 +16530,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -16990,7 +16990,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -17003,7 +17003,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -17015,7 +17015,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -17316,7 +17316,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -17374,7 +17374,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -17423,7 +17423,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -17854,7 +17854,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -17866,7 +17866,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -17878,7 +17878,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -17941,7 +17941,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -17953,7 +17953,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -18011,7 +18011,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -18313,7 +18313,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -18325,7 +18325,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -18337,7 +18337,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -18502,7 +18502,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -18514,7 +18514,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -18526,7 +18526,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -18575,7 +18575,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -18701,7 +18701,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -18713,7 +18713,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -18725,7 +18725,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -18840,7 +18840,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -18852,7 +18852,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -18864,7 +18864,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -18993,7 +18993,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -19122,7 +19122,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -19237,7 +19237,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -19249,7 +19249,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -19261,7 +19261,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -19374,7 +19374,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -19386,7 +19386,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -19398,7 +19398,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -19410,7 +19410,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -19523,7 +19523,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -19535,7 +19535,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -19547,7 +19547,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -19666,7 +19666,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -19678,7 +19678,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -19690,7 +19690,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -19750,7 +19750,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -19809,7 +19809,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -19821,7 +19821,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -19870,7 +19870,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -19882,7 +19882,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -19894,7 +19894,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -19942,7 +19942,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -19954,7 +19954,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -19966,7 +19966,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -20020,7 +20020,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -20032,7 +20032,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -20044,7 +20044,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -20099,7 +20099,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -20111,7 +20111,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -20123,7 +20123,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -20178,7 +20178,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -20190,7 +20190,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -20202,7 +20202,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -20257,7 +20257,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -20310,7 +20310,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -20366,7 +20366,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -20378,7 +20378,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -20427,7 +20427,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -20439,7 +20439,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -20451,7 +20451,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -20499,7 +20499,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -20511,7 +20511,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -21555,7 +21555,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -21608,7 +21608,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -21677,7 +21677,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -21795,7 +21795,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -21848,7 +21848,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -22004,7 +22004,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -22067,7 +22067,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -22116,7 +22116,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -22683,7 +22683,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -22696,7 +22696,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -22893,7 +22893,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -22906,7 +22906,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };
@@ -22993,7 +22993,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Why the request was refused. User-facing refusals are in Arabic; refusals that only admin tools and agents meet may be in English. */
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
                     };
                 };

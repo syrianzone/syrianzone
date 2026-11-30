@@ -420,37 +420,12 @@ Route::middleware('auth:web,sanctum')->group(function () {
     // Cross-section incoming suggestions overview (superadmins + capability-scoped moderators).
     Route::get('/admin/suggestions', [IncomingSuggestionsAdminController::class, 'renderIndex'])
         ->name('admin.suggestions.index');
-    Route::get('/api/v1/admin/suggestions/overview', [IncomingSuggestionsAdminController::class, 'index'])
-        ->name('api.v1.admin.suggestions.overview');
-
-    Route::middleware(['auth:web,sanctum', 'superadmin'])->group(function () {
-        // Revoking every token of a user is superadmin-only: it also ends that
-        // user's mobile sessions, so it is a leak response, not self-service.
-        // The page, minting and single revocation are in the agent_tokens
-        // group below.
-        Route::delete('/api/v1/admin/users/{userId}/api-tokens', [ApiTokenAdminController::class, 'revokeAllForUser'])
-            ->whereNumber('userId')
-            ->middleware('agent_tokens')
-            ->name('api.v1.admin.users.api-tokens.destroy-all');
-        Route::post('/api/v1/admin/api-tokens/revoke-all/{userId}', [ApiTokenAdminController::class, 'revokeAllForUser'])
-            ->whereNumber('userId')
-            ->middleware('agent_tokens');
-    });
 
     // Hosted-file manager. `assets.manage` is granted to the superadmin role
     // through User::effectivePermissions(), so the audience is superadmins.
     Route::middleware('assets_admin')->group(function () {
         Route::get('/admin/assets', [AssetUploadController::class, 'index'])
             ->middleware('assets_admin:assets.manage');
-
-        Route::prefix('api/v1/admin/assets')->group(function () {
-            Route::get('/list', [AssetUploadController::class, 'list'])
-                ->middleware('assets_admin:assets.manage');
-            Route::post('/upload', [AssetUploadController::class, 'store'])
-                ->middleware('assets_admin:assets.manage');
-            Route::delete('/delete', [AssetUploadController::class, 'destroy'])
-                ->middleware('assets_admin:assets.manage');
-        });
     });
 
     // Site-wide settings: the homepage popup and the navigation/icon catalogue.
@@ -469,11 +444,6 @@ Route::middleware('auth:web,sanctum')->group(function () {
     // cannot mint itself a wider token.
     Route::middleware(['auth:web,sanctum', 'agent_tokens'])->group(function () {
         Route::get('/admin/api-tokens', [ApiTokenAdminController::class, 'renderIndex']);
-        Route::post('/api/v1/admin/api-tokens', [ApiTokenAdminController::class, 'store'])
-            ->name('api.v1.admin.api-tokens.store');
-        Route::delete('/api/v1/admin/api-tokens/{id}', [ApiTokenAdminController::class, 'destroy'])
-            ->whereNumber('id')
-            ->name('api.v1.admin.api-tokens.destroy');
     });
 
     // Polls admin panel lives at /admin/polls (in routes/admin-console.php).
@@ -518,13 +488,6 @@ Route::middleware('auth:web,sanctum')->group(function () {
     // without granting it to everyone who shares a role.
     //
     // No throttle: picking a limit is an operator decision.
-    Route::middleware('users_admin')->group(function () {
-        Route::patch('/api/v1/admin/users/{id}/ban', [DashboardController::class, 'toggleBan'])
-            ->middleware('users_admin:users.ban')
-            ->name('api.v1.admin.users.ban');
-        Route::post('/api/v1/admin/users/{id}/toggle-ban', [DashboardController::class, 'toggleBan'])
-            ->middleware('users_admin:users.ban');
-    });
 
     Route::middleware('syofficial_admin')->group(function () {
         Route::get('/admin/syofficial', [SyOfficialAdminController::class, 'renderIndex'])

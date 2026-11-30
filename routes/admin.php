@@ -3,13 +3,18 @@
 use App\Http\Controllers\Admin\CrossingAdminController;
 use App\Http\Controllers\Admin\HouseAdminController;
 use App\Http\Controllers\Admin\SyrianSiteAdminController;
+use App\Http\Controllers\Admin\UsersAdminController;
+use App\Http\Controllers\ApiTokenAdminController;
+use App\Http\Controllers\AssetUploadController;
 use App\Http\Controllers\CandidateController;
 use App\Http\Controllers\CandidateGroupController;
 use App\Http\Controllers\CompassAdminController;
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DirectorySuggestionAdminController;
 use App\Http\Controllers\GovAppsAdminController;
 use App\Http\Controllers\GovtCvAdminController;
 use App\Http\Controllers\GuessWhoAdminController;
+use App\Http\Controllers\IncomingSuggestionsAdminController;
 use App\Http\Controllers\PhonebookAdminController;
 use App\Http\Controllers\PlaceAdminController;
 use App\Http\Controllers\PlaceReportController;
@@ -679,4 +684,62 @@ Route::prefix('v1/admin')
                     ->name('api.v1.admin.compass.personas.toggle');
                 Route::post('/{id}/toggle', [CompassAdminController::class, 'togglePersona'])->whereNumber('id');
             });
+
+        // Users and permissions: account CRUD is superadmin-only; banning
+        // takes `users.ban`.
+        Route::prefix('users')->group(function () {
+            Route::middleware('superadmin')->group(function () {
+                Route::post('/', [UsersAdminController::class, 'store'])
+                    ->name('api.v1.admin.users.store');
+                Route::put('/{id}', [UsersAdminController::class, 'update'])
+                    ->whereNumber('id')
+                    ->name('api.v1.admin.users.update');
+                Route::delete('/{id}', [UsersAdminController::class, 'destroy'])
+                    ->whereNumber('id')
+                    ->name('api.v1.admin.users.destroy');
+                Route::post('/{id}/restore', [UsersAdminController::class, 'restore'])
+                    ->whereNumber('id')
+                    ->name('api.v1.admin.users.restore');
+
+                // Revoking every token of a user also ends that user's mobile
+                // sessions, so it is a leak response, not self-service.
+                Route::delete('/{userId}/api-tokens', [ApiTokenAdminController::class, 'revokeAllForUser'])
+                    ->whereNumber('userId')
+                    ->middleware('agent_tokens')
+                    ->name('api.v1.admin.users.api-tokens.destroy-all');
+            });
+
+            Route::patch('/{id}/ban', [DashboardController::class, 'toggleBan'])
+                ->middleware(['users_admin', 'users_admin:users.ban'])
+                ->name('api.v1.admin.users.ban');
+            Route::post('/{id}/toggle-ban', [DashboardController::class, 'toggleBan'])
+                ->middleware(['users_admin', 'users_admin:users.ban']);
+        });
+
+        // Agent API tokens (docs/modules/agent-mcp.md): any account holding a
+        // capability, for its own tokens; superadmins manage everyone's.
+        // `agent_tokens` refuses bearer-token callers, so a token can never
+        // mint itself a wider one.
+        Route::prefix('api-tokens')->middleware('agent_tokens')->group(function () {
+            Route::post('/', [ApiTokenAdminController::class, 'store'])
+                ->name('api.v1.admin.api-tokens.store');
+            Route::delete('/{id}', [ApiTokenAdminController::class, 'destroy'])
+                ->whereNumber('id')
+                ->name('api.v1.admin.api-tokens.destroy');
+            Route::post('/revoke-all/{userId}', [ApiTokenAdminController::class, 'revokeAllForUser'])
+                ->whereNumber('userId')
+                ->middleware('superadmin');
+        });
+
+        // The hosted-file manager (`assets.manage`, held by superadmins).
+        Route::prefix('assets')->middleware(['assets_admin', 'assets_admin:assets.manage'])->group(function () {
+            Route::get('/list', [AssetUploadController::class, 'list']);
+            Route::post('/upload', [AssetUploadController::class, 'store']);
+            Route::delete('/delete', [AssetUploadController::class, 'destroy']);
+        });
+
+        // The cross-section incoming suggestions overview: the controller
+        // scopes it to the caller's capabilities.
+        Route::get('/suggestions/overview', [IncomingSuggestionsAdminController::class, 'index'])
+            ->name('api.v1.admin.suggestions.overview');
     });

@@ -16112,19 +16112,22 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        governorate: string;
-                        latitude: number;
-                        longitude: number;
-                        method: number;
-                        timings: string;
-                        hijri: {
-                            day: string;
-                            month: string;
-                            year: string;
-                        } | null;
-                        /** @description the timings are wall-clock times in this zone; clients count down in it */
-                        timezone: string | null;
-                    } | unknown;
+                        data: {
+                            governorate: string;
+                            latitude: number;
+                            longitude: number;
+                            method: number;
+                            timings: {
+                                [key: string]: string;
+                            };
+                            hijri: {
+                                day: string;
+                                month: string;
+                                year: string;
+                            } | null;
+                            timezone: string | null;
+                        };
+                    };
                 };
             };
             422: components["responses"]["ValidationException"];
@@ -21958,14 +21961,19 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        governorate: unknown[] | null | string;
-                        temp: number;
-                        description: unknown;
-                        icon: unknown;
-                        main: unknown;
-                        weather: unknown;
-                        forecast: unknown[];
-                    } | unknown;
+                        data: {
+                            governorate: string;
+                            temp: number;
+                            description: string;
+                            icon: string;
+                            forecast: {
+                                date: string;
+                                min: number;
+                                max: number;
+                                code: number;
+                            }[];
+                        };
+                    };
                 };
             };
             422: {

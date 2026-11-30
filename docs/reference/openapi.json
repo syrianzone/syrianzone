@@ -35498,8 +35498,9 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "anyOf": [
-                                        {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
                                             "type": "object",
                                             "properties": {
                                                 "governorate": {
@@ -35515,7 +35516,10 @@
                                                     "type": "integer"
                                                 },
                                                 "timings": {
-                                                    "type": "string"
+                                                    "type": "object",
+                                                    "additionalProperties": {
+                                                        "type": "string"
+                                                    }
                                                 },
                                                 "hijri": {
                                                     "type": [
@@ -35543,8 +35547,7 @@
                                                     "type": [
                                                         "string",
                                                         "null"
-                                                    ],
-                                                    "description": "the timings are wall-clock times in this zone; clients count down in it"
+                                                    ]
                                                 }
                                             },
                                             "required": [
@@ -35556,8 +35559,10 @@
                                                 "hijri",
                                                 "timezone"
                                             ]
-                                        },
-                                        {}
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
                                     ]
                                 }
                             }
@@ -52893,27 +52898,48 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "anyOf": [
-                                        {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
                                             "type": "object",
                                             "properties": {
                                                 "governorate": {
-                                                    "type": [
-                                                        "array",
-                                                        "null",
-                                                        "string"
-                                                    ]
+                                                    "type": "string"
                                                 },
                                                 "temp": {
                                                     "type": "integer"
                                                 },
-                                                "description": {},
-                                                "icon": {},
-                                                "main": {},
-                                                "weather": {},
+                                                "description": {
+                                                    "type": "string"
+                                                },
+                                                "icon": {
+                                                    "type": "string"
+                                                },
                                                 "forecast": {
                                                     "type": "array",
-                                                    "items": {}
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "date": {
+                                                                "type": "string"
+                                                            },
+                                                            "min": {
+                                                                "type": "integer"
+                                                            },
+                                                            "max": {
+                                                                "type": "integer"
+                                                            },
+                                                            "code": {
+                                                                "type": "integer"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "date",
+                                                            "min",
+                                                            "max",
+                                                            "code"
+                                                        ]
+                                                    }
                                                 }
                                             },
                                             "required": [
@@ -52921,12 +52947,12 @@
                                                 "temp",
                                                 "description",
                                                 "icon",
-                                                "main",
-                                                "weather",
                                                 "forecast"
                                             ]
-                                        },
-                                        {}
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
                                     ]
                                 }
                             }

@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
-import { api as client } from '@/Lib/api';
+import { api as client, API_V1, dataOf, type ApiEnvelope } from '@/Lib/api';
 import raw from '../../../data/weather.json';
 import { resolveWeatherPoint, type LocationPreference } from '../location/preference';
 
 /**
- * `/api/weather` for the user's location, and the one display vocabulary for it.
+ * `/api/v1/weather` for the user's location, and the one display vocabulary for it.
  *
  * Only the current conditions are typed here: Home and Roznama render
  * temperature, Arabic description and an icon at their own sizes. The board's
@@ -18,7 +18,7 @@ export interface WeatherResponse {
   temp: number;
   description: string;
   icon: string;
-  forecast?: WeatherForecastDay[];
+  forecast: WeatherForecastDay[];
 }
 
 export interface WeatherForecastDay {
@@ -39,7 +39,7 @@ export interface WeatherCurrent {
  * The weather vocabulary both upstreams speak, from `resources/data/weather.json`:
  * the WMO code table (code, the English wording PHP stores, the Arabic label for
  * the conditions line and the short one the forecast chips use) and the
- * OpenWeather wordings `/api/weather` sends, which have no code. The same file
+ * OpenWeather wordings `/api/v1/weather` sends, which have no code. The same file
  * is read by `SyriaClimateService` and the environmental-data aggregator, so a
  * condition cannot be worded three ways.
  */
@@ -62,7 +62,7 @@ export function weatherCodeAr(code: number): string | null {
   return FORECAST_CODES_AR[code] ?? null;
 }
 
-export const WEATHER_URL = '/api/weather';
+export const WEATHER_URL = `${API_V1}/weather`;
 
 /** Client-side cache window for the current conditions (sessionStorage, per point). */
 const CACHE_TTL_MS = 15 * 60 * 1000;
@@ -95,8 +95,8 @@ function writeCached(key: string, data: WeatherResponse): void {
   }
 }
 
-export function fetchWeather(point: { lat: number; lon: number }): Promise<WeatherResponse> {
-  return client.get(WEATHER_URL, { params: { lat: point.lat, lon: point.lon } });
+export async function fetchWeather(point: { lat: number; lon: number }): Promise<WeatherResponse> {
+  return dataOf(await client.get<ApiEnvelope<WeatherResponse>>(WEATHER_URL, { params: { lat: point.lat, lon: point.lon } }));
 }
 
 /**
@@ -104,8 +104,8 @@ export function fetchWeather(point: { lat: number; lon: number }): Promise<Weath
  * user's resolved point, so its weather tile is not tied to the page's location.
  * The widget's react-query supplies the caching.
  */
-export function fetchWeatherByGovernorate(governorate: string): Promise<WeatherResponse> {
-  return client.get(WEATHER_URL, { params: { governorate } });
+export async function fetchWeatherByGovernorate(governorate: string): Promise<WeatherResponse> {
+  return dataOf(await client.get<ApiEnvelope<WeatherResponse>>(WEATHER_URL, { params: { governorate } }));
 }
 
 export interface UseWeatherOptions {

@@ -1,0 +1,141 @@
+<?php
+
+namespace App\Services\Weather;
+
+use App\Exceptions\UpstreamUnavailable;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Http;
+
+/**
+ * Current conditions (OpenWeather) and a five-day forecast (Open-Meteo) for a
+ * point, fetched server-side and cached.
+ *
+ * Server-side because the weather worker answers with a fixed
+ * `access-control-allow-origin: https://syrian.zone`, so a browser call fails
+ * everywhere except production, and so the answer can be cached.
+ */
+class WeatherService
+{
+    private const TTL = 600;
+
+    // The forecast is a separate upstream with a much flatter curve: a daily
+    // min/max does not meaningfully move every ten minutes, so it gets its own
+    // key and its own ttl rather than being thrown away with the current reading.
+    private const FORECAST_TTL = 3600;
+
+    private const FORECAST_DAYS = 5;
+
+    /**
+     * The conditions at a point, labelled with the governorate slug (or
+     * `custom`). The forecast is best effort: an empty list when its upstream
+     * fails.
+     *
+     * @return array{governorate: string, temp: int, description: string, icon: string, forecast: list<array{date: string, min: int, max: int, code: int}>}
+     *
+     * @throws UpstreamUnavailable when the current-conditions upstream fails or
+     *                             answers without a temperature (never cached)
+     */
+    public function current(string $governorate, float $lat, float $lon, string $cacheKey): array
+    {
+        $cached = Cache::get($cacheKey);
+        if (is_array($cached)) {
+            return $cached;
+        }
+
+        try {
+            $response = Http::timeout(5)->get(config('services.openweather.url', 'https://api.openweathermap.org/data/2.5/weather'), [
+                'lat' => $lat,
+                'lon' => $lon,
+                'appid' => config('services.openweather.key'),
+                'units' => 'metric',
+            ]);
+        } catch (\Throwable $e) {
+            throw new UpstreamUnavailable('weather', previous: $e);
+        }
+
+        $temp = $response->successful() ? $response->json('main.temp') : null;
+        if (! is_numeric($temp)) {
+            throw new UpstreamUnavailable('weather');
+        }
+
+        $payload = [
+            'governorate' => $governorate,
+            'temp' => (int) round((float) $temp),
+            'description' => (string) ($response->json('weather.0.description') ?? ''),
+            'icon' => (string) ($response->json('weather.0.icon') ?? ''),
+            'forecast' => $this->forecast($governorate, $lat, $lon),
+        ];
+
+        Cache::put($cacheKey, $payload, self::TTL);
+
+        return $payload;
+    }
+
+    // Open-Meteo, the same provider and url conventions SyriaClimateService
+    // already uses here: free, no key, and the daily block is exactly the three
+    // series the widget needs. Every failure path returns [] rather than throwing,
+    // because this runs inside a request whose primary job is current conditions.
+    //
+    // The WMO code is passed through raw. Its Arabic label, and the Arabic of the
+    // `description` above, live in resources/data/weather.json (`Domain/weather`),
+    // the same table SyriaClimateService and the environmental aggregator read, so
+    // display vocabulary stays in one place instead of being split across the
+    // boundary.
+    /**
+     * @return list<array{date: string, min: int, max: int, code: int}>
+     */
+    private function forecast(string $governorate, float $lat, float $lon): array
+    {
+        $key = "weather:v2:forecast:{$governorate}";
+        $cached = Cache::get($key);
+        if ($cached !== null) {
+            return $cached;
+        }
+
+        try {
+            $response = Http::timeout(5)->get('https://api.open-meteo.com/v1/forecast', [
+                'latitude' => $lat,
+                'longitude' => $lon,
+                'daily' => 'temperature_2m_max,temperature_2m_min,weather_code',
+                'timezone' => 'auto',
+                'forecast_days' => self::FORECAST_DAYS,
+            ]);
+        } catch (\Throwable) {
+            return [];
+        }
+
+        if (! $response->successful()) {
+            return [];
+        }
+
+        $daily = $response->json('daily');
+        if (! is_array($daily) || ! is_array($daily['time'] ?? null)) {
+            return [];
+        }
+
+        $days = [];
+        foreach ($daily['time'] as $i => $date) {
+            $min = $daily['temperature_2m_min'][$i] ?? null;
+            $max = $daily['temperature_2m_max'][$i] ?? null;
+            if ($min === null || $max === null) {
+                continue;
+            }
+
+            $days[] = [
+                'date' => (string) $date,
+                'min' => (int) round($min),
+                'max' => (int) round($max),
+                'code' => (int) ($daily['weather_code'][$i] ?? 0),
+            ];
+        }
+
+        if ($days === []) {
+            // not cached: a malformed answer must not stick for the whole ttl
+            return [];
+        }
+
+        Cache::put($key, $days, self::FORECAST_TTL);
+
+        return $days;
+    }
+}

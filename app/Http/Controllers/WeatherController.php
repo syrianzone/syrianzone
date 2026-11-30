@@ -2,10 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Exceptions\UpstreamUnavailable;
+use App\Http\Responses\Envelope;
+use App\Services\Weather\WeatherService;
 use App\Support\Facts;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\Http;
 
 class WeatherController extends Controller
 {
@@ -21,16 +22,7 @@ class WeatherController extends Controller
   // the route is throttled, so the key space and upstream spend stay bounded
   // without a geographic allowlist.
 
-  private const TTL = 600;
-
-  // The forecast is a separate upstream with a much flatter curve: a daily
-  // min/max does not meaningfully move every ten minutes, so it gets its own
-  // key and its own ttl rather than being thrown away with the current reading.
-  private const FORECAST_TTL = 3600;
-
-  private const FORECAST_DAYS = 5;
-
-  public function show(Request $request)
+  public function show(Request $request, WeatherService $weather)
   {
     $governorate = $request->query('governorate');
     $lat = $request->query('lat');
@@ -40,7 +32,7 @@ class WeatherController extends Controller
 
     if ($governorateRow !== null) {
       [$lat, $lon] = [(float) $governorateRow['lat'], (float) $governorateRow['lng']];
-      $cacheKey = "weather:{$governorate}";
+      $cacheKey = "weather:v2:{$governorate}";
     } elseif ($lat !== null && $lon !== null && is_numeric($lat) && is_numeric($lon)) {
       $lat = (float) $lat;
       $lon = (float) $lon;
@@ -54,116 +46,17 @@ class WeatherController extends Controller
       }
 
       $governorate = is_string($governorate) && $governorate !== '' ? $governorate : 'custom';
-      $cacheKey = "weather:{$governorate}:{$lat}:{$lon}";
+      $cacheKey = "weather:v2:{$governorate}:{$lat}:{$lon}";
     } else {
       return response()->json(['message' => 'المحافظة مطلوبة أو إحداثيات صالحة'], 422);
     }
 
-    $cached = Cache::get($cacheKey);
-    if ($cached !== null) {
-      return response()->json($cached)->header('Cache-Control', 'public, max-age=300');
-    }
-
     try {
-      $apiKey = config('services.openweather.key');
-      $apiUrl = config('services.openweather.url', 'https://api.openweathermap.org/data/2.5/weather');
-
-      $response = Http::timeout(5)->get($apiUrl, [
-        'lat' => $lat,
-        'lon' => $lon,
-        'appid' => $apiKey,
-        'units' => 'metric',
-      ]);
-    } catch (\Throwable $e) {
+      $payload = $weather->current($governorate, (float) $lat, (float) $lon, $cacheKey);
+    } catch (UpstreamUnavailable) {
       return response()->json(['message' => 'تعذر تحميل الطقس'], 502);
     }
 
-    if (! $response->successful()) {
-      return response()->json(['message' => 'تعذر تحميل الطقس'], 502);
-    }
-
-    $temp = $response->json('main.temp');
-    if ($temp === null) {
-      return response()->json(['message' => 'تعذر تحميل الطقس'], 502);
-    }
-
-    $payload = [
-      'governorate' => $governorate,
-      'temp' => (int) round($temp),
-      'description' => $response->json('weather.0.description') ?? '',
-      'icon' => $response->json('weather.0.icon') ?? '',
-      'main' => $response->json('main'),
-      'weather' => $response->json('weather'),
-      'forecast' => $this->forecast($governorate, (float) $lat, (float) $lon),
-    ];
-
-    Cache::put($cacheKey, $payload, self::TTL);
-
-    return response()->json($payload)->header('Cache-Control', 'public, max-age=300');
-  }
-
-  // Open-Meteo, the same provider and url conventions SyriaClimateService
-  // already uses here: free, no key, and the daily block is exactly the three
-  // series the widget needs. Every failure path returns [] rather than throwing,
-  // because this runs inside a request whose primary job is current conditions.
-  //
-  // The WMO code is passed through raw. Its Arabic label, and the Arabic of the
-  // `description` above, live in resources/data/weather.json (`Domain/weather`),
-  // the same table SyriaClimateService and the environmental aggregator read, so
-  // display vocabulary stays in one place instead of being split across the
-  // boundary.
-  private function forecast(string $governorate, float $lat, float $lon): array
-  {
-    $key = "weather:forecast:{$governorate}";
-    $cached = Cache::get($key);
-    if ($cached !== null) {
-      return $cached;
-    }
-
-    try {
-      $response = Http::timeout(5)->get('https://api.open-meteo.com/v1/forecast', [
-        'latitude' => $lat,
-        'longitude' => $lon,
-        'daily' => 'temperature_2m_max,temperature_2m_min,weather_code',
-        'timezone' => 'auto',
-        'forecast_days' => self::FORECAST_DAYS,
-      ]);
-    } catch (\Throwable $e) {
-      return [];
-    }
-
-    if (! $response->successful()) {
-      return [];
-    }
-
-    $daily = $response->json('daily');
-    if (! is_array($daily) || ! is_array($daily['time'] ?? null)) {
-      return [];
-    }
-
-    $days = [];
-    foreach ($daily['time'] as $i => $date) {
-      $min = $daily['temperature_2m_min'][$i] ?? null;
-      $max = $daily['temperature_2m_max'][$i] ?? null;
-      if ($min === null || $max === null) {
-        continue;
-      }
-
-      $days[] = [
-        'date' => (string) $date,
-        'min' => (int) round($min),
-        'max' => (int) round($max),
-        'code' => (int) ($daily['weather_code'][$i] ?? 0),
-      ];
-    }
-
-    if ($days === []) {
-      // not cached: a malformed answer must not stick for the whole ttl
-      return [];
-    }
-
-    Cache::put($key, $days, self::FORECAST_TTL);
-
-    return $days;
+    return Envelope::make($payload)->header('Cache-Control', 'public, max-age=300');
   }
 }

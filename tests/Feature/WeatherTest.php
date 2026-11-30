@@ -37,15 +37,15 @@ function sentToForecast(): int {
 test('returns normalized weather for a known governorate', function () {
   Http::fake(['*' => Http::response(weatherPayload(), 200)]);
 
-  $this->getJson('/api/weather?governorate=aleppo')
+  $this->getJson('/api/v1/weather?governorate=aleppo')
     ->assertOk()
-    ->assertJson(['governorate' => 'aleppo', 'temp' => 22, 'description' => 'clear sky', 'icon' => '01d']);
+    ->assertJson(['data' => ['governorate' => 'aleppo', 'temp' => 22, 'description' => 'clear sky', 'icon' => '01d']]);
 });
 
 test('sends the coordinates of the requested governorate', function () {
   Http::fake(['*' => Http::response(weatherPayload(), 200)]);
 
-  $this->getJson('/api/weather?governorate=latakia')->assertOk();
+  $this->getJson('/api/v1/weather?governorate=latakia')->assertOk();
 
   Http::assertSent(fn ($request) => str_contains($request->url(), 'lat=35.5317')
     && str_contains($request->url(), 'lon=35.7901'));
@@ -54,8 +54,8 @@ test('sends the coordinates of the requested governorate', function () {
 test('rejects missing or invalid governorate and coordinates', function () {
   Http::fake();
 
-  $this->getJson('/api/weather?governorate=invalid')->assertStatus(422);
-  $this->getJson('/api/weather')->assertStatus(422);
+  $this->getJson('/api/v1/weather?governorate=invalid')->assertStatus(422);
+  $this->getJson('/api/v1/weather')->assertStatus(422);
 
   Http::assertNothingSent();
 });
@@ -64,9 +64,9 @@ test('accepts worldwide coordinates for diaspora GPS/IP locations', function () 
   Http::fake(['*' => Http::response(weatherPayload(), 200)]);
 
   // Berlin (outside the old Syria bbox) must work: prayer + weather follow GPS/IP.
-  $this->getJson('/api/weather?lat=52.52&lon=13.41')
+  $this->getJson('/api/v1/weather?lat=52.52&lon=13.41')
     ->assertOk()
-    ->assertJsonPath('temp', 22);
+    ->assertJsonPath('data.temp', 22);
 
   Http::assertSent(fn ($request) => str_contains($request->url(), 'lat=52.52')
     && str_contains($request->url(), 'lon=13.41'));
@@ -75,8 +75,8 @@ test('accepts worldwide coordinates for diaspora GPS/IP locations', function () 
 test('rejects out-of-range coordinates', function () {
   Http::fake();
 
-  $this->getJson('/api/weather?lat=91&lon=0')->assertStatus(422);
-  $this->getJson('/api/weather?lat=0&lon=181')->assertStatus(422);
+  $this->getJson('/api/v1/weather?lat=91&lon=0')->assertStatus(422);
+  $this->getJson('/api/v1/weather?lat=0&lon=181')->assertStatus(422);
 
   Http::assertNothingSent();
 });
@@ -84,8 +84,8 @@ test('rejects out-of-range coordinates', function () {
 test('caches a successful response instead of refetching', function () {
   Http::fake(['*' => Http::response(weatherPayload(), 200)]);
 
-  $this->getJson('/api/weather?governorate=homs')->assertOk();
-  $this->getJson('/api/weather?governorate=homs')->assertOk();
+  $this->getJson('/api/v1/weather?governorate=homs')->assertOk();
+  $this->getJson('/api/v1/weather?governorate=homs')->assertOk();
 
   expect(sentToWorker())->toBe(1);
 });
@@ -93,8 +93,8 @@ test('caches a successful response instead of refetching', function () {
 test('caches per governorate, not globally', function () {
   Http::fake(['*' => Http::response(weatherPayload(), 200)]);
 
-  $this->getJson('/api/weather?governorate=homs')->assertOk();
-  $this->getJson('/api/weather?governorate=hama')->assertOk();
+  $this->getJson('/api/v1/weather?governorate=homs')->assertOk();
+  $this->getJson('/api/v1/weather?governorate=hama')->assertOk();
 
   expect(sentToWorker())->toBe(2);
 });
@@ -105,26 +105,26 @@ test('does not cache upstream failures', function () {
     ->push('nope', 500)
     ->push(weatherPayload(18.2), 200);
 
-  $this->getJson('/api/weather?governorate=damascus')
+  $this->getJson('/api/v1/weather?governorate=damascus')
     ->assertStatus(502)
     ->assertJsonPath('message', 'تعذر تحميل الطقس');
 
   // the retry reaches upstream, which it could not do if the 500 had been cached
-  $this->getJson('/api/weather?governorate=damascus')
+  $this->getJson('/api/v1/weather?governorate=damascus')
     ->assertOk()
-    ->assertJsonPath('temp', 18);
+    ->assertJsonPath('data.temp', 18);
 });
 
 test('handles a malformed upstream payload', function () {
   Http::fake(['*' => Http::response(['unexpected' => true], 200)]);
 
-  $this->getJson('/api/weather?governorate=damascus')->assertStatus(502);
+  $this->getJson('/api/v1/weather?governorate=damascus')->assertStatus(502);
 });
 
 test('handles an upstream connection error', function () {
   Http::fake(fn () => throw new \Illuminate\Http\Client\ConnectionException('timeout'));
 
-  $this->getJson('/api/weather?governorate=damascus')->assertStatus(502);
+  $this->getJson('/api/v1/weather?governorate=damascus')->assertStatus(502);
 });
 
 test('returns a forecast alongside current conditions', function () {
@@ -133,13 +133,13 @@ test('returns a forecast alongside current conditions', function () {
     '*' => Http::response(weatherPayload(), 200),
   ]);
 
-  $this->getJson('/api/weather?governorate=damascus')
+  $this->getJson('/api/v1/weather?governorate=damascus')
     ->assertOk()
     // the shipped keys are untouched
-    ->assertJson(['governorate' => 'damascus', 'temp' => 22, 'description' => 'clear sky', 'icon' => '01d'])
-    ->assertJsonCount(5, 'forecast')
-    ->assertJsonPath('forecast.0', ['date' => '2026-07-20', 'min' => 22, 'max' => 37, 'code' => 0])
-    ->assertJsonPath('forecast.4.date', '2026-07-24');
+    ->assertJson(['data' => ['governorate' => 'damascus', 'temp' => 22, 'description' => 'clear sky', 'icon' => '01d']])
+    ->assertJsonCount(5, 'data.forecast')
+    ->assertJsonPath('data.forecast.0', ['date' => '2026-07-20', 'min' => 22, 'max' => 37, 'code' => 0])
+    ->assertJsonPath('data.forecast.4.date', '2026-07-24');
 });
 
 test('sends the coordinates of the requested governorate to the forecast upstream', function () {
@@ -148,7 +148,7 @@ test('sends the coordinates of the requested governorate to the forecast upstrea
     '*' => Http::response(weatherPayload(), 200),
   ]);
 
-  $this->getJson('/api/weather?governorate=latakia')->assertOk();
+  $this->getJson('/api/v1/weather?governorate=latakia')->assertOk();
 
   Http::assertSent(fn ($request) => str_contains($request->url(), 'open-meteo')
     && str_contains($request->url(), 'latitude=35.5317')
@@ -163,11 +163,11 @@ test('still returns current conditions when the forecast upstream fails', functi
     '*' => Http::response(weatherPayload(), 200),
   ]);
 
-  $this->getJson('/api/weather?governorate=damascus')
+  $this->getJson('/api/v1/weather?governorate=damascus')
     ->assertOk()
-    ->assertJsonPath('temp', 22)
-    ->assertJsonPath('description', 'clear sky')
-    ->assertJsonPath('forecast', []);
+    ->assertJsonPath('data.temp', 22)
+    ->assertJsonPath('data.description', 'clear sky')
+    ->assertJsonPath('data.forecast', []);
 });
 
 test('still returns current conditions when the forecast upstream times out', function () {
@@ -176,10 +176,10 @@ test('still returns current conditions when the forecast upstream times out', fu
     '*' => Http::response(weatherPayload(), 200),
   ]);
 
-  $this->getJson('/api/weather?governorate=damascus')
+  $this->getJson('/api/v1/weather?governorate=damascus')
     ->assertOk()
-    ->assertJsonPath('temp', 22)
-    ->assertJsonPath('forecast', []);
+    ->assertJsonPath('data.temp', 22)
+    ->assertJsonPath('data.forecast', []);
 });
 
 test('still returns current conditions when the forecast payload is malformed', function () {
@@ -188,10 +188,10 @@ test('still returns current conditions when the forecast payload is malformed', 
     '*' => Http::response(weatherPayload(), 200),
   ]);
 
-  $this->getJson('/api/weather?governorate=damascus')
+  $this->getJson('/api/v1/weather?governorate=damascus')
     ->assertOk()
-    ->assertJsonPath('temp', 22)
-    ->assertJsonPath('forecast', []);
+    ->assertJsonPath('data.temp', 22)
+    ->assertJsonPath('data.forecast', []);
 });
 
 test('skips forecast days with a missing temperature', function () {
@@ -202,10 +202,10 @@ test('skips forecast days with a missing temperature', function () {
     '*' => Http::response(weatherPayload(), 200),
   ]);
 
-  $this->getJson('/api/weather?governorate=damascus')
+  $this->getJson('/api/v1/weather?governorate=damascus')
     ->assertOk()
-    ->assertJsonCount(2, 'forecast')
-    ->assertJsonPath('forecast.1.date', '2026-07-22');
+    ->assertJsonCount(2, 'data.forecast')
+    ->assertJsonPath('data.forecast.1.date', '2026-07-22');
 });
 
 // The forecast outlives the current reading, so a current-conditions cache miss
@@ -216,14 +216,14 @@ test('caches the forecast separately from current conditions', function () {
     '*' => Http::response(weatherPayload(), 200),
   ]);
 
-  $this->getJson('/api/weather?governorate=damascus')->assertOk();
+  $this->getJson('/api/v1/weather?governorate=damascus')->assertOk();
 
   // let the current reading's shorter ttl run out, leaving the forecast warm
   $this->travel(11)->minutes();
 
-  $this->getJson('/api/weather?governorate=damascus')
+  $this->getJson('/api/v1/weather?governorate=damascus')
     ->assertOk()
-    ->assertJsonCount(5, 'forecast');
+    ->assertJsonCount(5, 'data.forecast');
 
   expect(sentToWorker())->toBe(2);
   expect(sentToForecast())->toBe(1);
@@ -235,15 +235,28 @@ test('does not cache a failed forecast', function () {
     '*' => Http::response(weatherPayload(), 200),
   ]);
 
-  $this->getJson('/api/weather?governorate=damascus')
+  $this->getJson('/api/v1/weather?governorate=damascus')
     ->assertOk()
-    ->assertJsonPath('forecast', []);
+    ->assertJsonPath('data.forecast', []);
 
   // past the current reading's ttl: the retry reaches the forecast upstream,
   // which it could not do if the 500 had been cached
   $this->travel(11)->minutes();
 
-  $this->getJson('/api/weather?governorate=damascus')
+  $this->getJson('/api/v1/weather?governorate=damascus')
     ->assertOk()
-    ->assertJsonCount(3, 'forecast');
+    ->assertJsonCount(3, 'data.forecast');
+});
+
+test('answers its documented shape in the envelope, with no raw upstream blocks', function () {
+  Http::fake([
+    'api.open-meteo.com/*' => Http::response(forecastPayload(), 200),
+    '*' => Http::response(weatherPayload(), 200),
+  ]);
+
+  $response = $this->getJson('/api/v1/weather?governorate=aleppo')->assertOk();
+
+  expect(array_keys($response->json()))->toBe(['data'])
+    ->and(array_keys($response->json('data')))->toBe(['governorate', 'temp', 'description', 'icon', 'forecast']);
+  assertMatchesContract($response, 'GET', '/v1/weather');
 });

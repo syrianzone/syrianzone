@@ -4,6 +4,7 @@ namespace App\Services\Compass;
 
 use App\Models\CompassFigure;
 use App\Models\CompassPersona;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 
 /**
@@ -113,5 +114,41 @@ class CompassRoster
     public function nextPersonaSortOrder(): int
     {
         return ((int) CompassPersona::max('sort_order')) + 1;
+    }
+
+    /**
+     * Figures in display order, optionally of one category or only the
+     * enabled ones.
+     *
+     * @return Collection<int, CompassFigure>
+     */
+    public function figures(?string $category = null, bool $onlyEnabled = false): Collection
+    {
+        return CompassFigure::query()
+            ->when($category !== null, fn ($q) => $q->where('category', $category))
+            ->when($onlyEnabled, fn ($q) => $q->where('enabled', true))
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->get();
+    }
+
+    /**
+     * Personas in display order, optionally only the enabled ones.
+     *
+     * @return Collection<int, CompassPersona>
+     */
+    public function personas(bool $onlyEnabled = false): Collection
+    {
+        return CompassPersona::query()
+            ->when($onlyEnabled, fn ($q) => $q->where('enabled', true))
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->get();
+    }
+
+    /** A figure by id, or null. */
+    public function findFigure(int|string $id): ?CompassFigure
+    {
+        return CompassFigure::find($id);
     }
 }

@@ -2,6 +2,7 @@
 
 namespace App\Mcp\Tools\Promises;
 
+use App\Services\Promises\PromiseRules;
 use App\Services\Promises\PromiseSectorService;
 use App\Support\Agents\AgentContext;
 use App\Support\Auth\Actor;
@@ -38,28 +39,22 @@ class ReorderPromiseSectorsTool extends PromisesTool
         ];
     }
 
+    protected function inputRules(Request $request): array
+    {
+        return app(PromiseRules::class)->sectorIds();
+    }
+
     protected function run(Request $request, AgentContext $context): Response|ResponseFactory
     {
-        $validated = $request->validate([
-            'ids' => ['required', 'array'],
-            'ids.*' => ['string'],
-        ]);
-        $ids = $validated['ids'];
+        $ids = $this->validated($request)['ids'];
         $actor = Actor::fromAgent($context);
 
         return $this->attempt(function () use ($ids, $actor) {
             $service = app(PromiseSectorService::class);
-            $known = $service->ids();
 
             // Checked here, not left to the dashboard's rule, so the agent is
-            // told which ids to fix. A partial list would leave the sectors it
-            // skips colliding with the positions it assigns, so the order must
-            // name every sector exactly once.
-            $problems = array_filter([
-                'Unknown' => array_values(array_diff($ids, $known)),
-                'Repeated' => array_values(array_unique(array_diff_assoc($ids, array_unique($ids)))),
-                'Missing' => array_values(array_diff($known, $ids)),
-            ]);
+            // told which ids to fix.
+            $problems = $service->orderProblems($ids);
 
             if ($problems !== []) {
                 return Response::error(sprintf(

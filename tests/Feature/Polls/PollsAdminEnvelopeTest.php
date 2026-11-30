@@ -90,3 +90,16 @@ it('answers candidate writes in the envelope', function () {
     expect($deleted->json())->toBe(['data' => null]);
     assertMatchesContract($deleted, 'DELETE', '/v1/admin/polls/candidates/{id}');
 });
+
+it('refuses a candidate as its own successor', function () {
+    $poll = Poll::factory()->create();
+    $group = CandidateGroup::create(['poll_id' => $poll->id, 'name' => 'الحكومة', 'sort_order' => 0, 'is_active' => true]);
+    $candidate = Candidate::factory()->create(['poll_id' => $poll->id, 'candidate_group_id' => $group->id]);
+
+    // `different:<id>` named a field, not a value, so this used to pass.
+    $this->actingAs($this->admin)->patchJson("{$this->base}/candidates/{$candidate->id}/archive", [
+        'successor_id' => $candidate->id,
+    ])->assertUnprocessable()->assertJsonValidationErrors('successor_id');
+
+    expect($candidate->fresh()->status)->not->toBe('archived');
+});

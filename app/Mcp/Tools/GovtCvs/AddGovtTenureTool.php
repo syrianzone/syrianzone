@@ -41,14 +41,14 @@ class AddGovtTenureTool extends GovtCvsTool
         ];
     }
 
+    protected function inputRules(Request $request): array
+    {
+        return app(GovtCvRules::class)->officialTenure();
+    }
+
     protected function run(Request $request, AgentContext $context): Response|ResponseFactory
     {
-        $rules = app(GovtCvRules::class);
-        $data = $request->validate([
-            'official_id' => ['required', 'string'],
-            ...$rules->tenure(),
-        ], $rules->messages());
-
+        $data = $this->validated($request);
         $actor = Actor::fromAgent($context);
 
         return $this->attempt(function () use ($data, $actor) {

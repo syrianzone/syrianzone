@@ -154,13 +154,6 @@ class PollController extends Controller
         return Inertia::render('TierList/Leaderboard', $this->leaderboardPayload($poll, $status));
     }
 
-    public function index(Request $request)
-    {
-        // Same gate as renderIndex(): the capability decides the same way
-        // wherever the list is served.
-        return Envelope::make($this->polls->list($this->canViewInactive($request)));
-    }
-
     public function store(Request $request)
     {
         $data = $request->validate($this->rules->poll());
@@ -254,15 +247,11 @@ class PollController extends Controller
         return $this->tierlistLeaderboard->publicPayload($poll, $status);
     }
 
-    public function submit(Request $request, VotingService $votingService, ?string $idOrSlug = null)
+    public function submit(Request $request, VotingService $votingService, string $idOrSlug)
     {
-        if ($idOrSlug !== null && ! $request->filled('pollSlug')) {
-            $request->merge(['pollSlug' => $idOrSlug]);
-        }
-
         $data = $request->validate($this->rules->ballot());
 
-        $poll = $this->polls->findOrFailByIdOrSlug($data['pollSlug']);
+        $poll = $this->polls->findOrFailByIdOrSlug($idOrSlug);
         $votingService->submit(
             $poll,
             $data['tiers'],

@@ -2,11 +2,13 @@
 
 namespace App\Services\SyOfficial;
 
+use App\Exceptions\ActionNotAllowed;
 use App\Exceptions\Directories\DirectoryActionException;
 use App\Models\OfficialCategory;
 use App\Models\OfficialEntity;
 use App\Services\Directories\SquareWebpImageService;
 use App\Support\ArabicSearch;
+use App\Support\Auth\Actor;
 use App\Support\Security\SafeRemoteImageFetcher;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\UploadedFile;
@@ -28,6 +30,7 @@ use Illuminate\Support\Facades\DB;
  *
  * Validation lives in the callers (controller and tool), matching the places
  * precedent: the service takes scalars and arrays, never an HTTP Request.
+ * Every write takes the Actor performing it and checks SyOfficialPolicy.
  */
 class SyOfficialDirectoryService
 {
@@ -41,6 +44,7 @@ class SyOfficialDirectoryService
 
     public function __construct(
         private readonly SquareWebpImageService $images,
+        private readonly SyOfficialPolicy $policy,
         private readonly ?SafeRemoteImageFetcher $remoteImages = null,
     ) {}
 
@@ -186,9 +190,12 @@ class SyOfficialDirectoryService
      * @param  array<string, mixed>  $attributes
      *
      * @throws DirectoryActionException<422> idRequired, idTaken
+     * @throws ActionNotAllowed<403> missing
      */
-    public function createCategory(array $attributes): OfficialCategory
+    public function createCategory(Actor $actor, array $attributes): OfficialCategory
     {
+        $this->policy->authorize($actor, SyOfficialPolicy::CREATE);
+
         $this->assertIdFree(OfficialCategory::class, $attributes['id'] ?? null);
 
         $attributes['order_column'] = (int) (OfficialCategory::max('order_column') ?? 0) + 1;
@@ -205,10 +212,13 @@ class SyOfficialDirectoryService
      * @param  array<string, mixed>  $attributes
      *
      * @throws DirectoryActionException<404> notFound
+     * @throws ActionNotAllowed<403> missing
      */
-    public function updateCategory(string $id, array $attributes): OfficialCategory
+    public function updateCategory(Actor $actor, string $id, array $attributes): OfficialCategory
     {
         $category = $this->findCategory($id);
+
+        $this->policy->authorizeChanges($actor, $category, $attributes);
 
         $category->update($attributes);
 
@@ -219,10 +229,19 @@ class SyOfficialDirectoryService
 
     /**
      * @throws DirectoryActionException<404> notFound
+     * @throws ActionNotAllowed<403> missing
      */
-    public function setCategoryActive(string $id, bool $isActive): OfficialCategory
+    public function setCategoryActive(Actor $actor, string $id, bool $isActive): OfficialCategory
     {
-        return $this->updateCategory($id, ['is_active' => $isActive]);
+        $category = $this->findCategory($id);
+
+        $this->policy->authorize($actor, SyOfficialPolicy::TOGGLE);
+
+        $category->update(['is_active' => $isActive]);
+
+        $this->flushCache();
+
+        return $category;
     }
 
     /**
@@ -230,10 +249,13 @@ class SyOfficialDirectoryService
      * key's ON DELETE CASCADE, so report the count before calling.
      *
      * @throws DirectoryActionException<404> notFound
+     * @throws ActionNotAllowed<403> missing
      */
-    public function deleteCategory(string $id): int
+    public function deleteCategory(Actor $actor, string $id): int
     {
         $category = $this->findCategory($id);
+
+        $this->policy->authorize($actor, SyOfficialPolicy::DELETE);
 
         $entityCount = OfficialEntity::where('category_id', $id)->count();
 
@@ -250,9 +272,12 @@ class SyOfficialDirectoryService
      *
      * @throws DirectoryActionException<404> categoryNotFound
      * @throws DirectoryActionException<422> idRequired, idTaken, socialsNotKeyed
+     * @throws ActionNotAllowed<403> missing
      */
-    public function createEntity(array $attributes, array $socials = [], ?UploadedFile $image = null): OfficialEntity
+    public function createEntity(Actor $actor, array $attributes, array $socials = [], ?UploadedFile $image = null): OfficialEntity
     {
+        $this->policy->authorize($actor, SyOfficialPolicy::CREATE);
+
         $this->assertIdFree(OfficialEntity::class, $attributes['id'] ?? null);
 
         $categoryId = $attributes['category_id'];
@@ -298,10 +323,18 @@ class SyOfficialDirectoryService
      *
      * @throws DirectoryActionException<404> categoryNotFound, notFound
      * @throws DirectoryActionException<422> socialsNotKeyed
+     * @throws ActionNotAllowed<403> missing
      */
-    public function updateEntity(string $id, array $attributes, ?array $socials = null, ?UploadedFile $image = null): OfficialEntity
+    public function updateEntity(Actor $actor, string $id, array $attributes, ?array $socials = null, ?UploadedFile $image = null): OfficialEntity
     {
         $entity = $this->findEntity($id);
+
+        // The edit form also carries the visibility switch: changing it needs
+        // TOGGLE as well, sending it unchanged needs nothing more than EDIT.
+        $this->policy->authorize($actor, SyOfficialPolicy::EDIT);
+        if (array_key_exists('is_active', $attributes) && (bool) $attributes['is_active'] !== (bool) $entity->is_active) {
+            $this->policy->authorize($actor, SyOfficialPolicy::TOGGLE);
+        }
 
         if (array_key_exists('category_id', $attributes)) {
             $this->assertCategoryExists($attributes['category_id']);
@@ -313,6 +346,10 @@ class SyOfficialDirectoryService
 
         $entity->name = $attributes['name'] ?? $entity->name;
         $entity->name_ar = $attributes['name_ar'] ?? $entity->name_ar;
+
+        if (array_key_exists('is_active', $attributes)) {
+            $entity->is_active = (bool) $attributes['is_active'];
+        }
 
         if (array_key_exists('description', $attributes)) {
             $entity->description = $attributes['description'];
@@ -356,10 +393,13 @@ class SyOfficialDirectoryService
 
     /**
      * @throws DirectoryActionException<404> notFound
+     * @throws ActionNotAllowed<403> missing
      */
-    public function setEntityActive(string $id, bool $isActive): OfficialEntity
+    public function setEntityActive(Actor $actor, string $id, bool $isActive): OfficialEntity
     {
         $entity = $this->findEntity($id);
+
+        $this->policy->authorize($actor, SyOfficialPolicy::TOGGLE);
 
         $entity->is_active = $isActive;
         $entity->save();
@@ -371,10 +411,15 @@ class SyOfficialDirectoryService
 
     /**
      * @throws DirectoryActionException<404> notFound
+     * @throws ActionNotAllowed<403> missing
      */
-    public function deleteEntity(string $id): void
+    public function deleteEntity(Actor $actor, string $id): void
     {
-        $this->findEntity($id)->delete();
+        $entity = $this->findEntity($id);
+
+        $this->policy->authorize($actor, SyOfficialPolicy::DELETE);
+
+        $entity->delete();
 
         $this->flushCache();
     }
@@ -385,17 +430,25 @@ class SyOfficialDirectoryService
      *
      * @param  array<int, array{id: string, order_column: int}>  $orders
      * @return int Number of rows written.
+     *
+     * @throws ActionNotAllowed<403> missing
      */
-    public function reorderCategories(array $orders): int
+    public function reorderCategories(Actor $actor, array $orders): int
     {
+        $this->policy->authorize($actor, SyOfficialPolicy::REORDER);
+
         return $this->applyOrder(OfficialCategory::class, $orders);
     }
 
     /**
      * @param  array<int, array{id: string, order_column: int}>  $orders
+     *
+     * @throws ActionNotAllowed<403> missing
      */
-    public function reorderEntities(array $orders): int
+    public function reorderEntities(Actor $actor, array $orders): int
     {
+        $this->policy->authorize($actor, SyOfficialPolicy::REORDER);
+
         return $this->applyOrder(OfficialEntity::class, $orders);
     }
 

@@ -2,9 +2,10 @@
 
 namespace App\Mcp\Tools\Polls;
 
-use App\Models\Candidate;
-use App\Models\CandidateGroup;
+use App\Services\Polls\PollDirectory;
 use App\Services\Polls\PollEditor;
+use App\Services\Polls\PollPresenter;
+use App\Services\Polls\PollRules;
 use App\Support\Agents\AgentContext;
 use App\Support\Auth\Actor;
 use App\Support\Permissions\PermissionCatalogue;
@@ -53,37 +54,24 @@ class UpdatePollCandidateTool extends PollTool
         ];
     }
 
+    protected function inputRules(Request $request): array
+    {
+        return app(PollRules::class)->agentCandidateChanges();
+    }
+
     protected function run(Request $request, AgentContext $context): Response|ResponseFactory
     {
-        $validated = $request->validate([
-            'id' => 'required|string|max:64',
-            'candidate_group_id' => 'sometimes|nullable|string|exists:candidate_groups,id',
-            'name' => 'sometimes|string|max:255',
-            'title' => 'sometimes|nullable|string|max:255',
-            'x_handle' => ['sometimes', 'nullable', 'string', 'regex:/^@?[A-Za-z0-9_]{1,15}$/'],
-            'image_url' => 'sometimes|nullable|string|max:2048',
-            'category' => 'sometimes|nullable|string|max:64',
-            'sort' => 'sometimes|integer',
-            'term_started_at' => 'sometimes|nullable|date',
-            'term_ended_at' => 'sometimes|nullable|date',
-            'archive_reason' => 'sometimes|nullable|string|max:200',
-            'successor_id' => 'sometimes|nullable|string|exists:candidates,id',
-        ]);
+        $validated = $this->validated($request);
+        $polls = app(PollDirectory::class);
 
-        $candidate = Candidate::with('poll')->find($validated['id']);
+        $candidate = $polls->findCandidate($validated['id']);
         if ($candidate === null) {
             return Response::error("No candidate exists with id {$validated['id']}.");
         }
 
-        if (array_key_exists('successor_id', $validated) && $validated['successor_id'] === $candidate->id) {
-            return Response::error('A candidate cannot be their own successor.');
-        }
-
-        if (array_key_exists('candidate_group_id', $validated) && $validated['candidate_group_id'] !== null) {
-            $group = CandidateGroup::find($validated['candidate_group_id']);
-            if ($group === null || $group->poll_id !== $candidate->poll_id) {
-                return Response::error('The specified candidate_group_id does not belong to this candidate\'s poll.');
-            }
+        if (array_key_exists('candidate_group_id', $validated) && $validated['candidate_group_id'] !== null
+            && $polls->groupOfPoll($validated['candidate_group_id'], $candidate->poll_id) === null) {
+            return Response::error('The specified candidate_group_id does not belong to this candidate\'s poll.');
         }
 
         $updates = array_diff_key($validated, ['id' => null]);
@@ -92,11 +80,11 @@ class UpdatePollCandidateTool extends PollTool
             $updates['image_url'] = $this->resolveImageUrl($updates['image_url'], $candidate->id);
         }
 
-        app(PollEditor::class)->updateCandidate(Actor::fromAgent($context), $candidate, $updates);
+        $candidate = app(PollEditor::class)->updateCandidate(Actor::fromAgent($context), $candidate, $updates);
 
         return Response::structured([
             'updated' => true,
-            'candidate' => $this->formatCandidate($candidate->fresh()),
+            'candidate' => app(PollPresenter::class)->candidate($candidate->fresh()),
         ]);
     }
 }

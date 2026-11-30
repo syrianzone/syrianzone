@@ -2,11 +2,11 @@
 
 namespace App\Mcp\Tools\GovtCvs;
 
+use App\Services\GovtCvs\GovtCvRules;
 use App\Services\GovtCvs\GovtCvVocabulary;
 use App\Services\GovtCvs\GovtOfficialDirectory;
 use App\Support\Agents\AgentContext;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
-use Illuminate\Validation\Rule;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
 use Laravel\Mcp\ResponseFactory;
@@ -68,18 +68,14 @@ class ListGovtOfficialsTool extends GovtCvsTool
         ];
     }
 
+    protected function inputRules(Request $request): array
+    {
+        return app(GovtCvRules::class)->officialFilters();
+    }
+
     protected function run(Request $request, AgentContext $context): Response|ResponseFactory
     {
-        $validated = $request->validate([
-            'q' => ['sometimes', 'nullable', 'string', 'max:100'],
-            'publish_status' => ['sometimes', 'nullable', Rule::in(GovtCvVocabulary::publishStatuses())],
-            'office_status' => ['sometimes', 'nullable', Rule::in(GovtCvVocabulary::officeStatuses())],
-            'tier' => ['sometimes', 'nullable', Rule::in(GovtCvVocabulary::tiers())],
-            'institution_id' => ['sometimes', 'nullable', 'string', 'max:255'],
-            'cv_completeness' => ['sometimes', 'nullable', Rule::in(GovtCvVocabulary::cvCompleteness())],
-            'per_page' => ['sometimes', 'integer', 'between:1,200'],
-            'page' => ['sometimes', 'integer', 'min:1'],
-        ]);
+        $validated = $this->validated($request);
 
         return $this->attempt(function () use ($validated) {
             $filters = [
@@ -92,7 +88,6 @@ class ListGovtOfficialsTool extends GovtCvsTool
             ];
 
             $all = app(GovtOfficialDirectory::class)->adminList($filters);
-
             $perPage = (int) ($validated['per_page'] ?? 50);
             $page = (int) ($validated['page'] ?? 1);
             $total = count($all);

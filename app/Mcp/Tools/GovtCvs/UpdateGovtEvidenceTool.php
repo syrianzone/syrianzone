@@ -44,22 +44,20 @@ class UpdateGovtEvidenceTool extends GovtCvsTool
         ];
     }
 
+    protected function inputRules(Request $request): array
+    {
+        return app(GovtCvRules::class)->evidenceLinkChanges();
+    }
+
     protected function run(Request $request, AgentContext $context): Response|ResponseFactory
     {
-        $rules = app(GovtCvRules::class);
-        $data = $request->validate([
-            'evidence_id' => ['required', 'string'],
-            'official_id' => ['nullable', 'string'],
-            ...$rules->evidenceLink(partial: true),
-        ], $rules->messages());
-
+        $data = $this->validated($request);
         $actor = Actor::fromAgent($context);
 
         return $this->attempt(function () use ($data, $actor) {
             $official = ! empty($data['official_id']) ? $this->findOfficial((string) $data['official_id']) : null;
             $evidence = $this->findEvidenceLink((string) $data['evidence_id'], $official);
             $official ??= $evidence->official;
-
             unset($data['evidence_id'], $data['official_id']);
 
             $updated = app(GovtOfficialEditor::class)->saveEvidenceLink($actor, $official, $evidence, $data);

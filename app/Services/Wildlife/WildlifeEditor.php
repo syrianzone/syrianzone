@@ -2,10 +2,11 @@
 
 namespace App\Services\Wildlife;
 
+use App\Exceptions\ActionNotAllowed;
 use App\Exceptions\Wildlife\WildlifeActionException;
-use App\Models\User;
 use App\Models\WildlifeSpecies;
 use App\Services\IndexNow\IndexNow;
+use App\Support\Auth\Actor;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -18,6 +19,10 @@ use Illuminate\Support\Facades\DB;
  * public `record`. A published species can carry a pending draft while the
  * public page keeps showing the reviewed version.
  *
+ * Each write checks the actor through WildlifePolicy first: writing needs
+ * `wildlife.edit`, publishing and unpublishing `wildlife.publish`, deleting
+ * `wildlife.delete`.
+ *
  * Every write bumps `version` under a row lock. A write that names the version
  * it read is refused when someone else wrote in between, so an agent and a
  * human cannot silently overwrite each other's work.
@@ -28,6 +33,7 @@ final class WildlifeEditor
         private readonly WildlifeRules $rules,
         private readonly WildlifeData $data,
         private readonly IndexNow $indexNow,
+        private readonly WildlifePolicy $policy,
     ) {}
 
     /**
@@ -35,13 +41,16 @@ final class WildlifeEditor
      *
      * @param  array<string, mixed>  $record
      *
+     * @throws ActionNotAllowed<403> missing
      * @throws WildlifeActionException<404> notFound
      * @throws WildlifeActionException<409> slugTaken
      * @throws WildlifeActionException<422> invalid
      */
-    public function create(array $record, ?User $by, ?string $afterSlug = null): WildlifeSpecies
+    public function create(Actor $actor, array $record, ?string $afterSlug = null): WildlifeSpecies
     {
+        $this->policy->authorize($actor, WildlifePolicy::EDIT);
         $this->assertValid($record);
+        $by = $actor->user;
         $slug = (string) $record['slug'];
 
         return DB::transaction(function () use ($record, $by, $afterSlug, $slug) {
@@ -71,12 +80,16 @@ final class WildlifeEditor
      *
      * @param  array<string, mixed>  $record
      *
+     * @throws ActionNotAllowed<403> missing
      * @throws WildlifeActionException<404> notFound
      * @throws WildlifeActionException<409> stale
      * @throws WildlifeActionException<422> invalid, slugChanged
      */
-    public function saveDraft(string $slug, array $record, int $expectedVersion, ?User $by): WildlifeSpecies
+    public function saveDraft(Actor $actor, string $slug, array $record, int $expectedVersion): WildlifeSpecies
     {
+        $this->policy->authorize($actor, WildlifePolicy::EDIT);
+        $by = $actor->user;
+
         if (($record['slug'] ?? null) !== $slug) {
             throw WildlifeActionException::slugChanged($slug);
         }
@@ -116,11 +129,14 @@ final class WildlifeEditor
     /**
      * Drop the pending draft; the published record, if any, is untouched.
      *
+     * @throws ActionNotAllowed<403> missing
      * @throws WildlifeActionException<404> notFound
      * @throws WildlifeActionException<409> stale
      */
-    public function discardDraft(string $slug, int $expectedVersion): WildlifeSpecies
+    public function discardDraft(Actor $actor, string $slug, int $expectedVersion): WildlifeSpecies
     {
+        $this->policy->authorize($actor, WildlifePolicy::EDIT);
+
         return $this->write($slug, $expectedVersion, function (WildlifeSpecies $species) {
             $species->draft = null;
             $species->draft_updated_by = null;
@@ -133,12 +149,16 @@ final class WildlifeEditor
      * hidden species with no draft is shown again. The draft is checked
      * against the rules once more, in case they changed since it was saved.
      *
+     * @throws ActionNotAllowed<403> missing
      * @throws WildlifeActionException<404> notFound
      * @throws WildlifeActionException<409> nothingToPublish, stale
      * @throws WildlifeActionException<422> invalid
      */
-    public function publish(string $slug, int $expectedVersion, ?User $by): WildlifeSpecies
+    public function publish(Actor $actor, string $slug, int $expectedVersion): WildlifeSpecies
     {
+        $this->policy->authorize($actor, WildlifePolicy::PUBLISH);
+        $by = $actor->user;
+
         return $this->announced($slug, $this->write($slug, $expectedVersion, function (WildlifeSpecies $species) use ($slug, $by) {
             if ($species->draft === null && $species->isPublic()) {
                 throw WildlifeActionException::nothingToPublish($slug);
@@ -163,11 +183,14 @@ final class WildlifeEditor
     /**
      * Take a species off the public site, keeping its record and any draft.
      *
+     * @throws ActionNotAllowed<403> missing
      * @throws WildlifeActionException<404> notFound
      * @throws WildlifeActionException<409> notPublic, stale
      */
-    public function unpublish(string $slug, int $expectedVersion): WildlifeSpecies
+    public function unpublish(Actor $actor, string $slug, int $expectedVersion): WildlifeSpecies
     {
+        $this->policy->authorize($actor, WildlifePolicy::PUBLISH);
+
         return $this->announced($slug, $this->write($slug, $expectedVersion, function (WildlifeSpecies $species) use ($slug) {
             if (! $species->isPublic()) {
                 throw WildlifeActionException::notPublic($slug);
@@ -179,11 +202,14 @@ final class WildlifeEditor
     /**
      * Place the species right after another one in the guide's order, or first when $afterSlug is null.
      *
+     * @throws ActionNotAllowed<403> missing
      * @throws WildlifeActionException<404> notFound
      * @throws WildlifeActionException<409> stale
      */
-    public function move(string $slug, ?string $afterSlug, int $expectedVersion): WildlifeSpecies
+    public function move(Actor $actor, string $slug, ?string $afterSlug, int $expectedVersion): WildlifeSpecies
     {
+        $this->policy->authorize($actor, WildlifePolicy::EDIT);
+
         return DB::transaction(function () use ($slug, $afterSlug, $expectedVersion) {
             $species = $this->lockedOrFail($slug, $expectedVersion);
             $species->position = $afterSlug === null ? $this->openSlotFirst() : $this->openSlotAfter($afterSlug, $slug);
@@ -198,11 +224,14 @@ final class WildlifeEditor
     /**
      * Remove the species for good, published record and draft alike.
      *
+     * @throws ActionNotAllowed<403> missing
      * @throws WildlifeActionException<404> notFound
      * @throws WildlifeActionException<409> stale
      */
-    public function delete(string $slug, int $expectedVersion): void
+    public function delete(Actor $actor, string $slug, int $expectedVersion): void
     {
+        $this->policy->authorize($actor, WildlifePolicy::DELETE);
+
         DB::transaction(function () use ($slug, $expectedVersion) {
             $this->lockedOrFail($slug, $expectedVersion)->delete();
         });

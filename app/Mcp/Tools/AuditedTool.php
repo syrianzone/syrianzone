@@ -4,6 +4,7 @@ namespace App\Mcp\Tools;
 
 use App\Exceptions\ActionNotAllowed;
 use App\Exceptions\DomainActionException;
+use App\Mcp\Tools\Concerns\ValidatesToolInput;
 use App\Support\Agents\AgentAudit;
 use App\Support\Agents\AgentContext;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -34,6 +35,8 @@ use Throwable;
  */
 abstract class AuditedTool extends Tool
 {
+    use ValidatesToolInput;
+
     /**
      * Capability ids this tool requires. Empty means the tool is public-safe
      * and always registered.

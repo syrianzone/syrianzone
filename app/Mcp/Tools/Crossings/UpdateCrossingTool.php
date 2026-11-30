@@ -2,11 +2,14 @@
 
 namespace App\Mcp\Tools\Crossings;
 
-use App\Models\Crossing;
+use App\Services\Civic\CivicDirectory;
 use App\Services\Civic\CivicEditor;
+use App\Services\Civic\CivicPresenter;
+use App\Services\Civic\CivicRules;
 use App\Support\Agents\AgentContext;
 use App\Support\Auth\Actor;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
 use Laravel\Mcp\ResponseFactory;
@@ -85,21 +88,25 @@ class UpdateCrossingTool extends CrossingsTool
         ];
     }
 
+    protected function inputRules(Request $request): array
+    {
+        return CivicRules::crossingChanges($request->get('id'));
+    }
+
     protected function run(Request $request, AgentContext $context): Response|ResponseFactory
     {
-        $idValidated = $request->validate([
-            'id' => 'required|integer|min:1',
-        ]);
+        $validated = $this->validated($request);
 
-        $crossing = Crossing::find($idValidated['id']);
-        if ($crossing === null) {
+        try {
+            $crossing = app(CivicDirectory::class)->crossingOrFail((int) $validated['id']);
+        } catch (ModelNotFoundException) {
             return Response::error(sprintf(
                 'Crossing with id %d not found. Call list-crossings-admin to see valid ids.',
-                $idValidated['id']
+                $validated['id']
             ));
         }
 
-        $data = $request->validate($this->rules($crossing, isUpdate: true));
+        $data = collect($validated)->except('id')->all();
 
         if ($data === []) {
             return Response::error('Provide at least one field to update.');
@@ -109,7 +116,7 @@ class UpdateCrossingTool extends CrossingsTool
 
         return Response::structured([
             'updated' => true,
-            'crossing' => $this->present($crossing),
+            'crossing' => app(CivicPresenter::class)->crossing($crossing),
         ]);
     }
 }

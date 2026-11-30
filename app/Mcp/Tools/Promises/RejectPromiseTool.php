@@ -32,6 +32,8 @@ class RejectPromiseTool extends PromisesTool
 {
     protected array $permissions = [PermissionCatalogue::PROMISES_REVIEW];
 
+    protected bool $formMessages = true;
+
     public function schema(JsonSchema $schema): array
     {
         return [
@@ -45,10 +47,14 @@ class RejectPromiseTool extends PromisesTool
         ];
     }
 
+    protected function inputRules(Request $request): array
+    {
+        return app(PromiseRules::class)->promiseRejection();
+    }
+
     protected function run(Request $request, AgentContext $context): Response|ResponseFactory
     {
-        $rules = app(PromiseRules::class);
-        $validated = $request->validate(['id' => 'required|string', ...$rules->reason()], $rules->messages());
+        $validated = $this->validated($request);
         $actor = Actor::fromAgent($context);
 
         return $this->attempt(function () use ($validated, $actor) {

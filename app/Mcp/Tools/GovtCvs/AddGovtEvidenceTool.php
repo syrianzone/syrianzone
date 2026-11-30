@@ -39,14 +39,14 @@ class AddGovtEvidenceTool extends GovtCvsTool
         ];
     }
 
+    protected function inputRules(Request $request): array
+    {
+        return app(GovtCvRules::class)->officialEvidenceLink();
+    }
+
     protected function run(Request $request, AgentContext $context): Response|ResponseFactory
     {
-        $rules = app(GovtCvRules::class);
-        $data = $request->validate([
-            'official_id' => ['required', 'string'],
-            ...$rules->evidenceLink(),
-        ], $rules->messages());
-
+        $data = $this->validated($request);
         $actor = Actor::fromAgent($context);
 
         return $this->attempt(function () use ($data, $actor) {

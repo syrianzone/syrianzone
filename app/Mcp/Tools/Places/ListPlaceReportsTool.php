@@ -3,10 +3,12 @@
 namespace App\Mcp\Tools\Places;
 
 use App\Models\PlaceReport;
+use App\Services\Places\PlacePresenter;
+use App\Services\Places\PlaceReportService;
+use App\Services\Places\PlaceRules;
 use App\Support\Agents\AgentContext;
 use App\Support\Permissions\PermissionCatalogue;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
-use Illuminate\Validation\Rule;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
 use Laravel\Mcp\ResponseFactory;
@@ -68,50 +70,28 @@ class ListPlaceReportsTool extends PlacesTool
         ];
     }
 
+    protected function inputRules(Request $request): array
+    {
+        return app(PlaceRules::class)->reportQueue();
+    }
+
     protected function run(Request $request, AgentContext $context): Response|ResponseFactory
     {
-        $validated = $request->validate([
-            'status' => ['sometimes', Rule::in([...PlaceReport::STATUSES, 'all'])],
-            'page' => 'sometimes|integer|min:1',
-            'per_page' => 'sometimes|integer|min:1|max:100',
-        ]);
+        $validated = $this->validated($request);
 
         $status = $validated['status'] ?? 'open';
         $pageNum = (int) ($validated['page'] ?? 1);
         $perPage = (int) ($validated['per_page'] ?? 20);
 
-        $query = PlaceReport::query()
-            ->whereHas('place')
-            ->with(['user:id,name', 'place:id,name,status'])
-            ->latest();
-
-        if ($status !== 'all') {
-            $query->where('status', $status);
-        }
-
-        $page = $query->paginate($perPage, ['*'], 'page', $pageNum);
+        $page = app(PlaceReportService::class)->page($status, $perPage, $pageNum);
+        $presenter = app(PlacePresenter::class);
 
         return Response::structured([
             'status' => $status,
             'current_page' => $page->currentPage(),
             'last_page' => $page->lastPage(),
             'total' => $page->total(),
-            'reports' => $page->getCollection()->map(fn (PlaceReport $r) => [
-                'id' => $r->id,
-                'reason' => $r->reason,
-                'details' => $r->details,
-                'status' => $r->status,
-                'created_at' => $r->created_at?->toIso8601String(),
-                'user' => [
-                    'id' => $r->user?->id,
-                    'name' => $r->user?->name ?? 'مستخدم محذوف',
-                ],
-                'place' => [
-                    'id' => $r->place?->id,
-                    'name' => $r->place?->name,
-                    'status' => $r->place?->status,
-                ],
-            ])->values()->all(),
+            'reports' => $page->getCollection()->map(fn (PlaceReport $r) => $presenter->report($r))->values()->all(),
         ]);
     }
 }

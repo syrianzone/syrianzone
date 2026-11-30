@@ -3,7 +3,10 @@
 namespace App\Mcp\Tools\Wildlife;
 
 use App\Services\Wildlife\WildlifeEditor;
+use App\Services\Wildlife\WildlifePresenter;
+use App\Services\Wildlife\WildlifeRules;
 use App\Support\Agents\AgentContext;
+use App\Support\Auth\Actor;
 use App\Support\Permissions\PermissionCatalogue;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
@@ -32,17 +35,19 @@ class CreateWildlifeSpeciesTool extends WildlifeTool
         ];
     }
 
+    protected function inputRules(Request $request): array
+    {
+        return app(WildlifeRules::class)->newSpecies();
+    }
+
     protected function run(Request $request, AgentContext $context): Response|ResponseFactory
     {
-        $validated = $request->validate([
-            'record' => 'required|array',
-            'after_slug' => 'sometimes|nullable|string|max:80',
-        ]);
+        $validated = $this->validated($request);
 
         return $this->attempt(function () use ($validated, $context) {
-            $species = app(WildlifeEditor::class)->create($validated['record'], $context->user, $validated['after_slug'] ?? null);
+            $species = app(WildlifeEditor::class)->create(Actor::fromAgent($context), $validated['record'], $validated['after_slug'] ?? null);
 
-            return Response::structured(['created' => true, 'species' => $this->detail($species)]);
+            return Response::structured(['created' => true, 'species' => app(WildlifePresenter::class)->detail($species)]);
         });
     }
 }

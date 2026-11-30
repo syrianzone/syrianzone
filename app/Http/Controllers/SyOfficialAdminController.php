@@ -6,6 +6,7 @@ use App\Http\Controllers\Concerns\AnswersAdminWrites;
 use App\Services\Directories\DirectorySuggestionService;
 use App\Services\SyOfficial\SyOfficialDirectoryService;
 use App\Services\SyOfficial\SyOfficialRules;
+use App\Support\Auth\Actor;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -39,19 +40,19 @@ class SyOfficialAdminController extends Controller
 
         // fresh(): the row as stored, with the columns this request left to
         // their database defaults (icon).
-        return $this->done('تم إضافة الفئة بنجاح', $this->directory->createCategory($validated)->fresh(), 201);
+        return $this->done('تم إضافة الفئة بنجاح', $this->directory->createCategory(Actor::fromRequest($request), $validated)->fresh(), 201);
     }
 
     public function updateCategory(Request $request, string $id): JsonResponse
     {
         $validated = $request->validate(SyOfficialRules::updateCategory());
 
-        return $this->done('تم تحديث الفئة بنجاح', $this->directory->updateCategory($id, $validated));
+        return $this->done('تم تحديث الفئة بنجاح', $this->directory->updateCategory(Actor::fromRequest($request), $id, $validated));
     }
 
     public function destroyCategory(Request $request, string $id): JsonResponse
     {
-        $this->directory->deleteCategory($id);
+        $this->directory->deleteCategory(Actor::fromRequest($request), $id);
 
         return $this->done('تم حذف الفئة بنجاح');
     }
@@ -61,6 +62,7 @@ class SyOfficialAdminController extends Controller
         $validated = $request->validate(SyOfficialRules::storeEntity());
 
         $entity = $this->directory->createEntity(
+            Actor::fromRequest($request),
             $validated,
             $validated['socials'] ?? [],
             $request->file('image_file'),
@@ -78,6 +80,7 @@ class SyOfficialAdminController extends Controller
         $validated = $request->validate(SyOfficialRules::updateEntity());
 
         $entity = $this->directory->updateEntity(
+            Actor::fromRequest($request),
             $id,
             $validated,
             // null means "leave the existing list alone". The dashboard form
@@ -93,7 +96,7 @@ class SyOfficialAdminController extends Controller
 
     public function destroyEntity(Request $request, string $id): JsonResponse
     {
-        $this->directory->deleteEntity($id);
+        $this->directory->deleteEntity(Actor::fromRequest($request), $id);
 
         return $this->done('تم حذف الجهة الرسمية بنجاح');
     }
@@ -102,7 +105,7 @@ class SyOfficialAdminController extends Controller
     {
         $validated = $request->validate(SyOfficialRules::reorderCategories());
 
-        $this->directory->reorderCategories($validated['orders']);
+        $this->directory->reorderCategories(Actor::fromRequest($request), $validated['orders']);
 
         return $this->done('تم إعادة الترتيب بنجاح');
     }
@@ -111,7 +114,7 @@ class SyOfficialAdminController extends Controller
     {
         $validated = $request->validate(SyOfficialRules::reorderEntities());
 
-        $this->directory->reorderEntities($validated['orders']);
+        $this->directory->reorderEntities(Actor::fromRequest($request), $validated['orders']);
 
         return $this->done('تم إعادة الترتيب بنجاح');
     }

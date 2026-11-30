@@ -74,6 +74,36 @@ final class DirectorySuggestionRules
     }
 
     /**
+     * An agent's review of one suggestion: which module and id, the decision,
+     * and the same optional note as the admin review.
+     *
+     * @return array<string, mixed>
+     */
+    public static function reviewDecision(): array
+    {
+        return [
+            'module' => ['required', 'string', Rule::in(DirectorySuggestion::MODULES)],
+            'id' => ['required', 'integer', 'min:1'],
+            'decision' => ['required', 'string', Rule::in(['accepted', 'dismissed'])],
+            ...self::review(),
+        ];
+    }
+
+    /**
+     * Filtering the suggestions an agent lists: one module (or every module
+     * it may read), and a status or `all`.
+     *
+     * @return array<string, mixed>
+     */
+    public static function adminFilters(): array
+    {
+        return [
+            'module' => ['sometimes', 'nullable', Rule::in(DirectorySuggestion::MODULES)],
+            'status' => ['sometimes', Rule::in([...DirectorySuggestion::STATUSES, 'all'])],
+        ];
+    }
+
+    /**
      * @return array<string, mixed>
      */
     private static function modulePayload(string $module, string $kind): array

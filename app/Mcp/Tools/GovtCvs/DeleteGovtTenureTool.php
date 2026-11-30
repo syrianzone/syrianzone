@@ -3,6 +3,7 @@
 namespace App\Mcp\Tools\GovtCvs;
 
 use App\Services\GovtCvs\GovtCvPresenter;
+use App\Services\GovtCvs\GovtCvRules;
 use App\Services\GovtCvs\GovtTenureTracker;
 use App\Support\Agents\AgentContext;
 use App\Support\Auth\Actor;
@@ -39,13 +40,14 @@ class DeleteGovtTenureTool extends GovtCvsTool
         ];
     }
 
+    protected function inputRules(Request $request): array
+    {
+        return app(GovtCvRules::class)->tenureKey();
+    }
+
     protected function run(Request $request, AgentContext $context): Response|ResponseFactory
     {
-        $validated = $request->validate([
-            'tenure_id' => ['required', 'string'],
-            'official_id' => ['nullable', 'string'],
-        ]);
-
+        $validated = $this->validated($request);
         $actor = Actor::fromAgent($context);
 
         return $this->attempt(function () use ($validated, $actor) {

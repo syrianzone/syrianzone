@@ -379,3 +379,45 @@ test('save-govt-slot, add-govt-tenure, update-govt-tenure, delete-govt-tenure, s
     expect($deletedTenure['deleted'])->toBeTrue()
         ->and(GovtTenure::find($tenureId))->toBeNull();
 });
+
+test('an edit may resend its own unique values, addressed by id or by slug, but not take another record\'s', function () {
+    govtcvsAgent(['govtcvs.edit', 'govtcvs.slots']);
+
+    $official = GovtOfficial::create([
+        'slug' => 'anas-khattab',
+        'full_name_ar' => 'أنس خطاب',
+        'display_name_ar' => 'أنس خطاب',
+    ]);
+    GovtOfficial::create([
+        'slug' => 'other-official',
+        'full_name_ar' => 'مسؤول آخر',
+        'display_name_ar' => 'مسؤول آخر',
+    ]);
+
+    $bySlug = toolPayload(callTool(UpdateGovtOfficialTool::class, [
+        'id' => 'anas-khattab',
+        'version' => (int) $official->fresh()->version,
+        'slug' => 'anas-khattab',
+        'birth_place_ar' => 'جيرود',
+    ]));
+    expect($bySlug['updated'])->toBeTrue()
+        ->and($bySlug['official']['birth_place_ar'])->toBe('جيرود');
+
+    $taken = callTool(UpdateGovtOfficialTool::class, [
+        'id' => $official->id,
+        'version' => (int) $official->fresh()->version,
+        'slug' => 'other-official',
+    ]);
+    expect($taken->isError())->toBeTrue()
+        ->and(GovtOfficial::findOrFail($official->id)->slug)->toBe('anas-khattab');
+
+    $slot = toolPayload(callTool(SaveGovtSlotTool::class, ['slug' => 'interior-minister', 'title_ar' => 'وزير الداخلية', 'tier' => 'minister']));
+    $slotId = $slot['slot']['id'];
+
+    $resent = toolPayload(callTool(SaveGovtSlotTool::class, ['slot_id' => $slotId, 'slug' => 'interior-minister', 'status' => 'active']));
+    expect($resent['updated'])->toBeTrue()
+        ->and($resent['slot']['slug'])->toBe('interior-minister');
+
+    $self = callTool(SaveGovtSlotTool::class, ['slot_id' => $slotId, 'replaced_by_slot_id' => $slotId]);
+    expect($self->isError())->toBeTrue();
+});

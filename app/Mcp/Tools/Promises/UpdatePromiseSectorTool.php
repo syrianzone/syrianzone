@@ -29,6 +29,8 @@ class UpdatePromiseSectorTool extends PromisesTool
 {
     protected array $permissions = [PermissionCatalogue::PROMISES_SPEAKERS];
 
+    protected bool $formMessages = true;
+
     public function schema(JsonSchema $schema): array
     {
         return [
@@ -52,10 +54,14 @@ class UpdatePromiseSectorTool extends PromisesTool
         return 'Call list-promise-sectors to find valid ids.';
     }
 
+    protected function inputRules(Request $request): array
+    {
+        return app(PromiseRules::class)->sectorChanges();
+    }
+
     protected function run(Request $request, AgentContext $context): Response|ResponseFactory
     {
-        $rules = app(PromiseRules::class);
-        $data = $request->validate(['id' => 'required|string', ...$rules->sector(creating: false)], $rules->messages());
+        $data = $this->validated($request);
         $actor = Actor::fromAgent($context);
 
         return $this->attempt(function () use ($data, $actor) {

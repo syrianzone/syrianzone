@@ -4,7 +4,9 @@ namespace App\Mcp\Tools\SyOfficial;
 
 use App\Services\SyOfficial\SyOfficialDirectoryService;
 use App\Services\SyOfficial\SyOfficialPresenter;
+use App\Services\SyOfficial\SyOfficialRules;
 use App\Support\Agents\AgentContext;
+use App\Support\Auth\Actor;
 use App\Support\Permissions\PermissionCatalogue;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
@@ -51,26 +53,25 @@ class CreateSyOfficialEntityTool extends SyOfficialTool
 
             'socials' => $schema->object($this->socialProperties($schema))
                 ->description('Optional profile links as an object keyed by platform, e.g. {"facebook": "https://facebook.com/page"}. Only http and https are kept; an empty value drops that platform. A plain list is refused because it loses the platform.'),
+
+            'is_active' => $schema->boolean()
+                ->description('Defaults to true. Set false to create it hidden while you prepare it.')
+                ->default(true),
         ];
+    }
+
+    protected function inputRules(Request $request): array
+    {
+        return SyOfficialRules::newEntity();
     }
 
     protected function run(Request $request, AgentContext $context): Response|ResponseFactory
     {
-        $validated = $request->validate([
-            'id' => 'required|string|max:128|alpha_dash',
-            'category_id' => 'required|string|max:64',
-            'name' => 'required|string|max:255',
-            'name_ar' => 'required|string|max:255',
-            'description' => 'nullable|string',
-            'description_ar' => 'nullable|string',
-            'image_url' => 'sometimes|nullable|url|max:2048',
-            'socials' => 'nullable|array',
-            'socials.*' => 'nullable|string|max:2048',
-            'is_active' => 'boolean',
-        ]);
+        $validated = $this->validated($request);
 
-        return $this->attempt(function () use ($validated) {
+        return $this->attempt(function () use ($validated, $context) {
             $entity = app(SyOfficialDirectoryService::class)->createEntity(
+                Actor::fromAgent($context),
                 $validated,
                 $validated['socials'] ?? [],
             );

@@ -4,7 +4,9 @@ namespace App\Mcp\Tools\SyOfficial;
 
 use App\Services\SyOfficial\SyOfficialDirectoryService;
 use App\Services\SyOfficial\SyOfficialPresenter;
+use App\Services\SyOfficial\SyOfficialRules;
 use App\Support\Agents\AgentContext;
+use App\Support\Auth\Actor;
 use App\Support\Permissions\PermissionCatalogue;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
@@ -46,17 +48,18 @@ class UpdateSyOfficialCategoryTool extends SyOfficialTool
         ];
     }
 
+    protected function inputRules(Request $request): array
+    {
+        return SyOfficialRules::categoryEdit();
+    }
+
     protected function run(Request $request, AgentContext $context): Response|ResponseFactory
     {
-        $validated = $request->validate([
-            'id' => 'required|string|max:64',
-            'label_ar' => 'required|string|max:255',
-            'label_en' => 'required|string|max:255',
-            'icon' => 'nullable|string|max:64',
-        ]);
+        $validated = $this->validated($request);
 
-        return $this->attempt(function () use ($validated) {
+        return $this->attempt(function () use ($validated, $context) {
             $category = app(SyOfficialDirectoryService::class)->updateCategory(
+                Actor::fromAgent($context),
                 $validated['id'],
                 array_diff_key($validated, ['id' => null]),
             );

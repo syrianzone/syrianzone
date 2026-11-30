@@ -64,3 +64,19 @@ it('answers bad input with field errors, and a form post with the envelope too',
         ->post('/api/v1/admin/phonebook/entries', ['category_id' => 'emergency', 'name_ar' => 'الإطفاء', 'number' => '113'])
         ->assertSuccessful()->assertJsonStructure(['data', 'meta' => ['message']]);
 });
+
+it('lets an editor save the form unchanged in visibility, but not show or hide through it', function () {
+    // PhonebookPolicy: editing needs phonebook.edit, changing visibility
+    // needs phonebook.toggle, whichever surface the write comes from.
+    $editor = User::factory()->create(['permissions' => [PermissionCatalogue::PHONEBOOK_EDIT]]);
+    PhonebookEntry::create(['id' => 'police', 'category_id' => 'emergency', 'name_ar' => 'الشرطة', 'number' => '112', 'is_active' => true, 'order_column' => 1]);
+    $form = ['category_id' => 'emergency', 'name_ar' => 'الشرطة', 'number' => '113'];
+
+    $this->actingAs($editor)->postJson('/api/v1/admin/phonebook/entries/police', [...$form, 'is_active' => true])
+        ->assertOk()->assertJsonPath('data.number', '113');
+
+    $this->actingAs($editor)->postJson('/api/v1/admin/phonebook/entries/police', [...$form, 'is_active' => false])
+        ->assertForbidden();
+
+    expect(PhonebookEntry::find('police')->is_active)->toBeTrue();
+});

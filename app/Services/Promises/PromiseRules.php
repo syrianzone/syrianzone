@@ -5,6 +5,7 @@ namespace App\Services\Promises;
 use App\Models\Promise;
 use App\Models\PromiseReport;
 use App\Models\PromiseSource;
+use App\Models\PromiseSpeaker;
 use App\Models\PromiseUpdate;
 use App\Support\Governorates;
 use App\Support\RejectionReason;
@@ -111,15 +112,17 @@ final class PromiseRules
     /**
      * @return array<string, mixed>
      */
-    public function reschedule(Promise $promise): array
+    public function reschedule(?Promise $promise): array
     {
-        $statementDate = $promise->statement_date->format('Y-m-d');
+        // Without the promise (an agent named one that does not exist, and is
+        // told so next) there is no statement date to compare against.
+        $afterStatement = $promise === null ? [] : ['after_or_equal:'.$promise->statement_date->format('Y-m-d')];
 
         return [
-            'deadline_date' => ['required', 'date', 'date_format:Y-m-d', 'after_or_equal:'.$statementDate],
+            'deadline_date' => ['required', 'date', 'date_format:Y-m-d', ...$afterStatement],
             'deadline_wording' => ['nullable', 'string', 'max:255'],
             'deadline_reasoning' => ['nullable', 'string', 'max:2000'],
-            'happened_on' => ['required', 'date', 'date_format:Y-m-d', 'after_or_equal:'.$statementDate, 'before_or_equal:'.Promise::today()->format('Y-m-d')],
+            'happened_on' => ['required', 'date', 'date_format:Y-m-d', ...$afterStatement, 'before_or_equal:'.Promise::today()->format('Y-m-d')],
             'source_url' => ['required', 'string', 'max:2048', $this->httpUrl()],
             'archive_url' => ['nullable', 'string', 'max:2048', $this->httpUrl()],
             'body' => ['nullable', 'string', 'max:2000'],
@@ -129,10 +132,10 @@ final class PromiseRules
     /**
      * @return array<string, mixed>
      */
-    public function status(Promise $promise): array
+    public function status(?Promise $promise): array
     {
         return [
-            'status' => ['required', Rule::in(Promise::statuses()), Rule::notIn([$promise->status])],
+            'status' => ['required', Rule::in(Promise::statuses()), Rule::notIn(array_filter([$promise?->status]))],
             'happened_on' => ['required', 'date_format:Y-m-d', 'before_or_equal:'.Promise::today()->format('Y-m-d')],
             'body' => ['nullable', 'string', 'max:2000'],
             'source_url' => ['required', 'url:http,https', 'max:2048'],
@@ -231,6 +234,222 @@ final class PromiseRules
     public function versionedPromise(string $id): array
     {
         return ['version' => $this->version(), ...$this->promise($id)];
+    }
+
+    /**
+     * Naming a promise by its UUID (MCP tools).
+     *
+     * @return array<string, mixed>
+     */
+    public function promiseId(): array
+    {
+        return ['id' => ['required', 'string']];
+    }
+
+    /**
+     * Finding a promise by its UUID or its public number (MCP).
+     *
+     * @return array<string, mixed>
+     */
+    public function promiseLookup(): array
+    {
+        return [
+            'id' => ['required_without:number', 'nullable', 'string'],
+            'number' => ['required_without:id', 'nullable', 'integer', 'min:1'],
+        ];
+    }
+
+    /**
+     * Filters for the staff list of promises (MCP).
+     *
+     * @return array<string, mixed>
+     */
+    public function promiseFilters(): array
+    {
+        return [
+            'review_status' => ['sometimes', Rule::in([...Promise::REVIEW_STATUSES, 'all'])],
+            'status' => ['sometimes', Rule::in([...Promise::statuses(), 'all'])],
+            'search' => ['sometimes', 'nullable', 'string', 'max:100'],
+            'limit' => ['sometimes', 'integer', 'between:1,200'],
+        ];
+    }
+
+    /**
+     * An agent's full replacement of a promise: the promise's rules, plus its
+     * id and the version the agent read (MCP).
+     *
+     * @return array<string, mixed>
+     */
+    public function promiseReplacement(?string $id): array
+    {
+        return [
+            ...$this->promiseId(),
+            'expected_version' => $this->version(),
+            ...$this->promise($id),
+        ];
+    }
+
+    /**
+     * Turning down an unpublished promise (MCP).
+     *
+     * @return array<string, mixed>
+     */
+    public function promiseRejection(): array
+    {
+        return [...$this->promiseId(), ...$this->reason()];
+    }
+
+    /**
+     * A change log entry on the named promise (MCP).
+     *
+     * @return array<string, mixed>
+     */
+    public function promiseLogEntry(): array
+    {
+        return [...$this->promiseId(), ...$this->update()];
+    }
+
+    /**
+     * Naming one entry in a promise's change log (MCP).
+     *
+     * @return array<string, mixed>
+     */
+    public function promiseLogEntryId(): array
+    {
+        return [...$this->promiseId(), 'update_id' => ['required', 'integer']];
+    }
+
+    /**
+     * A status change on the named promise (MCP). Checked against the
+     * promise's current status when it exists; a missing one is refused after.
+     *
+     * @return array<string, mixed>
+     */
+    public function promiseStatusChange(?string $id): array
+    {
+        return [...$this->promiseId(), ...$this->status($this->promiseOrNull($id))];
+    }
+
+    /**
+     * A new deadline for the named promise (MCP). Checked against the
+     * promise's statement date when it exists; a missing one is refused after.
+     *
+     * @return array<string, mixed>
+     */
+    public function promiseReschedule(?string $id): array
+    {
+        return [...$this->promiseId(), ...$this->reschedule($this->promiseOrNull($id))];
+    }
+
+    /**
+     * Naming a person by their UUID (MCP).
+     *
+     * @return array<string, mixed>
+     */
+    public function speakerId(): array
+    {
+        return ['speaker_id' => ['required', 'string']];
+    }
+
+    /**
+     * Replacing a person's details (MCP).
+     *
+     * @return array<string, mixed>
+     */
+    public function speakerReplacement(): array
+    {
+        return [...$this->speakerId(), ...$this->speaker(required: true)];
+    }
+
+    /**
+     * Turning down a person proposed by the public (MCP).
+     *
+     * @return array<string, mixed>
+     */
+    public function speakerRejection(): array
+    {
+        return [...$this->speakerId(), ...$this->reason()];
+    }
+
+    /**
+     * A page of the people list (MCP).
+     *
+     * @return array<string, mixed>
+     */
+    public function speakerFilters(): array
+    {
+        return [
+            'status' => ['sometimes', 'nullable', Rule::in(PromiseSpeaker::STATUSES)],
+            'limit' => ['sometimes', 'integer', 'between:1,500'],
+            'offset' => ['sometimes', 'integer', 'min:0'],
+        ];
+    }
+
+    /**
+     * Searching people by name (MCP).
+     *
+     * @return array<string, mixed>
+     */
+    public function speakerSearch(): array
+    {
+        return ['query' => ['required', 'string', 'max:80']];
+    }
+
+    /**
+     * Resolving a visitor's report, with an optional reviewer note (MCP).
+     *
+     * @return array<string, mixed>
+     */
+    public function reportReview(): array
+    {
+        return ['report_id' => ['required', 'integer'], ...$this->note()];
+    }
+
+    /**
+     * Naming a sector by its id (MCP).
+     *
+     * @return array<string, mixed>
+     */
+    public function sectorId(): array
+    {
+        return ['id' => ['required', 'string']];
+    }
+
+    /**
+     * Renaming a sector or changing its icon (MCP).
+     *
+     * @return array<string, mixed>
+     */
+    public function sectorChanges(): array
+    {
+        return [...$this->sectorId(), ...$this->sector(creating: false)];
+    }
+
+    /**
+     * Showing or hiding a sector (MCP).
+     *
+     * @return array<string, mixed>
+     */
+    public function sectorToggle(): array
+    {
+        return [...$this->sectorId(), 'is_active' => ['required', 'boolean']];
+    }
+
+    /**
+     * A new sector order (MCP). Unknown, repeated and missing ids are checked
+     * by PromiseSectorService::orderProblems(), which names them for the agent.
+     *
+     * @return array<string, mixed>
+     */
+    public function sectorIds(): array
+    {
+        return ['ids' => $this->sectorOrder()['ids'], 'ids.*' => ['string']];
+    }
+
+    /** The promise an id names, or null when it names none. */
+    private function promiseOrNull(?string $id): ?Promise
+    {
+        return $id === null || $id === '' ? null : Promise::find($id);
     }
 
     /**
@@ -468,6 +687,23 @@ final class PromiseRules
             'version.required' => 'أعد تحميل الصفحة ثم احفظ تعديلك',
             'version.integer' => 'أعد تحميل الصفحة ثم احفظ تعديلك',
             'version.min' => 'أعد تحميل الصفحة ثم احفظ تعديلك',
+        ];
+    }
+
+    /**
+     * Searching the public promises: a text, a state, a sector, a governorate,
+     * and how many promises to return.
+     *
+     * @return array<string, mixed>
+     */
+    public function publicSearch(): array
+    {
+        return [
+            'q' => 'sometimes|nullable|string|max:120',
+            'state' => 'sometimes|nullable|string|max:64',
+            'sector' => 'sometimes|nullable|string|max:64',
+            'governorate' => 'sometimes|nullable|string|max:64',
+            'limit' => 'sometimes|integer|min:1|max:100',
         ];
     }
 }

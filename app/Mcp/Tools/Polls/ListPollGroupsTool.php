@@ -2,7 +2,9 @@
 
 namespace App\Mcp\Tools\Polls;
 
-use App\Models\CandidateGroup;
+use App\Services\Polls\PollDirectory;
+use App\Services\Polls\PollPresenter;
+use App\Services\Polls\PollRules;
 use App\Support\Agents\AgentContext;
 use App\Support\Permissions\PermissionCatalogue;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
@@ -39,36 +41,29 @@ class ListPollGroupsTool extends PollTool
         ];
     }
 
+    protected function inputRules(Request $request): array
+    {
+        return app(PollRules::class)->pollRef();
+    }
+
     protected function run(Request $request, AgentContext $context): Response|ResponseFactory
     {
-        $validated = $request->validate([
-            'poll' => 'required|string|max:128',
-        ]);
+        $validated = $this->validated($request);
+        $polls = app(PollDirectory::class);
 
-        $poll = $this->resolvePoll($validated['poll']);
+        $poll = $polls->findByIdOrSlug($validated['poll']);
         if ($poll === null) {
             return Response::error("No poll found for '{$validated['poll']}'. Call list-polls for valid slugs and ids.");
         }
 
-        $groups = CandidateGroup::query()
-            ->where('poll_id', $poll->id)
-            ->withCount('candidates')
-            ->orderBy('sort_order')
-            ->get();
+        $groups = $polls->groupsWithCandidateCounts($poll->id);
+        $presenter = app(PollPresenter::class);
 
         return Response::structured([
             'poll_id' => $poll->id,
             'poll_slug' => $poll->slug,
             'count' => $groups->count(),
-            'groups' => $groups->map(fn (CandidateGroup $group) => [
-                'id' => $group->id,
-                'name' => $group->name,
-                'key' => $group->key,
-                'sort_order' => (int) ($group->sort_order ?? 0),
-                'is_default' => (bool) $group->is_default,
-                'is_active' => (bool) $group->is_active,
-                'candidates_count' => (int) ($group->candidates_count ?? 0),
-            ])->all(),
+            'groups' => $groups->map(fn ($group) => $presenter->group($group))->all(),
         ]);
     }
 }

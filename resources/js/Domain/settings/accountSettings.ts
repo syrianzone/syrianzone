@@ -2,7 +2,7 @@ import { api, apiErrorMessage } from '@/Lib/api';
 import { notify } from '@/Lib/notify';
 
 /**
- * The account-settings write path: `POST /api/v1/user/settings`.
+ * The account-settings write path: `PATCH /api/v1/user/settings`.
  *
  * One module owns the URL, the `{ settings }` envelope, the debounce, the
  * flush-on-hide and the failure policy, so the surfaces that mirror a device
@@ -91,7 +91,7 @@ async function flush(keepalive: boolean): Promise<void> {
   pending = {};
   if (Object.keys(batch).length === 0) return;
   try {
-    await api.post(USER_SETTINGS_URL, { settings: batch }, keepalive ? { keepalive: true } : undefined);
+    await api.patch(USER_SETTINGS_URL, { settings: batch }, keepalive ? { keepalive: true } : undefined);
   } catch (error) {
     // Unloading: the page is gone before a toast could be read.
     if (keepalive) return;

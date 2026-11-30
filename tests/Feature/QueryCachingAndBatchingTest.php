@@ -83,7 +83,7 @@ it('writes one item per ranked candidate and adds each ballot to the day totals'
         'B' => [['candidateId' => $c->id]],
     ];
 
-    $this->postJson('/api/submit', ['pollSlug' => 'batch', 'deviceId' => 'device-one', 'tiers' => $tiers])->assertOk();
+    $this->postJson('/api/v1/polls/batch/ballots', ['deviceId' => 'device-one', 'tiers' => $tiers])->assertOk();
 
     $first = DB::table('daily_scores')->where('poll_id', $poll->id)->get()->keyBy('candidate_id');
 
@@ -94,7 +94,7 @@ it('writes one item per ranked candidate and adds each ballot to the day totals'
         ->and((int) $first[$a->id]->score)->toBeGreaterThan((int) $first[$b->id]->score)
         ->and((int) $first[$b->id]->score)->toBeGreaterThan((int) $first[$c->id]->score);
 
-    $this->postJson('/api/submit', ['pollSlug' => 'batch', 'deviceId' => 'device-two', 'tiers' => $tiers])->assertOk();
+    $this->postJson('/api/v1/polls/batch/ballots', ['deviceId' => 'device-two', 'tiers' => $tiers])->assertOk();
 
     $second = DB::table('daily_scores')->where('poll_id', $poll->id)->get()->keyBy('candidate_id');
 
@@ -114,13 +114,13 @@ it('leaves nothing behind when a ballot is rejected', function () {
     [$a, $b] = Candidate::factory()->count(2)->create(['poll_id' => $poll->id])->all();
     $foreign = Candidate::factory()->create(['poll_id' => $other->id]);
 
-    $this->postJson('/api/submit', ['pollSlug' => 'batch', 'deviceId' => 'device-one', 'tiers' => [
+    $this->postJson('/api/v1/polls/batch/ballots', ['deviceId' => 'device-one', 'tiers' => [
         'S' => [['candidateId' => $a->id], ['candidateId' => $b->id], ['candidateId' => $foreign->id]],
     ]])->assertStatus(422);
 
     // The same candidate twice passes the eligibility read and fails inside the
     // transaction, after the ballot row exists: it must roll back whole.
-    $this->postJson('/api/submit', ['pollSlug' => 'batch', 'deviceId' => 'device-two', 'tiers' => [
+    $this->postJson('/api/v1/polls/batch/ballots', ['deviceId' => 'device-two', 'tiers' => [
         'S' => [['candidateId' => $a->id], ['candidateId' => $b->id]],
         'A' => [['candidateId' => $a->id]],
     ]])->assertStatus(422);

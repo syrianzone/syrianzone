@@ -3,7 +3,9 @@
 namespace App\Mcp\Tools\Polls;
 
 use App\Mcp\Tools\AuditedTool;
-use App\Models\Poll;
+use App\Services\Polls\PollDirectory;
+use App\Services\Polls\PollPresenter;
+use App\Services\Polls\PollRules;
 use App\Support\Agents\AgentContext;
 use App\Support\Permissions\PermissionCatalogue;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
@@ -57,32 +59,21 @@ class ListPollsTool extends AuditedTool
         ];
     }
 
+    protected function inputRules(Request $request): array
+    {
+        return app(PollRules::class)->pollFilters();
+    }
+
     protected function run(Request $request, AgentContext $context): Response|ResponseFactory
     {
-        $validated = $request->validate([
-            'only_active' => 'sometimes|boolean',
-        ]);
+        $validated = $this->validated($request);
 
-        $polls = Poll::query()
-            ->withCount('candidates')
-            ->when(
-                ($validated['only_active'] ?? false) === true,
-                fn ($q) => $q->where('is_active', true),
-            )
-            ->orderByDesc('created_at')
-            ->get();
+        $polls = app(PollDirectory::class)->withCandidateCountsNewestFirst(($validated['only_active'] ?? false) === true);
+        $presenter = app(PollPresenter::class);
 
         return Response::structured([
             'count' => $polls->count(),
-            'polls' => $polls->map(fn (Poll $poll) => [
-                'id' => $poll->id,
-                'slug' => $poll->slug,
-                'title' => $poll->title,
-                'timezone' => $poll->safeTimezone(),
-                'is_active' => (bool) $poll->is_active,
-                'candidates_count' => (int) ($poll->candidates_count ?? 0),
-                'updated_at' => $poll->updated_at?->toIso8601String(),
-            ])->all(),
+            'polls' => $polls->map(fn ($poll) => $presenter->poll($poll))->all(),
         ]);
     }
 }

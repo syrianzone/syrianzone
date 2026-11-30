@@ -6,6 +6,7 @@ use App\Models\Crossing;
 use App\Models\GovtOfficial;
 use App\Models\HouseMember2026;
 use App\Models\SyrianSite;
+use App\Support\ArabicSearch;
 use App\Support\Facts;
 use App\Support\HouseMembers;
 use Illuminate\Database\Eloquent\Collection;
@@ -72,6 +73,51 @@ class CivicDirectory
     public function crossingOrFail(int $id): Crossing
     {
         return Crossing::findOrFail($id);
+    }
+
+    /**
+     * The public crossing dataset narrowed for the public MCP search: by an
+     * Arabic-folded country match, an exact (case-insensitive) border
+     * direction, and an Arabic-folded search over the name, slug, country and
+     * operation type. An empty filter is not applied; `meta` stays whole.
+     *
+     * @return array{meta: array<string, mixed>, crossings: list<array<string, mixed>>}
+     */
+    public function searchPublicCrossings(string $q = '', string $country = '', string $direction = ''): array
+    {
+        $data = Crossing::publicDataset();
+        $filtered = is_array($data['crossings'] ?? null) ? $data['crossings'] : [];
+
+        if ($country !== '') {
+            $countryFold = ArabicSearch::fold($country);
+            $filtered = array_values(array_filter(
+                $filtered,
+                fn (array $c): bool => str_contains(ArabicSearch::fold((string) ($c['country'] ?? '')), $countryFold),
+            ));
+        }
+
+        if ($direction !== '') {
+            $filtered = array_values(array_filter(
+                $filtered,
+                fn (array $c): bool => mb_strtolower((string) ($c['direction'] ?? '')) === mb_strtolower($direction),
+            ));
+        }
+
+        $folded = ArabicSearch::fold($q);
+        if ($folded !== '') {
+            $filtered = array_values(array_filter($filtered, function (array $c) use ($folded): bool {
+                $haystack = ArabicSearch::fold(implode(' ', [
+                    (string) ($c['name'] ?? ''),
+                    (string) ($c['slug'] ?? ''),
+                    (string) ($c['country'] ?? ''),
+                    (string) ($c['opType'] ?? ''),
+                ]));
+
+                return str_contains($haystack, $folded);
+            }));
+        }
+
+        return ['meta' => $data['meta'] ?? [], 'crossings' => $filtered];
     }
 
     // ── Syrian sites ───────────────────────────────────────────────────

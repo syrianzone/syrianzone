@@ -2,12 +2,14 @@
 
 namespace App\Services\Directories;
 
+use App\Exceptions\ActionNotAllowed;
 use App\Models\DirectorySuggestion;
 use App\Models\GovApp;
 use App\Models\GovtOfficial;
 use App\Models\OfficialEntity;
 use App\Models\PhonebookEntry;
 use App\Models\User;
+use App\Support\Auth\Actor;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
@@ -21,6 +23,8 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  */
 final class DirectorySuggestionService
 {
+    public function __construct(private readonly DirectorySuggestionPolicy $policy) {}
+
     /**
      * @param  array<string, mixed>  $data
      */
@@ -112,13 +116,21 @@ final class DirectorySuggestionService
         return DirectorySuggestion::forModule($module)->pending()->count();
     }
 
-    public function review(User $reviewer, string $module, int $id, string $decision, ?string $note = null): DirectorySuggestion
+    /**
+     * Accept or dismiss a pending suggestion, as `$actor`, who needs the
+     * module's edit capability.
+     *
+     * @throws ActionNotAllowed<403> missing
+     */
+    public function review(Actor $actor, string $module, int $id, string $decision, ?string $note = null): DirectorySuggestion
     {
+        $this->policy->authorizeReview($actor, $module);
+
         if (! in_array($decision, ['accepted', 'dismissed'], true)) {
             throw new ConflictHttpException('حالة المراجعة غير صالحة.');
         }
 
-        return DB::transaction(function () use ($reviewer, $module, $id, $decision, $note): DirectorySuggestion {
+        return DB::transaction(function () use ($actor, $module, $id, $decision, $note): DirectorySuggestion {
             $suggestion = DirectorySuggestion::forModule($module)
                 ->whereKey($id)
                 ->lockForUpdate()
@@ -136,7 +148,7 @@ final class DirectorySuggestionService
 
             $suggestion->update([
                 'status' => $decision,
-                'reviewed_by' => $reviewer->id,
+                'reviewed_by' => $actor->id(),
                 'reviewed_at' => now(),
                 'resolution_note' => $cleanNote,
             ]);

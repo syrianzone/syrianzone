@@ -72,7 +72,7 @@ test('the leaderboard leaves a disabled category out of its groups and rankings'
     DailyScore::create(['poll_id' => $poll->id, 'candidate_id' => $visible->id, 'day' => '2026-10-01', 'votes' => 4, 'score' => 16]);
     DailyScore::create(['poll_id' => $poll->id, 'candidate_id' => $hidden->id, 'day' => '2026-10-01', 'votes' => 9, 'score' => 45]);
 
-    $payload = $this->getJson('/api/polls/best-ministers/leaderboard')->assertOk()->json('data');
+    $payload = $this->getJson('/api/v1/polls/best-ministers/leaderboard')->assertOk()->json('data');
 
     expect(collect($payload['groups'])->pluck('id')->all())->toBe([$published->id])
         // The client renders one tab per entry in `groups`, so the ranking key
@@ -93,8 +93,7 @@ test('a ballot cannot score candidates in a disabled category', function () {
         'candidate_group_id' => $disabled->id,
     ]);
 
-    $this->postJson('/api/submit', [
-        'pollSlug' => 'best-ministers',
+    $this->postJson('/api/v1/polls/'.'best-ministers'.'/ballots', [
         'deviceId' => 'disabled-category-device',
         'tiers' => [
             'S' => [['candidateId' => $hiddenCandidates[0]->id, 'pos' => 0]],
@@ -158,7 +157,7 @@ test('disabling a category drops the cached leaderboard payload', function () {
     ['published' => $published] = disabledCategoryFixture();
 
     // Prime the payload cache with the published view.
-    $this->getJson('/api/polls/best-ministers/leaderboard')
+    $this->getJson('/api/v1/polls/best-ministers/leaderboard')
         ->assertOk()
         ->assertJsonCount(1, 'data.groups');
 
@@ -168,7 +167,7 @@ test('disabling a category drops the cached leaderboard payload', function () {
 
     // Without cache invalidation this would still carry the old tab and ranks
     // for up to a minute.
-    $this->getJson('/api/polls/best-ministers/leaderboard')
+    $this->getJson('/api/v1/polls/best-ministers/leaderboard')
         ->assertOk()
         ->assertJsonCount(0, 'data.groups');
 });
@@ -184,7 +183,7 @@ test('a dashboard candidate edit drops the cached leaderboard, for every status 
     DailyScore::create(['poll_id' => $poll->id, 'candidate_id' => $current->id, 'day' => '2026-10-01', 'votes' => 4, 'score' => 16]);
     DailyScore::create(['poll_id' => $poll->id, 'candidate_id' => $former->id, 'day' => '2026-10-01', 'votes' => 2, 'score' => 8]);
 
-    $names = fn (string $status) => collect($this->getJson("/api/polls/best-ministers/leaderboard?status={$status}")
+    $names = fn (string $status) => collect($this->getJson("/api/v1/polls/best-ministers/leaderboard?status={$status}")
         ->assertOk()->json('data.rankings.ministers'))->pluck('name')->sort()->values()->all();
 
     // Prime the payload cache for each filter.
@@ -208,14 +207,14 @@ test('the poll editor JSON shows every category to editors and only published on
         disabledCategoryFixture();
 
     // Guests see the public view: no disabled category, no candidate from it.
-    $guest = $this->getJson('/api/polls/best-ministers')->assertOk()->json('included');
+    $guest = $this->getJson('/api/v1/polls/best-ministers')->assertOk()->json('included');
     expect(collect($guest['groups'])->pluck('id')->all())->toBe([$published->id])
         ->and(collect($guest['candidates'])->pluck('id')->all())->toBe([$visible->id]);
 
     // A polls editor sees everything, which is how a disabled category is
     // found again and re-enabled from /dashboard?edit-poll=…
     $editor = $this->actingAs(User::factory()->withPermissions(['polls.edit'])->create())
-        ->getJson('/api/polls/best-ministers')
+        ->getJson('/api/v1/polls/best-ministers')
         ->assertOk()
         ->json('included');
     expect(collect($editor['groups'])->pluck('id')->all())->toBe([$published->id, $disabled->id])
@@ -225,7 +224,7 @@ test('the poll editor JSON shows every category to editors and only published on
     // editor keeps working.
     $hidden->update(['status' => 'archived']);
     $withArchived = $this->actingAs(User::factory()->withPermissions(['polls.edit'])->create())
-        ->getJson('/api/polls/best-ministers?include_archived=1')
+        ->getJson('/api/v1/polls/best-ministers?include_archived=1')
         ->assertOk()
         ->json('included');
     expect(collect($withArchived['candidates'])->pluck('id')->all())->toBe([$visible->id, $hidden->id]);

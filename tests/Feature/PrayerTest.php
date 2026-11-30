@@ -256,12 +256,12 @@ test('account settings accept every method id the prayer table defines', functio
 
   foreach (Facts::prayerMethodIds() as $id) {
     $this->actingAs($user)
-      ->postJson('/api/v1/user/settings', ['settings' => ['muslimMethod' => $id]])
+      ->patchJson('/api/v1/user/settings', ['settings' => ['muslimMethod' => $id]])
       ->assertOk();
   }
 
   $this->actingAs($user)
-    ->postJson('/api/v1/user/settings', ['settings' => ['muslimMethod' => 99]])
+    ->patchJson('/api/v1/user/settings', ['settings' => ['muslimMethod' => 99]])
     ->assertStatus(422);
 });
 

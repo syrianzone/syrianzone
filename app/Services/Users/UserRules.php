@@ -63,4 +63,17 @@ class UserRules
             'permissions.*' => [Rule::in(PermissionCatalogue::all())],
         ];
     }
+
+    /**
+     * Setting one account's banned state to an explicit value.
+     *
+     * @return array<string, mixed>
+     */
+    public static function ban(): array
+    {
+        return [
+            'user_id' => 'required|integer|min:1',
+            'is_banned' => 'required|boolean',
+        ];
+    }
 }

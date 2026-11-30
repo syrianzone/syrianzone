@@ -3,6 +3,7 @@
 namespace App\Mcp\Tools\Promises;
 
 use App\Services\Promises\PromiseEditor;
+use App\Services\Promises\PromiseRules;
 use App\Support\Agents\AgentContext;
 use App\Support\Auth\Actor;
 use App\Support\Permissions\PermissionCatalogue;
@@ -36,9 +37,14 @@ class DeletePromiseTool extends PromisesTool
         ];
     }
 
+    protected function inputRules(Request $request): array
+    {
+        return app(PromiseRules::class)->promiseId();
+    }
+
     protected function run(Request $request, AgentContext $context): Response|ResponseFactory
     {
-        $validated = $request->validate(['id' => 'required|string']);
+        $validated = $this->validated($request);
         $actor = Actor::fromAgent($context);
 
         return $this->attempt(function () use ($validated, $actor) {

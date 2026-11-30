@@ -34,7 +34,9 @@ it('answers the poll list and a poll in the envelope', function () {
     assertMatchesContract($list, 'GET', '/v1/polls');
 
     $poll = $this->getJson('/api/v1/polls/envelope-poll')->assertOk();
-    expect(array_keys($poll->json()))->toBe(['data', 'included'])
+    // The poll is `data`, its categories and candidates `included`, and
+    // today's scores with the vote day they count toward `meta`.
+    expect(array_keys($poll->json()))->toBe(['data', 'included', 'meta'])
         ->and($poll->json('included.candidates.0.id'))->toBe($this->candidate->id);
     assertMatchesContract($poll, 'GET', '/v1/polls/{idOrSlug}');
 

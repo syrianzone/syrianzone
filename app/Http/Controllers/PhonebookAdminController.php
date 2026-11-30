@@ -6,6 +6,7 @@ use App\Http\Controllers\Concerns\AnswersAdminWrites;
 use App\Services\Directories\DirectorySuggestionService;
 use App\Services\Phonebook\PhonebookDirectoryService;
 use App\Services\Phonebook\PhonebookRules;
+use App\Support\Auth\Actor;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -39,19 +40,19 @@ class PhonebookAdminController extends Controller
 
         // fresh(): the row as stored, with the columns this request left to
         // their database defaults (icon).
-        return $this->done('تم إضافة الفئة بنجاح', $this->directory->createCategory($validated)->fresh(), 201);
+        return $this->done('تم إضافة الفئة بنجاح', $this->directory->createCategory(Actor::fromRequest($request), $validated)->fresh(), 201);
     }
 
     public function updateCategory(Request $request, string $id): JsonResponse
     {
         $validated = $request->validate(PhonebookRules::updateCategory());
 
-        return $this->done('تم تحديث الفئة بنجاح', $this->directory->updateCategory($id, $validated));
+        return $this->done('تم تحديث الفئة بنجاح', $this->directory->updateCategory(Actor::fromRequest($request), $id, $validated));
     }
 
     public function destroyCategory(Request $request, string $id): JsonResponse
     {
-        $this->directory->deleteCategory($id);
+        $this->directory->deleteCategory(Actor::fromRequest($request), $id);
 
         return $this->done('تم حذف الفئة بنجاح');
     }
@@ -61,7 +62,7 @@ class PhonebookAdminController extends Controller
         $validated = $request->validate(PhonebookRules::storeEntry());
 
         // fresh(): the row as stored, defaults included.
-        return $this->done('تم إضافة الرقم بنجاح', $this->directory->createEntry($validated)->fresh(), 201);
+        return $this->done('تم إضافة الرقم بنجاح', $this->directory->createEntry(Actor::fromRequest($request), $validated)->fresh(), 201);
     }
 
     /**
@@ -71,19 +72,19 @@ class PhonebookAdminController extends Controller
     {
         $validated = $request->validate(PhonebookRules::updateEntry());
 
-        return $this->done('تم تحديث البيانات بنجاح', $this->directory->updateEntry($id, $validated));
+        return $this->done('تم تحديث البيانات بنجاح', $this->directory->updateEntry(Actor::fromRequest($request), $id, $validated));
     }
 
     public function toggleEntryActive(Request $request, string $id): JsonResponse
     {
-        $entry = $this->directory->toggleEntryActive($id);
+        $entry = $this->directory->toggleEntryActive(Actor::fromRequest($request), $id);
 
         return $this->done($entry->is_active ? 'تم إظهار الرقم بنجاح' : 'تم إخفاء الرقم بنجاح', $entry);
     }
 
     public function destroyEntry(Request $request, string $id): JsonResponse
     {
-        $this->directory->deleteEntry($id);
+        $this->directory->deleteEntry(Actor::fromRequest($request), $id);
 
         return $this->done('تم حذف الرقم بنجاح');
     }
@@ -92,7 +93,7 @@ class PhonebookAdminController extends Controller
     {
         $validated = $request->validate(PhonebookRules::reorderCategories());
 
-        $this->directory->reorderCategories($validated['orders']);
+        $this->directory->reorderCategories(Actor::fromRequest($request), $validated['orders']);
 
         return $this->done('تم إعادة الترتيب بنجاح');
     }
@@ -101,7 +102,7 @@ class PhonebookAdminController extends Controller
     {
         $validated = $request->validate(PhonebookRules::reorderEntries());
 
-        $this->directory->reorderEntries($validated['orders']);
+        $this->directory->reorderEntries(Actor::fromRequest($request), $validated['orders']);
 
         return $this->done('تم إعادة الترتيب بنجاح');
     }

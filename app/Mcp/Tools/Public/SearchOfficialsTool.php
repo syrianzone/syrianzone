@@ -2,16 +2,16 @@
 
 namespace App\Mcp\Tools\Public;
 
+use App\Mcp\Tools\PublicTool;
+use App\Services\GovtCvs\GovtCvRules;
 use App\Services\GovtCvs\GovtOfficialDirectory;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
-use Illuminate\Validation\ValidationException;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
 use Laravel\Mcp\ResponseFactory;
 use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
 use Laravel\Mcp\Server\Attributes\Title;
-use Laravel\Mcp\Server\Tool;
 use Laravel\Mcp\Server\Tools\Annotations\IsIdempotent;
 use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 
@@ -23,7 +23,7 @@ use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 )]
 #[IsReadOnly]
 #[IsIdempotent]
-class SearchOfficialsTool extends Tool
+class SearchOfficialsTool extends PublicTool
 {
     public function schema(JsonSchema $schema): array
     {
@@ -48,19 +48,14 @@ class SearchOfficialsTool extends Tool
         ];
     }
 
-    public function handle(Request $request): Response|ResponseFactory
+    protected function inputRules(Request $request): array
     {
-        try {
-            $validated = $request->validate([
-                'q' => 'sometimes|nullable|string|max:120',
-                'status' => 'sometimes|nullable|string|max:32',
-                'tier' => 'sometimes|nullable|string|max:64',
-                'institution_id' => 'sometimes|nullable|string|max:64',
-                'limit' => 'sometimes|integer|min:1|max:100',
-            ]);
-        } catch (ValidationException $e) {
-            return Response::error(implode(' ', collect($e->errors())->flatten()->all()));
-        }
+        return app(GovtCvRules::class)->publicSearch();
+    }
+
+    protected function run(Request $request): Response|ResponseFactory
+    {
+        $validated = $this->validated($request);
 
         $filters = array_filter([
             'q' => $validated['q'] ?? null,

@@ -43,7 +43,14 @@ class CompassPersona extends Model
         return $query->where('enabled', true);
     }
 
-    /** The shape the client engine expects (mirrors data/spectra.ts). */
+    /**
+     * The shape the client engine expects (mirrors data/spectra.ts).
+     *
+     * A persona's public identity is its slug, sent as `id`: the engine
+     * matches on it, saved results store it (`spectrum`) and the stats count
+     * by it, so it must not change when the row is renumbered. The numeric
+     * row id is an admin detail; toAdminPayload() carries both.
+     */
     public function toPersonaPayload(): array
     {
         return [

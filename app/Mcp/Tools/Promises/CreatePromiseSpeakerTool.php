@@ -30,6 +30,8 @@ class CreatePromiseSpeakerTool extends PromisesTool
 {
     protected array $permissions = [PermissionCatalogue::PROMISES_SPEAKERS];
 
+    protected bool $formMessages = true;
+
     public function schema(JsonSchema $schema): array
     {
         return [
@@ -50,10 +52,14 @@ class CreatePromiseSpeakerTool extends PromisesTool
         return 'Call search-promise-speakers and pass one of the returned `ref` values.';
     }
 
+    protected function inputRules(Request $request): array
+    {
+        return app(PromiseRules::class)->newSpeaker();
+    }
+
     protected function run(Request $request, AgentContext $context): Response|ResponseFactory
     {
-        $rules = app(PromiseRules::class);
-        $data = $request->validate($rules->newSpeaker(), $rules->messages());
+        $data = $this->validated($request);
         $actor = Actor::fromAgent($context);
 
         return $this->attempt(function () use ($data, $actor) {

@@ -60,6 +60,16 @@ class PromiseEditor
     }
 
     /**
+     * A promise, published or not, by its public number.
+     *
+     * @throws PromiseActionException<404> notFound
+     */
+    public function findByNumber(int $number): Promise
+    {
+        return Promise::where('number', $number)->first() ?? throw PromiseActionException::notFound();
+    }
+
+    /**
      * Create or update a promise and replace its sources, governorates and tags.
      *
      * A ruler's save may also postpone the promise it restates (see

@@ -61,14 +61,19 @@ class UpdatePlaceTool extends PlacesTool
         ];
     }
 
+    protected function inputRules(Request $request): array
+    {
+        return app(PlaceRules::class)->placeChanges();
+    }
+
+    protected function messages(): array
+    {
+        return app(PlaceRules::class)->messages();
+    }
+
     protected function run(Request $request, AgentContext $context): Response|ResponseFactory
     {
-        $rules = app(PlaceRules::class);
-
-        $validated = $request->validate([
-            'place_id' => ['required', 'integer', 'min:1'],
-            ...$rules->edit(),
-        ], $rules->messages());
+        $validated = $this->validated($request);
 
         $attributes = collect($validated)->except('place_id')->all();
 

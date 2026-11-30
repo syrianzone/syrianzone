@@ -3,6 +3,8 @@
 namespace App\Mcp\Tools\House;
 
 use App\Services\Civic\CivicEditor;
+use App\Services\Civic\CivicPresenter;
+use App\Services\Civic\CivicRules;
 use App\Support\Agents\AgentContext;
 use App\Support\Auth\Actor;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
@@ -78,15 +80,20 @@ class CreateHouseMemberTool extends HouseTool
         ];
     }
 
+    protected function inputRules(Request $request): array
+    {
+        return CivicRules::houseMember();
+    }
+
     protected function run(Request $request, AgentContext $context): Response|ResponseFactory
     {
-        $data = $request->validate($this->rules());
+        $data = $this->validated($request);
 
         $member = app(CivicEditor::class)->createMember(Actor::fromAgent($context), $data);
 
         return Response::structured([
             'created' => true,
-            'member' => $this->present($member),
+            'member' => app(CivicPresenter::class)->houseMember($member),
         ]);
     }
 }

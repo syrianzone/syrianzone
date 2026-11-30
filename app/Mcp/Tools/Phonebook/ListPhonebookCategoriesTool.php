@@ -5,6 +5,8 @@ namespace App\Mcp\Tools\Phonebook;
 use App\Mcp\Tools\AuditedTool;
 use App\Models\PhonebookCategory;
 use App\Services\Phonebook\PhonebookDirectoryService;
+use App\Services\Phonebook\PhonebookPresenter;
+use App\Services\Phonebook\PhonebookRules;
 use App\Support\Agents\AgentContext;
 use App\Support\Permissions\PermissionCatalogue;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
@@ -57,11 +59,14 @@ class ListPhonebookCategoriesTool extends AuditedTool
         ];
     }
 
+    protected function inputRules(Request $request): array
+    {
+        return PhonebookRules::categoryFilters();
+    }
+
     protected function run(Request $request, AgentContext $context): Response|ResponseFactory
     {
-        $validated = $request->validate([
-            'only_active' => 'sometimes|boolean',
-        ]);
+        $validated = $this->validated($request);
 
         $categories = app(PhonebookDirectoryService::class)->categories()
             ->when(
@@ -72,14 +77,7 @@ class ListPhonebookCategoriesTool extends AuditedTool
 
         return Response::structured([
             'count' => $categories->count(),
-            'categories' => $categories->map(fn (PhonebookCategory $cat) => [
-                'id' => $cat->id,
-                'label_ar' => $cat->label_ar,
-                'label_en' => $cat->label_en,
-                'icon' => $cat->icon,
-                'order_column' => (int) $cat->order_column,
-                'is_active' => (bool) $cat->is_active,
-            ])->all(),
+            'categories' => $categories->map(fn (PhonebookCategory $cat) => app(PhonebookPresenter::class)->category($cat))->all(),
         ]);
     }
 }

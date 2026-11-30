@@ -48,7 +48,7 @@ test('root path is not redirected', function () {
 });
 
 test('mutating HTTP methods with trailing slashes are never redirected by the middleware', function (string $method) {
-    $response = dispatchRawRequest('/api/submit/', $method);
+    $response = dispatchRawRequest('/api/v1/polls/any/ballots/', $method);
 
     expect($response->getStatusCode())->not->toBe(301);
 })->with(['POST', 'PUT', 'PATCH', 'DELETE']);

@@ -4,11 +4,12 @@ namespace App\Mcp\Tools\Suggestions;
 
 use App\Mcp\Tools\AuditedTool;
 use App\Models\DirectorySuggestion;
+use App\Services\Directories\DirectorySuggestionRules;
 use App\Services\Directories\DirectorySuggestionService;
 use App\Support\Agents\AgentContext;
+use App\Support\Auth\Actor;
 use App\Support\Permissions\PermissionCatalogue;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
-use Illuminate\Validation\Rule;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
 use Laravel\Mcp\ResponseFactory;
@@ -61,30 +62,21 @@ class ReviewDirectorySuggestionTool extends AuditedTool
         ];
     }
 
+    protected function inputRules(Request $request): array
+    {
+        return DirectorySuggestionRules::reviewDecision();
+    }
+
     protected function run(Request $request, AgentContext $context): Response|ResponseFactory
     {
-        $validated = $request->validate([
-            'module' => ['required', 'string', Rule::in(DirectorySuggestion::MODULES)],
-            'id' => ['required', 'integer', 'min:1'],
-            'decision' => ['required', 'string', Rule::in(['accepted', 'dismissed'])],
-            'resolution_note' => ['nullable', 'string', 'max:1000'],
-        ]);
-
-        $module = (string) $validated['module'];
-        $editPermission = match ($module) {
-            'govtcvs' => PermissionCatalogue::GOVTCVS_EDIT,
-            'syofficial' => PermissionCatalogue::SYOFFICIAL_EDIT,
-            'govapps' => PermissionCatalogue::GOVAPPS_EDIT,
-            'phonebook' => PermissionCatalogue::PHONEBOOK_EDIT,
-        };
-        $context->authorizeAny([$editPermission]);
+        $validated = $this->validated($request);
 
         $service = app(DirectorySuggestionService::class);
 
         try {
             $suggestion = $service->review(
-                $context->user,
-                $module,
+                Actor::fromAgent($context),
+                (string) $validated['module'],
                 (int) $validated['id'],
                 (string) $validated['decision'],
                 $validated['resolution_note'] ?? null,

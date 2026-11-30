@@ -27,8 +27,6 @@ class VotingDataController extends Controller
 
     private const POLL_COLUMNS = ['id', 'slug', 'title', 'timezone', 'is_active', 'created_at', 'updated_at'];
 
-    private const GROUP_COLUMNS = ['id', 'poll_id', 'name', 'key', 'sort_order', 'is_default'];
-
     private const CANDIDATE_COLUMNS = [
         'id', 'poll_id', 'candidate_group_id', 'name', 'title', 'x_handle', 'image_url', 'category', 'sort',
         'status', 'term_started_at', 'term_ended_at', 'archive_reason', 'successor_id',
@@ -56,19 +54,6 @@ class VotingDataController extends Controller
         return Envelope::make(
             $this->polls->active(self::POLL_COLUMNS)
         );
-    }
-
-    /**
-     * @response array{data: array{id: string, slug: string, title: string, timezone: string|null, is_active: bool, created_at: string|null, updated_at: string|null}, included: array{groups: list<array{id: string, poll_id: string, name: string, key: string|null, sort_order: int, is_default: bool}>, candidates: list<array{id: string, poll_id: string, candidate_group_id: string|null, name: string, title: string|null, x_handle: string|null, image_url: string|null, category: string|null, sort: int, status: string, term_started_at: string|null, term_ended_at: string|null, archive_reason: string|null, successor_id: string|null}>}}
-     */
-    public function show($idOrSlug)
-    {
-        $poll = $this->findPoll($idOrSlug);
-
-        return Envelope::make($poll, included: [
-            'groups' => $poll->groups()->get(self::GROUP_COLUMNS),
-            'candidates' => $poll->candidates()->orderBy('sort')->get(self::CANDIDATE_COLUMNS),
-        ]);
     }
 
     /**

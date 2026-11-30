@@ -3,8 +3,9 @@
 namespace App\Mcp\Tools\Compass;
 
 use App\Mcp\Tools\AuditedTool;
-use App\Models\CompassFigure;
 use App\Services\Compass\CompassEditor;
+use App\Services\Compass\CompassRoster;
+use App\Services\Compass\CompassRules;
 use App\Support\Agents\AgentContext;
 use App\Support\Auth\Actor;
 use App\Support\Permissions\PermissionCatalogue;
@@ -38,13 +39,16 @@ class DeleteCompassFigureTool extends AuditedTool
         ];
     }
 
+    protected function inputRules(Request $request): array
+    {
+        return app(CompassRules::class)->figureRef();
+    }
+
     protected function run(Request $request, AgentContext $context): Response|ResponseFactory
     {
-        $validated = $request->validate([
-            'id' => ['required', 'integer', 'min:1'],
-        ]);
+        $validated = $this->validated($request);
 
-        $figure = CompassFigure::find($validated['id']);
+        $figure = app(CompassRoster::class)->findFigure($validated['id']);
         if ($figure === null) {
             return Response::error("Compass figure #{$validated['id']} was not found. Call list-compass-figures to see valid ids.");
         }

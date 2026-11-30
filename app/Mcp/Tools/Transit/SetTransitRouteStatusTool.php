@@ -46,20 +46,20 @@ class SetTransitRouteStatusTool extends TransitTool
         ];
     }
 
+    protected function inputRules(Request $request): array
+    {
+        return TransitRules::routeStatusChange();
+    }
+
     protected function run(Request $request, AgentContext $context): Response|ResponseFactory
     {
-        $validated = $request->validate([
-            'route_id' => 'required|string|max:191',
-            'status' => 'required|string|'.TransitRules::statusRule(),
-        ]);
+        $validated = $this->validated($request);
 
         $actor = Actor::fromAgent($context);
 
-        return $this->attempt(function () use ($validated, $context, $actor) {
+        return $this->attempt(function () use ($validated, $actor) {
             $service = app(TransitAdminService::class);
             $route = $service->findRoute($validated['route_id']);
-
-            $this->guardCity($context, PermissionCatalogue::TRANSIT_EDIT_ROUTES, $route->city_id);
 
             $previous = $route->status;
 

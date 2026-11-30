@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\Admin\AssetLibrary;
 use App\Services\Admin\AssetRules;
+use App\Support\Auth\Actor;
 use Aws\S3\S3Client;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
@@ -39,7 +41,7 @@ class AssetUploadController extends Controller
     /**
      * Cache key for the first page (no cursor).
      */
-    private const FIRST_PAGE_CACHE_KEY = 'r2_files_page_first_v2';
+    private const FIRST_PAGE_CACHE_KEY = AssetLibrary::FIRST_PAGE_CACHE_KEY;
 
     /** @var list<string> */
     private const ALLOWED_FOLDERS = [
@@ -137,7 +139,7 @@ class AssetUploadController extends Controller
         ]);
     }
 
-    public function store(Request $request)
+    public function store(Request $request, AssetLibrary $assets)
     {
         $request->validate(AssetRules::upload());
 
@@ -166,13 +168,7 @@ class AssetUploadController extends Controller
 
         $path = $folder . '/' . $filename;
 
-        $disk = Storage::disk('r2');
-        $disk->putFileAs($folder, $file, $filename, 'public');
-
-        $url = $disk->url($path);
-
-        // Invalidate the first-page cache so the new file appears immediately.
-        Cache::forget(self::FIRST_PAGE_CACHE_KEY);
+        $url = $assets->store(Actor::fromRequest($request), $file, $folder, $filename);
 
         return response()->json([
             'success'  => true,
@@ -183,7 +179,7 @@ class AssetUploadController extends Controller
         ]);
     }
 
-    public function destroy(Request $request)
+    public function destroy(Request $request, AssetLibrary $assets)
     {
         $request->validate(AssetRules::destroy());
 
@@ -197,15 +193,7 @@ class AssetUploadController extends Controller
             return response()->json(['success' => false, 'message' => 'This path cannot be deleted.'], 422);
         }
 
-        $disk = Storage::disk('r2');
-
-        if ($disk->exists($path)) {
-            $disk->delete($path);
-            Cache::forget(self::FIRST_PAGE_CACHE_KEY);
-            \Illuminate\Support\Facades\Log::info('R2 asset deleted', [
-                'path' => $path,
-                'by' => $request->user()?->id,
-            ]);
+        if ($assets->delete(Actor::fromRequest($request), $path)) {
             return response()->json(['success' => true, 'message' => 'تم حذف الملف بنجاح']);
         }
 

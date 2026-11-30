@@ -2,6 +2,7 @@
 
 namespace App\Services\Polls;
 
+use App\Support\Validation\PartialRules;
 use Illuminate\Validation\Rule;
 
 /**
@@ -84,7 +85,6 @@ final class PollRules
     public function ballot(): array
     {
         return [
-            'pollSlug' => 'required|string',
             'tiers' => 'required|array',
             'deviceId' => 'required|string|min:8',
         ];
@@ -127,17 +127,28 @@ final class PollRules
     }
 
     /**
-     * Archiving a candidate: when the term ended, why, and who took over (not
-     * the candidate itself).
+     * Archiving candidate `$id`: when the term ended, why, and who took over
+     * (not the candidate itself).
      *
-     * @return array<string, string>
+     * @return array<string, mixed>
      */
     public function candidateArchive(int|string $id): array
+    {
+        return $this->archiveFields(Rule::notIn([(string) $id]));
+    }
+
+    /**
+     * The archive fields, with the rule that keeps the successor from being
+     * the candidate itself: the route id over HTTP, the sent `id` for agents.
+     *
+     * @return array<string, mixed>
+     */
+    private function archiveFields(mixed $notItself): array
     {
         return [
             'term_ended_at' => 'nullable|date',
             'archive_reason' => 'nullable|string|max:200',
-            'successor_id' => 'nullable|exists:candidates,id|different:'.$id,
+            'successor_id' => ['nullable', 'exists:candidates,id', $notItself],
         ];
     }
 
@@ -217,5 +228,151 @@ final class PollRules
             'from' => 'nullable|date',
             'to' => 'nullable|date',
         ];
+    }
+
+    /**
+     * Filtering the poll list an agent reads.
+     *
+     * @return array<string, mixed>
+     */
+    public function pollFilters(): array
+    {
+        return ['only_active' => 'sometimes|boolean'];
+    }
+
+    /**
+     * Naming one poll by its UUID or its slug.
+     *
+     * @return array<string, mixed>
+     */
+    public function pollRef(): array
+    {
+        return ['poll' => 'required|string|max:128'];
+    }
+
+    /**
+     * Filtering one poll's candidates: by status, category (its id or its
+     * key) and a name or title search.
+     *
+     * @return array<string, mixed>
+     */
+    public function candidateFilters(): array
+    {
+        return [
+            ...$this->pollRef(),
+            'status' => $this->statusFilter(),
+            'candidate_group_id' => 'sometimes|nullable|string|max:64',
+            'group_key' => 'sometimes|nullable|string|max:64',
+            'search' => 'sometimes|nullable|string|max:128',
+        ];
+    }
+
+    /**
+     * Naming one candidate.
+     *
+     * @return array<string, mixed>
+     */
+    public function candidateRef(): array
+    {
+        return ['id' => 'required|string|max:64'];
+    }
+
+    /**
+     * An agent's new candidate: the poll by UUID or slug instead of its id,
+     * the candidate fields, its sort order and when its term started.
+     *
+     * @return array<string, mixed>
+     */
+    public function agentCandidate(): array
+    {
+        $candidate = $this->candidate();
+        unset($candidate['poll_id']);
+
+        return [
+            ...$this->pollRef(),
+            ...$candidate,
+            'image_url' => $this->agentImageUrl($candidate['image_url']),
+            'category' => $this->agentCategory($candidate['category']),
+            'sort' => ['sometimes', ...$this->list($this->candidateUpdate()['sort'])],
+            ...$this->term(),
+        ];
+    }
+
+    /**
+     * An agent's edit of a candidate: its id, and only the fields to change,
+     * term dates, reason and successor included.
+     *
+     * @return array<string, mixed>
+     */
+    public function agentCandidateChanges(): array
+    {
+        $changes = PartialRules::of([...$this->candidateUpdate(), ...$this->term(), ...$this->archiveFields('different:id')]);
+
+        return [
+            ...$this->candidateRef(),
+            ...$changes,
+            'image_url' => $this->agentImageUrl($changes['image_url']),
+            'category' => $this->agentCategory($changes['category']),
+        ];
+    }
+
+    /**
+     * An agent archiving a candidate. `different:id` compares the successor
+     * with the `id` the agent sends, so a candidate cannot succeed itself.
+     *
+     * @return array<string, mixed>
+     */
+    public function agentCandidateArchive(): array
+    {
+        return [...$this->candidateRef(), ...$this->archiveFields('different:id')];
+    }
+
+    /**
+     * Messages for the agent rule sets.
+     *
+     * @return array<string, string>
+     */
+    public function agentMessages(): array
+    {
+        return ['successor_id.different' => 'A candidate cannot be their own successor.'];
+    }
+
+    /**
+     * When a candidate's term started.
+     *
+     * @return array<string, string>
+     */
+    private function term(): array
+    {
+        return ['term_started_at' => 'nullable|date'];
+    }
+
+    /**
+     * An agent's image URL is capped at the URL length the tools have always
+     * accepted.
+     *
+     * @return list<mixed>
+     */
+    private function agentImageUrl(mixed $rule): array
+    {
+        return [...$this->list($rule), 'max:2048'];
+    }
+
+    /**
+     * An agent's legacy category is capped at a group key's length.
+     *
+     * @return list<mixed>
+     */
+    private function agentCategory(mixed $rule): array
+    {
+        return [...$this->list($rule), 'max:64'];
+    }
+
+    /**
+     * @return list<mixed>
+     */
+    private function list(mixed $rule): array
+    {
+        return array_values(is_string($rule) ? explode('|', $rule) : (array) $rule);
     }
 }

@@ -3,8 +3,10 @@
 namespace App\Mcp\Tools\GovApps;
 
 use App\Services\GovApps\GovAppPresenter;
+use App\Services\GovApps\GovAppRules;
 use App\Services\GovApps\GovAppService;
 use App\Support\Agents\AgentContext;
+use App\Support\Auth\Actor;
 use App\Support\Permissions\PermissionCatalogue;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
@@ -41,15 +43,18 @@ class ToggleGovAppTool extends GovAppsTool
         ];
     }
 
+    protected function inputRules(Request $request): array
+    {
+        return GovAppRules::visibility();
+    }
+
     protected function run(Request $request, AgentContext $context): Response|ResponseFactory
     {
-        $validated = $request->validate([
-            'id' => 'required|string|max:128',
-            'is_active' => 'required|boolean',
-        ]);
+        $validated = $this->validated($request);
 
-        return $this->attempt(function () use ($validated) {
+        return $this->attempt(function () use ($validated, $context) {
             $app = app(GovAppService::class)->setActive(
+                Actor::fromAgent($context),
                 $validated['id'],
                 (bool) $validated['is_active'],
             );

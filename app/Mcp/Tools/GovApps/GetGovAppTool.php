@@ -3,6 +3,7 @@
 namespace App\Mcp\Tools\GovApps;
 
 use App\Services\GovApps\GovAppPresenter;
+use App\Services\GovApps\GovAppRules;
 use App\Services\GovApps\GovAppService;
 use App\Support\Agents\AgentContext;
 use App\Support\Permissions\PermissionCatalogue;
@@ -90,11 +91,14 @@ class GetGovAppTool extends GovAppsTool
         ];
     }
 
+    protected function inputRules(Request $request): array
+    {
+        return GovAppRules::app();
+    }
+
     protected function run(Request $request, AgentContext $context): Response|ResponseFactory
     {
-        $validated = $request->validate([
-            'id' => 'required|string|max:128',
-        ]);
+        $validated = $this->validated($request);
 
         return $this->attempt(function () use ($validated) {
             $app = app(GovAppService::class)->find($validated['id']);

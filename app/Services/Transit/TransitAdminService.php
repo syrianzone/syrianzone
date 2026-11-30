@@ -71,13 +71,15 @@ class TransitAdminService
 
     /**
      * @param  array<int, string>|null  $allowedCities
+     * @param  string|null  $status  Null means every status.
      * @return Collection<int, Route>
      */
-    public function routes(?array $allowedCities = null)
+    public function routes(?array $allowedCities = null, ?string $status = null)
     {
         return Route::with(['city:id,name_ar,name_en'])
             ->withStopsCount()
             ->when($allowedCities !== null, fn ($q) => $q->whereIn('city_id', $allowedCities))
+            ->when($status !== null, fn ($q) => $q->where('status', $status))
             ->get();
     }
 

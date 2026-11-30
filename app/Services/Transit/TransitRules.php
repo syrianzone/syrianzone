@@ -254,6 +254,118 @@ final class TransitRules
     }
 
     /**
+     * An agent naming one draft.
+     *
+     * @return array<string, mixed>
+     */
+    public static function draftRef(): array
+    {
+        return ['draft_id' => 'required|integer|min:1'];
+    }
+
+    /**
+     * An agent naming one route.
+     *
+     * @return array<string, mixed>
+     */
+    public static function routeRef(): array
+    {
+        return ['route_id' => 'required|string|max:191'];
+    }
+
+    /**
+     * An agent approving a draft: the draft, and the optional colour.
+     *
+     * @return array<string, mixed>
+     */
+    public static function draftApproval(): array
+    {
+        return [...self::draftRef(), ...self::approval()];
+    }
+
+    /**
+     * An agent rejecting a draft: the draft, and the optional reason.
+     *
+     * @return array<string, mixed>
+     */
+    public static function draftRejection(): array
+    {
+        return [...self::draftRef(), ...self::rejection()];
+    }
+
+    /**
+     * An agent changing a route's status.
+     *
+     * @return array<string, mixed>
+     */
+    public static function routeStatusChange(): array
+    {
+        return [...self::routeRef(), ...self::routeStatus()];
+    }
+
+    /**
+     * An agent moving a route to another governorate.
+     *
+     * @return array<string, mixed>
+     */
+    public static function routeRelocation(): array
+    {
+        return [...self::routeRef(), ...self::routeMove()];
+    }
+
+    /**
+     * An agent editing a route: the route, and only the fields to change.
+     *
+     * @return array<string, mixed>
+     */
+    public static function routeChanges(): array
+    {
+        return [...self::routeRef(), ...self::routeEdit()];
+    }
+
+    /**
+     * The agents' draft queue: a review status (or `all`), one governorate,
+     * and how many to return.
+     *
+     * @return array<string, mixed>
+     */
+    public static function draftFilters(): array
+    {
+        return [
+            'status' => 'sometimes|'.self::draftStatusRule(withAll: true),
+            'city_id' => 'sometimes|string|max:64',
+            'limit' => 'sometimes|integer|min:1|max:500',
+        ];
+    }
+
+    /**
+     * The agents' route listing: a publication status (or `all`), and one
+     * governorate.
+     *
+     * @return array<string, mixed>
+     */
+    public static function routeFilters(): array
+    {
+        return [
+            'status' => 'sometimes|'.self::statusRule(withAll: true),
+            'city_id' => 'sometimes|string|max:64',
+        ];
+    }
+
+    /**
+     * The agents' route history: one route, and how many entries.
+     *
+     * @return array<string, mixed>
+     */
+    public static function historyFilters(): array
+    {
+        return [
+            'route_id' => 'sometimes|string|max:191',
+            'limit' => 'sometimes|integer|min:1|max:200',
+        ];
+    }
+
+    /**
      * The GeoJSON contract a contributed or imported route is submitted in: one
      * line plus its stops, each geometry typed and coordinate-bearing.
      *

@@ -3,6 +3,7 @@
 namespace App\Services\Compass;
 
 use App\Models\CompassFigure;
+use App\Support\Validation\PartialRules;
 use Illuminate\Validation\Rule;
 
 /**
@@ -21,8 +22,91 @@ final class CompassRules
      */
     public function figure(?CompassFigure $figure = null): array
     {
+        return $this->figureFields($figure?->id);
+    }
+
+    /**
+     * An agent's new figure: the optional fields may be left out, a portrait
+     * URL must be a web URL, and a portrait path one the app itself writes.
+     *
+     * @return array<string, mixed>
+     */
+    public function agentFigure(): array
+    {
+        $rules = $this->figureFields(null);
+
+        foreach (['align', 'enabled', 'sort_order', 'image_url', 'image_path'] as $optional) {
+            $rules[$optional] = ['sometimes', ...$rules[$optional]];
+        }
+
+        return $this->agentImage($rules);
+    }
+
+    /**
+     * An agent's edit of a figure: its id, and only the fields to change; the
+     * name stays unique among the other figures.
+     *
+     * @return array<string, mixed>
+     */
+    public function agentFigureChanges(mixed $id = null): array
+    {
+        $ignore = is_numeric($id) ? (int) $id : null;
+
+        return $this->agentImage([...$this->figureRef(), ...PartialRules::of($this->figureFields($ignore))]);
+    }
+
+    /**
+     * Naming one figure.
+     *
+     * @return array<string, mixed>
+     */
+    public function figureRef(): array
+    {
+        return ['id' => ['required', 'integer', 'min:1']];
+    }
+
+    /**
+     * Filtering the figure list.
+     *
+     * @return array<string, mixed>
+     */
+    public function figureFilters(): array
+    {
         return [
-            'name' => ['required', 'string', 'max:255', Rule::unique('compass_figures', 'name')->ignore($figure?->id)],
+            'category' => ['sometimes', Rule::in(CompassFigure::CATEGORIES)],
+            'only_enabled' => 'sometimes|boolean',
+        ];
+    }
+
+    /**
+     * Filtering the persona list.
+     *
+     * @return array<string, mixed>
+     */
+    public function personaFilters(): array
+    {
+        return ['only_enabled' => 'sometimes|boolean'];
+    }
+
+    /**
+     * @param  array<string, mixed>  $rules
+     * @return array<string, mixed>
+     */
+    private function agentImage(array $rules): array
+    {
+        $rules['image_url'] = [...$rules['image_url'], 'url:http,https'];
+        $rules['image_path'] = [...$rules['image_path'], 'regex:'.CompassEditor::IMAGE_PATH_PATTERN];
+
+        return $rules;
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function figureFields(?int $ignoreId): array
+    {
+        return [
+            'name' => ['required', 'string', 'max:255', Rule::unique('compass_figures', 'name')->ignore($ignoreId)],
             'category' => ['required', Rule::in(CompassFigure::CATEGORIES)],
             'align' => ['nullable', 'string', 'max:64'],
             'enabled' => ['boolean'],

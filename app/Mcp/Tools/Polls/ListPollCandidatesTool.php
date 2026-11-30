@@ -2,7 +2,8 @@
 
 namespace App\Mcp\Tools\Polls;
 
-use App\Models\Candidate;
+use App\Services\Polls\PollDirectory;
+use App\Services\Polls\PollPresenter;
 use App\Services\Polls\PollRules;
 use App\Support\Agents\AgentContext;
 use App\Support\Permissions\PermissionCatalogue;
@@ -49,60 +50,39 @@ class ListPollCandidatesTool extends PollTool
         ];
     }
 
+    protected function inputRules(Request $request): array
+    {
+        return app(PollRules::class)->candidateFilters();
+    }
+
     protected function run(Request $request, AgentContext $context): Response|ResponseFactory
     {
-        $validated = $request->validate([
-            'poll' => 'required|string|max:128',
-            'status' => app(PollRules::class)->statusFilter(),
-            'candidate_group_id' => 'sometimes|nullable|string|max:64',
-            'group_key' => 'sometimes|nullable|string|max:64',
-            'search' => 'sometimes|nullable|string|max:128',
-        ]);
+        $validated = $this->validated($request);
+        $polls = app(PollDirectory::class);
 
-        $poll = $this->resolvePoll($validated['poll']);
+        $poll = $polls->findByIdOrSlug($validated['poll']);
         if ($poll === null) {
             return Response::error("No poll found for '{$validated['poll']}'. Call list-polls for valid slugs and ids.");
         }
 
         $status = PollRules::normalizeStatus($validated['status'] ?? 'all');
 
-        $query = Candidate::query()
-            ->with('group')
-            ->where('poll_id', $poll->id)
-            ->orderBy('sort')
-            ->orderBy('name');
+        $candidates = $polls->candidatesOf(
+            $poll,
+            $status,
+            $validated['candidate_group_id'] ?? null,
+            $validated['group_key'] ?? null,
+            $validated['search'] ?? null,
+        );
 
-        if ($status === 'active') {
-            $query->where('status', 'active');
-        } elseif ($status === 'former') {
-            $query->where('status', 'archived');
-        }
-
-        if (! empty($validated['candidate_group_id'])) {
-            $query->where('candidate_group_id', $validated['candidate_group_id']);
-        }
-
-        if (! empty($validated['group_key'])) {
-            $key = $validated['group_key'];
-            $query->whereHas('group', fn ($q) => $q->where('key', $key));
-        }
-
-        if (! empty($validated['search'])) {
-            $term = '%'.$validated['search'].'%';
-            $query->where(function ($q) use ($term) {
-                $q->where('name', 'like', $term)
-                    ->orWhere('title', 'like', $term);
-            });
-        }
-
-        $candidates = $query->get();
+        $presenter = app(PollPresenter::class);
 
         return Response::structured([
             'poll_id' => $poll->id,
             'poll_slug' => $poll->slug,
             'status' => $status,
             'count' => $candidates->count(),
-            'candidates' => $candidates->map(fn (Candidate $c) => $this->formatCandidate($c))->all(),
+            'candidates' => $candidates->map(fn ($c) => $presenter->candidate($c))->all(),
         ]);
     }
 }

@@ -1,5 +1,6 @@
 <?php
 
+use App\Exceptions\ActionNotAllowed;
 use App\Mcp\Tools\Crossings\CreateCrossingTool;
 use App\Mcp\Tools\Crossings\DeleteCrossingTool;
 use App\Mcp\Tools\Crossings\ListCrossingsAdminTool;
@@ -195,7 +196,9 @@ it('creates, updates, toggles, and deletes phonebook categories with cache flush
         'id' => 'utilities',
         'is_active' => false,
     ]);
-    expect(toolText($toggleRefused))->toContain('Permission denied')
+    // Refused by PhonebookPolicy inside the service, the same rule the web
+    // admin is held to.
+    expect(toolText($toggleRefused))->toContain(ActionNotAllowed::missing('phonebook.toggle')->getMessage())
         ->and(PhonebookCategory::find('utilities')->is_active)->toBeTrue();
 
     Cache::put(PhonebookCache::CATEGORIES_KEY, ['stale'], 600);

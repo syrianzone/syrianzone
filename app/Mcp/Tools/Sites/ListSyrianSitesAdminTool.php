@@ -3,6 +3,9 @@
 namespace App\Mcp\Tools\Sites;
 
 use App\Models\SyrianSite;
+use App\Services\Civic\CivicDirectory;
+use App\Services\Civic\CivicPresenter;
+use App\Services\Civic\CivicRules;
 use App\Support\Agents\AgentContext;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
@@ -47,38 +50,27 @@ class ListSyrianSitesAdminTool extends SyrianSitesTool
         ];
     }
 
+    protected function inputRules(Request $request): array
+    {
+        return CivicRules::siteFilters();
+    }
+
     protected function run(Request $request, AgentContext $context): Response|ResponseFactory
     {
-        $validated = $request->validate([
-            'category' => ['sometimes', 'nullable', 'string', 'max:128'],
-            'is_active' => ['sometimes', 'boolean'],
-            'q' => ['sometimes', 'nullable', 'string', 'max:120'],
-        ]);
+        $validated = $this->validated($request);
+        $q = trim((string) ($validated['q'] ?? ''));
 
-        $query = SyrianSite::query()->ordered();
+        $sites = app(CivicDirectory::class)->searchSites(
+            category: ($validated['category'] ?? null) ?: null,
+            isActive: array_key_exists('is_active', $validated) ? (bool) $validated['is_active'] : null,
+            q: $q !== '' ? $q : null,
+        );
 
-        if (! empty($validated['category'])) {
-            $query->where('category', $validated['category']);
-        }
-        if (array_key_exists('is_active', $validated)) {
-            $query->where('is_active', (bool) $validated['is_active']);
-        }
-        if (! empty($validated['q']) && trim((string) $validated['q']) !== '') {
-            $q = '%'.trim((string) $validated['q']).'%';
-            $query->where(function ($sub) use ($q) {
-                $sub->where('name', 'like', $q)
-                    ->orWhere('slug', 'like', $q)
-                    ->orWhere('description', 'like', $q)
-                    ->orWhere('url', 'like', $q)
-                    ->orWhere('category', 'like', $q);
-            });
-        }
-
-        $sites = $query->get();
+        $presenter = app(CivicPresenter::class);
 
         return Response::structured([
             'count' => $sites->count(),
-            'sites' => $sites->map(fn (SyrianSite $site) => $this->present($site))->values()->all(),
+            'sites' => $sites->map(fn (SyrianSite $site) => $presenter->site($site))->values()->all(),
         ]);
     }
 }

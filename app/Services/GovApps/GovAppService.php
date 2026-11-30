@@ -2,10 +2,12 @@
 
 namespace App\Services\GovApps;
 
+use App\Exceptions\ActionNotAllowed;
 use App\Exceptions\Directories\DirectoryActionException;
 use App\Models\GovApp;
 use App\Models\OfficialEntity;
 use App\Services\Directories\SquareWebpImageService;
+use App\Support\Auth\Actor;
 use App\Support\Security\SafeRemoteImageFetcher;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
@@ -28,6 +30,8 @@ use Illuminate\Support\Facades\DB;
  *  - The `images` gallery column is only ever seeded empty on create and is
  *    never touched by an update. It is maintained elsewhere, so the agent
  *    surface leaves it alone.
+ *
+ * Every write takes the Actor performing it and checks GovAppPolicy.
  */
 class GovAppService
 {
@@ -37,6 +41,7 @@ class GovAppService
 
     public function __construct(
         private readonly SquareWebpImageService $images,
+        private readonly GovAppPolicy $policy,
         private readonly ?SafeRemoteImageFetcher $remoteImages = null,
     ) {}
 
@@ -127,9 +132,12 @@ class GovAppService
      * @param  array<string, string|null>  $links  Channel key (`official`, `android`, `apple`) => URL.
      *
      * @throws DirectoryActionException<422> idRequired, idTaken, linksNotKeyed
+     * @throws ActionNotAllowed<403> missing
      */
-    public function create(array $attributes, array $links = [], ?UploadedFile $icon = null): GovApp
+    public function create(Actor $actor, array $attributes, array $links = [], ?UploadedFile $icon = null): GovApp
     {
+        $this->policy->authorize($actor, GovAppPolicy::CREATE);
+
         $this->assertIdFree($attributes['id'] ?? null);
 
         $app = new GovApp;
@@ -176,13 +184,25 @@ class GovAppService
      *
      * @throws DirectoryActionException<404> notFound
      * @throws DirectoryActionException<422> linksNotKeyed
+     * @throws ActionNotAllowed<403> missing
      */
-    public function update(string $id, array $attributes, ?array $links = null, ?UploadedFile $icon = null): GovApp
+    public function update(Actor $actor, string $id, array $attributes, ?array $links = null, ?UploadedFile $icon = null): GovApp
     {
         $app = $this->find($id);
 
+        // The edit form also carries the visibility switch: changing it needs
+        // TOGGLE as well, sending it unchanged needs nothing more than EDIT.
+        $this->policy->authorize($actor, GovAppPolicy::EDIT);
+        if (array_key_exists('is_active', $attributes) && (bool) $attributes['is_active'] !== (bool) $app->is_active) {
+            $this->policy->authorize($actor, GovAppPolicy::TOGGLE);
+        }
+
         $app->name = $attributes['name'] ?? $app->name;
         $app->name_ar = $attributes['name_ar'] ?? $app->name_ar;
+
+        if (array_key_exists('is_active', $attributes)) {
+            $app->is_active = (bool) $attributes['is_active'];
+        }
 
         if (array_key_exists('description', $attributes)) {
             $app->description = $attributes['description'];
@@ -244,10 +264,13 @@ class GovAppService
 
     /**
      * @throws DirectoryActionException<404> notFound
+     * @throws ActionNotAllowed<403> missing
      */
-    public function setActive(string $id, bool $isActive): GovApp
+    public function setActive(Actor $actor, string $id, bool $isActive): GovApp
     {
         $app = $this->find($id);
+
+        $this->policy->authorize($actor, GovAppPolicy::TOGGLE);
 
         $app->is_active = $isActive;
         $app->save();
@@ -261,10 +284,13 @@ class GovAppService
      * Soft delete. The row and its id survive; use restore() to bring it back.
      *
      * @throws DirectoryActionException<404> notFound
+     * @throws ActionNotAllowed<403> missing
      */
-    public function delete(string $id): GovApp
+    public function delete(Actor $actor, string $id): GovApp
     {
         $app = $this->find($id);
+
+        $this->policy->authorize($actor, GovAppPolicy::DELETE);
 
         $app->delete();
 
@@ -274,15 +300,22 @@ class GovAppService
     }
 
     /**
+     * Undoing a delete puts the app back in public view, so it needs DELETE
+     * and EDIT both.
+     *
      * @throws DirectoryActionException<404> notFound
+     * @throws ActionNotAllowed<403> missing
      */
-    public function restore(string $id): GovApp
+    public function restore(Actor $actor, string $id): GovApp
     {
         $app = GovApp::withTrashed()->find($id);
 
         if ($app === null) {
             throw DirectoryActionException::notFound($id, 'App');
         }
+
+        $this->policy->authorize($actor, GovAppPolicy::DELETE);
+        $this->policy->authorize($actor, GovAppPolicy::EDIT);
 
         $app->restore();
 
@@ -294,9 +327,13 @@ class GovAppService
     /**
      * @param  array<int, array{id: string, order_column: int}>  $orders
      * @return int Number of rows written.
+     *
+     * @throws ActionNotAllowed<403> missing
      */
-    public function reorder(array $orders): int
+    public function reorder(Actor $actor, array $orders): int
     {
+        $this->policy->authorize($actor, GovAppPolicy::REORDER);
+
         $written = DB::transaction(function () use ($orders) {
             $count = 0;
 

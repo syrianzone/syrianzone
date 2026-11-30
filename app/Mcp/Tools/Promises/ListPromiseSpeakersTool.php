@@ -3,11 +3,12 @@
 namespace App\Mcp\Tools\Promises;
 
 use App\Models\PromiseSpeaker;
+use App\Services\Promises\PromisePresenter;
+use App\Services\Promises\PromiseRules;
 use App\Services\Promises\PromiseSpeakerService;
 use App\Support\Agents\AgentContext;
 use App\Support\Permissions\PermissionCatalogue;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
-use Illuminate\Validation\Rule;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
 use Laravel\Mcp\ResponseFactory;
@@ -51,15 +52,17 @@ class ListPromiseSpeakersTool extends PromisesTool
         ];
     }
 
+    protected function inputRules(Request $request): array
+    {
+        return app(PromiseRules::class)->speakerFilters();
+    }
+
     protected function run(Request $request, AgentContext $context): Response|ResponseFactory
     {
-        $validated = $request->validate([
-            'status' => ['sometimes', 'nullable', Rule::in(PromiseSpeaker::STATUSES)],
-            'limit' => ['sometimes', 'integer', 'between:1,500'],
-            'offset' => ['sometimes', 'integer', 'min:0'],
-        ]);
+        $validated = $this->validated($request);
 
         return $this->attempt(function () use ($validated) {
+            $presenter = app(PromisePresenter::class);
             $service = app(PromiseSpeakerService::class);
             $status = $validated['status'] ?? null;
             $speakers = $service->list($status, (int) ($validated['limit'] ?? 200), (int) ($validated['offset'] ?? 0));
@@ -67,7 +70,7 @@ class ListPromiseSpeakersTool extends PromisesTool
             return Response::structured([
                 'total' => $service->count($status),
                 'count' => $speakers->count(),
-                'speakers' => $speakers->map(fn (PromiseSpeaker $s) => $s->toAdminPayload() + ['ref' => $s->ref()])->all(),
+                'speakers' => $speakers->map(fn (PromiseSpeaker $s) => $presenter->adminSpeaker($s) + ['ref' => $s->ref()])->all(),
             ]);
         });
     }

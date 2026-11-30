@@ -3,6 +3,8 @@
 namespace App\Mcp\Tools\Promises;
 
 use App\Services\Promises\PromiseModerationService;
+use App\Services\Promises\PromisePresenter;
+use App\Services\Promises\PromiseRules;
 use App\Services\Promises\PromiseSpeakerService;
 use App\Support\Agents\AgentContext;
 use App\Support\Auth\Actor;
@@ -44,9 +46,14 @@ class ApprovePromiseSpeakerTool extends PromisesTool
         return 'Call get-promise-review-queue to find pending people.';
     }
 
+    protected function inputRules(Request $request): array
+    {
+        return app(PromiseRules::class)->speakerId();
+    }
+
     protected function run(Request $request, AgentContext $context): Response|ResponseFactory
     {
-        $validated = $request->validate(['speaker_id' => 'required|string']);
+        $validated = $this->validated($request);
         $actor = Actor::fromAgent($context);
 
         return $this->attempt(function () use ($validated, $actor) {
@@ -57,7 +64,7 @@ class ApprovePromiseSpeakerTool extends PromisesTool
 
             return Response::structured([
                 'approved' => true,
-                'speaker' => $speaker->loadCount('promises')->toAdminPayload(),
+                'speaker' => app(PromisePresenter::class)->adminSpeaker($speaker),
             ]);
         });
     }

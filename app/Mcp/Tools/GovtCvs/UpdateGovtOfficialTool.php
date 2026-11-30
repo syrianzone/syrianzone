@@ -47,22 +47,18 @@ class UpdateGovtOfficialTool extends GovtCvsTool
         ];
     }
 
+    protected function inputRules(Request $request): array
+    {
+        return app(GovtCvRules::class)->officialChanges(filled($request->get('id')) ? (string) $request->get('id') : null);
+    }
+
     protected function run(Request $request, AgentContext $context): Response|ResponseFactory
     {
-        $request->validate(['id' => ['required', 'string']]);
-
+        $data = $this->validated($request);
         $actor = Actor::fromAgent($context);
 
-        return $this->attempt(function () use ($request, $actor) {
-            $official = $this->findOfficial((string) $request->get('id'));
-
-            $rules = app(GovtCvRules::class);
-            $data = $request->validate([
-                ...$rules->official($official, partial: true),
-                'id' => ['required', 'string'],
-                'version' => ['required', 'integer', 'min:1'],
-            ], $rules->messages());
-
+        return $this->attempt(function () use ($data, $actor) {
+            $official = $this->findOfficial((string) $data['id']);
             unset($data['id']);
 
             $updated = app(GovtOfficialEditor::class)->saveOfficial($actor, $official, $data);

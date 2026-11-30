@@ -2,7 +2,6 @@
 
 namespace App\Mcp\Tools\Transit;
 
-use App\Models\Route;
 use App\Services\Transit\TransitAdminService;
 use App\Services\Transit\TransitPresenter;
 use App\Services\Transit\TransitRules;
@@ -52,31 +51,24 @@ class ApproveTransitDraftTool extends TransitTool
         ];
     }
 
+    protected function inputRules(Request $request): array
+    {
+        return TransitRules::draftApproval();
+    }
+
     protected function run(Request $request, AgentContext $context): Response|ResponseFactory
     {
-        $validated = $request->validate([
-            'draft_id' => 'required|integer|min:1',
-            'color_index' => TransitRules::colorIndex(),
-        ]);
+        $validated = $this->validated($request);
 
         $actor = Actor::fromAgent($context);
 
-        return $this->attempt(function () use ($validated, $context, $actor) {
+        return $this->attempt(function () use ($validated, $actor) {
             $service = app(TransitAdminService::class);
             $draft = $service->findDraft($validated['draft_id']);
 
-            // Scope is checked against the governorate the draft actually sits
-            // in, not against anything the caller supplied — there is no city
-            // argument to trust here.
-            $this->guardCity($context, PermissionCatalogue::TRANSIT_APPROVE, $draft->city_id);
-
-            // A linked edit touches a second governorate's route, so that one is
-            // checked too. Same rule the dashboard applies.
-            if ($draft->route_id !== null) {
-                $linkedCityId = Route::whereKey($draft->route_id)->value('city_id');
-                $this->guardCity($context, PermissionCatalogue::TRANSIT_APPROVE, $linkedCityId);
-            }
-
+            // TransitPolicy checks the governorate the draft actually sits in,
+            // and for a linked edit the live route's too, never one the caller
+            // supplied.
             $route = $service->approveDraft(
                 $actor,
                 $draft,

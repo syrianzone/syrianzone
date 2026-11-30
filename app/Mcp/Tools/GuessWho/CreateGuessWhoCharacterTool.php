@@ -3,8 +3,11 @@
 namespace App\Mcp\Tools\GuessWho;
 
 use App\Mcp\Tools\AuditedTool;
-use App\Models\GuessWhoCharacter;
+use App\Services\GuessWho\GuessWhoCharacterPresenter;
+use App\Services\GuessWho\GuessWhoEditor;
+use App\Services\GuessWho\GuessWhoRules;
 use App\Support\Agents\AgentContext;
+use App\Support\Auth\Actor;
 use App\Support\Permissions\PermissionCatalogue;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
@@ -54,40 +57,29 @@ class CreateGuessWhoCharacterTool extends AuditedTool
         ];
     }
 
+    protected function inputRules(Request $request): array
+    {
+        return GuessWhoRules::agentCharacter();
+    }
+
     protected function run(Request $request, AgentContext $context): Response|ResponseFactory
     {
-        $validated = $request->validate([
-            'category_id' => 'required|integer|exists:guess_who_categories,id',
-            'name_ar' => 'required|string|max:255',
-            'name_en' => 'required|string|max:255',
-            'image_path' => ['sometimes', 'nullable', 'string', 'max:1024', 'regex:/^guesswho\/(?!.*\.\.)[A-Za-z0-9._-]+(?:\/[A-Za-z0-9._-]+)*$/'],
-            'attributes' => 'sometimes|nullable|array',
-            'is_active' => 'sometimes|boolean',
-        ]);
+        $validated = $this->validated($request);
 
-        $character = GuessWhoCharacter::create([
+        $character = app(GuessWhoEditor::class)->createCharacter(Actor::fromAgent($context), [
             'category_id' => $validated['category_id'],
             'name_ar' => $validated['name_ar'],
             'name_en' => $validated['name_en'],
             'image_path' => $validated['image_path'] ?? '',
             'attributes' => $validated['attributes'] ?? null,
             'is_active' => (bool) ($validated['is_active'] ?? true),
-        ]);
+        ], null);
 
         $character->load('category:id,name_ar');
 
         return Response::structured([
             'created' => true,
-            'character' => [
-                'id' => $character->id,
-                'category_id' => $character->category_id,
-                'category_name_ar' => $character->category?->name_ar,
-                'name_ar' => $character->name_ar,
-                'name_en' => $character->name_en,
-                'image_path' => $character->image_path,
-                'attributes' => $character->attributes,
-                'is_active' => (bool) $character->is_active,
-            ],
+            'character' => app(GuessWhoCharacterPresenter::class)->forAgent($character),
         ]);
     }
 }

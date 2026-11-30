@@ -3,10 +3,10 @@ import { applyConflictChoices, customLabel, runLoginSync, type SettingConflict }
 import { adoptAccountLocation, readDeviceCustomCoords } from '../location/preference';
 
 /** The one POST the sync and the conflict choices make, captured per test. */
-const { postMock } = vi.hoisted(() => ({
-  postMock: vi.fn(async (_path: string, _body?: unknown) => ({ status: 'ok' })),
+const { patchMock } = vi.hoisted(() => ({
+  patchMock: vi.fn(async (_path: string, _body?: unknown) => ({ status: 'ok' })),
 }));
-vi.mock('@/Lib/api', () => ({ api: { post: postMock }, API_ROOT: '/api', API_V1: '/api/v1' }));
+vi.mock('@/Lib/api', () => ({ api: { patch: patchMock }, API_ROOT: '/api', API_V1: '/api/v1' }));
 
 /**
  * The login sync is the one owner of the account-to-device location seed. These
@@ -53,7 +53,7 @@ const LEGACY_ACCOUNT = {
 
 afterEach(() => {
   vi.unstubAllGlobals();
-  postMock.mockClear();
+  patchMock.mockClear();
 });
 
 describe('login sync on an empty device', () => {
@@ -125,7 +125,7 @@ describe('choosing «هذا الجهاز» for the coordinates', () => {
     server: 'مفعّلة (33.51، 36.27)',
   };
 
-  const settingsPosted = () => postMock.mock.calls.at(-1)?.[1] as { settings: Record<string, unknown> };
+  const settingsSent = () => patchMock.mock.calls.at(-1)?.[1] as { settings: Record<string, unknown> };
 
   it('clears the account pair when the device holds no coordinates', async () => {
     installWindow();
@@ -134,7 +134,7 @@ describe('choosing «هذا الجهاز» for the coordinates', () => {
 
     // Null, not omission: the account keeps a location the device no longer has
     // unless every family is written, and '' would be rejected by validation.
-    expect(settingsPosted().settings).toEqual({
+    expect(settingsSent().settings).toEqual({
       muslimLat: null,
       muslimLon: null,
       customLat: null,
@@ -150,7 +150,7 @@ describe('choosing «هذا الجهاز» for the coordinates', () => {
 
     await applyConflictChoices([customConflict], { customLoc: 'local' }, LEGACY_ACCOUNT);
 
-    expect(settingsPosted().settings).toEqual({
+    expect(settingsSent().settings).toEqual({
       muslimUseCustomCoords: false,
       muslimLat: 35.5,
       muslimLon: 38.2,
@@ -168,8 +168,8 @@ describe('choosing «هذا الجهاز» for the coordinates', () => {
     await applyConflictChoices([customConflict], { customLoc: 'server' }, LEGACY_ACCOUNT);
 
     // «الحساب» needs no second function: the device now holds the account pair
-    // and nothing was posted (the account already has it).
+    // and nothing was sent (the account already has it).
     expect(readDeviceCustomCoords()).toEqual({ on: 'false', lat: '33.51', lon: '36.27' });
-    expect(postMock).not.toHaveBeenCalled();
+    expect(patchMock).not.toHaveBeenCalled();
   });
 });

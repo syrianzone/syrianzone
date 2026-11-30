@@ -1,5 +1,6 @@
 <?php
 
+use App\Exceptions\ActionNotAllowed;
 use App\Mcp\Tools\Transit\ApproveTransitDraftTool;
 use App\Mcp\Tools\Transit\DeleteTransitRouteTool;
 use App\Mcp\Tools\Transit\GetTransitDraftGeometryTool;
@@ -112,7 +113,7 @@ it('refuses to approve a draft in a governorate outside the agent scope', functi
     agentToken($this->scoped, ['transit.approve']);
     $response = callTool(ApproveTransitDraftTool::class, ['draft_id' => $draft->id]);
 
-    expect(toolText($response))->toContain('Permission denied')
+    expect(toolText($response))->toContain(ActionNotAllowed::missing('transit.approve')->getMessage())
         ->and($draft->fresh()->status)->toBe('pending');
 });
 
@@ -139,7 +140,7 @@ it('refuses a linked edit whose target route is in a governorate outside the age
     agentToken($this->scoped, ['transit.approve']);
     $response = callTool(ApproveTransitDraftTool::class, ['draft_id' => $draft->id]);
 
-    expect(toolText($response))->toContain('Permission denied')
+    expect(toolText($response))->toContain(ActionNotAllowed::missing('transit.approve')->getMessage())
         ->and($draft->fresh()->status)->toBe('pending')
         ->and(Route::find('route-aleppo-1')->name_ar)->toBe('القديم')
         ->and(Route::find('route-aleppo-1')->status)->toBe('disapproved');
@@ -151,7 +152,7 @@ it('refuses to reject a draft outside the agent scope', function () {
     agentToken($this->scoped, ['transit.reject']);
     $response = callTool(RejectTransitDraftTool::class, ['draft_id' => $draft->id, 'reason' => 'لا']);
 
-    expect(toolText($response))->toContain('Permission denied')
+    expect(toolText($response))->toContain(ActionNotAllowed::missing('transit.reject')->getMessage())
         ->and($draft->fresh()->status)->toBe('pending');
 });
 
@@ -164,7 +165,7 @@ it('refuses a status change on a route outside the agent scope', function () {
         'status' => 'hidden',
     ]);
 
-    expect(toolText($response))->toContain('Permission denied')
+    expect(toolText($response))->toContain(ActionNotAllowed::missing('transit.edit_routes')->getMessage())
         ->and($route->fresh()->status)->toBe('published');
 });
 
@@ -174,7 +175,7 @@ it('refuses to delete a route outside the agent scope', function () {
     agentToken($this->scoped, ['transit.delete_routes']);
     $response = callTool(DeleteTransitRouteTool::class, ['route_id' => 'route-aleppo-1']);
 
-    expect(toolText($response))->toContain('Permission denied')
+    expect(toolText($response))->toContain(ActionNotAllowed::missing('transit.delete_routes')->getMessage())
         ->and(Route::find('route-aleppo-1'))->not->toBeNull();
 });
 
@@ -201,7 +202,7 @@ it('refuses to move a route out of scope into a governorate it cannot write', fu
         'city_id' => 'aleppo',
     ]);
 
-    expect(toolText($response))->toContain('Permission denied')
+    expect(toolText($response))->toContain(ActionNotAllowed::missing('transit.edit_routes')->getMessage())
         ->and($route->fresh()->city_id)->toBe('homs');
 });
 

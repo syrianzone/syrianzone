@@ -4,6 +4,7 @@ use App\Exceptions\Directories\DirectoryActionException;
 use App\Models\OfficialCategory;
 use App\Models\OfficialEntity;
 use App\Services\SyOfficial\SyOfficialDirectoryService;
+use App\Support\Auth\Actor;
 use Inertia\Testing\AssertableInertia as Assert;
 
 /*
@@ -20,12 +21,13 @@ use Inertia\Testing\AssertableInertia as Assert;
 
 beforeEach(function () {
     $this->service = app(SyOfficialDirectoryService::class);
+    $this->actor = Actor::system();
 });
 
 it('appends a new category to the end of the ordering', function () {
     OfficialCategory::factory()->create(['order_column' => 4]);
 
-    $created = $this->service->createCategory([
+    $created = $this->service->createCategory($this->actor, [
         'id' => 'ministries',
         'label_ar' => 'الوزارات',
         'label_en' => 'Ministries',
@@ -38,7 +40,7 @@ it('appends a new category to the end of the ordering', function () {
 it('refuses a duplicate category id instead of overwriting', function () {
     OfficialCategory::factory()->create(['id' => 'governorates']);
 
-    $this->service->createCategory(['id' => 'governorates', 'label_ar' => 'x', 'label_en' => 'x']);
+    $this->service->createCategory($this->actor, ['id' => 'governorates', 'label_ar' => 'x', 'label_en' => 'x']);
 })->throws(DirectoryActionException::class, 'already in use');
 
 it('orders entities within their own category, not the whole table', function () {
@@ -48,7 +50,7 @@ it('orders entities within their own category, not the whole table', function ()
     OfficialEntity::factory()->inCategory($a)->create(['order_column' => 7]);
     OfficialEntity::factory()->inCategory($b)->create(['order_column' => 3]);
 
-    $created = $this->service->createEntity([
+    $created = $this->service->createEntity($this->actor, [
         'id' => 'new-entity',
         'category_id' => $a->id,
         'name' => 'New',
@@ -62,7 +64,7 @@ it('orders entities within their own category, not the whole table', function ()
 it('defaults a new entity to the placeholder image when none is uploaded', function () {
     $category = OfficialCategory::factory()->create();
 
-    $entity = $this->service->createEntity([
+    $entity = $this->service->createEntity($this->actor, [
         'id' => 'no-image',
         'category_id' => $category->id,
         'name' => 'No Image',
@@ -73,7 +75,7 @@ it('defaults a new entity to the placeholder image when none is uploaded', funct
 });
 
 it('rejects an entity pointing at a category that does not exist', function () {
-    $this->service->createEntity([
+    $this->service->createEntity($this->actor, [
         'id' => 'orphan',
         'category_id' => 'no-such-category',
         'name' => 'Orphan',
@@ -85,6 +87,7 @@ it('keeps the platform keys and drops non-http social links', function () {
     $category = OfficialCategory::factory()->create();
 
     $entity = $this->service->createEntity(
+        $this->actor,
         [
             'id' => 'social-test',
             'category_id' => $category->id,
@@ -114,6 +117,7 @@ it('refuses a list-shaped socials payload instead of flattening the map', functi
     $category = OfficialCategory::factory()->create();
 
     $this->service->createEntity(
+        $this->actor,
         [
             'id' => 'social-list',
             'category_id' => $category->id,
@@ -127,7 +131,7 @@ it('refuses a list-shaped socials payload instead of flattening the map', functi
 it('leaves socials untouched on update when none are supplied', function () {
     $entity = OfficialEntity::factory()->create(['socials' => ['facebook' => 'https://keep.me']]);
 
-    $this->service->updateEntity($entity->id, ['name' => 'Renamed']);
+    $this->service->updateEntity($this->actor, $entity->id, ['name' => 'Renamed']);
 
     expect($entity->fresh()->socials)->toBe(['facebook' => 'https://keep.me'])
         ->and($entity->fresh()->name)->toBe('Renamed');
@@ -140,7 +144,7 @@ it('moves an entity to a new category on update and appends it to the destinatio
     OfficialEntity::factory()->inCategory($destination)->create(['order_column' => 4]);
     $entity = OfficialEntity::factory()->inCategory($source)->create(['order_column' => 1]);
 
-    $updated = $this->service->updateEntity($entity->id, ['category_id' => 'governors']);
+    $updated = $this->service->updateEntity($this->actor, $entity->id, ['category_id' => 'governors']);
 
     expect($updated->category_id)->toBe('governors')
         ->and($updated->order_column)->toBe(5);
@@ -149,7 +153,7 @@ it('moves an entity to a new category on update and appends it to the destinatio
 it('toggles activity without touching the other fields', function () {
     $entity = OfficialEntity::factory()->inactive()->create(['name' => 'Original']);
 
-    $toggled = $this->service->setEntityActive($entity->id, true);
+    $toggled = $this->service->setEntityActive($this->actor, $entity->id, true);
 
     expect($toggled->is_active)->toBeTrue()
         ->and($toggled->name)->toBe('Original');
@@ -161,7 +165,7 @@ it('deleting a category cascades to its entities and reports the count', functio
     $other = OfficialCategory::factory()->create();
     OfficialEntity::factory()->inCategory($other)->create();
 
-    $removed = $this->service->deleteCategory($category->id);
+    $removed = $this->service->deleteCategory($this->actor, $category->id);
 
     expect($removed)->toBe(3)
         ->and(OfficialEntity::where('category_id', $category->id)->count())->toBe(0)
@@ -171,7 +175,7 @@ it('deleting a category cascades to its entities and reports the count', functio
 });
 
 it('refuses to delete a category that does not exist', function () {
-    $this->service->deleteCategory('ghost');
+    $this->service->deleteCategory($this->actor, 'ghost');
 })->throws(DirectoryActionException::class, 'No Category exists with id ghost');
 
 it('flushes both public read caches on every write', function () {
@@ -184,7 +188,7 @@ it('flushes both public read caches on every write', function () {
         ->has('initialData', 1)
     );
 
-    $this->service->setCategoryActive($category->id, false);
+    $this->service->setCategoryActive($this->actor, $category->id, false);
 
     // Deactivating the category must reach the page at once, both props: it
     // disappears from the list and its entity is no longer published.
@@ -202,7 +206,7 @@ it('applies a reorder and forgets the cache', function () {
         ->where('categories.0.id', $first->id)
     );
 
-    $written = $this->service->reorderCategories([
+    $written = $this->service->reorderCategories($this->actor, [
         ['id' => $second->id, 'order_column' => 1],
         ['id' => $first->id, 'order_column' => 2],
     ]);

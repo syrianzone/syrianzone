@@ -5,7 +5,9 @@ namespace App\Mcp\Tools\Phonebook;
 use App\Exceptions\Directories\DirectoryActionException;
 use App\Mcp\Tools\AuditedTool;
 use App\Services\Phonebook\PhonebookDirectoryService;
+use App\Services\Phonebook\PhonebookRules;
 use App\Support\Agents\AgentContext;
+use App\Support\Auth\Actor;
 use App\Support\Permissions\PermissionCatalogue;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
@@ -36,14 +38,17 @@ class DeletePhonebookEntryTool extends AuditedTool
         ];
     }
 
+    protected function inputRules(Request $request): array
+    {
+        return PhonebookRules::entry();
+    }
+
     protected function run(Request $request, AgentContext $context): Response|ResponseFactory
     {
-        $validated = $request->validate([
-            'id' => 'required|string|max:128',
-        ]);
+        $validated = $this->validated($request);
 
         try {
-            app(PhonebookDirectoryService::class)->deleteEntry($validated['id']);
+            app(PhonebookDirectoryService::class)->deleteEntry(Actor::fromAgent($context), $validated['id']);
 
             return Response::structured([
                 'deleted' => true,

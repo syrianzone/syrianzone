@@ -32,6 +32,8 @@ class UpdatePromiseTool extends PromisesTool
 {
     protected array $permissions = [PermissionCatalogue::PROMISES_EDIT];
 
+    protected bool $formMessages = true;
+
     public function schema(JsonSchema $schema): array
     {
         return [
@@ -46,20 +48,18 @@ class UpdatePromiseTool extends PromisesTool
         ];
     }
 
+    protected function inputRules(Request $request): array
+    {
+        return app(PromiseRules::class)->promiseReplacement($this->idArgument($request));
+    }
+
     protected function run(Request $request, AgentContext $context): Response|ResponseFactory
     {
+        $data = $this->validated($request);
         $actor = Actor::fromAgent($context);
 
-        return $this->attempt(function () use ($request, $actor) {
-            $promise = $this->findPromise((string) $request->get('id'));
-
-            $rules = app(PromiseRules::class);
-            $data = $request->validate([
-                'id' => 'required|string',
-                'expected_version' => $rules->version(),
-                ...$rules->promise($promise->id),
-            ], $rules->messages());
-
+        return $this->attempt(function () use ($data, $actor) {
+            $promise = $this->findPromise($data['id']);
             $readVersion = (int) $data['expected_version'];
             unset($data['id'], $data['expected_version']);
 

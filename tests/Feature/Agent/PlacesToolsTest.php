@@ -45,6 +45,20 @@ test('a review-only token can list and read places', function () {
     expect($one['place']['status'])->toBe('pending');
 });
 
+test('list-places honours the page it is asked for', function () {
+    $user = agentUser(['permissions' => ['places.review']]);
+    agentToken($user, ['places.review']);
+
+    Place::factory()->create(['name' => 'الأقدم', 'created_at' => now()->subDay()]);
+    Place::factory()->create(['name' => 'الأحدث']);
+
+    $second = toolPayload(callTool(ListPlacesTool::class, ['per_page' => 1, 'page' => 2]));
+
+    expect($second['current_page'])->toBe(2)
+        ->and($second['last_page'])->toBe(2)
+        ->and($second['places'][0]['name'])->toBe('الأقدم');
+});
+
 test('a review-only token is refused approve, and the place is untouched', function () {
     $user = agentUser(['permissions' => ['places.review']]);
     agentToken($user, ['places.review']);

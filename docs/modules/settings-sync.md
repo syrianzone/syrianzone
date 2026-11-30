@@ -41,7 +41,7 @@ Deliberately untouched by sync: `theme`, `fontFamily`, toggles, links, `eventsGo
 
 ## 3. CONFLICT MODAL
 
-`SettingsConflictModal.tsx`: one card per conflicting key, two options each — «هذا الجهاز: X» vs «الحساب: Y» with human-readable values (governorate Arabic names, method Arabic names). Apply requires an explicit choice per key (no defaults); winners are written to **both** sides plus one batched `POST /api/user/settings`, so the next login is quiet. Closing via X snoozes for the session without writing anything (asks again next session).
+`SettingsConflictModal.tsx`: one card per conflicting key, two options each — «هذا الجهاز: X» vs «الحساب: Y» with human-readable values (governorate Arabic names, method Arabic names). Apply requires an explicit choice per key (no defaults); winners are written to **both** sides plus one batched `PATCH /api/v1/user/settings`, so the next login is quiet. Closing via X snoozes for the session without writing anything (asks again next session).
 
 Stale/unknown values (city slugs or method IDs outside the allowlists) count as **absent**: the other side wins silently instead of surfacing a meaningless choice. The method allowlist is `resources/data/prayer.json` — the offered `methods` **plus** `unlisted_method_ids`, so an account holding an id the picker does not offer (7, 14, 15, 16) is a real value, not absent data. Non-finite coordinates are dropped before any batch so one bad value can never fail the whole batch (the endpoint 422s the entire payload otherwise).
 
@@ -89,7 +89,7 @@ they read and write the shared preference store — so no page mount can race th
 sync over the same keys.
 
 **One writer owns the account PATCH.** `Domain/settings/accountSettings.ts` is the
-only module that spells `POST /api/user/settings`, the `{ settings }` envelope,
+only module that spells `PATCH /api/v1/user/settings`, the `{ settings }` envelope,
 the debounce (500 ms), the flush on `visibilitychange`/`pagehide` and the failure
 policy (one `notify.error`; silent only while the page is unloading). Home,
 Roznama, `useMuslimPrefs`, the appearance menu and this sync engine call
@@ -113,5 +113,5 @@ while auto-location drives the numbers.
 
 ## 6. ENDPOINT CONTRACTS
 
-- `POST /api/user/settings { settings: {...} }` — throttled `60,1`; whitelisted keys only (`UserSettingsController::rules()`, the server side of `AccountSettingsPatch`); merges into `users.settings`; rejects >40KB merged, `customLinks` >20KB and `prayerLog` >31 days, all as Arabic validation refusals. `tests/Feature/UserSettingsTest.php` posts every key of the patch, so a key added on one side only fails the build.
+- `PATCH /api/v1/user/settings { settings: {...} }` — throttled `60,1`; whitelisted keys only (`UserSettingsController::rules()`, the server side of `AccountSettingsPatch`); merges into `users.settings`; rejects >40KB merged, `customLinks` >20KB and `prayerLog` >31 days, all as Arabic validation refusals. `tests/Feature/UserSettingsTest.php` posts every key of the patch, so a key added on one side only fails the build.
 - `GET/POST/DELETE /api/v1/quran-bookmarks` — session + CSRF, throttled `60,1`. Covered by `tests/Feature/QuranBookmarkTest.php`.

@@ -5,57 +5,29 @@ use App\Models\CandidateGroup;
 use App\Models\Poll;
 use App\Models\User;
 
-test('can list active polls', function () {
+test('the json list is public: active polls only, whoever asks', function () {
+    // /api/v1/polls is the public list. Editors see unlaunched polls on the
+    // polls page instead (canViewInactive()), not in this JSON.
     Poll::factory()->create(['is_active' => true]);
     Poll::factory()->create(['is_active' => false]);
 
-    $this->getJson('/api/polls')->assertOk()->assertJsonCount(1, 'data');
+    $this->getJson('/api/v1/polls')->assertOk()->assertJsonCount(1, 'data');
+
+    $editor = User::factory()->create(['role' => 'user', 'permissions' => ['polls.edit']]);
+    $this->actingAs($editor)->getJson('/api/v1/polls')->assertJsonCount(1, 'data');
 });
 
-test('an authenticated user without polls.edit sees only active polls', function () {
-    // Was 'authenticated user sees all polls', asserting that any signed-in
-    // account saw unlaunched polls. Two problems with it. The boundary it drew
-    // was "logged in" instead of "may moderate polls", contradicting /polls. And
-    // it used a bare User::factory(), which defaults to role 'admin' — so it
-    // passed through the admin wildcard and never tested the claim in its name.
-    // role => 'user' is what makes this the test it says it is.
+test('the polls page shows unlaunched polls to a polls editor only', function () {
+    // role pinned: the factory default is 'admin', which would make this vacuous.
     Poll::factory()->create(['is_active' => true]);
     Poll::factory()->create(['is_active' => false]);
 
-    $this->actingAs(User::factory()->create(['role' => 'user', 'permissions' => []]))
-        ->getJson('/api/polls')
-        ->assertOk()
-        ->assertJsonCount(1, 'data');
-});
-
-test('a polls editor sees unlaunched polls in the json list', function () {
-    Poll::factory()->create(['is_active' => true]);
-    Poll::factory()->create(['is_active' => false]);
-
-    $this->actingAs(User::factory()->create(['role' => 'user', 'permissions' => ['polls.edit']]))
-        ->getJson('/api/polls')
-        ->assertOk()
-        ->assertJsonCount(2, 'data');
-});
-
-test('the json list and the page agree on who sees unlaunched polls', function () {
-    // The two endpoints serve one list, so assert the agreement directly. They
-    // disagreed until both used canViewInactive(). index() answers the list as
-    // `data` (it was a bare array before the envelope).
-    Poll::factory()->create(['is_active' => true]);
-    Poll::factory()->create(['is_active' => false]);
-
-    // role pinned on both: the factory default is 'admin', which would make
-    // this comparison vacuous.
     $reader = User::factory()->create(['role' => 'user', 'permissions' => []]);
     $editor = User::factory()->create(['role' => 'user', 'permissions' => ['polls.edit']]);
 
-    $this->actingAs($reader)->getJson('/api/polls')->assertJsonCount(1, 'data');
     $this->actingAs($reader)->get('/polls')->assertInertia(
         fn ($page) => $page->component('Polls/Index')->count('polls', 1)
     );
-
-    $this->actingAs($editor)->getJson('/api/polls')->assertJsonCount(2, 'data');
     $this->actingAs($editor)->get('/polls')->assertInertia(
         fn ($page) => $page->component('Polls/Index')->count('polls', 2)
     );
@@ -64,7 +36,7 @@ test('the json list and the page agree on who sees unlaunched polls', function (
 test('can show poll by slug', function () {
     $poll = Poll::factory()->create(['slug' => 'test-poll']);
 
-    $this->getJson('/api/polls/test-poll')
+    $this->getJson('/api/v1/polls/test-poll')
         ->assertOk()
         ->assertJsonPath('data.slug', 'test-poll');
 });
@@ -72,7 +44,7 @@ test('can show poll by slug', function () {
 test('can show poll by id', function () {
     $poll = Poll::factory()->create();
 
-    $this->getJson("/api/polls/{$poll->id}")
+    $this->getJson("/api/v1/polls/{$poll->id}")
         ->assertOk()
         ->assertJsonPath('data.id', $poll->id);
 });
@@ -118,7 +90,7 @@ test('can get leaderboard', function () {
     $group = CandidateGroup::factory()->create(['poll_id' => $poll->id, 'key' => 'ministers']);
     Candidate::factory()->create(['poll_id' => $poll->id, 'candidate_group_id' => $group->id]);
 
-    $this->getJson('/api/polls/test/leaderboard')
+    $this->getJson('/api/v1/polls/test/leaderboard')
         ->assertOk()
         ->assertJsonPath('data.poll.slug', 'test');
 });
@@ -129,8 +101,7 @@ test('can submit vote', function () {
     $candidate2 = Candidate::factory()->create(['poll_id' => $poll->id]);
     $candidate3 = Candidate::factory()->create(['poll_id' => $poll->id]);
 
-    $this->postJson('/api/submit', [
-        'pollSlug' => 'test',
+    $this->postJson('/api/v1/polls/'.'test'.'/ballots', [
         'deviceId' => 'test-device-123',
         'tiers' => [
             'S' => [['candidateId' => $candidate1->id, 'pos' => 0]],
@@ -146,8 +117,7 @@ test('vote requires minimum 3 selections', function () {
     $poll = Poll::factory()->create(['slug' => 'test']);
     $candidate = Candidate::factory()->create(['poll_id' => $poll->id]);
 
-    $this->postJson('/api/submit', [
-        'pollSlug' => 'test',
+    $this->postJson('/api/v1/polls/'.'test'.'/ballots', [
         'deviceId' => 'test-device-123',
         'tiers' => ['S' => [['candidateId' => $candidate->id]]],
     ])->assertStatus(422)
@@ -171,8 +141,44 @@ test('voting is rate limited', function () {
 
     for ($i = 0; $i < 11; $i++) {
         $payload['deviceId'] = "device-{$i}";
-        $response = $this->postJson('/api/submit', $payload);
+        $response = $this->postJson('/api/v1/polls/test/ballots', $payload);
     }
 
     $response->assertStatus(429)->assertJsonPath('error', 'لقد وصلت إلى حد التصويت المسموح. يرجى المحاولة بعد قليل.');
+});
+
+test('a ballot names its poll in the path, and the legacy poll routes are gone', function () {
+    $poll = Poll::factory()->create(['slug' => 'path-poll']);
+    [$one, $two, $three] = Candidate::factory()->count(3)->create(['poll_id' => $poll->id]);
+    $ballot = ['deviceId' => 'device-path', 'tiers' => [
+        'S' => [['candidateId' => $one->id, 'pos' => 0]],
+        'A' => [['candidateId' => $two->id, 'pos' => 0]],
+        'B' => [['candidateId' => $three->id, 'pos' => 0]],
+    ]];
+
+    $this->postJson('/api/v1/polls/path-poll/ballots', $ballot)->assertOk();
+
+    // One path per poll endpoint: the unversioned and body-addressed copies are gone.
+    $this->getJson('/api/polls')->assertNotFound();
+    $this->getJson('/api/polls/path-poll')->assertNotFound();
+    $this->getJson('/api/polls/path-poll/leaderboard')->assertNotFound();
+    $this->postJson('/api/submit', ['pollSlug' => 'path-poll', ...$ballot])->assertNotFound();
+    $this->postJson('/api/v1/polls/ballots', ['pollSlug' => 'path-poll', ...$ballot])->assertStatus(405);
+});
+
+test('the public poll hides disabled categories and archived candidates, an editor sees them', function () {
+    $poll = Poll::factory()->create(['slug' => 'roster']);
+    $hidden = CandidateGroup::create(['poll_id' => $poll->id, 'name' => 'مخفية', 'sort_order' => 1, 'is_active' => false]);
+    Candidate::factory()->create(['poll_id' => $poll->id, 'candidate_group_id' => $hidden->id]);
+    Candidate::factory()->create(['poll_id' => $poll->id, 'status' => 'archived']);
+    Candidate::factory()->create(['poll_id' => $poll->id]);
+
+    $public = $this->getJson('/api/v1/polls/roster')->assertOk();
+    expect($public->json('included.groups'))->toBe([])
+        ->and($public->json('included.candidates'))->toHaveCount(1);
+
+    $editor = User::factory()->create(['role' => 'user', 'permissions' => ['polls.edit']]);
+    $edited = $this->actingAs($editor)->getJson('/api/v1/polls/roster?include_archived=1')->assertOk();
+    expect($edited->json('included.groups'))->toHaveCount(1)
+        ->and($edited->json('included.candidates'))->toHaveCount(3);
 });

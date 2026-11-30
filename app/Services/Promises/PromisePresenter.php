@@ -426,6 +426,21 @@ class PromisePresenter
     }
 
     /**
+     * A person as the review and people lists show them, with how many
+     * promises they have (counted here when the caller did not).
+     *
+     * @return array<string, mixed>
+     */
+    public function adminSpeaker(PromiseSpeaker $speaker): array
+    {
+        if (! array_key_exists('promises_count', $speaker->getAttributes())) {
+            $speaker->loadCount('promises');
+        }
+
+        return $speaker->toAdminPayload();
+    }
+
+    /**
      * The Arabic names of the promise's governorates, skipping unknown slugs.
      *
      * @return list<string>

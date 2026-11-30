@@ -4,7 +4,9 @@ namespace App\Mcp\Tools\SyOfficial;
 
 use App\Services\SyOfficial\SyOfficialDirectoryService;
 use App\Services\SyOfficial\SyOfficialPresenter;
+use App\Services\SyOfficial\SyOfficialRules;
 use App\Support\Agents\AgentContext;
+use App\Support\Auth\Actor;
 use App\Support\Permissions\PermissionCatalogue;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
@@ -54,24 +56,20 @@ class UpdateSyOfficialEntityTool extends SyOfficialTool
         ];
     }
 
+    protected function inputRules(Request $request): array
+    {
+        return SyOfficialRules::entityChanges();
+    }
+
     protected function run(Request $request, AgentContext $context): Response|ResponseFactory
     {
-        $validated = $request->validate([
-            'id' => 'required|string|max:128',
-            'category_id' => 'sometimes|string|max:64',
-            'name' => 'sometimes|string|max:255',
-            'name_ar' => 'sometimes|string|max:255',
-            'description' => 'nullable|string',
-            'description_ar' => 'nullable|string',
-            'image_url' => 'sometimes|nullable|url|max:2048',
-            'socials' => 'sometimes|array',
-            'socials.*' => 'nullable|string|max:2048',
-        ]);
+        $validated = $this->validated($request);
 
-        return $this->attempt(function () use ($validated) {
+        return $this->attempt(function () use ($validated, $context) {
             $attributes = array_diff_key($validated, ['id' => null, 'socials' => null]);
 
             $entity = app(SyOfficialDirectoryService::class)->updateEntity(
+                Actor::fromAgent($context),
                 $validated['id'],
                 $attributes,
                 // null means "not supplied", which leaves the links alone. Only

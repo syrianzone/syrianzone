@@ -14,10 +14,12 @@ use Laravel\Mcp\ResponseFactory;
  *
  * Transit is the only governorate-scoped module, and the scope cannot always be
  * read off the tool arguments: approving draft 91 acts on whatever governorate
- * that draft belongs to, which is a database fact, not an input. So these tools
- * resolve their target first and then call guardCity() with the city it actually
- * turned out to be in. Checking before resolution would either be impossible or
- * would trust the caller's claim.
+ * that draft belongs to, which is a database fact, not an input. Writes are
+ * scoped by TransitPolicy inside TransitAdminService, against the city the
+ * record actually sits in. Reads have no policy, so the read tools resolve
+ * their target first and then call guardCity() with the city it turned out to
+ * be in. Checking before resolution would either be impossible or would trust
+ * the caller's claim.
  */
 abstract class TransitTool extends AuditedTool
 {

@@ -3,6 +3,7 @@
 namespace App\Mcp\Tools\GovtCvs;
 
 use App\Services\GovtCvs\GovtCvPresenter;
+use App\Services\GovtCvs\GovtCvRules;
 use App\Support\Agents\AgentContext;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
@@ -38,19 +39,20 @@ class GetGovtOfficialTool extends GovtCvsTool
         ];
     }
 
+    protected function inputRules(Request $request): array
+    {
+        return app(GovtCvRules::class)->officialLookup();
+    }
+
     protected function run(Request $request, AgentContext $context): Response|ResponseFactory
     {
-        $validated = $request->validate([
-            'id' => ['required_without:slug', 'nullable', 'string'],
-            'slug' => ['required_without:id', 'nullable', 'string'],
-        ]);
+        $validated = $this->validated($request);
 
         return $this->attempt(function () use ($validated) {
             $key = ! empty($validated['id']) ? (string) $validated['id'] : (string) $validated['slug'];
-            $official = $this->findOfficial($key);
 
             return Response::structured([
-                'official' => app(GovtCvPresenter::class)->adminDetail($official),
+                'official' => app(GovtCvPresenter::class)->adminDetail($this->findOfficial($key)),
             ]);
         });
     }

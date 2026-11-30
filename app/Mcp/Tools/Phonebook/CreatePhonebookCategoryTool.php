@@ -4,9 +4,11 @@ namespace App\Mcp\Tools\Phonebook;
 
 use App\Exceptions\Directories\DirectoryActionException;
 use App\Mcp\Tools\AuditedTool;
-use App\Models\PhonebookCategory;
 use App\Services\Phonebook\PhonebookDirectoryService;
+use App\Services\Phonebook\PhonebookPresenter;
+use App\Services\Phonebook\PhonebookRules;
 use App\Support\Agents\AgentContext;
+use App\Support\Auth\Actor;
 use App\Support\Permissions\PermissionCatalogue;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
@@ -53,40 +55,24 @@ class CreatePhonebookCategoryTool extends AuditedTool
         ];
     }
 
+    protected function inputRules(Request $request): array
+    {
+        return PhonebookRules::storeCategory();
+    }
+
     protected function run(Request $request, AgentContext $context): Response|ResponseFactory
     {
-        $validated = $request->validate([
-            'id' => 'required|string|max:64|unique:phonebook_categories,id|alpha_dash',
-            'label_ar' => 'required|string|max:255',
-            'label_en' => 'required|string|max:255',
-            'icon' => 'sometimes|nullable|string|max:64',
-            'is_active' => 'sometimes|boolean',
-        ]);
+        $validated = $this->validated($request);
 
         try {
-            $category = app(PhonebookDirectoryService::class)->createCategory($validated);
+            $category = app(PhonebookDirectoryService::class)->createCategory(Actor::fromAgent($context), $validated);
 
             return Response::structured([
                 'created' => true,
-                'category' => $this->present($category),
+                'category' => app(PhonebookPresenter::class)->category($category),
             ]);
         } catch (DirectoryActionException $e) {
             return Response::error($e->getMessage());
         }
-    }
-
-    /**
-     * @return array<string, mixed>
-     */
-    private function present(PhonebookCategory $category): array
-    {
-        return [
-            'id' => $category->id,
-            'label_ar' => $category->label_ar,
-            'label_en' => $category->label_en,
-            'icon' => $category->icon,
-            'order_column' => (int) $category->order_column,
-            'is_active' => (bool) $category->is_active,
-        ];
     }
 }

@@ -3,7 +3,9 @@
 namespace App\Mcp\Tools\SyOfficial;
 
 use App\Services\SyOfficial\SyOfficialDirectoryService;
+use App\Services\SyOfficial\SyOfficialRules;
 use App\Support\Agents\AgentContext;
+use App\Support\Auth\Actor;
 use App\Support\Permissions\PermissionCatalogue;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
@@ -36,14 +38,17 @@ class DeleteSyOfficialCategoryTool extends SyOfficialTool
         ];
     }
 
+    protected function inputRules(Request $request): array
+    {
+        return SyOfficialRules::category();
+    }
+
     protected function run(Request $request, AgentContext $context): Response|ResponseFactory
     {
-        $validated = $request->validate([
-            'id' => 'required|string|max:64',
-        ]);
+        $validated = $this->validated($request);
 
-        return $this->attempt(function () use ($validated) {
-            $deletedEntities = app(SyOfficialDirectoryService::class)->deleteCategory($validated['id']);
+        return $this->attempt(function () use ($validated, $context) {
+            $deletedEntities = app(SyOfficialDirectoryService::class)->deleteCategory(Actor::fromAgent($context), $validated['id']);
 
             return Response::structured([
                 'deleted' => true,

@@ -2,6 +2,9 @@
 
 namespace App\Mcp\Tools\Wildlife;
 
+use App\Services\Wildlife\WildlifeDirectory;
+use App\Services\Wildlife\WildlifePresenter;
+use App\Services\Wildlife\WildlifeRules;
 use App\Support\Agents\AgentContext;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
@@ -31,10 +34,17 @@ class GetWildlifeSpeciesTool extends WildlifeTool
         return ['slug' => $this->slugSchema($schema)];
     }
 
+    protected function inputRules(Request $request): array
+    {
+        return app(WildlifeRules::class)->species();
+    }
+
     protected function run(Request $request, AgentContext $context): Response|ResponseFactory
     {
-        $validated = $request->validate(['slug' => 'required|string|max:80']);
+        $validated = $this->validated($request);
 
-        return $this->attempt(fn () => Response::structured($this->detail($this->findSpecies($validated['slug']))));
+        return $this->attempt(fn () => Response::structured(
+            app(WildlifePresenter::class)->detail(app(WildlifeDirectory::class)->speciesOrFail($validated['slug']))
+        ));
     }
 }

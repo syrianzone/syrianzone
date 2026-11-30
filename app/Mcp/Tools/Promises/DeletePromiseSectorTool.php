@@ -2,6 +2,7 @@
 
 namespace App\Mcp\Tools\Promises;
 
+use App\Services\Promises\PromiseRules;
 use App\Services\Promises\PromiseSectorService;
 use App\Support\Agents\AgentContext;
 use App\Support\Auth\Actor;
@@ -40,9 +41,14 @@ class DeletePromiseSectorTool extends PromisesTool
         return 'Call list-promise-sectors to find valid ids.';
     }
 
+    protected function inputRules(Request $request): array
+    {
+        return app(PromiseRules::class)->sectorId();
+    }
+
     protected function run(Request $request, AgentContext $context): Response|ResponseFactory
     {
-        $validated = $request->validate(['id' => 'required|string']);
+        $validated = $this->validated($request);
         $actor = Actor::fromAgent($context);
 
         return $this->attempt(function () use ($validated, $actor) {

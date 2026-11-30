@@ -2,11 +2,14 @@
 
 namespace App\Mcp\Tools\House;
 
-use App\Models\HouseMember2026;
+use App\Services\Civic\CivicDirectory;
 use App\Services\Civic\CivicEditor;
+use App\Services\Civic\CivicPresenter;
+use App\Services\Civic\CivicRules;
 use App\Support\Agents\AgentContext;
 use App\Support\Auth\Actor;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
 use Laravel\Mcp\ResponseFactory;
@@ -85,21 +88,25 @@ class UpdateHouseMemberTool extends HouseTool
         ];
     }
 
+    protected function inputRules(Request $request): array
+    {
+        return CivicRules::houseMemberChanges($request->get('id'));
+    }
+
     protected function run(Request $request, AgentContext $context): Response|ResponseFactory
     {
-        $idValidated = $request->validate([
-            'id' => 'required|integer|min:1',
-        ]);
+        $validated = $this->validated($request);
 
-        $member = HouseMember2026::find($idValidated['id']);
-        if ($member === null) {
+        try {
+            $member = app(CivicDirectory::class)->houseMemberOrFail((int) $validated['id']);
+        } catch (ModelNotFoundException) {
             return Response::error(sprintf(
                 'House member with id %d not found. Call list-house-members-admin to see valid ids.',
-                $idValidated['id']
+                $validated['id']
             ));
         }
 
-        $data = $request->validate($this->rules($member, isUpdate: true));
+        $data = collect($validated)->except('id')->all();
 
         if ($data === []) {
             return Response::error('Provide at least one field to update.');
@@ -109,7 +116,7 @@ class UpdateHouseMemberTool extends HouseTool
 
         return Response::structured([
             'updated' => true,
-            'member' => $this->present($member),
+            'member' => app(CivicPresenter::class)->houseMember($member),
         ]);
     }
 }

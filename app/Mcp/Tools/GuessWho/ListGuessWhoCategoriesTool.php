@@ -4,6 +4,8 @@ namespace App\Mcp\Tools\GuessWho;
 
 use App\Mcp\Tools\AuditedTool;
 use App\Models\GuessWhoCategory;
+use App\Services\GuessWho\GuessWhoEditor;
+use App\Services\GuessWho\GuessWhoRules;
 use App\Support\Agents\AgentContext;
 use App\Support\Permissions\PermissionCatalogue;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
@@ -53,17 +55,16 @@ class ListGuessWhoCategoriesTool extends AuditedTool
         ];
     }
 
+    protected function inputRules(Request $request): array
+    {
+        return GuessWhoRules::categoryFilters();
+    }
+
     protected function run(Request $request, AgentContext $context): Response|ResponseFactory
     {
-        $validated = $request->validate([
-            'only_active' => 'sometimes|boolean',
-        ]);
+        $validated = $this->validated($request);
 
-        $categories = GuessWhoCategory::query()
-            ->withCount('characters')
-            ->when(($validated['only_active'] ?? false) === true, fn ($q) => $q->where('is_active', true))
-            ->orderBy('id')
-            ->get();
+        $categories = app(GuessWhoEditor::class)->categories(($validated['only_active'] ?? false) === true);
 
         return Response::structured([
             'count' => $categories->count(),

@@ -4,11 +4,11 @@ namespace App\Mcp\Tools\Suggestions;
 
 use App\Mcp\Tools\AuditedTool;
 use App\Models\DirectorySuggestion;
+use App\Services\Directories\DirectorySuggestionRules;
 use App\Services\Directories\DirectorySuggestionService;
 use App\Support\Agents\AgentContext;
 use App\Support\Permissions\PermissionCatalogue;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
-use Illuminate\Validation\Rule;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
 use Laravel\Mcp\ResponseFactory;
@@ -77,12 +77,14 @@ class ListDirectorySuggestionsTool extends AuditedTool
         ];
     }
 
+    protected function inputRules(Request $request): array
+    {
+        return DirectorySuggestionRules::adminFilters();
+    }
+
     protected function run(Request $request, AgentContext $context): Response|ResponseFactory
     {
-        $validated = $request->validate([
-            'module' => ['sometimes', 'nullable', Rule::in(DirectorySuggestion::MODULES)],
-            'status' => ['sometimes', Rule::in([...DirectorySuggestion::STATUSES, 'all'])],
-        ]);
+        $validated = $this->validated($request);
 
         $requestedModule = $validated['module'] ?? null;
         $status = (string) ($validated['status'] ?? 'pending');

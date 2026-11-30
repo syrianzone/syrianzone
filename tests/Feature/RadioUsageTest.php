@@ -54,10 +54,10 @@ test('clearing radio usage zeroes the counters', function () {
 test('the settings endpoint also accepts the radio usage keys', function () {
   $user = User::factory()->create();
 
-  $this->actingAs($user)->postJson('/api/v1/user/settings', ['settings' => [
+  $this->actingAs($user)->patchJson('/api/v1/user/settings', ['settings' => [
     'quranRadioBytes' => 1200,
     'quranRadioSeconds' => 60,
   ]])->assertOk()->assertJsonPath('settings.quranRadioBytes', 1200);
 
-  $this->actingAs($user)->postJson('/api/v1/user/settings', ['settings' => ['quranRadioSeconds' => -1]])->assertStatus(422);
+  $this->actingAs($user)->patchJson('/api/v1/user/settings', ['settings' => ['quranRadioSeconds' => -1]])->assertStatus(422);
 });

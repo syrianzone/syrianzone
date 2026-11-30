@@ -29,15 +29,21 @@ class CreatePromiseTool extends PromisesTool
 {
     protected array $permissions = [PermissionCatalogue::PROMISES_CREATE];
 
+    protected bool $formMessages = true;
+
     public function schema(JsonSchema $schema): array
     {
         return $this->promiseFieldsSchema($schema);
     }
 
+    protected function inputRules(Request $request): array
+    {
+        return app(PromiseRules::class)->promise();
+    }
+
     protected function run(Request $request, AgentContext $context): Response|ResponseFactory
     {
-        $rules = app(PromiseRules::class);
-        $data = $request->validate($rules->promise(), $rules->messages());
+        $data = $this->validated($request);
         $actor = Actor::fromAgent($context);
 
         return $this->attempt(function () use ($data, $actor) {

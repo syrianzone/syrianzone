@@ -47,19 +47,6 @@ use Illuminate\Support\Facades\Route;
 | capability cannot land on one URL and not its twin.
 */
 
-// Ballot submission answers on /api/v1/polls/{idOrSlug}/ballots, the
-// versioned alias /api/v1/polls/ballots and the older /api/submit. Only the
-// first is named.
-$pollBallotRoutes = function (string $path, ?string $name): void {
-    Route::post($path, [PollController::class, 'submit'])->name($name);
-};
-
-// The public poll leaderboard answers on the versioned path (throttled by its
-// mount) and on the older unthrottled /api path.
-$pollLeaderboardRoutes = function (?string $name): void {
-    Route::get('/polls/{idOrSlug}/leaderboard', [PollController::class, 'leaderboard'])->name($name);
-};
-
 // Public read-only widgets answer on /api/v1/* and on the older /api/* paths.
 // The versioned mount owns the route names, and /recipes/today is
 // versioned-only.
@@ -92,7 +79,7 @@ $publicWidgetRoutes = function (?string $namePrefix): void {
 // /guesswho paths in routes/web.php; one definition for both).
 Route::prefix('v1/guesswho')->group(fn () => GuessWhoRoutes::register('rooms', 'actions', 'api.v1.guesswho.'));
 
-Route::prefix('v1')->group(function () use ($pollBallotRoutes, $pollLeaderboardRoutes, $publicWidgetRoutes) {
+Route::prefix('v1')->group(function () use ($publicWidgetRoutes) {
     Route::prefix('auth')->group(function () {
         // The token endpoint answers on the canonical path and on the older
         // /google alias; one definition, only the canonical one is named.
@@ -131,7 +118,6 @@ Route::prefix('v1')->group(function () use ($pollBallotRoutes, $pollLeaderboardR
 
         Route::patch('/account', [DashboardController::class, 'updateAccount'])
             ->name('api.v1.account.update');
-        Route::put('/account', [DashboardController::class, 'updateAccount']);
         Route::post('/account/avatar', [DashboardController::class, 'updateAvatar'])
             ->middleware('throttle:10,1')
             ->name('api.v1.account.avatar.store');
@@ -143,10 +129,6 @@ Route::prefix('v1')->group(function () use ($pollBallotRoutes, $pollLeaderboardR
             Route::patch('/settings', [UserSettingsController::class, 'update'])
                 ->middleware('throttle:60,1')
                 ->name('api.v1.user.settings.update');
-            Route::put('/settings', [UserSettingsController::class, 'update'])
-                ->middleware('throttle:60,1');
-            Route::post('/settings', [UserSettingsController::class, 'update'])
-                ->middleware('throttle:60,1');
 
             Route::post('/radio-usage', [RadioUsageController::class, 'add'])
                 ->middleware('throttle:60,1')
@@ -431,10 +413,10 @@ Route::prefix('v1')->group(function () use ($pollBallotRoutes, $pollLeaderboardR
     });
 
     // Never exposes voter identifiers (voter_key, ip_hash, user_agent) or polls.user_id.
-    Route::middleware('throttle:public-api')->group(function () use ($pollLeaderboardRoutes) {
+    Route::middleware('throttle:public-api')->group(function () {
         Route::get('/polls', [VotingDataController::class, 'index'])
             ->name('api.v1.polls.index');
-        Route::get('/polls/{idOrSlug}', [VotingDataController::class, 'show'])
+        Route::get('/polls/{idOrSlug}', [PollController::class, 'show'])
             ->name('api.v1.polls.show');
         Route::get('/polls/{idOrSlug}/candidates', [VotingDataController::class, 'candidates'])
             ->name('api.v1.polls.candidates.index');
@@ -442,13 +424,13 @@ Route::prefix('v1')->group(function () use ($pollBallotRoutes, $pollLeaderboardR
             ->name('api.v1.polls.scores.index');
         Route::get('/polls/{idOrSlug}/ballots', [VotingDataController::class, 'ballots'])
             ->name('api.v1.polls.ballots.index');
-        $pollLeaderboardRoutes('api.v1.polls.leaderboard');
+        Route::get('/polls/{idOrSlug}/leaderboard', [PollController::class, 'leaderboard'])
+            ->name('api.v1.polls.leaderboard');
     });
 
-    Route::middleware('throttle:voting')->group(function () use ($pollBallotRoutes) {
-        $pollBallotRoutes('/polls/{idOrSlug}/ballots', 'api.v1.polls.ballots.store');
-        $pollBallotRoutes('/polls/ballots', null);
-    });
+    Route::post('/polls/{idOrSlug}/ballots', [PollController::class, 'submit'])
+        ->middleware('throttle:voting')
+        ->name('api.v1.polls.ballots.store');
 
     $publicWidgetRoutes('api.v1.');
 
@@ -480,11 +462,5 @@ require __DIR__.'/admin.php';
 |--------------------------------------------------------------------------
 | Kept for backwards compatibility with existing web and mobile consumers.
 */
-
-Route::get('/polls', [PollController::class, 'index']);
-Route::get('/polls/{idOrSlug}', [PollController::class, 'show']);
-$pollLeaderboardRoutes(null);
-
-Route::middleware('throttle:voting')->group(fn () => $pollBallotRoutes('/submit', null));
 
 $publicWidgetRoutes(null);

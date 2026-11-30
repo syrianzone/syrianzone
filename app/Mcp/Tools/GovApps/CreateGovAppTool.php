@@ -3,8 +3,10 @@
 namespace App\Mcp\Tools\GovApps;
 
 use App\Services\GovApps\GovAppPresenter;
+use App\Services\GovApps\GovAppRules;
 use App\Services\GovApps\GovAppService;
 use App\Support\Agents\AgentContext;
+use App\Support\Auth\Actor;
 use App\Support\Permissions\PermissionCatalogue;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
@@ -59,37 +61,18 @@ class CreateGovAppTool extends GovAppsTool
         ];
     }
 
+    protected function inputRules(Request $request): array
+    {
+        return GovAppRules::newApp();
+    }
+
     protected function run(Request $request, AgentContext $context): Response|ResponseFactory
     {
-        $validated = $request->validate([
-            'id' => 'required|string|max:128|alpha_dash',
-            'name' => 'required|string|max:255',
-            'name_ar' => 'required|string|max:255',
-            'description' => 'nullable|string',
-            'description_ar' => 'nullable|string',
-            'icon_url' => 'sometimes|nullable|url|max:2048',
-            'links' => 'nullable|array',
-            'links.*' => 'nullable|string|max:2048',
-            'official_entity_id' => 'nullable|string|max:128|exists:official_entities,id',
-            'overview_ar' => 'nullable|string|max:10000',
-            'features' => 'nullable|array|max:20',
-            'features.*' => 'nullable|string|max:500',
-            'requirements' => 'nullable|array|max:20',
-            'requirements.*' => 'nullable|string|max:500',
-            'faqs' => 'nullable|array|max:20',
-            'faqs.*.q' => 'required_with:faqs|string|max:500',
-            'faqs.*.a' => 'required_with:faqs|string|max:2000',
-            'notice' => 'sometimes|nullable|array',
-            'notice.tone' => 'nullable|string|in:destructive,warning,info',
-            'notice.title' => 'nullable|string|max:255',
-            'notice.body' => 'nullable|string|max:2000',
-            'notice.expires_at' => 'nullable|date',
-            'verified_at' => 'nullable|date',
-            'is_active' => 'boolean',
-        ]);
+        $validated = $this->validated($request);
 
-        return $this->attempt(function () use ($validated) {
+        return $this->attempt(function () use ($validated, $context) {
             $app = app(GovAppService::class)->create(
+                Actor::fromAgent($context),
                 $validated,
                 $validated['links'] ?? [],
             );

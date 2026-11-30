@@ -4,9 +4,11 @@ namespace App\Mcp\Tools\Phonebook;
 
 use App\Exceptions\Directories\DirectoryActionException;
 use App\Mcp\Tools\AuditedTool;
-use App\Models\PhonebookEntry;
 use App\Services\Phonebook\PhonebookDirectoryService;
+use App\Services\Phonebook\PhonebookPresenter;
+use App\Services\Phonebook\PhonebookRules;
 use App\Support\Agents\AgentContext;
+use App\Support\Auth\Actor;
 use App\Support\Permissions\PermissionCatalogue;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
@@ -58,18 +60,14 @@ class UpdatePhonebookEntryTool extends AuditedTool
         ];
     }
 
+    protected function inputRules(Request $request): array
+    {
+        return PhonebookRules::entryChanges();
+    }
+
     protected function run(Request $request, AgentContext $context): Response|ResponseFactory
     {
-        $validated = $request->validate([
-            'id' => 'required|string|max:128',
-            'category_id' => 'sometimes|string|max:64|exists:phonebook_categories,id',
-            'name_ar' => 'sometimes|string|max:255',
-            'name_en' => 'sometimes|nullable|string|max:255',
-            'number' => 'sometimes|string|max:64',
-            'is_whatsapp' => 'sometimes|boolean',
-            'source_url' => 'sometimes|nullable|url|max:500',
-            'is_active' => 'sometimes|boolean',
-        ]);
+        $validated = $this->validated($request);
 
         $id = $validated['id'];
         $attributes = collect($validated)->except('id')->all();
@@ -78,39 +76,16 @@ class UpdatePhonebookEntryTool extends AuditedTool
             return Response::error('Provide at least one field to update.');
         }
 
-        if (array_key_exists('is_active', $attributes)) {
-            $context->authorize(PermissionCatalogue::PHONEBOOK_TOGGLE);
-        }
-
         try {
-            $entry = app(PhonebookDirectoryService::class)->updateEntry($id, $attributes);
+            $entry = app(PhonebookDirectoryService::class)->updateEntry(Actor::fromAgent($context), $id, $attributes);
             $entry->load('category');
 
             return Response::structured([
                 'updated' => true,
-                'entry' => $this->present($entry),
+                'entry' => app(PhonebookPresenter::class)->entry($entry),
             ]);
         } catch (DirectoryActionException $e) {
             return Response::error($e->getMessage().' Call list-phonebook-entries to see valid ids.');
         }
-    }
-
-    /**
-     * @return array<string, mixed>
-     */
-    private function present(PhonebookEntry $entry): array
-    {
-        return [
-            'id' => $entry->id,
-            'category_id' => $entry->category_id,
-            'category_label_ar' => $entry->category?->label_ar,
-            'name_ar' => $entry->name_ar,
-            'name_en' => $entry->name_en,
-            'number' => $entry->number,
-            'is_whatsapp' => (bool) $entry->is_whatsapp,
-            'source_url' => $entry->source_url,
-            'order_column' => (int) $entry->order_column,
-            'is_active' => (bool) $entry->is_active,
-        ];
     }
 }

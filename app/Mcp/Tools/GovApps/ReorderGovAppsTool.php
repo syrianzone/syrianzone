@@ -2,8 +2,10 @@
 
 namespace App\Mcp\Tools\GovApps;
 
+use App\Services\GovApps\GovAppRules;
 use App\Services\GovApps\GovAppService;
 use App\Support\Agents\AgentContext;
+use App\Support\Auth\Actor;
 use App\Support\Permissions\PermissionCatalogue;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
@@ -41,40 +43,22 @@ class ReorderGovAppsTool extends GovAppsTool
         ];
     }
 
+    protected function inputRules(Request $request): array
+    {
+        return GovAppRules::reorder();
+    }
+
     protected function run(Request $request, AgentContext $context): Response|ResponseFactory
     {
-        $validated = $request->validate([
-            'orders' => 'required|array',
-            'orders.*.id' => 'required|string|max:128',
-            'orders.*.order_column' => 'required|integer',
+        // An unknown id is refused by the rules (`exists`), so a bad id is a
+        // validation error the agent can fix, not a silent no-op update.
+        $validated = $this->validated($request);
+
+        $written = app(GovAppService::class)->reorder(Actor::fromAgent($context), $validated['orders']);
+
+        return Response::structured([
+            'reordered' => true,
+            'apps_updated' => $written,
         ]);
-
-        $ids = array_column($validated['orders'], 'id');
-
-        return $this->attempt(function () use ($validated, $ids) {
-            $service = app(GovAppService::class);
-
-            // Checked here rather than in the service so a bad id is a
-            // correctable validation error, not a silent no-op that reports
-            // success.
-            $missing = array_values(array_diff(
-                $ids,
-                $service->apps()->pluck('id')->all(),
-            ));
-
-            if ($missing !== []) {
-                return Response::error(sprintf(
-                    'No app exists with id: %s. Call list-gov-apps for the valid ids.',
-                    implode(', ', $missing)
-                ));
-            }
-
-            $written = $service->reorder($validated['orders']);
-
-            return Response::structured([
-                'reordered' => true,
-                'apps_updated' => $written,
-            ]);
-        });
     }
 }

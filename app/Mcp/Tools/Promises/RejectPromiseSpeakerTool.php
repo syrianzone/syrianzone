@@ -3,6 +3,7 @@
 namespace App\Mcp\Tools\Promises;
 
 use App\Services\Promises\PromiseModerationService;
+use App\Services\Promises\PromisePresenter;
 use App\Services\Promises\PromiseRules;
 use App\Services\Promises\PromiseSpeakerService;
 use App\Support\Agents\AgentContext;
@@ -32,6 +33,8 @@ class RejectPromiseSpeakerTool extends PromisesTool
 {
     protected array $permissions = [PermissionCatalogue::PROMISES_REVIEW];
 
+    protected bool $formMessages = true;
+
     public function schema(JsonSchema $schema): array
     {
         return [
@@ -50,10 +53,14 @@ class RejectPromiseSpeakerTool extends PromisesTool
         return 'Call get-promise-review-queue to find pending people.';
     }
 
+    protected function inputRules(Request $request): array
+    {
+        return app(PromiseRules::class)->speakerRejection();
+    }
+
     protected function run(Request $request, AgentContext $context): Response|ResponseFactory
     {
-        $rules = app(PromiseRules::class);
-        $validated = $request->validate(['speaker_id' => 'required|string', ...$rules->reason()], $rules->messages());
+        $validated = $this->validated($request);
         $actor = Actor::fromAgent($context);
 
         return $this->attempt(function () use ($validated, $actor) {
@@ -65,7 +72,7 @@ class RejectPromiseSpeakerTool extends PromisesTool
 
             return Response::structured([
                 'rejected' => true,
-                'speaker' => $speaker->loadCount('promises')->toAdminPayload(),
+                'speaker' => app(PromisePresenter::class)->adminSpeaker($speaker),
             ]);
         });
     }

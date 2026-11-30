@@ -158,7 +158,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -363,7 +363,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -431,7 +431,7 @@
                 },
                 "security": [
                     {
-                        "bearer": []
+                        "session": []
                     }
                 ]
             }
@@ -50395,6 +50395,12 @@
                 "type": "http",
                 "description": "A Sanctum personal access token, sent as `Authorization: Bearer <token>`. The web app authenticates the same routes with its session cookie instead.",
                 "scheme": "bearer"
+            },
+            "session": {
+                "type": "apiKey",
+                "description": "The web app's signed-in browser session (with its XSRF-TOKEN cookie echoed as `X-XSRF-TOKEN`). Routes that accept only this refuse every Bearer token.",
+                "in": "cookie",
+                "name": "syrian_zone_session"
             }
         },
         "schemas": {

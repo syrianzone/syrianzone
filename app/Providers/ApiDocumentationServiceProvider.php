@@ -50,6 +50,9 @@ final class ApiDocumentationServiceProvider extends ServiceProvider
     /** The security scheme name for a Sanctum Bearer token. */
     public const BEARER = 'bearer';
 
+    /** The security scheme name for the web app's session cookie. */
+    public const SESSION = 'session';
+
     public function boot(): void
     {
         if (! class_exists(Scramble::class)) {
@@ -73,6 +76,12 @@ final class ApiDocumentationServiceProvider extends ServiceProvider
                         ->as(self::BEARER)
                         ->setDescription('A Sanctum personal access token, sent as `Authorization: Bearer <token>`. The web app authenticates the same routes with its session cookie instead.'),
                 );
+                $openApi->components->addSecurityScheme(
+                    self::SESSION,
+                    SecurityScheme::apiKey('cookie', (string) config('session.cookie'))
+                        ->as(self::SESSION)
+                        ->setDescription('The web app\'s signed-in browser session (with its XSRF-TOKEN cookie echoed as `X-XSRF-TOKEN`). Routes that accept only this refuse every Bearer token.'),
+                );
             })
             // Only routes behind auth:sanctum require a token; every other
             // operation stays open (no security requirement), including the
@@ -80,7 +89,18 @@ final class ApiDocumentationServiceProvider extends ServiceProvider
             ->withRuleTransformers(RequiredWithoutRule::class)
             ->withOperationTransformers(new GeoJsonCoordinates)
             ->withOperationTransformers(function (Operation $operation, RouteInfo $routeInfo): void {
-                if (in_array('auth:sanctum', $routeInfo->route->gatherMiddleware(), true)) {
+                $middleware = $routeInfo->route->gatherMiddleware();
+
+                // Agent-token management refuses every Bearer token (an
+                // agent's or a mobile app's), so no token can mint another:
+                // it is a browser-session action only.
+                if (in_array('agent_tokens', $middleware, true)) {
+                    $operation->addSecurity(new SecurityRequirement([self::SESSION => []]));
+
+                    return;
+                }
+
+                if (in_array('auth:sanctum', $middleware, true)) {
                     $operation->addSecurity(new SecurityRequirement([self::BEARER => []]));
                 }
             });

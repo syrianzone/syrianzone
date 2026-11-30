@@ -2,7 +2,8 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Board;
+use App\Services\Account\AccountRules;
+use App\Services\Account\Boards;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 
@@ -17,9 +18,9 @@ class BoardController extends Controller
     return Inertia::render('Board/Index');
   }
 
-  public function show(Request $request)
+  public function show(Request $request, Boards $boards)
   {
-    $board = Board::where('user_id', $request->user()->id)->first();
+    $board = $boards->forUser($request->user()->id);
 
     return response()->json([
       'document' => $board?->apiDocument(),
@@ -27,7 +28,7 @@ class BoardController extends Controller
     ]);
   }
 
-  public function update(Request $request)
+  public function update(Request $request, Boards $boards)
   {
     // Cheap guard before validation: `c` is an open bag holding user text, so
     // cap the payload by bytes rather than trying to bound every field.
@@ -35,33 +36,9 @@ class BoardController extends Controller
       return response()->json(['message' => 'حجم اللوحة كبير جداً'], 422);
     }
 
-    $request->validate([
-      'document' => 'required|array',
-      'document.v' => 'required|integer|min:1|max:1',
-      'document.activeId' => 'required|string|max:40',
-      'document.updatedAt' => 'required|string|max:40',
-      'document.dashboards' => 'required|array|min:1|max:10',
-      'document.dashboards.*.id' => 'required|string|max:40',
-      'document.dashboards.*.name' => 'required|string|max:40',
-      'document.dashboards.*.widgets' => 'present|array|max:40',
-      'document.dashboards.*.widgets.*.i' => 'required|string|max:40',
-      'document.dashboards.*.widgets.*.d' => 'required|string|max:40',
-      'document.dashboards.*.widgets.*.w' => 'required|integer|min:1|max:12',
-      'document.dashboards.*.widgets.*.h' => 'required|integer|min:1|max:8',
-      'document.dashboards.*.widgets.*.c' => 'present|array',
-    ], [
-      'document.required' => 'اللوحة مطلوبة',
-      'document.v.max' => 'إصدار اللوحة غير مدعوم',
-      'document.dashboards.max' => 'الحد الأقصى 10 لوحات',
-      'document.dashboards.*.widgets.max' => 'الحد الأقصى 40 ويدجت في اللوحة',
-      'document.dashboards.*.widgets.*.w.max' => 'عرض الويدجت غير صالح',
-      'document.dashboards.*.widgets.*.h.max' => 'ارتفاع الويدجت غير صالح',
-    ]);
+    $request->validate(AccountRules::board(), AccountRules::boardMessages());
 
-    $board = Board::updateOrCreate(
-      ['user_id' => $request->user()->id],
-      ['version' => 1, 'document' => $request->input('document')],
-    );
+    $board = $boards->save($request->user()->id, $request->input('document'));
 
     return response()->json(['updated_at' => $board->updated_at->toIso8601String()]);
   }

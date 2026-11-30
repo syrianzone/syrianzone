@@ -27,6 +27,19 @@ class PollDirectory
     }
 
     /**
+     * Every poll with its `candidates_count`, for the management lists.
+     * `$latest` orders newest first; otherwise in table order.
+     *
+     * @return Collection<int, Poll>
+     */
+    public function withCandidateCounts(bool $latest = false): Collection
+    {
+        $query = Poll::withCount('candidates');
+
+        return ($latest ? $query->latest() : $query)->get();
+    }
+
+    /**
      * The running polls, oldest first, with only the given columns.
      *
      * @param  list<string>  $columns

@@ -3,6 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Services\Users\ApiTokens;
+use App\Services\Users\UserAdminService;
+use App\Services\Users\UserRules;
 use App\Support\Agents\ApiTokenIssuer;
 use App\Support\Agents\InvalidTokenAbilities;
 use App\Support\Agents\TokenAbilities;
@@ -10,7 +13,6 @@ use App\Support\Agents\TokenIssuer;
 use App\Support\Permissions\PermissionCatalogue;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
-use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Laravel\Sanctum\PersonalAccessToken;
 
@@ -34,6 +36,10 @@ use Laravel\Sanctum\PersonalAccessToken;
  */
 class ApiTokenAdminController extends Controller
 {
+    public function __construct(
+        private readonly ApiTokens $tokens,
+    ) {}
+
     public function renderIndex(Request $request)
     {
         $actor = $request->user();
@@ -72,19 +78,11 @@ class ApiTokenAdminController extends Controller
      * be re-derived: only its hash is stored, so a redirect-and-reload would
      * lose it. The page shows it in a copyable block and never asks again.
      */
-    public function store(Request $request)
+    public function store(Request $request, UserAdminService $users)
     {
         $actor = $request->user();
 
-        $validated = $request->validate([
-            // A self-service user can only mint for themselves, so the owner
-            // defaults to them and any other id is refused below.
-            'user_id' => [$actor->isSuperAdmin() ? 'required' : 'nullable', 'integer', Rule::exists('users', 'id')],
-            'name' => 'required|string|max:255',
-            'ttl' => ['required', Rule::in(array_keys(TokenIssuer::TTL_OPTIONS))],
-            'permissions' => ['required', 'array', 'min:1'],
-            'permissions.*' => [Rule::in(PermissionCatalogue::all())],
-        ]);
+        $validated = $request->validate(UserRules::token());
 
         if (! $actor->isSuperAdmin()
             && isset($validated['user_id'])
@@ -93,7 +91,7 @@ class ApiTokenAdminController extends Controller
         }
 
         $owner = $actor->isSuperAdmin()
-            ? User::findOrFail($validated['user_id'])
+            ? $users->findOrFail($validated['user_id'])
             : $actor;
 
         try {
@@ -135,11 +133,8 @@ class ApiTokenAdminController extends Controller
     {
         $actor = $request->user();
 
-        $token = PersonalAccessToken::query()
-            ->where('tokenable_type', User::class)
-            // Someone else's token is a 404, not a 403, so ids cannot be probed.
-            ->when(! $actor->isSuperAdmin(), fn ($q) => $q->where('tokenable_id', $actor->id))
-            ->findOrFail($id);
+        // Someone else's token is a 404, not a 403, so ids cannot be probed.
+        $token = $this->tokens->findManageableOrFail($actor, $id);
 
         // This page manages agent tokens. A mobile app session is not listed
         // here, so it is not revocable from here either (except by superadmins).
@@ -157,9 +152,9 @@ class ApiTokenAdminController extends Controller
      * Revoke every token belonging to one user. The right move on a suspected
      * leak, since a leaked token is usually not the only one.
      */
-    public function revokeAllForUser(int $userId)
+    public function revokeAllForUser(int $userId, UserAdminService $users)
     {
-        $user = User::findOrFail($userId);
+        $user = $users->findOrFail($userId);
 
         $count = app(TokenIssuer::class)->revokeAllFor($user);
 
@@ -171,14 +166,7 @@ class ApiTokenAdminController extends Controller
      */
     private function listTokens(?User $owner = null)
     {
-        return PersonalAccessToken::query()
-            ->where('tokenable_type', User::class)
-            ->when($owner, fn ($q) => $q->where('tokenable_id', $owner->id))
-            ->with('tokenable:id,name,role,is_banned')
-            ->latest('id')
-            ->limit(200)
-            ->get()
-            ->reject(fn (PersonalAccessToken $token) => TokenAbilities::isMobileToken($token))
+        return $this->tokens->list($owner)
             ->map(fn (PersonalAccessToken $token) => [
                 'id' => $token->id,
                 'name' => $token->name,

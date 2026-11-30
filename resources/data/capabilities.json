@@ -1,4 +1,7 @@
 {
+    "abroad.create": true,
+    "abroad.edit": true,
+    "abroad.toggle": true,
     "assets.manage": true,
     "civic.crossings": true,
     "civic.house": true,

@@ -50,6 +50,12 @@ final class PermissionCatalogue
 
     public const GOVAPPS_REORDER = 'govapps.reorder';
 
+    public const ABROAD_CREATE = 'abroad.create';
+
+    public const ABROAD_EDIT = 'abroad.edit';
+
+    public const ABROAD_TOGGLE = 'abroad.toggle';
+
     public const TRANSIT_REVIEW_DRAFTS = 'transit.review_drafts';
 
     public const TRANSIT_APPROVE = 'transit.approve';
@@ -165,6 +171,11 @@ final class PermissionCatalogue
                 self::GOVAPPS_DELETE => 'حذف التطبيقات',
                 self::GOVAPPS_REORDER => 'السحب والإفلات للترتيب',
             ],
+            'abroad' => [
+                self::ABROAD_CREATE => 'إضافة مصادر دليل السوريين في الخارج',
+                self::ABROAD_EDIT => 'تعديل المصادر وتأكيد التحقق منها ومراجعة الاقتراحات',
+                self::ABROAD_TOGGLE => 'إظهار المصادر وإخفاؤها',
+            ],
             'transit' => [
                 self::TRANSIT_REVIEW_DRAFTS => 'مراجعة المسارات المقترحة',
                 self::TRANSIT_APPROVE => 'الموافقة على المسارات ونشرها',
@@ -248,6 +259,7 @@ final class PermissionCatalogue
         return [
             'syofficial' => ['label' => 'الحسابات الرسمية', 'icon' => 'syofficial'],
             'govapps' => ['label' => 'التطبيقات الحكومية', 'icon' => 'govapps'],
+            'abroad' => ['label' => 'السوريون في الخارج', 'icon' => 'abroad'],
             'transit' => ['label' => 'ترانزيت', 'icon' => 'transit'],
             'places' => ['label' => 'مشوار', 'icon' => 'places'],
             'phonebook' => ['label' => 'دليل الهاتف', 'icon' => 'phonebook'],

@@ -122,6 +122,23 @@ const MODULE_COPY: Record<SuggestionModule, ModuleCopy> = {
         detailsPlaceholderEdit: 'وضّح الرقم الجديد أو سبب التعديل (رقم مغلق، تغيّر التحويلة...)...',
         sourceLabel: 'رابط المصدر الرسمي للرقم (اختياري)',
     },
+    abroad: {
+        dialogTitleAdd: 'إضافة مصدر أو اقتراح تعديل',
+        dialogTitleEdit: 'اقتراح تعديل على مصدر في الدليل',
+        dialogDescription:
+            'اقترح جهة حكومية أو بعثة أو منظمة مسجّلة تخدم السوريين في الخارج، أو أبلغ عن رابط معطّل أو تغيير في بيانات مصدر موجود.',
+        addTabLabel: 'إضافة مصدر جديد',
+        editTabLabel: 'تعديل مصدر موجود',
+        addTitleLabel: 'اسم الجهة أو المصدر',
+        addTitlePlaceholder: 'مثال: مفوضية اللاجئين في تركيا أو بوابة الخدمات الحكومية',
+        editTitleLabel: 'ملخص التعديل المقترح (اختياري)',
+        editTitlePlaceholder: 'مثال: تحديث الرابط الرسمي أو إضافة حساب موثّق',
+        targetPickerLabel: 'اختر المصدر المراد تعديله (اختياري)',
+        targetSearchPlaceholder: 'ابحث باسم المصدر...',
+        detailsPlaceholderAdd: 'اذكر الخدمات التي تقدّمها الجهة، واللغات المتاحة، وأي ملاحظات مفيدة...',
+        detailsPlaceholderEdit: 'وضّح الرابط الجديد أو الرابط المعطّل أو التصحيح المطلوب...',
+        sourceLabel: 'رابط مصدر يثبت صحة الجهة أو التعديل (اختياري)',
+    },
 };
 
 export interface DirectorySuggestionDialogProps {
@@ -132,6 +149,7 @@ export interface DirectorySuggestionDialogProps {
     fixedTarget?: SuggestionTargetOption | null;
     targets?: readonly SuggestionTargetOption[];
     categories?: readonly SuggestionCategoryOption[];
+    defaultCategoryId?: string;
 }
 
 export default function DirectorySuggestionDialog({
@@ -142,6 +160,7 @@ export default function DirectorySuggestionDialog({
     fixedTarget = null,
     targets = [],
     categories = [],
+    defaultCategoryId = '',
 }: DirectorySuggestionDialogProps) {
     const page = usePage<{ auth?: { user?: { id: number; name?: string } | null } }>();
     const user = page.props.auth?.user ?? null;
@@ -166,6 +185,8 @@ export default function DirectorySuggestionDialog({
     const [appleUrl, setAppleUrl] = useState('');
     const [phoneNumber, setPhoneNumber] = useState('');
     const [isWhatsapp, setIsWhatsapp] = useState(false);
+    const [abroadUrl, setAbroadUrl] = useState('');
+    const [abroadPublisher, setAbroadPublisher] = useState('');
 
     const [errors, setErrors] = useState<Record<string, string>>({});
     const [saving, setSaving] = useState(false);
@@ -189,7 +210,7 @@ export default function DirectorySuggestionDialog({
         setRoleTitleAr('');
         setInstitutionNameAr('');
         setDecreeRef('');
-        setCategoryId('');
+        setCategoryId(defaultCategoryId);
         setNameEn('');
         setAccountUrl('');
         setOfficialUrl('');
@@ -197,6 +218,8 @@ export default function DirectorySuggestionDialog({
         setAppleUrl('');
         setPhoneNumber('');
         setIsWhatsapp(false);
+        setAbroadUrl('');
+        setAbroadPublisher('');
         setErrors({});
         setSubmittedMessage(null);
     };
@@ -204,7 +227,7 @@ export default function DirectorySuggestionDialog({
     useEffect(() => {
         if (!open) return;
         resetFields(fixedTarget ? 'edit' : defaultKind, fixedTarget?.id ?? '');
-    }, [open, fixedTarget, defaultKind]);
+    }, [open, fixedTarget, defaultKind, defaultCategoryId]);
 
     useEffect(() => {
         if (submittedMessage) {
@@ -265,6 +288,13 @@ export default function DirectorySuggestionDialog({
                 official_url: officialUrl.trim() || undefined,
                 android_url: androidUrl.trim() || undefined,
                 apple_url: appleUrl.trim() || undefined,
+            };
+        }
+        if (module === 'abroad') {
+            return {
+                country: categoryId || undefined,
+                url: abroadUrl.trim() || undefined,
+                publisher: abroadPublisher.trim() || undefined,
             };
         }
         return {
@@ -739,6 +769,55 @@ export default function DirectorySuggestionDialog({
                                         id="sg-whatsapp"
                                         checked={isWhatsapp}
                                         onCheckedChange={setIsWhatsapp}
+                                    />
+                                </div>
+                            </div>
+                        )}
+
+                        {module === 'abroad' && (
+                            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                                {categories.length > 0 && (
+                                    <div className="space-y-1.5">
+                                        <Label htmlFor="sg-abroad-country">البلد (اختياري)</Label>
+                                        <Select value={categoryId} onValueChange={setCategoryId}>
+                                            <SelectTrigger id="sg-abroad-country">
+                                                <SelectValue placeholder="اختر البلد" />
+                                            </SelectTrigger>
+                                            <SelectContent>
+                                                {categories.map((cat) => (
+                                                    <SelectItem key={cat.id} value={cat.id}>
+                                                        {cat.label}
+                                                    </SelectItem>
+                                                ))}
+                                            </SelectContent>
+                                        </Select>
+                                    </div>
+                                )}
+                                <div className="space-y-1.5">
+                                    <Label htmlFor="sg-abroad-publisher">الجهة الناشرة (اختياري)</Label>
+                                    <Input
+                                        id="sg-abroad-publisher"
+                                        placeholder="مثال: وزارة الداخلية أو UNHCR"
+                                        value={abroadPublisher}
+                                        onChange={(e) => setAbroadPublisher(e.target.value)}
+                                        maxLength={200}
+                                    />
+                                </div>
+                                <div className="space-y-1.5 sm:col-span-2">
+                                    <Label htmlFor="sg-abroad-url">رابط الموقع الرسمي (اختياري)</Label>
+                                    <Input
+                                        id="sg-abroad-url"
+                                        type="url"
+                                        dir="ltr"
+                                        inputMode="url"
+                                        placeholder="https://"
+                                        value={abroadUrl}
+                                        onChange={(e) => setAbroadUrl(e.target.value)}
+                                        {...fieldA11y('sg-abroad-url-error', errors['payload.url'])}
+                                    />
+                                    <FieldError
+                                        id="sg-abroad-url-error"
+                                        message={errors['payload.url']}
                                     />
                                 </div>
                             </div>

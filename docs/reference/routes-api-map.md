@@ -327,6 +327,14 @@ Request and response shapes live in [api.md](api.md) and the generated [openapi.
 | GET | `/api/v1/wildlife/{slug}` | `api.v1.wildlife.show` | WildlifeApiController@show | `throttle:public-api` |
 | GET | `/api/v1/wildlife` | `api.v1.wildlife.index` | WildlifeApiController@index | `throttle:public-api` |
 
+## Admin API: /api/v1/admin/abroad
+
+| Method | Path | Name | Handler | Guards |
+|---|---|---|---|---|
+| GET | `/api/v1/admin/abroad/suggestions` | `api.v1.admin.abroad.suggestions.index` | DirectorySuggestionAdminController@index | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `abroad_admin`, `abroad_admin:any` |
+| POST | `/api/v1/admin/abroad/suggestions/{id}/accept` | `api.v1.admin.abroad.suggestions.accept` | DirectorySuggestionAdminController@accept | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `abroad_admin`, `abroad_admin:abroad.edit` |
+| POST | `/api/v1/admin/abroad/suggestions/{id}/dismiss` | `api.v1.admin.abroad.suggestions.dismiss` | DirectorySuggestionAdminController@dismiss | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `abroad_admin`, `abroad_admin:abroad.edit` |
+
 ## Admin API: /api/v1/admin/api-tokens
 
 | Method | Path | Name | Handler | Guards |
@@ -607,6 +615,7 @@ Request and response shapes live in [api.md](api.md) and the generated [openapi.
 
 | Method | Path | Name | Handler | Guards |
 |---|---|---|---|---|
+| GET | `/admin/abroad` |  | AbroadAdminController@renderIndex | `auth:web,sanctum`, `abroad_admin`, `abroad_admin:any` |
 | GET | `/admin/api-tokens` |  | ApiTokenAdminController@renderIndex | `auth:web,sanctum`, `agent_tokens` |
 | GET | `/admin/assets` |  | AssetUploadController@index | `auth:web,sanctum`, `assets_admin`, `assets_admin:assets.manage` |
 | GET | `/admin/compass/figures` |  | CompassAdminController@renderFigures | `auth:web,sanctum`, `compass_admin`, `compass_admin:compass.figures` |

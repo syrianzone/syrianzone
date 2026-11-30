@@ -55,7 +55,7 @@ SAMPLE_DETAIL_ROUTES = [
     "/abroad/netherlands",
 ]
 ADMIN_ROUTES = [
-    "/dashboard", "/admin/govapps", "/admin/phonebook", "/admin/syofficial",
+    "/dashboard", "/admin/govapps", "/admin/phonebook", "/admin/syofficial", "/admin/abroad",
     "/admin/guesswho", "/admin/assets", "/admin/navigation", "/admin/places",
     "/admin/site-popup", "/admin/api-tokens", "/admin/transit", "/transit/admin",
     "/admin/compass", "/admin/compass/figures", "/admin/compass/personas",

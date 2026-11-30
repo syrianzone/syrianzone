@@ -1,5 +1,5 @@
 import { Link } from '@inertiajs/react';
-import { BookOpen, ExternalLink, Info, ShieldCheck } from 'lucide-react';
+import { BookOpen, ExternalLink, Info, PencilLine, ShieldCheck } from 'lucide-react';
 import { Badge } from '@/Components/ui/badge';
 import { Button } from '@/Components/ui/button';
 import { abroadKind, abroadLanguageLabel, abroadTopicLabel, abroadVerifiedViaLabel } from '@/Domain/abroad/vocabulary';
@@ -29,10 +29,12 @@ function hostOf(url: string): string {
 export function ResourceCard({
     resource,
     headingLevel = 'h3',
+    onSuggestEdit,
 }: {
     resource: AbroadResource;
     /** One level below the section the card sits in. */
     headingLevel?: 'h3' | 'h4';
+    onSuggestEdit?: (resource: AbroadResource) => void;
 }) {
     const Heading = headingLevel;
     const kind = abroadKind(resource.kind);
@@ -138,6 +140,20 @@ export function ResourceCard({
                                     <span className="sr-only"> في المساحة السورية</span>
                                 </span>
                             </Link>
+                        </Button>
+                    )}
+                    {onSuggestEdit && (
+                        <Button
+                            type="button"
+                            size="sm"
+                            variant="ghost"
+                            className="ms-auto h-9 px-2.5 text-muted-foreground hover:text-foreground"
+                            onClick={() => onSuggestEdit(resource)}
+                            aria-label={`اقتراح تعديل — ${resource.name_ar}`}
+                            title="اقتراح تعديل"
+                        >
+                            <PencilLine className="size-4" aria-hidden="true" />
+                            <span className="sr-only sm:not-sr-only">اقتراح تعديل</span>
                         </Button>
                     )}
                 </div>

@@ -1,5 +1,7 @@
 <?php
 
+use App\Models\AbroadCountry;
+use App\Models\AbroadResource;
 use App\Models\DirectorySuggestion;
 use App\Models\GovApp;
 use App\Models\GovtOfficial;
@@ -305,4 +307,125 @@ test('module admin review endpoints enforce capabilities, isolate modules, and p
         ->postJson("/api/v1/admin/phonebook/suggestions/{$phonebookSuggestion->id}/accept")
         ->assertOk()
         ->assertJsonPath('data.status', 'accepted');
+});
+
+test('abroad suggestions support add and edit with slug target resolution, admin review, and inbox visibility', function () {
+    $user = User::factory()->create();
+
+    $country = AbroadCountry::create([
+        'slug' => 'turkey',
+        'iso2' => 'TR',
+        'name_ar' => 'تركيا',
+        'name_en' => 'Turkey',
+        'sort_order' => 1,
+        'is_active' => true,
+    ]);
+
+    $resource = AbroadResource::create([
+        'slug' => 'tr-goc-idare',
+        'abroad_country_id' => $country->id,
+        'kind' => 'host_gov',
+        'name_ar' => 'رئاسة إدارة الهجرة التركية',
+        'name_original' => 'Göç İdaresi Başkanlığı',
+        'name_original_lang' => 'tr',
+        'publisher' => 'وزارة الداخلية التركية',
+        'url' => 'https://www.goc.gov.tr',
+        'languages' => ['tr', 'ar'],
+        'topics' => ['residency'],
+        'description_ar' => 'الموقع الرسمي لإدارة الهجرة في تركيا.',
+        'channels' => [],
+        'sensitive' => false,
+        'source_url' => 'https://www.goc.gov.tr',
+        'verified_at' => '2026-11-01',
+        'verified_via' => 'official_site',
+        'sort_order' => 1,
+        'is_active' => true,
+    ]);
+
+    // Add suggestion with country, url, publisher
+    $this->actingAs($user)
+        ->postJson('/api/v1/suggestions/abroad', [
+            'kind' => 'add',
+            'title' => 'منظمة دعم قانوني في إسطنبول',
+            'details' => 'تقدّم استشارات قانونية مجانية للسوريين في تركيا باللغة العربية.',
+            'source_url' => 'https://example.org/about',
+            'payload' => [
+                'country' => 'turkey',
+                'url' => 'https://example.org',
+                'publisher' => 'جمعية مسجّلة',
+                'ignored_key' => 'stripped',
+            ],
+        ])
+        ->assertCreated()
+        ->assertJsonStructure(['data' => ['id'], 'meta' => ['message']]);
+
+    $addSuggestion = DirectorySuggestion::forModule('abroad')->where('kind', 'add')->first();
+    expect($addSuggestion)->not->toBeNull()
+        ->and($addSuggestion->payload)->toBe([
+            'country' => 'turkey',
+            'url' => 'https://example.org',
+            'publisher' => 'جمعية مسجّلة',
+        ]);
+
+    // Edit suggestion resolves active resource by slug
+    $this->actingAs($user)
+        ->postJson('/api/v1/suggestions/abroad', [
+            'kind' => 'edit',
+            'target_id' => $resource->slug,
+            'details' => 'الرابط الرسمي تغيّر إلى صفحة جديدة للخدمات الإلكترونية.',
+            'payload' => [
+                'url' => 'https://e-ikamet.goc.gov.tr',
+            ],
+        ])
+        ->assertCreated();
+
+    $editSuggestion = DirectorySuggestion::forModule('abroad')->where('kind', 'edit')->first();
+    expect($editSuggestion)->not->toBeNull()
+        ->and($editSuggestion->target_id)->toBe('tr-goc-idare')
+        ->and($editSuggestion->target_label)->toBe('رئاسة إدارة الهجرة التركية')
+        ->and($editSuggestion->title)->toBe('رئاسة إدارة الهجرة التركية');
+
+    // Invalid target_id returns 422
+    $this->actingAs($user)
+        ->postJson('/api/v1/suggestions/abroad', [
+            'kind' => 'edit',
+            'target_id' => 'non-existent-slug',
+            'details' => 'محاولة تعديل مصدر غير موجود في الدليل.',
+        ])
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors(['target_id']);
+
+    // Abroad toggle-only staff can list suggestions and open /admin/abroad, but cannot accept/dismiss
+    $toggleOnly = User::factory()->create(['role' => 'user', 'permissions' => ['abroad.toggle']]);
+    $this->actingAs($toggleOnly)->get('/admin/abroad')->assertOk();
+    $this->actingAs($toggleOnly)
+        ->getJson('/api/v1/admin/abroad/suggestions?status=pending')
+        ->assertOk()
+        ->assertJsonCount(2, 'data')
+        ->assertJsonPath('meta.counts.pending', 2);
+    $this->actingAs($toggleOnly)
+        ->postJson("/api/v1/admin/abroad/suggestions/{$editSuggestion->id}/accept")
+        ->assertForbidden();
+
+    // Abroad editor sees the section in the incoming inbox and can accept/dismiss
+    $abroadEditor = User::factory()->create(['role' => 'user', 'permissions' => ['abroad.edit']]);
+    $this->actingAs($abroadEditor)
+        ->getJson('/api/v1/admin/suggestions/overview')
+        ->assertOk()
+        ->assertJsonPath('data.total_pending', 2)
+        ->assertJsonPath('data.sections.0.id', 'abroad')
+        ->assertJsonPath('data.sections.0.admin_url', '/admin/abroad');
+
+    $this->actingAs($abroadEditor)
+        ->postJson("/api/v1/admin/abroad/suggestions/{$editSuggestion->id}/accept", [
+            'resolution_note' => 'تم تحديث الرابط.',
+        ])
+        ->assertOk()
+        ->assertJsonPath('data.status', 'accepted')
+        ->assertJsonPath('data.target_edit_url', '/admin/abroad?edit=tr-goc-idare');
+
+    $this->actingAs($abroadEditor)
+        ->postJson("/api/v1/admin/abroad/suggestions/{$addSuggestion->id}/dismiss")
+        ->assertOk()
+        ->assertJsonPath('data.status', 'dismissed');
 });

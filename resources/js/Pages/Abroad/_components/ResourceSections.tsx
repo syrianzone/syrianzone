@@ -19,10 +19,12 @@ export function ResourceSections({
     resources,
     headingLevel = 'h2',
     emptyKind,
+    onSuggestEdit,
 }: {
     resources: AbroadResource[];
     headingLevel?: 'h2' | 'h3';
     emptyKind?: Partial<Record<string, ReactNode>>;
+    onSuggestEdit?: (resource: AbroadResource) => void;
 }) {
     const Heading = headingLevel;
 
@@ -53,6 +55,7 @@ export function ResourceSections({
                                         key={resource.slug}
                                         resource={resource}
                                         headingLevel={headingLevel === 'h2' ? 'h3' : 'h4'}
+                                        onSuggestEdit={onSuggestEdit}
                                     />
                                 ))}
                             </CardGrid>

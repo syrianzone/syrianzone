@@ -524,6 +524,21 @@ Route::prefix('v1/admin')
                 ->name('api.v1.admin.phonebook.suggestions.dismiss');
         });
 
+        Route::prefix('abroad')->middleware('abroad_admin')->group(function () {
+            Route::get('/suggestions', [DirectorySuggestionAdminController::class, 'index'])
+                ->defaults('module', 'abroad')
+                ->middleware('abroad_admin:any')
+                ->name('api.v1.admin.abroad.suggestions.index');
+            Route::post('/suggestions/{id}/accept', [DirectorySuggestionAdminController::class, 'accept'])
+                ->whereNumber('id')->defaults('module', 'abroad')
+                ->middleware('abroad_admin:abroad.edit')
+                ->name('api.v1.admin.abroad.suggestions.accept');
+            Route::post('/suggestions/{id}/dismiss', [DirectorySuggestionAdminController::class, 'dismiss'])
+                ->whereNumber('id')->defaults('module', 'abroad')
+                ->middleware('abroad_admin:abroad.edit')
+                ->name('api.v1.admin.abroad.suggestions.dismiss');
+        });
+
         Route::middleware('site_admin')->group(function () {
             Route::get('/site-popup', [SitePopupAdminController::class, 'show'])
                 ->middleware('site_admin:site.popup')

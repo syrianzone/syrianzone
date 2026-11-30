@@ -91,6 +91,8 @@ return Application::configure(basePath: dirname(__DIR__))
             // Gov Apps admin group. ModuleCapabilityGuard needs the alias so a
             // per-route capability can be passed through.
             'govapps_admin'   => \App\Http\Middleware\ModuleCapabilityGuard::class,
+            // Syrians-abroad directory: resources, link checks and suggestions.
+            'abroad_admin'    => \App\Http\Middleware\ModuleCapabilityGuard::class,
             // General user moderation (banning). Not a content module: this is
             // application-wide, so it is authorised by its own capability.
             'users_admin'     => \App\Http\Middleware\ModuleCapabilityGuard::class,

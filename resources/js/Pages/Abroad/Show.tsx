@@ -1,14 +1,19 @@
-import { useMemo, useState } from 'react';
+import React, { Suspense, useMemo, useState } from 'react';
 import { Link } from '@inertiajs/react';
+import { PencilLine } from 'lucide-react';
 import MainLayout from '@/Layouts/MainLayout';
 import { EmptyState, PageBody, PageHeader } from '@/Components/layout';
+import { Button } from '@/Components/ui/button';
 import { FilterChip } from '@/Components/ui/filter-chip';
 import { ABROAD_TOPICS } from '@/Domain/abroad/vocabulary';
+import type { SuggestionCategoryOption, SuggestionTargetOption } from '@/Domain/suggestions/types';
 import { formatGregorianSyrianShort } from '@/Lib/syrian-date';
 import { EditorialNote } from './_components/EditorialNote';
 import { ResourceSections } from './_components/ResourceSections';
 import { resourceCountLabel } from './_lib/plural';
 import type { AbroadCountry, AbroadResource } from './_lib/types';
+
+const DirectorySuggestionDialog = React.lazy(() => import('@/Domain/suggestions/DirectorySuggestionDialog'));
 
 interface AbroadShowProps {
     country: AbroadCountry;
@@ -28,6 +33,40 @@ export default function AbroadShow({
 }: AbroadShowProps) {
     const [topic, setTopic] = useState<string | null>(null);
     const [arabicOnly, setArabicOnly] = useState(false);
+    const [suggestionOpen, setSuggestionOpen] = useState(false);
+    const [suggestionTarget, setSuggestionTarget] = useState<SuggestionTargetOption | null>(null);
+
+    const suggestionTargets = useMemo<SuggestionTargetOption[]>(
+        () =>
+            resources.map((r) => ({
+                id: r.slug,
+                label: r.name_ar,
+                subtitle: r.publisher ?? r.name_original ?? null,
+            })),
+        [resources],
+    );
+
+    const suggestionCategories = useMemo<SuggestionCategoryOption[]>(
+        () => [
+            ...countries.map((c) => ({ id: c.slug, label: c.name_ar })),
+            { id: 'global', label: 'لكل السوريين في الخارج' },
+        ],
+        [countries],
+    );
+
+    const openSuggestGeneral = () => {
+        setSuggestionTarget(null);
+        setSuggestionOpen(true);
+    };
+
+    const openSuggestEdit = (resource: AbroadResource) => {
+        setSuggestionTarget({
+            id: resource.slug,
+            label: resource.name_ar,
+            subtitle: resource.publisher ?? resource.name_original ?? null,
+        });
+        setSuggestionOpen(true);
+    };
 
     // Only the topics this country's resources actually cover, in vocabulary order.
     const topics = useMemo(
@@ -77,6 +116,12 @@ export default function AbroadShow({
                     ]}
                     title={`السوريون في ${country.name_ar}`}
                     description={`البعثات السورية والجهات الحكومية ومنظمات المساعدة التي تخدم السوريين في ${country.name_ar}، مع تاريخ آخر تحقق من كل رابط.`}
+                    actions={
+                        <Button type="button" variant="outline" size="sm" onClick={openSuggestGeneral} className="gap-1.5">
+                            <PencilLine className="size-4" aria-hidden="true" />
+                            <span>اقتراح تعديل</span>
+                        </Button>
+                    }
                 />
 
                 <PageBody className="grid gap-8">
@@ -112,6 +157,7 @@ export default function AbroadShow({
                         <ResourceSections
                             resources={shown}
                             emptyKind={filtered ? undefined : { mission: noMission }}
+                            onSuggestEdit={openSuggestEdit}
                         />
                     )}
 
@@ -146,6 +192,21 @@ export default function AbroadShow({
                     <EditorialNote missionsSourceUrl={missionsSourceUrl} />
                 </PageBody>
             </div>
+
+            {suggestionOpen && (
+                <Suspense fallback={null}>
+                    <DirectorySuggestionDialog
+                        module="abroad"
+                        open={suggestionOpen}
+                        onOpenChange={setSuggestionOpen}
+                        defaultKind={suggestionTarget ? 'edit' : 'add'}
+                        fixedTarget={suggestionTarget}
+                        targets={suggestionTargets}
+                        categories={suggestionCategories}
+                        defaultCategoryId={country.slug}
+                    />
+                </Suspense>
+            )}
         </MainLayout>
     );
 }

@@ -711,6 +711,7 @@
      "syofficial.edit",
      "govapps.edit",
      "phonebook.edit",
+     "abroad.edit",
      "promises.review",
      "places.review",
      "places.approve",
@@ -779,6 +780,15 @@
    "group": "directories",
    "gate": {
     "module": "phonebook"
+   }
+  },
+  {
+   "id": "abroad",
+   "label": "السوريون في الخارج",
+   "href": "/admin/abroad",
+   "group": "directories",
+   "gate": {
+    "module": "abroad"
    }
   },
   {

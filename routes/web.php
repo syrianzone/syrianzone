@@ -469,6 +469,11 @@ Route::middleware('auth:web,sanctum')->group(function () {
             ->middleware('phonebook_admin:any');
     });
 
+    Route::middleware('abroad_admin')->group(function () {
+        Route::get('/admin/abroad', [\App\Http\Controllers\AbroadAdminController::class, 'renderIndex'])
+            ->middleware('abroad_admin:any');
+    });
+
     // 7. Compass Admin Panel: anonymised statistics + character roster.
     // Each route names its own capability; the read pages are not tagged `any`
     // so a future route has to declare what it needs.

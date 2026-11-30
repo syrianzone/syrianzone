@@ -218,7 +218,7 @@ export async function renderTierListFile(options: ExportTierDataOptions): Promis
     // preview: «المساحة السورية | تقييم: الوزراء». The logo is the site's own
     // artwork file for the colourway, so it cannot drift from the brand.
     const logoH = 40;
-    const logo = await loadImage(resolveUrl(tokens.isDark ? "/assets/logo-darkmode.svg" : "/assets/logo-lightmode.svg"));
+    const logo = await loadImage(resolveUrl(tokens.isDark ? "/assets/logo-darkmode-v2.svg" : "/assets/logo-lightmode-v2.svg"));
     let cursor = rightEdge;
     if (logo.width && logo.height) {
         const logoW = (logo.width / logo.height) * logoH;

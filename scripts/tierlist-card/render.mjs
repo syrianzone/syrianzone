@@ -125,7 +125,7 @@ function caption(top, bottom) {
 const ROOT = resolve(HERE, '..', '..')
 const TOKENS = JSON.parse(readFileSync(join(ROOT, 'resources', 'og', 'tokens.json'), 'utf8'))
 const FONT_WOFF2 = (relPath) => readFileSync(join(ROOT, 'public', 'fonts', relPath)).toString('base64')
-const LOGO = readFileSync(join(ROOT, 'public', 'assets', 'logo-darkmode.svg'), 'utf8')
+const LOGO = readFileSync(join(ROOT, 'public', 'assets', 'logo-darkmode-v2.svg'), 'utf8')
 
 function escapeHtml(text) {
   return String(text ?? '')

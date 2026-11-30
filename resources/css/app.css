@@ -285,8 +285,8 @@
     position: absolute;
     inset: 18%;
     background-color: hsl(var(--primary-foreground));
-    -webkit-mask: url('/assets/mark.svg') center / contain no-repeat;
-    mask: url('/assets/mark.svg') center / contain no-repeat;
+    -webkit-mask: url('/assets/mark-v2.svg') center / contain no-repeat;
+    mask: url('/assets/mark-v2.svg') center / contain no-repeat;
 }
 
 .sz-card__count {

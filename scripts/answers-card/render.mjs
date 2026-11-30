@@ -150,7 +150,7 @@ function caption(title, url) {
 const ROOT = resolve(HERE, '..', '..')
 const TOKENS = JSON.parse(readFileSync(join(ROOT, 'resources', 'og', 'tokens.json'), 'utf8'))
 const FONT_WOFF2 = (relPath) => readFileSync(join(ROOT, 'public', 'fonts', relPath)).toString('base64')
-const LOGO = readFileSync(join(ROOT, 'public', 'assets', 'logo-lightmode.svg'), 'utf8')
+const LOGO = readFileSync(join(ROOT, 'public', 'assets', 'logo-lightmode-v2.svg'), 'utf8')
 
 // The card shows the markdown source as plain text; strip the syntax that
 // reads as noise on an image. The full formatting lives behind the link.

@@ -14,6 +14,10 @@ const Toaster = (props: ToasterProps) => {
       theme={theme}
       richColors
       closeButton
+      // Lifted above the Quran mini player while it is docked on a phone
+      // (sonner's defaults are 24px, 16px on mobile, plus the safe area).
+      offset={{ bottom: 'calc(24px + var(--sz-mini-player-inset, 0px))' }}
+      mobileOffset={{ bottom: 'calc(16px + env(safe-area-inset-bottom, 0px) + var(--sz-mini-player-inset, 0px))' }}
       className="toaster group font-sans"
       toastOptions={{
         classNames: {

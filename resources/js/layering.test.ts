@@ -167,13 +167,15 @@ const SHARED_TO_DOMAIN_ALLOWED = [
   'Components/GlobalSearch.tsx -> Domain/quran/quran.ts',
   'Components/GlobalSearch.tsx -> Domain/transit/cities.ts',
   'Components/UnblockSyriaNotification.tsx -> Domain/settings/popup.ts',
-  // Exceptions. `MainLayout` mounts the sync and radio components the app shell
-  // owns, the onboarding tracker records a visit, the appearance menu writes the
-  // account setting, and the search box focuses the reader's current ayah.
+  // Exceptions. `MainLayout` mounts the sync component and the listening
+  // tracker, and `AppRoot` the Quran mini player (above the page, so it
+  // survives visits), that the app shell owns; the onboarding tracker records a
+  // visit, the appearance menu writes the account setting, and the search box
+  // focuses the reader's current ayah.
   'Components/AppearanceMenu.tsx -> Domain/settings/accountSettings.ts',
   'Components/GlobalSearch.tsx -> Domain/quran/targetAyah.ts',
-  'Layouts/MainLayout.tsx -> Domain/quran/RadioMiniPlayer.tsx',
   'Layouts/MainLayout.tsx -> Domain/quran/usageStore.ts',
+  'Providers/AppRoot.tsx -> Domain/quran/QuranMiniPlayerHost.tsx',
   'Layouts/MainLayout.tsx -> Domain/settings/SettingsSyncView.tsx',
 ];
 

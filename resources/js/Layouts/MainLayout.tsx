@@ -5,7 +5,7 @@ import RouteAnnouncer from '@/Components/RouteAnnouncer';
 import AnalyticsConsentBanner from '@/Components/AnalyticsConsentBanner';
 import SeoHead from '@/Components/SeoHead';
 import { Toaster } from '@/Components/ui/sonner';
-import { useIsRadioActive, useUsageTracker } from '@/Domain/quran/usageStore';
+import { useUsageTracker } from '@/Domain/quran/usageStore';
 import { focusInlineSearch, useAppShell } from '@/Lib/appShell';
 import { onConfirmRequested } from '@/Lib/confirm';
 
@@ -13,7 +13,6 @@ const loadCommandPalette = () => import('@/Components/GlobalCommandPalette');
 const GlobalCommandPalette = React.lazy(loadCommandPalette);
 const ConfirmHost = React.lazy(() => import('@/Components/ConfirmHost'));
 const SettingsSync = React.lazy(() => import('@/Domain/settings/SettingsSyncView'));
-const RadioMiniPlayer = React.lazy(() => import('@/Domain/quran/RadioMiniPlayer'));
 
 /** Warm the command palette chunk on hover/focus of a search trigger. */
 export function prefetchCommandPalette(): void {
@@ -46,25 +45,6 @@ function AuthOnlySettingsSync() {
     return (
         <Suspense fallback={null}>
             <SettingsSync />
-        </Suspense>
-    );
-}
-
-/**
- * Mounts RadioMiniPlayer lazily only once continuous Quran radio is active
- * (whether started on /muslim/radio or via the Board widget). Because the
- * player store lives outside React, it survives Inertia page transitions so
- * floating controls stay mounted on every route while preserving SSR parity
- * and idle first-load bundle splitting.
- */
-function DeferredRadioMiniPlayer() {
-    const radioActive = useIsRadioActive();
-
-    if (!radioActive) return null;
-
-    return (
-        <Suspense fallback={null}>
-            <RadioMiniPlayer />
         </Suspense>
     );
 }
@@ -129,7 +109,6 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
             </ConditionalLayout>
             <AuthOnlySettingsSync />
             <DeferredCommandPalette />
-            <DeferredRadioMiniPlayer />
             {/* One feedback language for the whole app: toasts + confirmations. */}
             <Toaster />
             <DeferredConfirmHost />

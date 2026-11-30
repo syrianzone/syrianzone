@@ -3,6 +3,7 @@ import { usePage } from '@inertiajs/react';
 import { create } from 'zustand';
 import { api } from '@/Lib/api';
 import { useQuranPlayer } from './quranPlayer';
+import { hasPlayback } from './miniPlayerRules';
 import {
   BYTES_PER_HOUR, EMPTY_TOTALS, addDeviceUsage, addPendingUsage, addSessionUsage,
   bytesForSeconds, clearPendingUsage, clearUsage, getDeviceTotals, getPendingDelta,
@@ -50,9 +51,9 @@ export async function clearAllUsage(): Promise<void> {
   }
 }
 
-/** True while continuous Quran radio owns the shared player (survives Inertia navigations). */
-export function useIsRadioActive(): boolean {
-  return useQuranPlayer((s) => s.source === 'continuous' && (s.current !== null || s.playing || s.loading));
+/** True while the shared Quran player has playback to represent (survives Inertia navigations). */
+export function useIsQuranPlayerActive(): boolean {
+  return useQuranPlayer(hasPlayback);
 }
 
 /** Mounted once per layout: banks listening time while the player runs. */

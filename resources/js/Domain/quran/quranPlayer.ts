@@ -109,6 +109,8 @@ let loadedSurah: number | null = null;
 let pendingSeek: number | null = null;
 let activeWordSnapshot: PlayerActiveWord | null = null;
 let sleepTimer: number | null = null;
+/** Bumped by every start and by stop, so a start that was superseded (or stopped) while its queue loaded does nothing. */
+let generation = 0;
 
 const useQuranPlayer = create<QuranPlayerState>((set, get) => ({
   recitationCode: readRecitation(),
@@ -144,10 +146,14 @@ const useQuranPlayer = create<QuranPlayerState>((set, get) => ({
   playContinuous: (opts) => {
     const code = opts?.recitationCode;
     if (code && code !== get().recitationCode) get().setRecitation(code);
-    set({ source: 'continuous' });
+    // Loading from the first tap: on a slow link the queue can take a while,
+    // and the mini player should say so rather than show nothing.
+    set({ source: 'continuous', loading: true, error: null });
+    const gen = ++generation;
     void ensureQueue().then((q) => {
+      if (gen !== generation) return;
       if (q.length === 0) {
-        set({ error: 'تعذّر تجهيز قائمة التلاوة — تحقّق من الاتصال.' });
+        set({ loading: false, error: 'تعذّر تجهيز قائمة التلاوة — تحقّق من الاتصال.' });
         return;
       }
       const start = opts?.start ?? q[0];
@@ -156,10 +162,12 @@ const useQuranPlayer = create<QuranPlayerState>((set, get) => ({
   },
 
   playReader: (start) => {
-    set({ source: 'reader' });
+    set({ source: 'reader', loading: true, error: null });
+    const gen = ++generation;
     void ensureQueue().then((q) => {
+      if (gen !== generation) return;
       if (q.length === 0) {
-        set({ error: 'تعذّر تجهيز قائمة التلاوة — تحقّق من الاتصال.' });
+        set({ loading: false, error: 'تعذّر تجهيز قائمة التلاوة — تحقّق من الاتصال.' });
         return;
       }
       playIndex(indexOfAyah(q, start), start);
@@ -191,11 +199,26 @@ const useQuranPlayer = create<QuranPlayerState>((set, get) => ({
     if (index > 0) playIndex(index - 1, queue[index - 1]);
   },
 
+  // Stop is final: forget the position and every pending step (a seek
+  // waiting for metadata, the loaded surah the clock reads), and drop the
+  // source so the browser stops downloading — otherwise a load already in
+  // flight would start the audio again with nobody owning it, and the mini
+  // player (which follows the owner) would never show it.
   stop: () => {
-    if (audio) audio.pause();
+    generation += 1;
     index = -1;
+    pendingSeek = null;
+    loadedSurah = null;
     activeWordSnapshot = null;
-    set({ playing: false, loading: false, current: null, activeWord: null, progress: 0, source: null });
+    if (audio) {
+      audio.pause();
+      if (audio.getAttribute('src')) {
+        audio.removeAttribute('src');
+        audio.load();
+      }
+    }
+    set({ playing: false, loading: false, current: null, activeWord: null, progress: 0, source: null, error: null });
+    clearMediaSession();
   },
 
   setVolume: (v) => {
@@ -252,32 +275,106 @@ function fireSleepTimer(): void {
   if (state.playing) state.toggle();
 }
 
+// One recitation at a time, always. The page has exactly one live audio
+// element, registered on globalThis so that it holds across copies of this
+// module (a dev hot reload, or the module loaded twice): a new element
+// silences and empties the one before it, and an element that is no longer
+// the registered one refuses to play. Across tabs, a BroadcastChannel (local
+// to the browser, no network) tells the other tabs to pause when one starts.
+const LIVE_AUDIO_KEY = '__szQuranLiveAudio';
+const CHANNEL_NAME = 'sz-quran-player';
+type LiveAudioGlobal = typeof globalThis & { [LIVE_AUDIO_KEY]?: HTMLAudioElement };
+
+function liveAudio(): HTMLAudioElement | undefined {
+  return (globalThis as LiveAudioGlobal)[LIVE_AUDIO_KEY];
+}
+
+function silence(el: HTMLAudioElement): void {
+  el.pause();
+  if (el.getAttribute('src')) {
+    el.removeAttribute('src');
+    el.load();
+  }
+}
+
+let channel: BroadcastChannel | null = null;
+const tabId = Math.random().toString(36).slice(2);
+
+function announcePlaying(): void {
+  try {
+    channel?.postMessage({ type: 'playing', from: tabId });
+  } catch {
+    /* channel closed */
+  }
+}
+
 function ensureAudio(): HTMLAudioElement | null {
   if (typeof Audio === 'undefined') return null;
   if (!audio) {
+    const previous = liveAudio();
+    if (previous) silence(previous);
     audio = new Audio();
     audio.preload = 'none';
     audio.volume = useQuranPlayer.getState().muted ? 0 : useQuranPlayer.getState().volume;
+    (globalThis as LiveAudioGlobal)[LIVE_AUDIO_KEY] = audio;
     attach(audio);
   }
   return audio;
+}
+
+/** No owner (stopped) means nothing may sound: the mini player follows the owner. */
+function ownerless(): boolean {
+  return useQuranPlayer.getState().source === null;
 }
 
 function attach(el: HTMLAudioElement): void {
   el.addEventListener('loadedmetadata', () => {
     const p = pendingSeek;
     pendingSeek = null;
-    if (p !== null) seekAndPlay(p);
+    if (p !== null && !ownerless()) seekAndPlay(p);
   });
-  el.addEventListener('playing', () => useQuranPlayer.setState({ playing: true, loading: false }));
+  // The invariant, enforced at the element: whatever starts playback (a late
+  // promise, the OS, a browser resume), audio never plays without an owner.
+  el.addEventListener('play', () => {
+    // Stale (replaced) elements and ownerless playback never sound.
+    if (liveAudio() !== el || ownerless()) {
+      el.pause();
+      return;
+    }
+    announcePlaying();
+  });
+  if (typeof BroadcastChannel !== 'undefined' && !channel) {
+    try {
+      channel = new BroadcastChannel(CHANNEL_NAME);
+      channel.onmessage = (event: MessageEvent<{ type?: string; from?: string }>) => {
+        // Another tab started a recitation: pause here (resumable, not stopped).
+        if (event.data?.type === 'playing' && event.data.from !== tabId && !el.paused) el.pause();
+      };
+    } catch {
+      channel = null;
+    }
+  }
+  el.addEventListener('playing', () => {
+    if (ownerless()) return;
+    useQuranPlayer.setState({ playing: true, loading: false });
+    setPlaybackState('playing');
+  });
   el.addEventListener('pause', () => {
     useQuranPlayer.setState({ playing: false });
     activeWordSnapshot = null;
     useQuranPlayer.setState({ activeWord: null });
+    if (!ownerless()) setPlaybackState('paused');
+  });
+  // Emptied (stopped here, or silenced by a newer copy of the player):
+  // nothing is playing or loading any more, whatever events came before.
+  el.addEventListener('emptied', () => {
+    useQuranPlayer.setState({ playing: false, loading: false });
   });
   el.addEventListener('timeupdate', handleTimeUpdate);
   el.addEventListener('ended', handleEnded);
   el.addEventListener('error', () => {
+    // Clearing the source on stop is not a playback failure.
+    if (ownerless() || !el.getAttribute('src')) return;
     activeWordSnapshot = null;
     useQuranPlayer.setState({
       loading: false,
@@ -288,9 +385,18 @@ function attach(el: HTMLAudioElement): void {
   });
 
   if (typeof navigator !== 'undefined' && 'mediaSession' in navigator) {
+    // Explicit actions, never a blind toggle: a lock-screen "pause" must not
+    // start playback when the store and the OS disagree.
     const handlers: Array<[MediaSessionAction, () => void]> = [
-      ['play', () => useQuranPlayer.getState().toggle()],
-      ['pause', () => useQuranPlayer.getState().toggle()],
+      ['play', () => {
+        const s = useQuranPlayer.getState();
+        if (!s.playing && s.source !== null) s.toggle();
+      }],
+      ['pause', () => {
+        const s = useQuranPlayer.getState();
+        if (s.playing) s.toggle();
+      }],
+      ['stop', () => useQuranPlayer.getState().stop()],
       ['nexttrack', () => useQuranPlayer.getState().next()],
       ['previoustrack', () => useQuranPlayer.getState().prev()],
     ];
@@ -353,7 +459,7 @@ function playFrom(url: string, startMs: number): void {
 
 function seekAndPlay(startMs: number): void {
   const el = audio;
-  if (!el) return;
+  if (!el || ownerless()) return;
   try {
     el.currentTime = Math.max(0, startMs) / 1000;
   } catch {
@@ -367,7 +473,7 @@ function seekAndPlay(startMs: number): void {
 
 function handleTimeUpdate(): void {
   const el = audio;
-  if (!el || loadedSurah === null) return;
+  if (!el || loadedSurah === null || ownerless()) return;
   const entry = cache.get(loadedSurah);
   if (!entry) return;
   const t = el.currentTime * 1000;
@@ -527,6 +633,26 @@ function indexOfAyah(list: PlayerAyah[], ayah: PlayerAyah): number {
   return found >= 0 ? found : 0;
 }
 
+function setPlaybackState(state: MediaSessionPlaybackState): void {
+  if (typeof navigator === 'undefined' || !('mediaSession' in navigator)) return;
+  try {
+    navigator.mediaSession.playbackState = state;
+  } catch {
+    /* unsupported */
+  }
+}
+
+/** After a stop the lock screen must not keep offering the last ayah. */
+function clearMediaSession(): void {
+  if (typeof navigator === 'undefined' || !('mediaSession' in navigator)) return;
+  try {
+    navigator.mediaSession.metadata = null;
+  } catch {
+    /* unsupported */
+  }
+  setPlaybackState('none');
+}
+
 function updateMediaSession(ayah: PlayerAyah): void {
   if (typeof navigator === 'undefined' || !('mediaSession' in navigator)) return;
   const rec = recitationByCode(useQuranPlayer.getState().recitationCode);
@@ -542,3 +668,15 @@ function updateMediaSession(ayah: PlayerAyah): void {
 }
 
 export { useQuranPlayer };
+
+// Dev only: a hot reload swaps this module (and its store) for a new copy.
+// Silence the old element first, or it keeps playing with no store behind it —
+// audible, uncontrollable, and invisible to the mini player.
+if (import.meta.hot) {
+  import.meta.hot.dispose(() => {
+    clearSleepTimer();
+    if (audio) silence(audio);
+    channel?.close();
+    channel = null;
+  });
+}

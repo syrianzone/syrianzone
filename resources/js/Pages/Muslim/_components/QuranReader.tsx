@@ -448,8 +448,11 @@ export default function QuranReader({ page, setPage, isLoggedIn, reciterCode, re
       )}
 
       <div className={`mt-3 flex shrink-0 items-center justify-between gap-2 ${isFocused ? 'hidden' : ''}`}>
-        <Button variant="outline" size="sm" onClick={() => go(page - step)} disabled={page <= 1}>
-          <ChevronRight className="h-4 w-4" /> السابق
+        {/* Phones show the arrows alone (the name stays for assistive tech and
+            as a tooltip), so the go-to field between them fits on one line. */}
+        <Button variant="outline" size="sm" onClick={() => go(page - step)} disabled={page <= 1}
+          aria-label="الصفحة السابقة" title="الصفحة السابقة" className="px-2.5 sm:px-3">
+          <ChevronRight className="h-4 w-4" /> <span className="hidden sm:inline">السابق</span>
         </Button>
         <div className="flex flex-col items-center gap-1.5">
           <span dir="rtl" aria-live="polite" className="text-xs font-semibold tabular-nums text-muted-foreground">{pageLabel}</span>
@@ -472,13 +475,14 @@ export default function QuranReader({ page, setPage, isLoggedIn, reciterCode, re
           >
             <Input aria-label="صفحة أو آية 2:255" value={jump} onChange={(e) => { setJump(e.target.value); setJumpHint(null); }}
               placeholder="صفحة أو آية 2:255"
-              inputMode="text" dir="auto" className="h-8 w-32 text-center text-xs" />
+              inputMode="text" enterKeyHint="go" dir="auto" className="h-8 w-36 px-2 text-center text-xs md:text-xs" />
             <Button type="submit" variant="secondary" size="sm" className="h-8 text-xs">انتقال</Button>
           </form>
           {jumpHint && <span role="alert" className="text-[11px] text-destructive">{jumpHint}</span>}
         </div>
-        <Button variant="outline" size="sm" onClick={() => go(page + step)} disabled={page >= TOTAL_PAGES}>
-          التالي <ChevronLeft className="h-4 w-4" />
+        <Button variant="outline" size="sm" onClick={() => go(page + step)} disabled={page >= TOTAL_PAGES}
+          aria-label="الصفحة التالية" title="الصفحة التالية" className="px-2.5 sm:px-3">
+          <span className="hidden sm:inline">التالي</span> <ChevronLeft className="h-4 w-4" />
         </Button>
       </div>
       {!isLoggedIn && !isFocused && (
@@ -505,7 +509,7 @@ export default function QuranReader({ page, setPage, isLoggedIn, reciterCode, re
             </DialogTitle>
             <DialogDescription>بيانات التلاوة في القارئ والإذاعة</DialogDescription>
           </DialogHeader>
-          <QuranUsageCard />
+          <QuranUsageCard bare />
         </DialogContent>
       </Dialog>
     </div>

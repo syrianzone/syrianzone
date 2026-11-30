@@ -2,6 +2,7 @@
 
 namespace App\Services\Account;
 
+use App\Exceptions\Users\AccountSignInException;
 use App\Models\Board;
 use App\Models\CompassResult;
 use App\Models\PlaceSave;
@@ -70,8 +71,17 @@ class AccountDeletion
     /** Reopens a self-deleted account whose owner signed in during the grace period. */
     public function reactivate(User $user): void
     {
-        $user->deleted_by = null;
-        $user->restore();
+        // Under the purge's lock, so a purge running now either finished
+        // first (and the account stays erased) or sees it reopened.
+        DB::transaction(function () use ($user): void {
+            $row = User::withTrashed()->whereKey($user->id)->lockForUpdate()->first();
+            if ($row === null || $row->purged_at !== null) {
+                throw AccountSignInException::purged();
+            }
+
+            $user->deleted_by = null;
+            $user->restore();
+        });
     }
 
     /**
@@ -98,11 +108,17 @@ class AccountDeletion
      */
     public function purge(User $user): bool
     {
-        if (! $user->trashed() || $user->deleted_by !== self::BY_SELF || $user->purged_at !== null) {
-            return false;
-        }
+        // Decided on the row as it is now, under a lock: the account may have
+        // been restored, or reopened by a sign-in, since the caller loaded it.
+        // restore() and reactivate() take the same lock.
+        $user = DB::transaction(function () use ($user): ?User {
+            $user = User::withTrashed()->whereKey($user->id)->lockForUpdate()->first();
 
-        DB::transaction(function () use ($user): void {
+            if ($user === null || ! $user->trashed() || $user->deleted_by !== self::BY_SELF
+                || $user->purged_at !== null || ! $this->graceExpired($user)) {
+                return null;
+            }
+
             $user->tokens()->delete();
             Board::where('user_id', $user->id)->delete();
             PlaceSave::where('user_id', $user->id)->delete();
@@ -125,7 +141,13 @@ class AccountDeletion
                 'remember_token' => null,
                 'purged_at' => now(),
             ])->save();
+
+            return $user;
         });
+
+        if ($user === null) {
+            return false;
+        }
 
         $this->avatars->deleteForUser($user);
 

@@ -220,12 +220,18 @@ class UserAdminService
      */
     public function restore(User $user): User
     {
-        if ($user->purged_at !== null) {
-            throw AccountSignInException::purged();
-        }
+        // Under the purge's lock (AccountDeletion::purge): a purge running now
+        // either finished first, and the account stays erased, or sees it
+        // restored and leaves it alone.
+        DB::transaction(function () use ($user): void {
+            $row = User::withTrashed()->whereKey($user->id)->lockForUpdate()->first();
+            if ($row === null || $row->purged_at !== null) {
+                throw AccountSignInException::purged();
+            }
 
-        $user->deleted_by = null;
-        $user->restore();
+            $user->deleted_by = null;
+            $user->restore();
+        });
 
         return $user->fresh();
     }

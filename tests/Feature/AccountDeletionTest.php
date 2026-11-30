@@ -276,6 +276,23 @@ describe('deleted by its owner', function () {
         expect(User::withTrashed()->find($user->id)->trashed())->toBeTrue();
     });
 
+    it('is not erased when it was restored after the purge loaded it', function () {
+        $user = googleUser(['name' => 'Real Name']);
+        $this->actingAs($user)->deleteJson('/api/v1/account')->assertOk();
+        $this->travel(AccountDeletion::GRACE_DAYS + 1)->days();
+
+        $deletion = app(AccountDeletion::class);
+        $stale = $deletion->duePurge()->first();
+        expect($stale?->id)->toBe($user->id);
+
+        // A superadmin restores it between the purge's listing and its write.
+        User::withTrashed()->whereKey($user->id)->update(['deleted_at' => null, 'deleted_by' => null]);
+
+        expect($deletion->purge($stale))->toBeFalse();
+        $kept = User::find($user->id);
+        expect($kept->name)->toBe('Real Name')->and($kept->purged_at)->toBeNull();
+    });
+
     it('is erased after the grace period, keeping its approved places without the name', function () {
         Storage::fake('public');
         $user = googleUser(['name' => 'Real Name', 'settings' => ['quranRadioSeconds' => 90], 'permissions' => ['places.review']]);

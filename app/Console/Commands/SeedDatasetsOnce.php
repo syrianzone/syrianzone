@@ -3,7 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Models\Crossing;
-use App\Models\OfficialCategory;
+use App\Models\OfficialEntity;
 use App\Services\SyOfficial\SyOfficialDirectoryService;
 use Database\Seeders\CrossingSeeder;
 use Database\Seeders\SyOfficialSeeder;
@@ -79,7 +79,13 @@ class SeedDatasetsOnce extends Command
             ],
             'syofficial' => [
                 'atomic' => false,
-                'empty' => fn (): bool => ! OfficialCategory::query()->exists(),
+                // Judged by the entities, not the categories: the seeder writes
+                // its fixed categories first and only logs a failed sheet
+                // download, so categories alone mean nothing was imported.
+                // With no entity the claim is released and the next boot
+                // retries; the seeder's writes are updateOrCreate, so a retry
+                // over the categories already written is safe.
+                'empty' => fn (): bool => ! OfficialEntity::query()->exists(),
                 'seed' => fn () => (new SyOfficialSeeder)->run(),
                 'flush' => function (): void {
                     Cache::forget(SyOfficialDirectoryService::CATEGORIES_CACHE_KEY);

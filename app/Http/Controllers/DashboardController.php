@@ -132,7 +132,8 @@ class DashboardController extends Controller
         $userToBan = $users->findOrFail($id);
         $data = $request->validate(UserRules::banState());
 
-        $userToBan = $moderation->setBanned($userToBan, (bool) $data['banned'], $request->user());
+        $banned = array_key_exists('banned', $data) ? (bool) $data['banned'] : ! $userToBan->is_banned;
+        $userToBan = $moderation->setBanned($userToBan, $banned, $request->user());
 
         return response()->json([
             'ok' => true,

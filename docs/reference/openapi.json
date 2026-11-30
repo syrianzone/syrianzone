@@ -9166,19 +9166,16 @@
                     }
                 ],
                 "requestBody": {
-                    "required": true,
                     "content": {
                         "application/json": {
                             "schema": {
                                 "type": "object",
                                 "properties": {
                                     "banned": {
-                                        "type": "boolean"
+                                        "type": "boolean",
+                                        "description": "Optional for one release (ADR-0003): the previous web release\nsends no body and means \"toggle\". Make it required when the\nprevious-client routes are retired."
                                     }
-                                },
-                                "required": [
-                                    "banned"
-                                ]
+                                }
                             }
                         }
                     }

@@ -82,12 +82,23 @@ it('names the state, so a retried request does not undo the first', function () 
     expect($target->fresh()->is_banned)->toBeTrue();
 });
 
-it('refuses a ban request that does not say which state it wants', function () {
+it('toggles a ban request that does not say which state it wants, as the previous web release sends it', function () {
+    $staff = User::factory()->create(['role' => 'user', 'permissions' => ['users.ban']]);
+    $target = User::factory()->create();
+
+    $this->actingAs($staff)->patchJson("/api/v1/admin/users/{$target->id}/ban")->assertOk();
+    expect($target->fresh()->is_banned)->toBeTrue();
+
+    $this->actingAs($staff)->patchJson("/api/v1/admin/users/{$target->id}/ban")->assertOk();
+    expect($target->fresh()->is_banned)->toBeFalse();
+});
+
+it('refuses a ban state that is not a boolean', function () {
     $staff = User::factory()->create(['role' => 'user', 'permissions' => ['users.ban']]);
     $target = User::factory()->create();
 
     $this->actingAs($staff)
-        ->patchJson("/api/v1/admin/users/{$target->id}/ban")
+        ->patchJson("/api/v1/admin/users/{$target->id}/ban", ['banned' => 'maybe'])
         ->assertUnprocessable()
         ->assertJsonValidationErrors('banned');
 

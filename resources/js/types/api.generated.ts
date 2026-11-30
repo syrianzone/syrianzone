@@ -7843,10 +7843,15 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody: {
+        requestBody?: {
             content: {
                 "application/json": {
-                    banned: boolean;
+                    /**
+                     * @description Optional for one release (ADR-0003): the previous web release
+                     *     sends no body and means "toggle". Make it required when the
+                     *     previous-client routes are retired.
+                     */
+                    banned?: boolean;
                 };
             };
         };

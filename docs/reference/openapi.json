@@ -11680,7 +11680,86 @@
                                     "properties": {
                                         "data": {
                                             "type": "array",
-                                            "items": {}
+                                            "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "string"
+                                                    },
+                                                    "name": {
+                                                        "type": "string"
+                                                    },
+                                                    "name_en": {
+                                                        "type": "string"
+                                                    },
+                                                    "description": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "icon": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "images": {
+                                                        "type": "array",
+                                                        "items": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "links": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "official": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "android": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "apple": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "official",
+                                                            "android",
+                                                            "apple"
+                                                        ]
+                                                    },
+                                                    "publisher_name": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "has_rich_guide": {
+                                                        "type": "boolean"
+                                                    }
+                                                },
+                                                "required": [
+                                                    "id",
+                                                    "name",
+                                                    "name_en",
+                                                    "description",
+                                                    "icon",
+                                                    "images",
+                                                    "links",
+                                                    "publisher_name",
+                                                    "has_rich_guide"
+                                                ]
+                                            }
                                         },
                                         "meta": {
                                             "type": "object",
@@ -11770,10 +11849,7 @@
                                                     "type": "string"
                                                 },
                                                 "name": {
-                                                    "type": [
-                                                        "string",
-                                                        "null"
-                                                    ]
+                                                    "type": "string"
                                                 },
                                                 "name_en": {
                                                     "type": "string"
@@ -11798,13 +11874,37 @@
                                                 },
                                                 "links": {
                                                     "type": "object",
-                                                    "description": "A keyed map: always a JSON object, `{}` when every link was cleared.",
-                                                    "additionalProperties": {
-                                                        "type": "string"
-                                                    }
+                                                    "properties": {
+                                                        "official": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "android": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "apple": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "official",
+                                                        "android",
+                                                        "apple"
+                                                    ]
                                                 },
                                                 "publisher_name": {
-                                                    "type": "null"
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
                                                 },
                                                 "has_rich_guide": {
                                                     "type": "boolean"
@@ -11829,15 +11929,33 @@
                                                 },
                                                 "features": {
                                                     "type": "array",
-                                                    "items": {}
+                                                    "items": {
+                                                        "type": "string"
+                                                    }
                                                 },
                                                 "requirements": {
                                                     "type": "array",
-                                                    "items": {}
+                                                    "items": {
+                                                        "type": "string"
+                                                    }
                                                 },
                                                 "faqs": {
                                                     "type": "array",
-                                                    "items": {}
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "q": {
+                                                                "type": "string"
+                                                            },
+                                                            "a": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "q",
+                                                            "a"
+                                                        ]
+                                                    }
                                                 },
                                                 "notice": {
                                                     "type": [
@@ -11895,10 +12013,16 @@
                                                             "type": "string"
                                                         },
                                                         "name_ar": {
-                                                            "type": "string"
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
                                                         },
                                                         "name": {
-                                                            "type": "string"
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
                                                         },
                                                         "image": {
                                                             "type": [
@@ -11907,7 +12031,10 @@
                                                             ]
                                                         },
                                                         "category_id": {
-                                                            "type": "string"
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
                                                         }
                                                     },
                                                     "required": [
@@ -12000,10 +12127,7 @@
                                                                 "type": "string"
                                                             },
                                                             "name": {
-                                                                "type": [
-                                                                    "string",
-                                                                    "null"
-                                                                ]
+                                                                "type": "string"
                                                             },
                                                             "name_en": {
                                                                 "type": "string"
@@ -12028,13 +12152,37 @@
                                                             },
                                                             "links": {
                                                                 "type": "object",
-                                                                "description": "A keyed map: always a JSON object, `{}` when every link was cleared.",
-                                                                "additionalProperties": {
-                                                                    "type": "string"
-                                                                }
+                                                                "properties": {
+                                                                    "official": {
+                                                                        "type": [
+                                                                            "string",
+                                                                            "null"
+                                                                        ]
+                                                                    },
+                                                                    "android": {
+                                                                        "type": [
+                                                                            "string",
+                                                                            "null"
+                                                                        ]
+                                                                    },
+                                                                    "apple": {
+                                                                        "type": [
+                                                                            "string",
+                                                                            "null"
+                                                                        ]
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "official",
+                                                                    "android",
+                                                                    "apple"
+                                                                ]
                                                             },
                                                             "publisher_name": {
-                                                                "type": "null"
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
                                                             },
                                                             "has_rich_guide": {
                                                                 "type": "boolean"

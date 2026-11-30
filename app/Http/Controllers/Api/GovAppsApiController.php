@@ -7,7 +7,6 @@ use App\Http\Responses\CachedJson;
 use App\Models\GovApp;
 use App\Services\GovApps\GovAppPresenter;
 use App\Services\GovApps\GovAppService;
-use App\Support\ArabicSearch;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
@@ -34,22 +33,7 @@ class GovAppsApiController extends Controller
             );
         });
 
-        $filtered = $apps;
-        $folded = ArabicSearch::fold($query);
-        if ($folded !== '') {
-            $filtered = array_values(array_filter($filtered, function (array $item) use ($folded): bool {
-                $haystack = ArabicSearch::fold(implode(' ', [
-                    (string) ($item['id'] ?? ''),
-                    (string) ($item['name'] ?? ''),
-                    (string) ($item['name_ar'] ?? ''),
-                    (string) ($item['description'] ?? ''),
-                    (string) ($item['description_ar'] ?? ''),
-                    (string) ($item['category'] ?? ''),
-                ]));
-
-                return str_contains($haystack, $folded);
-            }));
-        }
+        $filtered = $this->presenter->search($apps, $query);
 
         $payload = [
             'data' => $filtered,

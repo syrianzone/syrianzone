@@ -8617,7 +8617,21 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        data: unknown[];
+                        data: {
+                            id: string;
+                            name: string;
+                            name_en: string;
+                            description: string | null;
+                            icon: string | null;
+                            images: string[];
+                            links: {
+                                official: string | null;
+                                android: string | null;
+                                apple: string | null;
+                            };
+                            publisher_name: string | null;
+                            has_rich_guide: boolean;
+                        }[];
                         meta: {
                             count: number;
                             filters: {
@@ -8660,23 +8674,27 @@ export interface operations {
                     "application/json": {
                         data: {
                             id: string;
-                            name: string | null;
+                            name: string;
                             name_en: string;
                             description: string | null;
                             icon: string | null;
                             images: string[];
-                            /** @description A keyed map: always a JSON object, `{}` when every link was cleared. */
                             links: {
-                                [key: string]: string;
+                                official: string | null;
+                                android: string | null;
+                                apple: string | null;
                             };
-                            publisher_name: null;
+                            publisher_name: string | null;
                             has_rich_guide: boolean;
                             name_ar: string | null;
                             description_ar: string | null;
                             overview_ar: string | null;
-                            features: unknown[];
-                            requirements: unknown[];
-                            faqs: unknown[];
+                            features: string[];
+                            requirements: string[];
+                            faqs: {
+                                q: string;
+                                a: string;
+                            }[];
                             notice: {
                                 /** @enum {string} */
                                 tone: "destructive" | "warning" | "info";
@@ -8688,10 +8706,10 @@ export interface operations {
                             updated_at: string | null;
                             publisher: {
                                 id: string;
-                                name_ar: string;
-                                name: string;
+                                name_ar: string | null;
+                                name: string | null;
                                 image: string | null;
-                                category_id: string;
+                                category_id: string | null;
                             } | null;
                             store_identifiers: {
                                 android_package: string | null;
@@ -8705,16 +8723,17 @@ export interface operations {
                         meta: {
                             related: {
                                 id: string;
-                                name: string | null;
+                                name: string;
                                 name_en: string;
                                 description: string | null;
                                 icon: string | null;
                                 images: string[];
-                                /** @description A keyed map: always a JSON object, `{}` when every link was cleared. */
                                 links: {
-                                    [key: string]: string;
+                                    official: string | null;
+                                    android: string | null;
+                                    apple: string | null;
                                 };
-                                publisher_name: null;
+                                publisher_name: string | null;
                                 has_rich_guide: boolean;
                             }[];
                         };

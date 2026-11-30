@@ -4,16 +4,17 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Http\Responses\CachedJson;
-use App\Models\HouseMember2026;
-use App\Support\Facts;
+use App\Services\Civic\CivicDirectory;
 use App\Support\HouseMembers;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\Log;
 
 class HouseApiController extends Controller
 {
+    public function __construct(
+        private readonly CivicDirectory $civic,
+    ) {}
+
     /**
      * Members of the People's Assembly (2026), filtered by the query.
      *
@@ -21,7 +22,7 @@ class HouseApiController extends Controller
      */
     public function index(Request $request): JsonResponse
     {
-        $members = $this->loadMembers();
+        $members = $this->civic->publicHouseMembers();
 
         $governorate = trim((string) $request->query('governorate', ''));
         $status = trim((string) $request->query('status', ''));
@@ -73,7 +74,7 @@ class HouseApiController extends Controller
      */
     public function show(Request $request, string $memberNumber): JsonResponse
     {
-        foreach ($this->loadMembers() as $member) {
+        foreach ($this->civic->publicHouseMembers() as $member) {
             if ((string) ($member['member_number'] ?? '') === $memberNumber) {
                 return CachedJson::make($request, [
                     'data' => self::present($member),
@@ -83,55 +84,6 @@ class HouseApiController extends Controller
         }
 
         abort(404);
-    }
-
-    /**
-     * @return list<array<string, mixed>>
-     */
-    private function loadMembers(): array
-    {
-        $cached = Cache::get(HouseMember2026::CACHE_KEY);
-        if (is_array($cached) && $cached !== []) {
-            return array_map(fn (array $row) => $this->normalizeRow($row), $cached);
-        }
-
-        try {
-            $rows = HouseMember2026::query()
-                ->orderBy('governorate_ar')
-                ->orderBy('name_ar')
-                ->get()
-                ->toArray();
-
-            if ($rows !== []) {
-                Cache::put(HouseMember2026::CACHE_KEY, $rows, 600);
-
-                return array_map(fn (array $row) => $this->normalizeRow($row), $rows);
-            }
-        } catch (\Throwable $e) {
-            Log::warning('house_members_2026 DB read failed, falling back to CSV snapshot', ['error' => $e->getMessage()]);
-        }
-
-        try {
-            return HouseMembers::all();
-        } catch (\Throwable) {
-            return [];
-        }
-    }
-
-    /**
-     * @param  array<string, mixed>  $row
-     * @return array<string, mixed>
-     */
-    private function normalizeRow(array $row): array
-    {
-        $govRaw = trim((string) ($row['governorate_ar'] ?? ''));
-        $gov = $govRaw !== '' ? Facts::governorateByAnyName($govRaw) : null;
-
-        return array_merge($row, [
-            'governorate_display_ar' => $gov !== null ? (string) $gov['name_ar'] : $govRaw,
-            'governorate_id' => $gov !== null ? (string) $gov['id'] : null,
-            'status' => ($row['status'] ?? 'active') ?: 'active',
-        ]);
     }
 
     /**

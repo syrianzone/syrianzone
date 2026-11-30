@@ -123,7 +123,9 @@ its own. The steps are independent and can merge in any order.
    exception fails, and a fixed one must be removed from the list):
    - every `api/v1/*` route appears in the spec;
    - no `/api/*` route in `routes/web.php`;
-   - no `DB::`, `::where`, `->validate(` in controllers;
+   - no `DB::`, `::where`, `->validate(` in controllers (now a hard rule
+     with no exceptions: validation passes the module's Rules class whole,
+     and every validated /v1 input must appear in the spec);
    - every alias route carries the `Deprecated` middleware.
 
 ## Phase 2 — One PR per module

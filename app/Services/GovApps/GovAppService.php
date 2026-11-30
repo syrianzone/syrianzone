@@ -4,9 +4,11 @@ namespace App\Services\GovApps;
 
 use App\Exceptions\Directories\DirectoryActionException;
 use App\Models\GovApp;
+use App\Models\OfficialEntity;
 use App\Services\Directories\SquareWebpImageService;
 use App\Support\Security\SafeRemoteImageFetcher;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -44,6 +46,66 @@ class GovAppService
     public function apps()
     {
         return GovApp::orderBy('order_column')->get();
+    }
+
+    /**
+     * The public feed: active apps with their official entity, in order.
+     *
+     * @return Collection<int, GovApp>
+     */
+    public function activeApps()
+    {
+        return GovApp::with('officialEntity')
+            ->where('is_active', true)
+            ->orderBy('order_column')
+            ->get();
+    }
+
+    /**
+     * Whether the directory has no apps at all, so the public page can seed it.
+     */
+    public function isEmpty(): bool
+    {
+        return GovApp::count() === 0;
+    }
+
+    /**
+     * One active app with its official entity, for the public pages.
+     *
+     * @throws ModelNotFoundException
+     */
+    public function activeAppOrFail(string $id): GovApp
+    {
+        return GovApp::with('officialEntity')
+            ->where('id', $id)
+            ->where('is_active', true)
+            ->firstOrFail();
+    }
+
+    /**
+     * Up to four other active apps, those of the same official entity first.
+     *
+     * @return Collection<int, GovApp>
+     */
+    public function relatedApps(GovApp $app)
+    {
+        return GovApp::with('officialEntity')
+            ->where('is_active', true)
+            ->where('id', '!=', $app->id)
+            ->orderByRaw('CASE WHEN official_entity_id IS NOT NULL AND official_entity_id = ? THEN 0 ELSE 1 END', [$app->official_entity_id ?? ''])
+            ->orderBy('order_column')
+            ->limit(4)
+            ->get();
+    }
+
+    /**
+     * The official entities an app can be linked to, for the admin form.
+     *
+     * @return Collection<int, OfficialEntity>
+     */
+    public function officialEntityOptions()
+    {
+        return OfficialEntity::orderBy('name_ar')->get(['id', 'name_ar', 'name']);
     }
 
     /**

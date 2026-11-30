@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Controllers\Concerns\AnswersAdminWrites;
 use App\Services\Directories\DirectorySuggestionService;
 use App\Services\Phonebook\PhonebookDirectoryService;
+use App\Services\Phonebook\PhonebookRules;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -34,13 +35,7 @@ class PhonebookAdminController extends Controller
 
     public function storeCategory(Request $request): JsonResponse
     {
-        $validated = $request->validate([
-            'id' => 'required|string|max:64|unique:phonebook_categories,id|alpha_dash',
-            'label_ar' => 'required|string|max:255',
-            'label_en' => 'required|string|max:255',
-            'icon' => 'nullable|string|max:64',
-            'is_active' => 'boolean',
-        ]);
+        $validated = $request->validate(PhonebookRules::storeCategory());
 
         // fresh(): the row as stored, with the columns this request left to
         // their database defaults (icon).
@@ -49,12 +44,7 @@ class PhonebookAdminController extends Controller
 
     public function updateCategory(Request $request, string $id): JsonResponse
     {
-        $validated = $request->validate([
-            'label_ar' => 'required|string|max:255',
-            'label_en' => 'required|string|max:255',
-            'icon' => 'nullable|string|max:64',
-            'is_active' => 'boolean',
-        ]);
+        $validated = $request->validate(PhonebookRules::updateCategory());
 
         return $this->done('تم تحديث الفئة بنجاح', $this->directory->updateCategory($id, $validated));
     }
@@ -68,16 +58,7 @@ class PhonebookAdminController extends Controller
 
     public function storeEntry(Request $request): JsonResponse
     {
-        $validated = $request->validate([
-            'id' => 'nullable|string|max:128|unique:phonebook_entries,id|alpha_dash',
-            'category_id' => 'required|exists:phonebook_categories,id',
-            'name_ar' => 'required|string|max:255',
-            'name_en' => 'nullable|string|max:255',
-            'number' => 'required|string|max:64',
-            'is_whatsapp' => 'boolean',
-            'source_url' => 'nullable|url|max:500',
-            'is_active' => 'boolean',
-        ]);
+        $validated = $request->validate(PhonebookRules::storeEntry());
 
         // fresh(): the row as stored, defaults included.
         return $this->done('تم إضافة الرقم بنجاح', $this->directory->createEntry($validated)->fresh(), 201);
@@ -88,15 +69,7 @@ class PhonebookAdminController extends Controller
      */
     public function updateEntry(Request $request, string $id): JsonResponse
     {
-        $validated = $request->validate([
-            'category_id' => 'required|exists:phonebook_categories,id',
-            'name_ar' => 'required|string|max:255',
-            'name_en' => 'nullable|string|max:255',
-            'number' => 'required|string|max:64',
-            'is_whatsapp' => 'boolean',
-            'source_url' => 'nullable|url|max:500',
-            'is_active' => 'boolean',
-        ]);
+        $validated = $request->validate(PhonebookRules::updateEntry());
 
         return $this->done('تم تحديث البيانات بنجاح', $this->directory->updateEntry($id, $validated));
     }
@@ -117,11 +90,7 @@ class PhonebookAdminController extends Controller
 
     public function reorderCategories(Request $request): JsonResponse
     {
-        $validated = $request->validate([
-            'orders' => 'required|array',
-            'orders.*.id' => 'required|exists:phonebook_categories,id',
-            'orders.*.order_column' => 'required|integer',
-        ]);
+        $validated = $request->validate(PhonebookRules::reorderCategories());
 
         $this->directory->reorderCategories($validated['orders']);
 
@@ -130,11 +99,7 @@ class PhonebookAdminController extends Controller
 
     public function reorderEntries(Request $request): JsonResponse
     {
-        $validated = $request->validate([
-            'orders' => 'required|array',
-            'orders.*.id' => 'required|exists:phonebook_entries,id',
-            'orders.*.order_column' => 'required|integer',
-        ]);
+        $validated = $request->validate(PhonebookRules::reorderEntries());
 
         $this->directory->reorderEntries($validated['orders']);
 

@@ -7890,6 +7890,9 @@
                     "422": {
                         "$ref": "#/components/responses/ValidationException"
                     },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
                     "401": {
                         "$ref": "#/components/responses/AuthenticationException"
                     }
@@ -7971,6 +7974,9 @@
                                 }
                             }
                         }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
                     },
                     "401": {
                         "$ref": "#/components/responses/AuthenticationException"
@@ -11337,7 +11343,21 @@
                         "schema": {
                             "type": "string",
                             "enum": [
-                                ""
+                                "damascus",
+                                "aleppo",
+                                "homs",
+                                "hama",
+                                "latakia",
+                                "tartus",
+                                "deir-ez-zor",
+                                "idlib",
+                                "daraa",
+                                "quneitra",
+                                "sweida",
+                                "rural-damascus",
+                                "hasakah",
+                                "raqqa",
+                                "all"
                             ]
                         }
                     },
@@ -11345,7 +11365,11 @@
                         "name": "scope",
                         "in": "query",
                         "schema": {
-                            "type": "string"
+                            "type": "string",
+                            "enum": [
+                                "today",
+                                "upcoming"
+                            ]
                         }
                     }
                 ],
@@ -13487,6 +13511,9 @@
                                 }
                             }
                         }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
                     }
                 }
             }
@@ -28452,6 +28479,9 @@
                     "422": {
                         "$ref": "#/components/responses/ValidationException"
                     },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
                     "401": {
                         "$ref": "#/components/responses/AuthenticationException"
                     }
@@ -28533,6 +28563,9 @@
                                 }
                             }
                         }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
                     },
                     "401": {
                         "$ref": "#/components/responses/AuthenticationException"
@@ -38303,6 +38336,23 @@
                             "type": [
                                 "string",
                                 "null"
+                            ],
+                            "enum": [
+                                "damascus",
+                                "aleppo",
+                                "homs",
+                                "hama",
+                                "latakia",
+                                "tartus",
+                                "deir-ez-zor",
+                                "idlib",
+                                "daraa",
+                                "quneitra",
+                                "sweida",
+                                "rural-damascus",
+                                "hasakah",
+                                "raqqa",
+                                null
                             ]
                         }
                     },
@@ -38337,6 +38387,25 @@
                             "type": [
                                 "integer",
                                 "null"
+                            ],
+                            "enum": [
+                                3,
+                                5,
+                                4,
+                                1,
+                                2,
+                                8,
+                                9,
+                                10,
+                                11,
+                                12,
+                                13,
+                                0,
+                                7,
+                                14,
+                                15,
+                                16,
+                                null
                             ]
                         }
                     }
@@ -51334,6 +51403,9 @@
                     "422": {
                         "$ref": "#/components/responses/ValidationException"
                     },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
                     "401": {
                         "$ref": "#/components/responses/AuthenticationException"
                     }
@@ -51415,6 +51487,9 @@
                                 }
                             }
                         }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
                     },
                     "401": {
                         "$ref": "#/components/responses/AuthenticationException"

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\Directories\DirectorySuggestionRules;
 use App\Services\Directories\DirectorySuggestionService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -26,9 +27,7 @@ class DirectorySuggestionAdminController extends Controller
     public function accept(Request $request, int $id): JsonResponse
     {
         $module = (string) $request->route('module');
-        $validated = $request->validate([
-            'resolution_note' => ['nullable', 'string', 'max:1000'],
-        ]);
+        $validated = $request->validate(DirectorySuggestionRules::review());
 
         $suggestion = $this->service->review(
             $request->user(),
@@ -47,9 +46,7 @@ class DirectorySuggestionAdminController extends Controller
     public function dismiss(Request $request, int $id): JsonResponse
     {
         $module = (string) $request->route('module');
-        $validated = $request->validate([
-            'resolution_note' => ['nullable', 'string', 'max:1000'],
-        ]);
+        $validated = $request->validate(DirectorySuggestionRules::review());
 
         $suggestion = $this->service->review(
             $request->user(),

@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Http\Controllers\Concerns\AnswersAdminWrites;
 use App\Models\SiteSetting;
+use App\Services\Admin\SiteSettingsRules;
+use App\Services\Admin\SiteSettingsService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -23,25 +25,11 @@ class SitePopupAdminController extends Controller
         return response()->json(SiteSetting::getPopup());
     }
 
-    public function update(Request $request): JsonResponse
+    public function update(Request $request, SiteSettingsService $settings): JsonResponse
     {
-        $validated = $request->validate([
-            'title' => 'required|string|max:100',
-            'description' => 'required|string|max:500',
-            'buttonText' => 'required|string|max:50',
-            'dismissText' => 'required|string|max:50',
-            'link' => 'required|url:https|max:2048',
-            'enabled' => 'required|boolean',
-        ]);
+        $validated = $request->validate(SiteSettingsRules::popup());
 
-        $row = SiteSetting::firstOrNew(['key' => SiteSetting::HOMEPAGE_POPUP_KEY]);
-        $current = is_array($row->value) ? $row->value : SiteSetting::defaults();
-        $validated['version'] = (int) ($current['version'] ?? 0) + 1;
-        $row->value = array_merge(SiteSetting::defaults(), $validated);
-        $row->updated_by = $request->user()?->id;
-        $row->save();
-
-        SiteSetting::flushPopupCache();
+        $settings->savePopup($validated, $request->user()?->id);
 
         return $this->done('تم حفظ إعدادات النافذة المنبثقة', SiteSetting::getPopup());
     }

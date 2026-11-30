@@ -3,17 +3,15 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
-use App\Models\GovApp;
 use App\Models\GovtOfficial;
-use App\Models\OfficialEntity;
-use App\Models\PhonebookEntry;
-use App\Models\Place;
-use App\Models\Route;
+use App\Services\Search\GlobalSearch;
 use App\Support\ArabicSearch;
 use Illuminate\Http\Request;
 
 class GlobalSearchController extends Controller
 {
+    public function __construct(private readonly GlobalSearch $search) {}
+
     public function search(Request $request)
     {
         $q = trim((string) $request->query('q', ''));
@@ -36,14 +34,7 @@ class GlobalSearchController extends Controller
         $folded = ArabicSearch::fold($q);
         $foldLike = '%'.addcslashes($folded === '' ? $q : $folded, '%_\\').'%';
 
-        $routes = Route::query()
-            ->where('status', 'published')
-            ->where(function ($query) use ($like, $foldLike) {
-                $query->where('name_ar_fold', 'like', $foldLike)
-                    ->orWhere('name_en', 'like', $like);
-            })
-            ->limit(5)
-            ->get(['id', 'city_id', 'name_ar', 'name_en'])
+        $routes = $this->search->routes($like, $foldLike)
             ->map(fn ($r) => [
                 'id' => $r->id,
                 'cityId' => $r->city_id,
@@ -52,14 +43,7 @@ class GlobalSearchController extends Controller
             ])
             ->values();
 
-        $places = Place::query()
-            ->where('status', 'approved')
-            ->where(function ($query) use ($foldLike) {
-                $query->where('name_fold', 'like', $foldLike)
-                    ->orWhere('description_fold', 'like', $foldLike);
-            })
-            ->limit(5)
-            ->get(['id', 'name', 'category'])
+        $places = $this->search->places($foldLike)
             ->map(fn ($p) => [
                 'id' => $p->id,
                 'name' => $p->name,
@@ -67,17 +51,7 @@ class GlobalSearchController extends Controller
             ])
             ->values();
 
-        $phonebook = PhonebookEntry::query()
-            ->where('is_active', true)
-            ->whereHas('category', fn ($q) => $q->where('is_active', true))
-            ->where(function ($query) use ($like, $foldLike) {
-                $query->where('name_ar_fold', 'like', $foldLike)
-                    ->orWhere('name_en', 'like', $like)
-                    ->orWhere('number', 'like', $like);
-            })
-            ->orderBy('order_column')
-            ->limit(5)
-            ->get(['id', 'name_ar', 'name_en', 'number'])
+        $phonebook = $this->search->phonebook($like, $foldLike)
             ->map(fn ($e) => [
                 'id' => $e->id,
                 'nameAr' => $e->name_ar,
@@ -86,17 +60,7 @@ class GlobalSearchController extends Controller
             ])
             ->values();
 
-        $officials = OfficialEntity::query()
-            ->where('is_active', true)
-            ->whereHas('category', fn ($q) => $q->where('is_active', true))
-            ->where(function ($query) use ($like, $foldLike) {
-                $query->where('name_ar_fold', 'like', $foldLike)
-                    ->orWhere('name', 'like', $like)
-                    ->orWhere('description_ar_fold', 'like', $foldLike);
-            })
-            ->orderBy('order_column')
-            ->limit(5)
-            ->get(['id', 'name_ar', 'name', 'category_id'])
+        $officials = $this->search->officials($like, $foldLike)
             ->map(fn ($o) => [
                 'id' => $o->id,
                 'nameAr' => $o->name_ar ?: $o->name,
@@ -105,16 +69,7 @@ class GlobalSearchController extends Controller
             ])
             ->values();
 
-        $govapps = GovApp::query()
-            ->where('is_active', true)
-            ->where(function ($query) use ($like, $foldLike) {
-                $query->where('name_ar_fold', 'like', $foldLike)
-                    ->orWhere('name', 'like', $like)
-                    ->orWhere('description_ar_fold', 'like', $foldLike);
-            })
-            ->orderBy('order_column')
-            ->limit(4)
-            ->get(['id', 'name_ar', 'name'])
+        $govapps = $this->search->govApps($like, $foldLike)
             ->map(fn ($g) => [
                 'id' => $g->id,
                 'nameAr' => $g->name_ar ?: $g->name,
@@ -122,19 +77,7 @@ class GlobalSearchController extends Controller
             ])
             ->values();
 
-        $govtcvs = GovtOfficial::published()
-            ->with(['tenures:id,official_id,role_title_ar,institution_name_ar,status,started_at'])
-            ->where(function ($query) use ($like, $foldLike) {
-                $query->where('display_name_ar_fold', 'like', $foldLike)
-                    ->orWhere('full_name_ar_fold', 'like', $foldLike)
-                    ->orWhere('full_name_en', 'like', $like)
-                    ->orWhereHas('aliases', fn ($a) => $a->where('alias_ar_fold', 'like', $foldLike))
-                    ->orWhereHas('tenures', fn ($t) => $t->where('role_title_ar_fold', 'like', $foldLike));
-            })
-            ->orderByRaw("CASE WHEN office_status = 'in_office' THEN 0 ELSE 1 END")
-            ->orderBy('display_name_ar')
-            ->limit(6)
-            ->get(['id', 'slug', 'display_name_ar', 'full_name_ar', 'honorific_ar', 'office_status'])
+        $govtcvs = $this->search->govtCvs($like, $foldLike)
             ->map(function (GovtOfficial $official) {
                 $primaryTenure = $official->tenures->first();
 

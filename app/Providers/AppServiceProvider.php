@@ -51,6 +51,14 @@ class AppServiceProvider extends ServiceProvider
 
         // Share cards are drawn by the Node renderer; tests swap in a fake.
         $this->app->bind(\App\Support\Seo\Og\CardRenderer::class, \App\Support\Seo\Og\NodeCardRenderer::class);
+
+        // Prometheus metrics share storage through the app's database
+        // connection: an InMemory registry built per request would always render
+        // empty metrics. Resolving it connects, so callers resolve it where they
+        // can handle a connection failure.
+        $this->app->bind(\Prometheus\CollectorRegistry::class, fn () => new \Prometheus\CollectorRegistry(
+            new \Prometheus\Storage\PDO(\Illuminate\Support\Facades\DB::connection()->getPdo())
+        ));
     }
 
     public function boot(): void

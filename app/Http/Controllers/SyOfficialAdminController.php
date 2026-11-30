@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Controllers\Concerns\AnswersAdminWrites;
 use App\Services\Directories\DirectorySuggestionService;
 use App\Services\SyOfficial\SyOfficialDirectoryService;
+use App\Services\SyOfficial\SyOfficialRules;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -34,13 +35,7 @@ class SyOfficialAdminController extends Controller
 
     public function storeCategory(Request $request): JsonResponse
     {
-        $validated = $request->validate([
-            'id' => 'required|string|max:64|unique:official_categories,id|alpha_dash',
-            'label_ar' => 'required|string|max:255',
-            'label_en' => 'required|string|max:255',
-            'icon' => 'nullable|string|max:64',
-            'is_active' => 'boolean',
-        ]);
+        $validated = $request->validate(SyOfficialRules::storeCategory());
 
         // fresh(): the row as stored, with the columns this request left to
         // their database defaults (icon).
@@ -49,12 +44,7 @@ class SyOfficialAdminController extends Controller
 
     public function updateCategory(Request $request, string $id): JsonResponse
     {
-        $validated = $request->validate([
-            'label_ar' => 'required|string|max:255',
-            'label_en' => 'required|string|max:255',
-            'icon' => 'nullable|string|max:64',
-            'is_active' => 'boolean',
-        ]);
+        $validated = $request->validate(SyOfficialRules::updateCategory());
 
         return $this->done('تم تحديث الفئة بنجاح', $this->directory->updateCategory($id, $validated));
     }
@@ -68,18 +58,7 @@ class SyOfficialAdminController extends Controller
 
     public function storeEntity(Request $request): JsonResponse
     {
-        $validated = $request->validate([
-            'id' => 'required|string|max:128|unique:official_entities,id|alpha_dash',
-            'category_id' => 'required|exists:official_categories,id',
-            'name' => 'required|string|max:255',
-            'name_ar' => 'required|string|max:255',
-            'description' => 'nullable|string',
-            'description_ar' => 'nullable|string',
-            'image_file' => 'nullable|image|max:5120|dimensions:max_width=4800,max_height=4800', // Max 5MB
-            'socials' => 'nullable|array',
-            'socials.*' => 'nullable|string|max:2048|starts_with:http://,https://',
-            'is_active' => 'boolean',
-        ]);
+        $validated = $request->validate(SyOfficialRules::storeEntity());
 
         $entity = $this->directory->createEntity(
             $validated,
@@ -96,17 +75,7 @@ class SyOfficialAdminController extends Controller
      */
     public function updateEntity(Request $request, string $id): JsonResponse
     {
-        $validated = $request->validate([
-            'category_id' => 'required|exists:official_categories,id',
-            'name' => 'required|string|max:255',
-            'name_ar' => 'required|string|max:255',
-            'description' => 'nullable|string',
-            'description_ar' => 'nullable|string',
-            'image_file' => 'nullable|image|max:5120|dimensions:max_width=4800,max_height=4800',
-            'socials' => 'nullable|array',
-            'socials.*' => 'nullable|string|max:2048|starts_with:http://,https://',
-            'is_active' => 'boolean',
-        ]);
+        $validated = $request->validate(SyOfficialRules::updateEntity());
 
         $entity = $this->directory->updateEntity(
             $id,
@@ -131,11 +100,7 @@ class SyOfficialAdminController extends Controller
 
     public function reorderCategories(Request $request): JsonResponse
     {
-        $validated = $request->validate([
-            'orders' => 'required|array',
-            'orders.*.id' => 'required|exists:official_categories,id',
-            'orders.*.order_column' => 'required|integer',
-        ]);
+        $validated = $request->validate(SyOfficialRules::reorderCategories());
 
         $this->directory->reorderCategories($validated['orders']);
 
@@ -144,11 +109,7 @@ class SyOfficialAdminController extends Controller
 
     public function reorderEntities(Request $request): JsonResponse
     {
-        $validated = $request->validate([
-            'orders' => 'required|array',
-            'orders.*.id' => 'required|exists:official_entities,id',
-            'orders.*.order_column' => 'required|integer',
-        ]);
+        $validated = $request->validate(SyOfficialRules::reorderEntities());
 
         $this->directory->reorderEntities($validated['orders']);
 

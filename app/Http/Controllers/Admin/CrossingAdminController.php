@@ -4,47 +4,36 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Http\Responses\Envelope;
-use App\Models\Crossing;
+use App\Services\Civic\CivicDirectory;
 use App\Services\Civic\CivicEditor;
+use App\Services\Civic\CivicRules;
 use App\Support\Auth\Actor;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 
 class CrossingAdminController extends Controller
 {
+    public function __construct(
+        private readonly CivicDirectory $civic,
+    ) {}
+
     public function index(Request $request): JsonResponse
     {
-        $query = Crossing::query()->ordered();
-
-        if ($request->filled('type')) {
-            $query->where('type', (string) $request->query('type'));
-        }
-        if ($request->filled('status')) {
-            $query->where('status', (string) $request->query('status'));
-        }
-        if ($request->has('is_active') && $request->query('is_active') !== '') {
-            $query->where('is_active', filter_var($request->query('is_active'), FILTER_VALIDATE_BOOLEAN));
-        }
-        if ($request->filled('q')) {
-            $q = '%'.trim((string) $request->query('q')).'%';
-            $query->where(function ($sub) use ($q) {
-                $sub->where('name_ar', 'like', $q)
-                    ->orWhere('name_en', 'like', $q)
-                    ->orWhere('slug', 'like', $q)
-                    ->orWhere('country', 'like', $q)
-                    ->orWhere('governorate', 'like', $q);
-            });
-        }
-
-        $crossings = $query->get();
+        $crossings = $this->civic->searchCrossings(
+            type: $request->filled('type') ? (string) $request->query('type') : null,
+            status: $request->filled('status') ? (string) $request->query('status') : null,
+            isActive: $request->has('is_active') && $request->query('is_active') !== ''
+                ? filter_var($request->query('is_active'), FILTER_VALIDATE_BOOLEAN)
+                : null,
+            q: $request->filled('q') ? trim((string) $request->query('q')) : null,
+        );
 
         return Envelope::make($crossings->values());
     }
 
     public function store(Request $request, CivicEditor $editor): JsonResponse
     {
-        $data = $request->validate($this->rules());
+        $data = $request->validate(CivicRules::crossing());
 
         $crossing = $editor->createCrossing(Actor::fromRequest($request), $data);
 
@@ -53,48 +42,16 @@ class CrossingAdminController extends Controller
 
     public function update(Request $request, CivicEditor $editor, int $id): JsonResponse
     {
-        $crossing = Crossing::findOrFail($id);
-        $data = $request->validate($this->rules($crossing, isUpdate: true));
+        $crossing = $this->civic->crossingOrFail($id);
+        $data = $request->validate(CivicRules::crossing($id, isUpdate: true));
 
         return Envelope::make($editor->updateCrossing(Actor::fromRequest($request), $crossing, $data));
     }
 
     public function destroy(Request $request, CivicEditor $editor, int $id): JsonResponse
     {
-        $editor->deleteCrossing(Actor::fromRequest($request), Crossing::findOrFail($id));
+        $editor->deleteCrossing(Actor::fromRequest($request), $this->civic->crossingOrFail($id));
 
         return Envelope::make(null);
-    }
-
-    /**
-     * @return array<string, mixed>
-     */
-    private function rules(?Crossing $crossing = null, bool $isUpdate = false): array
-    {
-        $required = $isUpdate ? 'sometimes' : 'required';
-
-        return [
-            'slug' => [
-                $isUpdate ? 'sometimes' : 'nullable',
-                'string',
-                'max:128',
-                'regex:/^[a-z0-9-]+$/',
-                Rule::unique('crossings', 'slug')->ignore($crossing?->id),
-            ],
-            'name_ar' => [$required, 'string', 'max:255'],
-            'name_en' => ['nullable', 'string', 'max:255'],
-            'country' => ['nullable', 'string', 'max:128'],
-            'governorate' => ['nullable', 'string', 'max:128'],
-            'type' => ['sometimes', 'string', Rule::in(['crossing', 'port'])],
-            'status' => ['sometimes', 'string', Rule::in(['open', 'closed', 'opening_soon', 'unknown'])],
-            'hours_ar' => ['nullable', 'string', 'max:500'],
-            'notes_ar' => ['nullable', 'string', 'max:5000'],
-            'phone' => ['nullable', 'string', 'max:64'],
-            'lat' => ['nullable', 'numeric', 'between:-90,90'],
-            'lng' => ['nullable', 'numeric', 'between:-180,180'],
-            'sort_order' => ['sometimes', 'integer', 'min:0'],
-            'is_active' => ['sometimes', 'boolean'],
-            'meta' => ['nullable', 'array'],
-        ];
     }
 }

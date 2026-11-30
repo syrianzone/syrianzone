@@ -23869,9 +23869,16 @@
                                         },
                                         "myEliminated": {
                                             "type": "array",
-                                            "items": {}
+                                            "items": {
+                                                "type": "integer"
+                                            }
                                         },
-                                        "opponentRemaining": {}
+                                        "opponentRemaining": {
+                                            "type": [
+                                                "integer",
+                                                "null"
+                                            ]
+                                        }
                                     },
                                     "required": [
                                         "self",
@@ -23994,10 +24001,7 @@
                                             "type": "string"
                                         },
                                         "channel_data": {
-                                            "type": [
-                                                "string",
-                                                "object"
-                                            ]
+                                            "type": "string"
                                         }
                                     },
                                     "required": [

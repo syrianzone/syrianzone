@@ -136,7 +136,7 @@ class GuessWhoController extends Controller
         // Presence identity is the public slot name, never the session id:
         // the opponent sees this block.
         $role = RoomChannel::role($game, $sessionId);
-        $channelData = json_encode([
+        $channelData = (string) json_encode([
             'user_id' => $role,
             'user_info' => RoomChannel::member($role, $request->user()),
         ]);
@@ -275,8 +275,8 @@ class GuessWhoController extends Controller
             'turn' => $game->status === 'playing' ? RoomChannel::role($game, $game->turn_session) : null,
             'winner' => RoomChannel::role($game, $game->winner_session),
             'myCharacterId' => $isP1 ? $game->player_1_character_id : $game->player_2_character_id,
-            'myEliminated' => ($isP1 ? $game->player_1_eliminated : $game->player_2_eliminated) ?? [],
-            'opponentRemaining' => $this->remaining($game)[$opponentRole] ?? null,
+            'myEliminated' => $this->eliminatedBy($game, $isP1),
+            'opponentRemaining' => $this->remainingFor($game, $opponentRole),
         ]);
     }
 
@@ -399,6 +399,27 @@ class GuessWhoController extends Controller
         }
 
         return $map;
+    }
+
+    /**
+     * The character ids a player has eliminated so far.
+     *
+     * @return list<int>
+     */
+    private function eliminatedBy(GuessWhoGame $game, bool $isP1): array
+    {
+        $ids = [];
+        foreach (($isP1 ? $game->player_1_eliminated : $game->player_2_eliminated) ?? [] as $id) {
+            $ids[] = (int) $id;
+        }
+
+        return $ids;
+    }
+
+    /** How many characters a player still has standing, or null before they pick a secret. */
+    private function remainingFor(GuessWhoGame $game, string $role): ?int
+    {
+        return $this->remaining($game)[$role] ?? null;
     }
 
     /** Broadcast the authoritative slice, and answer the actor with it. */

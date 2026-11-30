@@ -39,7 +39,7 @@ class CandidateController extends Controller
         return Envelope::make(null);
     }
 
-    public function archive(Request $request, $id)
+    public function archive(Request $request, string $id)
     {
         $candidate = $this->polls->findCandidateOrFail($id);
 

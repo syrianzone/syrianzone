@@ -37,7 +37,7 @@ class GuessWhoAdminController extends Controller
     {
         $category = $this->editor->findCategoryOrFail($id);
 
-        $validated = $request->validate(GuessWhoRules::category($category->id));
+        $validated = $request->validate(GuessWhoRules::category($id));
 
         return $this->done('تم تحديث الفئة بنجاح', $this->editor->updateCategory($category, $validated));
     }

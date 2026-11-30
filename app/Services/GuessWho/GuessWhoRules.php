@@ -10,11 +10,12 @@ final class GuessWhoRules
     /**
      * Opening a room: a numeric category id or `random`, and the creator's session.
      *
-     * @return array<string, string>
+     * @return array<string, mixed>
      */
     public static function newRoom(): array
     {
         return [
+            // A numeric category id, or `random` for a mixed game.
             'category_id' => 'nullable|string',
             'player_session' => 'required|string',
         ];

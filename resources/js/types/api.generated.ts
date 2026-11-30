@@ -27235,26 +27235,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description An error */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /**
-                         * @description Error overview.
-                         * @example يلزم تسجيل الدخول لاقتراح تعديل على مسار منشور.
-                         */
-                        message: string;
-                        /**
-                         * @description The kind of error, by status. Switch on this, not on `message`.
-                         * @enum {string}
-                         */
-                        code: "unauthenticated";
-                    };
-                };
-            };
+            401: components["responses"]["AuthenticationException"];
             403: {
                 headers: {
                     [name: string]: unknown;

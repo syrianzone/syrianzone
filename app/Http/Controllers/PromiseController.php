@@ -33,7 +33,14 @@ class PromiseController extends Controller
 
     public function index(): Response
     {
-        return inertia('Promises/Index', $this->presenter->index());
+        return inertia('Promises/Index', [
+            ...$this->presenter->index(),
+            'suggestMeta' => [
+                'venues' => Promise::VENUES,
+                'earliestDate' => Promise::EARLIEST_STATEMENT_DATE,
+                'today' => Promise::today()->format('Y-m-d'),
+            ],
+        ]);
     }
 
     public function show(int $number): Response

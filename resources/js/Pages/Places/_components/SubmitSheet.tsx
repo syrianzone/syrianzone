@@ -7,12 +7,12 @@ import { Input } from '@/Components/ui/input';
 import { Label } from '@/Components/ui/label';
 import { Textarea } from '@/Components/ui/textarea';
 import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetHeader,
-  SheetTitle,
-} from '@/Components/ui/sheet';
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from '@/Components/ui/dialog';
 import {
   Select,
   SelectContent,
@@ -22,12 +22,13 @@ import {
 } from '@/Components/ui/select';
 import { api } from '@/Domain/places/api';
 import { apiErrorMessage, apiFieldErrors } from '@/Lib/api';
+import { appendQueryParams } from '@/Lib/authRedirect';
 import { CATEGORIES } from '@/Domain/places/categories';
 import type { LatLng, NearbyPlace, PlaceCategory } from '@/Domain/places/types';
 import { confirmDialog } from '@/Lib/confirm';
-import { useIsMobile } from '@/Lib/useIsMobile';
 import { DuplicateSuggestions } from './DuplicateSuggestions';
 import { PhotoPicker } from './PhotoPicker';
+import { SubmissionSignInPrompt } from '@/Components/auth/SubmissionSignInPrompt';
 
 type Step = 'auth' | 'duplicates' | 'form' | 'done';
 
@@ -40,7 +41,6 @@ export function SubmitSheet(props: {
 }) {
   const { open, onOpenChange, point, onSubmitted, onSelectExisting } = props;
   const { user } = useAuth();
-  const isMobile = useIsMobile();
 
   const [step, setStep] = useState<Step>('auth');
   const [nearby, setNearby] = useState<NearbyPlace[] | null>(null);
@@ -167,27 +167,25 @@ export function SubmitSheet(props: {
   if (!point) return null;
 
   return (
-    <Sheet open={open} onOpenChange={handleOpenChange}>
-      <SheetContent
-        side={isMobile ? 'bottom' : 'left'}
-        dir="rtl"
-        className={isMobile ? 'max-h-[85dvh] overflow-y-auto' : 'overflow-y-auto'}
-      >
-        <SheetHeader className="text-start">
-          <SheetTitle>إضافة مكان جديد</SheetTitle>
-          <SheetDescription>
+    <Dialog open={open} onOpenChange={handleOpenChange}>
+      <DialogContent dir="rtl" className="max-h-[90dvh] overflow-y-auto sm:max-w-xl">
+        <DialogHeader className="text-start">
+          <DialogTitle>إضافة مكان جديد</DialogTitle>
+          <DialogDescription>
             شارك مكاناً يستحق المشوار ليظهر على الخريطة بعد موافقة المشرفين
-          </SheetDescription>
-        </SheetHeader>
+          </DialogDescription>
+        </DialogHeader>
 
-        <div className="mt-4 space-y-4">
+        <div className="space-y-4">
           {step === 'auth' && (
-            <div className="space-y-3 text-sm">
-              <p>سجل الدخول لتتمكن من إضافة الأماكن</p>
-              <a href="/auth/google" className="inline-block text-primary underline underline-offset-4">
-                تسجيل الدخول عبر جوجل
-              </a>
-            </div>
+            <SubmissionSignInPrompt
+              message="سجّل الدخول لتتمكن من إضافة أماكن جديدة على الخريطة ومتابعة مراجعتها."
+              redirectPath={appendQueryParams(undefined, {
+                add_lat: point.lat.toFixed(6),
+                add_lng: point.lng.toFixed(6),
+              })}
+              onCancel={() => onOpenChange(false)}
+            />
           )}
 
           {step === 'duplicates' && nearby === null && (
@@ -327,7 +325,7 @@ export function SubmitSheet(props: {
             </div>
           )}
         </div>
-      </SheetContent>
-    </Sheet>
+      </DialogContent>
+    </Dialog>
   );
 }

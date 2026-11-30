@@ -8,6 +8,7 @@ import { FilterChip } from '@/Components/ui/filter-chip';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/Components/ui/select';
 import SmartFilterSearch from '@/Components/SmartFilterSearch';
 const DirectorySuggestionDialog = React.lazy(() => import('@/Domain/suggestions/DirectorySuggestionDialog'));
+import { useAutoOpenSuggestion } from '@/Domain/suggestions/useAutoOpenSuggestion';
 import {
     ArrowLeftRight,
     ExternalLink,
@@ -116,6 +117,7 @@ export default function GovtCvsIndex({
     const filtersRef = useRef<HTMLDivElement>(null);
     const [layout, setLayout] = useState<OfficialCardLayout>('grid');
     const [suggestOpen, setSuggestOpen] = useState(false);
+    useAutoOpenSuggestion(() => setSuggestOpen(true));
 
     const suggestionTargets = useMemo(
         () =>

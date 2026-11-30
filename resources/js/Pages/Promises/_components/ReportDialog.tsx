@@ -1,5 +1,7 @@
 import { promisesApi, messageOf } from '@/Domain/promises/api';
 import { useState } from 'react';
+import { usePage } from '@inertiajs/react';
+import { SubmissionSignInPrompt } from '@/Components/auth/SubmissionSignInPrompt';
 import { Button } from '@/Components/ui/button';
 import { Input } from '@/Components/ui/input';
 import { Label } from '@/Components/ui/label';
@@ -10,6 +12,7 @@ import {
 import { Loader2 } from 'lucide-react';
 import { notify } from '@/Lib/notify';
 import { apiErrorMessage, apiFieldErrors } from '@/Lib/api';
+import { appendQueryParams } from '@/Lib/authRedirect';
 import FieldError, { fieldA11y } from '@/Components/ui/field-error';
 
 export type ReportKind = 'progress' | 'error';
@@ -35,6 +38,8 @@ export default function ReportDialog({ number, kind, open, onOpenChange }: {
     open: boolean;
     onOpenChange: (open: boolean) => void;
 }) {
+    const page = usePage<{ auth?: { user?: { id: number } | null } }>();
+    const user = page.props.auth?.user ?? null;
     const [body, setBody] = useState('');
     const [sourceUrl, setSourceUrl] = useState('');
     const [errors, setErrors] = useState<Record<string, string>>({});
@@ -62,45 +67,59 @@ export default function ReportDialog({ number, kind, open, onOpenChange }: {
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
             <DialogContent dir="rtl" className="sm:max-w-lg">
-                <form onSubmit={submit} className="space-y-4" noValidate>
-                    <DialogHeader>
-                        <DialogTitle>{copy.title}</DialogTitle>
-                        <DialogDescription>{copy.description}</DialogDescription>
-                    </DialogHeader>
-                    <div className="space-y-1.5">
-                        <Label htmlFor="report-body">{copy.bodyLabel}</Label>
-                        <Textarea
-                            id="report-body"
-                            aria-required="true"
-                            value={body}
-                            onChange={(e) => setBody(e.target.value)}
-                            rows={4}
-                            maxLength={2000}
-                            {...fieldA11y('report-body-error', errors.body)}
+                {!user ? (
+                    <>
+                        <DialogHeader>
+                            <DialogTitle>{copy.title}</DialogTitle>
+                            <DialogDescription>{copy.description}</DialogDescription>
+                        </DialogHeader>
+                        <SubmissionSignInPrompt
+                            message="سجّل الدخول لإرسال تحديث أو بلاغ عن هذا الوعد حتى يراجعه المحررون."
+                            redirectPath={appendQueryParams(`/promises/${number}`, { report: kind })}
+                            onCancel={() => onOpenChange(false)}
                         />
-                        <FieldError id="report-body-error" message={errors.body} />
-                    </div>
-                    <div className="space-y-1.5">
-                        <Label htmlFor="report-source">{copy.sourceLabel}</Label>
-                        <Input
-                            id="report-source"
-                            type="url"
-                            dir="ltr"
-                            inputMode="url"
-                            placeholder="https://"
-                            value={sourceUrl}
-                            onChange={(e) => setSourceUrl(e.target.value)}
-                            {...fieldA11y('report-source-error', errors.source_url)}
-                        />
-                        <FieldError id="report-source-error" message={errors.source_url} />
-                    </div>
-                    <DialogFooter className="gap-2 sm:justify-start">
-                        <Button type="submit" disabled={saving} className="gap-2">
-                            {saving && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}إرسال
-                        </Button>
-                        <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>إلغاء</Button>
-                    </DialogFooter>
-                </form>
+                    </>
+                ) : (
+                    <form onSubmit={submit} className="space-y-4" noValidate>
+                        <DialogHeader>
+                            <DialogTitle>{copy.title}</DialogTitle>
+                            <DialogDescription>{copy.description}</DialogDescription>
+                        </DialogHeader>
+                        <div className="space-y-1.5">
+                            <Label htmlFor="report-body">{copy.bodyLabel}</Label>
+                            <Textarea
+                                id="report-body"
+                                aria-required="true"
+                                value={body}
+                                onChange={(e) => setBody(e.target.value)}
+                                rows={4}
+                                maxLength={2000}
+                                {...fieldA11y('report-body-error', errors.body)}
+                            />
+                            <FieldError id="report-body-error" message={errors.body} />
+                        </div>
+                        <div className="space-y-1.5">
+                            <Label htmlFor="report-source">{copy.sourceLabel}</Label>
+                            <Input
+                                id="report-source"
+                                type="url"
+                                dir="ltr"
+                                inputMode="url"
+                                placeholder="https://"
+                                value={sourceUrl}
+                                onChange={(e) => setSourceUrl(e.target.value)}
+                                {...fieldA11y('report-source-error', errors.source_url)}
+                            />
+                            <FieldError id="report-source-error" message={errors.source_url} />
+                        </div>
+                        <DialogFooter className="gap-2 sm:justify-start">
+                            <Button type="submit" disabled={saving} className="gap-2">
+                                {saving && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}إرسال
+                            </Button>
+                            <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>إلغاء</Button>
+                        </DialogFooter>
+                    </form>
+                )}
             </DialogContent>
         </Dialog>
     );

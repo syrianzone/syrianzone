@@ -294,7 +294,7 @@ Request and response shapes live in [api.md](api.md) and the generated [openapi.
 | GET | `/api/v1/transit/studio/routes/{id}/from-route` | `api.v1.transit.studio.routes.from-route` | TransitStudioController@showForEdit | `auth:sanctum` |
 | GET | `/api/v1/transit/studio/routes/{id}` | `api.v1.transit.studio.routes.show` | TransitStudioController@show | `auth:sanctum` |
 | GET | `/api/v1/transit/studio/routes` | `api.v1.transit.studio.routes.index` | TransitStudioController@index | `auth:sanctum`, `throttle:60,1` |
-| POST | `/api/v1/transit/studio/routes` | `api.v1.transit.studio.routes.store` | TransitStudioController@store | `api_user`, `throttle:studio-submit` |
+| POST | `/api/v1/transit/studio/routes` | `api.v1.transit.studio.routes.store` | TransitStudioController@store | `auth:sanctum`, `throttle:studio-submit` |
 | PUT | `/api/v1/transit/studio/routes/{id}` | `api.v1.transit.studio.routes.update` | TransitStudioController@update | `auth:sanctum`, `throttle:60,1` |
 
 ## API: /api/v1/user

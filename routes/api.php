@@ -170,17 +170,15 @@ Route::prefix('v1')->group(function () {
                 ->name('api.v1.transit.pois.index');
         });
 
-        // Transit Studio is open for community contributions (supports optional
-        // session or Bearer token).
-        Route::post('/studio/routes', [TransitStudioController::class, 'store'])
-            ->middleware(['api_user', 'throttle:studio-submit'])
-            ->name('api.v1.transit.studio.routes.store');
-
-        // Authenticated iterative editing (admin geometry fixes, owner
-        // resubmits): 10/min blocks legitimate rapid saving, so the studio
-        // allows the same coarse rate as the other authed read/write endpoints.
-        // The anonymous create stays at 5/min as the spam backstop.
+        // Transit Studio submissions and edits require sign-in.
+        // Iterative editing (admin geometry fixes, owner resubmits): 10/min
+        // blocks legitimate rapid saving, so edits allow the same coarse rate
+        // as the other authed read/write endpoints, while new submissions keep
+        // the tighter studio-submit throttle as a spam backstop.
         Route::middleware('auth:sanctum')->group(function () {
+            Route::post('/studio/routes', [TransitStudioController::class, 'store'])
+                ->middleware('throttle:studio-submit')
+                ->name('api.v1.transit.studio.routes.store');
             Route::get('/studio/routes', [TransitStudioController::class, 'index'])
                 ->middleware('throttle:60,1')
                 ->name('api.v1.transit.studio.routes.index');

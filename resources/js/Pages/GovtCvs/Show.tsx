@@ -3,6 +3,7 @@ import { Link } from '@inertiajs/react';
 import MainLayout from '@/Layouts/MainLayout';
 
 const DirectorySuggestionDialog = React.lazy(() => import('@/Domain/suggestions/DirectorySuggestionDialog'));
+import { useAutoOpenSuggestion } from '@/Domain/suggestions/useAutoOpenSuggestion';
 import { Badge } from '@/Components/ui/badge';
 import { Button } from '@/Components/ui/button';
 import { Card, CardContent, CardHeader } from '@/Components/ui/card';
@@ -82,6 +83,7 @@ export default function GovtCvsShow({
     const can = useCan();
     const canEdit = (can as (c: string) => boolean)('govtcvs.edit');
     const [suggestOpen, setSuggestOpen] = useState(false);
+    useAutoOpenSuggestion(() => setSuggestOpen(true));
 
     const activeTenure = official.current_tenure ?? official.latest_tenure;
     const roleTitle =

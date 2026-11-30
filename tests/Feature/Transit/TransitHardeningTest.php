@@ -76,20 +76,28 @@ function hardeningActor(array $capabilities, ?array $cities = null): Actor
 
 // ---- What a Studio draft may carry -----------------------------------------
 
+it('rejects unauthenticated transit studio route submissions with 401', function () {
+    $this->postJson('/api/v1/transit/studio/routes', studioPayload())
+        ->assertUnauthorized();
+});
+
 it('accepts what the Studio and the mobile app send', function () {
-    $this->postJson('/api/v1/transit/studio/routes', studioPayload())->assertCreated();
+    $user = User::factory()->create();
+
+    $this->actingAs($user)->postJson('/api/v1/transit/studio/routes', studioPayload())->assertCreated();
 
     // The mobile client wraps a stop's coordinates once more.
     $mobile = studioPayload();
     $mobile['geojson']['features'][1]['geometry']['coordinates'] = [[36.66, 34.73]];
 
-    $id = $this->postJson('/api/v1/transit/studio/routes', $mobile)->assertCreated()->json('data.id');
+    $id = $this->actingAs($user)->postJson('/api/v1/transit/studio/routes', $mobile)->assertCreated()->json('data.id');
 
     expect(RouteDraft::find($id)->geojson['features'][1]['geometry']['coordinates'])->toBe([36.66, 34.73]);
 });
 
 it('refuses a draft whose geometry the map could not store', function (array $geojson) {
-    $this->postJson('/api/v1/transit/studio/routes', studioPayload(['geojson' => $geojson]))
+    $this->actingAs(User::factory()->create())
+        ->postJson('/api/v1/transit/studio/routes', studioPayload(['geojson' => $geojson]))
         ->assertStatus(422);
 
     expect(RouteDraft::count())->toBe(0);
@@ -112,7 +120,8 @@ it('refuses a draft whose geometry the map could not store', function (array $ge
 ]);
 
 it('bounds the notes and the price of a draft', function (array $field) {
-    $this->postJson('/api/v1/transit/studio/routes', studioPayload($field))
+    $this->actingAs(User::factory()->create())
+        ->postJson('/api/v1/transit/studio/routes', studioPayload($field))
         ->assertStatus(422)
         ->assertJsonValidationErrors(array_keys($field));
 })->with([

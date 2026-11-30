@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { consumeQueryParams } from '@/Lib/authRedirect';
 import { Link, router, usePage } from '@inertiajs/react';
 import MainLayout from '@/Layouts/MainLayout';
 import { Badge } from '@/Components/ui/badge';
@@ -43,6 +44,13 @@ export default function PromiseShow({ promise }: Props) {
     const returnUrl = promiseReturnUrl(page.url);
     const user = auth?.user ?? null;
     const [reportKind, setReportKind] = useState<ReportKind | null>(null);
+
+    useEffect(() => {
+        const { report } = consumeQueryParams(['report']);
+        if (report === 'progress' || report === 'error') {
+            setReportKind(report);
+        }
+    }, []);
     const [shareOpen, setShareOpen] = useState(false);
     const [sharing, setSharing] = useState(false);
     const coSpeakers = promise.coSpeakers ?? [];
@@ -70,7 +78,6 @@ export default function PromiseShow({ promise }: Props) {
     };
     const canShare = useCanShare(() => shareData);
     const SectorIcon = sectorIcon(promise.sector?.icon);
-    const loginHref = `/auth/google?redirect=${encodeURIComponent(`/promises/${promise.number}`)}`;
 
     const share = async () => {
         setSharing(true);
@@ -89,10 +96,6 @@ export default function PromiseShow({ promise }: Props) {
     };
 
     const openReport = (kind: ReportKind) => {
-        if (!user) {
-            window.location.href = loginHref;
-            return;
-        }
         setReportKind(kind);
     };
 

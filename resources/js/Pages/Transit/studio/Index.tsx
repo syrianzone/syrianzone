@@ -31,6 +31,7 @@ import { geometryPositions } from '@/Components/map/geo'
 import { useMapColors } from '@/Components/map/mapColors'
 import { firstSymbolLayerId } from '@/Components/map/layers'
 import { useAuth } from '@/Contexts/AuthContext'
+import { googleLoginHref } from '@/Lib/authRedirect'
 import { canModule } from '@/Lib/capabilities'
 import { apiErrorMessage } from '@/Lib/api'
 import type { StudioDraftPayload } from '../_types/admin'
@@ -986,8 +987,8 @@ function TransitStudioPageContent() {
     resetStudio()
   }
 
-  // Supports anonymous and authenticated submission.
-  const handleSubmit = async (requireLogin: boolean = false) => {
+  // Requires authenticated submission; preserves pending work across Google login.
+  const handleSubmit = async (_requireLogin: boolean = true) => {
     if (!cityId) {
       notify.error('اختر المدينة أولاً')
       return
@@ -1005,7 +1006,7 @@ function TransitStudioPageContent() {
       return
     }
 
-    if (requireLogin && !user) {
+    if (!user) {
       const stateToSave = { cityId, drawnLine, stops, nameAr, nameEn, price, notes, editingRouteId, editingDraftId }
       try {
         localStorage.setItem('transit:studio:pending', JSON.stringify(stateToSave))
@@ -1015,7 +1016,7 @@ function TransitStudioPageContent() {
         return
       }
       notify.info('يرجى تسجيل الدخول بحساب Google لتُنسب المساهمة لك')
-      window.location.href = '/auth/google?redirect=' + encodeURIComponent(window.location.pathname + window.location.search)
+      window.location.href = googleLoginHref()
       return
     }
 
@@ -1477,27 +1478,11 @@ function TransitStudioPageContent() {
                   {!user ? (
                     <div className="space-y-2.5 pt-1">
                       <div className="p-2.5 bg-accent/40 rounded-lg border border-border text-xs space-y-1.5">
-                        <p className="font-semibold text-foreground">خيارات الإرسال:</p>
+                        <p className="font-semibold text-foreground">تسجيل الدخول مطلوب:</p>
                         <p className="text-[11px] text-muted-foreground leading-relaxed">
-                          يمكنك إرسال المسودة فوراً كزائر (مجهول)، أو تسجيل الدخول بحساب Google لتُنسب المساهمة لك وتتمكن من متابعة وتعديل المسار لاحقاً.
+                          يتطلب إرسال المسار تسجيل الدخول بحساب Google لتُنسب المساهمة لك وتتمكن من متابعتها وتعديلها لاحقاً. سيُحفظ ما رسمته مؤقتاً حتى تعود.
                         </p>
                       </div>
-
-                      <Button
-                        type="button"
-                        onClick={() => handleSubmit(false)}
-                        // only busy-disabled: a missing field is explained on click, not by a dead button
-                        disabled={submitting}
-                        variant="outline"
-                        className="w-full h-9 text-xs font-semibold gap-2 border-primary/40 hover:bg-primary/5"
-                      >
-                        {submitting ? (
-                          <Loader2 className="h-4 w-4 animate-spin" />
-                        ) : (
-                          <Send className="h-4 w-4 text-primary rtl:-scale-x-100" />
-                        )}
-                        إرسال كزائر (مجهول)
-                      </Button>
 
                       <Button
                         type="button"
@@ -1507,7 +1492,7 @@ function TransitStudioPageContent() {
                         className="w-full h-9 text-xs font-bold gap-2"
                       >
                         <Sparkles className="h-4 w-4" />
-                        تسجيل الدخول وإرسال (حفظ المساهمة باسمي)
+                        تسجيل الدخول عبر Google وإرسال المسار
                       </Button>
                     </div>
                   ) : (

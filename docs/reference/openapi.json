@@ -35830,11 +35830,471 @@
                                             "properties": {
                                                 "promises": {
                                                     "type": "array",
-                                                    "items": {}
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "string"
+                                                            },
+                                                            "number": {
+                                                                "type": [
+                                                                    "integer",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "title": {
+                                                                "type": "string"
+                                                            },
+                                                            "speaker": {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "id": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "name": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "title": {
+                                                                        "type": [
+                                                                            "string",
+                                                                            "null"
+                                                                        ]
+                                                                    },
+                                                                    "image": {
+                                                                        "type": [
+                                                                            "string",
+                                                                            "null"
+                                                                        ]
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "id",
+                                                                    "name",
+                                                                    "title",
+                                                                    "image"
+                                                                ]
+                                                            },
+                                                            "coSpeakers": {
+                                                                "type": "array",
+                                                                "items": {
+                                                                    "type": "object",
+                                                                    "properties": {
+                                                                        "id": {
+                                                                            "type": "string"
+                                                                        },
+                                                                        "name": {
+                                                                            "type": "string"
+                                                                        },
+                                                                        "title": {
+                                                                            "type": [
+                                                                                "string",
+                                                                                "null"
+                                                                            ]
+                                                                        },
+                                                                        "image": {
+                                                                            "type": [
+                                                                                "string",
+                                                                                "null"
+                                                                            ]
+                                                                        }
+                                                                    },
+                                                                    "required": [
+                                                                        "id",
+                                                                        "name",
+                                                                        "title",
+                                                                        "image"
+                                                                    ]
+                                                                }
+                                                            },
+                                                            "institution": {
+                                                                "type": [
+                                                                    "object",
+                                                                    "null"
+                                                                ],
+                                                                "properties": {
+                                                                    "id": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "name": {
+                                                                        "type": "string"
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "id",
+                                                                    "name"
+                                                                ]
+                                                            },
+                                                            "sector": {
+                                                                "type": [
+                                                                    "object",
+                                                                    "null"
+                                                                ],
+                                                                "properties": {
+                                                                    "id": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "label": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "icon": {
+                                                                        "type": [
+                                                                            "string",
+                                                                            "null"
+                                                                        ]
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "id",
+                                                                    "label",
+                                                                    "icon"
+                                                                ]
+                                                            },
+                                                            "isNational": {
+                                                                "type": "boolean"
+                                                            },
+                                                            "governorates": {
+                                                                "type": "array",
+                                                                "items": {
+                                                                    "type": "string"
+                                                                }
+                                                            },
+                                                            "tags": {
+                                                                "type": "array",
+                                                                "items": {
+                                                                    "type": "string"
+                                                                }
+                                                            },
+                                                            "statementDate": {
+                                                                "type": "string"
+                                                            },
+                                                            "deadlineDate": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "deadlineWording": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "originalDeadlineDate": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "originalDeadlineWording": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "postponedCount": {
+                                                                "type": "integer"
+                                                            },
+                                                            "status": {
+                                                                "type": "string"
+                                                            },
+                                                            "state": {
+                                                                "type": "string"
+                                                            },
+                                                            "daysLeft": {
+                                                                "type": [
+                                                                    "integer",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "daysSince": {
+                                                                "type": "integer"
+                                                            },
+                                                            "counter": {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "mode": {
+                                                                        "type": "string",
+                                                                        "enum": [
+                                                                            "since",
+                                                                            "left",
+                                                                            "today",
+                                                                            "overdue",
+                                                                            "closed",
+                                                                            "took",
+                                                                            "early",
+                                                                            "ontime",
+                                                                            "late"
+                                                                        ]
+                                                                    },
+                                                                    "value": {
+                                                                        "type": [
+                                                                            "integer",
+                                                                            "null"
+                                                                        ]
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "mode",
+                                                                    "value"
+                                                                ]
+                                                            },
+                                                            "keptLate": {
+                                                                "type": "boolean"
+                                                            },
+                                                            "resolvedAt": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "target": {
+                                                                "type": [
+                                                                    "object",
+                                                                    "null"
+                                                                ],
+                                                                "properties": {
+                                                                    "value": {
+                                                                        "type": "number"
+                                                                    },
+                                                                    "unit": {
+                                                                        "type": [
+                                                                            "string",
+                                                                            "null"
+                                                                        ]
+                                                                    },
+                                                                    "baseline": {
+                                                                        "type": [
+                                                                            "number",
+                                                                            "null"
+                                                                        ]
+                                                                    },
+                                                                    "baselineNote": {
+                                                                        "type": [
+                                                                            "string",
+                                                                            "null"
+                                                                        ]
+                                                                    },
+                                                                    "current": {
+                                                                        "type": [
+                                                                            "number",
+                                                                            "null"
+                                                                        ]
+                                                                    },
+                                                                    "currentOn": {
+                                                                        "type": [
+                                                                            "string",
+                                                                            "null"
+                                                                        ]
+                                                                    },
+                                                                    "percent": {
+                                                                        "type": [
+                                                                            "integer",
+                                                                            "null"
+                                                                        ]
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "value",
+                                                                    "unit",
+                                                                    "baseline",
+                                                                    "baselineNote",
+                                                                    "current",
+                                                                    "currentOn",
+                                                                    "percent"
+                                                                ]
+                                                            },
+                                                            "votingOpen": {
+                                                                "type": "boolean"
+                                                            },
+                                                            "votes": {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "yes": {
+                                                                        "type": "integer"
+                                                                    },
+                                                                    "no": {
+                                                                        "type": "integer"
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "yes",
+                                                                    "no"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "number",
+                                                            "title",
+                                                            "speaker",
+                                                            "coSpeakers",
+                                                            "institution",
+                                                            "sector",
+                                                            "isNational",
+                                                            "governorates",
+                                                            "tags",
+                                                            "statementDate",
+                                                            "deadlineDate",
+                                                            "deadlineWording",
+                                                            "originalDeadlineDate",
+                                                            "originalDeadlineWording",
+                                                            "postponedCount",
+                                                            "status",
+                                                            "state",
+                                                            "daysLeft",
+                                                            "daysSince",
+                                                            "counter",
+                                                            "keptLate",
+                                                            "resolvedAt",
+                                                            "target",
+                                                            "votingOpen",
+                                                            "votes"
+                                                        ]
+                                                    }
                                                 },
-                                                "stats": {},
-                                                "filters": {},
-                                                "due_soon_days": {}
+                                                "stats": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "total": {
+                                                            "type": "integer"
+                                                        },
+                                                        "fulfilled": {
+                                                            "type": "integer"
+                                                        },
+                                                        "keptLate": {
+                                                            "type": "integer"
+                                                        },
+                                                        "partiallyFulfilled": {
+                                                            "type": "integer"
+                                                        },
+                                                        "broken": {
+                                                            "type": "integer"
+                                                        },
+                                                        "overdue": {
+                                                            "type": "integer"
+                                                        },
+                                                        "open": {
+                                                            "type": "integer"
+                                                        },
+                                                        "postponed": {
+                                                            "type": "integer"
+                                                        },
+                                                        "retracted": {
+                                                            "type": "integer"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "total",
+                                                        "fulfilled",
+                                                        "keptLate",
+                                                        "partiallyFulfilled",
+                                                        "broken",
+                                                        "overdue",
+                                                        "open",
+                                                        "postponed",
+                                                        "retracted"
+                                                    ]
+                                                },
+                                                "filters": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "sectors": {
+                                                            "type": "array",
+                                                            "items": {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "id": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "label": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "icon": {
+                                                                        "type": [
+                                                                            "string",
+                                                                            "null"
+                                                                        ]
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "id",
+                                                                    "label",
+                                                                    "icon"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "governorates": {
+                                                            "type": "array",
+                                                            "items": {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "id": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "label": {
+                                                                        "type": "string"
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "id",
+                                                                    "label"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "institutions": {
+                                                            "type": "array",
+                                                            "items": {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "id": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "name": {
+                                                                        "type": "string"
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "id",
+                                                                    "name"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "speakers": {
+                                                            "type": "array",
+                                                            "items": {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "id": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "name": {
+                                                                        "type": "string"
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "id",
+                                                                    "name"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "tags": {
+                                                            "type": "array",
+                                                            "items": {
+                                                                "type": "string"
+                                                            }
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "sectors",
+                                                        "governorates",
+                                                        "institutions",
+                                                        "speakers",
+                                                        "tags"
+                                                    ]
+                                                },
+                                                "due_soon_days": {
+                                                    "type": "integer"
+                                                }
                                             },
                                             "required": [
                                                 "promises",
@@ -42939,10 +43399,7 @@
                                                     ],
                                                     "properties": {
                                                         "value": {
-                                                            "type": [
-                                                                "number",
-                                                                "null"
-                                                            ]
+                                                            "type": "number"
                                                         },
                                                         "unit": {
                                                             "type": [
@@ -42975,7 +43432,10 @@
                                                             ]
                                                         },
                                                         "percent": {
-                                                            "type": "integer"
+                                                            "type": [
+                                                                "integer",
+                                                                "null"
+                                                            ]
                                                         }
                                                     },
                                                     "required": [
@@ -43014,7 +43474,9 @@
                                                 },
                                                 "governorateNames": {
                                                     "type": "array",
-                                                    "items": {}
+                                                    "items": {
+                                                        "type": "string"
+                                                    }
                                                 },
                                                 "speakerXHandle": {
                                                     "type": [

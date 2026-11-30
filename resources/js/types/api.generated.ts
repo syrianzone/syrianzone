@@ -16201,10 +16201,98 @@ export interface operations {
                 content: {
                     "application/json": {
                         data: {
-                            promises: unknown[];
-                            stats: unknown;
-                            filters: unknown;
-                            due_soon_days: unknown;
+                            promises: {
+                                id: string;
+                                number: number | null;
+                                title: string;
+                                speaker: {
+                                    id: string;
+                                    name: string;
+                                    title: string | null;
+                                    image: string | null;
+                                };
+                                coSpeakers: {
+                                    id: string;
+                                    name: string;
+                                    title: string | null;
+                                    image: string | null;
+                                }[];
+                                institution: {
+                                    id: string;
+                                    name: string;
+                                } | null;
+                                sector: {
+                                    id: string;
+                                    label: string;
+                                    icon: string | null;
+                                } | null;
+                                isNational: boolean;
+                                governorates: string[];
+                                tags: string[];
+                                statementDate: string;
+                                deadlineDate: string | null;
+                                deadlineWording: string | null;
+                                originalDeadlineDate: string | null;
+                                originalDeadlineWording: string | null;
+                                postponedCount: number;
+                                status: string;
+                                state: string;
+                                daysLeft: number | null;
+                                daysSince: number;
+                                counter: {
+                                    /** @enum {string} */
+                                    mode: "since" | "left" | "today" | "overdue" | "closed" | "took" | "early" | "ontime" | "late";
+                                    value: number | null;
+                                };
+                                keptLate: boolean;
+                                resolvedAt: string | null;
+                                target: {
+                                    value: number;
+                                    unit: string | null;
+                                    baseline: number | null;
+                                    baselineNote: string | null;
+                                    current: number | null;
+                                    currentOn: string | null;
+                                    percent: number | null;
+                                } | null;
+                                votingOpen: boolean;
+                                votes: {
+                                    yes: number;
+                                    no: number;
+                                };
+                            }[];
+                            stats: {
+                                total: number;
+                                fulfilled: number;
+                                keptLate: number;
+                                partiallyFulfilled: number;
+                                broken: number;
+                                overdue: number;
+                                open: number;
+                                postponed: number;
+                                retracted: number;
+                            };
+                            filters: {
+                                sectors: {
+                                    id: string;
+                                    label: string;
+                                    icon: string | null;
+                                }[];
+                                governorates: {
+                                    id: string;
+                                    label: string;
+                                }[];
+                                institutions: {
+                                    id: string;
+                                    name: string;
+                                }[];
+                                speakers: {
+                                    id: string;
+                                    name: string;
+                                }[];
+                                tags: string[];
+                            };
+                            due_soon_days: number;
                         };
                         meta: {
                             count: number;
@@ -18372,13 +18460,13 @@ export interface operations {
                             keptLate: boolean;
                             resolvedAt: string | null;
                             target: {
-                                value: number | null;
+                                value: number;
                                 unit: string | null;
                                 baseline: number | null;
                                 baselineNote: string | null;
                                 current: number | null;
                                 currentOn: string | null;
-                                percent: number;
+                                percent: number | null;
                             } | null;
                             votingOpen: boolean;
                             summary: string | null;
@@ -18386,7 +18474,7 @@ export interface operations {
                             quoteIsVerbatim: boolean;
                             statementVenue: string;
                             deadlineReasoning: string | null;
-                            governorateNames: unknown[];
+                            governorateNames: string[];
                             speakerXHandle: string | null;
                             sources: {
                                 id: number;

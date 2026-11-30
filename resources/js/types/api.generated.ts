@@ -19522,7 +19522,18 @@ export interface operations {
                                 label_en: string;
                                 order_column: number;
                             }[];
-                            entities: unknown[];
+                            entities: {
+                                id: string;
+                                name: string;
+                                name_ar: string;
+                                description: string;
+                                description_ar: string;
+                                image: string | null;
+                                category: string;
+                                socials: {
+                                    [key: string]: string;
+                                };
+                            }[];
                         };
                         meta: {
                             categories_count: number;

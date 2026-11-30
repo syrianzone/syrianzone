@@ -4,7 +4,6 @@ namespace App\Mcp\Tools\Public;
 
 use App\Services\SyOfficial\SyOfficialDirectoryService;
 use App\Services\SyOfficial\SyOfficialPresenter;
-use App\Support\ArabicSearch;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\Validation\ValidationException;
 use Laravel\Mcp\Request;
@@ -57,35 +56,11 @@ class SearchOfficialAccountsTool extends Tool
         }
 
         $categories = SyOfficialDirectoryService::publicCategories();
-        $entities = SyOfficialDirectoryService::publicEntities(app(SyOfficialPresenter::class));
-
         $categoryId = trim((string) ($validated['category_id'] ?? ''));
         $query = trim((string) ($validated['q'] ?? ''));
         $limit = (int) ($validated['limit'] ?? 50);
 
-        $filtered = $entities;
-
-        if ($categoryId !== '') {
-            $filtered = array_values(array_filter(
-                $filtered,
-                fn (array $item): bool => (string) ($item['category'] ?? $item['category_id'] ?? '') === $categoryId,
-            ));
-        }
-
-        $folded = ArabicSearch::fold($query);
-        if ($folded !== '') {
-            $filtered = array_values(array_filter($filtered, function (array $item) use ($folded): bool {
-                $haystack = ArabicSearch::fold(implode(' ', [
-                    (string) ($item['id'] ?? ''),
-                    (string) ($item['name'] ?? ''),
-                    (string) ($item['name_ar'] ?? ''),
-                    (string) ($item['description'] ?? ''),
-                    (string) ($item['description_ar'] ?? ''),
-                ]));
-
-                return str_contains($haystack, $folded);
-            }));
-        }
+        $filtered = SyOfficialDirectoryService::searchPublicEntities(app(SyOfficialPresenter::class), $categoryId, $query);
 
         $total = count($filtered);
         $sliced = array_slice($filtered, 0, $limit);

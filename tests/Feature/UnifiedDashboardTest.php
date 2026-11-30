@@ -69,6 +69,19 @@ test('deleting user account soft deletes user and delegates polls and routes to 
     ]);
 });
 
+test('the web app saves its profile over the session and gets JSON back, not a redirect', function () {
+    $user = User::factory()->create(['name' => 'قديم']);
+
+    // A redirect would make the browser repeat the PATCH against /dashboard.
+    $this->actingAs($user)
+        ->patchJson('/api/v1/account', ['name' => 'جديد', 'email' => $user->email])
+        ->assertOk()
+        ->assertJsonPath('message', 'تم تحديث الحساب بنجاح')
+        ->assertJsonPath('user.name', 'جديد');
+
+    expect($user->fresh()->name)->toBe('جديد');
+});
+
 test('account update rejects a blank name and a malformed email in arabic', function () {
     $user = User::factory()->create();
 

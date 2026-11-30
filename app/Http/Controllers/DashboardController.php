@@ -207,7 +207,10 @@ class DashboardController extends Controller
 
         $user->update(['name' => $data['name']]);
 
-        if ($request->bearerToken() !== null) {
+        // Any client asking for JSON (a token, or the web app's own client)
+        // gets the saved account. Only a plain browser form post is sent back:
+        // a redirect would turn the web app's PATCH into PATCH /dashboard.
+        if ($request->bearerToken() !== null || $request->expectsJson()) {
             return response()->json([
                 'ok' => true,
                 'message' => 'تم تحديث الحساب بنجاح',

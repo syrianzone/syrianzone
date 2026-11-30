@@ -78,16 +78,38 @@ it('enforces capabilities and performs create, update, and toggle via admin HTTP
         ->patchJson('/api/v1/admin/abroad/resources/tr-legal-aid-test/toggle')
         ->assertForbidden();
 
-    // Update
+    // Editor without abroad.toggle cannot flip is_active through update
+    $this->actingAs($editor)
+        ->putJson('/api/v1/admin/abroad/resources/tr-legal-aid-test', [
+            'is_active' => false,
+        ])
+        ->assertForbidden();
+
+    // Update (including keeping is_active unchanged and setting channels)
     $updatedResponse = $this->actingAs($editor)
         ->putJson('/api/v1/admin/abroad/resources/tr-legal-aid-test', [
             'name_ar' => 'منظمة الدعم القانوني (محدّث)',
             'url' => 'https://example.org/legal-v2',
+            'is_active' => true,
+            'channels' => [
+                ['platform' => 'facebook', 'url' => 'https://facebook.com/example'],
+            ],
         ])
         ->assertOk()
         ->assertJsonPath('data.name_ar', 'منظمة الدعم القانوني (محدّث)')
-        ->assertJsonPath('data.url', 'https://example.org/legal-v2');
+        ->assertJsonPath('data.url', 'https://example.org/legal-v2')
+        ->assertJsonPath('data.channels.0.platform', 'facebook');
     assertMatchesContract($updatedResponse, 'PUT', '/v1/admin/abroad/resources/{slug}');
+
+    // Validation enforces database column length limits for slug (96) and name_original_lang (8)
+    $this->actingAs($creator)
+        ->postJson('/api/v1/admin/abroad/resources', [
+            ...$payload,
+            'slug' => str_repeat('a', 97),
+            'name_original_lang' => '123456789',
+        ])
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors(['slug', 'name_original_lang']);
 
     // Public directory reflects the updated resource (cache was flushed)
     expect(app(AbroadDirectory::class)->resources('turkey'))

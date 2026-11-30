@@ -53,6 +53,7 @@ export interface AbroadResourceWriteInput {
     languages: string[];
     topics: string[];
     description_ar: string;
+    channels?: AdminAbroadChannel[];
     internal_path?: string | null;
     sensitive?: boolean;
     source_url?: string | null;

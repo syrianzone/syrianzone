@@ -281,6 +281,28 @@ describe('the monthly link check', function () {
             ->and(app(AbroadDirectory::class)->resources('netherlands'))->not->toBeEmpty();
     });
 
+    it('rejects private and loopback URLs and redirects to private addresses', function () {
+        AbroadResource::where('slug', 'mofa-portal')->update([
+            'url' => 'http://127.0.0.1/admin',
+        ]);
+        AbroadResource::where('slug', 'de-bamf')->update([
+            'url' => 'https://1.1.1.1/start',
+        ]);
+
+        Http::fake([
+            'https://1.1.1.1/start' => Http::response('', 302, ['Location' => 'http://169.254.169.254/latest/meta-data/']),
+            '*' => Http::response('should-not-be-called', 200),
+        ]);
+
+        $this->artisan('abroad:check-links', ['--slug' => ['mofa-portal', 'de-bamf']])
+            ->assertSuccessful();
+
+        expect(AbroadResource::where('slug', 'mofa-portal')->value('link_status'))->toBe('unreachable')
+            ->and(AbroadResource::where('slug', 'de-bamf')->value('link_status'))->toBe('unreachable');
+
+        Http::assertNotSent(fn ($request) => str_contains($request->url(), '127.0.0.1') || str_contains($request->url(), '169.254.169.254'));
+    });
+
     it('is scheduled once a month in production', function () {
         $source = file_get_contents(base_path('routes/console.php'));
 

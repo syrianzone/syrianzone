@@ -30,7 +30,7 @@
                                             "null"
                                         ],
                                         "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
-                                        "maxLength": 120
+                                        "maxLength": 96
                                     },
                                     "country": {
                                         "type": [
@@ -69,7 +69,7 @@
                                             "string",
                                             "null"
                                         ],
-                                        "maxLength": 16
+                                        "maxLength": 8
                                     },
                                     "publisher": {
                                         "type": [
@@ -528,7 +528,7 @@
                                             "string",
                                             "null"
                                         ],
-                                        "maxLength": 16
+                                        "maxLength": 8
                                     },
                                     "publisher": {
                                         "type": [
@@ -67704,7 +67704,7 @@
                 "type": "apiKey",
                 "description": "The web app's signed-in browser session (with its XSRF-TOKEN cookie echoed as `X-XSRF-TOKEN`). Routes that accept only this refuse every Bearer token.",
                 "in": "cookie",
-                "name": "syrianzone_session"
+                "name": "syrian_zone_session"
             }
         },
         "schemas": {

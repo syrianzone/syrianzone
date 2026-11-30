@@ -103,7 +103,7 @@ final class AbroadService
             $prefix = isset($data['country']) && $data['country'] !== 'global' && $data['country'] !== ''
                 ? $data['country'].'-'
                 : 'global-';
-            $slug = Str::slug($prefix.$base);
+            $slug = rtrim(substr(Str::slug($prefix.$base), 0, 96), '-');
         }
 
         if ($slug === '') {
@@ -217,7 +217,11 @@ final class AbroadService
             $updates['sort_order'] = (int) $data['sort_order'];
         }
         if (array_key_exists('is_active', $data)) {
-            $updates['is_active'] = (bool) $data['is_active'];
+            $nextActive = (bool) $data['is_active'];
+            if ($nextActive !== (bool) $resource->is_active) {
+                $this->authorize($actor, PermissionCatalogue::ABROAD_TOGGLE);
+            }
+            $updates['is_active'] = $nextActive;
         }
 
         if ($updates !== []) {

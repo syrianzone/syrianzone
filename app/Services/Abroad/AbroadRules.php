@@ -81,12 +81,12 @@ final class AbroadRules
     public static function storeResource(): array
     {
         return [
-            'slug' => ['nullable', 'string', 'max:120', 'regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/'],
+            'slug' => ['nullable', 'string', 'max:96', 'regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/'],
             'country' => ['nullable', 'string', 'max:64', 'regex:/^[a-z0-9-]+$/'],
             'kind' => ['required', 'string', Rule::in(self::kinds())],
             'name_ar' => ['required', 'string', 'min:2', 'max:200'],
             'name_original' => ['nullable', 'string', 'max:200'],
-            'name_original_lang' => ['nullable', 'string', 'max:16'],
+            'name_original_lang' => ['nullable', 'string', 'max:8'],
             'publisher' => ['nullable', 'string', 'max:200'],
             'url' => ['required', 'url:http,https', 'max:2048'],
             'languages' => ['required', 'array', 'min:1'],
@@ -119,7 +119,7 @@ final class AbroadRules
             'kind' => ['sometimes', 'required', 'string', Rule::in(self::kinds())],
             'name_ar' => ['sometimes', 'required', 'string', 'min:2', 'max:200'],
             'name_original' => ['sometimes', 'nullable', 'string', 'max:200'],
-            'name_original_lang' => ['sometimes', 'nullable', 'string', 'max:16'],
+            'name_original_lang' => ['sometimes', 'nullable', 'string', 'max:8'],
             'publisher' => ['sometimes', 'nullable', 'string', 'max:200'],
             'url' => ['sometimes', 'required', 'url:http,https', 'max:2048'],
             'languages' => ['sometimes', 'required', 'array', 'min:1'],
@@ -160,7 +160,7 @@ final class AbroadRules
     public static function mcpToggleResource(): array
     {
         return [
-            'slug' => ['required', 'string', 'max:120', 'regex:/^[a-z0-9-]+$/'],
+            'slug' => ['required', 'string', 'max:96', 'regex:/^[a-z0-9-]+$/'],
             'is_active' => ['required', 'boolean'],
         ];
     }
@@ -173,7 +173,7 @@ final class AbroadRules
     public static function mcpUpdateResource(): array
     {
         return [
-            'slug' => ['required', 'string', 'max:120', 'regex:/^[a-z0-9-]+$/'],
+            'slug' => ['required', 'string', 'max:96', 'regex:/^[a-z0-9-]+$/'],
             ...self::updateResource(),
         ];
     }

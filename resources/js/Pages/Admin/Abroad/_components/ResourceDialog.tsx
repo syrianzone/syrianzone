@@ -18,18 +18,23 @@ import { Switch } from '@/Components/ui/switch';
 import { Textarea } from '@/Components/ui/textarea';
 import {
     abroadAdminApi,
+    type AbroadResourceWriteInput,
+    type AdminAbroadChannel,
     type AdminAbroadCountry,
     type AdminAbroadResource,
 } from '@/Domain/abroad/api';
 import {
+    ABROAD_CHANNELS,
     ABROAD_KINDS,
     ABROAD_LANGUAGES,
     ABROAD_TOPICS,
     ABROAD_VERIFIED_VIA,
 } from '@/Domain/abroad/vocabulary';
+import { socialPlatformLabel } from '@/Domain/syofficial/social';
 import { apiErrorMessage, apiFieldErrors } from '@/Lib/api';
 import { notify } from '@/Lib/notify';
-import { Loader2 } from 'lucide-react';
+import { useCan } from '@/Lib/useCan';
+import { Loader2, Plus, Trash2 } from 'lucide-react';
 
 interface ResourceDialogProps {
     open: boolean;
@@ -40,6 +45,8 @@ interface ResourceDialogProps {
 
 export default function ResourceDialog({ open, onOpenChange, resource, countries }: ResourceDialogProps) {
     const isEditing = resource !== null;
+    const can = useCan();
+    const canToggle = can('abroad.toggle');
 
     const [slug, setSlug] = useState('');
     const [country, setCountry] = useState('global');
@@ -53,6 +60,7 @@ export default function ResourceDialog({ open, onOpenChange, resource, countries
     const [descriptionAr, setDescriptionAr] = useState('');
     const [languages, setLanguages] = useState<string[]>(['ar']);
     const [topics, setTopics] = useState<string[]>(['residence']);
+    const [channels, setChannels] = useState<AdminAbroadChannel[]>([]);
     const [internalPath, setInternalPath] = useState('');
     const [verifiedAt, setVerifiedAt] = useState('');
     const [verifiedVia, setVerifiedVia] = useState('browser');
@@ -77,6 +85,7 @@ export default function ResourceDialog({ open, onOpenChange, resource, countries
             setDescriptionAr(resource.description_ar);
             setLanguages(resource.languages.length > 0 ? resource.languages : ['ar']);
             setTopics(resource.topics.length > 0 ? resource.topics : ['residence']);
+            setChannels(resource.channels.map((ch) => ({ ...ch })));
             setInternalPath(resource.internal_path ?? '');
             setVerifiedAt(resource.verified_at ?? new Date().toISOString().slice(0, 10));
             setVerifiedVia(resource.verified_via || 'browser');
@@ -95,6 +104,7 @@ export default function ResourceDialog({ open, onOpenChange, resource, countries
             setDescriptionAr('');
             setLanguages(['ar']);
             setTopics(['residence']);
+            setChannels([]);
             setInternalPath('');
             setVerifiedAt(new Date().toISOString().slice(0, 10));
             setVerifiedVia('browser');
@@ -107,12 +117,28 @@ export default function ResourceDialog({ open, onOpenChange, resource, countries
         setter(list.includes(value) ? list.filter((item) => item !== value) : [...list, value]);
     };
 
+    const addChannel = () => {
+        setChannels((prev) => [...prev, { platform: ABROAD_CHANNELS[0] ?? 'facebook', url: '' }]);
+    };
+
+    const updateChannel = (index: number, patch: Partial<AdminAbroadChannel>) => {
+        setChannels((prev) => prev.map((item, i) => (i === index ? { ...item, ...patch } : item)));
+    };
+
+    const removeChannel = (index: number) => {
+        setChannels((prev) => prev.filter((_, i) => i !== index));
+    };
+
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         setSaving(true);
         setErrors({});
 
-        const payload = {
+        const cleanedChannels = channels
+            .map((ch) => ({ platform: ch.platform, url: ch.url.trim() }))
+            .filter((ch) => ch.url !== '');
+
+        const payload: AbroadResourceWriteInput = {
             country: country === 'global' ? null : country,
             kind,
             name_ar: nameAr.trim(),
@@ -124,11 +150,12 @@ export default function ResourceDialog({ open, onOpenChange, resource, countries
             description_ar: descriptionAr.trim(),
             languages,
             topics,
+            channels: cleanedChannels,
             internal_path: internalPath.trim() || null,
             verified_at: verifiedAt || null,
             verified_via: verifiedVia || 'browser',
             sensitive,
-            is_active: isActive,
+            ...(!isEditing || canToggle ? { is_active: isActive } : {}),
         };
 
         try {
@@ -239,8 +266,10 @@ export default function ResourceDialog({ open, onOpenChange, resource, countries
                                 value={nameOriginalLang}
                                 onChange={(e) => setNameOriginalLang(e.target.value)}
                                 placeholder="en"
-                                maxLength={16}
+                                maxLength={8}
+                                {...fieldA11y('abroad-name-original-lang-error', errors.name_original_lang)}
                             />
+                            <FieldError id="abroad-name-original-lang-error" message={errors.name_original_lang} />
                         </div>
 
                         {!isEditing && (
@@ -252,7 +281,7 @@ export default function ResourceDialog({ open, onOpenChange, resource, countries
                                     value={slug}
                                     onChange={(e) => setSlug(e.target.value)}
                                     placeholder="tr-goc-idare"
-                                    maxLength={120}
+                                    maxLength={96}
                                     {...fieldA11y('abroad-slug-error', errors.slug)}
                                 />
                                 <FieldError id="abroad-slug-error" message={errors.slug} />
@@ -375,6 +404,68 @@ export default function ResourceDialog({ open, onOpenChange, resource, countries
                         </div>
                     </div>
 
+                    <div className="space-y-2">
+                        <div className="flex items-center justify-between gap-2">
+                            <Label>الحسابات الرسمية (اختياري)</Label>
+                            <Button type="button" variant="outline" size="sm" onClick={addChannel}>
+                                <Plus className="me-1 size-3.5" aria-hidden="true" />
+                                <span>إضافة حساب</span>
+                            </Button>
+                        </div>
+                        {channels.length > 0 && (
+                            <div className="space-y-2">
+                                {channels.map((ch, index) => {
+                                    const rowError =
+                                        errors[`channels.${index}.url`] ?? errors[`channels.${index}.platform`];
+                                    return (
+                                        <div key={index} className="space-y-1">
+                                            <div className="flex items-center gap-2">
+                                                <Select
+                                                    value={ch.platform}
+                                                    onValueChange={(value) => updateChannel(index, { platform: value })}
+                                                >
+                                                    <SelectTrigger
+                                                        className="w-36 shrink-0"
+                                                        aria-label={`منصة الحساب ${index + 1}`}
+                                                    >
+                                                        <SelectValue />
+                                                    </SelectTrigger>
+                                                    <SelectContent>
+                                                        {ABROAD_CHANNELS.map((platform) => (
+                                                            <SelectItem key={platform} value={platform}>
+                                                                {socialPlatformLabel(platform, 'ar')}
+                                                            </SelectItem>
+                                                        ))}
+                                                    </SelectContent>
+                                                </Select>
+                                                <Input
+                                                    type="url"
+                                                    dir="ltr"
+                                                    value={ch.url}
+                                                    onChange={(e) => updateChannel(index, { url: e.target.value })}
+                                                    placeholder="https://"
+                                                    aria-label={`رابط الحساب ${index + 1}`}
+                                                    {...fieldA11y(`abroad-channel-${index}-error`, rowError)}
+                                                />
+                                                <Button
+                                                    type="button"
+                                                    variant="ghost"
+                                                    size="icon"
+                                                    onClick={() => removeChannel(index)}
+                                                    aria-label="حذف الحساب"
+                                                >
+                                                    <Trash2 className="size-4" aria-hidden="true" />
+                                                </Button>
+                                            </div>
+                                            <FieldError id={`abroad-channel-${index}-error`} message={rowError} />
+                                        </div>
+                                    );
+                                })}
+                            </div>
+                        )}
+                        <FieldError id="abroad-channels-error" message={errors.channels} />
+                    </div>
+
                     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                         <div className="flex items-center justify-between rounded-lg border border-border/70 px-3 py-2">
                             <Label htmlFor="abroad-sensitive" className="cursor-pointer text-sm">
@@ -383,12 +474,14 @@ export default function ResourceDialog({ open, onOpenChange, resource, countries
                             <Switch id="abroad-sensitive" checked={sensitive} onCheckedChange={setSensitive} />
                         </div>
 
-                        <div className="flex items-center justify-between rounded-lg border border-border/70 px-3 py-2">
-                            <Label htmlFor="abroad-active" className="cursor-pointer text-sm">
-                                ظاهر في الدليل العام
-                            </Label>
-                            <Switch id="abroad-active" checked={isActive} onCheckedChange={setIsActive} />
-                        </div>
+                        {(!isEditing || canToggle) && (
+                            <div className="flex items-center justify-between rounded-lg border border-border/70 px-3 py-2">
+                                <Label htmlFor="abroad-active" className="cursor-pointer text-sm">
+                                    ظاهر في الدليل العام
+                                </Label>
+                                <Switch id="abroad-active" checked={isActive} onCheckedChange={setIsActive} />
+                            </div>
+                        )}
                     </div>
 
                     <DialogFooter className="gap-2">

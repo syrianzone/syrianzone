@@ -7,17 +7,14 @@ use App\Exceptions\Transit\TransitActionException;
 use App\Http\Controllers\Concerns\ChecksTransitScope;
 use App\Http\Responses\Envelope;
 use App\Models\Route;
-use App\Models\RouteDraft;
 use App\Services\Transit\TransitAdminService;
 use App\Services\Transit\TransitPresenter;
 use App\Services\Transit\TransitRouteComposer;
 use App\Services\Transit\TransitRules;
 use App\Support\Auth\Actor;
 use App\Support\Permissions\PermissionCatalogue;
-use App\Support\RejectionReason;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 
@@ -46,16 +43,14 @@ class TransitAdminController extends Controller
 
     public function approve(Request $request, $id): SymfonyResponse
     {
-        $validated = $request->validate([
-            'color_index' => TransitRules::colorIndex(),
-        ]);
+        $validated = $request->validate(TransitRules::approval());
 
-        $draft = RouteDraft::with('linkedRoute')->findOrFail($id);
+        $draft = $this->transit->draftOrFail($id, withLinkedRoute: true);
 
         $this->ensureTransitCityAccess($request, $draft->city_id, [PermissionCatalogue::TRANSIT_APPROVE]);
 
         if ($draft->route_id) {
-            $linkedCityId = Route::whereKey($draft->route_id)->value('city_id');
+            $linkedCityId = $this->transit->routeCityId($draft->route_id);
             $this->ensureTransitCityAccess($request, $linkedCityId, [PermissionCatalogue::TRANSIT_APPROVE]);
         }
 
@@ -72,14 +67,14 @@ class TransitAdminController extends Controller
 
     public function reject(Request $request, $id): SymfonyResponse
     {
-        $validated = $request->validate(['reason' => RejectionReason::rules()], RejectionReason::messages());
+        $validated = $request->validate(TransitRules::rejection(), TransitRules::rejectionMessages());
 
-        $draft = RouteDraft::findOrFail($id);
+        $draft = $this->transit->draftOrFail($id);
 
         $this->ensureTransitCityAccess($request, $draft->city_id, [PermissionCatalogue::TRANSIT_REJECT]);
 
         if ($draft->route_id) {
-            $linkedCityId = Route::whereKey($draft->route_id)->value('city_id');
+            $linkedCityId = $this->transit->routeCityId($draft->route_id);
             $this->ensureTransitCityAccess($request, $linkedCityId, [PermissionCatalogue::TRANSIT_REJECT]);
         }
 
@@ -104,11 +99,9 @@ class TransitAdminController extends Controller
 
     public function updateRouteStatus(Request $request, $id): SymfonyResponse
     {
-        $validated = $request->validate([
-            'status' => 'required|string|'.TransitRules::statusRule(),
-        ]);
+        $validated = $request->validate(TransitRules::routeStatus());
 
-        $route = Route::findOrFail($id);
+        $route = $this->transit->routeOrFail($id);
 
         $this->ensureTransitCityAccess($request, $route->city_id, [PermissionCatalogue::TRANSIT_EDIT_ROUTES]);
 
@@ -136,11 +129,9 @@ class TransitAdminController extends Controller
 
     public function moveRoute(Request $request, $id): SymfonyResponse
     {
-        $validated = $request->validate([
-            'city_id' => 'required|string|exists:cities,id',
-        ]);
+        $validated = $request->validate(TransitRules::routeMove());
 
-        $route = Route::findOrFail($id);
+        $route = $this->transit->routeOrFail($id);
 
         $this->ensureTransitCitiesAccess(
             $request,
@@ -165,7 +156,7 @@ class TransitAdminController extends Controller
      */
     public function destroy(Request $request, $id): SymfonyResponse
     {
-        $route = Route::findOrFail($id);
+        $route = $this->transit->routeOrFail($id);
 
         $this->ensureTransitCityAccess($request, $route->city_id, [PermissionCatalogue::TRANSIT_DELETE_ROUTES]);
 
@@ -178,19 +169,13 @@ class TransitAdminController extends Controller
 
     public function updateRoute(Request $request, $id): SymfonyResponse
     {
-        $route = Route::findOrFail($id);
+        $route = $this->transit->routeOrFail($id);
 
         // Guard before validation: an out-of-scope caller learns nothing about
         // the payload.
         $this->ensureTransitCityAccess($request, $route->city_id, [PermissionCatalogue::TRANSIT_EDIT_ROUTES]);
 
-        $validated = $request->validate([
-            'name_ar' => 'sometimes|string|max:255',
-            'name_en' => 'nullable|string|max:255',
-            'color_index' => TransitRules::colorIndex(),
-            'price_new' => 'nullable|integer',
-            'price_old' => 'nullable|integer',
-        ]);
+        $validated = $request->validate(TransitRules::routeEdit());
 
         $updateData = array_intersect_key($validated, array_flip([
             'name_ar', 'name_en', 'color_index', 'price_new', 'price_old',
@@ -225,16 +210,10 @@ class TransitAdminController extends Controller
 
     public function combineRoutes(Request $request): SymfonyResponse
     {
-        $validated = $request->validate([
-            'route_a_id' => 'required|string|exists:routes,id',
-            'route_b_id' => 'required|string|exists:routes,id',
-            'name_ar' => 'required|string|max:255',
-            'name_en' => 'nullable|string|max:255',
-            'price' => 'nullable|integer',
-        ]);
+        $validated = $request->validate(TransitRules::combine());
 
-        $routeA = Route::findOrFail($validated['route_a_id']);
-        $routeB = Route::findOrFail($validated['route_b_id']);
+        $routeA = $this->transit->routeOrFail($validated['route_a_id']);
+        $routeB = $this->transit->routeOrFail($validated['route_b_id']);
 
         $this->ensureTransitCitiesAccess($request, [$routeA->city_id, $routeB->city_id], [PermissionCatalogue::TRANSIT_EDIT_ROUTES]);
 
@@ -252,16 +231,9 @@ class TransitAdminController extends Controller
 
     public function splitRoute(Request $request): SymfonyResponse
     {
-        $validated = $request->validate([
-            'route_id' => 'required|string|exists:routes,id',
-            'split_stop_id' => 'required|string|exists:stops,id',
-            'name_a_ar' => 'required|string|max:255',
-            'name_a_en' => 'nullable|string|max:255',
-            'name_b_ar' => 'required|string|max:255',
-            'name_b_en' => 'nullable|string|max:255',
-        ]);
+        $validated = $request->validate(TransitRules::split());
 
-        $route = Route::findOrFail($validated['route_id']);
+        $route = $this->transit->routeOrFail($validated['route_id']);
 
         $this->ensureTransitCityAccess($request, $route->city_id, [PermissionCatalogue::TRANSIT_EDIT_ROUTES]);
 
@@ -287,7 +259,7 @@ class TransitAdminController extends Controller
      */
     public function getRouteStops(Request $request, $id): SymfonyResponse
     {
-        $route = Route::findOrFail($id);
+        $route = $this->transit->routeOrFail($id);
 
         $this->ensureTransitCityAccess($request, $route->city_id, [PermissionCatalogue::TRANSIT_REVIEW_DRAFTS]);
 
@@ -306,11 +278,11 @@ class TransitAdminController extends Controller
 
     public function getRouteGeoJson(Request $request, $id, TransitPresenter $presenter): SymfonyResponse
     {
-        $route = Route::findOrFail($id);
+        $route = $this->transit->routeOrFail($id);
 
         $this->ensureTransitCityAccess($request, $route->city_id, [PermissionCatalogue::TRANSIT_REVIEW_DRAFTS]);
 
-        $geomJson = DB::table('route_geometries')->selectRaw('ST_AsGeoJSON(geometry) as geojson')->where('route_id', $route->id)->value('geojson');
+        $geomJson = $this->transit->routeGeometryJson($route);
 
         $features = [];
         if ($geomJson) {

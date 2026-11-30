@@ -10,6 +10,7 @@ use App\Models\TransitRouteLog;
 use App\Support\ArabicSearch;
 use App\Support\Auth\Actor;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -106,6 +107,38 @@ class TransitAdminService
     public function findRoute(string $id): Route
     {
         return Route::with('city:id,name_ar,name_en')->findOrFail($id);
+    }
+
+    /**
+     * A route with no relations loaded: the row a write answers with.
+     *
+     * @throws ModelNotFoundException
+     */
+    public function routeOrFail(int|string $id): Route
+    {
+        return Route::findOrFail($id);
+    }
+
+    /**
+     * A draft for review, optionally with the live route it edits.
+     *
+     * @throws ModelNotFoundException
+     */
+    public function draftOrFail(int|string $id, bool $withLinkedRoute = false): RouteDraft
+    {
+        return RouteDraft::when($withLinkedRoute, fn ($q) => $q->with('linkedRoute'))->findOrFail($id);
+    }
+
+    /** The governorate city a route belongs to, or null for an unknown route. */
+    public function routeCityId(int|string|null $routeId): ?string
+    {
+        return $routeId === null ? null : Route::whereKey($routeId)->value('city_id');
+    }
+
+    /** A route's line as GeoJSON text, or null when it has no geometry. */
+    public function routeGeometryJson(Route $route): ?string
+    {
+        return DB::table('route_geometries')->selectRaw('ST_AsGeoJSON(geometry) as geojson')->where('route_id', $route->id)->value('geojson');
     }
 
     /**

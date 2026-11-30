@@ -16,7 +16,6 @@
     "app/Http/Controllers/Api/SyrianSiteApiController.php": 1,
     "app/Http/Controllers/Api/V1/GlobalSearchController.php": 6,
     "app/Http/Controllers/Api/V1/PoiSearchController.php": 1,
-    "app/Http/Controllers/Api/V1/TransitController.php": 15,
     "app/Http/Controllers/Api/V1/VotingDataController.php": 5,
     "app/Http/Controllers/ApiTokenAdminController.php": 3,
     "app/Http/Controllers/AssetUploadController.php": 3,
@@ -51,8 +50,5 @@
     "app/Http/Controllers/SiteNavigationAdminController.php": 3,
     "app/Http/Controllers/SitePopupAdminController.php": 2,
     "app/Http/Controllers/SyOfficialAdminController.php": 6,
-    "app/Http/Controllers/TransitAdminController.php": 21,
-    "app/Http/Controllers/TransitImportController.php": 16,
-    "app/Http/Controllers/TransitStudioController.php": 12,
     "app/Http/Controllers/UserSettingsController.php": 1
 }

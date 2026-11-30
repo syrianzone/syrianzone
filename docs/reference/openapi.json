@@ -35319,8 +35319,9 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "anyOf": [
-                                        {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
                                             "type": "object",
                                             "properties": {
                                                 "governorate": {
@@ -35336,7 +35337,10 @@
                                                     "type": "integer"
                                                 },
                                                 "timings": {
-                                                    "type": "string"
+                                                    "type": "object",
+                                                    "additionalProperties": {
+                                                        "type": "string"
+                                                    }
                                                 },
                                                 "hijri": {
                                                     "type": [
@@ -35364,8 +35368,7 @@
                                                     "type": [
                                                         "string",
                                                         "null"
-                                                    ],
-                                                    "description": "the timings are wall-clock times in this zone; clients count down in it"
+                                                    ]
                                                 }
                                             },
                                             "required": [
@@ -35377,8 +35380,10 @@
                                                 "hijri",
                                                 "timezone"
                                             ]
-                                        },
-                                        {}
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
                                     ]
                                 }
                             }

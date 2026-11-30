@@ -48,9 +48,9 @@ function prayerPayload(string $fajr = '04:00', string $hijriDay = '6'): array {
 test('returns normalized timings and hijri date for a known governorate', function () {
   Http::fake(['*' => Http::response(prayerPayload(), 200)]);
 
-  $this->getJson('/api/prayer-times?governorate=aleppo')
+  $this->getJson('/api/v1/prayer-times?governorate=aleppo')
     ->assertOk()
-    ->assertJson([
+    ->assertJson(['data' => [
       'governorate' => 'aleppo',
       'timings' => [
         'Fajr' => '04:00',
@@ -61,25 +61,25 @@ test('returns normalized timings and hijri date for a known governorate', functi
         'Isha' => '21:15',
       ],
       'hijri' => ['day' => '6', 'month' => 'صَفَر', 'year' => '1448'],
-    ])
+    ]])
     // the keys the widget never reads are dropped rather than passed through
-    ->assertJsonMissingPath('timings.Imsak')
-    ->assertJsonMissingPath('timings.Midnight')
-    ->assertJsonMissingPath('timings.Sunset');
+    ->assertJsonMissingPath('data.timings.Imsak')
+    ->assertJsonMissingPath('data.timings.Midnight')
+    ->assertJsonMissingPath('data.timings.Sunset');
 });
 
 test('trims a timezone suffix off the upstream times', function () {
   Http::fake(['*' => Http::response(prayerPayload('04:00 (EEST)'), 200)]);
 
-  $this->getJson('/api/prayer-times?governorate=damascus')
+  $this->getJson('/api/v1/prayer-times?governorate=damascus')
     ->assertOk()
-    ->assertJsonPath('timings.Fajr', '04:00');
+    ->assertJsonPath('data.timings.Fajr', '04:00');
 });
 
 test('sends the coordinates and calculation method of the requested governorate', function () {
   Http::fake(['*' => Http::response(prayerPayload(), 200)]);
 
-  $this->getJson('/api/prayer-times?governorate=latakia')->assertOk();
+  $this->getJson('/api/v1/prayer-times?governorate=latakia')->assertOk();
 
   Http::assertSent(fn ($request) => str_contains($request->url(), 'latitude=35.5317')
     && str_contains($request->url(), 'longitude=35.7901')
@@ -89,8 +89,8 @@ test('sends the coordinates and calculation method of the requested governorate'
 test('rejects an unknown or missing governorate', function () {
   Http::fake();
 
-  $this->getJson('/api/prayer-times?governorate=mecca')->assertStatus(422);
-  $this->getJson('/api/prayer-times')->assertStatus(422);
+  $this->getJson('/api/v1/prayer-times?governorate=mecca')->assertStatus(422);
+  $this->getJson('/api/v1/prayer-times')->assertStatus(422);
 
   Http::assertNothingSent();
 });
@@ -98,9 +98,9 @@ test('rejects an unknown or missing governorate', function () {
 test('accepts custom coordinates for diaspora users', function () {
   Http::fake(['*' => Http::response(prayerPayload(), 200)]);
 
-  $this->getJson('/api/prayer-times?latitude=21.42&longitude=39.82')
+  $this->getJson('/api/v1/prayer-times?latitude=21.42&longitude=39.82')
     ->assertOk()
-    ->assertJsonPath('governorate', 'custom');
+    ->assertJsonPath('data.governorate', 'custom');
 
   Http::assertSent(fn ($request) => str_contains($request->url(), 'latitude=21.42')
     && str_contains($request->url(), 'longitude=39.82')
@@ -110,8 +110,8 @@ test('accepts custom coordinates for diaspora users', function () {
 test('accepts a calculation method and caches per method', function () {
   Http::fake(['*' => Http::response(prayerPayload(), 200)]);
 
-  $this->getJson('/api/prayer-times?governorate=damascus&method=5')->assertOk();
-  $this->getJson('/api/prayer-times?governorate=damascus&method=4')->assertOk();
+  $this->getJson('/api/v1/prayer-times?governorate=damascus&method=5')->assertOk();
+  $this->getJson('/api/v1/prayer-times?governorate=damascus&method=4')->assertOk();
 
   Http::assertSentCount(2);
   Http::assertSent(fn ($request) => str_contains($request->url(), 'method=5'));
@@ -120,7 +120,7 @@ test('accepts a calculation method and caches per method', function () {
 test('rejects an unknown calculation method', function () {
   Http::fake();
 
-  $this->getJson('/api/prayer-times?governorate=damascus&method=6')->assertStatus(422);
+  $this->getJson('/api/v1/prayer-times?governorate=damascus&method=6')->assertStatus(422);
 
   Http::assertNothingSent();
 });
@@ -134,7 +134,7 @@ test('accepts the methods the picker does not offer, from the shared table', fun
   expect($table['unlisted_method_ids'])->toBe([7, 14, 15, 16]);
 
   foreach ($table['unlisted_method_ids'] as $id) {
-    $this->getJson("/api/prayer-times?governorate=damascus&method={$id}")->assertOk();
+    $this->getJson("/api/v1/prayer-times?governorate=damascus&method={$id}")->assertOk();
   }
 
   Http::assertSentCount(count($table['unlisted_method_ids']));
@@ -149,7 +149,7 @@ test('accepts every calculation method the picker offers', function () {
   $methodIds = array_column(App\Support\Facts::prayer()['methods'], 'id');
 
   foreach ($methodIds as $id) {
-    $this->getJson("/api/prayer-times?governorate=damascus&method={$id}")->assertOk();
+    $this->getJson("/api/v1/prayer-times?governorate=damascus&method={$id}")->assertOk();
   }
 
   Http::assertSentCount(count($methodIds));
@@ -158,8 +158,8 @@ test('accepts every calculation method the picker offers', function () {
 test('caches a successful response instead of refetching', function () {
   Http::fake(['*' => Http::response(prayerPayload(), 200)]);
 
-  $this->getJson('/api/prayer-times?governorate=homs')->assertOk();
-  $this->getJson('/api/prayer-times?governorate=homs')->assertOk();
+  $this->getJson('/api/v1/prayer-times?governorate=homs')->assertOk();
+  $this->getJson('/api/v1/prayer-times?governorate=homs')->assertOk();
 
   Http::assertSentCount(1);
 });
@@ -167,8 +167,8 @@ test('caches a successful response instead of refetching', function () {
 test('caches per governorate, not globally', function () {
   Http::fake(['*' => Http::response(prayerPayload(), 200)]);
 
-  $this->getJson('/api/prayer-times?governorate=homs')->assertOk();
-  $this->getJson('/api/prayer-times?governorate=hama')->assertOk();
+  $this->getJson('/api/v1/prayer-times?governorate=homs')->assertOk();
+  $this->getJson('/api/v1/prayer-times?governorate=hama')->assertOk();
 
   Http::assertSentCount(2);
 });
@@ -179,16 +179,16 @@ test('caches per day and refetches after midnight', function () {
   Http::fake(['*' => Http::response(prayerPayload(), 200)]);
 
   Carbon::setTestNow(Carbon::parse('2026-07-20 22:00:00', 'Asia/Damascus'));
-  $this->getJson('/api/prayer-times?governorate=damascus')->assertOk();
+  $this->getJson('/api/v1/prayer-times?governorate=damascus')->assertOk();
   Http::assertSentCount(1);
 
   // same day, still cached
   Carbon::setTestNow(Carbon::parse('2026-07-20 23:30:00', 'Asia/Damascus'));
-  $this->getJson('/api/prayer-times?governorate=damascus')->assertOk();
+  $this->getJson('/api/v1/prayer-times?governorate=damascus')->assertOk();
   Http::assertSentCount(1);
 
   Carbon::setTestNow(Carbon::parse('2026-07-21 00:30:00', 'Asia/Damascus'));
-  $this->getJson('/api/prayer-times?governorate=damascus')->assertOk();
+  $this->getJson('/api/v1/prayer-times?governorate=damascus')->assertOk();
   Http::assertSentCount(2);
 
   Http::assertSent(fn ($request) => str_contains($request->url(), '/21-07-2026'));
@@ -200,14 +200,14 @@ test('does not cache upstream failures', function () {
     ->push('nope', 500)
     ->push(prayerPayload('03:58'), 200);
 
-  $this->getJson('/api/prayer-times?governorate=damascus')
+  $this->getJson('/api/v1/prayer-times?governorate=damascus')
     ->assertStatus(502)
     ->assertJsonPath('message', 'تعذر تحميل المواقيت');
 
   // the retry reaches upstream, which it could not do if the 500 had been cached
-  $this->getJson('/api/prayer-times?governorate=damascus')
+  $this->getJson('/api/v1/prayer-times?governorate=damascus')
     ->assertOk()
-    ->assertJsonPath('timings.Fajr', '03:58');
+    ->assertJsonPath('data.timings.Fajr', '03:58');
 });
 
 // Aladhan answers 200 OK with an error code in the body, so the http status
@@ -215,7 +215,7 @@ test('does not cache upstream failures', function () {
 test('treats an upstream code other than 200 as a failure', function () {
   Http::fake(['*' => Http::response(['code' => 400, 'status' => 'BAD_REQUEST', 'data' => 'Invalid date'], 200)]);
 
-  $this->getJson('/api/prayer-times?governorate=damascus')
+  $this->getJson('/api/v1/prayer-times?governorate=damascus')
     ->assertStatus(502)
     ->assertJsonPath('message', 'تعذر تحميل المواقيت');
 });
@@ -223,13 +223,13 @@ test('treats an upstream code other than 200 as a failure', function () {
 test('handles a malformed upstream payload', function () {
   Http::fake(['*' => Http::response(['code' => 200, 'data' => ['unexpected' => true]], 200)]);
 
-  $this->getJson('/api/prayer-times?governorate=damascus')->assertStatus(502);
+  $this->getJson('/api/v1/prayer-times?governorate=damascus')->assertStatus(502);
 });
 
 test('handles an upstream connection error', function () {
   Http::fake(fn () => throw new \Illuminate\Http\Client\ConnectionException('timeout'));
 
-  $this->getJson('/api/prayer-times?governorate=damascus')
+  $this->getJson('/api/v1/prayer-times?governorate=damascus')
     ->assertStatus(502)
     ->assertJsonPath('message', 'تعذر تحميل المواقيت');
 });
@@ -240,10 +240,10 @@ test('returns a null hijri date when upstream omits it', function () {
   unset($payload['data']['date']);
   Http::fake(['*' => Http::response($payload, 200)]);
 
-  $this->getJson('/api/prayer-times?governorate=damascus')
+  $this->getJson('/api/v1/prayer-times?governorate=damascus')
     ->assertOk()
-    ->assertJsonPath('hijri', null)
-    ->assertJsonPath('timings.Fajr', '04:00');
+    ->assertJsonPath('data.hijri', null)
+    ->assertJsonPath('data.timings.Fajr', '04:00');
 });
 
 // The account-settings validator, the timings proxy and the pickers must accept
@@ -268,9 +268,9 @@ test('account settings accept every method id the prayer table defines', functio
 test('passes the location time zone through', function () {
   Http::fake(['*' => Http::response(prayerPayload(), 200)]);
 
-  $this->getJson('/api/prayer-times?governorate=aleppo')
+  $this->getJson('/api/v1/prayer-times?governorate=aleppo')
     ->assertOk()
-    ->assertJsonPath('timezone', 'Asia/Damascus');
+    ->assertJsonPath('data.timezone', 'Asia/Damascus');
 });
 
 test('drops an unknown upstream time zone', function () {
@@ -278,7 +278,28 @@ test('drops an unknown upstream time zone', function () {
   $payload['data']['meta']['timezone'] = 'Not/AZone<script>';
   Http::fake(['*' => Http::response($payload, 200)]);
 
-  $this->getJson('/api/prayer-times?governorate=aleppo')
+  $this->getJson('/api/v1/prayer-times?governorate=aleppo')
     ->assertOk()
-    ->assertJsonPath('timezone', null);
+    ->assertJsonPath('data.timezone', null);
+});
+
+test('answers its documented shape in the envelope', function () {
+  Http::fake(['*' => Http::response(prayerPayload(), 200)]);
+
+  $response = $this->getJson('/api/v1/prayer-times?governorate=aleppo')->assertOk();
+
+  expect(array_keys($response->json()))->toBe(['data'])
+    ->and(array_keys($response->json('data')))->toBe(['governorate', 'latitude', 'longitude', 'method', 'timings', 'hijri', 'timezone']);
+  assertMatchesContract($response, 'GET', '/v1/prayer-times');
+});
+
+test('the api and the server-rendered pages keep separate caches', function () {
+  Http::fake(['*' => Http::response(prayerPayload(), 200)]);
+
+  // The page's cached day has no timezone; the API must not serve it.
+  App\Http\Controllers\PrayerController::timingsForGovernorate('aleppo');
+
+  $this->getJson('/api/v1/prayer-times?governorate=aleppo')
+    ->assertOk()
+    ->assertJsonPath('data.timezone', 'Asia/Damascus');
 });

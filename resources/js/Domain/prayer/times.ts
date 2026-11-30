@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { api as client, apiErrorMessage } from '@/Lib/api';
+import { api as client, apiErrorMessage, API_V1, dataOf, type ApiEnvelope } from '@/Lib/api';
 import { resolvePrayerParams, resolveWeatherPoint, type LocationPreference } from '../location/preference';
 import { SYRIA_TIMEZONE } from '../geography/syria';
 import { isValidTimeZone } from './zonedTime';
 
 /**
- * `/api/prayer-times` — the server proxy's response and its one client.
+ * `/api/v1/prayer-times` — the server proxy's response and its one client.
  *
  * Shape comes from `app/Http/Controllers/PrayerController.php`: the six timings
  * normalised to `HH:MM`, plus the Umm al-Qura date the upstream already
@@ -33,7 +33,7 @@ export interface PrayerTimesResponse {
   timezone?: string | null;
 }
 
-export const PRAYER_TIMES_URL = '/api/prayer-times';
+export const PRAYER_TIMES_URL = `${API_V1}/prayer-times`;
 
 /**
  * The IANA zone the timings are wall-clock times in. The server's zone wins
@@ -74,7 +74,7 @@ export async function fetchPrayerTimes(
   params: Record<string, string | number>,
   signal?: AbortSignal,
 ): Promise<PrayerTimesResponse> {
-  const data = await client.get<PrayerTimesResponse>(PRAYER_TIMES_URL, { params, signal });
+  const data = dataOf(await client.get<ApiEnvelope<PrayerTimesResponse>>(PRAYER_TIMES_URL, { params, signal }));
   if (!data.timings || typeof data.timings !== 'object') {
     throw new Error('بيانات مواقيت غير صالحة');
   }

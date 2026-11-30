@@ -2,6 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Exceptions\UpstreamUnavailable;
+use App\Http\Responses\Envelope;
+use App\Services\Prayer\PrayerTimesService;
 use App\Support\Facts;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
@@ -381,7 +384,7 @@ class PrayerController extends Controller
       : 'https://api.aladhan.com/v1';
   }
 
-  public function show(Request $request)
+  public function show(Request $request, PrayerTimesService $prayerTimes)
   {
     $validated = $request->validate([
       'governorate' => 'nullable|string|in:'.implode(',', self::governorateIds()),
@@ -404,7 +407,7 @@ class PrayerController extends Controller
       $lat = round((float) $validated['latitude'], 2);
       $lon = round((float) $validated['longitude'], 2);
       $governorate = 'custom';
-      $key = "prayer:custom:{$lat}:{$lon}:{$method}:{$today->format('Y-m-d')}";
+      $key = "prayer:v2:custom:{$lat}:{$lon}:{$method}:{$today->format('Y-m-d')}";
     } else {
       if (empty($validated['governorate'])) {
         return response()->json(['message' => 'المحافظة مطلوبة أو إحداثيات صالحة'], 422);
@@ -412,80 +415,17 @@ class PrayerController extends Controller
       $governorate = $validated['governorate'];
       // the date is part of the key, so the entry rolls over at Damascus midnight
       // on its own instead of relying on a ttl landing on the boundary
-      $key = "prayer:{$governorate}:{$method}:{$today->format('Y-m-d')}";
+      $key = "prayer:v2:{$governorate}:{$method}:{$today->format('Y-m-d')}";
       [$lat, $lon] = self::coordsFor($governorate);
     }
 
-    $cached = Cache::get($key);
-    if ($cached !== null) {
-      return response()->json($cached)->header('Cache-Control', 'public, max-age=300');
-    }
-
     try {
-      $response = Http::timeout(5)->get(rtrim(config('services.prayer.url'), '/').'/'.$today->format('d-m-Y'), [
-        'latitude' => $lat,
-        'longitude' => $lon,
-        'method' => $method,
-      ]);
-    } catch (\Throwable $e) {
+      $payload = $prayerTimes->today($governorate, (float) $lat, (float) $lon, $method, $key, $today);
+    } catch (UpstreamUnavailable) {
       return response()->json(['message' => 'تعذر تحميل المواقيت'], 502);
     }
 
-    if (! $response->successful() || $response->json('code') !== 200) {
-      // not cached: a transient upstream error must not stick for the whole day
-      return response()->json(['message' => 'تعذر تحميل المواقيت'], 502);
-    }
-
-    $timings = $response->json('data.timings');
-    if (! is_array($timings)) {
-      return response()->json(['message' => 'تعذر تحميل المواقيت'], 502);
-    }
-
-    $normalized = [];
-    foreach (self::PRAYERS as $prayer) {
-      if (isset($timings[$prayer])) {
-        // upstream sends "04:00" or "04:00 (EEST)"; the widget wants bare HH:MM
-        $normalized[$prayer] = substr($timings[$prayer], 0, 5);
-      }
-    }
-
-    if ($normalized === []) {
-      return response()->json(['message' => 'تعذر تحميل المواقيت'], 502);
-    }
-
-    $payload = [
-      'governorate' => $governorate,
-      'latitude' => $lat,
-      'longitude' => $lon,
-      'method' => $method,
-      'timings' => $normalized,
-      'hijri' => $this->hijri($response->json('data.date.hijri')),
-      // the timings are wall-clock times in this zone; clients count down in it
-      'timezone' => self::locationZone($response->json('data.meta.timezone')),
-    ];
-
-    // expire with the day too, so a stale entry cannot outlive its key
-    Cache::put($key, $payload, $today->copy()->endOfDay()->timestamp - $today->timestamp + 1);
-
-    return response()->json($payload)->header('Cache-Control', 'public, max-age=300');
-  }
-
-  // Aladhan already computes the Hijri date (Umm al-Qura basis) alongside the
-  // timings, so we pass it through rather than adding a conversion library.
-  // Null when upstream omits it: the widget drops the line, it is not fatal.
-  private function hijri(mixed $hijri): ?array
-  {
-    return self::parseHijri($hijri);
-  }
-
-  // Upstream data, so only a zone PHP knows is passed through.
-  private static function locationZone(mixed $zone): ?string
-  {
-    if (! is_string($zone) || $zone === '' || strlen($zone) > 64) {
-      return null;
-    }
-
-    return in_array($zone, \DateTimeZone::listIdentifiers(), true) ? $zone : null;
+    return Envelope::make($payload)->header('Cache-Control', 'public, max-age=300');
   }
 
   /**

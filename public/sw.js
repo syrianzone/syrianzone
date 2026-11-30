@@ -45,6 +45,7 @@ const IMMUTABLE_PATH_PREFIXES = [
 // Public GET API endpoints that should work offline with stale-while-revalidate
 const OFFLINE_API_PATHS = [
     '/api/prayer-times',
+    '/api/v1/prayer-times',
     '/api/v1/quran-bookmarks',
     '/api/weather',
     '/api/v1/weather',

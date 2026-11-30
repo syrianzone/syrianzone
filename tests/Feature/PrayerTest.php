@@ -204,6 +204,26 @@ test('caches per day and refetches after midnight', function () {
   Http::assertSent(fn ($request) => str_contains($request->url(), '/21-07-2026'));
 });
 
+test('lets HTTP caches keep the timings for five minutes', function () {
+  Http::fake(['*' => Http::response(prayerPayload(), 200)]);
+  Carbon::setTestNow(Carbon::parse('2026-07-20 12:00:00', 'Asia/Damascus'));
+
+  $this->getJson('/api/v1/prayer-times?governorate=damascus')
+    ->assertOk()
+    ->assertHeader('Cache-Control', 'max-age=300, public');
+});
+
+// An app that reloads at midnight must get the new day's timings, not a copy
+// that its HTTP cache kept from 23:58.
+test('lets no HTTP cache keep the timings past Damascus midnight', function () {
+  Http::fake(['*' => Http::response(prayerPayload(), 200)]);
+  Carbon::setTestNow(Carbon::parse('2026-07-20 23:58:00', 'Asia/Damascus'));
+
+  $this->getJson('/api/v1/prayer-times?governorate=damascus')
+    ->assertOk()
+    ->assertHeader('Cache-Control', 'max-age=120, public');
+});
+
 // A transient upstream failure must not be cached, or the whole day serves it.
 test('does not cache upstream failures', function () {
   Http::fakeSequence()

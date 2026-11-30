@@ -18,15 +18,14 @@ it('refuses an empty category form with Arabic messages', function () {
     $response = $this->actingAs($admin)
         ->post('/api/v1/admin/syofficial/categories', []);
 
-    $response->assertRedirect()
-        ->assertSessionHasErrors(['id', 'label_ar', 'label_en']);
-
-    $errors = session('errors');
+    // No `Accept` header: an /api path still answers JSON, never a redirect.
+    $response->assertUnprocessable()
+        ->assertJsonValidationErrors(['id', 'label_ar', 'label_en']);
 
     expect([
-        $errors->first('id'),
-        $errors->first('label_ar'),
-        $errors->first('label_en'),
+        $response->json('errors.id.0'),
+        $response->json('errors.label_ar.0'),
+        $response->json('errors.label_en.0'),
     ])->toBe([
         'حقل المعرّف مطلوب.',
         'حقل الاسم بالعربية مطلوب.',

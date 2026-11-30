@@ -114,5 +114,5 @@ it('documents a refusal on the endpoints that call the refusing service', functi
     $vote = $spec['paths']['/v1/promises/{number}/vote']['post']['responses']['409'] ?? null;
 
     expect($vote)->not->toBeNull()
-        ->and($vote['content']['application/json']['schema']['required'])->toBe(['message']);
+        ->and($vote['content']['application/json']['schema']['required'])->toBe(['message', 'code']);
 });

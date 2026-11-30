@@ -33,6 +33,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->prepend(\App\Http\Middleware\RedirectTrailingSlash::class);
         $middleware->append(\App\Http\Middleware\NoindexApiResponses::class);
         $middleware->append(\App\Http\Middleware\NoCookiesOnPublicCache::class);
+        $middleware->append(\App\Http\Middleware\ApiErrorShape::class);
         
         // Order is significant: SecurityHeaders generates the CSP nonce that
         // the Inertia root view stamps onto its script tags, so it has to run
@@ -130,6 +131,14 @@ return Application::configure(basePath: dirname(__DIR__))
     })
     ->withExceptions(function (Exceptions $exceptions) {
         \Sentry\Laravel\Integration::handles($exceptions);
+
+        // An /api path answers JSON whatever `Accept` says: a client that
+        // forgot the header gets a 401 or a 422 it can read, never a redirect
+        // to an HTML page. An Inertia visit keeps its redirect-with-errors.
+        $exceptions->shouldRenderJsonWhen(
+            fn (Request $request, \Throwable $e): bool => $request->expectsJson()
+                || ($request->is('api', 'api/*') && ! $request->headers->has('X-Inertia'))
+        );
 
         $exceptions->dontReport([
             DomainActionException::class,

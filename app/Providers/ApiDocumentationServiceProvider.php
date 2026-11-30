@@ -7,6 +7,7 @@ use App\Support\ApiDocs\CallbackResultExtension;
 use App\Support\ApiDocs\DocumentedArrayShapeExtension;
 use App\Support\ApiDocs\DocumentedStaticArrayShapeExtension;
 use App\Support\ApiDocs\EnvelopeTypeExtension;
+use App\Support\ApiDocs\ErrorCodeInSpec;
 use App\Support\ApiDocs\FreeFormJsonToSchema;
 use App\Support\ApiDocs\GeoJsonCoordinates;
 use App\Support\ApiDocs\IntegerEnumRule;
@@ -88,6 +89,7 @@ final class ApiDocumentationServiceProvider extends ServiceProvider
                         ->setDescription('The web app\'s signed-in browser session (with its XSRF-TOKEN cookie echoed as `X-XSRF-TOKEN`). Routes that accept only this refuse every Bearer token.'),
                 );
             })
+            ->withDocumentTransformers(new ErrorCodeInSpec)
             // Only routes behind auth:sanctum require a token; every other
             // operation stays open (no security requirement), including the
             // ones that read an optional signed-in user.

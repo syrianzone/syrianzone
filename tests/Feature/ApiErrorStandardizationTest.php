@@ -103,7 +103,7 @@ test('unauthenticated user settings and radio usage endpoints answer the standar
     ] as [$method, $url, $body]) {
         $this->json($method, $url, $body)
             ->assertStatus(401)
-            ->assertExactJson(['message' => 'Unauthenticated.']);
+            ->assertExactJson(['message' => 'Unauthenticated.', 'code' => 'unauthenticated']);
     }
 });
 

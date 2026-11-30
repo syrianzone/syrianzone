@@ -135,7 +135,7 @@ describe('deleted by an administrator', function () {
         googleTokenAs($moderator->email);
         $this->postJson('/api/v1/auth/google/token', ['access_token' => 'tok'])
             ->assertForbidden()
-            ->assertExactJson(['message' => 'تم حذف حسابك من قبل الإدارة.']);
+            ->assertExactJson(['message' => 'تم حذف حسابك من قبل الإدارة.', 'code' => 'forbidden']);
 
         expect(User::withTrashed()->find($moderator->id)->trashed())->toBeTrue()
             ->and($moderator->tokens()->count())->toBe(0);
@@ -263,7 +263,7 @@ describe('deleted by its owner', function () {
         googleTokenAs($user->email);
         $this->postJson('/api/v1/auth/google/token', ['access_token' => 'tok'])
             ->assertForbidden()
-            ->assertExactJson(['message' => 'تم حظر حسابك.']);
+            ->assertExactJson(['message' => 'تم حظر حسابك.', 'code' => 'forbidden']);
 
         expect(User::withTrashed()->find($user->id)->trashed())->toBeTrue();
     });
@@ -409,7 +409,7 @@ it('still refuses a banned account at both Google sign-ins', function () {
     googleTokenAs($banned->email);
     $this->postJson('/api/v1/auth/google/token', ['access_token' => 'tok'])
         ->assertForbidden()
-        ->assertExactJson(['message' => 'تم حظر حسابك.']);
+        ->assertExactJson(['message' => 'تم حظر حسابك.', 'code' => 'forbidden']);
 
     expect($banned->tokens()->count())->toBe(0);
 });

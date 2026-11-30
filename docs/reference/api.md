@@ -35,7 +35,7 @@ Accept: application/json
 Content-Type: application/json
 ```
 > [!IMPORTANT]
-> Sending `Accept: application/json` is mandatory for mobile and SPA clients. Without it, Laravel treats validation (`422`), authentication (`401`), or not-found (`404`) responses as web browser navigation and may return HTML or a `302` redirect.
+> Send `Accept: application/json`. An `/api` path answers JSON even without it (a `401` or a `422`, never a redirect to an HTML page), but the header is what tells proxies and tools what you expect.
 
 ---
 
@@ -149,29 +149,34 @@ Endpoints move to one success shape module by module (GovtCvs first: admin and p
 - On the frontend, type these responses with `ApiEnvelope<T, I, M>` from `Lib/api.ts`.
 
 ### 1.3 Standard Error Response Envelope
-Every JSON error response (`HTTP >= 400`) returns a standardized JSON object with a top-level `message` string and, on `422` validation failures, a field-keyed `errors` object:
+Every error on `/api` (`HTTP >= 400`) has one shape, whatever raised it (`App\Http\Middleware\ApiErrorShape`):
 
 ```json
 {
-  "message": "The lat field is required. (and 1 more error)",
+  "message": "حقل خط العرض مطلوب. (and 1 more error)",
+  "code": "validation_failed",
   "errors": {
-    "lat": ["The lat field is required."],
-    "lng": ["The lng field is required."]
+    "lat": ["حقل خط العرض مطلوب."],
+    "lng": ["حقل خط الطول مطلوب."]
   }
 }
 ```
 
-| HTTP Status | Meaning | Typical Causes |
+- **`code`** names the kind of error by its status. Switch on it, and localise by it; never parse `message`.
+- **`message`** is what the endpoint wrote. Product copy is Arabic and can be shown as it is. Where the endpoint had nothing specific to say, it is a standard English sentence (`Not found.`, `Unauthenticated.`, `Too Many Attempts.`): show your own wording for the `code` instead. A `404` never names a model class or a route.
+- **`errors`** is present on a `422` validation failure: field name to a list of messages.
+
+| HTTP Status | `code` | Typical Causes |
 |---|---|---|
-| `400` | Bad Request | Domain rule refusal (e.g., fewer than 3 candidates ranked in a poll ballot, unsupported store in `/api/v1/app-icon`). |
-| `401` | Unauthenticated | Missing or expired session / token (`{ "message": "Unauthenticated." }`). |
-| `403` | Forbidden | Missing module capability (`polls.edit`, `transit.approve`, etc.), banned user, or protected core resource. |
-| `404` | Not Found | Unknown resource ID, slug, or city ID (`{ "message": "City not found." }`). |
-| `409` | Conflict | State collision (e.g., duplicate directory slug/ID or soft-deleted gov app ID collision). |
-| `413` | Payload Too Large | Uploaded file or settings payload exceeds size cap. |
-| `422` | Unprocessable Entity | Validation failure (`errors` bag present) or domain state constraint refusal. |
-| `429` | Too Many Requests | Rate limit exceeded. Inspect `Retry-After`, `X-RateLimit-Limit`, and `X-RateLimit-Remaining` headers. |
-| `500` / `502` | Server / Upstream Error | Unexpected server error or upstream data source failure. |
+| `400` | `bad_request` | Domain rule refusal (e.g., fewer than 3 candidates ranked in a poll ballot, unsupported store in `/api/v1/app-icon`). |
+| `401` | `unauthenticated` | Missing or expired session / token. `405` answers `method_not_allowed`, `419` `session_expired`. |
+| `403` | `forbidden` | Missing module capability (`polls.edit`, `transit.approve`, etc.), banned user, or protected core resource. |
+| `404` | `not_found` | Unknown resource ID, slug, or city ID (`{ "message": "City not found." }`). |
+| `409` | `conflict` | State collision (e.g., duplicate directory slug/ID or soft-deleted gov app ID collision). |
+| `413` | `payload_too_large` | Uploaded file or settings payload exceeds size cap. |
+| `422` | `validation_failed` | Validation failure (`errors` bag present) or domain state constraint refusal. |
+| `429` | `too_many_requests` | Rate limit exceeded. Inspect `Retry-After`, `X-RateLimit-Limit`, and `X-RateLimit-Remaining` headers. |
+| `500` / `502` / `503` | `server_error` / `upstream_failed` / `unavailable` | Unexpected server error or upstream data source failure. |
 
 - **Backwards-compatible `error` key**: Endpoints that historically returned `{ "error": "..." }` return both `message` and `error` with identical text. Central exception rendering in `bootstrap/app.php` guarantees `message` is always present.
 - **Web frontend helper**: every browser call goes through the one client in [`resources/js/Lib/api.ts`](../../resources/js/Lib/api.ts) (`api.get/post/put/patch/delete`, returning the response body). Failures go through `apiErrorMessage(err, fallback)` — one Arabic message for the `{message}`, `{error}`, `{errors}` (validation), 429-with-`Retry-After` and transport shapes, falling back when the server text is not Arabic — and `apiFieldErrors(err, { arabicOnly })` for inline form errors. Feature modules (`Domain/<module>/api.ts`) expose one typed function per resource on top of it, so pages never spell a URL.

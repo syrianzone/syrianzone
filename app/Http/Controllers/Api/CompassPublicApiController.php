@@ -5,7 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Responses\CachedJson;
 use App\Models\CompassFigure;
-use App\Models\CompassPersona;
+use App\Services\Compass\CompassRoster;
 use App\Support\Compass\CompassStats;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -16,6 +16,8 @@ use Illuminate\Support\Facades\Cache;
  */
 class CompassPublicApiController extends Controller
 {
+    public function __construct(private readonly CompassRoster $roster) {}
+
     public function stats(Request $request): JsonResponse
     {
         $stats = Cache::remember(
@@ -24,12 +26,7 @@ class CompassPublicApiController extends Controller
             fn () => CompassStats::aggregateAnonymous(),
         );
 
-        $personas = CompassPersona::query()
-            ->where('enabled', true)
-            ->orderBy('sort_order')
-            ->get(['slug', 'name'])
-            ->map(fn (CompassPersona $p) => ['id' => $p->slug, 'name' => $p->name])
-            ->all();
+        $personas = $this->roster->personaNames(includeDisabled: false);
 
         $payload = [
             'data' => [
@@ -46,21 +43,8 @@ class CompassPublicApiController extends Controller
 
     public function config(Request $request): JsonResponse
     {
-        $figures = CompassFigure::query()
-            ->where('enabled', true)
-            ->orderBy('sort_order')
-            ->orderBy('id')
-            ->get()
-            ->map->toFigurePayload()
-            ->all();
-
-        $personas = CompassPersona::query()
-            ->where('enabled', true)
-            ->orderBy('sort_order')
-            ->orderBy('id')
-            ->get()
-            ->map->toPersonaPayload()
-            ->all();
+        $figures = $this->roster->enabledFigures();
+        $personas = $this->roster->enabledPersonas();
 
         $payload = [
             'data' => [

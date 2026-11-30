@@ -6069,6 +6069,7 @@ export interface operations {
                     };
                 };
             };
+            404: components["responses"]["ModelNotFoundException"];
             422: components["responses"]["ValidationException"];
             /** @description Too many requests */
             429: {
@@ -6118,6 +6119,7 @@ export interface operations {
                     };
                 };
             };
+            404: components["responses"]["ModelNotFoundException"];
             /** @description Too many requests */
             429: {
                 headers: {
@@ -6178,6 +6180,7 @@ export interface operations {
                     };
                 };
             };
+            404: components["responses"]["ModelNotFoundException"];
             /** @description Too many requests */
             429: {
                 headers: {
@@ -6398,6 +6401,7 @@ export interface operations {
                     };
                 };
             };
+            404: components["responses"]["ModelNotFoundException"];
             422: components["responses"]["ValidationException"];
             /** @description Too many requests */
             429: {
@@ -6447,6 +6451,7 @@ export interface operations {
                     };
                 };
             };
+            404: components["responses"]["ModelNotFoundException"];
             /** @description Too many requests */
             429: {
                 headers: {
@@ -6514,6 +6519,7 @@ export interface operations {
                     };
                 };
             };
+            404: components["responses"]["ModelNotFoundException"];
             /** @description Too many requests */
             429: {
                 headers: {
@@ -6681,8 +6687,32 @@ export interface operations {
                 content: {
                     "application/json": {
                         data: {
-                            figures: string;
-                            personas: string;
+                            figures: {
+                                name: string;
+                                category: string;
+                                align: string;
+                                positions: {
+                                    [key: string]: number | null;
+                                };
+                                image: string | null;
+                            }[];
+                            personas: {
+                                id: string;
+                                name: string;
+                                icon: string;
+                                short: string;
+                                stances: string[];
+                                factoid: string;
+                                center: {
+                                    [key: string]: number | null;
+                                };
+                                ranges: {
+                                    [key: string]: {
+                                        min: number;
+                                        max: number;
+                                    };
+                                };
+                            }[];
                             categories: [
                                 "founder",
                                 "baath",
@@ -18341,7 +18371,7 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": {
-                    version: number;
+                    version?: string;
                     speaker_ref: string;
                     speaker_title?: string | null;
                     co_speakers?: {
@@ -20715,6 +20745,7 @@ export interface operations {
                     };
                 };
             };
+            404: components["responses"]["ModelNotFoundException"];
             /** @description Too many requests */
             429: {
                 headers: {

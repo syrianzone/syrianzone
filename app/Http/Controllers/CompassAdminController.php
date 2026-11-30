@@ -4,16 +4,14 @@ namespace App\Http\Controllers;
 
 use App\Http\Responses\Envelope;
 use App\Models\CompassFigure;
-use App\Models\CompassPersona;
-use App\Models\CompassResult;
+use App\Services\Compass\CompassAdminStats;
 use App\Services\Compass\CompassEditor;
+use App\Services\Compass\CompassRoster;
+use App\Services\Compass\CompassRules;
 use App\Support\Auth\Actor;
 use App\Support\Compass\CompassStats;
 use App\Support\Permissions\PermissionCatalogue;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Validation\Rule;
 
 /**
  * Admin area for the compass: anonymised statistics (read-only) plus the CRUD
@@ -25,9 +23,12 @@ use Illuminate\Validation\Rule;
  */
 class CompassAdminController extends Controller
 {
-    public function __construct(private readonly CompassEditor $editor) {}
-
-    private const BLOCS = ['west', 'gulf', 'turkish', 'east', 'neutral'];
+    public function __construct(
+        private readonly CompassEditor $editor,
+        private readonly CompassRoster $roster,
+        private readonly CompassAdminStats $adminStats,
+        private readonly CompassRules $rules,
+    ) {}
 
     /** Selectable persona icons. Mirrors the map in components/SpectrumIcon.tsx. */
     public const PERSONA_ICONS = [
@@ -38,12 +39,8 @@ class CompassAdminController extends Controller
     public function renderIndex(Request $request)
     {
         return inertia('Admin/Compass/Index', [
-            'stats' => $this->stats(),
-            'personas' => CompassPersona::query()
-                ->orderBy('sort_order')
-                ->get(['slug', 'name'])
-                ->map(fn ($p) => ['id' => $p->slug, 'name' => $p->name])
-                ->all(),
+            'stats' => $this->adminStats->summary(),
+            'personas' => $this->roster->personaNames(includeDisabled: true),
             'canManageFigures' => (bool) $request->user()?->hasPermission(PermissionCatalogue::COMPASS_FIGURES),
             'canManagePersonas' => (bool) $request->user()?->hasPermission(PermissionCatalogue::COMPASS_PERSONAS),
         ]);
@@ -52,7 +49,7 @@ class CompassAdminController extends Controller
     public function renderFigures(Request $request)
     {
         return inertia('Admin/Compass/Figures', [
-            'figures' => $this->allFigures(),
+            'figures' => $this->roster->adminFigures(),
             'categories' => CompassFigure::CATEGORIES,
             'canViewStats' => (bool) $request->user()?->hasPermission(PermissionCatalogue::COMPASS_STATS),
         ]);
@@ -65,12 +62,12 @@ class CompassAdminController extends Controller
      */
     public function figuresList()
     {
-        return Envelope::make($this->allFigures());
+        return Envelope::make($this->roster->adminFigures());
     }
 
     public function storeFigure(Request $request)
     {
-        $data = $request->validate($this->figureRules());
+        $data = $request->validate($this->rules->figure());
 
         $figure = $this->editor->createFigure(Actor::fromRequest($request), [
             ...$data,
@@ -82,8 +79,8 @@ class CompassAdminController extends Controller
 
     public function updateFigure(Request $request, $id)
     {
-        $figure = CompassFigure::findOrFail($id);
-        $data = $request->validate($this->figureRules($figure));
+        $figure = $this->roster->findFigureOrFail($id);
+        $data = $request->validate($this->rules->figure($figure));
 
         $figure = $this->editor->updateFigure(Actor::fromRequest($request), $figure, [
             'name' => $data['name'],
@@ -102,14 +99,14 @@ class CompassAdminController extends Controller
     public function destroyFigure(Request $request, $id)
     {
         // The portrait goes too, when no other figure still uses it.
-        $this->editor->deleteFigure(Actor::fromRequest($request), CompassFigure::findOrFail($id));
+        $this->editor->deleteFigure(Actor::fromRequest($request), $this->roster->findFigureOrFail($id));
 
         return Envelope::make(null);
     }
 
     public function toggleFigure(Request $request, $id)
     {
-        $figure = $this->editor->toggleFigure(Actor::fromRequest($request), CompassFigure::findOrFail($id));
+        $figure = $this->editor->toggleFigure(Actor::fromRequest($request), $this->roster->findFigureOrFail($id));
 
         return Envelope::make($figure->toAdminPayload());
     }
@@ -120,47 +117,17 @@ class CompassAdminController extends Controller
      */
     public function uploadFigureImage(Request $request)
     {
-        $request->validate([
-            'image' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:8192', 'dimensions:max_width=4800,max_height=4800'],
-        ]);
+        $request->validate($this->rules->figureImage());
 
         $stored = $this->editor->storeFigureImage(Actor::fromRequest($request), $request->file('image'));
 
         return Envelope::make($stored);
     }
 
-    private function allFigures(): array
-    {
-        $rows = [];
-        foreach (CompassFigure::query()->orderBy('sort_order')->orderBy('id')->get() as $row) {
-            $rows[] = $row->toAdminPayload();
-        }
-
-        return $rows;
-    }
-
-    /**
-     * @return array<string, mixed>
-     */
-    private function figureRules(?CompassFigure $figure = null): array
-    {
-        return [
-            'name' => ['required', 'string', 'max:255', Rule::unique('compass_figures', 'name')->ignore($figure?->id)],
-            'category' => ['required', Rule::in(CompassFigure::CATEGORIES)],
-            'align' => ['nullable', 'string', 'max:64'],
-            'enabled' => ['boolean'],
-            'sort_order' => ['nullable', 'integer', 'min:0', 'max:100000'],
-            'image_url' => ['nullable', 'string', 'max:2048'],
-            'image_path' => ['nullable', 'string', 'max:1024'],
-            'positions' => ['required', 'array'],
-            'positions.*' => ['nullable', 'numeric', 'min:-1', 'max:1'],
-        ];
-    }
-
     public function renderPersonas(Request $request)
     {
         return inertia('Admin/Compass/Personas', [
-            'personas' => $this->allPersonas(),
+            'personas' => $this->roster->adminPersonas(),
             'icons' => self::PERSONA_ICONS,
             'canViewStats' => (bool) $request->user()?->hasPermission(PermissionCatalogue::COMPASS_STATS),
         ]);
@@ -173,12 +140,12 @@ class CompassAdminController extends Controller
      */
     public function personasList()
     {
-        return Envelope::make($this->allPersonas());
+        return Envelope::make($this->roster->adminPersonas());
     }
 
     public function storePersona(Request $request)
     {
-        $data = $request->validate($this->personaRules());
+        $data = $request->validate($this->rules->persona());
 
         $persona = $this->editor->createPersona(Actor::fromRequest($request), [
             'name' => $data['name'],
@@ -189,7 +156,7 @@ class CompassAdminController extends Controller
             'center' => CompassEditor::positions($data['center'] ?? []),
             'ranges' => $this->rangesFromInput($data['ranges'] ?? []),
             'enabled' => (bool) ($data['enabled'] ?? true),
-            'sort_order' => (int) ($data['sort_order'] ?? ((int) CompassPersona::max('sort_order')) + 1),
+            'sort_order' => (int) ($data['sort_order'] ?? $this->roster->nextPersonaSortOrder()),
         ]);
 
         return Envelope::make($persona->toAdminPayload(), 201);
@@ -197,8 +164,8 @@ class CompassAdminController extends Controller
 
     public function updatePersona(Request $request, $id)
     {
-        $persona = CompassPersona::findOrFail($id);
-        $data = $request->validate($this->personaRules());
+        $persona = $this->roster->findPersonaOrFail($id);
+        $data = $request->validate($this->rules->persona());
 
         // `slug` is deliberately immutable: it is written onto stored results.
         $persona = $this->editor->updatePersona(Actor::fromRequest($request), $persona, [
@@ -218,49 +185,16 @@ class CompassAdminController extends Controller
 
     public function destroyPersona(Request $request, $id)
     {
-        $this->editor->deletePersona(Actor::fromRequest($request), CompassPersona::findOrFail($id));
+        $this->editor->deletePersona(Actor::fromRequest($request), $this->roster->findPersonaOrFail($id));
 
         return Envelope::make(null);
     }
 
     public function togglePersona(Request $request, $id)
     {
-        $persona = $this->editor->togglePersona(Actor::fromRequest($request), CompassPersona::findOrFail($id));
+        $persona = $this->editor->togglePersona(Actor::fromRequest($request), $this->roster->findPersonaOrFail($id));
 
         return Envelope::make($persona->toAdminPayload());
-    }
-
-    private function allPersonas(): array
-    {
-        $rows = [];
-        foreach (CompassPersona::query()->orderBy('sort_order')->orderBy('id')->get() as $row) {
-            $rows[] = $row->toAdminPayload();
-        }
-
-        return $rows;
-    }
-
-    /**
-     * @return array<string, mixed>
-     */
-    private function personaRules(): array
-    {
-        return [
-            'name' => ['required', 'string', 'max:255'],
-            'icon' => ['nullable', 'string', 'max:64'],
-            'short' => ['nullable', 'string', 'max:600'],
-            'factoid' => ['nullable', 'string', 'max:4000'],
-            'stances' => ['nullable', 'array', 'max:12'],
-            'stances.*' => ['nullable', 'string', 'max:120'],
-            'enabled' => ['boolean'],
-            'sort_order' => ['nullable', 'integer', 'min:0', 'max:100000'],
-            'center' => ['present', 'array'],
-            'center.*' => ['nullable', 'numeric', 'min:-1', 'max:1'],
-            'ranges' => ['nullable', 'array'],
-            'ranges.*' => ['nullable', 'array:min,max'],
-            'ranges.*.min' => ['nullable', 'numeric', 'min:-1', 'max:1'],
-            'ranges.*.max' => ['nullable', 'numeric', 'min:-1', 'max:1'],
-        ];
     }
 
     /**
@@ -299,101 +233,5 @@ class CompassAdminController extends Controller
             array_map(fn ($s) => is_string($s) ? trim($s) : '', $stances),
             fn (string $s) => $s !== '',
         ));
-    }
-
-    /**
-     * @return array<string, mixed>
-     */
-    private function stats(): array
-    {
-        $base = fn () => CompassResult::query()
-            ->whereNull('user_id')
-            ->where('stats_consent', true);
-
-        // Shared with the public page: totals, per-scope axis averages, persona
-        // distribution and per-question answer counts, all read from the one
-        // running tally (CompassStats::tally) rather than by walking every run.
-        $tally = CompassStats::tally();
-        $core = CompassStats::present($tally);
-
-        // One pass for the averages and both trailing windows.
-        $summary = $base()
-            ->selectRaw(
-                'avg(consistency) as consistency, avg(answered) as answered, '
-                .'sum(case when created_at >= ? then 1 else 0 end) as last7, '
-                .'sum(case when created_at >= ? then 1 else 0 end) as last30',
-                [now()->subDays(7), now()->subDays(30)]
-            )
-            ->toBase()
-            ->first();
-        $avg = $summary;
-
-        return array_merge($core, [
-            'last7' => (int) ($summary->last7 ?? 0),
-            'last30' => (int) ($summary->last30 ?? 0),
-            'alignTotals' => $this->alignTotals($tally['align']),
-            'avgConsistency' => $avg?->consistency !== null ? round((float) $avg->consistency, 3) : null,
-            'avgAnswered' => $avg?->answered !== null ? round((float) $avg->answered, 1) : null,
-            'daily' => $this->daily($base),
-            'recent' => $base()
-                ->latest('id')
-                ->limit(20)
-                ->get(['id', 'created_at', 'version', 'spectrum', 'consistency', 'answered', 'top_score'])
-                ->map(fn ($row) => [
-                    'id' => $row->id,
-                    'createdAt' => $row->created_at?->toIso8601String(),
-                    'version' => $row->version,
-                    'spectrum' => $row->spectrum,
-                    'consistency' => $row->consistency,
-                    'answered' => $row->answered,
-                    'topScore' => $row->top_score,
-                ])
-                ->all(),
-        ]);
-    }
-
-    /**
-     * Summed per-bloc alignment weight across every anonymous run.
-     *
-     * @param  array<string, float>  $summed  Every key seen in a run's `align`, summed.
-     * @return array<string, float>
-     */
-    private function alignTotals(array $summed): array
-    {
-        $totals = array_fill_keys(self::BLOCS, 0.0);
-
-        foreach (self::BLOCS as $bloc) {
-            $totals[$bloc] = (float) ($summed[$bloc] ?? 0.0);
-        }
-
-        return $totals;
-    }
-
-    /**
-     * A zero-filled daily series for the trailing 30 days, so the chart has a
-     * point for quiet days too.
-     *
-     * @param  callable(): Builder  $base
-     * @return array<int, array{date: string, count: int}>
-     */
-    private function daily(callable $base): array
-    {
-        $column = DB::connection()->getDriverName() === 'sqlite'
-            ? "strftime('%Y-%m-%d', created_at)"
-            : 'date(created_at)';
-
-        $raw = $base()
-            ->where('created_at', '>=', now()->subDays(29)->startOfDay())
-            ->selectRaw("{$column} as d, count(*) as c")
-            ->groupBy('d')
-            ->pluck('c', 'd');
-
-        $series = [];
-        for ($i = 29; $i >= 0; $i--) {
-            $date = now()->subDays($i)->toDateString();
-            $series[] = ['date' => $date, 'count' => (int) ($raw[$date] ?? 0)];
-        }
-
-        return $series;
     }
 }

@@ -4812,6 +4812,9 @@
                     "422": {
                         "$ref": "#/components/responses/ValidationException"
                     },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
                     "401": {
                         "$ref": "#/components/responses/AuthenticationException"
                     }
@@ -4893,6 +4896,9 @@
                                 }
                             }
                         }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
                     },
                     "401": {
                         "$ref": "#/components/responses/AuthenticationException"
@@ -5029,6 +5035,9 @@
                                 }
                             }
                         }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
                     },
                     "401": {
                         "$ref": "#/components/responses/AuthenticationException"
@@ -5675,6 +5684,9 @@
                     "422": {
                         "$ref": "#/components/responses/ValidationException"
                     },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
                     "401": {
                         "$ref": "#/components/responses/AuthenticationException"
                     }
@@ -5756,6 +5768,9 @@
                                 }
                             }
                         }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
                     },
                     "401": {
                         "$ref": "#/components/responses/AuthenticationException"
@@ -5912,6 +5927,9 @@
                                 }
                             }
                         }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
                     },
                     "401": {
                         "$ref": "#/components/responses/AuthenticationException"
@@ -6258,10 +6276,109 @@
                                             "type": "object",
                                             "properties": {
                                                 "figures": {
-                                                    "type": "string"
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "name": {
+                                                                "type": "string"
+                                                            },
+                                                            "category": {
+                                                                "type": "string"
+                                                            },
+                                                            "align": {
+                                                                "type": "string"
+                                                            },
+                                                            "positions": {
+                                                                "type": "object",
+                                                                "additionalProperties": {
+                                                                    "type": [
+                                                                        "number",
+                                                                        "null"
+                                                                    ]
+                                                                }
+                                                            },
+                                                            "image": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "name",
+                                                            "category",
+                                                            "align",
+                                                            "positions",
+                                                            "image"
+                                                        ]
+                                                    }
                                                 },
                                                 "personas": {
-                                                    "type": "string"
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "string"
+                                                            },
+                                                            "name": {
+                                                                "type": "string"
+                                                            },
+                                                            "icon": {
+                                                                "type": "string"
+                                                            },
+                                                            "short": {
+                                                                "type": "string"
+                                                            },
+                                                            "stances": {
+                                                                "type": "array",
+                                                                "items": {
+                                                                    "type": "string"
+                                                                }
+                                                            },
+                                                            "factoid": {
+                                                                "type": "string"
+                                                            },
+                                                            "center": {
+                                                                "type": "object",
+                                                                "additionalProperties": {
+                                                                    "type": [
+                                                                        "number",
+                                                                        "null"
+                                                                    ]
+                                                                }
+                                                            },
+                                                            "ranges": {
+                                                                "type": "object",
+                                                                "additionalProperties": {
+                                                                    "type": "object",
+                                                                    "properties": {
+                                                                        "min": {
+                                                                            "type": "number"
+                                                                        },
+                                                                        "max": {
+                                                                            "type": "number"
+                                                                        }
+                                                                    },
+                                                                    "required": [
+                                                                        "min",
+                                                                        "max"
+                                                                    ]
+                                                                }
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "name",
+                                                            "icon",
+                                                            "short",
+                                                            "stances",
+                                                            "factoid",
+                                                            "center",
+                                                            "ranges"
+                                                        ]
+                                                    }
                                                 },
                                                 "categories": {
                                                     "type": "array",
@@ -40497,8 +40614,7 @@
                                 "type": "object",
                                 "properties": {
                                     "version": {
-                                        "type": "integer",
-                                        "minimum": 0
+                                        "type": "string"
                                     },
                                     "speaker_ref": {
                                         "type": "string",
@@ -40757,7 +40873,6 @@
                                     }
                                 },
                                 "required": [
-                                    "version",
                                     "speaker_ref",
                                     "title",
                                     "quote",
@@ -47671,6 +47786,9 @@
                                 }
                             }
                         }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
                     }
                 }
             }

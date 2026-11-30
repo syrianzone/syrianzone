@@ -2,20 +2,24 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\CompassFigure;
-use App\Models\CompassPersona;
-use App\Models\CompassResult;
+use App\Services\Compass\CompassRoster;
+use App\Services\Compass\CompassRuns;
 use App\Support\Compass\CompassStats;
 use Illuminate\Support\Facades\Cache;
 use Inertia\Inertia;
 
 class CompassController extends Controller
 {
+    public function __construct(
+        private readonly CompassRoster $roster,
+        private readonly CompassRuns $runs,
+    ) {}
+
     public function index()
     {
         return Inertia::render('Compass/Index', [
-            'figures' => $this->enabledFigures(),
-            'personas' => $this->enabledPersonas(),
+            'figures' => $this->roster->enabledFigures(),
+            'personas' => $this->roster->enabledPersonas(),
         ]);
     }
 
@@ -28,18 +32,14 @@ class CompassController extends Controller
     {
         return Inertia::render('Compass/Stats', [
             'stats' => $this->publicStats(),
-            'personas' => CompassPersona::query()
-                ->orderBy('sort_order')
-                ->get(['slug', 'name'])
-                ->map(fn ($p) => ['id' => $p->slug, 'name' => $p->name])
-                ->all(),
+            'personas' => $this->roster->personaNames(includeDisabled: true),
         ]);
     }
 
     /** Public shared-result page: reconstructs the card from stored answers. */
     public function shared($shareId)
     {
-        $row = CompassResult::where('share_id', $shareId)->first();
+        $row = $this->runs->findShared($shareId);
         if (! $row) {
             abort(404);
         }
@@ -48,42 +48,9 @@ class CompassController extends Controller
             'version' => $row->version,
             'answers' => $row->answers,
             'shareId' => $shareId,
-            'figures' => $this->enabledFigures(),
-            'personas' => $this->enabledPersonas(),
+            'figures' => $this->roster->enabledFigures(),
+            'personas' => $this->roster->enabledPersonas(),
         ]);
-    }
-
-    /**
-     * The admin-managed roster the matcher runs against. Only enabled rows are
-     * exposed; the engine falls back to no matches when the roster is empty.
-     *
-     * @return array<int, array<string, mixed>>
-     */
-    private function enabledFigures(): array
-    {
-        return CompassFigure::query()
-            ->where('enabled', true)
-            ->orderBy('sort_order')
-            ->orderBy('id')
-            ->get()
-            ->map->toFigurePayload()
-            ->all();
-    }
-
-    /**
-     * The enabled personas, in display order. The engine picks one per run.
-     *
-     * @return array<int, array<string, mixed>>
-     */
-    private function enabledPersonas(): array
-    {
-        return CompassPersona::query()
-            ->where('enabled', true)
-            ->orderBy('sort_order')
-            ->orderBy('id')
-            ->get()
-            ->map->toPersonaPayload()
-            ->all();
     }
 
     /**

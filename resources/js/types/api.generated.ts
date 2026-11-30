@@ -664,6 +664,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** Active border crossings and ports, filtered by the query */
         get: operations["v1.crossings.index"];
         put?: never;
         post?: never;
@@ -680,6 +681,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** One active crossing by its slug */
         get: operations["v1.crossings.show"];
         put?: never;
         post?: never;
@@ -1700,6 +1702,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** Members of the People's Assembly (2026), filtered by the query */
         get: operations["v1.house.members.index"];
         put?: never;
         post?: never;
@@ -1716,6 +1719,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** One member by their assembly member number */
         get: operations["v1.house.members.show"];
         put?: never;
         post?: never;
@@ -3245,6 +3249,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** Active Syrian sites, filtered by the query */
         get: operations["v1.sites.index"];
         put?: never;
         post?: never;
@@ -3261,6 +3266,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** One active site by its slug */
         get: operations["v1.sites.show"];
         put?: never;
         post?: never;
@@ -6958,11 +6964,42 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
+                        data: {
+                            id: number | null;
+                            slug: string;
+                            name_ar: string;
+                            name_en: string | null;
+                            country: string | null;
+                            governorate: string | null;
+                            type: string;
+                            status: string;
+                            hours_ar: string | null;
+                            notes_ar: string | null;
+                            phone: string | null;
+                            lat: number | null;
+                            lng: number | null;
+                            sort_order: number;
+                            direction: string | null;
+                            operation_type: string | null;
+                            windows: {
+                                h24?: boolean;
+                                start?: string;
+                                end?: string;
+                                label?: string;
+                            }[];
+                            maps_url: string | null;
+                            opening_soon: boolean;
+                            override: {
+                                status?: string;
+                                message?: string;
+                            } | null;
+                        }[];
                         meta: {
-                            [key: string]: unknown;
+                            total: number;
+                            source: string | null;
+                            source_url: string | null;
+                            as_of: string | null;
                         };
-                        crossings: unknown[];
-                        total: number;
                     };
                 };
             };
@@ -6997,9 +7034,40 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        crossing: string;
+                        data: {
+                            id: number | null;
+                            slug: string;
+                            name_ar: string;
+                            name_en: string | null;
+                            country: string | null;
+                            governorate: string | null;
+                            type: string;
+                            status: string;
+                            hours_ar: string | null;
+                            notes_ar: string | null;
+                            phone: string | null;
+                            lat: number | null;
+                            lng: number | null;
+                            sort_order: number;
+                            direction: string | null;
+                            operation_type: string | null;
+                            windows: {
+                                h24?: boolean;
+                                start?: string;
+                                end?: string;
+                                label?: string;
+                            }[];
+                            maps_url: string | null;
+                            opening_soon: boolean;
+                            override: {
+                                status?: string;
+                                message?: string;
+                            } | null;
+                        };
                         meta: {
-                            [key: string]: unknown;
+                            source: string | null;
+                            source_url: string | null;
+                            as_of: string | null;
                         };
                     };
                 };
@@ -12706,10 +12774,29 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        members: unknown[];
-                        total: number;
-                        /** @constant */
-                        source_url: "https://omrandirasat.org/maps/%D9%85%D8%AE%D8%B7%D8%B7-%D8%AA%D9%81%D8%A7%D8%B9%D9%84%D9%8A-%D9%85%D8%AC%D9%84%D8%B3-%D8%A7%D9%84%D8%B4%D8%B9%D8%A8-%D8%A7%D9%84%D8%B3%D9%88%D8%B1%D9%8A-2026/";
+                        data: {
+                            id: number | null;
+                            name_ar: string;
+                            governorate_ar: string | null;
+                            governorate_display_ar: string | null;
+                            governorate_id: string | null;
+                            district: string | null;
+                            town: string | null;
+                            gender: string | null;
+                            birth_year: number | null;
+                            age: number | null;
+                            selection_method: string | null;
+                            category: string | null;
+                            status: string;
+                            member_number: string | null;
+                            management_position: string | null;
+                            facebook_url: string | null;
+                            twitter_url: string | null;
+                        }[];
+                        meta: {
+                            total: number;
+                            source_url: string;
+                        };
                     };
                 };
             };
@@ -12744,9 +12831,28 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        member: string;
-                        /** @constant */
-                        source_url: "https://omrandirasat.org/maps/%D9%85%D8%AE%D8%B7%D8%B7-%D8%AA%D9%81%D8%A7%D8%B9%D9%84%D9%8A-%D9%85%D8%AC%D9%84%D8%B3-%D8%A7%D9%84%D8%B4%D8%B9%D8%A8-%D8%A7%D9%84%D8%B3%D9%88%D8%B1%D9%8A-2026/";
+                        data: {
+                            id: number | null;
+                            name_ar: string;
+                            governorate_ar: string | null;
+                            governorate_display_ar: string | null;
+                            governorate_id: string | null;
+                            district: string | null;
+                            town: string | null;
+                            gender: string | null;
+                            birth_year: number | null;
+                            age: number | null;
+                            selection_method: string | null;
+                            category: string | null;
+                            status: string;
+                            member_number: string | null;
+                            management_position: string | null;
+                            facebook_url: string | null;
+                            twitter_url: string | null;
+                        };
+                        meta: {
+                            source_url: string;
+                        };
                     };
                 };
             };
@@ -19380,8 +19486,21 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        sites: unknown[];
-                        total: number;
+                        data: {
+                            id: number;
+                            slug: string;
+                            name: string;
+                            description: string | null;
+                            url: string;
+                            category: string | null;
+                            type: string | null;
+                            tags: string[];
+                            icon_url: string | null;
+                            sort_order: number;
+                        }[];
+                        meta: {
+                            total: number;
+                        };
                     };
                 };
             };
@@ -19416,7 +19535,18 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        site: string;
+                        data: {
+                            id: number;
+                            slug: string;
+                            name: string;
+                            description: string | null;
+                            url: string;
+                            category: string | null;
+                            type: string | null;
+                            tags: string[];
+                            icon_url: string | null;
+                            sort_order: number;
+                        };
                     };
                 };
             };

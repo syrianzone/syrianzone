@@ -27463,17 +27463,586 @@
                                                     "type": "array",
                                                     "items": {
                                                         "type": "object",
-                                                        "additionalProperties": {}
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "string"
+                                                            },
+                                                            "label_ar": {
+                                                                "type": "string"
+                                                            },
+                                                            "short_label_ar": {
+                                                                "type": "string"
+                                                            },
+                                                            "period_ar": {
+                                                                "type": "string"
+                                                            },
+                                                            "start_date": {
+                                                                "type": "string"
+                                                            },
+                                                            "end_date": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "summary_ar": {
+                                                                "type": "string"
+                                                            },
+                                                            "source_url": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "label_ar",
+                                                            "short_label_ar",
+                                                            "period_ar",
+                                                            "start_date",
+                                                            "end_date",
+                                                            "summary_ar",
+                                                            "source_url"
+                                                        ]
                                                     }
                                                 },
                                                 "restructurings": {
                                                     "type": "array",
-                                                    "items": {}
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "string"
+                                                            },
+                                                            "date": {
+                                                                "type": "string"
+                                                            },
+                                                            "kind": {
+                                                                "type": "string"
+                                                            },
+                                                            "title_ar": {
+                                                                "type": "string"
+                                                            },
+                                                            "summary_ar": {
+                                                                "type": "string"
+                                                            },
+                                                            "decree": {
+                                                                "type": "string"
+                                                            },
+                                                            "from_slugs": {
+                                                                "type": "array",
+                                                                "items": {
+                                                                    "type": "string"
+                                                                }
+                                                            },
+                                                            "to_slugs": {
+                                                                "type": "array",
+                                                                "items": {
+                                                                    "type": "string"
+                                                                }
+                                                            },
+                                                            "source_url": {
+                                                                "type": "string"
+                                                            },
+                                                            "from_ministries": {
+                                                                "type": "array",
+                                                                "items": {
+                                                                    "type": "object",
+                                                                    "properties": {
+                                                                        "slug": {
+                                                                            "type": "string"
+                                                                        },
+                                                                        "name_ar": {
+                                                                            "type": "string"
+                                                                        },
+                                                                        "status": {
+                                                                            "type": "string"
+                                                                        },
+                                                                        "kind": {
+                                                                            "type": "string"
+                                                                        }
+                                                                    },
+                                                                    "required": [
+                                                                        "slug",
+                                                                        "name_ar",
+                                                                        "status",
+                                                                        "kind"
+                                                                    ]
+                                                                }
+                                                            },
+                                                            "to_ministries": {
+                                                                "type": "array",
+                                                                "items": {
+                                                                    "type": "object",
+                                                                    "properties": {
+                                                                        "slug": {
+                                                                            "type": "string"
+                                                                        },
+                                                                        "name_ar": {
+                                                                            "type": "string"
+                                                                        },
+                                                                        "status": {
+                                                                            "type": "string"
+                                                                        },
+                                                                        "kind": {
+                                                                            "type": "string"
+                                                                        }
+                                                                    },
+                                                                    "required": [
+                                                                        "slug",
+                                                                        "name_ar",
+                                                                        "status",
+                                                                        "kind"
+                                                                    ]
+                                                                }
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "date",
+                                                            "kind",
+                                                            "title_ar",
+                                                            "summary_ar",
+                                                            "from_slugs",
+                                                            "to_slugs",
+                                                            "source_url",
+                                                            "from_ministries",
+                                                            "to_ministries"
+                                                        ]
+                                                    }
                                                 },
                                                 "all_ministries": {
                                                     "type": "array",
-                                                    "description": "One copy of every entry: the page splits it into the current\ncabinet, historical ministries and sovereign bodies itself.",
-                                                    "items": {}
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "slug": {
+                                                                "type": "string"
+                                                            },
+                                                            "kind": {
+                                                                "type": "string"
+                                                            },
+                                                            "name_ar": {
+                                                                "type": "string"
+                                                            },
+                                                            "name_en": {
+                                                                "type": "string"
+                                                            },
+                                                            "status": {
+                                                                "type": "string"
+                                                            },
+                                                            "sort_order": {
+                                                                "type": "integer"
+                                                            },
+                                                            "official_entity_id": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "entity_image": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "entity_description_ar": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "predecessors": {
+                                                                "type": "array",
+                                                                "items": {
+                                                                    "type": "object",
+                                                                    "properties": {
+                                                                        "slug": {
+                                                                            "type": "string"
+                                                                        },
+                                                                        "name_ar": {
+                                                                            "type": "string"
+                                                                        },
+                                                                        "status": {
+                                                                            "type": "string"
+                                                                        },
+                                                                        "kind": {
+                                                                            "type": "string"
+                                                                        }
+                                                                    },
+                                                                    "required": [
+                                                                        "slug",
+                                                                        "name_ar",
+                                                                        "status",
+                                                                        "kind"
+                                                                    ]
+                                                                }
+                                                            },
+                                                            "successors": {
+                                                                "type": "array",
+                                                                "items": {
+                                                                    "type": "object",
+                                                                    "properties": {
+                                                                        "slug": {
+                                                                            "type": "string"
+                                                                        },
+                                                                        "name_ar": {
+                                                                            "type": "string"
+                                                                        },
+                                                                        "status": {
+                                                                            "type": "string"
+                                                                        },
+                                                                        "kind": {
+                                                                            "type": "string"
+                                                                        }
+                                                                    },
+                                                                    "required": [
+                                                                        "slug",
+                                                                        "name_ar",
+                                                                        "status",
+                                                                        "kind"
+                                                                    ]
+                                                                }
+                                                            },
+                                                            "lineage_summary_ar": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "jard_url": {
+                                                                "type": "string"
+                                                            },
+                                                            "current_holder": {
+                                                                "type": [
+                                                                    "object",
+                                                                    "null"
+                                                                ],
+                                                                "properties": {
+                                                                    "name": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "title": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "era": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "start_date": {
+                                                                        "type": [
+                                                                            "string",
+                                                                            "null"
+                                                                        ]
+                                                                    },
+                                                                    "end_date": {
+                                                                        "type": [
+                                                                            "string",
+                                                                            "null"
+                                                                        ]
+                                                                    },
+                                                                    "is_current": {
+                                                                        "type": "boolean"
+                                                                    },
+                                                                    "decree": {
+                                                                        "type": [
+                                                                            "string",
+                                                                            "null"
+                                                                        ]
+                                                                    },
+                                                                    "notes": {
+                                                                        "type": [
+                                                                            "string",
+                                                                            "null"
+                                                                        ]
+                                                                    },
+                                                                    "source_url": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "source_label": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "govtcvs_slug": {
+                                                                        "type": [
+                                                                            "string",
+                                                                            "null"
+                                                                        ]
+                                                                    },
+                                                                    "govtcvs_url": {
+                                                                        "type": [
+                                                                            "string",
+                                                                            "null"
+                                                                        ]
+                                                                    },
+                                                                    "portrait_url": {
+                                                                        "type": [
+                                                                            "string",
+                                                                            "null"
+                                                                        ]
+                                                                    },
+                                                                    "bio_summary_ar": {
+                                                                        "type": [
+                                                                            "string",
+                                                                            "null"
+                                                                        ]
+                                                                    },
+                                                                    "office_status": {
+                                                                        "type": [
+                                                                            "string",
+                                                                            "null"
+                                                                        ]
+                                                                    },
+                                                                    "cv_completeness": {
+                                                                        "type": [
+                                                                            "string",
+                                                                            "null"
+                                                                        ]
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "name",
+                                                                    "title",
+                                                                    "era",
+                                                                    "start_date",
+                                                                    "end_date",
+                                                                    "is_current",
+                                                                    "decree",
+                                                                    "notes",
+                                                                    "source_url",
+                                                                    "source_label",
+                                                                    "govtcvs_slug",
+                                                                    "govtcvs_url",
+                                                                    "portrait_url",
+                                                                    "bio_summary_ar",
+                                                                    "office_status",
+                                                                    "cv_completeness"
+                                                                ]
+                                                            },
+                                                            "holders": {
+                                                                "type": "array",
+                                                                "items": {
+                                                                    "type": "object",
+                                                                    "properties": {
+                                                                        "name": {
+                                                                            "type": "string"
+                                                                        },
+                                                                        "title": {
+                                                                            "type": "string"
+                                                                        },
+                                                                        "era": {
+                                                                            "type": "string"
+                                                                        },
+                                                                        "start_date": {
+                                                                            "type": [
+                                                                                "string",
+                                                                                "null"
+                                                                            ]
+                                                                        },
+                                                                        "end_date": {
+                                                                            "type": [
+                                                                                "string",
+                                                                                "null"
+                                                                            ]
+                                                                        },
+                                                                        "is_current": {
+                                                                            "type": "boolean"
+                                                                        },
+                                                                        "decree": {
+                                                                            "type": [
+                                                                                "string",
+                                                                                "null"
+                                                                            ]
+                                                                        },
+                                                                        "notes": {
+                                                                            "type": [
+                                                                                "string",
+                                                                                "null"
+                                                                            ]
+                                                                        },
+                                                                        "source_url": {
+                                                                            "type": "string"
+                                                                        },
+                                                                        "source_label": {
+                                                                            "type": "string"
+                                                                        },
+                                                                        "govtcvs_slug": {
+                                                                            "type": [
+                                                                                "string",
+                                                                                "null"
+                                                                            ]
+                                                                        },
+                                                                        "govtcvs_url": {
+                                                                            "type": [
+                                                                                "string",
+                                                                                "null"
+                                                                            ]
+                                                                        },
+                                                                        "portrait_url": {
+                                                                            "type": [
+                                                                                "string",
+                                                                                "null"
+                                                                            ]
+                                                                        },
+                                                                        "bio_summary_ar": {
+                                                                            "type": [
+                                                                                "string",
+                                                                                "null"
+                                                                            ]
+                                                                        },
+                                                                        "office_status": {
+                                                                            "type": [
+                                                                                "string",
+                                                                                "null"
+                                                                            ]
+                                                                        },
+                                                                        "cv_completeness": {
+                                                                            "type": [
+                                                                                "string",
+                                                                                "null"
+                                                                            ]
+                                                                        }
+                                                                    },
+                                                                    "required": [
+                                                                        "name",
+                                                                        "title",
+                                                                        "era",
+                                                                        "start_date",
+                                                                        "end_date",
+                                                                        "is_current",
+                                                                        "decree",
+                                                                        "notes",
+                                                                        "source_url",
+                                                                        "source_label",
+                                                                        "govtcvs_slug",
+                                                                        "govtcvs_url",
+                                                                        "portrait_url",
+                                                                        "bio_summary_ar",
+                                                                        "office_status",
+                                                                        "cv_completeness"
+                                                                    ]
+                                                                }
+                                                            },
+                                                            "deputies": {
+                                                                "type": "array",
+                                                                "items": {
+                                                                    "type": "object",
+                                                                    "properties": {
+                                                                        "name": {
+                                                                            "type": "string"
+                                                                        },
+                                                                        "title": {
+                                                                            "type": "string"
+                                                                        },
+                                                                        "era": {
+                                                                            "type": "string"
+                                                                        },
+                                                                        "start_date": {
+                                                                            "type": [
+                                                                                "string",
+                                                                                "null"
+                                                                            ]
+                                                                        },
+                                                                        "end_date": {
+                                                                            "type": [
+                                                                                "string",
+                                                                                "null"
+                                                                            ]
+                                                                        },
+                                                                        "is_current": {
+                                                                            "type": "boolean"
+                                                                        },
+                                                                        "decree": {
+                                                                            "type": [
+                                                                                "string",
+                                                                                "null"
+                                                                            ]
+                                                                        },
+                                                                        "notes": {
+                                                                            "type": [
+                                                                                "string",
+                                                                                "null"
+                                                                            ]
+                                                                        },
+                                                                        "source_url": {
+                                                                            "type": "string"
+                                                                        },
+                                                                        "source_label": {
+                                                                            "type": "string"
+                                                                        },
+                                                                        "govtcvs_slug": {
+                                                                            "type": [
+                                                                                "string",
+                                                                                "null"
+                                                                            ]
+                                                                        },
+                                                                        "govtcvs_url": {
+                                                                            "type": [
+                                                                                "string",
+                                                                                "null"
+                                                                            ]
+                                                                        },
+                                                                        "portrait_url": {
+                                                                            "type": [
+                                                                                "string",
+                                                                                "null"
+                                                                            ]
+                                                                        },
+                                                                        "bio_summary_ar": {
+                                                                            "type": [
+                                                                                "string",
+                                                                                "null"
+                                                                            ]
+                                                                        },
+                                                                        "office_status": {
+                                                                            "type": [
+                                                                                "string",
+                                                                                "null"
+                                                                            ]
+                                                                        },
+                                                                        "cv_completeness": {
+                                                                            "type": [
+                                                                                "string",
+                                                                                "null"
+                                                                            ]
+                                                                        }
+                                                                    },
+                                                                    "required": [
+                                                                        "name",
+                                                                        "title",
+                                                                        "era",
+                                                                        "start_date",
+                                                                        "end_date",
+                                                                        "is_current",
+                                                                        "decree",
+                                                                        "notes",
+                                                                        "source_url",
+                                                                        "source_label",
+                                                                        "govtcvs_slug",
+                                                                        "govtcvs_url",
+                                                                        "portrait_url",
+                                                                        "bio_summary_ar",
+                                                                        "office_status",
+                                                                        "cv_completeness"
+                                                                    ]
+                                                                }
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "slug",
+                                                            "kind",
+                                                            "name_ar",
+                                                            "name_en",
+                                                            "status",
+                                                            "sort_order",
+                                                            "official_entity_id",
+                                                            "entity_image",
+                                                            "entity_description_ar",
+                                                            "predecessors",
+                                                            "successors",
+                                                            "lineage_summary_ar",
+                                                            "jard_url",
+                                                            "current_holder",
+                                                            "holders",
+                                                            "deputies"
+                                                        ]
+                                                    }
                                                 },
                                                 "stats": {
                                                     "type": "object",
@@ -27635,24 +28204,85 @@
                                                     "type": "array",
                                                     "items": {
                                                         "type": "object",
-                                                        "additionalProperties": {}
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "string"
+                                                            },
+                                                            "label_ar": {
+                                                                "type": "string"
+                                                            },
+                                                            "short_label_ar": {
+                                                                "type": "string"
+                                                            },
+                                                            "period_ar": {
+                                                                "type": "string"
+                                                            },
+                                                            "start_date": {
+                                                                "type": "string"
+                                                            },
+                                                            "end_date": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "summary_ar": {
+                                                                "type": "string"
+                                                            },
+                                                            "source_url": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "label_ar",
+                                                            "short_label_ar",
+                                                            "period_ar",
+                                                            "start_date",
+                                                            "end_date",
+                                                            "summary_ar",
+                                                            "source_url"
+                                                        ]
                                                     }
                                                 },
                                                 "ministry": {
                                                     "type": "object",
                                                     "properties": {
-                                                        "slug": {},
-                                                        "kind": {},
-                                                        "name_ar": {},
-                                                        "name_en": {},
-                                                        "status": {},
-                                                        "sort_order": {},
-                                                        "official_entity_id": {},
+                                                        "slug": {
+                                                            "type": "string"
+                                                        },
+                                                        "kind": {
+                                                            "type": "string"
+                                                        },
+                                                        "name_ar": {
+                                                            "type": "string"
+                                                        },
+                                                        "name_en": {
+                                                            "type": "string"
+                                                        },
+                                                        "status": {
+                                                            "type": "string"
+                                                        },
+                                                        "sort_order": {
+                                                            "type": "integer"
+                                                        },
+                                                        "official_entity_id": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
                                                         "entity_image": {
-                                                            "type": "null"
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
                                                         },
                                                         "entity_description_ar": {
-                                                            "type": "null"
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
                                                         },
                                                         "predecessors": {
                                                             "type": "array",
@@ -27706,22 +28336,389 @@
                                                                 ]
                                                             }
                                                         },
-                                                        "lineage_summary_ar": {},
-                                                        "jard_url": {},
-                                                        "current_holder": {
+                                                        "lineage_summary_ar": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "jard_url": {
                                                             "type": "string"
+                                                        },
+                                                        "current_holder": {
+                                                            "type": [
+                                                                "object",
+                                                                "null"
+                                                            ],
+                                                            "properties": {
+                                                                "name": {
+                                                                    "type": "string"
+                                                                },
+                                                                "title": {
+                                                                    "type": "string"
+                                                                },
+                                                                "era": {
+                                                                    "type": "string"
+                                                                },
+                                                                "start_date": {
+                                                                    "type": [
+                                                                        "string",
+                                                                        "null"
+                                                                    ]
+                                                                },
+                                                                "end_date": {
+                                                                    "type": [
+                                                                        "string",
+                                                                        "null"
+                                                                    ]
+                                                                },
+                                                                "is_current": {
+                                                                    "type": "boolean"
+                                                                },
+                                                                "decree": {
+                                                                    "type": [
+                                                                        "string",
+                                                                        "null"
+                                                                    ]
+                                                                },
+                                                                "notes": {
+                                                                    "type": [
+                                                                        "string",
+                                                                        "null"
+                                                                    ]
+                                                                },
+                                                                "source_url": {
+                                                                    "type": "string"
+                                                                },
+                                                                "source_label": {
+                                                                    "type": "string"
+                                                                },
+                                                                "govtcvs_slug": {
+                                                                    "type": [
+                                                                        "string",
+                                                                        "null"
+                                                                    ]
+                                                                },
+                                                                "govtcvs_url": {
+                                                                    "type": [
+                                                                        "string",
+                                                                        "null"
+                                                                    ]
+                                                                },
+                                                                "portrait_url": {
+                                                                    "type": [
+                                                                        "string",
+                                                                        "null"
+                                                                    ]
+                                                                },
+                                                                "bio_summary_ar": {
+                                                                    "type": [
+                                                                        "string",
+                                                                        "null"
+                                                                    ]
+                                                                },
+                                                                "office_status": {
+                                                                    "type": [
+                                                                        "string",
+                                                                        "null"
+                                                                    ]
+                                                                },
+                                                                "cv_completeness": {
+                                                                    "type": [
+                                                                        "string",
+                                                                        "null"
+                                                                    ]
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "name",
+                                                                "title",
+                                                                "era",
+                                                                "start_date",
+                                                                "end_date",
+                                                                "is_current",
+                                                                "decree",
+                                                                "notes",
+                                                                "source_url",
+                                                                "source_label",
+                                                                "govtcvs_slug",
+                                                                "govtcvs_url",
+                                                                "portrait_url",
+                                                                "bio_summary_ar",
+                                                                "office_status",
+                                                                "cv_completeness"
+                                                            ]
                                                         },
                                                         "holders": {
                                                             "type": "array",
-                                                            "items": {}
+                                                            "items": {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "name": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "title": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "era": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "start_date": {
+                                                                        "type": [
+                                                                            "string",
+                                                                            "null"
+                                                                        ]
+                                                                    },
+                                                                    "end_date": {
+                                                                        "type": [
+                                                                            "string",
+                                                                            "null"
+                                                                        ]
+                                                                    },
+                                                                    "is_current": {
+                                                                        "type": "boolean"
+                                                                    },
+                                                                    "decree": {
+                                                                        "type": [
+                                                                            "string",
+                                                                            "null"
+                                                                        ]
+                                                                    },
+                                                                    "notes": {
+                                                                        "type": [
+                                                                            "string",
+                                                                            "null"
+                                                                        ]
+                                                                    },
+                                                                    "source_url": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "source_label": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "govtcvs_slug": {
+                                                                        "type": [
+                                                                            "string",
+                                                                            "null"
+                                                                        ]
+                                                                    },
+                                                                    "govtcvs_url": {
+                                                                        "type": [
+                                                                            "string",
+                                                                            "null"
+                                                                        ]
+                                                                    },
+                                                                    "portrait_url": {
+                                                                        "type": [
+                                                                            "string",
+                                                                            "null"
+                                                                        ]
+                                                                    },
+                                                                    "bio_summary_ar": {
+                                                                        "type": [
+                                                                            "string",
+                                                                            "null"
+                                                                        ]
+                                                                    },
+                                                                    "office_status": {
+                                                                        "type": [
+                                                                            "string",
+                                                                            "null"
+                                                                        ]
+                                                                    },
+                                                                    "cv_completeness": {
+                                                                        "type": [
+                                                                            "string",
+                                                                            "null"
+                                                                        ]
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "name",
+                                                                    "title",
+                                                                    "era",
+                                                                    "start_date",
+                                                                    "end_date",
+                                                                    "is_current",
+                                                                    "decree",
+                                                                    "notes",
+                                                                    "source_url",
+                                                                    "source_label",
+                                                                    "govtcvs_slug",
+                                                                    "govtcvs_url",
+                                                                    "portrait_url",
+                                                                    "bio_summary_ar",
+                                                                    "office_status",
+                                                                    "cv_completeness"
+                                                                ]
+                                                            }
                                                         },
                                                         "deputies": {
                                                             "type": "array",
-                                                            "items": {}
+                                                            "items": {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "name": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "title": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "era": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "start_date": {
+                                                                        "type": [
+                                                                            "string",
+                                                                            "null"
+                                                                        ]
+                                                                    },
+                                                                    "end_date": {
+                                                                        "type": [
+                                                                            "string",
+                                                                            "null"
+                                                                        ]
+                                                                    },
+                                                                    "is_current": {
+                                                                        "type": "boolean"
+                                                                    },
+                                                                    "decree": {
+                                                                        "type": [
+                                                                            "string",
+                                                                            "null"
+                                                                        ]
+                                                                    },
+                                                                    "notes": {
+                                                                        "type": [
+                                                                            "string",
+                                                                            "null"
+                                                                        ]
+                                                                    },
+                                                                    "source_url": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "source_label": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "govtcvs_slug": {
+                                                                        "type": [
+                                                                            "string",
+                                                                            "null"
+                                                                        ]
+                                                                    },
+                                                                    "govtcvs_url": {
+                                                                        "type": [
+                                                                            "string",
+                                                                            "null"
+                                                                        ]
+                                                                    },
+                                                                    "portrait_url": {
+                                                                        "type": [
+                                                                            "string",
+                                                                            "null"
+                                                                        ]
+                                                                    },
+                                                                    "bio_summary_ar": {
+                                                                        "type": [
+                                                                            "string",
+                                                                            "null"
+                                                                        ]
+                                                                    },
+                                                                    "office_status": {
+                                                                        "type": [
+                                                                            "string",
+                                                                            "null"
+                                                                        ]
+                                                                    },
+                                                                    "cv_completeness": {
+                                                                        "type": [
+                                                                            "string",
+                                                                            "null"
+                                                                        ]
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "name",
+                                                                    "title",
+                                                                    "era",
+                                                                    "start_date",
+                                                                    "end_date",
+                                                                    "is_current",
+                                                                    "decree",
+                                                                    "notes",
+                                                                    "source_url",
+                                                                    "source_label",
+                                                                    "govtcvs_slug",
+                                                                    "govtcvs_url",
+                                                                    "portrait_url",
+                                                                    "bio_summary_ar",
+                                                                    "office_status",
+                                                                    "cv_completeness"
+                                                                ]
+                                                            }
                                                         },
                                                         "lineage_events": {
                                                             "type": "array",
-                                                            "items": {}
+                                                            "items": {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "date": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "kind": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "label_ar": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "decree": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "related_slugs": {
+                                                                        "type": "array",
+                                                                        "items": {
+                                                                            "type": "string"
+                                                                        }
+                                                                    },
+                                                                    "source_url": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "related_ministries": {
+                                                                        "type": "array",
+                                                                        "items": {
+                                                                            "type": "object",
+                                                                            "properties": {
+                                                                                "slug": {
+                                                                                    "type": "string"
+                                                                                },
+                                                                                "name_ar": {
+                                                                                    "type": "string"
+                                                                                },
+                                                                                "status": {
+                                                                                    "type": "string"
+                                                                                },
+                                                                                "kind": {
+                                                                                    "type": "string"
+                                                                                }
+                                                                            },
+                                                                            "required": [
+                                                                                "slug",
+                                                                                "name_ar",
+                                                                                "status",
+                                                                                "kind"
+                                                                            ]
+                                                                        }
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "date",
+                                                                    "kind",
+                                                                    "label_ar",
+                                                                    "related_slugs",
+                                                                    "source_url",
+                                                                    "related_ministries"
+                                                                ]
+                                                            }
                                                         }
                                                     },
                                                     "required": [
@@ -27775,7 +28772,10 @@
                                                                     ]
                                                                 },
                                                                 "socials": {
-                                                                    "type": "string"
+                                                                    "type": "object",
+                                                                    "additionalProperties": {
+                                                                        "type": "string"
+                                                                    }
                                                                 },
                                                                 "syofficial_url": {
                                                                     "type": "string"
@@ -27818,7 +28818,10 @@
                                                                         ]
                                                                     },
                                                                     "socials": {
-                                                                        "type": "string"
+                                                                        "type": "object",
+                                                                        "additionalProperties": {
+                                                                            "type": "string"
+                                                                        }
                                                                     },
                                                                     "syofficial_url": {
                                                                         "type": "string"
@@ -27850,10 +28853,7 @@
                                                                 "type": "string"
                                                             },
                                                             "name_ar": {
-                                                                "type": [
-                                                                    "string",
-                                                                    "null"
-                                                                ]
+                                                                "type": "string"
                                                             },
                                                             "description_ar": {
                                                                 "type": [
@@ -27871,17 +28871,7 @@
                                                                 "type": "boolean"
                                                             },
                                                             "url": {
-                                                                "anyOf": [
-                                                                    {
-                                                                        "type": "string"
-                                                                    },
-                                                                    {
-                                                                        "type": "string",
-                                                                        "enum": [
-                                                                            "/govapps"
-                                                                        ]
-                                                                    }
-                                                                ]
+                                                                "type": "string"
                                                             },
                                                             "website": {
                                                                 "type": [
@@ -27910,10 +28900,7 @@
                                                                 "type": "string"
                                                             },
                                                             "number": {
-                                                                "type": [
-                                                                    "integer",
-                                                                    "null"
-                                                                ]
+                                                                "type": "integer"
                                                             },
                                                             "title": {
                                                                 "type": "string"
@@ -27925,7 +28912,10 @@
                                                                 "type": "string"
                                                             },
                                                             "statement_date": {
-                                                                "type": "string"
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
                                                             },
                                                             "deadline_date": {
                                                                 "type": [
@@ -27984,7 +28974,29 @@
                                                 },
                                                 "siblings": {
                                                     "type": "array",
-                                                    "items": {}
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "slug": {
+                                                                "type": "string"
+                                                            },
+                                                            "name_ar": {
+                                                                "type": "string"
+                                                            },
+                                                            "status": {
+                                                                "type": "string"
+                                                            },
+                                                            "kind": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "slug",
+                                                            "name_ar",
+                                                            "status",
+                                                            "kind"
+                                                        ]
+                                                    }
                                                 }
                                             },
                                             "required": [

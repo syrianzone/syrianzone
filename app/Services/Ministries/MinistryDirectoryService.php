@@ -6,7 +6,9 @@ use App\Models\GovApp;
 use App\Models\GovtOfficial;
 use App\Models\OfficialEntity;
 use App\Models\Promise;
+use App\Support\ArabicSearch;
 use App\Support\Facts;
+use App\Support\JsonMap;
 use Illuminate\Support\Collection;
 
 /**
@@ -53,9 +55,10 @@ class MinistryDirectoryService
     }
 
     /**
-     * Full Inertia payload for `/ministries`.
+     * Full Inertia payload for `/ministries`, also the public API's `data`.
+     * The shape is the documented contract (see DocumentedArrayShapeExtension).
      *
-     * @return array<string, mixed>
+     * @return array{meta: array{updated_at: string, source_name_ar: string, source_url: string, source_json_url: string}, eras: list<array{id: string, label_ar: string, short_label_ar: string, period_ar: string, start_date: string, end_date: string|null, summary_ar: string, source_url: string}>, restructurings: list<array{id: string, date: string, kind: string, title_ar: string, summary_ar: string, decree?: string, from_slugs: list<string>, to_slugs: list<string>, source_url: string, from_ministries: list<array{slug: string, name_ar: string, status: string, kind: string}>, to_ministries: list<array{slug: string, name_ar: string, status: string, kind: string}>}>, all_ministries: list<array{slug: string, kind: string, name_ar: string, name_en: string, status: string, sort_order: int, official_entity_id: string|null, entity_image: string|null, entity_description_ar: string|null, predecessors: list<array{slug: string, name_ar: string, status: string, kind: string}>, successors: list<array{slug: string, name_ar: string, status: string, kind: string}>, lineage_summary_ar: string|null, jard_url: string, current_holder: array{name: string, title: string, era: string, start_date: string|null, end_date: string|null, is_current: bool, decree: string|null, notes: string|null, source_url: string, source_label: string, govtcvs_slug: string|null, govtcvs_url: string|null, portrait_url: string|null, bio_summary_ar: string|null, office_status: string|null, cv_completeness: string|null}|null, holders: list<array{name: string, title: string, era: string, start_date: string|null, end_date: string|null, is_current: bool, decree: string|null, notes: string|null, source_url: string, source_label: string, govtcvs_slug: string|null, govtcvs_url: string|null, portrait_url: string|null, bio_summary_ar: string|null, office_status: string|null, cv_completeness: string|null}>, deputies: list<array{name: string, title: string, era: string, start_date: string|null, end_date: string|null, is_current: bool, decree: string|null, notes: string|null, source_url: string, source_label: string, govtcvs_slug: string|null, govtcvs_url: string|null, portrait_url: string|null, bio_summary_ar: string|null, office_status: string|null, cv_completeness: string|null}>}>, stats: array{current_ministries: int, historical_ministries: int, sovereign_bodies: int, eras_count: int}}
      */
     public function indexPayload(): array
     {
@@ -105,9 +108,47 @@ class MinistryDirectoryService
     }
 
     /**
-     * Full Inertia payload for `/ministries/{slug}`, or null when slug does not exist.
+     * The index payload with `all_ministries` narrowed for the public API:
+     * by kind, by status, and by an Arabic-folded search over the slug, the
+     * names and the current minister's name. The other sections stay whole.
      *
-     * @return array<string, mixed>|null
+     * @return array{meta: array{updated_at: string, source_name_ar: string, source_url: string, source_json_url: string}, eras: list<array{id: string, label_ar: string, short_label_ar: string, period_ar: string, start_date: string, end_date: string|null, summary_ar: string, source_url: string}>, restructurings: list<array{id: string, date: string, kind: string, title_ar: string, summary_ar: string, decree?: string, from_slugs: list<string>, to_slugs: list<string>, source_url: string, from_ministries: list<array{slug: string, name_ar: string, status: string, kind: string}>, to_ministries: list<array{slug: string, name_ar: string, status: string, kind: string}>}>, all_ministries: list<array{slug: string, kind: string, name_ar: string, name_en: string, status: string, sort_order: int, official_entity_id: string|null, entity_image: string|null, entity_description_ar: string|null, predecessors: list<array{slug: string, name_ar: string, status: string, kind: string}>, successors: list<array{slug: string, name_ar: string, status: string, kind: string}>, lineage_summary_ar: string|null, jard_url: string, current_holder: array{name: string, title: string, era: string, start_date: string|null, end_date: string|null, is_current: bool, decree: string|null, notes: string|null, source_url: string, source_label: string, govtcvs_slug: string|null, govtcvs_url: string|null, portrait_url: string|null, bio_summary_ar: string|null, office_status: string|null, cv_completeness: string|null}|null, holders: list<array{name: string, title: string, era: string, start_date: string|null, end_date: string|null, is_current: bool, decree: string|null, notes: string|null, source_url: string, source_label: string, govtcvs_slug: string|null, govtcvs_url: string|null, portrait_url: string|null, bio_summary_ar: string|null, office_status: string|null, cv_completeness: string|null}>, deputies: list<array{name: string, title: string, era: string, start_date: string|null, end_date: string|null, is_current: bool, decree: string|null, notes: string|null, source_url: string, source_label: string, govtcvs_slug: string|null, govtcvs_url: string|null, portrait_url: string|null, bio_summary_ar: string|null, office_status: string|null, cv_completeness: string|null}>}>, stats: array{current_ministries: int, historical_ministries: int, sovereign_bodies: int, eras_count: int}}
+     */
+    public function filteredIndexPayload(string $kind = '', string $status = '', string $query = ''): array
+    {
+        $index = $this->indexPayload();
+        $folded = ArabicSearch::fold($query);
+
+        $index['all_ministries'] = array_values(array_filter(
+            $index['all_ministries'],
+            function (array $m) use ($kind, $status, $folded): bool {
+                if ($kind !== '' && $m['kind'] !== $kind) {
+                    return false;
+                }
+                if ($status !== '' && $m['status'] !== $status) {
+                    return false;
+                }
+                if ($folded === '') {
+                    return true;
+                }
+
+                return str_contains(ArabicSearch::fold(implode(' ', [
+                    $m['slug'],
+                    $m['name_ar'],
+                    $m['name_en'],
+                    $m['current_holder']['name'] ?? '',
+                ])), $folded);
+            },
+        ));
+
+        return $index;
+    }
+
+    /**
+     * Full Inertia payload for `/ministries/{slug}`, or null when slug does
+     * not exist. Also the public API's `data`, so the shape is the contract.
+     *
+     * @return array{meta: array{updated_at: string, source_name_ar: string, source_url: string, source_json_url: string}, eras: list<array{id: string, label_ar: string, short_label_ar: string, period_ar: string, start_date: string, end_date: string|null, summary_ar: string, source_url: string}>, ministry: array{slug: string, kind: string, name_ar: string, name_en: string, status: string, sort_order: int, official_entity_id: string|null, entity_image: string|null, entity_description_ar: string|null, predecessors: list<array{slug: string, name_ar: string, status: string, kind: string}>, successors: list<array{slug: string, name_ar: string, status: string, kind: string}>, lineage_summary_ar: string|null, jard_url: string, current_holder: array{name: string, title: string, era: string, start_date: string|null, end_date: string|null, is_current: bool, decree: string|null, notes: string|null, source_url: string, source_label: string, govtcvs_slug: string|null, govtcvs_url: string|null, portrait_url: string|null, bio_summary_ar: string|null, office_status: string|null, cv_completeness: string|null}|null, holders: list<array{name: string, title: string, era: string, start_date: string|null, end_date: string|null, is_current: bool, decree: string|null, notes: string|null, source_url: string, source_label: string, govtcvs_slug: string|null, govtcvs_url: string|null, portrait_url: string|null, bio_summary_ar: string|null, office_status: string|null, cv_completeness: string|null}>, deputies: list<array{name: string, title: string, era: string, start_date: string|null, end_date: string|null, is_current: bool, decree: string|null, notes: string|null, source_url: string, source_label: string, govtcvs_slug: string|null, govtcvs_url: string|null, portrait_url: string|null, bio_summary_ar: string|null, office_status: string|null, cv_completeness: string|null}>, lineage_events: list<array{date: string, kind: string, label_ar: string, decree?: string, related_slugs: list<string>, source_url: string, related_ministries: list<array{slug: string, name_ar: string, status: string, kind: string}>}>}, official_accounts: array{primary: array{id: string, name_ar: string, name_en: string, description_ar: string|null, image: string|null, socials: array<string, string>, syofficial_url: string}|null, affiliated: list<array{id: string, name_ar: string, name_en: string, description_ar: string|null, image: string|null, socials: array<string, string>, syofficial_url: string}>}, gov_apps: list<array{id: string, name_ar: string, description_ar: string|null, icon: string|null, has_guide: bool, url: string, website: string|null}>, promises: list<array{id: string, number: int, title: string, status: string, display_state: string, statement_date: string|null, deadline_date: string|null, speaker_name: string, speaker_slug: string|null, is_current_minister: bool, url: string}>, sources: list<array{label_ar: string, url: string}>, siblings: list<array{slug: string, name_ar: string, status: string, kind: string}>}|null
      */
     public function showPayload(string $slug): ?array
     {
@@ -519,7 +560,7 @@ class MinistryDirectoryService
                 'name_en' => $entity->name,
                 'description_ar' => $entity->description_ar,
                 'image' => $entity->image,
-                'socials' => $socials,
+                'socials' => JsonMap::of($socials),
                 'syofficial_url' => '/syofficial?q='.urlencode((string) ($entity->name_ar ?: $entity->name)),
             ];
         };

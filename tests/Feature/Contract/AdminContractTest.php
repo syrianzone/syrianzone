@@ -237,7 +237,7 @@ it('answers a module queue as data with its counts in meta, and a review as the 
         'module' => $module, 'kind' => 'add', 'title' => 'اقتراح ثان', 'details' => 'تفاصيل الاقتراح الثاني.',
         'user_id' => $submitter->id, 'status' => 'pending',
     ]);
-    $editor = capabilityUser("{$module}.edit");
+    $editor = $module === 'sites' ? $this->superadmin : capabilityUser("{$module}.edit");
 
     $list = $this->actingAs($editor)->getJson("/api/v1/admin/{$module}/suggestions?status=pending")->assertOk();
 
@@ -270,6 +270,7 @@ it('answers a module queue as data with its counts in meta, and a review as the 
     'govapps' => ['govapps', ['official_url' => 'https://app.example']],
     'phonebook' => ['phonebook', ['number' => '113', 'is_whatsapp' => true]],
     'abroad' => ['abroad', ['country' => 'turkey', 'url' => 'https://example.org', 'publisher' => 'منظمة']],
+    'sites' => ['sites', ['url' => 'https://example.sy', 'category' => 'تقنية']],
 ]);
 
 // The overview is checked, with every section filled, in

@@ -42,11 +42,12 @@ it('seeds the committed sites dataset once and serves tags and icon_url on /site
             ->where('initialWebsites.0.icon_url', 'https://example.sy/icon.png')
             ->where('initialWebsites.0.tags', ['مفتوح المصدر', 'سوريا']));
 
-    $this->getJson('/api/v1/sites/custom-test-site')
+    $showRes = $this->getJson('/api/v1/sites/custom-test-site')
         ->assertOk()
         ->assertJsonPath('data.slug', 'custom-test-site')
         ->assertJsonPath('data.tags', ['مفتوح المصدر', 'سوريا'])
         ->assertJsonPath('data.icon_url', 'https://example.sy/icon.png');
+    assertMatchesContract($showRes, 'GET', '/v1/sites/{slug}');
 });
 
 it('supports add and edit directory suggestions for sites and admin review', function () {
@@ -86,6 +87,7 @@ it('supports add and edit directory suggestions for sites and admin review', fun
             ],
         ])
         ->assertCreated();
+    assertMatchesContract($addRes, 'POST', '/v1/suggestions/{module}');
 
     $addId = (int) $addRes->json('data.id');
 
@@ -106,6 +108,7 @@ it('supports add and edit directory suggestions for sites and admin review', fun
         ->getJson('/api/v1/admin/sites/suggestions?status=pending')
         ->assertOk()
         ->assertJsonPath('meta.counts.pending', 2);
+    assertMatchesContract($listRes, 'GET', '/v1/admin/sites/suggestions');
 
     $editRow = collect($listRes->json('data'))->firstWhere('kind', 'edit');
     expect($editRow)->not->toBeNull()
@@ -117,12 +120,13 @@ it('supports add and edit directory suggestions for sites and admin review', fun
         ->assertJsonPath('data.total_pending', 2);
 
     // Accept the add suggestion
-    $this->actingAs($superadmin)
+    $acceptRes = $this->actingAs($superadmin)
         ->postJson("/api/v1/admin/sites/suggestions/{$addId}/accept", [
             'resolution_note' => 'تمت الإضافة.',
         ])
         ->assertOk()
         ->assertJsonPath('data.status', 'accepted');
+    assertMatchesContract($acceptRes, 'POST', '/v1/admin/sites/suggestions/{id}/accept');
 });
 
 it('uses syrian_sites updated_at for /sites lastmod in sitemap', function () {

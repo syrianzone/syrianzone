@@ -3,10 +3,12 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Responses\Envelope;
 use App\Models\Crossing;
+use App\Services\Civic\CivicEditor;
+use App\Support\Auth\Actor;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 class CrossingAdminController extends Controller
@@ -37,72 +39,31 @@ class CrossingAdminController extends Controller
 
         $crossings = $query->get();
 
-        return response()->json([
-            'success' => true,
-            'crossings' => $crossings,
-            'total' => $crossings->count(),
-        ]);
+        return Envelope::make($crossings->values());
     }
 
-    public function store(Request $request): JsonResponse
+    public function store(Request $request, CivicEditor $editor): JsonResponse
     {
         $data = $request->validate($this->rules());
 
-        $slug = trim((string) ($data['slug'] ?? ''));
-        $generated = $slug === '';
-        if ($generated) {
-            $slug = Str::slug((string) (($data['name_en'] ?? null) ?: $data['name_ar'])) ?: 'crossing-'.Str::lower(Str::random(6));
-        }
+        $crossing = $editor->createCrossing(Actor::fromRequest($request), $data);
 
-        $crossing = Crossing::createWithUniqueSlug($slug, $generated, [
-            'name_ar' => $data['name_ar'],
-            'name_en' => $data['name_en'] ?? null,
-            'country' => $data['country'] ?? null,
-            'governorate' => $data['governorate'] ?? null,
-            'type' => $data['type'] ?? 'crossing',
-            'status' => $data['status'] ?? 'open',
-            'hours_ar' => $data['hours_ar'] ?? null,
-            'notes_ar' => $data['notes_ar'] ?? null,
-            'phone' => $data['phone'] ?? null,
-            'lat' => $data['lat'] ?? null,
-            'lng' => $data['lng'] ?? null,
-            'sort_order' => (int) ($data['sort_order'] ?? ((int) Crossing::max('sort_order')) + 1),
-            'is_active' => (bool) ($data['is_active'] ?? true),
-            'meta' => $data['meta'] ?? null,
-        ]);
-
-        Crossing::forgetPublicCache();
-
-        return response()->json([
-            'success' => true,
-            'crossing' => $crossing,
-        ], 201);
+        return Envelope::make($crossing, 201);
     }
 
-    public function update(Request $request, int $id): JsonResponse
+    public function update(Request $request, CivicEditor $editor, int $id): JsonResponse
     {
         $crossing = Crossing::findOrFail($id);
         $data = $request->validate($this->rules($crossing, isUpdate: true));
 
-        $crossing->fill($data);
-        $crossing->save();
-
-        Crossing::forgetPublicCache();
-
-        return response()->json([
-            'success' => true,
-            'crossing' => $crossing->fresh(),
-        ]);
+        return Envelope::make($editor->updateCrossing(Actor::fromRequest($request), $crossing, $data));
     }
 
-    public function destroy(int $id): JsonResponse
+    public function destroy(Request $request, CivicEditor $editor, int $id): JsonResponse
     {
-        $crossing = Crossing::findOrFail($id);
-        $crossing->delete();
+        $editor->deleteCrossing(Actor::fromRequest($request), Crossing::findOrFail($id));
 
-        Crossing::forgetPublicCache();
-
-        return response()->json(['success' => true]);
+        return Envelope::make(null);
     }
 
     /**

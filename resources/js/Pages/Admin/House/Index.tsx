@@ -276,11 +276,11 @@ export default function HouseAdminIndex({ members: initialMembers }: HouseAdminI
         setErrors({});
         try {
             if (editing) {
-                const { member } = await houseAdminApi.update(editing.id, payload);
+                const member = await houseAdminApi.update(editing.id, payload);
                 setMembers((prev) => sortMembers(prev.map((m) => (m.id === member.id ? member : m))));
                 notify.success('تم تحديث بيانات العضو بنجاح');
             } else {
-                const { member } = await houseAdminApi.create(payload);
+                const member = await houseAdminApi.create(payload);
                 setMembers((prev) => sortMembers([...prev, member]));
                 notify.success('تمت إضافة العضو بنجاح');
             }

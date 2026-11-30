@@ -2,10 +2,10 @@
 
 namespace App\Mcp\Tools\Sites;
 
-use App\Models\SyrianSite;
+use App\Services\Civic\CivicEditor;
 use App\Support\Agents\AgentContext;
+use App\Support\Auth\Actor;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
-use Illuminate\Support\Str;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
 use Laravel\Mcp\ResponseFactory;
@@ -64,28 +64,7 @@ class CreateSyrianSiteTool extends SyrianSitesTool
     {
         $data = $request->validate($this->rules());
 
-        $slug = trim((string) ($data['slug'] ?? ''));
-        if ($slug === '') {
-            $base = Str::slug((string) $data['name']) ?: 'site';
-            $slug = $base.'-'.substr(sha1($data['name'].'|'.$data['url']), 0, 8);
-            if (SyrianSite::where('slug', $slug)->exists()) {
-                $slug .= '-'.Str::lower(Str::random(4));
-            }
-        }
-
-        $site = SyrianSite::create([
-            'slug' => $slug,
-            'name' => $data['name'],
-            'description' => $data['description'] ?? null,
-            'url' => $data['url'],
-            'category' => $data['category'] ?? null,
-            'tags' => $data['tags'] ?? [],
-            'icon_url' => $data['icon_url'] ?? null,
-            'is_active' => (bool) ($data['is_active'] ?? true),
-            'sort_order' => (int) ($data['sort_order'] ?? ((int) SyrianSite::max('sort_order')) + 1),
-        ]);
-
-        SyrianSite::forgetPublicCache();
+        $site = app(CivicEditor::class)->createSite(Actor::fromAgent($context), $data);
 
         return Response::structured([
             'created' => true,

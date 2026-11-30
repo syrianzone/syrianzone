@@ -1,9 +1,9 @@
 {
     "app/Http/Controllers/Admin/AdminOverviewController.php": 13,
     "app/Http/Controllers/Admin/CivicAdminPagesController.php": 3,
-    "app/Http/Controllers/Admin/CrossingAdminController.php": 6,
-    "app/Http/Controllers/Admin/HouseAdminController.php": 6,
-    "app/Http/Controllers/Admin/SyrianSiteAdminController.php": 6,
+    "app/Http/Controllers/Admin/CrossingAdminController.php": 5,
+    "app/Http/Controllers/Admin/HouseAdminController.php": 5,
+    "app/Http/Controllers/Admin/SyrianSiteAdminController.php": 5,
     "app/Http/Controllers/Admin/UsersAdminController.php": 14,
     "app/Http/Controllers/AnswersController.php": 1,
     "app/Http/Controllers/Api/BootstrapController.php": 1,

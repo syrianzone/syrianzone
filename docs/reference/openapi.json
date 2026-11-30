@@ -6411,24 +6411,15 @@
                                 "schema": {
                                     "type": "object",
                                     "properties": {
-                                        "success": {
-                                            "type": "boolean"
-                                        },
-                                        "crossings": {
+                                        "data": {
                                             "type": "array",
                                             "items": {
                                                 "$ref": "#/components/schemas/Crossing"
                                             }
-                                        },
-                                        "total": {
-                                            "type": "integer",
-                                            "minimum": 0
                                         }
                                     },
                                     "required": [
-                                        "success",
-                                        "crossings",
-                                        "total"
+                                        "data"
                                     ]
                                 }
                             }
@@ -6593,16 +6584,12 @@
                                 "schema": {
                                     "type": "object",
                                     "properties": {
-                                        "success": {
-                                            "type": "boolean"
-                                        },
-                                        "crossing": {
+                                        "data": {
                                             "$ref": "#/components/schemas/Crossing"
                                         }
                                     },
                                     "required": [
-                                        "success",
-                                        "crossing"
+                                        "data"
                                     ]
                                 }
                             }
@@ -6775,23 +6762,12 @@
                                 "schema": {
                                     "type": "object",
                                     "properties": {
-                                        "success": {
-                                            "type": "boolean"
-                                        },
-                                        "crossing": {
-                                            "anyOf": [
-                                                {
-                                                    "$ref": "#/components/schemas/Crossing"
-                                                },
-                                                {
-                                                    "type": "null"
-                                                }
-                                            ]
+                                        "data": {
+                                            "$ref": "#/components/schemas/Crossing"
                                         }
                                     },
                                     "required": [
-                                        "success",
-                                        "crossing"
+                                        "data"
                                     ]
                                 }
                             }
@@ -6852,12 +6828,12 @@
                                 "schema": {
                                     "type": "object",
                                     "properties": {
-                                        "success": {
-                                            "type": "boolean"
+                                        "data": {
+                                            "type": "null"
                                         }
                                     },
                                     "required": [
-                                        "success"
+                                        "data"
                                     ]
                                 }
                             }
@@ -25365,24 +25341,15 @@
                                 "schema": {
                                     "type": "object",
                                     "properties": {
-                                        "success": {
-                                            "type": "boolean"
-                                        },
-                                        "members": {
+                                        "data": {
                                             "type": "array",
                                             "items": {
                                                 "$ref": "#/components/schemas/HouseMember2026"
                                             }
-                                        },
-                                        "total": {
-                                            "type": "integer",
-                                            "minimum": 0
                                         }
                                     },
                                     "required": [
-                                        "success",
-                                        "members",
-                                        "total"
+                                        "data"
                                     ]
                                 }
                             }
@@ -25550,16 +25517,12 @@
                                 "schema": {
                                     "type": "object",
                                     "properties": {
-                                        "success": {
-                                            "type": "boolean"
-                                        },
-                                        "member": {
+                                        "data": {
                                             "$ref": "#/components/schemas/HouseMember2026"
                                         }
                                     },
                                     "required": [
-                                        "success",
-                                        "member"
+                                        "data"
                                     ]
                                 }
                             }
@@ -25738,23 +25701,12 @@
                                 "schema": {
                                     "type": "object",
                                     "properties": {
-                                        "success": {
-                                            "type": "boolean"
-                                        },
-                                        "member": {
-                                            "anyOf": [
-                                                {
-                                                    "$ref": "#/components/schemas/HouseMember2026"
-                                                },
-                                                {
-                                                    "type": "null"
-                                                }
-                                            ]
+                                        "data": {
+                                            "$ref": "#/components/schemas/HouseMember2026"
                                         }
                                     },
                                     "required": [
-                                        "success",
-                                        "member"
+                                        "data"
                                     ]
                                 }
                             }
@@ -25815,12 +25767,12 @@
                                 "schema": {
                                     "type": "object",
                                     "properties": {
-                                        "success": {
-                                            "type": "boolean"
+                                        "data": {
+                                            "type": "null"
                                         }
                                     },
                                     "required": [
-                                        "success"
+                                        "data"
                                     ]
                                 }
                             }
@@ -44215,24 +44167,15 @@
                                 "schema": {
                                     "type": "object",
                                     "properties": {
-                                        "success": {
-                                            "type": "boolean"
-                                        },
-                                        "sites": {
+                                        "data": {
                                             "type": "array",
                                             "items": {
                                                 "$ref": "#/components/schemas/SyrianSite"
                                             }
-                                        },
-                                        "total": {
-                                            "type": "integer",
-                                            "minimum": 0
                                         }
                                     },
                                     "required": [
-                                        "success",
-                                        "sites",
-                                        "total"
+                                        "data"
                                     ]
                                 }
                             }
@@ -44351,16 +44294,12 @@
                                 "schema": {
                                     "type": "object",
                                     "properties": {
-                                        "success": {
-                                            "type": "boolean"
-                                        },
-                                        "site": {
+                                        "data": {
                                             "$ref": "#/components/schemas/SyrianSite"
                                         }
                                     },
                                     "required": [
-                                        "success",
-                                        "site"
+                                        "data"
                                     ]
                                 }
                             }
@@ -44486,23 +44425,12 @@
                                 "schema": {
                                     "type": "object",
                                     "properties": {
-                                        "success": {
-                                            "type": "boolean"
-                                        },
-                                        "site": {
-                                            "anyOf": [
-                                                {
-                                                    "$ref": "#/components/schemas/SyrianSite"
-                                                },
-                                                {
-                                                    "type": "null"
-                                                }
-                                            ]
+                                        "data": {
+                                            "$ref": "#/components/schemas/SyrianSite"
                                         }
                                     },
                                     "required": [
-                                        "success",
-                                        "site"
+                                        "data"
                                     ]
                                 }
                             }
@@ -44563,12 +44491,12 @@
                                 "schema": {
                                     "type": "object",
                                     "properties": {
-                                        "success": {
-                                            "type": "boolean"
+                                        "data": {
+                                            "type": "null"
                                         }
                                     },
                                     "required": [
-                                        "success"
+                                        "data"
                                     ]
                                 }
                             }

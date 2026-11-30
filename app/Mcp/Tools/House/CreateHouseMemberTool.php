@@ -2,8 +2,9 @@
 
 namespace App\Mcp\Tools\House;
 
-use App\Models\HouseMember2026;
+use App\Services\Civic\CivicEditor;
 use App\Support\Agents\AgentContext;
+use App\Support\Auth\Actor;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
@@ -81,24 +82,7 @@ class CreateHouseMemberTool extends HouseTool
     {
         $data = $request->validate($this->rules());
 
-        $member = HouseMember2026::create([
-            'name_ar' => $data['name_ar'],
-            'governorate_ar' => $data['governorate_ar'] ?? null,
-            'district' => $data['district'] ?? null,
-            'town' => $data['town'] ?? null,
-            'gender' => isset($data['gender']) ? strtoupper((string) $data['gender']) : null,
-            'birth_year' => $data['birth_year'] ?? null,
-            'age' => $data['age'] ?? null,
-            'selection_method' => $data['selection_method'] ?? null,
-            'category' => $data['category'] ?? null,
-            'status' => $data['status'] ?? 'active',
-            'member_number' => $data['member_number'] ?? null,
-            'management_position' => $data['management_position'] ?? null,
-            'facebook_url' => $data['facebook_url'] ?? null,
-            'twitter_url' => $data['twitter_url'] ?? null,
-        ]);
-
-        HouseMember2026::forgetRosterCache();
+        $member = app(CivicEditor::class)->createMember(Actor::fromAgent($context), $data);
 
         return Response::structured([
             'created' => true,

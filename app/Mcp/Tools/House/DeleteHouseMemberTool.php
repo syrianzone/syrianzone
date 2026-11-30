@@ -3,7 +3,9 @@
 namespace App\Mcp\Tools\House;
 
 use App\Models\HouseMember2026;
+use App\Services\Civic\CivicEditor;
 use App\Support\Agents\AgentContext;
+use App\Support\Auth\Actor;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
@@ -48,9 +50,7 @@ class DeleteHouseMemberTool extends HouseTool
 
         $id = (int) $member->id;
         $nameAr = $member->name_ar;
-        $member->delete();
-
-        HouseMember2026::forgetRosterCache();
+        app(CivicEditor::class)->deleteMember(Actor::fromAgent($context), $member);
 
         return Response::structured([
             'deleted' => true,

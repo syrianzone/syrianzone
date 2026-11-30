@@ -268,11 +268,11 @@ export default function CrossingsAdminIndex({ crossings: initialCrossings }: Cro
         setErrors({});
         try {
             if (editing) {
-                const { crossing } = await crossingsAdminApi.update(editing.id, payload);
+                const crossing = await crossingsAdminApi.update(editing.id, payload);
                 setCrossings((prev) => sortCrossings(prev.map((c) => (c.id === crossing.id ? crossing : c))));
                 notify.success('تم تحديث المعبر بنجاح');
             } else {
-                const { crossing } = await crossingsAdminApi.create(payload);
+                const crossing = await crossingsAdminApi.create(payload);
                 setCrossings((prev) => sortCrossings([...prev, crossing]));
                 notify.success('تمت إضافة المعبر بنجاح');
             }

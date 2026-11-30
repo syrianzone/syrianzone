@@ -18,6 +18,11 @@ final class ActionNotAllowed extends DomainActionException
         return new self(self::FORBIDDEN, 'ليس لديك صلاحية لتنفيذ هذا الإجراء.', ['capability' => $capability]);
     }
 
+    public static function superadminOnly(): self
+    {
+        return new self(self::FORBIDDEN, 'ليس لديك صلاحية لتنفيذ هذا الإجراء.', ['capability' => 'superadmin']);
+    }
+
     public function httpStatus(): int
     {
         return 403;

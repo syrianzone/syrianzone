@@ -3,7 +3,9 @@
 namespace App\Mcp\Tools\Sites;
 
 use App\Models\SyrianSite;
+use App\Services\Civic\CivicEditor;
 use App\Support\Agents\AgentContext;
+use App\Support\Auth\Actor;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
@@ -48,9 +50,7 @@ class DeleteSyrianSiteTool extends SyrianSitesTool
 
         $id = (int) $site->id;
         $slug = $site->slug;
-        $site->delete();
-
-        SyrianSite::forgetPublicCache();
+        app(CivicEditor::class)->deleteSite(Actor::fromAgent($context), $site);
 
         return Response::structured([
             'deleted' => true,

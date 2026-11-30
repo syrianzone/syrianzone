@@ -3,10 +3,12 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Responses\Envelope;
 use App\Models\SyrianSite;
+use App\Services\Civic\CivicEditor;
+use App\Support\Auth\Actor;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 class SyrianSiteAdminController extends Controller
@@ -34,67 +36,31 @@ class SyrianSiteAdminController extends Controller
 
         $sites = $query->get();
 
-        return response()->json([
-            'success' => true,
-            'sites' => $sites,
-            'total' => $sites->count(),
-        ]);
+        return Envelope::make($sites->values());
     }
 
-    public function store(Request $request): JsonResponse
+    public function store(Request $request, CivicEditor $editor): JsonResponse
     {
         $data = $request->validate($this->rules());
 
-        $slug = trim((string) ($data['slug'] ?? ''));
-        $generated = $slug === '';
-        if ($generated) {
-            $base = Str::slug((string) $data['name']) ?: 'site';
-            $slug = $base.'-'.substr(sha1($data['name'].'|'.$data['url']), 0, 8);
-        }
+        $site = $editor->createSite(Actor::fromRequest($request), $data);
 
-        $site = SyrianSite::createWithUniqueSlug($slug, $generated, [
-            'name' => $data['name'],
-            'description' => $data['description'] ?? null,
-            'url' => $data['url'],
-            'category' => $data['category'] ?? null,
-            'tags' => $data['tags'] ?? [],
-            'icon_url' => $data['icon_url'] ?? null,
-            'is_active' => (bool) ($data['is_active'] ?? true),
-            'sort_order' => (int) ($data['sort_order'] ?? ((int) SyrianSite::max('sort_order')) + 1),
-        ]);
-
-        SyrianSite::forgetPublicCache();
-
-        return response()->json([
-            'success' => true,
-            'site' => $site,
-        ], 201);
+        return Envelope::make($site, 201);
     }
 
-    public function update(Request $request, int $id): JsonResponse
+    public function update(Request $request, CivicEditor $editor, int $id): JsonResponse
     {
         $site = SyrianSite::findOrFail($id);
         $data = $request->validate($this->rules($site, isUpdate: true));
 
-        $site->fill($data);
-        $site->save();
-
-        SyrianSite::forgetPublicCache();
-
-        return response()->json([
-            'success' => true,
-            'site' => $site->fresh(),
-        ]);
+        return Envelope::make($editor->updateSite(Actor::fromRequest($request), $site, $data));
     }
 
-    public function destroy(int $id): JsonResponse
+    public function destroy(Request $request, CivicEditor $editor, int $id): JsonResponse
     {
-        $site = SyrianSite::findOrFail($id);
-        $site->delete();
+        $editor->deleteSite(Actor::fromRequest($request), SyrianSite::findOrFail($id));
 
-        SyrianSite::forgetPublicCache();
-
-        return response()->json(['success' => true]);
+        return Envelope::make(null);
     }
 
     /**

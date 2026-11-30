@@ -1,4 +1,4 @@
-import { api, API_V1 } from '@/Lib/api';
+import { api, API_V1, type ApiEnvelope } from '@/Lib/api';
 
 export type CrossingType = 'crossing' | 'port';
 export type CrossingStatus = 'open' | 'closed' | 'opening_soon' | 'unknown';
@@ -110,43 +110,43 @@ export interface HouseMemberPayload {
 }
 
 export const crossingsAdminApi = {
-    create(payload: CrossingPayload): Promise<{ success: boolean; crossing: AdminCrossing }> {
-        return api.post(`${API_V1}/admin/crossings`, payload);
+    async create(payload: CrossingPayload): Promise<AdminCrossing> {
+        return (await api.post<ApiEnvelope<AdminCrossing>>(`${API_V1}/admin/crossings`, payload)).data;
     },
 
-    update(id: number, payload: Partial<CrossingPayload>): Promise<{ success: boolean; crossing: AdminCrossing }> {
-        return api.put(`${API_V1}/admin/crossings/${id}`, payload);
+    async update(id: number, payload: Partial<CrossingPayload>): Promise<AdminCrossing> {
+        return (await api.put<ApiEnvelope<AdminCrossing>>(`${API_V1}/admin/crossings/${id}`, payload)).data;
     },
 
-    remove(id: number): Promise<{ success: boolean }> {
-        return api.delete(`${API_V1}/admin/crossings/${id}`);
+    async remove(id: number): Promise<void> {
+        await api.delete(`${API_V1}/admin/crossings/${id}`);
     },
 };
 
 export const sitesAdminApi = {
-    create(payload: SyrianSitePayload): Promise<{ success: boolean; site: AdminSyrianSite }> {
-        return api.post(`${API_V1}/admin/sites`, payload);
+    async create(payload: SyrianSitePayload): Promise<AdminSyrianSite> {
+        return (await api.post<ApiEnvelope<AdminSyrianSite>>(`${API_V1}/admin/sites`, payload)).data;
     },
 
-    update(id: number, payload: Partial<SyrianSitePayload>): Promise<{ success: boolean; site: AdminSyrianSite }> {
-        return api.put(`${API_V1}/admin/sites/${id}`, payload);
+    async update(id: number, payload: Partial<SyrianSitePayload>): Promise<AdminSyrianSite> {
+        return (await api.put<ApiEnvelope<AdminSyrianSite>>(`${API_V1}/admin/sites/${id}`, payload)).data;
     },
 
-    remove(id: number): Promise<{ success: boolean }> {
-        return api.delete(`${API_V1}/admin/sites/${id}`);
+    async remove(id: number): Promise<void> {
+        await api.delete(`${API_V1}/admin/sites/${id}`);
     },
 };
 
 export const houseAdminApi = {
-    create(payload: HouseMemberPayload): Promise<{ success: boolean; member: AdminHouseMember }> {
-        return api.post(`${API_V1}/admin/house/members`, payload);
+    async create(payload: HouseMemberPayload): Promise<AdminHouseMember> {
+        return (await api.post<ApiEnvelope<AdminHouseMember>>(`${API_V1}/admin/house/members`, payload)).data;
     },
 
-    update(id: number, payload: Partial<HouseMemberPayload>): Promise<{ success: boolean; member: AdminHouseMember }> {
-        return api.put(`${API_V1}/admin/house/members/${id}`, payload);
+    async update(id: number, payload: Partial<HouseMemberPayload>): Promise<AdminHouseMember> {
+        return (await api.put<ApiEnvelope<AdminHouseMember>>(`${API_V1}/admin/house/members/${id}`, payload)).data;
     },
 
-    remove(id: number): Promise<{ success: boolean }> {
-        return api.delete(`${API_V1}/admin/house/members/${id}`);
+    async remove(id: number): Promise<void> {
+        await api.delete(`${API_V1}/admin/house/members/${id}`);
     },
 };

@@ -60,18 +60,25 @@ it('runs the admin routes in the api group, with stateful CSRF for browsers', fu
 it('lets a superadmin session create, update and delete', function (string $base, string $key, array $create, array $update, string $table) {
     $admin = User::factory()->superadmin()->create();
 
-    $this->actingAs($admin)->getJson($base)->assertOk();
+    // Every answer is the envelope, and matches the documented contract.
+    $path = Str::after($base, '/api');
 
-    $id = $this->actingAs($admin)->postJson($base, $create)
+    $created = $this->actingAs($admin)->postJson($base, $create)
         ->assertCreated()
-        ->assertHeader('Cache-Control', 'no-store, private')
-        ->json("{$key}.id");
+        ->assertHeader('Cache-Control', 'no-store, private');
+    assertMatchesContract($created, 'POST', $path);
+    $id = $created->json('data.id');
     $this->assertDatabaseHas($table, ['id' => $id] + $create);
 
-    $this->actingAs($admin)->putJson("{$base}/{$id}", $update)->assertOk();
+    $list = $this->actingAs($admin)->getJson($base)->assertOk()->assertJsonPath('data.0.id', $id);
+    assertMatchesContract($list, 'GET', $path);
+
+    $updated = $this->actingAs($admin)->putJson("{$base}/{$id}", $update)->assertOk()->assertJsonPath('data.id', $id);
+    assertMatchesContract($updated, 'PUT', "{$path}/{id}");
     $this->assertDatabaseHas($table, ['id' => $id] + $update);
 
-    $this->actingAs($admin)->deleteJson("{$base}/{$id}")->assertOk();
+    $deleted = $this->actingAs($admin)->deleteJson("{$base}/{$id}")->assertOk()->assertExactJson(['data' => null]);
+    assertMatchesContract($deleted, 'DELETE', "{$path}/{id}");
     $this->assertDatabaseMissing($table, ['id' => $id]);
 })->with('civic admin resources');
 

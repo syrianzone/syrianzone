@@ -22,9 +22,11 @@ interface Props {
   className?: string;
   /** Smaller type and height, for the mini player / widget. */
   compact?: boolean;
+  /** Label the window with the surah; off where the surah is already named beside it. */
+  showSurahName?: boolean;
 }
 
-export default function QuranWordWindow({ className = '', compact = false }: Props) {
+export default function QuranWordWindow({ className = '', compact = false, showSurahName = true }: Props) {
   const current = useQuranPlayer((s) => s.current);
   const activeWord = useQuranPlayer((s) => s.activeWord);
   const recitationCode = useQuranPlayer((s) => s.recitationCode);
@@ -53,7 +55,7 @@ export default function QuranWordWindow({ className = '', compact = false }: Pro
     ? Array.from({ length: WINDOW }, (_, i) => flat[idx + i - HALF] ?? null)
     : new Array(WINDOW).fill(null);
 
-  const surahName = current ? SURAH_NAMES_AR[current.surah] ?? `سورة ${current.surah}` : null;
+  const surahName = showSurahName && current ? SURAH_NAMES_AR[current.surah] ?? `سورة ${current.surah}` : null;
 
   return (
     <div dir="rtl" className={`w-full ${className}`}>

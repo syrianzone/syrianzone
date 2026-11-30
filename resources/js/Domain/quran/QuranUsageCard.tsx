@@ -1,3 +1,4 @@
+import type React from 'react';
 import { HardDrive } from 'lucide-react';
 import { Button } from '@/Components/ui/button';
 import { Card, CardContent } from '@/Components/ui/card';
@@ -6,8 +7,17 @@ import { formatBytes } from '@/Domain/quran/radioUsage';
 import { clearAllUsage, useUsageStore } from '@/Domain/quran/usageStore';
 import { formatDuration } from '@/Lib/format';
 
+interface Props {
+  /**
+   * Inside a dialog that already carries the title: drop the card frame and
+   * the heading (no box in a box, no repeated title); the clear action moves
+   * to the footer.
+   */
+  bare?: boolean;
+}
+
 /** Listening data-usage readout, shared by the radio tab and the reader. */
-export default function QuranUsageCard() {
+export default function QuranUsageCard({ bare = false }: Props) {
   const perHour = useUsageStore((s) => s.perHour);
   const session = useUsageStore((s) => s.session);
   const device = useUsageStore((s) => s.device);
@@ -27,6 +37,55 @@ export default function QuranUsageCard() {
     await clearAllUsage();
   };
 
+  const clearButton = (
+    <Button
+      size="sm"
+      variant="ghost"
+      onClick={() => void clearUsage()}
+      className="h-8 shrink-0 px-2 text-xs text-muted-foreground hover:text-destructive"
+    >
+      مسح السجل
+    </Button>
+  );
+
+  // Figures: tabular digits keep the columns aligned; not font-mono, which
+  // sets the Arabic unit (ميغابايت) one letter per fixed cell.
+  const figure = 'whitespace-nowrap tabular-nums';
+  const row = (label: string, value: React.ReactNode) => (
+    <div className="flex items-center justify-between gap-3">
+      <dt className="whitespace-nowrap text-muted-foreground">{label}</dt>
+      <dd className={figure}>{value}</dd>
+    </div>
+  );
+  const total = (t: { bytes: number; seconds: number }) => (
+    <>
+      {formatBytes(t.bytes)}
+      <span className="mx-1.5 text-muted-foreground/60">·</span>
+      <span dir="ltr">{formatDuration(t.seconds * 1000)}</span>
+    </>
+  );
+
+  const body = (
+    <>
+      <dl className={bare ? 'space-y-2.5 text-sm' : 'space-y-1.5 text-xs'}>
+        {row('الاستهلاك المتوقع', <span className="font-medium">{formatBytes(perHour)} / ساعة</span>)}
+        {row('هذه الجلسة', total(session))}
+        {row('هذا الجهاز', total(device))}
+        {account && row('حسابك (كل الأجهزة)', total(account))}
+      </dl>
+
+      <div className={bare ? 'flex items-end justify-between gap-3 border-t border-border/60 pt-3' : undefined}>
+        <p className="text-[11px] leading-relaxed text-muted-foreground">
+          محسوب من معدّل التلاوة — القياس الفعلي غير متاح من المتصفح.
+          {isLoggedIn ? ' حسابك محفوظ على الخادم.' : ' السجل محفوظ على هذا الجهاز فقط لأنك غير مسجّل.'}
+        </p>
+        {bare && clearButton}
+      </div>
+    </>
+  );
+
+  if (bare) return <div className="space-y-4">{body}</div>;
+
   return (
     <Card>
       <CardContent className="space-y-3 p-4">
@@ -35,53 +94,9 @@ export default function QuranUsageCard() {
             <HardDrive className="h-4 w-4 text-primary" />
             استهلاك البيانات
           </p>
-          <Button
-            size="sm"
-            variant="ghost"
-            onClick={() => void clearUsage()}
-            className="h-7 px-2 text-xs text-muted-foreground hover:text-destructive"
-          >
-            مسح السجل
-          </Button>
+          {clearButton}
         </div>
-
-        <dl className="space-y-1.5 text-xs">
-          <div className="flex items-center justify-between gap-2">
-            <dt className="text-muted-foreground">الاستهلاك المتوقع</dt>
-            <dd className="whitespace-nowrap font-medium">{formatBytes(perHour)} / ساعة</dd>
-          </div>
-          <div className="flex items-center justify-between gap-2">
-            <dt className="text-muted-foreground">هذه الجلسة</dt>
-            <dd className="whitespace-nowrap font-mono tabular-nums">
-              {formatBytes(session.bytes)}
-              <span className="mx-1.5 text-muted-foreground/60">·</span>
-              {formatDuration(session.seconds * 1000)}
-            </dd>
-          </div>
-          <div className="flex items-center justify-between gap-2">
-            <dt className="text-muted-foreground">هذا الجهاز</dt>
-            <dd className="whitespace-nowrap font-mono tabular-nums">
-              {formatBytes(device.bytes)}
-              <span className="mx-1.5 text-muted-foreground/60">·</span>
-              {formatDuration(device.seconds * 1000)}
-            </dd>
-          </div>
-          {account && (
-            <div className="flex items-center justify-between gap-2">
-              <dt className="text-muted-foreground">حسابك (كل الأجهزة)</dt>
-              <dd className="whitespace-nowrap font-mono tabular-nums">
-                {formatBytes(account.bytes)}
-                <span className="mx-1.5 text-muted-foreground/60">·</span>
-                {formatDuration(account.seconds * 1000)}
-              </dd>
-            </div>
-          )}
-        </dl>
-
-        <p className="text-[11px] leading-relaxed text-muted-foreground">
-          محسوب من معدّل التلاوة — القياس الفعلي غير متاح من المتصفح.
-          {isLoggedIn ? ' حسابك محفوظ على الخادم.' : ' السجل محفوظ على هذا الجهاز فقط لأنك غير مسجّل.'}
-        </p>
+        {body}
       </CardContent>
     </Card>
   );

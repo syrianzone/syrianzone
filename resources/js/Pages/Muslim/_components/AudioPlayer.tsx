@@ -137,12 +137,14 @@ export default function AudioPlayer({ ayahs, reciterCode, setReciterCode, onPlay
           <RecitationPicker value={reciterCode} onChange={setReciterCode} />
         </div>
       </div>
-      {/* Ayah progress: fills from the right (RTL) as the Ayah is recited. */}
+      {/* Ayah progress: fills from the start edge (the right, in RTL) as the
+          Ayah is recited. A block already sits at the start of its line; an
+          auto inline-start margin would push it to the end (the left). */}
       <div className="mx-auto mt-1 max-w-3xl">
         <div className="h-0.5 w-full overflow-hidden rounded-full bg-muted">
           <div
             className="h-full bg-primary transition-[width] duration-150 ease-linear"
-            style={{ width: `${Math.round((readerActive ? progress : 0) * 100)}%`, marginInlineStart: 'auto' }}
+            style={{ width: `${Math.round((readerActive ? progress : 0) * 100)}%` }}
           />
         </div>
       </div>

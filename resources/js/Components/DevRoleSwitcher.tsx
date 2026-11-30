@@ -34,7 +34,7 @@ export function DevRoleSwitcher() {
     };
 
     return (
-        <div role="region" aria-label="مبدّل الدور (تطوير)" className="fixed bottom-4 start-4 z-[60]">
+        <div role="region" aria-label="مبدّل الدور (تطوير)" className="fixed bottom-4 end-4 z-[60]">
             <div className="relative">
                 <button aria-label="تبديل دور المستخدم (وضع التطوير)"
                     type="button"
@@ -48,7 +48,7 @@ export function DevRoleSwitcher() {
                 </button>
 
                 {open && (
-                    <div className="absolute bottom-full mb-2 w-52 rounded-xl border border-border bg-card p-1.5 shadow-xl">
+                    <div className="absolute bottom-full end-0 mb-2 w-52 rounded-xl border border-border bg-card p-1.5 shadow-xl">
                         <p className="px-2 py-1 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
                             وضع التطوير — تبديل الدور
                         </p>

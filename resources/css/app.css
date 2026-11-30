@@ -349,6 +349,17 @@ html {
     scrollbar-gutter: stable;
 }
 
+/* The Quran mini player, docked at the bottom of a phone, publishes the room
+   it covers as --sz-mini-player-inset (unset otherwise). Scrolling to an
+   anchor or a focused field stops short of it, and the spacer after the page
+   (QuranMiniPlayerHost) lets the end of every page scroll clear of it. */
+html {
+    scroll-padding-bottom: var(--sz-mini-player-inset, 0px);
+}
+.sz-mini-player-spacer {
+    height: var(--sz-mini-player-inset, 0px);
+}
+
 /* Radix's scroll lock (open dialogs, sheets, selects and modal menus) hides
    the page scrollbar and pads <body> by its width so nothing moves. With the
    gutter reserved above, the space is already kept, so that padding would push
@@ -1118,6 +1129,61 @@ html body[data-scroll-locked] {
     }
 }
 
+/* Quran mini player "now reciting" level meter, at label-text size: four bars, each on its own
+   multi-step rhythm with a different period, so together they never repeat
+   in lockstep and read like a live signal. Bars grow from a shared baseline
+   (scaleY only, on the compositor). Under reduced motion it is a still,
+   staggered mark. */
+.sz-eq {
+    display: inline-flex;
+    align-items: flex-end;
+    gap: 1.5px;
+    height: 11px;
+}
+.sz-eq > span {
+    width: 2px;
+    height: 100%;
+    border-radius: 9999px;
+    background: currentColor;
+    transform-origin: 50% 100%;
+    animation: 1s ease-in-out infinite both;
+}
+.sz-eq > span:nth-child(1) { animation-name: sz-eq-a; animation-duration: 1.05s; }
+.sz-eq > span:nth-child(2) { animation-name: sz-eq-b; animation-duration: 0.85s; }
+.sz-eq > span:nth-child(3) { animation-name: sz-eq-c; animation-duration: 1.2s; }
+.sz-eq > span:nth-child(4) { animation-name: sz-eq-d; animation-duration: 0.95s; }
+@keyframes sz-eq-a {
+    0%, 100% { transform: scaleY(0.35); }
+    25% { transform: scaleY(0.9); }
+    50% { transform: scaleY(0.5); }
+    75% { transform: scaleY(0.75); }
+}
+@keyframes sz-eq-b {
+    0%, 100% { transform: scaleY(0.8); }
+    30% { transform: scaleY(0.3); }
+    60% { transform: scaleY(1); }
+    85% { transform: scaleY(0.55); }
+}
+@keyframes sz-eq-c {
+    0%, 100% { transform: scaleY(0.55); }
+    20% { transform: scaleY(1); }
+    45% { transform: scaleY(0.4); }
+    70% { transform: scaleY(0.85); }
+}
+@keyframes sz-eq-d {
+    0%, 100% { transform: scaleY(0.45); }
+    35% { transform: scaleY(0.7); }
+    55% { transform: scaleY(0.3); }
+    80% { transform: scaleY(0.95); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .sz-eq > span { animation: none; }
+    .sz-eq > span:nth-child(1) { transform: scaleY(0.5); }
+    .sz-eq > span:nth-child(2) { transform: scaleY(0.85); }
+    .sz-eq > span:nth-child(3) { transform: scaleY(0.65); }
+    .sz-eq > span:nth-child(4) { transform: scaleY(0.4); }
+}
+
 @layer base {
     * {
         @apply border-border outline-ring/50;
@@ -1148,12 +1214,17 @@ html body[data-scroll-locked] {
     }
 
     /* Icons whose arrow follows the reading direction (open-in-new tab,
-       sign in/out, undo/redo) mirror in RTL, like Material's auto-mirrored
-       set. Chevrons/arrows are NOT here: those are picked per meaning (back =
-       ArrowRight/ChevronRight, next = ChevronLeft). `:dir()` keeps deliberate
+       sign in/out, undo/redo, and the volume speaker whose sound waves point
+       along the line) mirror in RTL, like Material's auto-mirrored set.
+       Chevrons/arrows are NOT here: those are picked per meaning (back =
+       ArrowRight/ChevronRight, next = ChevronLeft); nor are playback controls
+       (play, pause), which Material keeps unmirrored. `:dir()` keeps deliberate
        dir="ltr" islands unmirrored. Uses `transform`, so it composes with
        Tailwind v4's rotate/scale/translate utilities. */
-    :is(.lucide-external-link, .lucide-log-in, .lucide-log-out, .lucide-undo-2, .lucide-redo-2):dir(rtl) {
+    :is(
+        .lucide-external-link, .lucide-log-in, .lucide-log-out, .lucide-undo-2, .lucide-redo-2,
+        .lucide-volume, .lucide-volume-1, .lucide-volume-2, .lucide-volume-x
+    ):dir(rtl) {
         transform: scaleX(-1);
     }
 }

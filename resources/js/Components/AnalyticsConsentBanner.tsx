@@ -27,7 +27,7 @@ export default function AnalyticsConsentBanner() {
     return (
         <section
             aria-label="إحصاءات الزيارات"
-            className="fixed z-20 start-3 end-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] rounded-xl border border-border bg-card p-3 text-card-foreground shadow-lg md:start-4 md:end-auto md:bottom-[calc(1rem+env(safe-area-inset-bottom))] md:w-80"
+            className="fixed z-20 start-3 end-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom)+var(--sz-mini-player-inset,0px))] rounded-xl border border-border bg-card p-3 text-card-foreground shadow-lg md:start-4 md:end-auto md:bottom-[calc(1rem+env(safe-area-inset-bottom))] md:w-80"
         >
             <p className="text-xs leading-relaxed text-muted-foreground">
                 نستخدم Google Analytics لقياس عدد الزيارات ومعرفة الصفحات الأكثر استخداماً. لا

@@ -62,6 +62,42 @@ class StudioDrafts
     }
 
     /**
+     * Saves a contributor's edit as a resubmission for review: the draft goes
+     * back to the pending queue (even when an admin edits someone else's draft
+     * or an anonymous submission), and when an editor of its governorate edits
+     * a draft linked to a published route, that route goes offline until review.
+     *
+     * Decided on the row as it is now, under the lock approval takes
+     * (TransitAdminService::approveDraft): a save that started before an
+     * approval committed must not reopen the draft.
+     *
+     * @param  array<string, mixed>  $changes
+     *
+     * @throws TransitActionException<403> contributorBanned
+     * @throws TransitActionException<422> draftClosed
+     */
+    public function resubmit(User $user, RouteDraft $draft, array $changes, bool $asEditor): RouteDraft
+    {
+        return DB::transaction(function () use ($user, $draft, $changes, $asEditor): RouteDraft {
+            $draft = RouteDraft::whereKey($draft->id)->lockForUpdate()->firstOrFail();
+            $this->ensureOpenTo($user, $draft, $asEditor);
+
+            if ($draft->status !== 'pending' || $draft->route_id) {
+                $changes['status'] = 'pending';
+                $changes['rejection_reason'] = null;
+            }
+
+            if ($draft->route_id && $asEditor) {
+                $this->withdrawLiveRoute($draft->route_id, $draft->id, $user->id);
+            }
+
+            $draft->update($changes);
+
+            return $draft;
+        });
+    }
+
+    /**
      * Refuses to move an edit of a live route to another governorate: on
      * approval it would rewrite a route outside the city it was reviewed in.
      *

@@ -6,6 +6,7 @@ use App\Models\Route;
 use App\Models\RouteDraft;
 use App\Models\Stop;
 use App\Models\User;
+use App\Services\Transit\StudioDrafts;
 use App\Services\Transit\TransitAdminService;
 use App\Services\Transit\TransitCache;
 use App\Services\Transit\TransitImports;
@@ -177,6 +178,20 @@ it('does not let a contributor reopen an approved draft', function () {
 
     expect($draft->fresh()->status)->toBe('approved')
         ->and($draft->fresh()->name_ar)->toBe('مسودة');
+});
+
+it('does not let a save that loaded the draft before its approval reopen it', function () {
+    $user = User::factory()->create();
+    $stale = transitDraft('homs', ['user_id' => $user->id, 'status' => 'pending']);
+
+    // Approved after the save loaded it, and before the save writes.
+    RouteDraft::whereKey($stale->id)->update(['status' => 'approved']);
+
+    expect(fn () => app(StudioDrafts::class)->resubmit($user, $stale, ['name_ar' => 'متأخر'], false))
+        ->toThrow(TransitActionException::class);
+
+    expect($stale->fresh()->status)->toBe('approved')
+        ->and($stale->fresh()->name_ar)->toBe('مسودة');
 });
 
 it('still lets a contributor resubmit a rejected draft', function () {

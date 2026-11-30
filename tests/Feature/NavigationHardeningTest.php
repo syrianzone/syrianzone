@@ -106,8 +106,9 @@ describe('include_disabled', function () {
 
     it('is ignored for a guest and for a signed-in user without the capability', function () {
         $guest = $this->getJson('/api/v1/navigation?include_disabled=1')->assertOk();
+        // Never shared: the same URL answers an editor with more items.
         expect(($this->ids)($guest))->not->toContain($this->hiddenId)
-            ->and($guest->headers->get('Cache-Control'))->toContain('public');
+            ->and($guest->headers->get('Cache-Control'))->toContain('private')->not->toContain('public');
 
         $member = $this->actingAs(User::factory()->create())->getJson('/api/v1/navigation?include_disabled=1')->assertOk();
         expect(($this->ids)($member))->not->toContain($this->hiddenId);

@@ -189,20 +189,7 @@ class TransitStudioController extends Controller
             $updateData['geojson'] = $this->checkedGeoJson($request->input('geojson'));
         }
 
-        // Any edit submission is a resubmission for review: the draft always goes
-        // back to the pending queue (even when an admin edits someone else's draft
-        // or an anonymous submission). If a transit editor's draft is linked to a
-        // published route we also take that live route offline until review.
-        if ($draft->status !== 'pending' || $draft->route_id) {
-            $updateData['status'] = 'pending';
-            $updateData['rejection_reason'] = null;
-        }
-
-        if ($draft->route_id && $this->mayWithdrawLiveRoute($user, $draft->city_id)) {
-            $this->drafts->withdrawLiveRoute($draft->route_id, $draft->id, $user?->id);
-        }
-
-        $draft->update($updateData);
+        $draft = $this->drafts->resubmit($user, $draft, $updateData, $this->mayWithdrawLiveRoute($user, $draft->city_id));
 
         return $this->draftResponse($draft);
     }

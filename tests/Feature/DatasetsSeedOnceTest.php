@@ -21,8 +21,15 @@ use Illuminate\Support\Facades\Http;
 |
 */
 
+/** A one-row SyOfficial sheet, as the published CSV has it. */
+const SYOFFICIAL_SHEET = "ID,Category,Name (English),Name (Arabic)\nmoi,ministries,Ministry of Interior,وزارة الداخلية\n";
+
 beforeEach(function () {
-    Http::fake(['docs.google.com/*' => Http::response('', 500)]);
+    // Each download takes the next queued answer, or the sheet when none is
+    // queued. (Laravel keeps the first matching fake, so a test cannot
+    // replace this one; it queues answers instead.)
+    $this->sheetAnswers = [];
+    Http::fake(['docs.google.com/*' => fn () => array_shift($this->sheetAnswers) ?? Http::response(SYOFFICIAL_SHEET, 200)]);
     Cache::flush();
 });
 
@@ -110,4 +117,18 @@ it('refuses an unknown dataset name', function () {
 it('runs at deploy: crossings before serving, SyOfficial after', function () {
     expect(file_get_contents(base_path('docker/10-startup.sh')))->toContain('artisan datasets:seed-once crossings')
         ->and(file_get_contents(base_path('docker/s6/post-boot-run')))->toContain('artisan datasets:seed-once syofficial');
+});
+
+it('retries SyOfficial on the next run when the sheet could not be downloaded', function () {
+    $this->sheetAnswers = [Http::response('', 500)];
+
+    // The seeder writes its fixed categories and only logs the failed
+    // download: that is not a seeded directory, so the claim is released.
+    $this->artisan('datasets:seed-once', ['dataset' => ['syofficial']])->assertFailed();
+    expect(OfficialEntity::count())->toBe(0)
+        ->and(SiteSetting::where('key', SeedDatasetsOnce::MARKER_PREFIX.'syofficial')->exists())->toBeFalse();
+
+    $this->artisan('datasets:seed-once', ['dataset' => ['syofficial']])->assertSuccessful();
+    expect(OfficialEntity::pluck('id')->all())->toBe(['moi'])
+        ->and(SiteSetting::where('key', SeedDatasetsOnce::MARKER_PREFIX.'syofficial')->exists())->toBeTrue();
 });

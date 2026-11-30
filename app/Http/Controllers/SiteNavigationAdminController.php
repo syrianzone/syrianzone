@@ -63,8 +63,11 @@ class SiteNavigationAdminController extends Controller
             'version' => $navigation['version'],
         ]);
 
-        // The editor's list depends on who asks; the public one does not.
-        if ($includeDisabled) {
+        // A request for the disabled items answers by who asks, so it is never
+        // shared, even when the asker gets only the public list: a shared copy
+        // of the guest answer would reach an editor at the same URL. The
+        // plain URL is the same for everyone and stays shared.
+        if ($request->boolean('include_disabled')) {
             CachedJson::revalidate($request, $response);
         } else {
             CachedJson::share($request, $response, self::PUBLIC_MAX_AGE);

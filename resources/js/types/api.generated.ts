@@ -4213,6 +4213,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -4278,6 +4283,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -4342,6 +4352,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };

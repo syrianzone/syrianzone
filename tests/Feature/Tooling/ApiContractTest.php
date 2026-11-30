@@ -8,6 +8,7 @@ use App\Models\PromiseSpeaker;
 use App\Models\User;
 use App\Services\Promises\PromiseEditor;
 use App\Support\Auth\Actor;
+use Database\Seeders\AbroadSeeder;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Config;
@@ -311,7 +312,7 @@ describe('Abroad', function () {
     beforeEach(function () {
         // The committed directory: missions with channels, resources with and
         // without a country, internal links and a sensitive programme.
-        (new \Database\Seeders\AbroadSeeder)->run();
+        (new AbroadSeeder)->run();
     });
 
     it('documents each public response', function (string $url, string $path) {

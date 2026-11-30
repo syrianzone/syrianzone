@@ -33,10 +33,13 @@ class ListAbroadResourcesTool extends PublicTool
             'country' => $schema->string()
                 ->description('Host country slug (turkey, germany, netherlands, lebanon, france, united-kingdom, sweden) or global.'),
             'kind' => $schema->string()
+                ->enum(AbroadRules::kinds())
                 ->description('Optional: mission, syrian_gov, host_gov, international, ngo, media, data.'),
             'topic' => $schema->string()
+                ->enum(AbroadRules::topics())
                 ->description('Optional topic key, e.g. consular, residence, return, legal_aid, education, missing_persons.'),
             'language' => $schema->string()
+                ->enum(AbroadRules::languages())
                 ->description('Optional language code a resource must be available in, e.g. ar.'),
             'q' => $schema->string()
                 ->description('Optional Arabic or English search text.'),

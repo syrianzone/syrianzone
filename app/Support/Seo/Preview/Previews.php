@@ -3,6 +3,7 @@
 namespace App\Support\Seo\Preview;
 
 use App\Support\Seo\Og\CardSource;
+use App\Support\Seo\Preview\Resolvers\AbroadCountryPreview;
 use App\Support\Seo\Preview\Resolvers\CompassSharePreview;
 use App\Support\Seo\Preview\Resolvers\CrossingPreview;
 use App\Support\Seo\Preview\Resolvers\CurrencyPreview;
@@ -12,7 +13,6 @@ use App\Support\Seo\Preview\Resolvers\GovtOfficialPreview;
 use App\Support\Seo\Preview\Resolvers\GuessWhoRoomPreview;
 use App\Support\Seo\Preview\Resolvers\HouseMemberPreview;
 use App\Support\Seo\Preview\Resolvers\MinistryPreview;
-use App\Support\Seo\Preview\Resolvers\AbroadCountryPreview;
 use App\Support\Seo\Preview\Resolvers\PhonebookPreview;
 use App\Support\Seo\Preview\Resolvers\PlaceHubPreview;
 use App\Support\Seo\Preview\Resolvers\PlacePreview;

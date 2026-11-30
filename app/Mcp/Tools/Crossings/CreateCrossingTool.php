@@ -2,10 +2,10 @@
 
 namespace App\Mcp\Tools\Crossings;
 
-use App\Models\Crossing;
+use App\Services\Civic\CivicEditor;
 use App\Support\Agents\AgentContext;
+use App\Support\Auth\Actor;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
-use Illuminate\Support\Str;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
 use Laravel\Mcp\ResponseFactory;
@@ -84,33 +84,7 @@ class CreateCrossingTool extends CrossingsTool
     {
         $data = $request->validate($this->rules());
 
-        $slug = trim((string) ($data['slug'] ?? ''));
-        if ($slug === '') {
-            $slug = Str::slug((string) (($data['name_en'] ?? null) ?: $data['name_ar'])) ?: 'crossing-'.Str::lower(Str::random(6));
-            if (Crossing::where('slug', $slug)->exists()) {
-                $slug .= '-'.Str::lower(Str::random(4));
-            }
-        }
-
-        $crossing = Crossing::create([
-            'slug' => $slug,
-            'name_ar' => $data['name_ar'],
-            'name_en' => $data['name_en'] ?? null,
-            'country' => $data['country'] ?? null,
-            'governorate' => $data['governorate'] ?? null,
-            'type' => $data['type'] ?? 'crossing',
-            'status' => $data['status'] ?? 'open',
-            'hours_ar' => $data['hours_ar'] ?? null,
-            'notes_ar' => $data['notes_ar'] ?? null,
-            'phone' => $data['phone'] ?? null,
-            'lat' => $data['lat'] ?? null,
-            'lng' => $data['lng'] ?? null,
-            'sort_order' => (int) ($data['sort_order'] ?? ((int) Crossing::max('sort_order')) + 1),
-            'is_active' => (bool) ($data['is_active'] ?? true),
-            'meta' => $data['meta'] ?? null,
-        ]);
-
-        Crossing::forgetPublicCache();
+        $crossing = app(CivicEditor::class)->createCrossing(Actor::fromAgent($context), $data);
 
         return Response::structured([
             'created' => true,

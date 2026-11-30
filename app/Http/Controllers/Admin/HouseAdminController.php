@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\HouseMember2026;
+use App\Services\Civic\CivicEditor;
+use App\Support\Auth\Actor;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -46,28 +48,11 @@ class HouseAdminController extends Controller
         ]);
     }
 
-    public function store(Request $request): JsonResponse
+    public function store(Request $request, CivicEditor $editor): JsonResponse
     {
         $data = $request->validate($this->rules());
 
-        $member = HouseMember2026::create([
-            'name_ar' => $data['name_ar'],
-            'governorate_ar' => $data['governorate_ar'] ?? null,
-            'district' => $data['district'] ?? null,
-            'town' => $data['town'] ?? null,
-            'gender' => isset($data['gender']) ? strtoupper((string) $data['gender']) : null,
-            'birth_year' => $data['birth_year'] ?? null,
-            'age' => $data['age'] ?? null,
-            'selection_method' => $data['selection_method'] ?? null,
-            'category' => $data['category'] ?? null,
-            'status' => $data['status'] ?? 'active',
-            'member_number' => $data['member_number'] ?? null,
-            'management_position' => $data['management_position'] ?? null,
-            'facebook_url' => $data['facebook_url'] ?? null,
-            'twitter_url' => $data['twitter_url'] ?? null,
-        ]);
-
-        HouseMember2026::forgetRosterCache();
+        $member = $editor->createMember(Actor::fromRequest($request), $data);
 
         return response()->json([
             'success' => true,
@@ -75,32 +60,20 @@ class HouseAdminController extends Controller
         ], 201);
     }
 
-    public function update(Request $request, int $id): JsonResponse
+    public function update(Request $request, CivicEditor $editor, int $id): JsonResponse
     {
         $member = HouseMember2026::findOrFail($id);
         $data = $request->validate($this->rules($member, isUpdate: true));
 
-        if (array_key_exists('gender', $data) && $data['gender'] !== null) {
-            $data['gender'] = strtoupper((string) $data['gender']);
-        }
-
-        $member->fill($data);
-        $member->save();
-
-        HouseMember2026::forgetRosterCache();
-
         return response()->json([
             'success' => true,
-            'member' => $member->fresh(),
+            'member' => $editor->updateMember(Actor::fromRequest($request), $member, $data),
         ]);
     }
 
-    public function destroy(int $id): JsonResponse
+    public function destroy(Request $request, CivicEditor $editor, int $id): JsonResponse
     {
-        $member = HouseMember2026::findOrFail($id);
-        $member->delete();
-
-        HouseMember2026::forgetRosterCache();
+        $editor->deleteMember(Actor::fromRequest($request), HouseMember2026::findOrFail($id));
 
         return response()->json(['success' => true]);
     }

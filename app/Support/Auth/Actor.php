@@ -91,6 +91,25 @@ final class Actor
     }
 
     /**
+     * Whether the actor may perform a superadmin-only write, under the rule
+     * the edges apply: the `superadmin` route middleware for a session or a
+     * Bearer token, and for an agent a real token owned by a superadmin. A
+     * banned superadmin can do nothing.
+     */
+    public function isSuperAdmin(): bool
+    {
+        if ($this->channel === self::CHANNEL_SYSTEM) {
+            return true;
+        }
+
+        if ($this->user === null || $this->user->is_banned || ! $this->user->isSuperAdmin()) {
+            return false;
+        }
+
+        return $this->channel !== self::CHANNEL_AGENT || $this->tokenId !== null;
+    }
+
+    /**
      * The same rule, for a capability limited by governorate (transit): the
      * capability must hold in that governorate, under the user's (and for an
      * agent, the token's) transit scope.

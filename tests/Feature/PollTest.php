@@ -182,3 +182,16 @@ test('the public poll hides disabled categories and archived candidates, an edit
     expect($edited->json('included.groups'))->toHaveCount(1)
         ->and($edited->json('included.candidates'))->toHaveCount(3);
 });
+
+test('a bearer polls editor gets the full roster, like a session', function () {
+    $poll = Poll::factory()->create(['slug' => 'bearer-roster']);
+    $hidden = CandidateGroup::create(['poll_id' => $poll->id, 'name' => 'مخفية', 'sort_order' => 1, 'is_active' => false]);
+    Candidate::factory()->create(['poll_id' => $poll->id, 'candidate_group_id' => $hidden->id]);
+
+    $token = User::factory()->create(['role' => 'user', 'permissions' => ['polls.edit']])
+        ->createToken('Phone', ['mobile'])->plainTextToken;
+
+    $this->withToken($token)->getJson('/api/v1/polls/bearer-roster')
+        ->assertOk()
+        ->assertJsonCount(1, 'included.groups');
+});

@@ -416,7 +416,9 @@ Route::prefix('v1')->group(function () use ($publicWidgetRoutes) {
     Route::middleware('throttle:public-api')->group(function () {
         Route::get('/polls', [VotingDataController::class, 'index'])
             ->name('api.v1.polls.index');
+        // api_user: a bearer polls editor gets the full roster, as a session does.
         Route::get('/polls/{idOrSlug}', [PollController::class, 'show'])
+            ->middleware('api_user')
             ->name('api.v1.polls.show');
         Route::get('/polls/{idOrSlug}/candidates', [VotingDataController::class, 'candidates'])
             ->name('api.v1.polls.candidates.index');

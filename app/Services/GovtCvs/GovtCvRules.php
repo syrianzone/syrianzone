@@ -2,8 +2,8 @@
 
 namespace App\Services\GovtCvs;
 
+use App\Models\GovtOfficial;
 use Illuminate\Support\Arr;
-use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 /**
@@ -14,6 +14,21 @@ use Illuminate\Validation\Rule;
  */
 final class GovtCvRules
 {
+    /**
+     * The primary key of the official `$id` names, resolved the way the
+     * editor finds it (the UUID, else the slug), so a slug that happens to
+     * look like a UUID still names its own row. Null when nothing matches.
+     */
+    private function resolveOfficialId(?string $id): ?string
+    {
+        if ($id === null || $id === '') {
+            return null;
+        }
+
+        return GovtOfficial::query()->whereKey($id)->value('id')
+            ?? GovtOfficial::query()->where('slug', $id)->value('id');
+    }
+
     public const LINK_PATTERN = '#^(https?://|/storage/|/images/|images/)#i';
 
     /**
@@ -25,8 +40,8 @@ final class GovtCvRules
     public function official(?string $id = null, bool $partial = false): array
     {
         $req = $partial ? 'sometimes' : 'required';
-        $unique = fn (string $column) => Rule::unique('govt_officials', $column)
-            ->ignore($id, $id === null || Str::isUuid($id) ? 'id' : 'slug');
+        $self = $this->resolveOfficialId($id);
+        $unique = fn (string $column) => Rule::unique('govt_officials', $column)->ignore($self, 'id');
 
         return [
             'slug' => [

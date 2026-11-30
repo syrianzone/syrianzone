@@ -19,6 +19,7 @@ use App\Support\Seo\Preview\Resolvers\GovtOfficialPreview;
 use App\Support\Seo\SeoMeta;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia as Assert;
 
 test('public pages return 200 with expected Inertia components and props while hiding draft and archived officials', function () {
@@ -901,4 +902,18 @@ test('an official\'s languages are a list, as the public contract documents', fu
 
     $this->actingAs($staff)->postJson('/api/v1/admin/govtcvs/officials', $base + ['languages' => ['العربية', 'الفرنسية']])
         ->assertCreated()->assertJsonPath('data.languages', ['العربية', 'الفرنسية']);
+});
+
+it('lets an official addressed by a UUID-shaped slug resend its own slug', function () {
+    // The unique checks skip the row the route names, found as the editor
+    // finds it: a slug that looks like a UUID is still that official's slug.
+    $staff = moduleStaff('govtcvs');
+    $slug = (string) Str::uuid();
+    $official = GovtOfficial::create(['slug' => $slug, 'full_name_ar' => 'اسم', 'display_name_ar' => 'اسم']);
+
+    $this->actingAs($staff)->putJson("/api/v1/admin/govtcvs/officials/{$slug}", [
+        'version' => $official->fresh()->version,
+        'slug' => $slug,
+        'full_name_ar' => 'اسم معدل',
+    ])->assertOk()->assertJsonPath('data.slug', $slug);
 });

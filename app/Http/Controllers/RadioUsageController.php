@@ -2,10 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Responses\Envelope;
 use App\Services\Account\AccountRules;
 use App\Services\Account\RadioUsage;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 
 /**
  * Quran listening data-usage accounting.
@@ -22,7 +24,7 @@ class RadioUsageController extends Controller
     {
         $user = $request->user();
         if (! $user) {
-            return response()->json(['message' => 'Unauthenticated.', 'error' => 'Unauthenticated'], 401);
+            return response()->json(['message' => 'Unauthenticated.'], 401);
         }
 
         $validated = $request->validate(AccountRules::radioUsage());
@@ -32,15 +34,15 @@ class RadioUsageController extends Controller
 
         $totals = $usage->add($user, $deltaSeconds, $deltaBytes);
 
-        return response()->json(['status' => 'ok', 'totals' => $totals]);
+        return Envelope::make($totals);
     }
 
     /** Zero the user's totals. The client clears its own counters alongside. */
-    public function clear(Request $request): JsonResponse
+    public function clear(Request $request): JsonResponse|Response
     {
         $user = $request->user();
         if (! $user) {
-            return response()->json(['message' => 'Unauthenticated.', 'error' => 'Unauthenticated'], 401);
+            return response()->json(['message' => 'Unauthenticated.'], 401);
         }
 
         $settings = $user->settings ?? [];
@@ -49,9 +51,7 @@ class RadioUsageController extends Controller
         $user->settings = $settings;
         $user->save();
 
-        return response()->json([
-            'status' => 'ok',
-            'totals' => ['bytes' => 0, 'seconds' => 0],
-        ]);
+        // No release of the web app reads a body here.
+        return response()->noContent();
     }
 }

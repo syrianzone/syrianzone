@@ -151,14 +151,16 @@ test('the snapshot reports the requesting player own view', function () {
 
     $this->getJson("/api/v1/guesswho/rooms/{$room->room_code}/state?sender_session=qa-A")
         ->assertOk()
-        ->assertJson([
+        ->assertJson(['data' => [
             'self' => 'player_1',
             'status' => 'playing',
             'turn' => 'player_1',
             'myCharacterId' => $room->character_ids[0],
             'myEliminated' => [$room->character_ids[0]],
             'opponentRemaining' => 3,
-        ]);
+        ]])
+        ->assertJsonMissingPath('self')
+        ->assertJsonMissingPath('myEliminated');
 
     $this->getJson("/api/v1/guesswho/rooms/{$room->room_code}/state?sender_session=qa-X")->assertForbidden();
 });
@@ -228,11 +230,14 @@ test('a client with no cookies and no CSRF token can play a whole game on the v1
 
     // A plain API client: JSON only, no browser Origin, no session cookie.
     $created = $this->postJson('/api/v1/guesswho/rooms', ['category_id' => (string) $category->id, 'player_session' => 'cli-session-A'])
-        ->assertOk()->assertCookieMissing(config('session.cookie'));
-    $code = $created->json('room_code');
+        ->assertCreated()->assertCookieMissing(config('session.cookie'));
+    $code = $created->json('data.room_code');
+    expect($created->json())->not->toHaveKey('room_code');
 
     $this->postJson("/api/v1/guesswho/rooms/{$code}/join", ['player_session' => 'cli-session-B'])
-        ->assertOk()->assertCookieMissing(config('session.cookie'));
+        ->assertOk()->assertCookieMissing(config('session.cookie'))
+        ->assertJsonPath('data.role', 'player_2')
+        ->assertJsonMissingPath('status')->assertJsonMissingPath('role');
 
     $room = GuessWhoGame::where('room_code', $code)->firstOrFail();
     $this->postJson("/api/v1/guesswho/rooms/{$code}/actions", [
@@ -268,7 +273,7 @@ test('the v1 state and presence-auth answers match the documented contract', fun
     $room->save();
 
     $state = $this->getJson("/api/v1/guesswho/rooms/{$room->room_code}/state?sender_session=qa-A")
-        ->assertOk()->assertJsonPath('myEliminated', [$room->character_ids[2]]);
+        ->assertOk()->assertJsonPath('data.myEliminated', [$room->character_ids[2]]);
     assertMatchesContract($state, 'GET', '/v1/guesswho/rooms/{roomCode}/state');
 
     $auth = $this->withHeader('X-Guess-Who-Session-ID', 'qa-A')

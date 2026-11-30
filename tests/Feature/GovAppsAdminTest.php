@@ -65,7 +65,7 @@ it('still rejects a duplicate id through the unique validation rule', function (
 
     $this->actingAs($this->admin)
         ->post($this->base, ['id' => 'services', 'name' => 'x', 'name_ar' => 'x'])
-        ->assertSessionHasErrors('id');
+        ->assertJsonValidationErrors('id');
 });
 
 it('answers 404 when updating an app that does not exist', function () {

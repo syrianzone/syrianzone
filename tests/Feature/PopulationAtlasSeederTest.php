@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\Artisan;
 |
 | On a clean checkout the seeder used to find neither input file, print two
 | warnings, report DONE with exit code 0 and leave the demographics and
-| rainfall tables empty, so /api/population/master answered with empty groups.
+| rainfall tables empty, so the atlas endpoint answered with empty groups.
 |
 | population.csv is now tracked, so the first test runs the seeder against the
 | real file: it fails if the file is deleted or git-ignored again. The rest
@@ -67,7 +67,7 @@ it('seeds a clean checkout from the tracked population.csv', function () {
 it('serves the seeded demographics from the master endpoint instead of empty groups', function () {
     seedPopulationAtlas();
 
-    $groups = $this->getJson('/api/v1/atlas')->assertOk()->json('groups');
+    $groups = $this->getJson('/api/v1/atlas')->assertOk()->json('data.groups');
 
     expect($groups)->toHaveKeys(['population', 'idp', 'idp_returnees']);
 });

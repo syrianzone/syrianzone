@@ -1,4 +1,4 @@
-import { api as client, API_V1 } from '@/Lib/api';
+import { api as client, API_V1, type ApiEnvelope } from '@/Lib/api';
 
 /**
  * Guess Who's room endpoints (`/api/v1/guesswho/rooms`): the lobby creates a
@@ -18,12 +18,12 @@ interface GuessWhoState {
 }
 
 export const guessWhoApi = {
-  createRoom(categoryId: number | 'random', playerSession: string | null): Promise<{ room_code: string }> {
-    return client.post(`${API_V1}/guesswho/rooms`, { category_id: categoryId, player_session: playerSession });
+  async createRoom(categoryId: number | 'random', playerSession: string | null): Promise<{ room_code: string }> {
+    return (await client.post<ApiEnvelope<{ room_code: string }>>(`${API_V1}/guesswho/rooms`, { category_id: categoryId, player_session: playerSession })).data;
   },
 
-  join(roomCode: string, playerSession: string): Promise<{ status: string; role: 'player_1' | 'player_2' }> {
-    return client.post(`${API_V1}/guesswho/rooms/${roomCode}/join`, { player_session: playerSession });
+  async join(roomCode: string, playerSession: string): Promise<{ role: 'player_1' | 'player_2' }> {
+    return (await client.post<ApiEnvelope<{ role: 'player_1' | 'player_2' }>>(`${API_V1}/guesswho/rooms/${roomCode}/join`, { player_session: playerSession })).data;
   },
 
   sendAction(roomCode: string, senderSession: string, action: string, payload: Record<string, unknown>): Promise<unknown> {
@@ -34,7 +34,10 @@ export const guessWhoApi = {
     });
   },
 
-  state(roomCode: string, senderSession: string): Promise<GuessWhoState> {
-    return client.get(`${API_V1}/guesswho/rooms/${roomCode}/state`, { params: { sender_session: senderSession } });
+  async state(roomCode: string, senderSession: string): Promise<GuessWhoState> {
+    const res = await client.get<ApiEnvelope<GuessWhoState>>(`${API_V1}/guesswho/rooms/${roomCode}/state`, {
+      params: { sender_session: senderSession },
+    });
+    return res.data;
   },
 };

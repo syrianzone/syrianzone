@@ -93,7 +93,7 @@ Route::prefix('v1')->group(function () {
         // or a revoked token gets 401, which is how a client knows to sign in
         // again. Shares one definition with the Inertia payload so this and
         // the initial page load can never disagree about the capabilities.
-        Route::get('/user', [AuthController::class, 'user'])
+        Route::get('/user', [AuthController::class, 'currentUser'])
             ->middleware('throttle:60,1')
             ->name('api.v1.user.show');
 
@@ -417,19 +417,3 @@ require __DIR__.'/api-civic-crud.php';
 
 // The admin JSON API: Bearer tokens without CSRF, sessions with it.
 require __DIR__.'/admin.php';
-
-// The previous web release's paths, for one release (see the file).
-require __DIR__.'/api-previous-client.php';
-
-/*
-|--------------------------------------------------------------------------
-| Outside /api/v1
-|--------------------------------------------------------------------------
-| The one route left outside /api/v1: the Prometheus scrape path, kept where
-| the scraper is configured (outside this repository) so monitoring does not
-| go dark. ApiLayeringTest allows it and nothing else.
-*/
-
-Route::get('/metrics', [MetricsController::class, 'index'])
-    ->middleware('throttle:10,1')
-    ->name('metrics.scrape');

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Exceptions\Users\AccountSignInException;
+use App\Http\Responses\Envelope;
 use App\Models\User;
 use App\Services\Account\AccountRules;
 use App\Services\Account\GoogleAccounts;
@@ -220,25 +221,33 @@ class AuthController extends Controller
     /** The token exchange and the refresh answer with the same shape. */
     private function mobileTokenResponse(User $user, NewAccessToken $token): JsonResponse
     {
-        return response()->json([
+        $session = [
             'token' => $token->plainTextToken,
             'token_type' => 'Bearer',
             'expires_at' => $token->accessToken->expires_at?->toIso8601String(),
             'user' => $user->toAuthPayload(),
-        ]);
+        ];
+
+        return Envelope::make($session);
     }
 
-    public function user(Request $request)
+    /**
+     * The signed-in user: `GET /api/v1/user`. A guest never reaches this (the
+     * route answers 401 first).
+     */
+    public function currentUser(Request $request): JsonResponse
     {
         $user = $request->user();
 
-        if ($user && $user->is_banned) {
+        if ($user->is_banned) {
             return response()->json(['message' => 'تم حظر حسابك.'], 403);
         }
 
         // Shares one definition with the Inertia payload so /user and the
         // initial page load can never disagree about the user's capabilities.
-        return response()->json($user?->toAuthPayload());
+        $payload = $user->toAuthPayload();
+
+        return Envelope::make($payload);
     }
 
     public function logout(Request $request)
@@ -274,12 +283,13 @@ class AuthController extends Controller
             }
         }
 
-        return response()->json([
-            'ok' => true,
-            'message' => 'Logged out',
-        ]);
+        return Envelope::make(null);
     }
 
+    /**
+     * Revoke every mobile token the user holds, on all their devices.
+     * `meta.revoked_count` says how many there were.
+     */
     public function apiLogoutAllDevices(Request $request)
     {
         $user = $request->user();
@@ -295,10 +305,9 @@ class AuthController extends Controller
             }
         }
 
-        return response()->json([
-            'ok' => true,
-            'revoked_count' => $revoked,
-            'message' => 'Logged out from all devices',
-        ]);
+        return Envelope::make(
+            null,
+            meta: ['revoked_count' => $revoked],
+        );
     }
 }

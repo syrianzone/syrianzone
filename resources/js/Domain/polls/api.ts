@@ -94,10 +94,10 @@ export const pollsApi = {
   },
 
   /** Candidate images go to the shared asset store, not to a poll endpoint. */
-  uploadImage(file: File): Promise<{ url: string }> {
+  async uploadImage(file: File): Promise<{ url: string }> {
     const form = new FormData();
     form.append('file', file);
     form.append('folder', 'candidates');
-    return client.post(`${API_V1}/admin/assets/upload`, form);
+    return (await client.post<ApiEnvelope<{ url: string }>>(`${API_V1}/admin/assets/upload`, form)).data;
   },
 };

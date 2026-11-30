@@ -59,7 +59,7 @@ class BootstrapPayload
 
         return [
             'apiVersion' => '1',
-            'navigation' => SiteSetting::getNavigation(),
+            'navigation' => $this->publicNavigation(),
             'popup' => SiteSetting::getPopup(),
             'themes' => $this->themesPayload(),
             'reference' => [
@@ -203,5 +203,23 @@ class BootstrapPayload
     private function hashParts(array $parts): string
     {
         return substr(sha1(implode('|', $parts)), 0, 12);
+    }
+
+    /**
+     * The navigation as everyone may see it: a disabled item is an unreleased
+     * section, listed only to its editors (by /api/v1/navigation), and this
+     * payload is shared by public caches.
+     *
+     * @return array<string, mixed>
+     */
+    private function publicNavigation(): array
+    {
+        $navigation = SiteSetting::getNavigation();
+        $navigation['items'] = array_values(array_filter(
+            $navigation['items'] ?? [],
+            fn (array $item): bool => ! empty($item['enabled']),
+        ));
+
+        return $navigation;
     }
 }

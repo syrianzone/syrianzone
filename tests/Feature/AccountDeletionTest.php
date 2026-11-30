@@ -94,7 +94,10 @@ describe('deleted by an administrator', function () {
         $this->actingAs($this->superadmin)
             ->deleteJson("/api/v1/admin/users/{$moderator->id}")
             ->assertOk()
-            ->assertExactJson(['ok' => true, 'message' => 'تم حذف المستخدم بنجاح']);
+            ->assertExactJson([
+                'data' => null,
+                'meta' => ['message' => 'تم حذف المستخدم بنجاح'],
+            ]);
 
         $deleted = User::withTrashed()->find($moderator->id);
 
@@ -135,7 +138,7 @@ describe('deleted by an administrator', function () {
         googleTokenAs($moderator->email);
         $this->postJson('/api/v1/auth/google/token', ['access_token' => 'tok'])
             ->assertForbidden()
-            ->assertExactJson(['message' => 'تم حذف حسابك من قبل الإدارة.']);
+            ->assertExactJson(['message' => 'تم حذف حسابك من قبل الإدارة.', 'code' => 'forbidden']);
 
         expect(User::withTrashed()->find($moderator->id)->trashed())->toBeTrue()
             ->and($moderator->tokens()->count())->toBe(0);
@@ -149,9 +152,10 @@ describe('deleted by an administrator', function () {
         $this->actingAs($this->superadmin)
             ->postJson("/api/v1/admin/users/{$moderator->id}/restore")
             ->assertOk()
-            ->assertJsonPath('user.permissions', [])
-            ->assertJsonPath('user.effective_permissions', [])
-            ->assertJsonPath('user.deleted_at', null);
+            ->assertJsonPath('data.permissions', [])
+            ->assertJsonPath('data.effective_permissions', [])
+            ->assertJsonPath('data.deleted_at', null)
+            ->assertJsonMissingPath('user');
         app('auth')->forgetGuards();
 
         $this->withToken($oldToken)->getJson('/api/v1/user')->assertUnauthorized();
@@ -160,8 +164,8 @@ describe('deleted by an administrator', function () {
         googleTokenAs($moderator->email);
         $this->postJson('/api/v1/auth/google/token', ['access_token' => 'tok'])
             ->assertOk()
-            ->assertJsonPath('user.id', $moderator->id)
-            ->assertJsonPath('user.effective_permissions', []);
+            ->assertJsonPath('data.user.id', $moderator->id)
+            ->assertJsonPath('data.user.effective_permissions', []);
 
         expect($moderator->fresh()->deleted_by)->toBeNull();
     });
@@ -186,7 +190,7 @@ describe('deleted by its owner', function () {
         $user->createToken('second phone', ['mobile']);
         sessionRowFor($user);
 
-        $this->withToken($token)->deleteJson('/api/v1/account')->assertOk()->assertExactJson(['ok' => true]);
+        $this->withToken($token)->deleteJson('/api/v1/account')->assertNoContent();
         app('auth')->forgetGuards();
 
         $deleted = User::withTrashed()->find($user->id);
@@ -205,7 +209,7 @@ describe('deleted by its owner', function () {
         $user->update(['avatar_url' => "/storage/avatars/{$user->id}/a.webp"]);
         Storage::disk(config('filesystems.media_disk'))->put("avatars/{$user->id}/a.webp", 'x');
 
-        $this->actingAs($user)->deleteJson('/api/v1/account')->assertOk();
+        $this->actingAs($user)->deleteJson('/api/v1/account')->assertNoContent();
 
         expect(User::withTrashed()->find($user->id)->avatar_url)->toBeNull()
             ->and(Storage::disk(config('filesystems.media_disk'))->exists("avatars/{$user->id}/a.webp"))->toBeFalse();
@@ -218,7 +222,7 @@ describe('deleted by its owner', function () {
         QuranBookmark::create(['user_id' => $user->id, 'surah' => 2, 'ayah' => 255, 'page' => 42, 'juz' => 3]);
         Board::factory()->create(['user_id' => $user->id]);
 
-        $this->actingAs($user)->deleteJson('/api/v1/account')->assertOk();
+        $this->actingAs($user)->deleteJson('/api/v1/account')->assertNoContent();
         app('auth')->forgetGuards();
 
         $this->travel(AccountDeletion::GRACE_DAYS - 1)->days();
@@ -227,9 +231,9 @@ describe('deleted by its owner', function () {
         googleTokenAs($user->email);
         $this->postJson('/api/v1/auth/google/token', ['access_token' => 'tok'])
             ->assertOk()
-            ->assertJsonPath('user.id', $user->id)
-            ->assertJsonPath('user.name', $user->name)
-            ->assertJsonPath('user.settings.theme', 'dark');
+            ->assertJsonPath('data.user.id', $user->id)
+            ->assertJsonPath('data.user.name', $user->name)
+            ->assertJsonPath('data.user.settings.theme', 'dark');
 
         $restored = $user->fresh();
 
@@ -242,7 +246,7 @@ describe('deleted by its owner', function () {
 
     it('is reopened by the web sign-in too', function () {
         $user = googleUser();
-        $this->actingAs($user)->deleteJson('/api/v1/account')->assertOk();
+        $this->actingAs($user)->deleteJson('/api/v1/account')->assertNoContent();
         app('auth')->forgetGuards();
 
         // The delete request above left `sanctum` as the default guard.
@@ -256,21 +260,21 @@ describe('deleted by its owner', function () {
 
     it('stays closed when the account is banned', function () {
         $user = googleUser();
-        $this->actingAs($user)->deleteJson('/api/v1/account')->assertOk();
+        $this->actingAs($user)->deleteJson('/api/v1/account')->assertNoContent();
         app('auth')->forgetGuards();
         DB::table('users')->where('id', $user->id)->update(['is_banned' => true]);
 
         googleTokenAs($user->email);
         $this->postJson('/api/v1/auth/google/token', ['access_token' => 'tok'])
             ->assertForbidden()
-            ->assertExactJson(['message' => 'تم حظر حسابك.']);
+            ->assertExactJson(['message' => 'تم حظر حسابك.', 'code' => 'forbidden']);
 
         expect(User::withTrashed()->find($user->id)->trashed())->toBeTrue();
     });
 
     it('is not erased when it was restored after the purge loaded it', function () {
         $user = googleUser(['name' => 'Real Name']);
-        $this->actingAs($user)->deleteJson('/api/v1/account')->assertOk();
+        $this->actingAs($user)->deleteJson('/api/v1/account')->assertNoContent();
         $this->travel(AccountDeletion::GRACE_DAYS + 1)->days();
 
         $deletion = app(AccountDeletion::class);
@@ -299,7 +303,7 @@ describe('deleted by its owner', function () {
             'created_at' => now(), 'updated_at' => now(),
         ]);
 
-        $this->actingAs($user)->deleteJson('/api/v1/account')->assertOk();
+        $this->actingAs($user)->deleteJson('/api/v1/account')->assertNoContent();
         Storage::disk(config('filesystems.media_disk'))->put("avatars/{$user->id}/late.webp", 'x');
 
         $this->travel(AccountDeletion::GRACE_DAYS + 1)->days();
@@ -329,7 +333,7 @@ describe('deleted by its owner', function () {
 
     it('lists what a dry run would erase and changes nothing', function () {
         $user = googleUser(['name' => 'Real Name']);
-        $this->actingAs($user)->deleteJson('/api/v1/account')->assertOk();
+        $this->actingAs($user)->deleteJson('/api/v1/account')->assertNoContent();
         $this->travel(AccountDeletion::GRACE_DAYS + 1)->days();
 
         $this->artisan('accounts:purge-deleted --dry-run')
@@ -343,7 +347,7 @@ describe('deleted by its owner', function () {
 
     it('erases once: a second run finds nothing', function () {
         $user = googleUser();
-        $this->actingAs($user)->deleteJson('/api/v1/account')->assertOk();
+        $this->actingAs($user)->deleteJson('/api/v1/account')->assertNoContent();
         $this->travel(AccountDeletion::GRACE_DAYS + 1)->days();
 
         $this->artisan('accounts:purge-deleted')->assertSuccessful();
@@ -358,7 +362,7 @@ describe('deleted by its owner', function () {
     it('starts a new account when the owner signs in after the grace period', function () {
         $user = googleUser(['name' => 'Real Name']);
         $email = $user->email;
-        $this->actingAs($user)->deleteJson('/api/v1/account')->assertOk();
+        $this->actingAs($user)->deleteJson('/api/v1/account')->assertNoContent();
         app('auth')->forgetGuards();
 
         // Before the scheduled purge has run: the sign-in erases it itself.
@@ -367,8 +371,8 @@ describe('deleted by its owner', function () {
         googleTokenAs($email);
         $newId = $this->postJson('/api/v1/auth/google/token', ['access_token' => 'tok'])
             ->assertOk()
-            ->assertJsonPath('user.email', $email)
-            ->json('user.id');
+            ->assertJsonPath('data.user.email', $email)
+            ->json('data.user.id');
 
         expect($newId)->not->toBe($user->id)
             ->and(User::withTrashed()->find($user->id)->purged_at)->not->toBeNull()
@@ -377,7 +381,7 @@ describe('deleted by its owner', function () {
 
     it('cannot be restored once erased', function () {
         $user = googleUser();
-        $this->actingAs($user)->deleteJson('/api/v1/account')->assertOk();
+        $this->actingAs($user)->deleteJson('/api/v1/account')->assertNoContent();
         $this->travel(AccountDeletion::GRACE_DAYS + 1)->days();
         $this->artisan('accounts:purge-deleted')->assertSuccessful();
 
@@ -410,7 +414,7 @@ describe('deleted before the marker existed', function () {
         googleTokenAs($this->legacy->email);
         $this->postJson('/api/v1/auth/google/token', ['access_token' => 'tok'])
             ->assertOk()
-            ->assertJsonPath('user.id', $this->legacy->id);
+            ->assertJsonPath('data.user.id', $this->legacy->id);
 
         expect($this->legacy->fresh()->trashed())->toBeFalse();
     });
@@ -426,7 +430,7 @@ it('still refuses a banned account at both Google sign-ins', function () {
     googleTokenAs($banned->email);
     $this->postJson('/api/v1/auth/google/token', ['access_token' => 'tok'])
         ->assertForbidden()
-        ->assertExactJson(['message' => 'تم حظر حسابك.']);
+        ->assertExactJson(['message' => 'تم حظر حسابك.', 'code' => 'forbidden']);
 
     expect($banned->tokens()->count())->toBe(0);
 });

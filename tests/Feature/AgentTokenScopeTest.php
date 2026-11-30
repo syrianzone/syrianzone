@@ -52,5 +52,5 @@ test('a phone session token still authenticates on user endpoints', function () 
     $user = User::factory()->create();
     $token = $user->createToken('phone', ['mobile'])->plainTextToken;
 
-    $this->withToken($token)->getJson('/api/v1/user')->assertOk()->assertJsonPath('id', $user->id);
+    $this->withToken($token)->getJson('/api/v1/user')->assertOk()->assertJsonPath('data.id', $user->id);
 });

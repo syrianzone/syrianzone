@@ -157,8 +157,8 @@ export default function FakeNewsTestIndex({ initialStats = null }: FakeNewsTestP
       });
 
       recordFakeNewsAnswer(activeClaim.id, userAnswer)
-        .then((res) => {
-          if (res?.stats) setStats(res.stats);
+        .then((fresh) => {
+          if (fresh) setStats(fresh);
         })
         .catch(() => {
           /* non-blocking: anonymous stat submission failure should not interrupt gameplay */
@@ -194,8 +194,8 @@ export default function FakeNewsTestIndex({ initialStats = null }: FakeNewsTestP
       const finalScore = answers.filter((a) => a.correct).length;
       trackEvent('fakenews_run_milestone', { step: 'complete', score: finalScore });
       recordFakeNewsResult(finalScore)
-        .then((res) => {
-          if (res?.stats) setStats(res.stats);
+        .then((fresh) => {
+          if (fresh) setStats(fresh);
         })
         .catch(() => {
           /* non-blocking */

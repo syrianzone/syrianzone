@@ -30,7 +30,7 @@ it('returns an approved draft\'s route as data, without the old keys beside it',
     assertMatchesContract($res, 'POST', '/v1/admin/route-drafts/{id}/approve');
 });
 
-it('returns null data for a rejection and a delete', function (string $method, Closure $url, string $path, string $message) {
+it('returns null data for a rejection', function (string $method, Closure $url, string $path, string $message) {
     $route = transitRoute('r-1', 'homs');
     $draft = transitDraft('homs');
 
@@ -43,8 +43,16 @@ it('returns null data for a rejection and a delete', function (string $method, C
     assertMatchesContract($res, $method, $path);
 })->with([
     'reject' => ['POST', fn ($d) => "/api/v1/admin/route-drafts/{$d->id}/reject", '/v1/admin/route-drafts/{id}/reject', 'Draft rejected'],
-    'delete' => ['DELETE', fn ($d, $r) => "/api/v1/admin/routes/{$r->id}", '/v1/admin/routes/{id}', 'Route deleted'],
 ]);
+
+it('answers a route delete with no body', function () {
+    $route = transitRoute('r-1', 'homs');
+
+    $res = $this->actingAs($this->staff)->deleteJson("/api/v1/admin/routes/{$route->id}")->assertNoContent();
+
+    expect($res->getContent())->toBe('');
+    $this->assertDatabaseMissing('routes', ['id' => 'r-1']);
+});
 
 it('returns the written route as data for status changes and edits', function (string $method, string $url, array $body, string $path) {
     transitRoute('r-1', 'homs', ['status' => 'published']);

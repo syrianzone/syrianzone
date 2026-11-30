@@ -215,7 +215,7 @@ test('deleting a route is scoped by governorate', function () {
     $this->actingAs($user)->deleteJson('/api/v1/admin/routes/route-aleppo-1')->assertForbidden();
     $this->assertDatabaseHas('routes', ['id' => 'route-aleppo-1']);
 
-    $this->actingAs($user)->deleteJson('/api/v1/admin/routes/route-homs-1')->assertOk();
+    $this->actingAs($user)->deleteJson('/api/v1/admin/routes/route-homs-1')->assertNoContent();
     $this->assertDatabaseMissing('routes', ['id' => 'route-homs-1']);
     $this->assertDatabaseHas('transit_route_logs', [
         'route_id' => 'route-homs-1',

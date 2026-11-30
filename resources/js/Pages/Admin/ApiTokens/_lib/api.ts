@@ -1,4 +1,4 @@
-import { api as client, API_V1 } from '@/Lib/api';
+import { api as client, API_V1, type ApiEnvelope } from '@/Lib/api';
 
 /**
  * The agent-token endpoints the admin page calls: mint, single revoke, and the
@@ -8,16 +8,23 @@ import { api as client, API_V1 } from '@/Lib/api';
 
 const base = `${API_V1}/admin/api-tokens`;
 
+/** An answer on the wire: the result as `data`, the confirmation as `meta.message`. */
+type Confirmed<T> = ApiEnvelope<T, Record<string, never>, { message: string }>;
+
+const messageOf = (res: Confirmed<unknown>): string => res.meta?.message ?? '';
+
 export const apiTokensApi = {
-  issue(input: { user_id: number; name: string; ttl: string; permissions: string[] }): Promise<{ plain_text_token: string; message: string }> {
-    return client.post(base, input);
+  /** Mints a token; `plain_text_token` is shown once and cannot be read again. */
+  async issue(input: { user_id: number; name: string; ttl: string; permissions: string[] }): Promise<{ plain_text_token: string; message: string }> {
+    const res = await client.post<Confirmed<{ plain_text_token: string }>>(base, input);
+    return { plain_text_token: res.data.plain_text_token, message: messageOf(res) };
   },
 
-  revoke(id: number): Promise<{ message: string }> {
-    return client.delete(`${base}/${id}`);
+  async revoke(id: number): Promise<{ message: string }> {
+    return { message: messageOf(await client.delete<Confirmed<null>>(`${base}/${id}`)) };
   },
 
-  revokeAllForUser(userId: number): Promise<{ message: string }> {
-    return client.delete(`${API_V1}/admin/users/${userId}/api-tokens`);
+  async revokeAllForUser(userId: number): Promise<{ message: string }> {
+    return { message: messageOf(await client.delete<Confirmed<null>>(`${API_V1}/admin/users/${userId}/api-tokens`)) };
   },
 };

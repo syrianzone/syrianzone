@@ -47,12 +47,10 @@ export default function AssetManagerIndex() {
         setTotalSize(0);
         try {
             const res = await assetsApi.list({ refresh: refresh ? 1 : 0 });
-            if (res.success) {
-                setFiles(res.files);
-                setTotalSize(res.total_size);
-                setNextCursor(res.next_cursor ?? null);
-                setHasMore(res.has_more ?? false);
-            }
+            setFiles(res.files);
+            setTotalSize(res.total_size);
+            setNextCursor(res.next_cursor);
+            setHasMore(res.has_more);
         } catch (err) {
             notify.error(apiErrorMessage(err, 'تعذّر جلب ملفات التخزين'));
         } finally {
@@ -65,12 +63,10 @@ export default function AssetManagerIndex() {
         setLoadingMore(true);
         try {
             const res = await assetsApi.list({ cursor: nextCursor });
-            if (res.success) {
-                setFiles(prev => [...prev, ...res.files]);
-                setTotalSize(prev => prev + res.total_size);
-                setNextCursor(res.next_cursor ?? null);
-                setHasMore(res.has_more ?? false);
-            }
+            setFiles(prev => [...prev, ...res.files]);
+            setTotalSize(prev => prev + res.total_size);
+            setNextCursor(res.next_cursor);
+            setHasMore(res.has_more);
         } catch (err) {
             notify.error(apiErrorMessage(err, 'تعذّر تحميل مزيد من الملفات'));
         } finally {

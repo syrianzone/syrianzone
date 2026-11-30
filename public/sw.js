@@ -5,7 +5,7 @@
 // inside these constants so the test can read them.
 const CACHE_NAME = 'syrian-zone-cache-v4';
 // v6: drops cached bodies of the removed /api/* and /api/v1 alias paths.
-const RUNTIME_CACHE = 'syrian-zone-runtime-v6';
+const RUNTIME_CACHE = 'syrian-zone-runtime-v7';
 
 // Public pages precached so an offline visit still opens the shell.
 const PRECACHE_PAGES = [

@@ -1,4 +1,4 @@
-import { api, API_V1 } from '@/Lib/api';
+import { api, API_V1, type ApiEnvelope } from '@/Lib/api';
 
 const BASE = `${API_V1}/admin/users`;
 
@@ -39,41 +39,48 @@ export interface UpdateUserPayload {
     transit_scope: string[];
 }
 
+/** A user write, as the page reads it: the account and the server's confirmation. */
 export interface UserMutationResponse {
-    ok: boolean;
     user: AdminUserRecord;
     message?: string;
 }
 
 export interface DeleteUserResponse {
-    ok: boolean;
     message?: string;
 }
 
 export interface ToggleBanResponse {
-    ok: boolean;
     is_banned: boolean;
     message?: string;
 }
 
+/** A write's answer on the wire: the record as `data`, the confirmation as `meta.message`. */
+type Written<T> = ApiEnvelope<T, Record<string, never>, { message: string }>;
+
+const userWritten = (res: Written<AdminUserRecord>): UserMutationResponse => ({
+    user: res.data,
+    message: res.meta?.message,
+});
+
 export const usersAdminApi = {
-    create(payload: CreateUserPayload): Promise<UserMutationResponse> {
-        return api.post<UserMutationResponse>(BASE, payload);
+    async create(payload: CreateUserPayload): Promise<UserMutationResponse> {
+        return userWritten(await api.post<Written<AdminUserRecord>>(BASE, payload));
     },
 
-    update(id: number, payload: UpdateUserPayload): Promise<UserMutationResponse> {
-        return api.put<UserMutationResponse>(`${BASE}/${id}`, payload);
+    async update(id: number, payload: UpdateUserPayload): Promise<UserMutationResponse> {
+        return userWritten(await api.put<Written<AdminUserRecord>>(`${BASE}/${id}`, payload));
     },
 
-    remove(id: number): Promise<DeleteUserResponse> {
-        return api.delete<DeleteUserResponse>(`${BASE}/${id}`);
+    async remove(id: number): Promise<DeleteUserResponse> {
+        return { message: (await api.delete<Written<null>>(`${BASE}/${id}`)).meta?.message };
     },
 
-    restore(id: number): Promise<UserMutationResponse> {
-        return api.post<UserMutationResponse>(`${BASE}/${id}/restore`);
+    async restore(id: number): Promise<UserMutationResponse> {
+        return userWritten(await api.post<Written<AdminUserRecord>>(`${BASE}/${id}/restore`));
     },
 
-    setBanned(id: number, banned: boolean): Promise<ToggleBanResponse> {
-        return api.patch<ToggleBanResponse>(`${BASE}/${id}/ban`, { banned });
+    async setBanned(id: number, banned: boolean): Promise<ToggleBanResponse> {
+        const res = await api.patch<Written<{ id: number; is_banned: boolean }>>(`${BASE}/${id}/ban`, { banned });
+        return { is_banned: res.data.is_banned, message: res.meta?.message };
     },
 };

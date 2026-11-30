@@ -319,7 +319,7 @@ describe('Account', function () {
         $signedIn = $this->postJson('/api/v1/auth/google/token', ['id_token' => 'valid-id-token', 'device_name' => 'contract'])->assertOk();
         assertMatchesContract($signedIn, 'POST', '/v1/auth/google/token');
 
-        $token = $signedIn->json('token');
+        $token = $signedIn->json('data.token');
         $settings = [
             'theme' => 'dark', 'fontFamily' => 'system', 'showWeather' => true, 'customLat' => 33.51, 'muslimMethod' => 4,
             'prayerLog' => ['2026-11-29' => ['fajr' => true, 'dhuhr' => false]],

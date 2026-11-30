@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Exceptions\Users\UserModerationException;
 use App\Http\Controllers\Controller;
+use App\Http\Responses\Envelope;
 use App\Models\User;
 use App\Services\Users\UserAdminService;
 use App\Services\Users\UserRules;
@@ -78,11 +79,7 @@ class UsersAdminController extends Controller
 
         $user = $this->users->create($data, $wantsBanned, $request->user());
 
-        return response()->json([
-            'ok' => true,
-            'user' => $this->serializeUser($user),
-            'message' => 'تم إنشاء المستخدم بنجاح',
-        ], 201);
+        return $this->written($user, 'تم إنشاء المستخدم بنجاح', 201);
     }
 
     public function update(Request $request, int $id): JsonResponse
@@ -92,7 +89,6 @@ class UsersAdminController extends Controller
 
         if ($user->isSuperAdmin() && $data['role'] !== 'superadmin' && ! $this->users->hasOtherSuperAdmin($user)) {
             return response()->json([
-                'ok' => false,
                 'message' => 'لا يمكن تغيير دور آخر مدير عام في النظام',
             ], 422);
         }
@@ -106,11 +102,7 @@ class UsersAdminController extends Controller
 
         $updated = $this->users->update($user, $data, $hasBanChange, $targetBanned, $request->user());
 
-        return response()->json([
-            'ok' => true,
-            'user' => $this->serializeUser($updated),
-            'message' => 'تم تحديث بيانات المستخدم بنجاح',
-        ]);
+        return $this->written($updated, 'تم تحديث بيانات المستخدم بنجاح');
     }
 
     public function destroy(Request $request, int $id): JsonResponse
@@ -119,35 +111,46 @@ class UsersAdminController extends Controller
 
         if ($request->user()?->is($user)) {
             return response()->json([
-                'ok' => false,
                 'message' => 'لا يمكنك حذف حسابك الخاص',
             ], 422);
         }
 
         if ($user->isSuperAdmin() && ! $this->users->hasOtherSuperAdmin($user)) {
             return response()->json([
-                'ok' => false,
                 'message' => 'لا يمكن حذف آخر مدير عام في النظام',
             ], 422);
         }
 
         $this->users->delete($user);
 
-        return response()->json([
-            'ok' => true,
-            'message' => 'تم حذف المستخدم بنجاح',
-        ]);
+        $message = 'تم حذف المستخدم بنجاح';
+
+        return Envelope::make(
+            null,
+            meta: ['message' => $message],
+        );
     }
 
     public function restore(int $id): JsonResponse
     {
         $user = $this->users->restore($this->users->findTrashedOrFail($id));
 
-        return response()->json([
-            'ok' => true,
-            'user' => $this->serializeUser($user),
-            'message' => 'تم استعادة المستخدم بنجاح',
-        ]);
+        return $this->written($user, 'تم استعادة المستخدم بنجاح');
+    }
+
+    /**
+     * A write's answer: the account as `data`, the confirmation as
+     * `meta.message`.
+     */
+    private function written(User $user, string $message, int $status = 200): JsonResponse
+    {
+        $account = $this->users->present($user);
+
+        return Envelope::make(
+            $account,
+            $status,
+            meta: ['message' => $message],
+        );
     }
 
     /**
@@ -155,24 +158,6 @@ class UsersAdminController extends Controller
      */
     private function serializeUser(User $user): array
     {
-        $scopes = is_array($user->permission_scopes) ? $user->permission_scopes : [];
-        $transitScope = is_array($scopes['transit'] ?? null)
-            ? array_values(array_filter($scopes['transit'], fn ($city): bool => is_string($city) && $city !== ''))
-            : [];
-
-        return [
-            'id' => $user->id,
-            'name' => $user->name,
-            'email' => $user->email,
-            'role' => $user->role,
-            'is_banned' => (bool) $user->is_banned,
-            'avatar_url' => $user->avatar_url,
-            'permissions' => is_array($user->permissions) ? array_values($user->permissions) : [],
-            'effective_permissions' => $user->effectivePermissions(),
-            'permission_scopes' => $user->permission_scopes,
-            'transit_scope' => $transitScope,
-            'created_at' => $user->created_at?->toIso8601String(),
-            'deleted_at' => $user->deleted_at?->toIso8601String(),
-        ];
+        return $this->users->present($user);
     }
 }

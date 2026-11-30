@@ -11,6 +11,7 @@ use App\Models\PromiseSpeaker;
 use App\Models\RouteDraft;
 use App\Models\User;
 use App\Services\Directories\DirectorySuggestionService;
+use App\Support\JsonMap;
 
 /**
  * Superadmin overview of every incoming community suggestion, submission,
@@ -172,12 +173,7 @@ final class IncomingSuggestionsOverviewService
      * Full cross-section overview: per-section pending summaries + unified
      * newest-first feed of incoming items.
      *
-     * @return array{
-     *   total_pending: int,
-     *   sections: array<int, array<string, mixed>>,
-     *   items: array<int, array<string, mixed>>,
-     *   generated_at: string
-     * }
+     * @return array{total_pending: int, sections: list<array{id: string, label: string, admin_url: string, pending_count: int, breakdown: list<array{label: string, count: int}>}>, items: list<array{uid: string, section: string, item_type: string, record_id: int|string, title: string, subtitle: string|null, details: string|null, payload: array<string, string|int|bool>, source_url: string|null, submitter_name: string, created_at: string|null, section_admin_url: string, item_admin_url: string|null, action_meta: array<string, string|int|bool|null>}>, generated_at: string}
      */
     public function overview(int $perQueueLimit = 60): array
     {
@@ -188,12 +184,7 @@ final class IncomingSuggestionsOverviewService
      * Cross-section overview filtered to the sections (and transit cities) the
      * user is allowed to moderate.
      *
-     * @return array{
-     *   total_pending: int,
-     *   sections: array<int, array<string, mixed>>,
-     *   items: array<int, array<string, mixed>>,
-     *   generated_at: string
-     * }
+     * @return array{total_pending: int, sections: list<array{id: string, label: string, admin_url: string, pending_count: int, breakdown: list<array{label: string, count: int}>}>, items: list<array{uid: string, section: string, item_type: string, record_id: int|string, title: string, subtitle: string|null, details: string|null, payload: array<string, string|int|bool>, source_url: string|null, submitter_name: string, created_at: string|null, section_admin_url: string, item_admin_url: string|null, action_meta: array<string, string|int|bool|null>}>, generated_at: string}
      */
     public function overviewFor(User $user, int $perQueueLimit = 60): array
     {
@@ -206,12 +197,7 @@ final class IncomingSuggestionsOverviewService
     /**
      * @param  list<string>  $allowedSections
      * @param  list<string>|null  $allowedTransitCities
-     * @return array{
-     *   total_pending: int,
-     *   sections: array<int, array<string, mixed>>,
-     *   items: array<int, array<string, mixed>>,
-     *   generated_at: string
-     * }
+     * @return array{total_pending: int, sections: list<array{id: string, label: string, admin_url: string, pending_count: int, breakdown: list<array{label: string, count: int}>}>, items: list<array{uid: string, section: string, item_type: string, record_id: int|string, title: string, subtitle: string|null, details: string|null, payload: array<string, string|int|bool>, source_url: string|null, submitter_name: string, created_at: string|null, section_admin_url: string, item_admin_url: string|null, action_meta: array<string, string|int|bool|null>}>, generated_at: string}
      */
     private function buildOverview(array $allowedSections, ?array $allowedTransitCities, int $perQueueLimit): array
     {
@@ -546,6 +532,14 @@ final class IncomingSuggestionsOverviewService
 
         $orderedSections = array_values($sectionSummaries);
         $totalPending = array_sum(array_column($orderedSections, 'pending_count'));
+
+        // `payload` and `action_meta` are keyed maps that can be empty: sent as
+        // `{}` then, never `[]`, so a client reads one type.
+        $items = array_map(static fn (array $item): array => [
+            ...$item,
+            'payload' => JsonMap::of((array) $item['payload']),
+            'action_meta' => JsonMap::of($item['action_meta']),
+        ], $items);
 
         return [
             'total_pending' => $totalPending,

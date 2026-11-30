@@ -43,22 +43,14 @@ it('keeps /api routes out of the web middleware group', function () {
 });
 
 it('serves every API route once, named, under /api/v1', function () {
-    // Phase 3: one path per endpoint. An alias (a second URL or a second verb
-    // for the same action) is unnamed by convention, so an unnamed route is
-    // one; so is anything under /api outside /api/v1. The Prometheus scrape
-    // path is the one exception: the scraper is configured outside this repo.
-    $allowed = ['metrics.scrape'];
+    // One path per endpoint. An alias (a second URL or a second verb for the
+    // same action) is unnamed by convention, so an unnamed route is one; so
+    // is anything under /api outside /api/v1. No exceptions.
     $current = [];
 
     foreach (Route::getRoutes() as $route) {
         $uri = $route->uri();
-        if (! str_starts_with($uri, 'api/') || in_array($route->getName(), $allowed, true)) {
-            continue;
-        }
-
-        // The previous web release's paths, kept one release behind
-        // PreviousClientRoute (routes/api-previous-client.php).
-        if (in_array('previous_client', $route->gatherMiddleware(), true)) {
+        if (! str_starts_with($uri, 'api/')) {
             continue;
         }
 
@@ -351,7 +343,14 @@ function hasUntypedSchema(mixed $schema, array $spec, array &$seen = []): bool
         }
         $seen[$schema['$ref']] = true;
 
-        return hasUntypedSchema(contractResolve($schema), $spec, $seen);
+        // Resolved in the spec that was passed in, not the committed one.
+        $target = array_reduce(
+            explode('/', substr($schema['$ref'], 2)),
+            fn (mixed $at, string $key) => is_array($at) ? ($at[$key] ?? null) : null,
+            $spec,
+        );
+
+        return hasUntypedSchema($target, $spec, $seen);
     }
 
     foreach (['anyOf', 'oneOf', 'allOf'] as $keyword) {
@@ -452,15 +451,17 @@ it('finds every way a schema can be untyped', function (array $schema, bool $unt
 ]);
 
 it('follows $ref into the shared component schemas', function () {
-    $refs = collect(contractSpec()['components']['schemas'] ?? [])->keys()
-        ->filter(fn (string $name) => hasUntypedSchema(contractSpec()['components']['schemas'][$name], contractSpec()));
-
     // A component with an untyped part makes any response that points at it untyped.
-    $name = $refs->first();
-    expect($name)->not->toBeNull();
+    $spec = ['components' => ['schemas' => [
+        'Loose' => ['type' => 'object', 'properties' => ['settings' => ['type' => 'object']]],
+        'Typed' => ['type' => 'object', 'properties' => ['id' => ['type' => 'integer']]],
+    ]]];
 
     $seen = [];
-    expect(hasUntypedSchema(['$ref' => "#/components/schemas/{$name}"], contractSpec(), $seen))->toBeTrue();
+    expect(hasUntypedSchema(['$ref' => '#/components/schemas/Loose'], $spec, $seen))->toBeTrue();
+
+    $seen = [];
+    expect(hasUntypedSchema(['$ref' => '#/components/schemas/Typed'], $spec, $seen))->toBeFalse();
 });
 
 it('documents a type for every public response', function () {

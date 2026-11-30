@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\DB;
 /**
  * The public city list: one query and one cache owner.
  *
- * `/transit` and `GET /api/v1/cities` used to build the same rows twice, in two
+ * `/transit` and `GET /api/v1/transit/cities` used to build the same rows twice, in two
  * copies of the same query that disagreed on null handling. The API's version
  * adds the governorate icon; everything else is this file.
  */

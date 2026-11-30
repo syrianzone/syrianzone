@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Responses\Envelope;
 use App\Services\Account\AccountRules;
 use App\Support\UserSettings;
 use Illuminate\Http\JsonResponse;
@@ -24,7 +25,7 @@ class UserSettingsController extends Controller
     {
         $user = $request->user();
         if (! $user) {
-            return response()->json(['message' => 'Unauthenticated.', 'error' => 'Unauthenticated'], 401);
+            return response()->json(['message' => 'Unauthenticated.'], 401);
         }
 
         $validated = $request->validate(AccountRules::settings($user));
@@ -34,6 +35,8 @@ class UserSettingsController extends Controller
         $user->settings = array_merge($user->settings ?? [], $newSettings);
         $user->save();
 
-        return response()->json(['status' => 'ok', 'settings' => $user->toAuthPayload()['settings']]);
+        $settings = $user->toAuthPayload()['settings'];
+
+        return Envelope::make($settings);
     }
 }

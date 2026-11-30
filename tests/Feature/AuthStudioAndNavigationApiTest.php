@@ -49,13 +49,17 @@ test('POST /api/v1/auth/google/token exchanges a valid Google id_token or access
         'device_name' => 'Flutter iOS',
     ])->assertOk();
 
-    $token1 = $idTokenResp->json('token');
+    $token1 = $idTokenResp->json('data.token');
     expect($token1)->toBeString()->not->toBeEmpty()
-        ->and($idTokenResp->json('token_type'))->toBe('Bearer')
-        ->and($idTokenResp->json('user.id'))->toBe($existingWebUser->id)
-        ->and($idTokenResp->json('user.email'))->toBe('shared@syrian.zone')
+        ->and($idTokenResp->json('data.token_type'))->toBe('Bearer')
+        ->and($idTokenResp->json('data.user.id'))->toBe($existingWebUser->id)
+        ->and($idTokenResp->json('data.user.email'))->toBe('shared@syrian.zone')
         // Custom R2 avatar is preserved rather than overwritten by Google picture
-        ->and($idTokenResp->json('user.avatar_url'))->toBe('https://cdn.syrian.zone/avatars/1/custom.webp')
+        ->and($idTokenResp->json('data.user.avatar_url'))->toBe('https://cdn.syrian.zone/avatars/1/custom.webp')
+        ->and($idTokenResp->json())->not->toHaveKey('token')
+        ->and($idTokenResp->json())->not->toHaveKey('token_type')
+        ->and($idTokenResp->json())->not->toHaveKey('user')
+        ->and($idTokenResp->json())->not->toHaveKey('expires_at')
         ->and(User::count())->toBe(1);
 
     // 2. Exchange via access_token on alias /api/v1/auth/google
@@ -64,16 +68,18 @@ test('POST /api/v1/auth/google/token exchanges a valid Google id_token or access
         'device_name' => 'Flutter Android',
     ])->assertOk();
 
-    $token2 = $accessTokenResp->json('token');
+    $token2 = $accessTokenResp->json('data.token');
     expect($token2)->toBeString()->not->toBeEmpty()
-        ->and($accessTokenResp->json('user.id'))->toBe($existingWebUser->id)
+        ->and($accessTokenResp->json('data.user.id'))->toBe($existingWebUser->id)
         ->and(User::count())->toBe(1);
 
     // 3. Authenticate with Bearer token against /api/v1/user
     $this->withHeader('Authorization', 'Bearer '.$token1)
         ->getJson('/api/v1/user')
         ->assertOk()
-        ->assertJsonPath('id', $existingWebUser->id);
+        ->assertJsonPath('data.id', $existingWebUser->id)
+        ->assertJsonMissingPath('id')
+        ->assertJsonMissingPath('email');
 
     // 4. Mobile token has ['mobile'] ability, so it cannot be used as an MCP agent token
     $this->withHeader('Authorization', 'Bearer '.$token1)
@@ -84,7 +90,9 @@ test('POST /api/v1/auth/google/token exchanges a valid Google id_token or access
     $this->withHeader('Authorization', 'Bearer '.$token1)
         ->postJson('/api/v1/auth/logout')
         ->assertOk()
-        ->assertJsonPath('ok', true);
+        ->assertJsonPath('data', null)
+        ->assertJsonMissingPath('ok')
+        ->assertJsonMissingPath('message');
 
     expect($existingWebUser->tokens()->count())->toBe(1);
 
@@ -92,7 +100,10 @@ test('POST /api/v1/auth/google/token exchanges a valid Google id_token or access
     $this->withHeader('Authorization', 'Bearer '.$token2)
         ->postJson('/api/v1/auth/logout-devices')
         ->assertOk()
-        ->assertJsonPath('ok', true);
+        ->assertJsonPath('data', null)
+        ->assertJsonPath('meta.revoked_count', 1)
+        ->assertJsonMissingPath('ok')
+        ->assertJsonMissingPath('revoked_count');
 
     expect($existingWebUser->tokens()->count())->toBe(0);
 });
@@ -201,14 +212,6 @@ test('GET /api/v1/transit/studio/routes lists authenticated user drafts and stud
         ->and($listResp->json('data.0.route_id'))->toBe($liveRoute->id)
         ->and($listResp->json('data.0.city.id'))->toBe('damascus')
         ->and($listResp->json('data.0.linked_route.id'))->toBe($liveRoute->id);
-
-    // Legacy alias /api/v1/studio/routes returns identical payload
-    $legacyListResp = $this->withHeader('Authorization', 'Bearer '.$mobileToken)
-        ->getJson('/api/v1/transit/studio/routes')
-        ->assertOk();
-
-    expect($legacyListResp->json('data'))->toHaveCount(1)
-        ->and($legacyListResp->json('data.0.id'))->toBe($draftId);
 });
 
 test('GET /api/v1/navigation and superadmin PUT /api/v1/admin/navigation manage the single-source-of-truth navigation catalog', function () {
@@ -216,7 +219,7 @@ test('GET /api/v1/navigation and superadmin PUT /api/v1/admin/navigation manage 
     $publicResp = $this->getJson('/api/v1/navigation')
         ->assertOk();
 
-    $items = $publicResp->json('items');
+    $items = $publicResp->json('data.items');
     $defaultTotalCount = count($items);
     expect($items)->toBeArray()->not->toBeEmpty();
 
@@ -284,7 +287,7 @@ test('GET /api/v1/navigation and superadmin PUT /api/v1/admin/navigation manage 
         ->assertOk();
 
     // 4. Public GET /api/v1/navigation excludes enabled=false by default (compass is hidden)
-    $filteredPublic = $this->getJson('/api/v1/navigation')->assertOk()->json('items');
+    $filteredPublic = $this->getJson('/api/v1/navigation')->assertOk()->json('data.items');
     expect($filteredPublic)->toHaveCount($defaultTotalCount - 1)
         ->and($filteredPublic[0]['id'])->toBe('transit')
         ->and($filteredPublic[0]['title'])->toBe('ترانزيت سوريا')
@@ -293,7 +296,7 @@ test('GET /api/v1/navigation and superadmin PUT /api/v1/admin/navigation manage 
         ->and(collect($filteredPublic)->firstWhere('id', 'compass'))->toBeNull();
 
     // 5. ?include_disabled=1 returns all items including hidden ones
-    $allPublic = $this->getJson('/api/v1/navigation?include_disabled=1')->assertOk()->json('items');
+    $allPublic = $this->getJson('/api/v1/navigation?include_disabled=1')->assertOk()->json('data.items');
     expect($allPublic)->toHaveCount($defaultTotalCount)
         ->and(collect($allPublic)->firstWhere('id', 'compass')['enabled'])->toBeFalse();
 
@@ -302,7 +305,7 @@ test('GET /api/v1/navigation and superadmin PUT /api/v1/admin/navigation manage 
         ->putJson('/api/v1/admin/navigation', ['items' => []])
         ->assertOk();
 
-    expect($this->getJson('/api/v1/navigation')->json('items'))->toHaveCount($defaultTotalCount);
+    expect($this->getJson('/api/v1/navigation')->json('data.items'))->toHaveCount($defaultTotalCount);
 });
 
 test('user-facing /api/v1/* write routes live in api group without unconditional web CSRF and accept Bearer tokens', function () {
@@ -361,11 +364,11 @@ test('user-facing /api/v1/* write routes live in api group without unconditional
     $this->withHeader('Authorization', 'Bearer '.$token)
         ->patchJson('/api/v1/user/settings', ['settings' => ['theme' => 'dark']])
         ->assertOk()
-        ->assertJsonPath('settings.theme', 'dark');
+        ->assertJsonPath('data.theme', 'dark');
 
     // POST /api/v1/quran-bookmarks with Bearer token
     $this->withHeader('Authorization', 'Bearer '.$token)
         ->postJson('/api/v1/quran-bookmarks', ['surah' => 1, 'ayah' => 1, 'page' => 1, 'juz' => 1])
-        ->assertOk()
-        ->assertJsonPath('saved', true);
+        ->assertCreated()
+        ->assertJsonPath('data.surah', 1);
 });

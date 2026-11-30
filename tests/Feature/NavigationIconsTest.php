@@ -60,7 +60,7 @@ test('exported module icons exist as valid standalone light and dark SVGs withou
 
 test('GET /api/v1/navigation populates absolute iconUrl and iconUrlDark for every item and subCategory', function () {
     $response = $this->getJson('/api/v1/navigation')->assertOk();
-    $items = collect($response->json('items'));
+    $items = collect($response->json('data.items'));
 
     expect($items)->not->toBeEmpty();
 

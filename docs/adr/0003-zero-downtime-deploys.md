@@ -106,6 +106,16 @@ to the two-colour block; the old container stopped and removed; a test deploy
 switched to green; then `a26b0b26` deployed through GitHub Actions to blue.
 An external probe hit the site twice a second throughout; no request failed.
 
+2026-11-30: the previous-release window used during the API platform work
+([api-platform-plan.md](../architecture/api-platform-plan.md)) closed in this
+release. While endpoints moved to one `/api/v1` path each and to the
+`{data, meta}` envelope, the paths the previous web release called
+(`routes/api-previous-client.php` and the `previous_client` routes, marked
+with a `Deprecation` header) and each response's old top-level keys were kept
+for one release. Both are now removed: an old path answers `404` or `405` and
+a response carries only the envelope. The rule above is unchanged for future
+changes: expand first, contract in a later release.
+
 ## More information
 
 Operations (manual deploy, rollback, running artisan, troubleshooting):

@@ -147,7 +147,7 @@ test('voting is rate limited', function () {
         $response = $this->postJson('/api/v1/polls/test/ballots', $payload);
     }
 
-    $response->assertStatus(429)->assertJsonPath('error', 'لقد وصلت إلى حد التصويت المسموح. يرجى المحاولة بعد قليل.');
+    $response->assertStatus(429)->assertJsonPath('message', 'لقد وصلت إلى حد التصويت المسموح. يرجى المحاولة بعد قليل.')->assertJsonMissingPath('error');
 });
 
 test('a ballot names its poll in the path, and the legacy poll routes are gone', function () {

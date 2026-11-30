@@ -4,7 +4,6 @@ use App\Exceptions\DomainActionException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
-use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -33,6 +32,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->prepend(\App\Http\Middleware\RedirectTrailingSlash::class);
         $middleware->append(\App\Http\Middleware\NoindexApiResponses::class);
         $middleware->append(\App\Http\Middleware\NoCookiesOnPublicCache::class);
+        $middleware->append(\App\Http\Middleware\ApiErrorShape::class);
         
         // Order is significant: SecurityHeaders generates the CSP nonce that
         // the Inertia root view stamps onto its script tags, so it has to run
@@ -109,7 +109,6 @@ return Application::configure(basePath: dirname(__DIR__))
             // Session-or-bearer mounts: resolves a Sanctum token where the route
             // does not require auth:sanctum, so the action reads $request->user().
             'api_user'        => \App\Http\Middleware\ResolveApiUser::class,
-            'previous_client' => \App\Http\Middleware\PreviousClientRoute::class,
         ]);
         $middleware->statefulApi();
         $middleware->validateCsrfTokens(except: [
@@ -121,15 +120,20 @@ return Application::configure(basePath: dirname(__DIR__))
             // without a UX review — it would block legitimate guest voting.
             'api/v1/transit/studio/routes',
             'api/v1/auth/google/token',
-            // The previous release's paths (PreviousClientRoute), until it is gone.
-            'api/v1/studio/routes',
-            'guesswho/broadcasting/auth',
             // Echo's presence-channel auth sends only its session header.
             'api/v1/guesswho/broadcasting/auth',
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {
         \Sentry\Laravel\Integration::handles($exceptions);
+
+        // An /api path answers JSON whatever `Accept` says: a client that
+        // forgot the header gets a 401 or a 422 it can read, never a redirect
+        // to an HTML page. An Inertia visit keeps its redirect-with-errors.
+        $exceptions->shouldRenderJsonWhen(
+            fn (Request $request, \Throwable $e): bool => $request->expectsJson()
+                || ($request->is('api', 'api/*') && ! $request->headers->has('X-Inertia'))
+        );
 
         $exceptions->dontReport([
             DomainActionException::class,
@@ -146,21 +150,6 @@ return Application::configure(basePath: dirname(__DIR__))
         });
 
         $exceptions->respond(function (Response $response, \Throwable $exception, Request $request) {
-            if (
-                $response instanceof JsonResponse
-                && $response->getStatusCode() >= 400
-            ) {
-                $data = $response->getData(true);
-                if (
-                    is_array($data)
-                    && ! isset($data['message'])
-                    && isset($data['error'])
-                    && is_string($data['error'])
-                ) {
-                    $response->setData(['message' => $data['error']] + $data);
-                }
-            }
-
             if (\App\Support\Errors\NotFoundPage::replaces($request, $response)) {
                 return \App\Support\Errors\NotFoundPage::render($request);
             }

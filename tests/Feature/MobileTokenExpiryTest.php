@@ -50,10 +50,10 @@ test('the Google token exchange mints a mobile token that expires after the conf
 
     $response = $this->postJson('/api/v1/auth/google/token', ['access_token' => 'tok', 'device_name' => 'iPhone'])
         ->assertOk()
-        ->assertJsonPath('token_type', 'Bearer')
-        ->assertJsonPath('expires_at', '2026-12-31T10:00:00+00:00');
+        ->assertJsonPath('data.token_type', 'Bearer')
+        ->assertJsonPath('data.expires_at', '2026-12-31T10:00:00+00:00');
 
-    $token = PersonalAccessToken::findToken($response->json('token'));
+    $token = PersonalAccessToken::findToken($response->json('data.token'));
 
     expect($token->name)->toBe('iPhone')
         ->and($token->abilities)->toBe([TokenAbilities::MOBILE])
@@ -81,11 +81,13 @@ test('refresh rotates the token and extends its expiry', function () {
     $response = $this->withToken($old)
         ->postJson('/api/v1/auth/token/refresh')
         ->assertOk()
-        ->assertJsonPath('token_type', 'Bearer')
-        ->assertJsonPath('expires_at', Date::now()->addDays(90)->toIso8601String())
-        ->assertJsonPath('user.id', $user->id);
+        ->assertJsonPath('data.token_type', 'Bearer')
+        ->assertJsonPath('data.expires_at', Date::now()->addDays(90)->toIso8601String())
+        ->assertJsonPath('data.user.id', $user->id)
+        ->assertJsonMissingPath('token_type')
+        ->assertJsonMissingPath('user');
 
-    $new = $response->json('token');
+    $new = $response->json('data.token');
     expect($new)->not->toBe($old)
         ->and(PersonalAccessToken::findToken($old))->toBeNull()
         ->and(PersonalAccessToken::findToken($new)->name)->toBe('Phone')
@@ -95,7 +97,7 @@ test('refresh rotates the token and extends its expiry', function () {
     $this->withToken($old)->getJson('/api/v1/user')->assertUnauthorized();
 
     freshRequest();
-    $this->withToken($new)->getJson('/api/v1/user')->assertOk()->assertJsonPath('id', $user->id);
+    $this->withToken($new)->getJson('/api/v1/user')->assertOk()->assertJsonPath('data.id', $user->id);
 });
 
 test('overlapping refreshes of one token mint only one replacement', function () {

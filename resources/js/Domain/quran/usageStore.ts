@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef } from 'react';
 import { usePage } from '@inertiajs/react';
 import { create } from 'zustand';
-import { api } from '@/Lib/api';
+import { api, type ApiEnvelope } from '@/Lib/api';
 import { useQuranPlayer } from './quranPlayer';
 import { hasPlayback } from './miniPlayerRules';
 import {
@@ -103,8 +103,7 @@ export function useUsageTracker(): void {
     pushing.current = true;
     persistUsage();
     try {
-      const res = await api.post<{ totals?: { bytes: number; seconds: number } }>('/api/v1/user/radio-usage', pending);
-      const totals = res.totals;
+      const totals = (await api.post<ApiEnvelope<{ bytes: number; seconds: number }>>('/api/v1/user/radio-usage', pending)).data;
       if (totals) {
         useUsageStore.setState({
           account: { bytes: Number(totals.bytes) || 0, seconds: Number(totals.seconds) || 0 },

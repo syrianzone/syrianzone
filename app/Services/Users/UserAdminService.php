@@ -6,6 +6,7 @@ use App\Exceptions\Users\AccountSignInException;
 use App\Models\City;
 use App\Models\User;
 use App\Services\Account\AccountDeletion;
+use App\Support\JsonMap;
 use App\Support\Permissions\PermissionCatalogue;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
@@ -317,5 +318,36 @@ class UserAdminService
         }
 
         return $existingScopes === [] ? null : $existingScopes;
+    }
+
+    /**
+     * An account as the users page lists it and as its writes answer.
+     * `permission_scopes` is the stored per-module scope (null when none);
+     * `transit_scope` is its transit part, as governorate ids.
+     *
+     * @return array{id: int, name: string, email: string, role: string, is_banned: bool, avatar_url: string|null, permissions: list<string>, effective_permissions: list<string>, permission_scopes: array<string, list<string>>|null, transit_scope: list<string>, created_at: string|null, deleted_at: string|null}
+     */
+    public function present(User $user): array
+    {
+        $scopes = is_array($user->permission_scopes) ? $user->permission_scopes : [];
+        $transitScope = is_array($scopes['transit'] ?? null)
+            ? array_values(array_filter($scopes['transit'], fn ($city): bool => is_string($city) && $city !== ''))
+            : [];
+
+        return [
+            'id' => $user->id,
+            'name' => $user->name,
+            'email' => $user->email,
+            'role' => $user->role,
+            'is_banned' => (bool) $user->is_banned,
+            'avatar_url' => $user->avatar_url,
+            'permissions' => is_array($user->permissions) ? array_values($user->permissions) : [],
+            'effective_permissions' => $user->effectivePermissions(),
+            // A keyed map: `{}` when it is stored empty, never `[]`.
+            'permission_scopes' => is_array($user->permission_scopes) ? JsonMap::of($user->permission_scopes) : null,
+            'transit_scope' => $transitScope,
+            'created_at' => $user->created_at?->toIso8601String(),
+            'deleted_at' => $user->deleted_at?->toIso8601String(),
+        ];
     }
 }

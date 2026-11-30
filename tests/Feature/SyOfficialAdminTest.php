@@ -66,7 +66,7 @@ it('still rejects a duplicate id through the unique validation rule', function (
             'label_ar' => 'x',
             'label_en' => 'x',
         ])
-        ->assertSessionHasErrors('id');
+        ->assertJsonValidationErrors('id');
 });
 
 it('answers 404 when updating a category that does not exist', function () {
@@ -92,7 +92,7 @@ it('answers 404 when creating an entity under a missing category', function () {
             'name' => 'Orphan',
             'name_ar' => 'يتيم',
         ])
-        ->assertSessionHasErrors('category_id');
+        ->assertJsonValidationErrors('category_id');
 });
 
 it('creates an entity and defaults its image to the placeholder', function () {

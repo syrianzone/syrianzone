@@ -19,7 +19,7 @@ test('user settings accept the sync keys', function () {
     'quranLastPage' => 42,
     'quranPageAt' => 1789000000,
     'quranReciterId' => 'husary',
-  ]])->assertOk()->assertJsonPath('settings.governorate', 'aleppo');
+  ]])->assertOk()->assertJsonPath('data.governorate', 'aleppo');
 
   expect($user->fresh()->settings['prayerLog'])->toBe(['2026-09-10' => ['Fajr' => true, 'Isha' => false]])
     ->and($user->fresh()->settings['quranPageAt'])->toBe(1789000000);
@@ -75,7 +75,7 @@ test('every key of the AccountSettingsPatch contract is persisted', function () 
 
   foreach ($patch as $key => $value) {
     // toEqual: validation reorders the keys inside customLinks, not the values.
-    expect($response->json("settings.{$key}"))->toEqual($value)
+    expect($response->json("data.{$key}"))->toEqual($value)
       ->and($stored[$key] ?? null)->toEqual($value);
   }
 });
@@ -95,7 +95,7 @@ test('the six vestigial preference keys are no longer part of the contract', fun
   ]])->assertOk();
 
   foreach (['clockFormat', 'showClock', 'searchEngine', 'customSearchUrl', 'showSearch', 'language'] as $key) {
-    $response->assertJsonMissingPath("settings.{$key}");
+    $response->assertJsonMissingPath("data.{$key}");
     expect($user->fresh()->settings)->not->toHaveKey($key);
   }
 });
@@ -107,7 +107,9 @@ test('a bearer token is enough on the legacy session-or-token mount', function (
   $this->withHeader('Authorization', 'Bearer '.$token)
     ->patchJson('/api/v1/user/settings', ['settings' => ['governorate' => 'hama']])
     ->assertOk()
-    ->assertJsonPath('settings.governorate', 'hama');
+    ->assertJsonPath('data.governorate', 'hama')
+    ->assertJsonMissingPath('status')
+    ->assertJsonMissingPath('settings');
 });
 
 test('user settings reject oversized or invalid sync payloads', function () {

@@ -1,27 +1,16 @@
-import { api, API_V1 } from '@/Lib/api';
+import { api, API_V1, type ApiEnvelope } from '@/Lib/api';
 import type { FakeNewsStats } from './types';
 
-export interface FakeNewsMutationResponse {
-  ok: boolean;
-  stats: FakeNewsStats;
+export async function fetchFakeNewsStats(signal?: AbortSignal): Promise<FakeNewsStats> {
+  return (await api.get<ApiEnvelope<FakeNewsStats>>(`${API_V1}/fakenews/stats`, { signal })).data;
 }
 
-export function fetchFakeNewsStats(signal?: AbortSignal): Promise<FakeNewsStats> {
-  return api.get<FakeNewsStats>(`${API_V1}/fakenews/stats`, { signal });
+/** Counts one answer; resolves with the refreshed counters. */
+export async function recordFakeNewsAnswer(claimId: string, answer: boolean): Promise<FakeNewsStats> {
+  return (await api.post<ApiEnvelope<FakeNewsStats>>(`${API_V1}/fakenews/answer`, { claim_id: claimId, answer })).data;
 }
 
-export function recordFakeNewsAnswer(
-  claimId: string,
-  answer: boolean,
-): Promise<FakeNewsMutationResponse> {
-  return api.post<FakeNewsMutationResponse>(`${API_V1}/fakenews/answer`, {
-    claim_id: claimId,
-    answer,
-  });
-}
-
-export function recordFakeNewsResult(score: number): Promise<FakeNewsMutationResponse> {
-  return api.post<FakeNewsMutationResponse>(`${API_V1}/fakenews/result`, {
-    score,
-  });
+/** Counts one finished round; resolves with the refreshed counters. */
+export async function recordFakeNewsResult(score: number): Promise<FakeNewsStats> {
+  return (await api.post<ApiEnvelope<FakeNewsStats>>(`${API_V1}/fakenews/result`, { score })).data;
 }

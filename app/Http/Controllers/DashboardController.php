@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Responses\Envelope;
 use App\Models\User;
 use App\Services\Account\AccountDeletion;
 use App\Services\Account\AccountHub;
@@ -78,11 +79,13 @@ class DashboardController extends Controller
         // gets the saved account. Only a plain browser form post is sent back:
         // a redirect would turn the web app's PATCH into PATCH /dashboard.
         if ($request->bearerToken() !== null || $request->expectsJson()) {
-            return response()->json([
-                'ok' => true,
-                'message' => 'تم تحديث الحساب بنجاح',
-                'user' => $user->fresh()?->toAuthPayload(),
-            ]);
+            $payload = $user->refresh()->toAuthPayload();
+            $message = 'تم تحديث الحساب بنجاح';
+
+            return Envelope::make(
+                $payload,
+                meta: ['message' => $message],
+            );
         }
 
         return back()->with('success', 'تم تحديث الحساب بنجاح');
@@ -102,7 +105,7 @@ class DashboardController extends Controller
             return response()->json(['message' => 'تعذر معالجة الصورة'], 422);
         }
 
-        return response()->json(['avatar_url' => $url]);
+        return Envelope::make(['avatar_url' => $url]);
     }
 
     public function deleteAccount(Request $request, AccountDeletion $deletion)
@@ -119,7 +122,9 @@ class DashboardController extends Controller
             $request->session()->regenerateToken();
         }
 
-        return response()->json(['ok' => true]);
+        // Nothing left to describe: the account is gone and the caller is
+        // signed out. No release of the web app reads a body here.
+        return response()->noContent();
     }
 
     /**
@@ -132,13 +137,14 @@ class DashboardController extends Controller
         $userToBan = $users->findOrFail($id);
         $data = $request->validate(UserRules::banState());
 
-        $banned = array_key_exists('banned', $data) ? (bool) $data['banned'] : ! $userToBan->is_banned;
-        $userToBan = $moderation->setBanned($userToBan, $banned, $request->user());
+        $userToBan = $moderation->setBanned($userToBan, (bool) $data['banned'], $request->user());
 
-        return response()->json([
-            'ok' => true,
-            'is_banned' => $userToBan->is_banned,
-            'message' => $userToBan->is_banned ? 'تم حظر المستخدم بنجاح' : 'تم إلغاء حظر المستخدم',
-        ]);
+        $isBanned = (bool) $userToBan->is_banned;
+        $message = $isBanned ? 'تم حظر المستخدم بنجاح' : 'تم إلغاء حظر المستخدم';
+
+        return Envelope::make(
+            ['id' => (int) $userToBan->id, 'is_banned' => $isBanned],
+            meta: ['message' => $message],
+        );
     }
 }

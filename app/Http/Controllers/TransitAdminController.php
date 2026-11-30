@@ -7,6 +7,8 @@ use App\Exceptions\Transit\TransitActionException;
 use App\Http\Controllers\Concerns\ChecksTransitScope;
 use App\Http\Responses\Envelope;
 use App\Models\Route;
+use App\Services\Transit\CombineResult;
+use App\Services\Transit\SplitResult;
 use App\Services\Transit\TransitAdminService;
 use App\Services\Transit\TransitPresenter;
 use App\Services\Transit\TransitRouteComposer;
@@ -163,7 +165,7 @@ class TransitAdminController extends Controller
         return $this->respond(
             'تعذّر حذف الخط. أعد المحاولة، وإن تكرّر الخطأ أبلغ المشرف.',
             fn () => $this->transit->destroyRoute(Actor::fromRequest($request), $route),
-            fn () => $this->done('Route deleted'),
+            fn () => response()->noContent(),
         );
     }
 
@@ -205,7 +207,7 @@ class TransitAdminController extends Controller
             $updateData,
         );
 
-        return $this->routeWritten($updated->fresh(), 'Route updated');
+        return $this->routeWritten($updated, 'Route updated');
     }
 
     public function combineRoutes(Request $request): SymfonyResponse
@@ -225,7 +227,7 @@ class TransitAdminController extends Controller
                 $routeB,
                 $validated,
             ),
-            fn ($result) => $this->routeWritten($result->route, 'Routes combined successfully'),
+            fn (CombineResult $result) => $this->routeWritten($result->written(), 'Routes combined successfully'),
         );
     }
 
@@ -245,8 +247,8 @@ class TransitAdminController extends Controller
                 $validated['split_stop_id'],
                 $validated,
             ),
-            fn ($result) => Envelope::make(
-                ['route_a' => $result->routeA, 'route_b' => $result->routeB],
+            fn (SplitResult $result) => Envelope::make(
+                ['route_a' => $this->stored($result->first()), 'route_b' => $this->stored($result->second())],
                 meta: ['message' => 'Route split successfully'],
             ),
         );
@@ -276,6 +278,12 @@ class TransitAdminController extends Controller
         return Envelope::make($formatted->values());
     }
 
+    /**
+     * A route's line and its stops as a GeoJSON FeatureCollection.
+     *
+     * The body is the GeoJSON document itself (`{type, features}`, RFC 7946),
+     * not the `{data}` envelope: the map library reads it as it is.
+     */
     public function getRouteGeoJson(Request $request, $id, TransitPresenter $presenter): SymfonyResponse
     {
         $route = $this->transit->routeOrFail($id);
@@ -308,7 +316,17 @@ class TransitAdminController extends Controller
      */
     private function routeWritten(Route $route, string $message): JsonResponse
     {
-        return Envelope::make($route, meta: ['message' => $message]);
+        return Envelope::make($this->stored($route), meta: ['message' => $message]);
+    }
+
+    /**
+     * The route as stored, with every column: a route a write has just created
+     * holds only the attributes that write set (no `user_id`, no
+     * `withdrawn_for_draft_id`), and the answer must not depend on that.
+     */
+    private function stored(Route $route): Route
+    {
+        return $route->fresh() ?? $route;
     }
 
     /** A write with nothing to return but its confirmation, `meta.message`. */
@@ -346,21 +364,14 @@ class TransitAdminController extends Controller
     }
 
     /**
-     * The legacy `{message, error}` envelope for an unexpected failure.
-     *
-     * The shape is a released contract (mobile clients read `<message>` and
-     * legacy callers read `<error>`), so it is produced in one place here. The
-     * text is the Arabic sentence the caller passed, in both keys: the exception
-     * message is for the log, not for a browser — a `QueryException` there
-     * would publish SQL and table names.
+     * An unexpected failure's answer. The text is the Arabic sentence the
+     * caller passed: the exception message is for the log, not for a browser
+     * (a `QueryException` there would publish SQL and table names).
      */
     private function failure(string $message, \Exception $e): JsonResponse
     {
         Log::error($message, ['exception' => $e]);
 
-        return response()->json([
-            'message' => $message,
-            'error' => $message,
-        ], 500);
+        return response()->json(['message' => $message], 500);
     }
 }

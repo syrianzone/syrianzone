@@ -93,7 +93,7 @@ test('signed-in users can submit add and edit suggestions across govtcvs, syoffi
             ],
         ])
         ->assertCreated()
-        ->assertJsonStructure(['id', 'message']);
+        ->assertJsonStructure(['data' => ['id'], 'meta' => ['message']]);
 
     $govtSuggestion = DirectorySuggestion::forModule('govtcvs')->first();
     expect($govtSuggestion)->not->toBeNull()
@@ -127,7 +127,11 @@ test('signed-in users can submit add and edit suggestions across govtcvs, syoffi
                 'apple_url' => 'https://apps.apple.com/app/sham-cash/id123456',
             ],
         ])
-        ->assertCreated();
+        ->assertCreated()
+        ->assertJsonPath('data.id', DirectorySuggestion::forModule('govapps')->value('id'))
+        ->assertJsonPath('meta.message', 'شكراً لمساهمتك، وصل اقتراحك وسيراجعه فريق التحرير قبل اعتماده.')
+        ->assertJsonMissingPath('id')
+        ->assertJsonMissingPath('message');
 
     $appSuggestion = DirectorySuggestion::forModule('govapps')->first();
     expect($appSuggestion->target_label)->toBe('شام كاش')
@@ -239,8 +243,11 @@ test('module admin review endpoints enforce capabilities, isolate modules, and p
     $this->actingAs($viewOnly)
         ->getJson('/api/v1/admin/govtcvs/suggestions?status=pending')
         ->assertOk()
-        ->assertJsonCount(1, 'suggestions')
-        ->assertJsonPath('counts.pending', 1);
+        ->assertJsonCount(1, 'data')
+        ->assertJsonPath('data.0.id', $govtSuggestion->id)
+        ->assertJsonPath('meta.counts.pending', 1)
+        ->assertJsonMissingPath('suggestions')
+        ->assertJsonMissingPath('counts');
 
     $this->actingAs($viewOnly)
         ->postJson("/api/v1/admin/govtcvs/suggestions/{$govtSuggestion->id}/accept")
@@ -259,8 +266,11 @@ test('module admin review endpoints enforce capabilities, isolate modules, and p
             'resolution_note' => 'تم التحديث في الملف.',
         ])
         ->assertOk()
-        ->assertJsonPath('suggestion.status', 'accepted')
-        ->assertJsonPath('suggestion.resolution_note', 'تم التحديث في الملف.');
+        ->assertJsonPath('data.status', 'accepted')
+        ->assertJsonPath('data.resolution_note', 'تم التحديث في الملف.')
+        ->assertJsonPath('meta.message', 'تم اعتماد الاقتراح ووضع علامة تمت المعالجة.')
+        ->assertJsonMissingPath('suggestion')
+        ->assertJsonMissingPath('message');
 
     $this->actingAs($govtEditor)
         ->postJson("/api/v1/admin/govtcvs/suggestions/{$govtSuggestion->id}/dismiss")
@@ -272,25 +282,27 @@ test('module admin review endpoints enforce capabilities, isolate modules, and p
             'resolution_note' => 'مكرر',
         ])
         ->assertOk()
-        ->assertJsonPath('suggestion.status', 'dismissed');
+        ->assertJsonPath('data.status', 'dismissed')
+        ->assertJsonPath('meta.message', 'تم إهمال الاقتراح.')
+        ->assertJsonMissingPath('suggestion');
 
     $govAppsEditor = User::factory()->create(['role' => 'user', 'permissions' => ['govapps.edit']]);
     $this->actingAs($govAppsEditor)
         ->getJson('/api/v1/admin/govapps/suggestions')
         ->assertOk()
-        ->assertJsonCount(1, 'suggestions');
+        ->assertJsonCount(1, 'data');
     $this->actingAs($govAppsEditor)
         ->postJson("/api/v1/admin/govapps/suggestions/{$govAppsSuggestion->id}/accept")
         ->assertOk()
-        ->assertJsonPath('suggestion.status', 'accepted');
+        ->assertJsonPath('data.status', 'accepted');
 
     $phonebookEditor = User::factory()->create(['role' => 'user', 'permissions' => ['phonebook.edit']]);
     $this->actingAs($phonebookEditor)
         ->getJson('/api/v1/admin/phonebook/suggestions')
         ->assertOk()
-        ->assertJsonCount(1, 'suggestions');
+        ->assertJsonCount(1, 'data');
     $this->actingAs($phonebookEditor)
         ->postJson("/api/v1/admin/phonebook/suggestions/{$phonebookSuggestion->id}/accept")
         ->assertOk()
-        ->assertJsonPath('suggestion.status', 'accepted');
+        ->assertJsonPath('data.status', 'accepted');
 });

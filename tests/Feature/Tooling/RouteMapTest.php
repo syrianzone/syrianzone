@@ -47,7 +47,7 @@ function routeMapGuards(RoutingRoute $route): string
         if (str_starts_with($m, 'App\\Http\\Middleware\\')) {
             $shown[] = class_basename($m);
         } elseif (str_starts_with($m, 'auth') || str_starts_with($m, 'throttle:') || str_contains($m, '_admin')
-            || in_array($m, ['superadmin', 'api_user', 'agent_tokens', 'guest', 'previous_client'], true)) {
+            || in_array($m, ['superadmin', 'api_user', 'agent_tokens', 'guest'], true)) {
             $shown[] = $m;
         }
     }

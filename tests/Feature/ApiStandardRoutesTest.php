@@ -41,7 +41,7 @@ test('/api/v1/transit/pois validates and serves POI search', function () {
 });
 
 test('/api/v1/search/global serves cross-module results', function () {
-    expect($this->getJson('/api/v1/search/global?q=a')->assertOk()->json())
+    expect($this->getJson('/api/v1/search/global?q=a')->assertOk()->json('data'))
         ->toHaveKeys(['routes', 'places', 'phonebook', 'officials', 'govapps', 'govtcvs']);
 });
 
@@ -75,18 +75,18 @@ test('global search returns published government officials by name, alias, and r
     ]);
 
     // Arabic name search
-    $byName = $this->getJson('/api/v1/search/global?q='.urlencode('رواد'))->assertOk()->json();
+    $byName = $this->getJson('/api/v1/search/global?q='.urlencode('رواد'))->assertOk()->json('data');
     expect($byName['govtcvs'])->toHaveCount(1)
         ->and($byName['govtcvs'][0]['slug'])->toBe('ahmad-rawwad-ramadan')
         ->and($byName['govtcvs'][0]['roleTitleAr'])->toBe('وزير الاقتصاد والتجارة الخارجية');
 
     // Folded alias search (without hamza)
-    $byAlias = $this->getJson('/api/v1/search/global?q='.urlencode('احمد رمضان'))->assertOk()->json();
+    $byAlias = $this->getJson('/api/v1/search/global?q='.urlencode('احمد رمضان'))->assertOk()->json('data');
     expect($byAlias['govtcvs'])->toHaveCount(1)
         ->and($byAlias['govtcvs'][0]['slug'])->toBe('ahmad-rawwad-ramadan');
 
     // Role title search
-    $byRole = $this->getJson('/api/v1/search/global?q='.urlencode('وزير الاقتصاد'))->assertOk()->json();
+    $byRole = $this->getJson('/api/v1/search/global?q='.urlencode('وزير الاقتصاد'))->assertOk()->json('data');
     expect($byRole['govtcvs'])->toHaveCount(1)
         ->and($byRole['govtcvs'][0]['slug'])->toBe('ahmad-rawwad-ramadan');
 });
@@ -115,12 +115,12 @@ test('/api/v1/polls/{idOrSlug}/ballots and /api/v1/polls/{idOrSlug}/leaderboard 
 test('the atlas answers under /api/v1/atlas', function () {
     $this->getJson('/api/v1/atlas')
         ->assertOk()
-        ->assertJsonStructure(['groups', 'rainfall_data']);
+        ->assertJsonStructure(['data' => ['groups', 'rainfall_data']]);
 
     $this->getJson('/api/v1/app-icon?store=invalid')
         ->assertStatus(400)
         ->assertJsonPath('message', 'المتجر غير مدعوم.')
-        ->assertJsonPath('icon', null);
+        ->assertJsonMissingPath('icon');
 });
 
 test('canonical /api/v1/user/settings and /api/v1/account routes work for authenticated users', function () {
@@ -131,8 +131,8 @@ test('canonical /api/v1/user/settings and /api/v1/account routes work for authen
             'settings' => ['theme' => 'dark', 'language' => 'ar'],
         ])
         ->assertOk()
-        ->assertJsonPath('status', 'ok')
-        ->assertJsonPath('settings.theme', 'dark');
+        ->assertJsonPath('data.theme', 'dark')
+        ->assertJsonMissingPath('settings');
 
     $this->actingAs($user)
         ->patchJson('/api/v1/account', [
@@ -141,7 +141,7 @@ test('canonical /api/v1/user/settings and /api/v1/account routes work for authen
         ])
         // JSON, not a redirect: the browser would replay the PATCH elsewhere.
         ->assertOk()
-        ->assertJsonPath('user.name', 'Updated Name');
+        ->assertJsonPath('data.name', 'Updated Name');
 
     expect($user->fresh()->name)->toBe('Updated Name');
 });
@@ -174,29 +174,36 @@ test('the old aliases are gone', function (string $method, string $path) {
     ['POST', '/api/v1/auth/google'],
     ['POST', '/api/v1/compass/share'],
     ['POST', '/api/v1/admin/users/1/toggle-ban'],
+    // The previous-release paths, removed when the ADR-0003 window closed.
+    ['GET', '/api/metrics'],
+    ['GET', '/api/v1/auth/user'],
+    ['GET', '/api/v1/cities'],
+    ['GET', '/api/v1/cities/homs/routes'],
+    ['GET', '/api/v1/cities/homs/map-data'],
+    ['GET', '/api/v1/stops/nearby'],
+    ['GET', '/api/v1/search'],
+    ['GET', '/api/v1/geo/poi'],
+    ['GET', '/api/v1/global-search'],
+    ['GET', '/api/v1/studio/routes'],
+    ['POST', '/api/v1/studio/routes'],
+    ['GET', '/api/v1/studio/routes/1'],
+    ['PUT', '/api/v1/studio/routes/1'],
+    ['DELETE', '/api/v1/studio/routes/1'],
+    ['GET', '/api/v1/studio/routes/1/from-route'],
+    ['GET', '/api/population/master'],
+    ['GET', '/api/population/env-report'],
+    ['POST', '/api/v1/admin/routes/1/status'],
+    ['POST', '/api/v1/admin/syofficial/entities/1'],
+    ['POST', '/api/v1/admin/phonebook/entries/1'],
+    ['POST', '/api/v1/admin/phonebook/entries/1/toggle'],
+    ['PATCH', '/api/v1/admin/polls/candidate-groups/00000000-0000-4000-8000-000000000000'],
+    ['POST', '/api/v1/admin/compass/figures/1/toggle'],
+    ['POST', '/api/v1/admin/compass/personas/1/toggle'],
+    ['POST', '/api/v1/admin/api-tokens/revoke-all/1'],
+    ['POST', '/guesswho/rooms'],
+    ['POST', '/guesswho/room/ZZZZZZ/join'],
+    ['POST', '/guesswho/room/ZZZZZZ/action'],
+    ['GET', '/guesswho/room/ZZZZZZ/state'],
+    ['POST', '/guesswho/broadcasting/auth'],
+    ['GET', '/user'],
 ]);
-
-test('the previous web release\'s paths answer one more release, marked deprecated', function () {
-    // Pages opened before the Phase 3 deploy still call these (ADR-0003).
-    // routes/api-previous-client.php and the `previous_client` blocks in
-    // routes/admin.php and routes/web.php are deleted in the next release;
-    // move these paths to the list above then.
-    if (DB::connection()->getDriverName() === 'sqlite') {
-        DB::connection()->getPdo()->sqliteCreateFunction('ST_AsGeoJSON', fn ($value) => $value, 1);
-    }
-    seedCity('homs', ['name_ar' => 'حمص', 'name_en' => 'Homs']);
-
-    foreach (['/api/v1/cities', '/api/v1/cities/homs/routes', '/api/v1/cities/homs/map-data', '/api/v1/search?q=', '/api/v1/global-search?q=a', '/api/population/master'] as $path) {
-        $this->getJson($path)->assertOk()->assertHeader('Deprecation', 'true');
-    }
-
-    // Same validation and auth as the canonical routes.
-    $this->getJson('/api/v1/stops/nearby')->assertUnprocessable()->assertHeader('Deprecation', 'true');
-    $this->getJson('/api/v1/geo/poi?q=ab')->assertUnprocessable();
-    $this->getJson('/api/v1/studio/routes')->assertUnauthorized();
-    // Shipped mobile builds refresh the account here: null for a guest.
-    $this->getJson('/api/v1/auth/user')->assertOk()->assertHeader('Deprecation', 'true');
-    $this->getJson('/guesswho/room/ZZZZZZ/state?sender_session=x')->assertNotFound()->assertHeader('Deprecation', 'true');
-    $this->postJson('/api/v1/admin/routes/1/status', ['status' => 'hidden'])->assertUnauthorized();
-    $this->postJson('/api/v1/admin/api-tokens/revoke-all/1')->assertUnauthorized();
-});

@@ -19,4 +19,10 @@ final class CombineResult
         public readonly Route $route,
         public readonly array $disapprovedIds,
     ) {}
+
+    /** The route the combine wrote. */
+    public function written(): Route
+    {
+        return $this->route;
+    }
 }

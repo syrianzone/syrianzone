@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Responses\Envelope;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
@@ -32,7 +33,6 @@ class AppIconController extends Controller
             if (! is_string($id) || $id === '' || ! ctype_digit($id) || strlen($id) > self::APPLE_ID_MAX) {
                 return response()->json([
                     'message' => 'معرّف متجر آبل غير صالح أو مفقود.',
-                    'icon' => null,
                 ], 400);
             }
 
@@ -48,7 +48,7 @@ class AppIconController extends Controller
                 return $data['results'][0]['artworkUrl512'] ?? $data['results'][0]['artworkUrl100'] ?? null;
             });
 
-            return response()->json(['icon' => $icon]);
+            return $this->found($icon);
         }
 
         if ($store === 'play') {
@@ -56,7 +56,6 @@ class AppIconController extends Controller
             if (! is_string($package) || strlen($package) > self::PLAY_PACKAGE_MAX || ! preg_match('/^[a-zA-Z0-9._]+$/', $package)) {
                 return response()->json([
                     'message' => 'اسم حزمة متجر جوجل بلاي غير صالح أو مفقود.',
-                    'icon' => null,
                 ], 400);
             }
 
@@ -86,13 +85,18 @@ class AppIconController extends Controller
                 return null;
             });
 
-            return response()->json(['icon' => $icon]);
+            return $this->found($icon);
         }
 
         return response()->json([
             'message' => 'المتجر غير مدعوم.',
-            'icon' => null,
         ], 400);
+    }
+
+    /** The icon's URL as `data.icon`, null when the store has no such listing. */
+    private function found(?string $icon): JsonResponse
+    {
+        return Envelope::make(['icon' => $icon]);
     }
 
     /**

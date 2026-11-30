@@ -165,10 +165,21 @@ class TransitNetwork
      * Published routes and served stops matching a query, optionally in one
      * city's network.
      *
+     * An empty query matches nothing. A stop's `coordinates` are its GeoJSON
+     * position, `[longitude, latitude]`.
+     *
      * @param  array<int, string>|null  $cityIds
+     * @return array{
+     *     routes: list<array{type: 'route', id: string, nameAr: string, nameEn: string|null, cityId: string}>,
+     *     stops: list<array{type: 'stop', id: string, nameAr: string, cityId: string, coordinates: list<float>|null}>
+     * }
      */
     public function search(string $query, ?array $cityIds): array
     {
+        if (trim($query) === '') {
+            return ['routes' => [], 'stops' => []];
+        }
+
         // Plain indexed-table queries with a cap. This used to go through
         // Scout, whose default `collection` engine loads every route and every
         // stop (geometry included) into PHP and filters there, on each
@@ -243,6 +254,6 @@ class TransitNetwork
             ];
         });
 
-        return ['routes' => $routes, 'stops' => $stops];
+        return ['routes' => $routes->values()->all(), 'stops' => $stops->values()->all()];
     }
 }

@@ -14,4 +14,16 @@ final class SplitResult
         public readonly Route $routeB,
         public readonly string $originalRouteId,
     ) {}
+
+    /** The first half the split wrote. */
+    public function first(): Route
+    {
+        return $this->routeA;
+    }
+
+    /** The second half the split wrote. */
+    public function second(): Route
+    {
+        return $this->routeB;
+    }
 }

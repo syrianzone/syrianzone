@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { apiErrorMessage, apiErrorStatus, apiFieldErrors, dataOf, listOf, pageOf, type PaginatedEnvelope } from './api';
+import { apiErrorMessage, apiErrorStatus, apiFieldErrors, pageOf, type PaginatedEnvelope } from './api';
 
 function axiosError(status: number, data: unknown, headers: Record<string, string> = {}) {
   return {
@@ -14,9 +14,8 @@ describe('apiErrorMessage', () => {
         expect(apiErrorMessage(axiosError(400, { message: 'المكان معتمد مسبقاً' }))).toBe('المكان معتمد مسبقاً');
     });
 
-    it('reads the legacy error envelope', () => {
-        expect(apiErrorMessage(axiosError(403, { message: 'غير مسموح', error: 'ممنوع' }))).toBe('غير مسموح');
-        expect(apiErrorMessage(axiosError(403, { error: 'ممنوع' }))).toBe('ممنوع');
+    it('does not read the removed legacy error key', () => {
+        expect(apiErrorMessage(axiosError(403, { error: 'ممنوع' }))).toBe('غير مسموح لك بهذا الإجراء');
     });
 
     it('reads a validation errors bag and ignores the generic envelope message', () => {
@@ -121,22 +120,5 @@ describe('pageOf', () => {
     const legacy = { data: ['a'], current_page: 3, last_page: 3, per_page: 20, total: 41 } as unknown as PaginatedEnvelope<string>;
 
     expect(pageOf(legacy)).toEqual({ data: ['a'], current_page: 1, last_page: 1, per_page: 1, total: 1 });
-  });
-});
-
-describe('dataOf', () => {
-  it('unwraps the envelope', () => {
-    expect(dataOf({ data: { id: 1, status: 'approved' } })).toEqual({ id: 1, status: 'approved' });
-  });
-
-  it('passes through the bare object an older release sends', () => {
-    expect(dataOf({ id: 1, status: 'approved' })).toEqual({ id: 1, status: 'approved' });
-  });
-});
-
-describe('listOf', () => {
-  it('reads data, and the bare array a service-worker cache can still hold', () => {
-    expect(listOf({ data: [1, 2] })).toEqual([1, 2]);
-    expect(listOf([3])).toEqual([3]);
   });
 });

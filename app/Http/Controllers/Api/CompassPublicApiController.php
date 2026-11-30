@@ -5,11 +5,11 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Responses\CachedJson;
 use App\Models\CompassFigure;
+use App\Services\Compass\CompassPublicStats;
 use App\Services\Compass\CompassRoster;
 use App\Support\Compass\CompassStats;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Cache;
 
 /**
  * Public read-only JSON API for the Syrian Political Compass (aggregate stats & config).
@@ -18,13 +18,13 @@ class CompassPublicApiController extends Controller
 {
     public function __construct(private readonly CompassRoster $roster) {}
 
-    public function stats(Request $request): JsonResponse
+    /**
+     * The anonymous runs in aggregate, with the persona names the client
+     * labels them with.
+     */
+    public function stats(Request $request, CompassPublicStats $publicStats): JsonResponse
     {
-        $stats = Cache::remember(
-            CompassStats::PUBLIC_CACHE_KEY,
-            now()->addMinutes(10),
-            fn () => CompassStats::aggregateAnonymous(),
-        );
+        $stats = $publicStats->current();
 
         $personas = $this->roster->personaNames(includeDisabled: false);
 

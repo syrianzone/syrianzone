@@ -86,10 +86,7 @@ class UserRules
     public static function banState(): array
     {
         return [
-            // Optional for one release (ADR-0003): the previous web release
-            // sends no body and means "toggle". Make it required when the
-            // previous-client routes are retired.
-            'banned' => 'sometimes|boolean',
+            'banned' => 'required|boolean',
         ];
     }
 }

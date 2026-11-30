@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Support\Agents\TokenAbilities;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Collection;
+use Laravel\Sanctum\NewAccessToken;
 use Laravel\Sanctum\PersonalAccessToken;
 
 /**
@@ -16,6 +17,24 @@ class ApiTokens
 {
     /** Most tokens the page lists. */
     public const LIST_LIMIT = 200;
+
+    /**
+     * A token that was just minted, as the page shows it once: the plaintext
+     * (only its hash is stored), the capabilities it carries, and the
+     * requested ones its owner does not hold (`dropped`).
+     *
+     * @param  array{token: NewAccessToken, abilities: array<int, string>, dropped: array<int, string>}  $issued
+     * @return array{plain_text_token: string, abilities: list<string>, dropped: list<string>, expires_at: string|null}
+     */
+    public function minted(array $issued): array
+    {
+        return [
+            'plain_text_token' => $issued['token']->plainTextToken,
+            'abilities' => array_values($issued['abilities']),
+            'dropped' => array_values($issued['dropped']),
+            'expires_at' => $issued['token']->accessToken->expires_at?->toIso8601String(),
+        ];
+    }
 
     /**
      * Agent tokens, newest first, with their owner; only `$owner`'s when

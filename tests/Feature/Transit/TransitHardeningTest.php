@@ -429,7 +429,7 @@ it('still searches transit from the first character, and answers an empty query 
 it('keeps answering a short global query with empty groups', function () {
     $this->getJson('/api/v1/search/global?q='.urlencode('ج'))
         ->assertOk()
-        ->assertJsonPath('routes', []);
+        ->assertJsonPath('data.routes', []);
 });
 
 it('refuses nearby stops around a point that is not on the globe', function (string $query) {

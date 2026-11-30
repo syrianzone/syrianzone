@@ -199,6 +199,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /**
+         * Revoke every mobile token the user holds, on all their devices.
+         *     `meta.revoked_count` says how many there were
+         */
         post: operations["v1.auth.logout-devices"];
         delete?: never;
         options?: never;
@@ -235,6 +239,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /**
+         * The signed-in user: `GET /api/v1/user`. A guest never reaches this (the
+         *     route answers 401 first)
+         */
         get: operations["v1.user.show"];
         put?: never;
         post?: never;
@@ -530,6 +538,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /**
+         * The anonymous runs in aggregate, with the persona names the client
+         *     labels them with
+         */
         get: operations["v1.compass.stats.index"];
         put?: never;
         /**
@@ -636,6 +648,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** The contributors, most contributions first, 20 to a page */
         get: operations["v1.contributors.index"];
         put?: never;
         post?: never;
@@ -645,13 +658,14 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/contributors/{id}": {
+    "/v1/contributors/{contributor}": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
+        /** One contributor with their contributions */
         get: operations["v1.contributors.show"];
         put?: never;
         post?: never;
@@ -1011,6 +1025,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** The game's anonymous counters */
         get: operations["v1.fakenews.stats"];
         put?: never;
         post?: never;
@@ -1029,6 +1044,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /** Count one answer to a claim; answers with the refreshed counters */
         post: operations["v1.fakenews.answer"];
         delete?: never;
         options?: never;
@@ -1045,6 +1061,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /** Count one finished round; answers with the refreshed counters */
         post: operations["v1.fakenews.result"];
         delete?: never;
         options?: never;
@@ -1075,6 +1092,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /**
+         * The site-wide search box: a few matches per module, keyed by module. A
+         *     query under two characters answers every module empty
+         */
         get: operations["v1.search.global"];
         put?: never;
         post?: never;
@@ -1509,6 +1530,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /** Open a room; answers its code */
         post: operations["v1.guesswho.rooms.store"];
         delete?: never;
         options?: never;
@@ -1525,6 +1547,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /** Take a seat in a room; answers the slot the player holds */
         post: operations["v1.guesswho.rooms.join"];
         delete?: never;
         options?: never;
@@ -1547,6 +1570,9 @@ export interface paths {
          *     room and the rules it now owns — whose turn it is, each player's secret —
          *     and broadcasts the resulting state over Reverb. Private cosmetic updates
          *     the server does not track (eliminations) are relayed unchanged.
+         *
+         *     Answers the game's state after the move: whose turn it is, the status
+         *     and the winner, each a slot (`player_1`, `player_2`), never a session.
          */
         post: operations["v1.guesswho.rooms.actions.store"];
         delete?: never;
@@ -1581,6 +1607,13 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /**
+         * Authorize a player's socket for their room's channel (signed-in or
+         *     guest)
+         * @description The body is the Pusher protocol's channel authorization, exactly
+         *     `{auth, channel_data}`, not the `{data}` envelope: the Pusher/Echo
+         *     client reads those two keys itself.
+         */
         post: operations["v1.guesswho.broadcasting.auth"];
         delete?: never;
         options?: never;
@@ -1659,6 +1692,11 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /**
+         * Every hotel as map pins: a GeoJSON FeatureCollection
+         * @description The body is the GeoJSON document itself (`{type, features}`, RFC 7946),
+         *     not the `{data}` envelope: map libraries read it as it is.
+         */
         get: operations["v1.hotels.map"];
         put?: never;
         post?: never;
@@ -1966,6 +2004,11 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /**
+         * Every approved place as map pins: a GeoJSON FeatureCollection
+         * @description The body is the GeoJSON document itself (`{type, features}`, RFC 7946),
+         *     not the `{data}` envelope: map libraries read it as it is.
+         */
         get: operations["v1.places.map"];
         put?: never;
         post?: never;
@@ -1998,6 +2041,11 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /**
+         * Named positions for a typed place name (Google Places text search,
+         *     proxied). An empty list when nothing matches or the lookup is not
+         *     available
+         */
         get: operations["v1.places.geocode"];
         put?: never;
         post?: never;
@@ -2501,6 +2549,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** The atlas's master data: demographic figures by source, and rainfall */
         get: operations["v1.atlas.index"];
         put?: never;
         post?: never;
@@ -2517,6 +2566,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** The environmental report: weather and climate readings per city */
         get: operations["v1.atlas.environment"];
         put?: never;
         post?: never;
@@ -3495,6 +3545,11 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /**
+         * A route's line and its stops as a GeoJSON FeatureCollection
+         * @description The body is the GeoJSON document itself (`{type, features}`, RFC 7946),
+         *     not the `{data}` envelope: the map library reads it as it is.
+         */
         get: operations["v1.admin.transit.routes.geojson"];
         put?: never;
         post?: never;
@@ -3903,41 +3958,6 @@ export interface components {
             is_default: boolean;
             is_active: boolean;
         };
-        /** Contributor */
-        Contributor: {
-            id: number;
-            name: string;
-            avatar_url: string | null;
-            profile_url: string | null;
-            total_contributions: number;
-            /** Format: date-time */
-            created_at: string | null;
-            /** Format: date-time */
-            updated_at: string | null;
-        };
-        /** Crossing */
-        Crossing: {
-            id: number;
-            slug: string;
-            name_ar: string;
-            name_en: string | null;
-            country: string | null;
-            governorate: string | null;
-            type: string;
-            status: string;
-            hours_ar: string | null;
-            notes_ar: string | null;
-            phone: string | null;
-            lat: number | null;
-            lng: number | null;
-            sort_order: number;
-            is_active: boolean;
-            meta: unknown[] | null;
-            /** Format: date-time */
-            created_at: string | null;
-            /** Format: date-time */
-            updated_at: string | null;
-        };
         /** DailyScore */
         DailyScore: {
             poll_id: string;
@@ -3948,45 +3968,6 @@ export interface components {
             score: number;
             /** Format: date-time */
             updated_at: string;
-        };
-        /** GovApp */
-        GovApp: {
-            id: string;
-            name: string;
-            name_ar: string | null;
-            description: string | null;
-            description_ar: string | null;
-            icon: string | null;
-            images: string[];
-            links: {
-                [key: string]: string;
-            };
-            order_column: number;
-            is_active: boolean;
-            /** Format: date-time */
-            created_at: string | null;
-            /** Format: date-time */
-            updated_at: string | null;
-            /** Format: date-time */
-            deleted_at: string | null;
-            name_ar_fold: string | null;
-            description_ar_fold: string | null;
-            official_entity_id: string | null;
-            overview_ar: string | null;
-            features: string[] | null;
-            requirements: string[] | null;
-            faqs: {
-                q: string;
-                a: string;
-            }[] | null;
-            /** Format: date-time */
-            verified_at: string | null;
-            notice: {
-                tone: string;
-                title: string;
-                body: string;
-                expires_at: string | null;
-            } | null;
         };
         /** GuessWhoCategory */
         GuessWhoCategory: {
@@ -4000,92 +3981,6 @@ export interface components {
             /** Format: date-time */
             updated_at: string | null;
         };
-        /** HouseMember2026 */
-        HouseMember2026: {
-            id: number;
-            name_ar: string;
-            governorate_ar: string | null;
-            district: string | null;
-            town: string | null;
-            gender: string | null;
-            birth_year: number | null;
-            age: number | null;
-            selection_method: string | null;
-            category: string | null;
-            status: string;
-            member_number: string | null;
-            management_position: string | null;
-            /** Format: date-time */
-            created_at: string | null;
-            /** Format: date-time */
-            updated_at: string | null;
-            facebook_url: string | null;
-            twitter_url: string | null;
-        };
-        /** OfficialCategory */
-        OfficialCategory: {
-            id: string;
-            label_ar: string;
-            label_en: string;
-            icon: string | null;
-            order_column: number;
-            is_active: boolean;
-            /** Format: date-time */
-            created_at: string | null;
-            /** Format: date-time */
-            updated_at: string | null;
-        };
-        /** OfficialEntity */
-        OfficialEntity: {
-            id: string;
-            category_id: string;
-            name: string;
-            name_ar: string;
-            description: string | null;
-            description_ar: string | null;
-            image: string | null;
-            socials: {
-                [key: string]: string;
-            } | null;
-            order_column: number;
-            is_active: boolean;
-            /** Format: date-time */
-            created_at: string | null;
-            /** Format: date-time */
-            updated_at: string | null;
-            name_ar_fold: string | null;
-            description_ar_fold: string | null;
-        };
-        /** PhonebookCategory */
-        PhonebookCategory: {
-            id: string;
-            label_ar: string;
-            label_en: string;
-            icon: string | null;
-            order_column: number;
-            is_active: boolean;
-            /** Format: date-time */
-            created_at: string | null;
-            /** Format: date-time */
-            updated_at: string | null;
-        };
-        /** PhonebookEntry */
-        PhonebookEntry: {
-            id: string;
-            category_id: string;
-            name_ar: string;
-            name_en: string | null;
-            number: string;
-            is_whatsapp: boolean;
-            source_url: string | null;
-            order_column: number;
-            is_active: boolean;
-            /** Format: date-time */
-            created_at: string | null;
-            /** Format: date-time */
-            updated_at: string | null;
-            name_ar_fold: string | null;
-        };
         /** Poll */
         Poll: {
             id: string;
@@ -4093,19 +3988,6 @@ export interface components {
             title: string;
             timezone: string;
             is_active: boolean;
-            /** Format: date-time */
-            created_at: string | null;
-            /** Format: date-time */
-            updated_at: string | null;
-        };
-        /** QuranBookmark */
-        QuranBookmark: {
-            id: number;
-            user_id: number;
-            surah: number;
-            ayah: number;
-            page: number;
-            juz: number;
             /** Format: date-time */
             created_at: string | null;
             /** Format: date-time */
@@ -4161,23 +4043,6 @@ export interface components {
             route_id: string | null;
             color_index: number | null;
         };
-        /** SyrianSite */
-        SyrianSite: {
-            id: number;
-            slug: string;
-            name: string;
-            description: string | null;
-            url: string;
-            category: string | null;
-            tags: unknown[] | null;
-            icon_url: string | null;
-            is_active: boolean;
-            sort_order: number;
-            /** Format: date-time */
-            created_at: string | null;
-            /** Format: date-time */
-            updated_at: string | null;
-        };
         /** TransitRouteLog */
         TransitRouteLog: {
             id: number;
@@ -4205,6 +4070,11 @@ export interface components {
                     errors: {
                         [key: string]: string[];
                     };
+                    /**
+                     * @description The kind of error, by status. Switch on this, not on `message`.
+                     * @enum {string}
+                     */
+                    code: "validation_failed";
                 };
             };
         };
@@ -4217,6 +4087,11 @@ export interface components {
                 "application/json": {
                     /** @description Error overview. */
                     message: string;
+                    /**
+                     * @description The kind of error, by status. Switch on this, not on `message`.
+                     * @enum {string}
+                     */
+                    code: "not_found";
                 };
             };
         };
@@ -4229,6 +4104,11 @@ export interface components {
                 "application/json": {
                     /** @description Error overview. */
                     message: string;
+                    /**
+                     * @description The kind of error, by status. Switch on this, not on `message`.
+                     * @enum {string}
+                     */
+                    code: "unauthenticated";
                 };
             };
         };
@@ -4278,6 +4158,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -4289,6 +4174,11 @@ export interface operations {
                     "application/json": {
                         /** @constant */
                         message: "تعذر تحميل الأسئلة";
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "upstream_failed";
                     };
                 };
             };
@@ -4311,7 +4201,11 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        message: string;
+                        data: null;
+                        meta?: {
+                            message: string;
+                            revoked_count: number;
+                        };
                     };
                 };
             };
@@ -4326,6 +4220,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -4360,11 +4259,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        plain_text_token: string;
-                        abilities: string;
-                        dropped: string;
-                        expires_at: string | null;
-                        message: string | "تم إنشاء الرمز. انسخه الآن — لن يظهر مرة أخرى.";
+                        data: {
+                            plain_text_token: string;
+                            abilities: string[];
+                            dropped: string[];
+                            expires_at: string | null;
+                        };
+                        meta?: {
+                            message: string | "تم إنشاء الرمز. انسخه الآن — لن يظهر مرة أخرى.";
+                        };
                     };
                 };
             };
@@ -4377,6 +4280,11 @@ export interface operations {
                     "application/json": {
                         /** @constant */
                         message: "يمكنك إصدار رموز لحسابك فقط.";
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
                     };
                 };
             };
@@ -4391,6 +4299,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -4413,7 +4326,12 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        message: string;
+                        data: null;
+                        meta?: {
+                            message: string;
+                            /** @constant */
+                            revoked_count: 1;
+                        };
                     };
                 };
             };
@@ -4428,6 +4346,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -4452,7 +4375,9 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        icon: string | null;
+                        data: {
+                            icon: string | null;
+                        };
                     };
                 };
             };
@@ -4464,15 +4389,27 @@ export interface operations {
                     "application/json": {
                         /** @constant */
                         message: "المتجر غير مدعوم.";
-                        icon: null;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "bad_request";
                     } | {
                         /** @constant */
                         message: "اسم حزمة متجر جوجل بلاي غير صالح أو مفقود.";
-                        icon: null;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "bad_request";
                     } | {
                         /** @constant */
                         message: "معرّف متجر آبل غير صالح أو مفقود.";
-                        icon: null;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "bad_request";
                     };
                 };
             };
@@ -4485,6 +4422,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -4509,18 +4451,19 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
-                        files: {
+                        data: {
                             path: string;
                             filename: string;
                             folder: string;
                             size: number;
-                            last_modified: string | null;
+                            last_modified: number | null;
                             url: string;
                         }[];
-                        next_cursor: string | null;
-                        has_more: boolean;
-                        total_size: number;
+                        meta?: {
+                            next_cursor: string | null;
+                            has_more: boolean;
+                            total_size: number;
+                        };
                     };
                 };
             };
@@ -4535,6 +4478,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -4544,9 +4492,13 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
                         /** @constant */
                         message: "تعذر الوصول إلى مخزن الملفات. حاول مجدداً بعد قليل.";
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "unavailable";
                     };
                 };
             };
@@ -4572,17 +4524,18 @@ export interface operations {
             };
         };
         responses: {
-            200: {
+            201: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
-                        url: string;
-                        path: string;
-                        filename: string;
-                        size: string;
+                        data: {
+                            url: string;
+                            path: string;
+                            filename: string;
+                            size: number;
+                        };
                     };
                 };
             };
@@ -4596,6 +4549,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
                     };
                 };
             };
@@ -4609,6 +4567,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -4625,17 +4588,12 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            200: {
+            /** @description No content */
+            204: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content: {
-                    "application/json": {
-                        success: boolean;
-                        /** @constant */
-                        message: "تم حذف الملف بنجاح";
-                    };
-                };
+                content?: never;
             };
             401: components["responses"]["AuthenticationException"];
             /** @description Refused by a rule of the module */
@@ -4647,6 +4605,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
                     };
                 };
             };
@@ -4656,9 +4619,13 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
                         /** @constant */
                         message: "الملف غير موجود";
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "not_found";
                     };
                 };
             };
@@ -4672,6 +4639,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -4702,59 +4674,62 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        token: string;
-                        /** @constant */
-                        token_type: "Bearer";
-                        expires_at: string | null;
-                        user: {
-                            id: number;
-                            name: string;
-                            email: string;
-                            role: string;
-                            is_banned: boolean;
-                            avatar_url: string | null;
-                            permissions: string[];
-                            effective_permissions: string[];
-                            permission_scopes: {
-                                [key: string]: string[];
-                            };
-                            transit_scope: string[] | null;
-                            settings: {
-                                theme?: string | null;
-                                /** @enum {string|null} */
-                                fontFamily?: "ibm-plex" | "system" | null;
-                                governorate?: string | null;
-                                eventsGovernorate?: string | null;
-                                showWeather?: boolean | null;
-                                showPrayerTimes?: boolean | null;
-                                showEvents?: boolean | null;
-                                useCustomCoords?: boolean | null;
-                                customLat?: number | null;
-                                customLon?: number | null;
-                                muslimCity?: string | null;
-                                muslimMethod?: number | null;
-                                muslimUseCustomCoords?: boolean | null;
-                                muslimLat?: number | null;
-                                muslimLon?: number | null;
-                                prayerLog?: {
-                                    [key: string]: {
-                                        [key: string]: boolean;
+                        data: {
+                            token: string;
+                            /** @constant */
+                            token_type: "Bearer";
+                            expires_at: string | null;
+                            user: {
+                                id: number;
+                                name: string;
+                                email: string;
+                                /** @enum {string} */
+                                role: "superadmin" | "user";
+                                is_banned: boolean;
+                                avatar_url: string | null;
+                                permissions: string[];
+                                effective_permissions: string[];
+                                permission_scopes: {
+                                    [key: string]: string[];
+                                };
+                                transit_scope: string[] | null;
+                                settings: {
+                                    theme?: string | null;
+                                    /** @enum {string|null} */
+                                    fontFamily?: "ibm-plex" | "system" | null;
+                                    governorate?: string | null;
+                                    eventsGovernorate?: string | null;
+                                    showWeather?: boolean | null;
+                                    showPrayerTimes?: boolean | null;
+                                    showEvents?: boolean | null;
+                                    useCustomCoords?: boolean | null;
+                                    customLat?: number | null;
+                                    customLon?: number | null;
+                                    muslimCity?: string | null;
+                                    muslimMethod?: number | null;
+                                    muslimUseCustomCoords?: boolean | null;
+                                    muslimLat?: number | null;
+                                    muslimLon?: number | null;
+                                    prayerLog?: {
+                                        [key: string]: {
+                                            [key: string]: boolean;
+                                        } | null;
                                     } | null;
+                                    quranLastPage?: number | null;
+                                    quranLastJuz?: number | null;
+                                    quranPageAt?: number | null;
+                                    quranReciterId?: string | null;
+                                    quranRadioBytes?: number | null;
+                                    quranRadioSeconds?: number | null;
+                                    customLinks?: {
+                                        id: string;
+                                        label?: string | null;
+                                        name?: string | null;
+                                        title?: string | null;
+                                        url: string;
+                                    }[] | null;
                                 } | null;
-                                quranLastPage?: number | null;
-                                quranLastJuz?: number | null;
-                                quranPageAt?: number | null;
-                                quranReciterId?: string | null;
-                                quranRadioBytes?: number | null;
-                                quranRadioSeconds?: number | null;
-                                customLinks?: {
-                                    id: string;
-                                    label?: string | null;
-                                    name?: string | null;
-                                    title?: string | null;
-                                    url: string;
-                                }[] | null;
-                            } | null;
+                            };
                         };
                     };
                 };
@@ -4767,18 +4742,43 @@ export interface operations {
                     "application/json": {
                         /** @constant */
                         message: "Invalid or expired Google access_token.";
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "unauthenticated";
                     } | {
                         /** @constant */
                         message: "Google account does not contain a verified email.";
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "unauthenticated";
                     } | {
                         /** @constant */
                         message: "Invalid Google token audience.";
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "unauthenticated";
                     } | {
                         /** @constant */
                         message: "Google token does not contain a verified email.";
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "unauthenticated";
                     } | {
                         /** @constant */
                         message: "Invalid or expired Google id_token.";
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "unauthenticated";
                     };
                 };
             };
@@ -4791,9 +4791,19 @@ export interface operations {
                     "application/json": {
                         /** @constant */
                         message: "تم حظر حسابك.";
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
                     } | {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
                     };
                 };
             };
@@ -4807,6 +4817,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -4818,12 +4833,27 @@ export interface operations {
                     "application/json": {
                         /** @constant */
                         message: "Unable to verify Google access_token at this time.";
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "unavailable";
                     } | {
                         /** @constant */
                         message: "Unable to verify Google token at this time.";
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "unavailable";
                     } | {
                         /** @constant */
                         message: "Google sign-in is not configured.";
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "unavailable";
                     };
                 };
             };
@@ -4844,9 +4874,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        ok: boolean;
-                        /** @constant */
-                        message: "Logged out";
+                        data: null;
                     };
                 };
             };
@@ -4860,6 +4888,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -4880,10 +4913,10 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        ok: boolean;
-                        revoked_count: number;
-                        /** @constant */
-                        message: "Logged out from all devices";
+                        data: null;
+                        meta?: {
+                            revoked_count: number;
+                        };
                     };
                 };
             };
@@ -4897,6 +4930,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -4917,15 +4955,123 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        token: string;
+                        data: {
+                            token: string;
+                            /** @constant */
+                            token_type: "Bearer";
+                            expires_at: string | null;
+                            user: {
+                                id: number;
+                                name: string;
+                                email: string;
+                                /** @enum {string} */
+                                role: "superadmin" | "user";
+                                is_banned: boolean;
+                                avatar_url: string | null;
+                                permissions: string[];
+                                effective_permissions: string[];
+                                permission_scopes: {
+                                    [key: string]: string[];
+                                };
+                                transit_scope: string[] | null;
+                                settings: {
+                                    theme?: string | null;
+                                    /** @enum {string|null} */
+                                    fontFamily?: "ibm-plex" | "system" | null;
+                                    governorate?: string | null;
+                                    eventsGovernorate?: string | null;
+                                    showWeather?: boolean | null;
+                                    showPrayerTimes?: boolean | null;
+                                    showEvents?: boolean | null;
+                                    useCustomCoords?: boolean | null;
+                                    customLat?: number | null;
+                                    customLon?: number | null;
+                                    muslimCity?: string | null;
+                                    muslimMethod?: number | null;
+                                    muslimUseCustomCoords?: boolean | null;
+                                    muslimLat?: number | null;
+                                    muslimLon?: number | null;
+                                    prayerLog?: {
+                                        [key: string]: {
+                                            [key: string]: boolean;
+                                        } | null;
+                                    } | null;
+                                    quranLastPage?: number | null;
+                                    quranLastJuz?: number | null;
+                                    quranPageAt?: number | null;
+                                    quranReciterId?: string | null;
+                                    quranRadioBytes?: number | null;
+                                    quranRadioSeconds?: number | null;
+                                    customLinks?: {
+                                        id: string;
+                                        label?: string | null;
+                                        name?: string | null;
+                                        title?: string | null;
+                                        url: string;
+                                    }[] | null;
+                                } | null;
+                            };
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
                         /** @constant */
-                        token_type: "Bearer";
-                        expires_at: string | null;
-                        user: {
+                        message: "يمكن تجديد رموز جلسات التطبيق فقط.";
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
+                    };
+                };
+            };
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.user.show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
                             id: number;
                             name: string;
                             email: string;
-                            role: string;
+                            /** @enum {string} */
+                            role: "superadmin" | "user";
                             is_banned: boolean;
                             avatar_url: string | null;
                             permissions: string[];
@@ -4982,99 +5128,12 @@ export interface operations {
                 content: {
                     "application/json": {
                         /** @constant */
-                        message: "يمكن تجديد رموز جلسات التطبيق فقط.";
-                    };
-                };
-            };
-            /** @description Too many requests */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** @description Error overview. */
-                        message: string;
-                    };
-                };
-            };
-        };
-    };
-    "v1.user.show": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        id: number;
-                        name: string;
-                        email: string;
-                        role: string;
-                        is_banned: boolean;
-                        avatar_url: string | null;
-                        permissions: string[];
-                        effective_permissions: string[];
-                        permission_scopes: {
-                            [key: string]: string[];
-                        };
-                        transit_scope: string[] | null;
-                        settings: {
-                            theme?: string | null;
-                            /** @enum {string|null} */
-                            fontFamily?: "ibm-plex" | "system" | null;
-                            governorate?: string | null;
-                            eventsGovernorate?: string | null;
-                            showWeather?: boolean | null;
-                            showPrayerTimes?: boolean | null;
-                            showEvents?: boolean | null;
-                            useCustomCoords?: boolean | null;
-                            customLat?: number | null;
-                            customLon?: number | null;
-                            muslimCity?: string | null;
-                            muslimMethod?: number | null;
-                            muslimUseCustomCoords?: boolean | null;
-                            muslimLat?: number | null;
-                            muslimLon?: number | null;
-                            prayerLog?: {
-                                [key: string]: {
-                                    [key: string]: boolean;
-                                } | null;
-                            } | null;
-                            quranLastPage?: number | null;
-                            quranLastJuz?: number | null;
-                            quranPageAt?: number | null;
-                            quranReciterId?: string | null;
-                            quranRadioBytes?: number | null;
-                            quranRadioSeconds?: number | null;
-                            customLinks?: {
-                                id: string;
-                                label?: string | null;
-                                name?: string | null;
-                                title?: string | null;
-                                url: string;
-                            }[] | null;
-                        } | null;
-                    };
-                };
-            };
-            401: components["responses"]["AuthenticationException"];
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** @constant */
                         message: "تم حظر حسابك.";
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
                     };
                 };
             };
@@ -5087,6 +5146,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -5107,26 +5171,28 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        document: {
-                            v: number;
-                            activeId: string;
-                            updatedAt: string;
-                            dashboards: {
-                                id: string;
-                                name: string;
-                                widgets: {
-                                    i: string;
-                                    d: string;
-                                    w: number;
-                                    h: number;
-                                    /** @description Free-form JSON object: its keys are chosen by its author and are not part of this contract. */
-                                    c: {
-                                        [key: string]: unknown;
-                                    };
+                        data: {
+                            document: {
+                                v: number;
+                                activeId: string;
+                                updatedAt: string;
+                                dashboards: {
+                                    id: string;
+                                    name: string;
+                                    widgets: {
+                                        i: string;
+                                        d: string;
+                                        w: number;
+                                        h: number;
+                                        /** @description Free-form JSON object: its keys are chosen by its author and are not part of this contract. */
+                                        c: {
+                                            [key: string]: unknown;
+                                        };
+                                    }[];
                                 }[];
-                            }[];
-                        } | null;
-                        updated_at: string | null;
+                            } | null;
+                            updated_at: string | null;
+                        };
                     };
                 };
             };
@@ -5140,6 +5206,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -5181,7 +5252,9 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        updated_at: string;
+                        data: {
+                            updated_at: string;
+                        };
                     };
                 };
             };
@@ -5196,6 +5269,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -5329,6 +5407,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -5375,6 +5458,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
                     };
                 };
             };
@@ -5388,6 +5476,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -5436,6 +5529,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
                     };
                 };
             };
@@ -5450,6 +5548,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -5486,6 +5589,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
                     };
                 };
             };
@@ -5499,6 +5607,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -5544,6 +5657,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
                     };
                 };
             };
@@ -5558,6 +5676,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -5594,6 +5717,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
                     };
                 };
             };
@@ -5607,6 +5735,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -5644,6 +5777,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -5685,6 +5823,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
                     };
                 };
             };
@@ -5698,6 +5841,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -5735,6 +5883,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -5779,6 +5932,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
                     };
                 };
             };
@@ -5793,6 +5951,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -5833,6 +5996,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
                     };
                 };
             };
@@ -5846,6 +6014,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -5893,6 +6066,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
                     };
                 };
             };
@@ -5906,6 +6084,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -5942,6 +6125,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
                     };
                 };
             };
@@ -5955,6 +6143,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "validation_failed";
                     };
                 };
             };
@@ -5967,6 +6160,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -6013,6 +6211,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -6073,6 +6276,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
                     };
                 };
             };
@@ -6086,6 +6294,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -6133,6 +6346,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
                     };
                 };
             };
@@ -6146,6 +6364,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -6208,6 +6431,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
                     };
                 };
             };
@@ -6222,6 +6450,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -6258,6 +6491,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
                     };
                 };
             };
@@ -6271,6 +6509,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -6319,6 +6562,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
                     };
                 };
             };
@@ -6332,6 +6580,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -6385,6 +6638,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -6455,6 +6713,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
                     };
                 };
             };
@@ -6468,6 +6731,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -6540,6 +6808,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
                     };
                 };
             };
@@ -6554,6 +6827,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -6590,6 +6868,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
                     };
                 };
             };
@@ -6603,6 +6886,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -6658,6 +6946,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
                     };
                 };
             };
@@ -6671,6 +6964,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -6697,9 +6995,25 @@ export interface operations {
                                 byVersion: {
                                     [key: string]: number;
                                 };
-                                bySpectrum: string;
-                                axisAverages: string;
-                                questions: string;
+                                bySpectrum: {
+                                    [key: string]: {
+                                        id: string;
+                                        count: number;
+                                    }[];
+                                };
+                                axisAverages: {
+                                    [key: string]: {
+                                        [key: string]: number | null;
+                                    };
+                                };
+                                questions: {
+                                    [key: string]: {
+                                        [key: string]: {
+                                            n: number;
+                                            counts: number[];
+                                        };
+                                    };
+                                };
                             };
                             personas: {
                                 id: string;
@@ -6721,6 +7035,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -6772,6 +7091,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -6808,6 +7132,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -6894,6 +7223,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -6948,6 +7282,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -7019,6 +7358,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -7056,6 +7400,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -7095,6 +7444,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -7139,6 +7493,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -7181,6 +7540,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -7195,35 +7559,29 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Paginated set of `Contributor` */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": {
-                        current_page: number;
-                        data: components["schemas"]["Contributor"][];
-                        first_page_url: string | null;
-                        from: number | null;
-                        last_page_url: string | null;
-                        last_page: number;
-                        /** @description Generated paginator links. */
-                        links: {
-                            url: string | null;
-                            label: string;
-                            active: boolean;
+                        data: {
+                            id: number;
+                            name: string;
+                            avatar_url: string | null;
+                            profile_url: string | null;
+                            total_contributions: number;
+                            created_at: string | null;
+                            updated_at: string | null;
                         }[];
-                        next_page_url: string | null;
-                        /** @description Base path for paginator generated URLs. */
-                        path: string | null;
-                        /** @description Number of items shown per page. */
-                        per_page: number;
-                        prev_page_url: string | null;
-                        /** @description Number of the last item in the slice. */
-                        to: number | null;
-                        /** @description Total number of items being paginated. */
-                        total: number;
+                        meta: {
+                            pagination: {
+                                current_page: number;
+                                last_page: number;
+                                per_page: number;
+                                total: number;
+                            };
+                        };
                     };
                 };
             };
@@ -7236,6 +7594,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -7246,19 +7609,39 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                id: string;
+                contributor: string;
             };
             cookie?: never;
         };
         requestBody?: never;
         responses: {
-            /** @description `Contributor` */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Contributor"];
+                    "application/json": {
+                        data: {
+                            id: number;
+                            name: string;
+                            avatar_url: string | null;
+                            profile_url: string | null;
+                            total_contributions: number;
+                            created_at: string | null;
+                            updated_at: string | null;
+                            contributions: {
+                                id: number;
+                                contributor_id: number;
+                                type: string;
+                                description: string | null;
+                                repository: string;
+                                url: string | null;
+                                date: string;
+                                created_at: string | null;
+                                updated_at: string | null;
+                            }[];
+                        };
+                    };
                 };
             };
             404: components["responses"]["ModelNotFoundException"];
@@ -7271,6 +7654,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -7293,7 +7681,27 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        data: components["schemas"]["Crossing"][];
+                        data: {
+                            id: number;
+                            slug: string;
+                            name_ar: string;
+                            name_en: string | null;
+                            country: string | null;
+                            governorate: string | null;
+                            type: string;
+                            status: string;
+                            hours_ar: string | null;
+                            notes_ar: string | null;
+                            phone: string | null;
+                            lat: number | null;
+                            lng: number | null;
+                            sort_order: number;
+                            is_active: boolean;
+                            /** @description Free-form JSON object: its keys are chosen by its author and are not part of this contract. */
+                            meta: {
+                                [key: string]: unknown;
+                            } | null;
+                        }[];
                     };
                 };
             };
@@ -7307,6 +7715,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -7349,7 +7762,27 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        data: components["schemas"]["Crossing"];
+                        data: {
+                            id: number;
+                            slug: string;
+                            name_ar: string;
+                            name_en: string | null;
+                            country: string | null;
+                            governorate: string | null;
+                            type: string;
+                            status: string;
+                            hours_ar: string | null;
+                            notes_ar: string | null;
+                            phone: string | null;
+                            lat: number | null;
+                            lng: number | null;
+                            sort_order: number;
+                            is_active: boolean;
+                            /** @description Free-form JSON object: its keys are chosen by its author and are not part of this contract. */
+                            meta: {
+                                [key: string]: unknown;
+                            } | null;
+                        };
                     };
                 };
             };
@@ -7363,6 +7796,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
                     };
                 };
             };
@@ -7376,6 +7814,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -7420,7 +7863,27 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        data: components["schemas"]["Crossing"];
+                        data: {
+                            id: number;
+                            slug: string;
+                            name_ar: string;
+                            name_en: string | null;
+                            country: string | null;
+                            governorate: string | null;
+                            type: string;
+                            status: string;
+                            hours_ar: string | null;
+                            notes_ar: string | null;
+                            phone: string | null;
+                            lat: number | null;
+                            lng: number | null;
+                            sort_order: number;
+                            is_active: boolean;
+                            /** @description Free-form JSON object: its keys are chosen by its author and are not part of this contract. */
+                            meta: {
+                                [key: string]: unknown;
+                            } | null;
+                        };
                     };
                 };
             };
@@ -7434,6 +7897,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
                     };
                 };
             };
@@ -7448,6 +7916,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -7484,6 +7957,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
                     };
                 };
             };
@@ -7497,6 +7975,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -7573,6 +8056,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -7643,6 +8131,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -7657,15 +8150,12 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            200: {
+            /** @description No content */
+            204: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content: {
-                    "application/json": {
-                        ok: boolean;
-                    };
-                };
+                content?: never;
             };
             401: components["responses"]["AuthenticationException"];
             /** @description Too many requests */
@@ -7677,6 +8167,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -7710,14 +8205,12 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        ok: boolean;
-                        /** @constant */
-                        message: "تم تحديث الحساب بنجاح";
-                        user: {
+                        data: {
                             id: number;
                             name: string;
                             email: string;
-                            role: string;
+                            /** @enum {string} */
+                            role: "superadmin" | "user";
                             is_banned: boolean;
                             avatar_url: string | null;
                             permissions: string[];
@@ -7762,7 +8255,11 @@ export interface operations {
                                     url: string;
                                 }[] | null;
                             } | null;
-                        } | null;
+                        };
+                        meta?: {
+                            /** @constant */
+                            message: "تم تحديث الحساب بنجاح";
+                        };
                     };
                 };
             };
@@ -7784,6 +8281,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -7814,7 +8316,9 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        avatar_url: string;
+                        data: {
+                            avatar_url: string;
+                        };
                     };
                 };
             };
@@ -7829,6 +8333,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -7843,15 +8352,10 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: {
+        requestBody: {
             content: {
                 "application/json": {
-                    /**
-                     * @description Optional for one release (ADR-0003): the previous web release
-                     *     sends no body and means "toggle". Make it required when the
-                     *     previous-client routes are retired.
-                     */
-                    banned?: boolean;
+                    banned: boolean;
                 };
             };
         };
@@ -7862,10 +8366,14 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        ok: boolean;
-                        is_banned: boolean;
-                        /** @enum {string} */
-                        message: "تم حظر المستخدم بنجاح" | "تم إلغاء حظر المستخدم";
+                        data: {
+                            id: number;
+                            is_banned: boolean;
+                        };
+                        meta?: {
+                            /** @enum {string} */
+                            message: "تم حظر المستخدم بنجاح" | "تم إلغاء حظر المستخدم";
+                        };
                     };
                 };
             };
@@ -7879,6 +8387,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
                     };
                 };
             };
@@ -7893,6 +8406,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -7928,9 +8446,13 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        id: number;
-                        /** @constant */
-                        message: "شكراً لمساهمتك، وصل اقتراحك وسيراجعه فريق التحرير قبل اعتماده.";
+                        data: {
+                            id: number;
+                        };
+                        meta?: {
+                            /** @constant */
+                            message: "شكراً لمساهمتك، وصل اقتراحك وسيراجعه فريق التحرير قبل اعتماده.";
+                        };
                     };
                 };
             };
@@ -7946,6 +8468,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -7966,7 +8493,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        suggestions: {
+                        data: {
                             id: number;
                             module: string;
                             kind: string;
@@ -7974,7 +8501,9 @@ export interface operations {
                             target_label: string | null;
                             target_edit_url: string | null;
                             title: string;
-                            payload: unknown[];
+                            payload: {
+                                [key: string]: string | boolean;
+                            };
                             details: string;
                             source_url: string | null;
                             status: string;
@@ -7984,11 +8513,13 @@ export interface operations {
                             resolution_note: string | null;
                             created_at: string | null;
                         }[];
-                        counts: {
-                            pending: number;
-                            accepted: number;
-                            dismissed: number;
-                            total: number;
+                        meta?: {
+                            counts: {
+                                pending: number;
+                                accepted: number;
+                                dismissed: number;
+                                total: number;
+                            };
                         };
                     };
                 };
@@ -8003,6 +8534,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -8031,7 +8567,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        suggestion: {
+                        data: {
                             id: number;
                             module: string;
                             kind: string;
@@ -8039,7 +8575,9 @@ export interface operations {
                             target_label: string | null;
                             target_edit_url: string | null;
                             title: string;
-                            payload: unknown[];
+                            payload: {
+                                [key: string]: string | boolean;
+                            };
                             details: string;
                             source_url: string | null;
                             status: string;
@@ -8049,8 +8587,10 @@ export interface operations {
                             resolution_note: string | null;
                             created_at: string | null;
                         };
-                        /** @constant */
-                        message: "تم اعتماد الاقتراح ووضع علامة تمت المعالجة.";
+                        meta?: {
+                            /** @constant */
+                            message: "تم اعتماد الاقتراح ووضع علامة تمت المعالجة.";
+                        };
                     };
                 };
             };
@@ -8064,6 +8604,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
                     };
                 };
             };
@@ -8077,6 +8622,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -8105,7 +8655,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        suggestion: {
+                        data: {
                             id: number;
                             module: string;
                             kind: string;
@@ -8113,7 +8663,9 @@ export interface operations {
                             target_label: string | null;
                             target_edit_url: string | null;
                             title: string;
-                            payload: unknown[];
+                            payload: {
+                                [key: string]: string | boolean;
+                            };
                             details: string;
                             source_url: string | null;
                             status: string;
@@ -8123,8 +8675,10 @@ export interface operations {
                             resolution_note: string | null;
                             created_at: string | null;
                         };
-                        /** @constant */
-                        message: "تم إهمال الاقتراح.";
+                        meta?: {
+                            /** @constant */
+                            message: "تم إهمال الاقتراح.";
+                        };
                     };
                 };
             };
@@ -8138,6 +8692,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
                     };
                 };
             };
@@ -8151,6 +8710,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -8171,7 +8735,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        suggestions: {
+                        data: {
                             id: number;
                             module: string;
                             kind: string;
@@ -8179,7 +8743,9 @@ export interface operations {
                             target_label: string | null;
                             target_edit_url: string | null;
                             title: string;
-                            payload: unknown[];
+                            payload: {
+                                [key: string]: string | boolean;
+                            };
                             details: string;
                             source_url: string | null;
                             status: string;
@@ -8189,11 +8755,13 @@ export interface operations {
                             resolution_note: string | null;
                             created_at: string | null;
                         }[];
-                        counts: {
-                            pending: number;
-                            accepted: number;
-                            dismissed: number;
-                            total: number;
+                        meta?: {
+                            counts: {
+                                pending: number;
+                                accepted: number;
+                                dismissed: number;
+                                total: number;
+                            };
                         };
                     };
                 };
@@ -8208,6 +8776,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -8236,7 +8809,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        suggestion: {
+                        data: {
                             id: number;
                             module: string;
                             kind: string;
@@ -8244,7 +8817,9 @@ export interface operations {
                             target_label: string | null;
                             target_edit_url: string | null;
                             title: string;
-                            payload: unknown[];
+                            payload: {
+                                [key: string]: string | boolean;
+                            };
                             details: string;
                             source_url: string | null;
                             status: string;
@@ -8254,8 +8829,10 @@ export interface operations {
                             resolution_note: string | null;
                             created_at: string | null;
                         };
-                        /** @constant */
-                        message: "تم اعتماد الاقتراح ووضع علامة تمت المعالجة.";
+                        meta?: {
+                            /** @constant */
+                            message: "تم اعتماد الاقتراح ووضع علامة تمت المعالجة.";
+                        };
                     };
                 };
             };
@@ -8269,6 +8846,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
                     };
                 };
             };
@@ -8282,6 +8864,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -8310,7 +8897,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        suggestion: {
+                        data: {
                             id: number;
                             module: string;
                             kind: string;
@@ -8318,7 +8905,9 @@ export interface operations {
                             target_label: string | null;
                             target_edit_url: string | null;
                             title: string;
-                            payload: unknown[];
+                            payload: {
+                                [key: string]: string | boolean;
+                            };
                             details: string;
                             source_url: string | null;
                             status: string;
@@ -8328,8 +8917,10 @@ export interface operations {
                             resolution_note: string | null;
                             created_at: string | null;
                         };
-                        /** @constant */
-                        message: "تم إهمال الاقتراح.";
+                        meta?: {
+                            /** @constant */
+                            message: "تم إهمال الاقتراح.";
+                        };
                     };
                 };
             };
@@ -8343,6 +8934,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
                     };
                 };
             };
@@ -8356,6 +8952,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -8376,7 +8977,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        suggestions: {
+                        data: {
                             id: number;
                             module: string;
                             kind: string;
@@ -8384,7 +8985,9 @@ export interface operations {
                             target_label: string | null;
                             target_edit_url: string | null;
                             title: string;
-                            payload: unknown[];
+                            payload: {
+                                [key: string]: string | boolean;
+                            };
                             details: string;
                             source_url: string | null;
                             status: string;
@@ -8394,11 +8997,13 @@ export interface operations {
                             resolution_note: string | null;
                             created_at: string | null;
                         }[];
-                        counts: {
-                            pending: number;
-                            accepted: number;
-                            dismissed: number;
-                            total: number;
+                        meta?: {
+                            counts: {
+                                pending: number;
+                                accepted: number;
+                                dismissed: number;
+                                total: number;
+                            };
                         };
                     };
                 };
@@ -8413,6 +9018,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -8441,7 +9051,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        suggestion: {
+                        data: {
                             id: number;
                             module: string;
                             kind: string;
@@ -8449,7 +9059,9 @@ export interface operations {
                             target_label: string | null;
                             target_edit_url: string | null;
                             title: string;
-                            payload: unknown[];
+                            payload: {
+                                [key: string]: string | boolean;
+                            };
                             details: string;
                             source_url: string | null;
                             status: string;
@@ -8459,8 +9071,10 @@ export interface operations {
                             resolution_note: string | null;
                             created_at: string | null;
                         };
-                        /** @constant */
-                        message: "تم اعتماد الاقتراح ووضع علامة تمت المعالجة.";
+                        meta?: {
+                            /** @constant */
+                            message: "تم اعتماد الاقتراح ووضع علامة تمت المعالجة.";
+                        };
                     };
                 };
             };
@@ -8474,6 +9088,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
                     };
                 };
             };
@@ -8487,6 +9106,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -8515,7 +9139,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        suggestion: {
+                        data: {
                             id: number;
                             module: string;
                             kind: string;
@@ -8523,7 +9147,9 @@ export interface operations {
                             target_label: string | null;
                             target_edit_url: string | null;
                             title: string;
-                            payload: unknown[];
+                            payload: {
+                                [key: string]: string | boolean;
+                            };
                             details: string;
                             source_url: string | null;
                             status: string;
@@ -8533,8 +9159,10 @@ export interface operations {
                             resolution_note: string | null;
                             created_at: string | null;
                         };
-                        /** @constant */
-                        message: "تم إهمال الاقتراح.";
+                        meta?: {
+                            /** @constant */
+                            message: "تم إهمال الاقتراح.";
+                        };
                     };
                 };
             };
@@ -8548,6 +9176,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
                     };
                 };
             };
@@ -8561,6 +9194,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -8581,7 +9219,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        suggestions: {
+                        data: {
                             id: number;
                             module: string;
                             kind: string;
@@ -8589,7 +9227,9 @@ export interface operations {
                             target_label: string | null;
                             target_edit_url: string | null;
                             title: string;
-                            payload: unknown[];
+                            payload: {
+                                [key: string]: string | boolean;
+                            };
                             details: string;
                             source_url: string | null;
                             status: string;
@@ -8599,11 +9239,13 @@ export interface operations {
                             resolution_note: string | null;
                             created_at: string | null;
                         }[];
-                        counts: {
-                            pending: number;
-                            accepted: number;
-                            dismissed: number;
-                            total: number;
+                        meta?: {
+                            counts: {
+                                pending: number;
+                                accepted: number;
+                                dismissed: number;
+                                total: number;
+                            };
                         };
                     };
                 };
@@ -8618,6 +9260,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -8646,7 +9293,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        suggestion: {
+                        data: {
                             id: number;
                             module: string;
                             kind: string;
@@ -8654,7 +9301,9 @@ export interface operations {
                             target_label: string | null;
                             target_edit_url: string | null;
                             title: string;
-                            payload: unknown[];
+                            payload: {
+                                [key: string]: string | boolean;
+                            };
                             details: string;
                             source_url: string | null;
                             status: string;
@@ -8664,8 +9313,10 @@ export interface operations {
                             resolution_note: string | null;
                             created_at: string | null;
                         };
-                        /** @constant */
-                        message: "تم اعتماد الاقتراح ووضع علامة تمت المعالجة.";
+                        meta?: {
+                            /** @constant */
+                            message: "تم اعتماد الاقتراح ووضع علامة تمت المعالجة.";
+                        };
                     };
                 };
             };
@@ -8679,6 +9330,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
                     };
                 };
             };
@@ -8692,6 +9348,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -8720,7 +9381,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        suggestion: {
+                        data: {
                             id: number;
                             module: string;
                             kind: string;
@@ -8728,7 +9389,9 @@ export interface operations {
                             target_label: string | null;
                             target_edit_url: string | null;
                             title: string;
-                            payload: unknown[];
+                            payload: {
+                                [key: string]: string | boolean;
+                            };
                             details: string;
                             source_url: string | null;
                             status: string;
@@ -8738,8 +9401,10 @@ export interface operations {
                             resolution_note: string | null;
                             created_at: string | null;
                         };
-                        /** @constant */
-                        message: "تم إهمال الاقتراح.";
+                        meta?: {
+                            /** @constant */
+                            message: "تم إهمال الاقتراح.";
+                        };
                     };
                 };
             };
@@ -8753,6 +9418,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
                     };
                 };
             };
@@ -8766,6 +9436,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -8822,6 +9497,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -8833,6 +9513,11 @@ export interface operations {
                     "application/json": {
                         /** @constant */
                         message: "تعذر تحميل الفعاليات";
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "upstream_failed";
                     };
                 };
             };
@@ -8853,11 +9538,19 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        claims: string;
-                        scores: string;
-                        /** @constant */
-                        total_runs: 0;
-                        average_score: number | null;
+                        data: {
+                            claims: {
+                                [key: string]: {
+                                    true: number;
+                                    false: number;
+                                };
+                            };
+                            scores: {
+                                [key: string]: number;
+                            };
+                            total_runs: number;
+                            average_score: number | null;
+                        };
                     };
                 };
             };
@@ -8870,6 +9563,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -8898,12 +9596,17 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        ok: boolean;
-                        stats: {
-                            claims: string;
-                            scores: string;
-                            /** @constant */
-                            total_runs: 0;
+                        data: {
+                            claims: {
+                                [key: string]: {
+                                    true: number;
+                                    false: number;
+                                };
+                            };
+                            scores: {
+                                [key: string]: number;
+                            };
+                            total_runs: number;
                             average_score: number | null;
                         };
                     };
@@ -8919,6 +9622,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -8945,12 +9653,17 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        ok: boolean;
-                        stats: {
-                            claims: string;
-                            scores: string;
-                            /** @constant */
-                            total_runs: 0;
+                        data: {
+                            claims: {
+                                [key: string]: {
+                                    true: number;
+                                    false: number;
+                                };
+                            };
+                            scores: {
+                                [key: string]: number;
+                            };
+                            total_runs: number;
                             average_score: number | null;
                         };
                     };
@@ -8966,6 +9679,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -9010,6 +9728,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -9021,6 +9744,11 @@ export interface operations {
                     "application/json": {
                         /** @constant */
                         message: "تعذر تحميل الأخبار";
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "upstream_failed";
                     };
                 };
             };
@@ -9043,50 +9771,45 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        routes: {
-                            id: string;
-                            cityId: string;
-                            nameAr: string;
-                            nameEn: string | null;
-                        }[];
-                        places: {
-                            id: number;
-                            name: string;
-                            category: string;
-                        }[];
-                        phonebook: {
-                            id: string;
-                            nameAr: string;
-                            nameEn: string | null;
-                            number: string;
-                        }[];
-                        officials: {
-                            id: string;
-                            nameAr: string;
-                            nameEn: string;
-                            categoryId: string;
-                        }[];
-                        govapps: {
-                            id: string;
-                            nameAr: string | null;
-                            nameEn: string;
-                        }[];
-                        govtcvs: {
-                            id: string;
-                            slug: string;
-                            nameAr: string;
-                            honorificAr: string | null;
-                            roleTitleAr: string | null;
-                            institutionNameAr: string | null;
-                            officeStatus: string;
-                        }[];
-                    } | {
-                        routes: string[];
-                        places: string[];
-                        phonebook: string[];
-                        officials: string[];
-                        govapps: string[];
-                        govtcvs: string[];
+                        data: {
+                            routes: {
+                                id: string;
+                                cityId: string;
+                                nameAr: string;
+                                nameEn: string | null;
+                            }[];
+                            places: {
+                                id: number;
+                                name: string;
+                                category: string;
+                            }[];
+                            phonebook: {
+                                id: string;
+                                nameAr: string;
+                                nameEn: string | null;
+                                number: string;
+                            }[];
+                            officials: {
+                                id: string;
+                                nameAr: string;
+                                nameEn: string;
+                                categoryId: string;
+                            }[];
+                            govapps: {
+                                id: string;
+                                nameAr: string;
+                                nameEn: string;
+                            }[];
+                            govtcvs: {
+                                id: string;
+                                slug: string;
+                                nameAr: string;
+                                honorificAr: string | null;
+                                roleTitleAr: string | null;
+                                institutionNameAr: string | null;
+                                officeStatus: string;
+                            }[];
+                        };
                     };
                 };
             };
@@ -9100,6 +9823,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -9155,7 +9883,36 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        data: components["schemas"]["GovApp"] | null;
+                        data: {
+                            id: string;
+                            name: string;
+                            name_ar: string | null;
+                            description: string | null;
+                            description_ar: string | null;
+                            official_entity_id: string | null;
+                            overview_ar: string | null;
+                            features: string[];
+                            requirements: string[];
+                            faqs: {
+                                q: string;
+                                a: string;
+                            }[];
+                            notice: {
+                                tone: string;
+                                title: string;
+                                body: string;
+                                expires_at: string | null;
+                            } | null;
+                            verified_at: string | null;
+                            has_rich_guide: boolean;
+                            icon: string | null;
+                            images: string[];
+                            links: {
+                                [key: string]: string;
+                            };
+                            order_column: number;
+                            is_active: boolean;
+                        };
                         meta?: {
                             /** @constant */
                             message: "تم إضافة التطبيق الحكومي بنجاح";
@@ -9173,6 +9930,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
                     };
                 };
             };
@@ -9186,6 +9948,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -9233,6 +10000,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
                     };
                 };
             };
@@ -9246,6 +10018,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -9302,7 +10079,36 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        data: components["schemas"]["GovApp"];
+                        data: {
+                            id: string;
+                            name: string;
+                            name_ar: string | null;
+                            description: string | null;
+                            description_ar: string | null;
+                            official_entity_id: string | null;
+                            overview_ar: string | null;
+                            features: string[];
+                            requirements: string[];
+                            faqs: {
+                                q: string;
+                                a: string;
+                            }[];
+                            notice: {
+                                tone: string;
+                                title: string;
+                                body: string;
+                                expires_at: string | null;
+                            } | null;
+                            verified_at: string | null;
+                            has_rich_guide: boolean;
+                            icon: string | null;
+                            images: string[];
+                            links: {
+                                [key: string]: string;
+                            };
+                            order_column: number;
+                            is_active: boolean;
+                        };
                         meta?: {
                             /** @constant */
                             message: "تم تحديث بيانات التطبيق بنجاح";
@@ -9320,6 +10126,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
                     };
                 };
             };
@@ -9332,6 +10143,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "not_found";
                     };
                 };
             };
@@ -9345,6 +10161,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -9385,6 +10206,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
                     };
                 };
             };
@@ -9397,6 +10223,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "not_found";
                     };
                 };
             };
@@ -9409,6 +10240,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -9465,6 +10301,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -9565,6 +10406,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -9646,6 +10492,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -9826,6 +10677,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -10145,6 +11001,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -10312,6 +11173,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -10602,6 +11468,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -10932,6 +11803,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -11100,6 +11976,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -11223,6 +12104,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -11253,6 +12139,7 @@ export interface operations {
                     /** @enum {string|null} */
                     gender?: "male" | "female" | "M" | "F" | null;
                     languages?: string[] | null;
+                    /** @description Matched without regard to letter case. */
                     portrait_url?: string | null;
                     /** @enum {string|null} */
                     cv_completeness?: "full_cv" | "partial_bio" | "positions_only" | null;
@@ -11299,6 +12186,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
                     };
                 };
             };
@@ -11311,6 +12203,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "not_found";
                     };
                 };
             };
@@ -11323,6 +12220,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "conflict";
                     };
                 };
             };
@@ -11336,6 +12238,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -11372,6 +12279,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "not_found";
                     };
                 };
             };
@@ -11384,6 +12296,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -11416,6 +12333,7 @@ export interface operations {
                     /** @enum {string|null} */
                     gender?: "male" | "female" | "M" | "F" | null;
                     languages?: string[] | null;
+                    /** @description Matched without regard to letter case. */
                     portrait_url?: string | null;
                     /** @enum {string|null} */
                     cv_completeness?: "full_cv" | "partial_bio" | "positions_only" | null;
@@ -11462,6 +12380,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
                     };
                 };
             };
@@ -11474,6 +12397,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "not_found";
                     };
                 };
             };
@@ -11486,6 +12414,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "conflict";
                     };
                 };
             };
@@ -11499,6 +12432,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -11535,6 +12473,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
                     };
                 };
             };
@@ -11547,6 +12490,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "not_found";
                     };
                 };
             };
@@ -11559,6 +12507,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -11595,6 +12548,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
                     };
                 };
             };
@@ -11607,6 +12565,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "not_found";
                     };
                 };
             };
@@ -11619,6 +12582,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "conflict";
                     };
                 };
             };
@@ -11631,6 +12599,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -11667,6 +12640,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
                     };
                 };
             };
@@ -11679,6 +12657,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "not_found";
                     };
                 };
             };
@@ -11691,6 +12674,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -11737,6 +12725,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
                     };
                 };
             };
@@ -11749,6 +12742,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "not_found";
                     };
                 };
             };
@@ -11762,6 +12760,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -11892,6 +12895,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
                     };
                 };
             };
@@ -11904,6 +12912,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "not_found";
                     };
                 };
             };
@@ -11917,6 +12930,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -12047,6 +13065,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
                     };
                 };
             };
@@ -12059,6 +13082,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "not_found";
                     };
                 };
             };
@@ -12072,6 +13100,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -12111,6 +13144,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
                     };
                 };
             };
@@ -12123,6 +13161,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "not_found";
                     };
                 };
             };
@@ -12135,6 +13178,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -12202,6 +13250,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
                     };
                 };
             };
@@ -12214,6 +13267,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "not_found";
                     };
                 };
             };
@@ -12227,6 +13285,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -12294,6 +13357,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
                     };
                 };
             };
@@ -12306,6 +13374,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "not_found";
                     };
                 };
             };
@@ -12319,6 +13392,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -12358,6 +13436,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
                     };
                 };
             };
@@ -12370,6 +13453,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "not_found";
                     };
                 };
             };
@@ -12382,6 +13470,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -12424,6 +13517,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
                     };
                 };
             };
@@ -12436,6 +13534,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "not_found";
                     };
                 };
             };
@@ -12449,6 +13552,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -12522,6 +13630,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
                     };
                 };
             };
@@ -12534,6 +13647,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "not_found";
                     };
                 };
             };
@@ -12547,6 +13665,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -12586,6 +13709,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
                     };
                 };
             };
@@ -12598,6 +13726,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "not_found";
                     };
                 };
             };
@@ -12610,6 +13743,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -12696,6 +13834,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -12802,6 +13945,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
                     };
                 };
             };
@@ -12814,6 +13962,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "conflict";
                     };
                 };
             };
@@ -12827,6 +13980,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -12935,6 +14093,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
                     };
                 };
             };
@@ -12947,6 +14110,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "not_found";
                     };
                 };
             };
@@ -12959,6 +14127,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "conflict";
                     };
                 };
             };
@@ -12972,6 +14145,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -13008,6 +14186,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
                     };
                 };
             };
@@ -13020,6 +14203,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "not_found";
                     };
                 };
             };
@@ -13032,6 +14220,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "conflict";
                     };
                 };
             };
@@ -13044,6 +14237,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -13066,13 +14264,15 @@ export interface operations {
             };
         };
         responses: {
-            200: {
+            201: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": {
-                        room_code: string;
+                        data: {
+                            room_code: string;
+                        };
                     };
                 };
             };
@@ -13084,8 +14284,11 @@ export interface operations {
                     "application/json": {
                         /** @constant */
                         message: "لا توجد شخصيات كافية لبدء اللعبة.";
-                        /** @constant */
-                        error: "لا توجد شخصيات كافية لبدء اللعبة.";
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "bad_request";
                     };
                 };
             };
@@ -13099,6 +14302,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -13127,10 +14335,10 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @constant */
-                        status: "joined";
-                        /** @enum {string|null} */
-                        role: "player_2" | "player_1" | null;
+                        data: {
+                            /** @enum {string|null} */
+                            role: "player_2" | "player_1" | null;
+                        };
                     };
                 };
             };
@@ -13142,8 +14350,11 @@ export interface operations {
                     "application/json": {
                         /** @constant */
                         message: "الغرفة ممتلئة بالكامل ولا يمكنك الانضمام.";
-                        /** @constant */
-                        error: "الغرفة ممتلئة بالكامل ولا يمكنك الانضمام.";
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
                     };
                 };
             };
@@ -13158,6 +14369,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -13188,9 +14404,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @constant */
-                        status: "ok";
-                        state: {
+                        data: {
                             /** @enum {string|null} */
                             turn: "player_1" | "player_2" | null;
                             status: string;
@@ -13208,8 +14422,11 @@ export interface operations {
                     "application/json": {
                         /** @constant */
                         message: "غير مصرح لك باللعب في هذه الغرفة.";
-                        /** @constant */
-                        error: "غير مصرح لك باللعب في هذه الغرفة.";
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
                     };
                 };
             };
@@ -13221,8 +14438,11 @@ export interface operations {
                     "application/json": {
                         /** @constant */
                         message: "الغرفة غير موجودة.";
-                        /** @constant */
-                        error: "الغرفة غير موجودة.";
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "not_found";
                     };
                 };
             };
@@ -13234,18 +14454,27 @@ export interface operations {
                     "application/json": {
                         /** @constant */
                         message: "لا يمكن تغيير الشخصية بعد بدء اللعبة.";
-                        /** @constant */
-                        error: "لا يمكن تغيير الشخصية بعد بدء اللعبة.";
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "conflict";
                     } | {
                         /** @constant */
                         message: "ليس دورك الآن.";
-                        /** @constant */
-                        error: "ليس دورك الآن.";
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "conflict";
                     } | {
                         /** @constant */
                         message: "الخصم لم يختر شخصيته بعد.";
-                        /** @constant */
-                        error: "الخصم لم يختر شخصيته بعد.";
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "conflict";
                     };
                 };
             };
@@ -13257,8 +14486,11 @@ export interface operations {
                     "application/json": {
                         /** @constant */
                         message: "حجم البيانات كبير جداً.";
-                        /** @constant */
-                        error: "حجم البيانات كبير جداً.";
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "payload_too_large";
                     };
                 };
             };
@@ -13272,6 +14504,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -13296,16 +14533,18 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @enum {string} */
-                        self: "player_1" | "player_2";
-                        status: string;
-                        /** @enum {string|null} */
-                        turn: "player_1" | "player_2" | null;
-                        /** @enum {string|null} */
-                        winner: "player_1" | "player_2" | null;
-                        myCharacterId: number | null;
-                        myEliminated: number[];
-                        opponentRemaining: number | null;
+                        data: {
+                            /** @enum {string} */
+                            self: "player_1" | "player_2";
+                            status: string;
+                            /** @enum {string|null} */
+                            turn: "player_1" | "player_2" | null;
+                            /** @enum {string|null} */
+                            winner: "player_1" | "player_2" | null;
+                            myCharacterId: number | null;
+                            myEliminated: number[];
+                            opponentRemaining: number | null;
+                        };
                     };
                 };
             };
@@ -13317,8 +14556,11 @@ export interface operations {
                     "application/json": {
                         /** @constant */
                         message: "غير مصرح لك باللعب في هذه الغرفة.";
-                        /** @constant */
-                        error: "غير مصرح لك باللعب في هذه الغرفة.";
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
                     };
                 };
             };
@@ -13330,8 +14572,11 @@ export interface operations {
                     "application/json": {
                         /** @constant */
                         message: "الغرفة غير موجودة.";
-                        /** @constant */
-                        error: "الغرفة غير موجودة.";
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "not_found";
                     };
                 };
             };
@@ -13345,6 +14590,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -13385,8 +14635,11 @@ export interface operations {
                     "application/json": {
                         /** @constant */
                         message: "البيانات غير صالحة.";
-                        /** @constant */
-                        error: "البيانات غير صالحة.";
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "bad_request";
                     };
                 };
             };
@@ -13398,13 +14651,19 @@ export interface operations {
                     "application/json": {
                         /** @constant */
                         message: "غير مصرح لك بالانضمام لهذه الغرفة.";
-                        /** @constant */
-                        error: "غير مصرح لك بالانضمام لهذه الغرفة.";
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
                     } | {
                         /** @constant */
                         message: "القناة غير مسموح بها.";
-                        /** @constant */
-                        error: "القناة غير مسموح بها.";
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
                     };
                 };
             };
@@ -13416,8 +14675,11 @@ export interface operations {
                     "application/json": {
                         /** @constant */
                         message: "الغرفة غير موجودة.";
-                        /** @constant */
-                        error: "الغرفة غير موجودة.";
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "not_found";
                     };
                 };
             };
@@ -13430,6 +14692,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -13441,8 +14708,11 @@ export interface operations {
                     "application/json": {
                         /** @constant */
                         message: "لم يتم إعداد Reverb App Secret.";
-                        /** @constant */
-                        error: "لم يتم إعداد Reverb App Secret.";
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "server_error";
                     };
                 };
             };
@@ -13490,6 +14760,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
                     };
                 };
             };
@@ -13503,6 +14778,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -13552,6 +14832,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
                     };
                 };
             };
@@ -13566,6 +14851,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -13606,6 +14896,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
                     };
                 };
             };
@@ -13619,6 +14914,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -13685,6 +14985,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
                     };
                 };
             };
@@ -13698,6 +15003,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -13766,6 +15076,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
                     };
                 };
             };
@@ -13780,6 +15095,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -13820,6 +15140,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
                     };
                 };
             };
@@ -13833,6 +15158,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -13892,6 +15222,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -13954,6 +15289,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -14022,6 +15362,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -14042,7 +15387,23 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        data: components["schemas"]["HouseMember2026"][];
+                        data: {
+                            id: number;
+                            name_ar: string;
+                            governorate_ar: string | null;
+                            district: string | null;
+                            town: string | null;
+                            gender: string | null;
+                            birth_year: number | null;
+                            age: number | null;
+                            selection_method: string | null;
+                            category: string | null;
+                            status: string;
+                            member_number: string | null;
+                            management_position: string | null;
+                            facebook_url: string | null;
+                            twitter_url: string | null;
+                        }[];
                     };
                 };
             };
@@ -14056,6 +15417,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -14097,7 +15463,23 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        data: components["schemas"]["HouseMember2026"];
+                        data: {
+                            id: number;
+                            name_ar: string;
+                            governorate_ar: string | null;
+                            district: string | null;
+                            town: string | null;
+                            gender: string | null;
+                            birth_year: number | null;
+                            age: number | null;
+                            selection_method: string | null;
+                            category: string | null;
+                            status: string;
+                            member_number: string | null;
+                            management_position: string | null;
+                            facebook_url: string | null;
+                            twitter_url: string | null;
+                        };
                     };
                 };
             };
@@ -14111,6 +15493,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
                     };
                 };
             };
@@ -14124,6 +15511,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -14167,7 +15559,23 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        data: components["schemas"]["HouseMember2026"];
+                        data: {
+                            id: number;
+                            name_ar: string;
+                            governorate_ar: string | null;
+                            district: string | null;
+                            town: string | null;
+                            gender: string | null;
+                            birth_year: number | null;
+                            age: number | null;
+                            selection_method: string | null;
+                            category: string | null;
+                            status: string;
+                            member_number: string | null;
+                            management_position: string | null;
+                            facebook_url: string | null;
+                            twitter_url: string | null;
+                        };
                     };
                 };
             };
@@ -14181,6 +15589,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
                     };
                 };
             };
@@ -14195,6 +15608,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -14231,6 +15649,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
                     };
                 };
             };
@@ -14244,6 +15667,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -14305,6 +15733,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -14362,6 +15795,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -14382,157 +15820,40 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        total_pending: number;
-                        sections: unknown[];
-                        items: ({
-                            uid: string;
-                            section: string;
-                            /** @enum {string} */
-                            item_type: "directory_add" | "directory_edit";
-                            record_id: string;
-                            title: string;
-                            subtitle: string;
-                            details: string;
-                            payload: unknown[];
-                            source_url: string;
-                            submitter_name: string;
-                            created_at: string | null;
-                            section_admin_url: string;
-                            item_admin_url: string | null;
-                            action_meta: {
-                                module: string;
-                            };
-                        } | {
-                            uid: string;
-                            /** @constant */
-                            section: "promises";
-                            /** @constant */
-                            item_type: "promise_suggestion";
-                            record_id: string;
-                            title: string;
-                            subtitle: string | null;
-                            details: string;
-                            payload: unknown[];
-                            source_url: null;
-                            submitter_name: string | "مستخدم";
-                            created_at: string | null;
-                            /** @constant */
-                            section_admin_url: "/admin/promises/review";
-                            item_admin_url: string;
-                            action_meta: {
-                                sources_count: number;
-                                speaker_pending: boolean;
-                            };
-                        } | {
-                            uid: string;
-                            /** @constant */
-                            section: "promises";
-                            /** @constant */
-                            item_type: "promise_speaker";
-                            record_id: string;
-                            title: string;
-                            subtitle: string | "بلا منصب محدد";
-                            details: null;
-                            payload: {
-                                promises_count: number;
-                            };
-                            source_url: null;
-                            submitter_name: string | ("مستخدم" | "زائر");
-                            created_at: string | null;
-                            /** @constant */
-                            section_admin_url: "/admin/promises/review";
-                            /** @constant */
-                            item_admin_url: "/admin/promises/review";
-                            action_meta: string[];
-                        } | {
-                            uid: string;
-                            /** @constant */
-                            section: "promises";
-                            /** @enum {string} */
-                            item_type: "promise_report_error" | "promise_report_progress";
-                            record_id: string;
-                            title: string | "بلاغ على وعد";
-                            /** @enum {string} */
-                            subtitle: "بلاغ خطأ" | "تحديث تقدّم";
-                            details: string;
-                            payload: string[];
-                            source_url: string;
-                            submitter_name: string | "مستخدم محذوف";
-                            created_at: string | null;
-                            /** @constant */
-                            section_admin_url: "/admin/promises/review";
-                            item_admin_url: string | "/admin/promises/review";
-                            action_meta: {
-                                report_kind: string;
-                            };
-                        } | {
-                            uid: string;
-                            /** @constant */
-                            section: "places";
-                            /** @constant */
-                            item_type: "place_submission";
-                            record_id: string;
-                            title: string;
-                            subtitle: null;
-                            details: string;
-                            payload: unknown[];
-                            source_url: null;
-                            submitter_name: string | "مستخدم محذوف";
-                            created_at: string | null;
-                            /** @constant */
-                            section_admin_url: "/admin/places";
-                            /** @constant */
-                            item_admin_url: "/admin/places";
-                            action_meta: {
-                                place_category: string;
-                            };
-                        } | {
-                            uid: string;
-                            /** @constant */
-                            section: "places";
-                            /** @constant */
-                            item_type: "place_report";
-                            record_id: string;
-                            title: string | "مكان في مشوار";
-                            subtitle: null;
-                            details: string;
-                            payload: {
-                                report_reason: string;
-                            };
-                            source_url: null;
-                            submitter_name: string | "مستخدم محذوف";
-                            created_at: string | null;
-                            /** @constant */
-                            section_admin_url: "/admin/places";
-                            /** @constant */
-                            item_admin_url: "/admin/places";
-                            action_meta: {
-                                report_reason: string;
-                                place_status: string | "approved";
-                            };
-                        } | {
-                            uid: string;
-                            /** @constant */
-                            section: "transit";
-                            /** @enum {string} */
-                            item_type: "transit_route_edit" | "transit_new_route";
-                            record_id: string;
-                            title: string;
-                            subtitle: string | null;
-                            details: string;
-                            payload: unknown[];
-                            source_url: null;
-                            submitter_name: string | "مساهم مجهول";
-                            created_at: string | null;
-                            /** @constant */
-                            section_admin_url: "/admin/transit";
-                            item_admin_url: string;
-                            action_meta: {
-                                city_id: string;
-                                is_edit: boolean;
-                            };
-                        })[];
-                        generated_at: string;
+                        data: {
+                            total_pending: number;
+                            sections: {
+                                id: string;
+                                label: string;
+                                admin_url: string;
+                                pending_count: number;
+                                breakdown: {
+                                    label: string;
+                                    count: number;
+                                }[];
+                            }[];
+                            items: {
+                                uid: string;
+                                section: string;
+                                item_type: string;
+                                record_id: number | string;
+                                title: string;
+                                subtitle: string | null;
+                                details: string | null;
+                                payload: {
+                                    [key: string]: string | number | boolean;
+                                };
+                                source_url: string | null;
+                                submitter_name: string;
+                                created_at: string | null;
+                                section_admin_url: string;
+                                item_admin_url: string | null;
+                                action_meta: {
+                                    [key: string]: string | number | boolean | null;
+                                };
+                            }[];
+                            generated_at: string;
+                        };
                     };
                 };
             };
@@ -14549,6 +15870,11 @@ export interface operations {
                          * @example
                          */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
                     };
                 };
             };
@@ -14561,6 +15887,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -14591,6 +15922,11 @@ export interface operations {
                     "application/json": {
                         /** @constant */
                         message: "Unauthorized";
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "unauthenticated";
                     };
                 };
             };
@@ -14602,6 +15938,11 @@ export interface operations {
                     "application/json": {
                         /** @constant */
                         message: "Forbidden";
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
                     };
                 };
             };
@@ -14614,6 +15955,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -14793,6 +16139,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -14998,6 +16349,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -15028,7 +16384,14 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        data: components["schemas"]["PhonebookCategory"] | null;
+                        data: {
+                            id: string;
+                            label_ar: string;
+                            label_en: string;
+                            icon: string | null;
+                            order_column: number;
+                            is_active: boolean;
+                        };
                         meta?: {
                             /** @constant */
                             message: "تم إضافة الفئة بنجاح";
@@ -15046,6 +16409,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
                     };
                 };
             };
@@ -15059,6 +16427,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -15106,6 +16479,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
                     };
                 };
             };
@@ -15119,6 +16497,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -15150,7 +16533,14 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        data: components["schemas"]["PhonebookCategory"];
+                        data: {
+                            id: string;
+                            label_ar: string;
+                            label_en: string;
+                            icon: string | null;
+                            order_column: number;
+                            is_active: boolean;
+                        };
                         meta?: {
                             /** @constant */
                             message: "تم تحديث الفئة بنجاح";
@@ -15168,6 +16558,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
                     };
                 };
             };
@@ -15180,6 +16575,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "not_found";
                     };
                 };
             };
@@ -15193,6 +16593,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -15233,6 +16638,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
                     };
                 };
             };
@@ -15245,6 +16655,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "not_found";
                     };
                 };
             };
@@ -15257,6 +16672,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -15291,7 +16711,18 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        data: components["schemas"]["PhonebookEntry"] | null;
+                        data: {
+                            id: string;
+                            category_id: string;
+                            category_label_ar: string | null;
+                            name_ar: string;
+                            name_en: string | null;
+                            number: string;
+                            is_whatsapp: boolean;
+                            source_url: string | null;
+                            order_column: number;
+                            is_active: boolean;
+                        };
                         meta?: {
                             /** @constant */
                             message: "تم إضافة الرقم بنجاح";
@@ -15309,6 +16740,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
                     };
                 };
             };
@@ -15322,6 +16758,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -15369,6 +16810,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
                     };
                 };
             };
@@ -15382,6 +16828,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -15417,7 +16868,18 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        data: components["schemas"]["PhonebookEntry"];
+                        data: {
+                            id: string;
+                            category_id: string;
+                            category_label_ar: string | null;
+                            name_ar: string;
+                            name_en: string | null;
+                            number: string;
+                            is_whatsapp: boolean;
+                            source_url: string | null;
+                            order_column: number;
+                            is_active: boolean;
+                        };
                         meta?: {
                             /** @constant */
                             message: "تم تحديث البيانات بنجاح";
@@ -15435,6 +16897,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
                     };
                 };
             };
@@ -15447,6 +16914,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "not_found";
                     };
                 };
             };
@@ -15460,6 +16932,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -15500,6 +16977,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
                     };
                 };
             };
@@ -15512,6 +16994,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "not_found";
                     };
                 };
             };
@@ -15524,6 +17011,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -15546,7 +17038,18 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        data: components["schemas"]["PhonebookEntry"];
+                        data: {
+                            id: string;
+                            category_id: string;
+                            category_label_ar: string | null;
+                            name_ar: string;
+                            name_en: string | null;
+                            number: string;
+                            is_whatsapp: boolean;
+                            source_url: string | null;
+                            order_column: number;
+                            is_active: boolean;
+                        };
                         meta?: {
                             /** @enum {string} */
                             message: "تم إظهار الرقم بنجاح" | "تم إخفاء الرقم بنجاح";
@@ -15564,6 +17067,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
                     };
                 };
             };
@@ -15576,6 +17084,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "not_found";
                     };
                 };
             };
@@ -15588,6 +17101,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -15652,6 +17170,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -15705,6 +17228,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -15756,6 +17284,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -15784,8 +17317,6 @@ export interface operations {
                             lat: number;
                             lng: number;
                         }[];
-                    } | {
-                        data: string[];
                     };
                 };
             };
@@ -15799,6 +17330,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -15856,6 +17392,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -15905,6 +17446,11 @@ export interface operations {
                     "application/json": {
                         /** @constant */
                         message: "تم حظر حسابك من المساهمة";
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
                     };
                 };
             };
@@ -15918,6 +17464,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -15981,6 +17532,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -16037,6 +17593,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -16086,6 +17647,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
                     };
                 };
             };
@@ -16099,6 +17665,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "conflict";
                     };
                 };
             };
@@ -16112,6 +17683,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -16145,6 +17721,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
                     };
                 };
             };
@@ -16158,6 +17739,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -16210,6 +17796,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
                     };
                 };
             };
@@ -16223,6 +17814,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "conflict";
                     };
                 };
             };
@@ -16236,6 +17832,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -16289,6 +17890,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
                     };
                 };
             };
@@ -16302,6 +17908,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "conflict";
                     };
                 };
             };
@@ -16315,6 +17926,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -16353,6 +17969,11 @@ export interface operations {
                     "application/json": {
                         /** @constant */
                         message: "لا يمكن إعادة إرسال هذا المكان";
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "bad_request";
                     };
                 };
             };
@@ -16366,6 +17987,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
                     };
                 };
             };
@@ -16379,6 +18005,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "conflict";
                     };
                 };
             };
@@ -16391,6 +18022,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -16431,6 +18067,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
                     };
                 };
             };
@@ -16444,6 +18085,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "conflict";
                     };
                 };
             };
@@ -16456,6 +18102,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "validation_failed";
                     };
                 };
             };
@@ -16468,6 +18119,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -16508,6 +18164,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
                     };
                 };
             };
@@ -16521,6 +18182,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "validation_failed";
                     };
                 };
             };
@@ -16533,6 +18199,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -16604,6 +18275,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -16643,6 +18319,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "bad_request";
                     };
                 };
             };
@@ -16656,6 +18337,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
                     };
                 };
             };
@@ -16668,6 +18354,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "not_found";
                     };
                 };
             };
@@ -16680,6 +18371,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "conflict";
                     };
                 };
             };
@@ -16692,6 +18388,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -16737,6 +18438,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "bad_request";
                     };
                 };
             };
@@ -16750,6 +18456,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
                     };
                 };
             };
@@ -16762,6 +18473,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "not_found";
                     };
                 };
             };
@@ -16775,6 +18491,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -16808,6 +18529,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
                     };
                 };
             };
@@ -16820,6 +18546,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "not_found";
                     };
                 };
             };
@@ -16832,6 +18563,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -16905,6 +18641,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
                     };
                 };
             };
@@ -16917,6 +18658,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "not_found";
                     };
                 };
             };
@@ -16930,6 +18676,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -16981,6 +18732,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
                     };
                 };
             };
@@ -16993,6 +18749,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "not_found";
                     };
                 };
             };
@@ -17005,6 +18766,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "conflict";
                     };
                 };
             };
@@ -17018,6 +18784,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -17058,6 +18829,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
                     };
                 };
             };
@@ -17070,6 +18846,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "validation_failed";
                     };
                 };
             };
@@ -17082,6 +18863,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -17132,6 +18918,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
                     };
                 };
             };
@@ -17145,6 +18936,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -17178,6 +18974,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
                     };
                 };
             };
@@ -17190,6 +18991,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "conflict";
                     };
                 };
             };
@@ -17202,6 +19008,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "validation_failed";
                     };
                 };
             };
@@ -17214,6 +19025,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -17269,6 +19085,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -17318,6 +19139,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -17370,6 +19196,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -17408,6 +19239,11 @@ export interface operations {
                     "application/json": {
                         /** @constant */
                         message: "العنصر غير موجود.";
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "not_found";
                     };
                 };
             };
@@ -17420,6 +19256,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -17458,6 +19299,11 @@ export interface operations {
                     "application/json": {
                         /** @constant */
                         message: "العنصر غير موجود.";
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "not_found";
                     };
                 };
             };
@@ -17470,6 +19316,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -17531,6 +19382,11 @@ export interface operations {
                     "application/json": {
                         /** @constant */
                         message: "تم حظر حسابك من المساهمة";
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
                     };
                 };
             };
@@ -17542,6 +19398,11 @@ export interface operations {
                     "application/json": {
                         /** @constant */
                         message: "العنصر غير موجود.";
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "not_found";
                     };
                 };
             };
@@ -17555,6 +19416,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -17616,6 +19482,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -17662,6 +19533,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "bad_request";
                     };
                 };
             };
@@ -17675,6 +19551,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
                     };
                 };
             };
@@ -17687,6 +19568,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "not_found";
                     };
                 };
             };
@@ -17698,6 +19584,11 @@ export interface operations {
                     "application/json": {
                         /** @constant */
                         message: "تمت معالجة هذا البلاغ مسبقاً";
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "conflict";
                     };
                 };
             };
@@ -17711,6 +19602,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -17758,6 +19654,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -17804,6 +19705,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -17889,6 +19795,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -17948,6 +19859,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -17995,6 +19911,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "conflict";
                     };
                 };
             };
@@ -18012,9 +19933,19 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     } | {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -18058,6 +19989,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
                     };
                 };
             };
@@ -18071,6 +20007,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -18116,6 +20057,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
                     };
                 };
             };
@@ -18130,6 +20076,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -18166,6 +20117,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
                     };
                 };
             };
@@ -18179,6 +20135,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -18199,8 +20160,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        groups: string;
-                        rainfall_data: string;
+                        data: {
+                            groups: {
+                                [key: string]: {
+                                    source_id: number;
+                                    note?: string | null;
+                                    date?: string | null;
+                                    source_url?: string | null;
+                                    cities: {
+                                        [key: string]: number;
+                                    };
+                                }[];
+                            };
+                            rainfall_data: {
+                                [key: string]: {
+                                    year: number;
+                                    rainfall: number;
+                                    rainfall_avg: number;
+                                }[];
+                            };
+                        };
                     };
                 };
             };
@@ -18213,6 +20192,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -18233,57 +20217,91 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        metadata: {
-                            /** @constant */
-                            country: "Syria";
-                            report_date: string;
-                            data_sources: [
-                                "Open-Meteo",
-                                "NASA POWER",
-                                "World Bank Climate API"
-                            ];
-                            cities_analyzed: number;
-                        };
-                        cities: string;
-                        country_level: {
-                            world_bank_climate_data: {
-                                /** @constant */
-                                status: "Data available via SyriaClimateService";
+                        data: {
+                            metadata: {
+                                country: string;
+                                report_date: string;
+                                data_sources: string[];
+                                cities_analyzed: number;
                             };
-                            climate_context: {
-                                /** @constant */
-                                classification: "Mostly semi-arid to arid";
-                                main_climate_challenges: [
-                                    "Water scarcity and declining groundwater levels",
-                                    "Increasing drought frequency and severity",
-                                    "Rising temperatures and heat waves",
-                                    "Rainfall pattern changes affecting agriculture",
-                                    "Air quality concerns in urban areas"
-                                ];
-                                key_water_basins: [
-                                    "Euphrates River Basin",
-                                    "Orontes River Basin",
-                                    "Yarmouk River Basin",
-                                    "Barada and Awaj Basin",
-                                    "Coastal Basin"
-                                ];
+                            cities: {
+                                [key: string]: {
+                                    coordinates: {
+                                        latitude: number;
+                                        longitude: number;
+                                    };
+                                    population: number | null;
+                                    current_conditions: {
+                                        temperature_celsius?: number | null;
+                                        feels_like_celsius?: number | null;
+                                        humidity_percent?: number | null;
+                                        precipitation_mm?: number;
+                                        wind_speed_kmh?: number;
+                                        wind_direction_degrees?: number | null;
+                                        pressure_msl_hpa?: number | null;
+                                        pressure_surface_hpa?: number | null;
+                                        cloud_cover_percent?: number | null;
+                                        weather_description?: string;
+                                    };
+                                    daily_forecast_summary: {
+                                        tomorrow_max_temp_c?: number | null;
+                                        tomorrow_min_temp_c?: number | null;
+                                        tomorrow_precipitation_mm?: number | null;
+                                    };
+                                    climate_trends: {
+                                        temperature_trend_celsius?: number;
+                                        temperature_change_rate_per_year?: number;
+                                        rainfall_trend_mm?: number;
+                                        average_annual_rainfall_mm?: number;
+                                        avg_surface_pressure_hpa?: number;
+                                    };
+                                    air_quality: {
+                                        estimated?: boolean;
+                                        method?: string;
+                                        factors?: {
+                                            wind_speed_m_s: number;
+                                            humidity_percent: number;
+                                            cloud_cover_percent: number;
+                                            pressure_msl_hpa: number;
+                                        };
+                                        estimated_aqi?: number;
+                                        category?: string;
+                                        health_recommendation?: string;
+                                    };
+                                    drought_risk: {
+                                        dry_season_months?: number[];
+                                        wet_season_months?: number[];
+                                        annual_precipitation_mm?: number;
+                                        drought_risk?: string;
+                                        classification?: string;
+                                    };
+                                    historical_summary: {
+                                        period_start?: string | null;
+                                        period_end?: string | null;
+                                        avg_max_temp_c?: number;
+                                        avg_min_temp_c?: number;
+                                        total_precipitation_mm?: number;
+                                        max_wind_speed_kmh?: number;
+                                        avg_surface_pressure_hpa?: number;
+                                    };
+                                };
                             };
-                        };
-                        summary: {
-                            total_cities_analyzed: number;
-                            data_collection_date: string;
-                            key_findings: [
-                                string,
-                                string,
-                                string
-                            ];
-                            recommendations: [
-                                "Implement water conservation and efficient irrigation systems",
-                                "Develop drought-resistant agricultural practices",
-                                "Monitor air quality in major urban centers",
-                                "Enhance early warning systems for extreme weather events",
-                                "Invest in renewable energy to reduce pollution"
-                            ];
+                            country_level: {
+                                world_bank_climate_data: {
+                                    status: string;
+                                };
+                                climate_context: {
+                                    classification: string;
+                                    main_climate_challenges: string[];
+                                    key_water_basins: string[];
+                                };
+                            };
+                            summary: {
+                                total_cities_analyzed: number;
+                                data_collection_date: string;
+                                key_findings: string[];
+                                recommendations: string[];
+                            };
                         };
                     };
                 };
@@ -18297,6 +20315,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -18350,6 +20373,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -18361,6 +20389,11 @@ export interface operations {
                     "application/json": {
                         /** @constant */
                         message: "تعذر تحميل المواقيت";
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "upstream_failed";
                     };
                 };
             };
@@ -18402,6 +20435,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -18540,6 +20578,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -18597,6 +20640,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
                     };
                 };
             };
@@ -18609,6 +20657,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "not_found";
                     };
                 };
             };
@@ -18621,6 +20674,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "conflict";
                     };
                 };
             };
@@ -18634,6 +20692,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -18684,6 +20747,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
                     };
                 };
             };
@@ -18696,6 +20764,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "not_found";
                     };
                 };
             };
@@ -18709,6 +20782,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -18754,6 +20832,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "conflict";
                     };
                 };
             };
@@ -18767,6 +20850,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -18809,6 +20897,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -18858,6 +20951,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -18907,6 +21005,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -18963,6 +21066,7 @@ export interface operations {
                         language?: "ar" | "en" | "other" | null;
                         /** Format: uri */
                         archive_url?: string | null;
+                        /** @description Matched without regard to letter case. */
                         screenshot_url?: string | null;
                         video_timestamp?: string | null;
                         is_primary?: boolean;
@@ -19056,6 +21160,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
                     };
                 };
             };
@@ -19068,6 +21177,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "not_found";
                     };
                 };
             };
@@ -19080,6 +21194,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "conflict";
                     };
                 };
             };
@@ -19093,6 +21212,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -19152,6 +21276,7 @@ export interface operations {
                         language?: "ar" | "en" | "other" | null;
                         /** Format: uri */
                         archive_url?: string | null;
+                        /** @description Matched without regard to letter case. */
                         screenshot_url?: string | null;
                         video_timestamp?: string | null;
                         is_primary?: boolean;
@@ -19245,6 +21370,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
                     };
                 };
             };
@@ -19257,6 +21387,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "not_found";
                     };
                 };
             };
@@ -19269,6 +21404,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "conflict";
                     };
                 };
             };
@@ -19282,6 +21422,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -19318,6 +21463,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
                     };
                 };
             };
@@ -19330,6 +21480,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -19444,6 +21599,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
                     };
                 };
             };
@@ -19456,6 +21616,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "not_found";
                     };
                 };
             };
@@ -19468,6 +21633,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "conflict";
                     };
                 };
             };
@@ -19481,6 +21651,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -19583,6 +21758,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
                     };
                 };
             };
@@ -19595,6 +21775,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "not_found";
                     };
                 };
             };
@@ -19607,6 +21792,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "conflict";
                     };
                 };
             };
@@ -19619,6 +21809,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -19736,6 +21931,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
                     };
                 };
             };
@@ -19749,6 +21949,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -19865,6 +22070,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
                     };
                 };
             };
@@ -19878,6 +22088,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -19980,6 +22195,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
                     };
                 };
             };
@@ -19992,6 +22212,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "not_found";
                     };
                 };
             };
@@ -20004,6 +22229,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "conflict";
                     };
                 };
             };
@@ -20016,6 +22246,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -20117,6 +22352,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
                     };
                 };
             };
@@ -20129,6 +22369,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "not_found";
                     };
                 };
             };
@@ -20141,6 +22386,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "conflict";
                     };
                 };
             };
@@ -20153,6 +22403,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "validation_failed";
                     };
                 };
             };
@@ -20165,6 +22420,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -20266,6 +22526,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
                     };
                 };
             };
@@ -20278,6 +22543,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "not_found";
                     };
                 };
             };
@@ -20290,6 +22560,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "conflict";
                     };
                 };
             };
@@ -20302,6 +22577,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -20409,6 +22689,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
                     };
                 };
             };
@@ -20421,6 +22706,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "not_found";
                     };
                 };
             };
@@ -20433,6 +22723,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "conflict";
                     };
                 };
             };
@@ -20446,6 +22741,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -20467,6 +22767,7 @@ export interface operations {
                     name?: string | null;
                     title?: string | null;
                     institution_id?: string | null;
+                    /** @description Matched without regard to letter case. */
                     image_url?: string | null;
                     x_handle?: string | null;
                 };
@@ -20493,6 +22794,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
                     };
                 };
             };
@@ -20506,6 +22812,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -20526,6 +22837,7 @@ export interface operations {
                     name: string;
                     title?: string | null;
                     institution_id?: string | null;
+                    /** @description Matched without regard to letter case. */
                     image_url?: string | null;
                     x_handle?: string | null;
                 };
@@ -20552,6 +22864,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
                     };
                 };
             };
@@ -20564,6 +22881,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "not_found";
                     };
                 };
             };
@@ -20577,6 +22899,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -20613,6 +22940,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
                     };
                 };
             };
@@ -20625,6 +22957,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "not_found";
                     };
                 };
             };
@@ -20637,6 +22974,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "validation_failed";
                     };
                 };
             };
@@ -20649,6 +22991,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -20685,6 +23032,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
                     };
                 };
             };
@@ -20697,6 +23049,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "not_found";
                     };
                 };
             };
@@ -20709,6 +23066,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "conflict";
                     };
                 };
             };
@@ -20721,6 +23083,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -20763,6 +23130,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
                     };
                 };
             };
@@ -20775,6 +23147,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "not_found";
                     };
                 };
             };
@@ -20787,6 +23164,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "conflict";
                     };
                 };
             };
@@ -20800,6 +23182,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -20842,6 +23229,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
                     };
                 };
             };
@@ -20854,6 +23246,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "not_found";
                     };
                 };
             };
@@ -20866,6 +23263,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "conflict";
                     };
                 };
             };
@@ -20879,6 +23281,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -20921,6 +23328,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
                     };
                 };
             };
@@ -20933,6 +23345,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "not_found";
                     };
                 };
             };
@@ -20945,6 +23362,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "conflict";
                     };
                 };
             };
@@ -20958,6 +23380,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -21000,6 +23427,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
                     };
                 };
             };
@@ -21013,6 +23445,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -21053,6 +23490,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
                     };
                 };
             };
@@ -21066,6 +23508,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -21109,6 +23556,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
                     };
                 };
             };
@@ -21121,6 +23573,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "not_found";
                     };
                 };
             };
@@ -21134,6 +23591,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -21170,6 +23632,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
                     };
                 };
             };
@@ -21182,6 +23649,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "not_found";
                     };
                 };
             };
@@ -21194,6 +23666,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "validation_failed";
                     };
                 };
             };
@@ -21206,6 +23683,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -21242,6 +23724,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
                     };
                 };
             };
@@ -21254,6 +23741,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "not_found";
                     };
                 };
             };
@@ -21266,6 +23758,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -21342,6 +23839,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -21493,6 +23995,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -21513,7 +24020,13 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        bookmarks: components["schemas"]["QuranBookmark"][];
+                        data: {
+                            surah: number;
+                            ayah: number;
+                            page: number;
+                            juz: number;
+                            created_at: string | null;
+                        }[];
                     };
                 };
             };
@@ -21527,6 +24040,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -21550,15 +24068,19 @@ export interface operations {
             };
         };
         responses: {
-            200: {
+            201: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": {
-                        saved: boolean;
-                        surah: string;
-                        ayah: string;
+                        data: {
+                            surah: number;
+                            ayah: number;
+                            page: number;
+                            juz: number;
+                            created_at: string | null;
+                        };
                     };
                 };
             };
@@ -21573,6 +24095,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -21590,17 +24117,12 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            200: {
+            /** @description No content */
+            204: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content: {
-                    "application/json": {
-                        saved: boolean;
-                        surah: number;
-                        ayah: number;
-                    };
-                };
+                content?: never;
             };
             401: components["responses"]["AuthenticationException"];
             404: {
@@ -21611,6 +24133,11 @@ export interface operations {
                     "application/json": {
                         /** @constant */
                         message: "العنصر غير موجود.";
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "not_found";
                     };
                 };
             };
@@ -21623,6 +24150,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -21650,9 +24182,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @constant */
-                        status: "ok";
-                        totals: {
+                        data: {
                             bytes: number;
                             seconds: number;
                         };
@@ -21670,6 +24200,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -21684,22 +24219,12 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            200: {
+            /** @description No content */
+            204: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content: {
-                    "application/json": {
-                        /** @constant */
-                        status: "ok";
-                        totals: {
-                            /** @constant */
-                            bytes: 0;
-                            /** @constant */
-                            seconds: 0;
-                        };
-                    };
-                };
+                content?: never;
             };
             401: components["responses"]["AuthenticationException"];
             /** @description Too many requests */
@@ -21711,6 +24236,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -21756,6 +24286,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -21767,6 +24302,11 @@ export interface operations {
                     "application/json": {
                         /** @constant */
                         message: "تعذر تحميل وصفة اليوم";
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "upstream_failed";
                     };
                 };
             };
@@ -21794,51 +24334,53 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        navbarTopCount: number;
-                        useSeparateNavbarOrder: boolean;
-                        navbarOrder: string[];
-                        groups: {
-                            id: string;
-                            title: string;
-                        }[];
-                        items: {
-                            id: string;
-                            title: string;
-                            subtitle: string;
-                            text: string;
-                            href: string;
-                            type: string;
-                            target: string;
-                            iconKey: string | null;
-                            iconUrl: string | null;
-                            iconUrlDark: string | null;
-                            image: string | null;
-                            imageDark: string | null;
-                            group: string | null;
-                            groupOrder: number | null;
-                            isFlag: boolean;
-                            external: boolean;
-                            isInternal: boolean;
-                            enabled: boolean;
-                            showOnHome: boolean;
-                            showInNavbar: boolean;
-                            surfaces: string[];
-                            subCategories: {
+                        data: {
+                            navbarTopCount: number;
+                            useSeparateNavbarOrder: boolean;
+                            navbarOrder: string[];
+                            groups: {
+                                id: string;
+                                title: string;
+                            }[];
+                            items: {
                                 id: string;
                                 title: string;
                                 subtitle: string;
+                                text: string;
                                 href: string;
-                                /** @enum {string} */
-                                type: "native" | "web" | "external";
+                                type: string;
                                 target: string;
                                 iconKey: string | null;
                                 iconUrl: string | null;
                                 iconUrlDark: string | null;
+                                image: string | null;
+                                imageDark: string | null;
+                                group: string | null;
+                                groupOrder: number | null;
+                                isFlag: boolean;
+                                external: boolean;
+                                isInternal: boolean;
+                                enabled: boolean;
+                                showOnHome: boolean;
+                                showInNavbar: boolean;
+                                surfaces: string[];
+                                subCategories: {
+                                    id: string;
+                                    title: string;
+                                    subtitle: string;
+                                    href: string;
+                                    /** @enum {string} */
+                                    type: "native" | "web" | "external";
+                                    target: string;
+                                    iconKey: string | null;
+                                    iconUrl: string | null;
+                                    iconUrlDark: string | null;
+                                }[];
+                                sortOrder: number;
+                                isCustom: boolean;
                             }[];
-                            sortOrder: number;
-                            isCustom: boolean;
-                        }[];
-                        version: number;
+                            version: number;
+                        };
                     };
                 };
             };
@@ -21851,6 +24393,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -21874,14 +24421,20 @@ export interface operations {
                         title?: string | null;
                         text?: string | null;
                         subtitle?: string | null;
+                        /** @description Matched without regard to letter case. */
                         href?: string | null;
                         /** @enum {string|null} */
                         type?: "native" | "web" | "webview" | "internal" | "external" | null;
+                        /** @description Matched without regard to letter case. */
                         target?: string | null;
                         iconKey?: string | null;
+                        /** @description Matched without regard to letter case. */
                         iconUrl?: string | null;
+                        /** @description Matched without regard to letter case. */
                         iconUrlDark?: string | null;
+                        /** @description Matched without regard to letter case. */
                         image?: string | null;
+                        /** @description Matched without regard to letter case. */
                         imageDark?: string | null;
                         group?: string | null;
                         groupOrder?: number | null;
@@ -21896,11 +24449,14 @@ export interface operations {
                             id?: string | null;
                             title?: string;
                             subtitle?: string | null;
+                            /** @description Matched without regard to letter case. */
                             href?: string | null;
                             /** @enum {string|null} */
                             type?: "native" | "web" | "webview" | "internal" | "external" | null;
+                            /** @description Matched without regard to letter case. */
                             target?: string | null;
                             iconKey?: string | null;
+                            /** @description Matched without regard to letter case. */
                             iconUrl?: string | null;
                         }[] | null;
                         isCustom?: boolean | null;
@@ -21978,6 +24534,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
                     };
                 };
             };
@@ -21991,6 +24552,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -22011,13 +24577,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        enabled: boolean;
-                        title: string;
-                        description: string;
-                        buttonText: string;
-                        dismissText: string;
-                        link: string;
-                        version: number;
+                        data: {
+                            enabled: boolean;
+                            title: string;
+                            description: string;
+                            buttonText: string;
+                            dismissText: string;
+                            link: string;
+                            version: number;
+                        };
                     };
                 };
             };
@@ -22031,6 +24599,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -22089,6 +24662,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
                     };
                 };
             };
@@ -22102,6 +24680,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -22132,7 +24715,14 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        data: components["schemas"]["OfficialCategory"] | null;
+                        data: {
+                            id: string;
+                            label_ar: string;
+                            label_en: string;
+                            icon: string | null;
+                            order_column: number;
+                            is_active: boolean;
+                        };
                         meta?: {
                             /** @constant */
                             message: "تم إضافة الفئة بنجاح";
@@ -22150,6 +24740,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
                     };
                 };
             };
@@ -22163,6 +24758,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -22210,6 +24810,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
                     };
                 };
             };
@@ -22223,6 +24828,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -22254,7 +24864,14 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        data: components["schemas"]["OfficialCategory"];
+                        data: {
+                            id: string;
+                            label_ar: string;
+                            label_en: string;
+                            icon: string | null;
+                            order_column: number;
+                            is_active: boolean;
+                        };
                         meta?: {
                             /** @constant */
                             message: "تم تحديث الفئة بنجاح";
@@ -22272,6 +24889,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
                     };
                 };
             };
@@ -22284,6 +24906,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "not_found";
                     };
                 };
             };
@@ -22297,6 +24924,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -22337,6 +24969,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
                     };
                 };
             };
@@ -22349,6 +24986,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "not_found";
                     };
                 };
             };
@@ -22361,6 +25003,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -22400,7 +25047,22 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        data: components["schemas"]["OfficialEntity"];
+                        data: {
+                            id: string;
+                            category_id: string;
+                            category_label_ar: string | null;
+                            category_label_en: string | null;
+                            name: string;
+                            name_ar: string;
+                            description: string | null;
+                            description_ar: string | null;
+                            image: string | null;
+                            socials: {
+                                [key: string]: string;
+                            };
+                            order_column: number;
+                            is_active: boolean;
+                        };
                         meta?: {
                             /** @constant */
                             message: "تم إضافة الجهة الرسمية بنجاح";
@@ -22418,6 +25080,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
                     };
                 };
             };
@@ -22430,6 +25097,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "not_found";
                     };
                 };
             };
@@ -22443,6 +25115,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -22490,6 +25167,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
                     };
                 };
             };
@@ -22503,6 +25185,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -22542,7 +25229,22 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        data: components["schemas"]["OfficialEntity"];
+                        data: {
+                            id: string;
+                            category_id: string;
+                            category_label_ar: string | null;
+                            category_label_en: string | null;
+                            name: string;
+                            name_ar: string;
+                            description: string | null;
+                            description_ar: string | null;
+                            image: string | null;
+                            socials: {
+                                [key: string]: string;
+                            };
+                            order_column: number;
+                            is_active: boolean;
+                        };
                         meta?: {
                             /** @constant */
                             message: "تم تحديث البيانات بنجاح";
@@ -22560,6 +25262,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
                     };
                 };
             };
@@ -22572,6 +25279,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "not_found";
                     };
                 };
             };
@@ -22585,6 +25297,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -22625,6 +25342,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
                     };
                 };
             };
@@ -22637,6 +25359,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "not_found";
                     };
                 };
             };
@@ -22649,6 +25376,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -22713,6 +25445,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -22735,7 +25472,18 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        data: components["schemas"]["SyrianSite"][];
+                        data: {
+                            id: number;
+                            slug: string;
+                            name: string;
+                            description: string | null;
+                            url: string;
+                            category: string | null;
+                            tags: string[];
+                            icon_url: string | null;
+                            is_active: boolean;
+                            sort_order: number;
+                        }[];
                     };
                 };
             };
@@ -22749,6 +25497,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -22783,7 +25536,18 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        data: components["schemas"]["SyrianSite"];
+                        data: {
+                            id: number;
+                            slug: string;
+                            name: string;
+                            description: string | null;
+                            url: string;
+                            category: string | null;
+                            tags: string[];
+                            icon_url: string | null;
+                            is_active: boolean;
+                            sort_order: number;
+                        };
                     };
                 };
             };
@@ -22797,6 +25561,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
                     };
                 };
             };
@@ -22810,6 +25579,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -22846,7 +25620,18 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        data: components["schemas"]["SyrianSite"];
+                        data: {
+                            id: number;
+                            slug: string;
+                            name: string;
+                            description: string | null;
+                            url: string;
+                            category: string | null;
+                            tags: string[];
+                            icon_url: string | null;
+                            is_active: boolean;
+                            sort_order: number;
+                        };
                     };
                 };
             };
@@ -22860,6 +25645,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
                     };
                 };
             };
@@ -22874,6 +25664,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -22910,6 +25705,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
                     };
                 };
             };
@@ -22923,6 +25723,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -22975,6 +25780,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -23022,6 +25832,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -23070,6 +25885,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -23114,6 +25934,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -23187,6 +26012,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -23231,6 +26061,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -23269,13 +26104,8 @@ export interface operations {
                                 id: string;
                                 nameAr: string;
                                 cityId: string;
-                                coordinates: string | null;
+                                coordinates: number[] | null;
                             }[];
-                        };
-                    } | {
-                        data: {
-                            routes: string[];
-                            stops: string[];
                         };
                     };
                 };
@@ -23290,6 +26120,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -23310,7 +26145,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        data: (components["schemas"]["RouteDraft"] | string)[];
+                        data: components["schemas"]["RouteDraft"][];
                     };
                 };
             };
@@ -23324,6 +26159,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -23351,7 +26191,13 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": Record<string, never>;
+                    "application/json": {
+                        data: components["schemas"]["Route"];
+                        meta?: {
+                            /** @enum {string} */
+                            message: "Draft approved and route updated" | "Draft approved";
+                        };
+                    };
                 };
             };
             401: components["responses"]["AuthenticationException"];
@@ -23366,6 +26212,26 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "server_error";
                     };
                 };
             };
@@ -23411,6 +26277,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "bad_request";
                     };
                 };
             };
@@ -23424,6 +26295,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
                     };
                 };
             };
@@ -23438,6 +26314,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -23472,6 +26353,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -23506,6 +26392,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -23572,6 +26463,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -23623,6 +26519,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "bad_request";
                     };
                 };
             };
@@ -23636,6 +26537,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
                     };
                 };
             };
@@ -23650,6 +26556,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -23661,8 +26572,11 @@ export interface operations {
                     "application/json": {
                         /** @constant */
                         message: "تعذّر تحديث حالة الخط. أعد المحاولة، وإن تكرّر الخطأ أبلغ المشرف.";
-                        /** @constant */
-                        error: "تعذّر تحديث حالة الخط. أعد المحاولة، وإن تكرّر الخطأ أبلغ المشرف.";
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "server_error";
                     };
                 };
             };
@@ -23695,7 +26609,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        data: components["schemas"]["Route"] | null;
+                        data: components["schemas"]["Route"];
                         meta?: {
                             /** @constant */
                             message: "Route updated";
@@ -23711,6 +26625,11 @@ export interface operations {
                     "application/json": {
                         /** @constant */
                         message: "لم يصل أي تعديل. أرسل حقلاً واحداً على الأقل: الاسم العربي، الاسم الإنجليزي، لون الخط، التسعيرة الجديدة أو القديمة.";
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "bad_request";
                     };
                 };
             };
@@ -23724,6 +26643,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
                     };
                 };
             };
@@ -23738,6 +26662,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -23754,13 +26683,12 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            200: {
+            /** @description No content */
+            204: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content: {
-                    "application/json": Record<string, never>;
-                };
+                content?: never;
             };
             401: components["responses"]["AuthenticationException"];
             404: components["responses"]["ModelNotFoundException"];
@@ -23773,6 +26701,26 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "server_error";
                     };
                 };
             };
@@ -23800,7 +26748,13 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": Record<string, never>;
+                    "application/json": {
+                        data: components["schemas"]["Route"];
+                        meta?: {
+                            /** @constant */
+                            message: "Route moved successfully";
+                        };
+                    };
                 };
             };
             401: components["responses"]["AuthenticationException"];
@@ -23815,6 +26769,26 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "server_error";
                     };
                 };
             };
@@ -23844,7 +26818,13 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": Record<string, never>;
+                    "application/json": {
+                        data: components["schemas"]["Route"];
+                        meta?: {
+                            /** @constant */
+                            message: "Routes combined successfully";
+                        };
+                    };
                 };
             };
             401: components["responses"]["AuthenticationException"];
@@ -23859,6 +26839,26 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "server_error";
                     };
                 };
             };
@@ -23889,7 +26889,16 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": Record<string, never>;
+                    "application/json": {
+                        data: {
+                            route_a: components["schemas"]["Route"];
+                            route_b: components["schemas"]["Route"];
+                        };
+                        meta?: {
+                            /** @constant */
+                            message: "Route split successfully";
+                        };
+                    };
                 };
             };
             401: components["responses"]["AuthenticationException"];
@@ -23904,6 +26913,26 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "server_error";
                     };
                 };
             };
@@ -23948,6 +26977,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -24000,6 +27034,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -24069,6 +27108,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
                     };
                 };
             };
@@ -24082,6 +27126,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -24093,6 +27142,11 @@ export interface operations {
                     "application/json": {
                         /** @constant */
                         message: "فشل نشر الخط";
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "server_error";
                     };
                 };
             };
@@ -24129,6 +27183,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -24188,6 +27247,11 @@ export interface operations {
                          * @example يلزم تسجيل الدخول لاقتراح تعديل على مسار منشور.
                          */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "unauthenticated";
                     };
                 };
             };
@@ -24199,6 +27263,11 @@ export interface operations {
                     "application/json": {
                         /** @constant */
                         message: "تم حظر حسابك من تقديم المسارات.";
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
                     };
                 };
             };
@@ -24212,6 +27281,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -24251,6 +27325,11 @@ export interface operations {
                          * @example لا تملك صلاحية تنفيذ هذا الإجراء
                          */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
                     };
                 };
             };
@@ -24317,9 +27396,19 @@ export interface operations {
                          * @example لا تملك صلاحية تنفيذ هذا الإجراء
                          */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
                     } | {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
                     };
                 };
             };
@@ -24334,6 +27423,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -24377,9 +27471,19 @@ export interface operations {
                          * @example لا تملك صلاحية تنفيذ هذا الإجراء
                          */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
                     } | {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "forbidden";
                     };
                 };
             };
@@ -24400,9 +27504,19 @@ export interface operations {
                          * @example لا يمكن سحب إلا المسودة التي ما زالت قيد المراجعة.
                          */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "validation_failed";
                     } | {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "validation_failed";
                     };
                 };
             };
@@ -24415,6 +27529,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -24543,9 +27662,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @constant */
-                        status: "ok";
-                        settings: {
+                        data: {
                             theme?: string | null;
                             /** @enum {string|null} */
                             fontFamily?: "ibm-plex" | "system" | null;
@@ -24595,6 +27712,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -24629,25 +27751,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        ok: boolean;
-                        user: {
+                        data: {
                             id: number;
                             name: string;
                             email: string;
                             role: string;
                             is_banned: boolean;
                             avatar_url: string | null;
-                            permissions: unknown[];
+                            permissions: string[];
                             effective_permissions: string[];
                             permission_scopes: {
                                 [key: string]: string[];
                             } | null;
-                            transit_scope: unknown[];
+                            transit_scope: string[];
                             created_at: string | null;
                             deleted_at: string | null;
                         };
-                        /** @constant */
-                        message: "تم إنشاء المستخدم بنجاح";
+                        meta?: {
+                            /** @constant */
+                            message: "تم إنشاء المستخدم بنجاح";
+                        };
                     };
                 };
             };
@@ -24662,6 +27785,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -24698,25 +27826,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        ok: boolean;
-                        user: {
+                        data: {
                             id: number;
                             name: string;
                             email: string;
                             role: string;
                             is_banned: boolean;
                             avatar_url: string | null;
-                            permissions: unknown[];
+                            permissions: string[];
                             effective_permissions: string[];
                             permission_scopes: {
                                 [key: string]: string[];
                             } | null;
-                            transit_scope: unknown[];
+                            transit_scope: string[];
                             created_at: string | null;
                             deleted_at: string | null;
                         };
-                        /** @constant */
-                        message: "تم تحديث بيانات المستخدم بنجاح";
+                        meta?: {
+                            /** @constant */
+                            message: "تم تحديث بيانات المستخدم بنجاح";
+                        };
                     };
                 };
             };
@@ -24732,6 +27861,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -24754,9 +27888,11 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        ok: boolean;
-                        /** @constant */
-                        message: "تم حذف المستخدم بنجاح";
+                        data: null;
+                        meta?: {
+                            /** @constant */
+                            message: "تم حذف المستخدم بنجاح";
+                        };
                     };
                 };
             };
@@ -24768,13 +27904,21 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        ok: boolean;
                         /** @constant */
                         message: "لا يمكن حذف آخر مدير عام في النظام";
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "validation_failed";
                     } | {
-                        ok: boolean;
                         /** @constant */
                         message: "لا يمكنك حذف حسابك الخاص";
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "validation_failed";
                     };
                 };
             };
@@ -24787,6 +27931,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -24809,25 +27958,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        ok: boolean;
-                        user: {
+                        data: {
                             id: number;
                             name: string;
                             email: string;
                             role: string;
                             is_banned: boolean;
                             avatar_url: string | null;
-                            permissions: unknown[];
+                            permissions: string[];
                             effective_permissions: string[];
                             permission_scopes: {
                                 [key: string]: string[];
                             } | null;
-                            transit_scope: unknown[];
+                            transit_scope: string[];
                             created_at: string | null;
                             deleted_at: string | null;
                         };
-                        /** @constant */
-                        message: "تم استعادة المستخدم بنجاح";
+                        meta?: {
+                            /** @constant */
+                            message: "تم استعادة المستخدم بنجاح";
+                        };
                     };
                 };
             };
@@ -24842,6 +27992,11 @@ export interface operations {
                     "application/json": {
                         /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "validation_failed";
                     };
                 };
             };
@@ -24854,6 +28009,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -24895,6 +28055,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -24948,6 +28113,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -25001,6 +28171,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -25048,9 +28223,19 @@ export interface operations {
                     "application/json": {
                         /** @constant */
                         message: "المحافظة مطلوبة أو إحداثيات صالحة";
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "validation_failed";
                     } | {
                         /** @constant */
                         message: "إحداثيات غير صالحة";
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "validation_failed";
                     };
                 };
             };
@@ -25063,6 +28248,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -25074,6 +28264,11 @@ export interface operations {
                     "application/json": {
                         /** @constant */
                         message: "تعذر تحميل الطقس";
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "upstream_failed";
                     };
                 };
             };
@@ -25147,6 +28342,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };
@@ -25245,6 +28445,11 @@ export interface operations {
                     "application/json": {
                         /** @description Error overview. */
                         message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
                     };
                 };
             };

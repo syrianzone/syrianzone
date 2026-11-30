@@ -4,14 +4,17 @@ namespace App\Providers;
 
 use App\Models\User;
 use App\Support\ApiDocs\CallbackResultExtension;
+use App\Support\ApiDocs\EloquentCollectionExtension;
 use App\Support\ApiDocs\DocumentedArrayShapeExtension;
 use App\Support\ApiDocs\DocumentedStaticArrayShapeExtension;
 use App\Support\ApiDocs\EnvelopeTypeExtension;
+use App\Support\ApiDocs\ErrorCodeInSpec;
 use App\Support\ApiDocs\FreeFormJsonToSchema;
 use App\Support\ApiDocs\GeoJsonCoordinates;
 use App\Support\ApiDocs\IntegerEnumRule;
 use App\Support\ApiDocs\JsonMapTypeExtension;
 use App\Support\ApiDocs\RefusalToResponse;
+use App\Support\ApiDocs\RegexPatternRule;
 use App\Support\ApiDocs\RequiredWithoutRule;
 use Dedoc\Scramble\Scramble;
 use Dedoc\Scramble\Support\Generator\InfoObject;
@@ -64,7 +67,7 @@ final class ApiDocumentationServiceProvider extends ServiceProvider
             return;
         }
 
-        Scramble::registerExtensions([EnvelopeTypeExtension::class, CallbackResultExtension::class, DocumentedArrayShapeExtension::class, DocumentedStaticArrayShapeExtension::class, JsonMapTypeExtension::class, FreeFormJsonToSchema::class, RefusalToResponse::class]);
+        Scramble::registerExtensions([EnvelopeTypeExtension::class, CallbackResultExtension::class, EloquentCollectionExtension::class, DocumentedArrayShapeExtension::class, DocumentedStaticArrayShapeExtension::class, JsonMapTypeExtension::class, FreeFormJsonToSchema::class, RefusalToResponse::class]);
 
         Scramble::configure()
             ->routes(fn (Route $route): bool => str_starts_with($route->uri(), 'api/v1/') && $route->getName() !== null)
@@ -88,10 +91,11 @@ final class ApiDocumentationServiceProvider extends ServiceProvider
                         ->setDescription('The web app\'s signed-in browser session (with its XSRF-TOKEN cookie echoed as `X-XSRF-TOKEN`). Routes that accept only this refuse every Bearer token.'),
                 );
             })
+            ->withDocumentTransformers(new ErrorCodeInSpec)
             // Only routes behind auth:sanctum require a token; every other
             // operation stays open (no security requirement), including the
             // ones that read an optional signed-in user.
-            ->withRuleTransformers([RequiredWithoutRule::class, IntegerEnumRule::class])
+            ->withRuleTransformers([RequiredWithoutRule::class, IntegerEnumRule::class, RegexPatternRule::class])
             ->withOperationTransformers(new GeoJsonCoordinates)
             ->withOperationTransformers(function (Operation $operation, RouteInfo $routeInfo): void {
                 $middleware = $routeInfo->route->gatherMiddleware();

@@ -1,11 +1,11 @@
-import { api as client, API_V1 } from '@/Lib/api';
+import { api as client, API_V1, type ApiEnvelope } from '@/Lib/api';
 
 /** The account endpoints the dashboard owns: nothing else edits the profile. */
 export const accountApi = {
   uploadAvatar(file: File): Promise<{ avatar_url: string }> {
     const form = new FormData();
     form.append('avatar', file);
-    return client.post(`${API_V1}/account/avatar`, form);
+    return client.post<ApiEnvelope<{ avatar_url: string }>>(`${API_V1}/account/avatar`, form).then((res) => res.data);
   },
 
   updateProfile(input: { name: string; email: string }): Promise<unknown> {

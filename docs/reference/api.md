@@ -35,7 +35,7 @@ Accept: application/json
 Content-Type: application/json
 ```
 > [!IMPORTANT]
-> Sending `Accept: application/json` is mandatory for mobile and SPA clients. Without it, Laravel treats validation (`422`), authentication (`401`), or not-found (`404`) responses as web browser navigation and may return HTML or a `302` redirect.
+> Send `Accept: application/json`. An `/api` path answers JSON even without it (a `401` or a `422`, never a redirect to an HTML page), but the header is what tells proxies and tools what you expect.
 
 ---
 
@@ -91,23 +91,25 @@ Used by native mobile clients (Flutter iOS/Android):
 **Response (`200 OK`)**:
 ```json
 {
-  "token": "14|9f8e7d6c5b4a3...",
-  "token_type": "Bearer",
-  "expires_at": "2027-03-01T10:00:00+00:00",
-  "user": {
-    "id": 42,
-    "name": "Hadi",
-    "email": "user@syrian.zone",
-    "role": "user",
-    "is_banned": false,
-    "avatar_url": "https://cdn.syrian.zone/avatars/42/avatar.webp",
-    "permissions": [],
-    "effective_permissions": [],
-    "permission_scopes": {},
-    "transit_scope": null,
-    "settings": {
-      "theme": "dark",
-      "governorate": "damascus"
+  "data": {
+    "token": "14|9f8e7d6c5b4a3...",
+    "token_type": "Bearer",
+    "expires_at": "2027-03-01T10:00:00+00:00",
+    "user": {
+      "id": 42,
+      "name": "Hadi",
+      "email": "user@syrian.zone",
+      "role": "user",
+      "is_banned": false,
+      "avatar_url": "https://cdn.syrian.zone/avatars/42/avatar.webp",
+      "permissions": [],
+      "effective_permissions": [],
+      "permission_scopes": {},
+      "transit_scope": null,
+      "settings": {
+        "theme": "dark",
+        "governorate": "damascus"
+      }
     }
   }
 }
@@ -126,13 +128,13 @@ Send the current mobile token as `Authorization: Bearer <token>`, no body. The r
   - `429 Too Many Requests`: More than 10 refreshes per minute.
 
 #### `POST /api/v1/auth/logout` & `POST /api/v1/auth/logout-devices`
-- `POST /api/v1/auth/logout`: Deletes only the caller's active `PersonalAccessToken` (`{ "ok": true, "message": "Logged out" }`).
-- `POST /api/v1/auth/logout-devices`: Deletes all `mobile` tokens belonging to the user across all phones/tablets (`{ "ok": true, "revoked_count": 2, "message": "Logged out from all devices" }`).
+- `POST /api/v1/auth/logout`: Deletes only the caller's active `PersonalAccessToken` (`{ "data": null }`).
+- `POST /api/v1/auth/logout-devices`: Deletes all `mobile` tokens belonging to the user across all phones/tablets (`{ "data": null, "meta": { "revoked_count": 2 } }`).
 
 ---
 
-### 1.2 Success Envelope (migrated endpoints)
-Endpoints move to one success shape module by module (GovtCvs first: admin and public), built by `App\Http\Responses\Envelope`:
+### 1.2 Success Envelope
+Every success response has one shape, built by `App\Http\Responses\Envelope`:
 
 ```json
 {
@@ -145,35 +147,42 @@ Endpoints move to one success shape module by module (GovtCvs first: admin and p
 - `data` is always the resource the URL names: an object, a list, or `null` after a delete.
 - `included` holds related records the client should refresh, keyed by type. For example, a tenure write returns the refreshed official the editor redraws.
 - `meta` holds counts, pagination and filters. `included` and `meta` appear only when they are not empty.
-- **Expand, then contract.** For one release after an endpoint moves, its response also keeps its old top-level keys (`success`, `official`, `tenure`, …) next to `data`, so a page still running the previous release keeps working. A later release removes them. Read `data` and `included`, never the old keys.
+- A response carries only the envelope: there are no other top-level keys. Read `data`, `included` and `meta`.
 - On the frontend, type these responses with `ApiEnvelope<T, I, M>` from `Lib/api.ts`.
+- **Status codes.** A create answers `201`. A delete answers `204` with no body where the client needs nothing back, and `200` with the envelope (`data: null`, a confirmation in `meta.message`) where it shows the server's message. Everything else answers `200`.
+- **Not enveloped, on purpose** (five operations). `GET /api/v1/places/map`, `GET /api/v1/hotels/map` and `GET /api/v1/admin/routes/{id}/geojson` answer a raw GeoJSON `FeatureCollection`: it is a standard document a map library reads as it is, and these are the largest payloads in the API, sent to people on slow, expensive connections, so they carry no wrapper and no second copy of anything. `POST /api/v1/guesswho/broadcasting/auth` answers the body the Pusher protocol requires, and `GET /api/v1/metrics` answers Prometheus text.
 
 ### 1.3 Standard Error Response Envelope
-Every JSON error response (`HTTP >= 400`) returns a standardized JSON object with a top-level `message` string and, on `422` validation failures, a field-keyed `errors` object:
+Every error on `/api` (`HTTP >= 400`) has one shape, whatever raised it (`App\Http\Middleware\ApiErrorShape`):
 
 ```json
 {
-  "message": "The lat field is required. (and 1 more error)",
+  "message": "حقل خط العرض مطلوب. (and 1 more error)",
+  "code": "validation_failed",
   "errors": {
-    "lat": ["The lat field is required."],
-    "lng": ["The lng field is required."]
+    "lat": ["حقل خط العرض مطلوب."],
+    "lng": ["حقل خط الطول مطلوب."]
   }
 }
 ```
 
-| HTTP Status | Meaning | Typical Causes |
-|---|---|---|
-| `400` | Bad Request | Domain rule refusal (e.g., fewer than 3 candidates ranked in a poll ballot, unsupported store in `/api/v1/app-icon`). |
-| `401` | Unauthenticated | Missing or expired session / token (`{ "message": "Unauthenticated." }`). |
-| `403` | Forbidden | Missing module capability (`polls.edit`, `transit.approve`, etc.), banned user, or protected core resource. |
-| `404` | Not Found | Unknown resource ID, slug, or city ID (`{ "message": "City not found." }`). |
-| `409` | Conflict | State collision (e.g., duplicate directory slug/ID or soft-deleted gov app ID collision). |
-| `413` | Payload Too Large | Uploaded file or settings payload exceeds size cap. |
-| `422` | Unprocessable Entity | Validation failure (`errors` bag present) or domain state constraint refusal. |
-| `429` | Too Many Requests | Rate limit exceeded. Inspect `Retry-After`, `X-RateLimit-Limit`, and `X-RateLimit-Remaining` headers. |
-| `500` / `502` | Server / Upstream Error | Unexpected server error or upstream data source failure. |
+- **`code`** names the kind of error by its status. Switch on it, and localise by it; never parse `message`.
+- **`message`** is what the endpoint wrote. Product copy is Arabic and can be shown as it is. Where the endpoint had nothing specific to say, it is a standard English sentence (`Not found.`, `Unauthenticated.`, `Too Many Attempts.`): show your own wording for the `code` instead. A `404` never names a model class or a route.
+- **`errors`** is present on a `422` validation failure: field name to a list of messages.
 
-- **Backwards-compatible `error` key**: Endpoints that historically returned `{ "error": "..." }` return both `message` and `error` with identical text. Central exception rendering in `bootstrap/app.php` guarantees `message` is always present.
+| HTTP Status | `code` | Typical Causes |
+|---|---|---|
+| `400` | `bad_request` | Domain rule refusal (e.g., fewer than 3 candidates ranked in a poll ballot, unsupported store in `/api/v1/app-icon`). |
+| `401` | `unauthenticated` | Missing or expired session / token. `405` answers `method_not_allowed`, `419` `session_expired`. |
+| `403` | `forbidden` | Missing module capability (`polls.edit`, `transit.approve`, etc.), banned user, or protected core resource. |
+| `404` | `not_found` | Unknown resource ID, slug, or city ID (`{ "message": "City not found." }`). |
+| `409` | `conflict` | State collision (e.g., duplicate directory slug/ID or soft-deleted gov app ID collision). |
+| `413` | `payload_too_large` | Uploaded file or settings payload exceeds size cap. |
+| `422` | `validation_failed` | Validation failure (`errors` bag present) or domain state constraint refusal. |
+| `429` | `too_many_requests` | Rate limit exceeded. Inspect `Retry-After`, `X-RateLimit-Limit`, and `X-RateLimit-Remaining` headers. |
+| `500` / `502` / `503` | `server_error` / `upstream_failed` / `unavailable` | Unexpected server error or upstream data source failure. |
+
+- **No legacy keys.** An error body carries `message`, `code` and, on a `422`, `errors`. The older `error`, `ok: false` and `success: false` keys are gone.
 - **Web frontend helper**: every browser call goes through the one client in [`resources/js/Lib/api.ts`](../../resources/js/Lib/api.ts) (`api.get/post/put/patch/delete`, returning the response body). Failures go through `apiErrorMessage(err, fallback)` — one Arabic message for the `{message}`, `{error}`, `{errors}` (validation), 429-with-`Retry-After` and transport shapes, falling back when the server text is not Arabic — and `apiFieldErrors(err, { arabicOnly })` for inline form errors. Feature modules (`Domain/<module>/api.ts`) expose one typed function per resource on top of it, so pages never spell a URL.
 
 ---
@@ -529,7 +538,7 @@ Transit Studio allows community members and transit moderators to draw new bus/m
    - **Requires authentication** (`401 Unauthorized` if guest).
    - `route_id` must belong to the same `city_id` (`422` otherwise).
    - **Immediate Live Route Unpublish Behavior**: As soon as a draft with `route_id` is created (or updated via `PUT /api/v1/transit/studio/routes/{id}`), the linked live route in `routes` is **immediately set to `status = 'disapproved'`** (removing it from the public map and invalidating city map caches) and an `unpublished_for_edit` audit row is recorded in `transit_route_logs`. The route remains hidden until a transit admin approves the draft (which applies the new geometry/stops and republishes the route) or republishes it from `/transit/admin`.
-4. **Viewing, Updating & Withdrawing Drafts (`GET`, `PUT|PATCH`, `DELETE`)**:
+4. **Viewing, Updating & Withdrawing Drafts (`GET`, `PUT`, `DELETE`)**:
    - **Requires authentication** (`auth:sanctum`).
    - Allowed if the caller is the **draft owner** (`$draft->user_id === $user->id`) OR holds the **`transit.edit_routes`** capability (within their allowed governorate scope if governorate-scoped).
    - `DELETE` is only allowed while `status === 'pending'` (`422` if already `approved` or `rejected`).
@@ -664,7 +673,7 @@ Transit Studio allows community members and transit moderators to draw new bus/m
 > [!TIP]
 > After loading a published route via `from-route`, submit the user's changes via `POST /api/v1/transit/studio/routes` with `"route_id": "<published-route-id>"`.
 
-#### 5. Update an Existing Draft — `PUT|PATCH /api/v1/transit/studio/routes/{id}`
+#### 5. Update an Existing Draft — `PUT /api/v1/transit/studio/routes/{id}`
 - **Auth**: Required (owner or `transit.edit_routes`).
 - **Request Body**: Any subset of `city_id`, `name_ar`, `name_en`, `price`, `color_index`, `notes`, `geojson`.
 - **Behavior**: Resets `status` to `"pending"` and clears `rejection_reason` so rejected drafts re-enter the review queue. If linked to a `route_id`, ensures the live route is unpublished (`disapproved`) while pending review.
@@ -672,7 +681,7 @@ Transit Studio allows community members and transit moderators to draw new bus/m
 
 #### 6. Withdraw a Pending Draft — `DELETE /api/v1/transit/studio/routes/{id}`
 - **Auth**: Required (owner or `transit.edit_routes`).
-- **Response (`200 OK`)**: `{ "ok": true }` (or `422` `{ "message": "لا يمكن سحب إلا المسودة التي ما زالت قيد المراجعة." }` if already reviewed).
+- **Response (`200 OK`)**: `{ "data": null }` (or `422` `{ "message": "لا يمكن سحب إلا المسودة التي ما زالت قيد المراجعة." }` if already reviewed).
 
 ---
 
@@ -721,7 +730,7 @@ rather than after the 60s TTL.
 }
 ```
 - The poll is named only by the path; there is no body-addressed or unversioned copy.
-- Returns `200 OK` `{ "ok": true }` on success, `400` `{ "message": "Minimum selection is 3", "error": "Minimum selection is 3" }` if fewer than 3 candidates are assigned across tiers, or `429` if rate-limited (`10/min` per IP+device).
+- Returns `200 OK` `{ "data": null }` on success, `400` `{ "message": "…", "code": "bad_request" }` if fewer than 3 candidates are assigned across tiers, or `429` if rate-limited (`10/min` per IP+device).
 
 ---
 
@@ -734,7 +743,7 @@ rather than after the 60s TTL.
 | `GET /api/v1/places` | `api.v1.places.index` | `q`, `category`, `sort` (`newest\|popular`), `user_id`, `page` | Paginated approved places directory (`q` matches name and description folded, so «صلاه» finds «صلاة») |
 | `GET /api/v1/places/map` | `api.v1.places.map` | none | Lightweight pin coordinates & summary properties for the map (all approved places; the client filters) |
 | `GET /api/v1/places/nearby` | `api.v1.places.nearby` | `lat`, `lng`, `radius_km` (`0.05..25`, default `2`), `include_pending` | Approved places near a coordinate (max 20, nearest first) |
-| `GET /api/v1/places/geocode` | `api.v1.places.geocode` | `q` (`2..100` chars, required) | Syria-bounded Google Places text search (`{ suggestions }`; empty without a key, cached) |
+| `GET /api/v1/places/geocode` | `api.v1.places.geocode` | `q` (`2..100` chars, required) | Syria-bounded Google Places text search (`{ data: [{ name, address, lat, lng }] }`; empty without a key, cached) |
 | `GET /api/v1/places/photos` | `api.v1.places.photos` | `user_id`, `page` | Approved community photo stream |
 | `GET /api/v1/places/{id}` | `api.v1.places.show` | `{id}` (numeric) | Single place details, photos, and save count |
 | `GET /api/v1/guides` | `api.v1.guides.index` | `sort` (`points\|submissions\|saves\|recent`) | Curated governorate & thematic guides |
@@ -881,17 +890,17 @@ the public reads and ballots live only under `/api/v1/polls`.
 | `GET /api/v1/admin/polls/candidate-groups` | `any` (`polls.*`) |
 | `GET /api/v1/admin/polls/candidate-groups/{id}` | `any` (`polls.*`) |
 | `POST /api/v1/admin/polls/candidate-groups` | `polls.create` |
-| `PUT\|PATCH /api/v1/admin/polls/candidate-groups/{id}` | `polls.edit` |
+| `PUT /api/v1/admin/polls/candidate-groups/{id}` | `polls.edit` |
 | `DELETE /api/v1/admin/polls/candidate-groups/{id}` | `polls.delete` |
 | `POST /api/v1/admin/polls/candidate-groups/reorder` | `polls.edit` |
 | `POST /api/v1/admin/polls/candidate-groups/{id}/default` | `polls.edit` |
 | `POST /api/v1/admin/polls/candidates` | `polls.create` |
-| `PUT\|PATCH /api/v1/admin/polls/candidates/{id}` | `polls.edit` |
+| `PUT /api/v1/admin/polls/candidates/{id}` | `polls.edit` |
 | `DELETE /api/v1/admin/polls/candidates/{id}` | `polls.delete` |
 | `PATCH /api/v1/admin/polls/candidates/{id}/archive` | `polls.edit` |
 | `PATCH /api/v1/admin/polls/candidates/{id}/restore` | `polls.edit` |
 
-`PUT|PATCH .../candidate-groups/{id}` also accepts `is_active` (boolean). Setting it
+`PUT .../candidate-groups/{id}` also accepts `is_active` (boolean). Setting it
 to `false` disables the category without deleting it: the row, its candidates,
 images and scores stay, but the category leaves `/tierlist` and `/polls/{slug}`,
 its ranks and history drop out of the leaderboard and its X snapshots, and
@@ -930,7 +939,7 @@ twin that no client requested is gone: one route tree per module.
 | `GET /api/v1/admin/routes/logs` | `transit.review_drafts` |
 | `GET /api/v1/admin/routes/{id}/geojson` | `transit.review_drafts` |
 | `GET /api/v1/admin/routes/{id}/stops` | `transit.review_drafts` |
-| `PATCH`/`POST /api/v1/admin/routes/{id}/status` | `transit.edit_routes` |
+| `PATCH /api/v1/admin/routes/{id}/status` | `transit.edit_routes` |
 | `PUT /api/v1/admin/routes/{id}` | `transit.edit_routes` |
 | `DELETE /api/v1/admin/routes/{id}` | `transit.delete_routes` |
 | `POST /api/v1/admin/routes/{id}/move` | `transit.edit_routes` |
@@ -947,25 +956,25 @@ They are not JSON endpoints — an over-long field comes back as the standard
 
 - **SyOfficial (`syofficial_admin`, `/api/v1/admin/syofficial/*`)**:
   - `POST /categories` (`syofficial.create`), `PUT /categories/{id}` (`syofficial.edit`), `DELETE /categories/{id}` (`syofficial.delete`), `POST /categories/reorder` (`syofficial.reorder`).
-  - `POST /entities` (`syofficial.create`), `PUT|POST /entities/{id}` (`syofficial.edit`), `DELETE /entities/{id}` (`syofficial.delete`), `POST /entities/reorder` (`syofficial.reorder`).
+  - `POST /entities` (`syofficial.create`), `PUT /entities/{id}` (`syofficial.edit`), `DELETE /entities/{id}` (`syofficial.delete`), `POST /entities/reorder` (`syofficial.reorder`).
 - **GovApps (`govapps_admin`, `/api/v1/admin/govapps/*`)**:
-  - `POST /` (`govapps.create`), `PUT|POST /{id}` (`govapps.edit`), `DELETE /{id}` (`govapps.delete`), `POST /reorder` (`govapps.reorder`).
+  - `POST /` (`govapps.create`), `PUT /{id}` (`govapps.edit`), `DELETE /{id}` (`govapps.delete`), `POST /reorder` (`govapps.reorder`).
 - **Phonebook (`phonebook_admin`, `/api/v1/admin/phonebook/*`)**:
   - `POST /categories` (`phonebook.create`), `PUT /categories/{id}` (`phonebook.edit`), `DELETE /categories/{id}` (`phonebook.delete`), `POST /categories/reorder` (`phonebook.reorder`).
-  - `POST /entries` (`phonebook.create`), `PUT|POST /entries/{id}` (`phonebook.edit`), `PATCH|POST /entries/{id}/toggle` (`phonebook.toggle`), `DELETE /entries/{id}` (`phonebook.delete`), `POST /entries/reorder` (`phonebook.reorder`).
+  - `POST /entries` (`phonebook.create`), `PUT /entries/{id}` (`phonebook.edit`), `PATCH /entries/{id}/toggle` (`phonebook.toggle`), `DELETE /entries/{id}` (`phonebook.delete`), `POST /entries/reorder` (`phonebook.reorder`).
 - **Compass (`compass_admin`, `/api/v1/admin/compass/*`)**:
-  - Figures (`compass.figures`): `GET /figures`, `POST /figures`, `POST /figures/upload-image`, `PUT /figures/{id}`, `DELETE /figures/{id}`, `PATCH|POST /figures/{id}/toggle`.
-  - Personas (`compass.personas`): `GET /personas`, `POST /personas`, `PUT /personas/{id}`, `DELETE /personas/{id}`, `PATCH|POST /personas/{id}/toggle`.
+  - Figures (`compass.figures`): `GET /figures`, `POST /figures`, `POST /figures/upload-image`, `PUT /figures/{id}`, `DELETE /figures/{id}`, `PATCH /figures/{id}/toggle`.
+  - Personas (`compass.personas`): `GET /personas`, `POST /personas`, `PUT /personas/{id}`, `DELETE /personas/{id}`, `PATCH /personas/{id}/toggle`.
 - **Promises (`promises_admin`, `/api/v1/admin/promises/*`)**:
   - Promise CRUD and the review queue: `POST /promises` (`promises.create`), `PUT /promises/{id}` (`promises.edit`; moving the deadline of a promise that was ever published also needs `promises.rule`, normally through reschedule), `DELETE /promises/{id}` (`promises.delete`), `POST /promises/{id}/publish|unpublish|reject` (`promises.review`), `POST /promises/{id}/status` + `DELETE /promises/{id}/status/{updateId}` (`promises.rule`), `POST /promises/{promise}/reschedule` (`promises.rule`), `POST /promises/{id}/updates` + `DELETE /promises/{id}/updates/{updateId}` (`promises.edit`), `POST /promises/{id}/upload-image` (`promises.edit`).
   - Sub-resources (`promises.speakers` unless noted): `/promises/sectors[/{id}]` incl. `reorder` and `toggle`, `/promises/speakers[/{id}]` incl. `upload-image` and `search`; the review verdicts `POST /promises/speakers/{id}/approve|reject` and `POST /promises/reports/{id}/accept|dismiss` take `promises.review`.
 - **Users & Permissions Admin (`routes/admin-users.php` & `routes/web.php`)**:
-  - Ban / unban (`users_admin:users.ban`): `PATCH /api/v1/admin/users/{id}/ban` with `{ "banned": true|false }` (idempotent).
+  - Ban / unban (`users_admin:users.ban`): `PATCH /api/v1/admin/users/{id}/ban` with `{ "banned": true|false }`. `banned` is required (a request without it is a `422`), so the call is idempotent.
   - User CRUD (`superadmin`, `FirstPartyAdminTransport`, `throttle:120,1`, via `UsersAdminController`): `POST /api/v1/admin/users`, `PUT /api/v1/admin/users/{id}`, `DELETE /api/v1/admin/users/{id}`, `POST /api/v1/admin/users/{id}/restore`.
 - **Civic Datasets Admin CRUD (`routes/admin.php`, `superadmin`, `FirstPartyAdminTransport`)**: runs in the `api` middleware group; browser sessions keep CSRF through Sanctum's stateful check, and every Bearer token is refused with `403` (mobile tokens until an app admin feature exists; agent tokens use `/mcp`).
-  - Border Crossings (`CrossingAdminController`): `GET /api/v1/admin/crossings`, `POST /api/v1/admin/crossings`, `PUT|PATCH /api/v1/admin/crossings/{id}`, `DELETE /api/v1/admin/crossings/{id}`.
-  - Syrian Sites (`SyrianSiteAdminController`): `GET /api/v1/admin/sites`, `POST /api/v1/admin/sites`, `PUT|PATCH /api/v1/admin/sites/{id}`, `DELETE /api/v1/admin/sites/{id}`.
-  - House Members (`HouseAdminController`): `GET /api/v1/admin/house/members`, `POST /api/v1/admin/house/members`, `PUT|PATCH /api/v1/admin/house/members/{id}`, `DELETE /api/v1/admin/house/members/{id}`.
+  - Border Crossings (`CrossingAdminController`): `GET /api/v1/admin/crossings`, `POST /api/v1/admin/crossings`, `PUT /api/v1/admin/crossings/{id}`, `DELETE /api/v1/admin/crossings/{id}`.
+  - Syrian Sites (`SyrianSiteAdminController`): `GET /api/v1/admin/sites`, `POST /api/v1/admin/sites`, `PUT /api/v1/admin/sites/{id}`, `DELETE /api/v1/admin/sites/{id}`.
+  - House Members (`HouseAdminController`): `GET /api/v1/admin/house/members`, `POST /api/v1/admin/house/members`, `PUT /api/v1/admin/house/members/{id}`, `DELETE /api/v1/admin/house/members/{id}`.
 - **Cross-Section Incoming Suggestions Overview (`routes/web.php`)**:
   - `GET /api/v1/admin/suggestions/overview` (`IncomingSuggestionsAdminController::index`, route name `api.v1.admin.suggestions.overview`) — capability-scoped overview returning only the incoming queues (places, transit drafts, promises, directory suggestions, etc.) that the authenticated moderator's `effective_permissions` permit (or all queues for `superadmin`).
 - **Site-wide settings (`site_admin`, one capability per route)**:
@@ -981,12 +990,13 @@ They are not JSON endpoints — an over-long field comes back as the standard
 
 ## 11. One Path per Endpoint
 
-Every endpoint answers on one named `/api/v1` path, with one verb. The older
-aliases (`/api/weather`, `/api/v1/cities`, `/api/v1/studio/*`, `/api/submit`,
-the `POST` copies of admin `PUT`/`PATCH` writes, and the rest) were removed in
-Phase 3 of the API plan; `ApiLayeringTest` fails on any route under `/api`
-that is unnamed or outside `/api/v1`. The one exception is `GET /api/metrics`,
-the Prometheus scrape path, kept where the scraper is configured.
+Every endpoint answers on one named `/api/v1` path, with one verb. There are no
+aliases and no deprecated paths: the older ones (`/api/weather`, `/api/metrics`,
+`/api/v1/cities`, `/api/v1/studio/*`, `/api/v1/auth/user`, `/api/population/*`,
+the web-group Guess Who JSON paths and `/user`, the `POST` copies of admin
+`PUT`/`PATCH` writes, and the rest) answer `404` or `405`. `ApiLayeringTest`
+fails on any route under `/api` that is unnamed or outside `/api/v1`, with no
+exceptions.
 
 A form that uploads a file sends its `PUT` as `POST` with `_method=PUT`
 (Laravel's method override), which routes to the `PUT` endpoint.

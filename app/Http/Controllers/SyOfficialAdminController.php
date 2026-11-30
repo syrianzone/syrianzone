@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Controllers\Concerns\AnswersAdminWrites;
 use App\Services\Directories\DirectorySuggestionService;
 use App\Services\SyOfficial\SyOfficialDirectoryService;
+use App\Services\SyOfficial\SyOfficialPresenter;
 use App\Services\SyOfficial\SyOfficialRules;
 use App\Support\Auth\Actor;
 use Illuminate\Http\JsonResponse;
@@ -23,7 +24,12 @@ class SyOfficialAdminController extends Controller
 {
     use AnswersAdminWrites;
 
-    public function __construct(private readonly SyOfficialDirectoryService $directory) {}
+    // Writes answer the presenter's shape, the one the agent tools return for
+    // the same record, not the raw model.
+    public function __construct(
+        private readonly SyOfficialDirectoryService $directory,
+        private readonly SyOfficialPresenter $presenter,
+    ) {}
 
     public function renderIndex()
     {
@@ -40,14 +46,18 @@ class SyOfficialAdminController extends Controller
 
         // fresh(): the row as stored, with the columns this request left to
         // their database defaults (icon).
-        return $this->done('تم إضافة الفئة بنجاح', $this->directory->createCategory(Actor::fromRequest($request), $validated)->fresh(), 201);
+        $category = $this->directory->createCategory(Actor::fromRequest($request), $validated);
+
+        return $this->done('تم إضافة الفئة بنجاح', $this->presenter->category($category->fresh() ?? $category), 201);
     }
 
     public function updateCategory(Request $request, string $id): JsonResponse
     {
         $validated = $request->validate(SyOfficialRules::updateCategory());
 
-        return $this->done('تم تحديث الفئة بنجاح', $this->directory->updateCategory(Actor::fromRequest($request), $id, $validated));
+        $category = $this->directory->updateCategory(Actor::fromRequest($request), $id, $validated);
+
+        return $this->done('تم تحديث الفئة بنجاح', $this->presenter->category($category));
     }
 
     public function destroyCategory(Request $request, string $id): JsonResponse
@@ -68,7 +78,9 @@ class SyOfficialAdminController extends Controller
             $request->file('image_file'),
         );
 
-        return $this->done('تم إضافة الجهة الرسمية بنجاح', $entity, 201);
+        // fresh(): the row as stored, with the columns this request left to
+        // their database defaults.
+        return $this->done('تم إضافة الجهة الرسمية بنجاح', $this->presenter->entity($entity->fresh() ?? $entity), 201);
     }
 
     /**
@@ -91,7 +103,7 @@ class SyOfficialAdminController extends Controller
             $request->file('image_file'),
         );
 
-        return $this->done('تم تحديث البيانات بنجاح', $entity);
+        return $this->done('تم تحديث البيانات بنجاح', $this->presenter->entity($entity->fresh() ?? $entity));
     }
 
     public function destroyEntity(Request $request, string $id): JsonResponse

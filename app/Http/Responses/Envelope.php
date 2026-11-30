@@ -13,7 +13,7 @@ use Illuminate\Http\JsonResponse;
  *     "meta": { <counts, pagination, filters> } }
  *
  * `included` and `meta` appear only when they have something in them. Errors
- * keep their own shape ({message, errors?}).
+ * keep their own shape ({message, code, errors?}).
  */
 final class Envelope
 {

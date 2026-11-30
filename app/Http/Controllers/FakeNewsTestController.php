@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Responses\Envelope;
 use App\Services\FakeNews\FakeNewsRules;
 use App\Services\FakeNews\FakeNewsStats;
 use Illuminate\Http\JsonResponse;
@@ -22,11 +23,15 @@ class FakeNewsTestController extends Controller
         ]);
     }
 
+    /** The game's anonymous counters. */
     public function stats(): JsonResponse
     {
-        return response()->json($this->stats->snapshot());
+        $snapshot = $this->stats->snapshot();
+
+        return Envelope::make($snapshot);
     }
 
+    /** Count one answer to a claim; answers with the refreshed counters. */
     public function recordAnswer(Request $request): JsonResponse
     {
         $validated = $request->validate(FakeNewsRules::answer());
@@ -36,12 +41,12 @@ class FakeNewsTestController extends Controller
 
         $this->stats->recordAnswer($claimId, $column);
 
-        return response()->json([
-            'ok' => true,
-            'stats' => $this->stats->snapshot(),
-        ]);
+        $snapshot = $this->stats->snapshot();
+
+        return Envelope::make($snapshot);
     }
 
+    /** Count one finished round; answers with the refreshed counters. */
     public function recordResult(Request $request): JsonResponse
     {
         $validated = $request->validate(FakeNewsRules::result());
@@ -50,9 +55,8 @@ class FakeNewsTestController extends Controller
 
         $this->stats->recordResult($score);
 
-        return response()->json([
-            'ok' => true,
-            'stats' => $this->stats->snapshot(),
-        ]);
+        $snapshot = $this->stats->snapshot();
+
+        return Envelope::make($snapshot);
     }
 }

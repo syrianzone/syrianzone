@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { api as client, API_V1, dataOf, type ApiEnvelope } from '@/Lib/api';
+import { api as client, API_V1, type ApiEnvelope } from '@/Lib/api';
 import raw from '../../../data/weather.json';
 import { resolveWeatherPoint, type LocationPreference } from '../location/preference';
 
@@ -96,7 +96,7 @@ function writeCached(key: string, data: WeatherResponse): void {
 }
 
 export async function fetchWeather(point: { lat: number; lon: number }): Promise<WeatherResponse> {
-  return dataOf(await client.get<ApiEnvelope<WeatherResponse>>(WEATHER_URL, { params: { lat: point.lat, lon: point.lon } }));
+  return (await client.get<ApiEnvelope<WeatherResponse>>(WEATHER_URL, { params: { lat: point.lat, lon: point.lon } })).data;
 }
 
 /**
@@ -105,7 +105,7 @@ export async function fetchWeather(point: { lat: number; lon: number }): Promise
  * The widget's react-query supplies the caching.
  */
 export async function fetchWeatherByGovernorate(governorate: string): Promise<WeatherResponse> {
-  return dataOf(await client.get<ApiEnvelope<WeatherResponse>>(WEATHER_URL, { params: { governorate } }));
+  return (await client.get<ApiEnvelope<WeatherResponse>>(WEATHER_URL, { params: { governorate } })).data;
 }
 
 export interface UseWeatherOptions {

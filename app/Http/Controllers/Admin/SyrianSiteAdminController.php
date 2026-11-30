@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Responses\Envelope;
 use App\Services\Civic\CivicDirectory;
 use App\Services\Civic\CivicEditor;
+use App\Services\Civic\CivicPresenter;
 use App\Services\Civic\CivicRules;
 use App\Support\Auth\Actor;
 use Illuminate\Http\JsonResponse;
@@ -15,6 +16,7 @@ class SyrianSiteAdminController extends Controller
 {
     public function __construct(
         private readonly CivicDirectory $civic,
+        private readonly CivicPresenter $presenter,
     ) {}
 
     public function index(Request $request): JsonResponse
@@ -27,7 +29,8 @@ class SyrianSiteAdminController extends Controller
             q: $request->filled('q') ? trim((string) $request->query('q')) : null,
         );
 
-        return Envelope::make($sites->values());
+        // The same shape the writes and the agent tools answer (CivicPresenter).
+        return Envelope::make($this->presenter->sites($sites));
     }
 
     public function store(Request $request, CivicEditor $editor): JsonResponse
@@ -36,7 +39,9 @@ class SyrianSiteAdminController extends Controller
 
         $site = $editor->createSite(Actor::fromRequest($request), $data);
 
-        return Envelope::make($site, 201);
+        // fresh(): the row as stored, with the columns this request left to
+        // their database defaults.
+        return Envelope::make($this->presenter->site($site->fresh() ?? $site), 201);
     }
 
     public function update(Request $request, CivicEditor $editor, int $id): JsonResponse
@@ -44,7 +49,7 @@ class SyrianSiteAdminController extends Controller
         $site = $this->civic->siteOrFail($id);
         $data = $request->validate(CivicRules::site($id, isUpdate: true));
 
-        return Envelope::make($editor->updateSite(Actor::fromRequest($request), $site, $data));
+        return Envelope::make($this->presenter->site($editor->updateSite(Actor::fromRequest($request), $site, $data)));
     }
 
     public function destroy(Request $request, CivicEditor $editor, int $id): JsonResponse

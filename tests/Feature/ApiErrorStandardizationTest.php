@@ -63,7 +63,7 @@ test('poll submit under-minimum selection is an Arabic validation refusal, not a
         ->assertJsonMissingPath('error');
 });
 
-test('voting rate limiter returns both standard message and legacy error key on 429', function () {
+test('voting rate limiter answers the standard message on 429, without the legacy error key', function () {
     $poll = Poll::create([
         'id' => '00000000-0000-0000-0000-000000000098',
         'title' => 'Rate Limit Poll',
@@ -85,7 +85,7 @@ test('voting rate limiter returns both standard message and legacy error key on 
     ])
         ->assertStatus(429)
         ->assertJsonPath('message', 'لقد وصلت إلى حد التصويت المسموح. يرجى المحاولة بعد قليل.')
-        ->assertJsonPath('error', 'لقد وصلت إلى حد التصويت المسموح. يرجى المحاولة بعد قليل.')
+        ->assertJsonMissingPath('error')
         // The framework attaches the rate-limit headers only if the response
         // callback forwards them; the client reads Retry-After to say how long
         // to wait.
@@ -103,7 +103,7 @@ test('unauthenticated user settings and radio usage endpoints answer the standar
     ] as [$method, $url, $body]) {
         $this->json($method, $url, $body)
             ->assertStatus(401)
-            ->assertExactJson(['message' => 'Unauthenticated.']);
+            ->assertExactJson(['message' => 'Unauthenticated.', 'code' => 'unauthenticated']);
     }
 });
 
@@ -134,24 +134,24 @@ test('user settings size caps are Arabic validation refusals, not the legacy env
         ->assertJsonMissingPath('error');
 });
 
-test('guess who endpoints include both standard message and legacy error on refusals', function () {
+test('guess who refusals answer the standard message, without the legacy error key', function () {
     $this->postJson('/api/v1/guesswho/rooms/non-existent-room/actions', [
         'sender_session' => 'session-1',
         'action' => 'pass_turn',
     ])
         ->assertStatus(404)
         ->assertJsonPath('message', 'الغرفة غير موجودة.')
-        ->assertJsonPath('error', 'الغرفة غير موجودة.');
+        ->assertJsonMissingPath('error');
 
     $this->postJson('/api/v1/guesswho/broadcasting/auth', [])
         ->assertStatus(400)
         ->assertJsonPath('message', 'البيانات غير صالحة.')
-        ->assertJsonPath('error', 'البيانات غير صالحة.');
+        ->assertJsonMissingPath('error');
 });
 
-test('app icon endpoint includes standard message while preserving icon null on 400', function () {
+test('app icon endpoint answers the standard message on 400, without the legacy icon key', function () {
     $this->getJson('/api/v1/app-icon?store=invalid')
         ->assertStatus(400)
         ->assertJsonPath('message', 'المتجر غير مدعوم.')
-        ->assertJsonPath('icon', null);
+        ->assertJsonMissingPath('icon');
 });

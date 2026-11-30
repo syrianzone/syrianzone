@@ -33,7 +33,6 @@ class AppIconController extends Controller
             if (! is_string($id) || $id === '' || ! ctype_digit($id) || strlen($id) > self::APPLE_ID_MAX) {
                 return response()->json([
                     'message' => 'معرّف متجر آبل غير صالح أو مفقود.',
-                    'icon' => null,
                 ], 400);
             }
 
@@ -57,7 +56,6 @@ class AppIconController extends Controller
             if (! is_string($package) || strlen($package) > self::PLAY_PACKAGE_MAX || ! preg_match('/^[a-zA-Z0-9._]+$/', $package)) {
                 return response()->json([
                     'message' => 'اسم حزمة متجر جوجل بلاي غير صالح أو مفقود.',
-                    'icon' => null,
                 ], 400);
             }
 
@@ -92,15 +90,13 @@ class AppIconController extends Controller
 
         return response()->json([
             'message' => 'المتجر غير مدعوم.',
-            'icon' => null,
         ], 400);
     }
 
     /** The icon's URL as `data.icon`, null when the store has no such listing. */
     private function found(?string $icon): JsonResponse
     {
-        // previous: the pre-envelope keys, for one release (ADR-0003)
-        return Envelope::make(['icon' => $icon], previous: ['icon' => $icon]);
+        return Envelope::make(['icon' => $icon]);
     }
 
     /**

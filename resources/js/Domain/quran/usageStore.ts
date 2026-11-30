@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef } from 'react';
 import { usePage } from '@inertiajs/react';
 import { create } from 'zustand';
-import { api } from '@/Lib/api';
+import { api, type ApiEnvelope } from '@/Lib/api';
 import { useQuranPlayer } from './quranPlayer';
 import { hasPlayback } from './miniPlayerRules';
 import {
@@ -103,10 +103,7 @@ export function useUsageTracker(): void {
     pushing.current = true;
     persistUsage();
     try {
-      // `totals` is the previous release's key, answered during a deploy (ADR-0003).
-      type Totals = { bytes: number; seconds: number };
-      const res = await api.post<{ data?: Totals; totals?: Totals }>('/api/v1/user/radio-usage', pending);
-      const totals = res.data ?? res.totals;
+      const totals = (await api.post<ApiEnvelope<{ bytes: number; seconds: number }>>('/api/v1/user/radio-usage', pending)).data;
       if (totals) {
         useUsageStore.setState({
           account: { bytes: Number(totals.bytes) || 0, seconds: Number(totals.seconds) || 0 },

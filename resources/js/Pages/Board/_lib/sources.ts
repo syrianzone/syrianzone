@@ -1,4 +1,4 @@
-import { api as client, API_V1, dataOf, listOf, type ApiEnvelope } from '@/Lib/api';
+import { api as client, API_V1, type ApiEnvelope } from '@/Lib/api';
 import { api } from '@/Domain/places/api';
 import type { Guide, GuidesSort, NearbyPlace } from '@/Domain/places/types';
 import { fetchPrayerTimes, type PrayerTimesResponse } from '@/Domain/prayer/times';
@@ -81,20 +81,20 @@ export const sources = {
   // every method below is proxied through the app for the same reason as the
   // weather worker: the browser never talks to a third-party host directly
   async answers(limit: number): Promise<AnswerQuestion[]> {
-    return listOf(await client.get<ApiEnvelope<AnswerQuestion[]>>(`${API_V1}/answers`, { params: { limit } }));
+    return (await client.get<ApiEnvelope<AnswerQuestion[]>>(`${API_V1}/answers`, { params: { limit } })).data;
   },
 
   async recipeOfTheDay(): Promise<Recipe> {
-    return dataOf(await client.get<ApiEnvelope<Recipe>>(`${API_V1}/recipes/today`));
+    return (await client.get<ApiEnvelope<Recipe>>(`${API_V1}/recipes/today`)).data;
   },
 
   // plus the "happening today" filter, which the upstream graphql query cannot express
   async eventsToday(governorate: string): Promise<TodayEvents> {
-    return dataOf(await client.get<ApiEnvelope<TodayEvents>>(`${API_V1}/events/today`, { params: { governorate } }));
+    return (await client.get<ApiEnvelope<TodayEvents>>(`${API_V1}/events/today`, { params: { governorate } })).data;
   },
 
   async feed(source: string): Promise<Feed> {
-    return dataOf(await client.get<ApiEnvelope<Feed>>(`${API_V1}/feed`, { params: { source } }));
+    return (await client.get<ApiEnvelope<Feed>>(`${API_V1}/feed`, { params: { source } })).data;
   },
 
   // The one client for the endpoint; the widget's react-query supplies caching.

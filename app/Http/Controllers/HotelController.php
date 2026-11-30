@@ -13,9 +13,7 @@ class HotelController extends Controller
      * Every hotel as map pins: a GeoJSON FeatureCollection.
      *
      * The body is the GeoJSON document itself (`{type, features}`, RFC 7946),
-     * not the `{data}` envelope: map libraries read it as it is, and wrapping
-     * it while the previous release still reads the bare keys would send
-     * every pin twice.
+     * not the `{data}` envelope: map libraries read it as it is.
      */
     public function mapData(Request $request, HotelDirectory $directory)
     {

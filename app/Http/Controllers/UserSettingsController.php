@@ -25,7 +25,7 @@ class UserSettingsController extends Controller
     {
         $user = $request->user();
         if (! $user) {
-            return response()->json(['message' => 'Unauthenticated.', 'error' => 'Unauthenticated'], 401);
+            return response()->json(['message' => 'Unauthenticated.'], 401);
         }
 
         $validated = $request->validate(AccountRules::settings($user));
@@ -37,7 +37,6 @@ class UserSettingsController extends Controller
 
         $settings = $user->toAuthPayload()['settings'];
 
-        // previous: the pre-envelope keys, for one release (ADR-0003)
-        return Envelope::make($settings, previous: ['status' => 'ok', 'settings' => $settings]);
+        return Envelope::make($settings);
     }
 }

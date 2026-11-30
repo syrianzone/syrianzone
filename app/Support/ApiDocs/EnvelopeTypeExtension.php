@@ -24,10 +24,6 @@ use Illuminate\Http\JsonResponse;
  * `included` and `meta` (optional, present only when non-empty) the types of
  * theirs. For paginated(), `data` is a list of the paginator's items and
  * `meta.pagination` its position.
- *
- * The `previous` keys are left out on purpose: they are the shape an endpoint
- * had before it moved to the envelope, kept for one release, and not part of
- * the contract.
  */
 final class EnvelopeTypeExtension implements StaticMethodReturnTypeExtension
 {

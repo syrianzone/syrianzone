@@ -28,9 +28,8 @@ use Illuminate\Support\Facades\Storage;
 | asks for, and the real body is validated against the schema
 | docs/reference/openapi.json documents for it (tests/Support/Contract.php).
 |
-| Every reshaped answer still carries the keys it had before the envelope, for
-| pages running the previous release (ADR-0003). Those are asserted here once
-| per endpoint, and go when the keys do.
+| Each reshaped answer is also checked for the keys it had before the
+| envelope: they must be gone.
 |
 | Not covered, because the test database is SQLite and has no PostGIS:
 | GET /admin/routes/{id}/geojson (ST_AsGeoJSON) and the real combine and split
@@ -62,10 +61,9 @@ it('answers a created user as data', function () {
         ->and($res->json('data.permission_scopes'))->toBe(['transit' => ['homs']])
         ->and($res->json('data.transit_scope'))->toBe(['homs'])
         ->and($res->json('meta.message'))->toBe('تم إنشاء المستخدم بنجاح')
-        // The previous release's keys; removed with the previous-release keys.
-        ->and($res->json('ok'))->toBeTrue()
-        ->and($res->json('user'))->toBe($res->json('data'))
-        ->and($res->json('message'))->toBe($res->json('meta.message'));
+        ->and($res->json())->not->toHaveKey('ok')
+        ->and($res->json())->not->toHaveKey('user')
+        ->and($res->json())->not->toHaveKey('message');
     assertMatchesContract($res, 'POST', '/v1/admin/users');
 });
 
@@ -83,25 +81,22 @@ it('answers an updated user and a restored one as data', function () {
 
     expect($res->json('data.name'))->toBe('اسم جديد')
         ->and($res->json('meta.message'))->toBe('تم تحديث بيانات المستخدم بنجاح')
-        // The previous release's keys; removed with the previous-release keys.
-        ->and($res->json('user.name'))->toBe('اسم جديد')
-        ->and($res->json('ok'))->toBeTrue();
+        ->and($res->json())->not->toHaveKey('user')
+        ->and($res->json())->not->toHaveKey('ok');
     assertMatchesContract($res, 'PUT', '/v1/admin/users/{id}');
 
     $deleted = $this->actingAs($this->superadmin)->deleteJson("/api/v1/admin/users/{$target->id}")->assertOk();
     expect($deleted->json('data'))->toBeNull()
         ->and($deleted->json('meta.message'))->toBe('تم حذف المستخدم بنجاح')
-        // The previous release's keys; removed with the previous-release keys.
-        ->and($deleted->json('ok'))->toBeTrue()
-        ->and($deleted->json('message'))->toBe('تم حذف المستخدم بنجاح');
+        ->and($deleted->json())->not->toHaveKey('ok')
+        ->and($deleted->json())->not->toHaveKey('message');
     assertMatchesContract($deleted, 'DELETE', '/v1/admin/users/{id}');
 
     $restored = $this->actingAs($this->superadmin)->postJson("/api/v1/admin/users/{$target->id}/restore")->assertOk();
     expect($restored->json('data.id'))->toBe($target->id)
         ->and($restored->json('data.deleted_at'))->toBeNull()
-        // The previous release's keys; removed with the previous-release keys.
-        ->and($restored->json('user.id'))->toBe($target->id)
-        ->and($restored->json('message'))->toBe('تم استعادة المستخدم بنجاح');
+        ->and($restored->json())->not->toHaveKey('user')
+        ->and($restored->json())->not->toHaveKey('message');
     assertMatchesContract($restored, 'POST', '/v1/admin/users/{id}/restore');
 });
 
@@ -113,9 +108,8 @@ it('answers a ban with the state it left the account in', function () {
         ->assertOk();
 
     expect($res->json('data'))->toBe(['id' => $target->id, 'is_banned' => true])
-        // The previous release's keys; removed with the previous-release keys.
-        ->and($res->json('is_banned'))->toBeTrue()
-        ->and($res->json('ok'))->toBeTrue();
+        ->and($res->json())->not->toHaveKey('is_banned')
+        ->and($res->json())->not->toHaveKey('ok');
     assertMatchesContract($res, 'PATCH', '/v1/admin/users/{id}/ban');
 });
 
@@ -136,9 +130,8 @@ it('answers a minted token as data, and a revocation with its count', function (
         ->and($minted->json('data.dropped'))->toBe(['polls.delete'])
         ->and($minted->json('data.expires_at'))->toBeString()
         ->and($minted->json('meta.message'))->toContain('polls.delete')
-        // The previous release's keys; removed with the previous-release keys.
-        ->and($minted->json('plain_text_token'))->toBe($minted->json('data.plain_text_token'))
-        ->and($minted->json('message'))->toBe($minted->json('meta.message'));
+        ->and($minted->json())->not->toHaveKey('plain_text_token')
+        ->and($minted->json())->not->toHaveKey('message');
     assertMatchesContract($minted, 'POST', '/v1/admin/api-tokens');
 
     $token = $owner->tokens()->firstOrFail();
@@ -151,8 +144,7 @@ it('answers a minted token as data, and a revocation with its count', function (
     app(TokenIssuer::class)->issue($owner, 'b', ['places.review']);
     $all = $this->actingAs($this->superadmin)->deleteJson("/api/v1/admin/users/{$owner->id}/api-tokens")->assertOk();
     expect($all->json('meta.revoked_count'))->toBe(2)
-        // The previous release's key; removed with the previous-release keys.
-        ->and($all->json('message'))->toBe($all->json('meta.message'));
+        ->and($all->json())->not->toHaveKey('message');
     assertMatchesContract($all, 'DELETE', '/v1/admin/users/{userId}/api-tokens');
 });
 
@@ -183,12 +175,11 @@ it('lists hosted files as data, with the cursor in meta', function () {
         ->and($res->json('data.0.last_modified'))->toBeInt()
         ->and($res->json('data.1'))->toMatchArray(['folder' => 'root', 'last_modified' => null])
         ->and($res->json('meta'))->toBe(['next_cursor' => 'next-page', 'has_more' => true, 'total_size' => 15])
-        // The previous release's keys; removed with the previous-release keys.
-        ->and($res->json('success'))->toBeTrue()
-        ->and($res->json('files'))->toBe($res->json('data'))
-        ->and($res->json('next_cursor'))->toBe('next-page')
-        ->and($res->json('has_more'))->toBeTrue()
-        ->and($res->json('total_size'))->toBe(15);
+        ->and($res->json())->not->toHaveKey('success')
+        ->and($res->json())->not->toHaveKey('files')
+        ->and($res->json())->not->toHaveKey('next_cursor')
+        ->and($res->json())->not->toHaveKey('has_more')
+        ->and($res->json())->not->toHaveKey('total_size');
     assertMatchesContract($res, 'GET', '/v1/admin/assets/list');
 });
 
@@ -206,10 +197,9 @@ it('answers an upload as a created file, and a delete with no body', function ()
         ->and($res->json('data.filename'))->toBe(basename($path))
         ->and($res->json('data.size'))->toBeInt()->toBeGreaterThan(0)
         ->and($res->json('data.url'))->toBeString()
-        // The previous release's keys; removed with the previous-release keys.
-        ->and($res->json('success'))->toBeTrue()
-        ->and($res->json('url'))->toBe($res->json('data.url'))
-        ->and($res->json('path'))->toBe($path);
+        ->and($res->json())->not->toHaveKey('success')
+        ->and($res->json())->not->toHaveKey('url')
+        ->and($res->json())->not->toHaveKey('path');
     Storage::disk('r2')->assertExists($path);
     assertMatchesContract($res, 'POST', '/v1/admin/assets/upload');
 
@@ -217,10 +207,10 @@ it('answers an upload as a created file, and a delete with no body', function ()
     expect($deleted->getContent())->toBe('');
     Storage::disk('r2')->assertMissing($path);
 
-    // A file that is not there keeps its 404 and its legacy `success` flag.
+    // A file that is not there is a 404 in the standard error shape.
     $this->actingAs($staff)->deleteJson('/api/v1/admin/assets/delete', ['path' => $path])
         ->assertNotFound()
-        ->assertJsonPath('success', false);
+        ->assertJsonMissingPath('success');
 });
 
 // ---- Site popup -----------------------------------------------------------
@@ -229,9 +219,8 @@ it('answers the site popup as data', function () {
     $res = $this->actingAs(capabilityUser('site.popup'))->getJson('/api/v1/admin/site-popup')->assertOk();
 
     expect($res->json('data'))->toBe(SiteSetting::getPopup())
-        // The previous release's keys; removed with the previous-release keys.
-        ->and($res->json('title'))->toBe($res->json('data.title'))
-        ->and($res->json('version'))->toBe($res->json('data.version'));
+        ->and($res->json())->not->toHaveKey('title')
+        ->and($res->json())->not->toHaveKey('version');
     assertMatchesContract($res, 'GET', '/v1/admin/site-popup');
 });
 
@@ -255,9 +244,8 @@ it('answers a module queue as data with its counts in meta, and a review as the 
     expect($list->json('data'))->toHaveCount(2)
         ->and(collect($list->json('data'))->firstWhere('id', $filled->id)['payload'])->toBe($payload)
         ->and($list->json('meta.counts'))->toBe(['pending' => 2, 'accepted' => 0, 'dismissed' => 0, 'total' => 2])
-        // The previous release's keys; removed with the previous-release keys.
-        ->and($list->json('suggestions'))->toBe($list->json('data'))
-        ->and($list->json('counts'))->toBe($list->json('meta.counts'));
+        ->and($list->json())->not->toHaveKey('suggestions')
+        ->and($list->json())->not->toHaveKey('counts');
     expect($list->getContent())->toContain('"payload":{}')->not->toContain('"payload":[]');
     assertMatchesContract($list, 'GET', "/v1/admin/{$module}/suggestions");
 
@@ -268,14 +256,13 @@ it('answers a module queue as data with its counts in meta, and a review as the 
         ->and($accepted->json('data.reviewer_name'))->toBe($editor->name)
         ->and($accepted->json('data.reviewed_at'))->toBeString()
         ->and($accepted->json('meta.message'))->toBe('تم اعتماد الاقتراح ووضع علامة تمت المعالجة.')
-        // The previous release's keys; removed with the previous-release keys.
-        ->and($accepted->json('suggestion'))->toBe($accepted->json('data'))
-        ->and($accepted->json('message'))->toBe($accepted->json('meta.message'));
+        ->and($accepted->json())->not->toHaveKey('suggestion')
+        ->and($accepted->json())->not->toHaveKey('message');
     assertMatchesContract($accepted, 'POST', "/v1/admin/{$module}/suggestions/{id}/accept");
 
     $dismissed = $this->actingAs($editor)->postJson("/api/v1/admin/{$module}/suggestions/{$bare->id}/dismiss")->assertOk();
     expect($dismissed->json('data.status'))->toBe('dismissed')
-        ->and($dismissed->json('suggestion.status'))->toBe('dismissed');
+        ->and($dismissed->json())->not->toHaveKey('suggestion');
     assertMatchesContract($dismissed, 'POST', "/v1/admin/{$module}/suggestions/{id}/dismiss");
 })->with([
     'govtcvs' => ['govtcvs', ['role_title_ar' => 'وزير', 'institution_name_ar' => 'وزارة']],

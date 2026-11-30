@@ -43,22 +43,14 @@ it('keeps /api routes out of the web middleware group', function () {
 });
 
 it('serves every API route once, named, under /api/v1', function () {
-    // Phase 3: one path per endpoint. An alias (a second URL or a second verb
-    // for the same action) is unnamed by convention, so an unnamed route is
-    // one; so is anything under /api outside /api/v1. The Prometheus scrape
-    // path is the one exception: the scraper is configured outside this repo.
-    $allowed = ['metrics.scrape'];
+    // One path per endpoint. An alias (a second URL or a second verb for the
+    // same action) is unnamed by convention, so an unnamed route is one; so
+    // is anything under /api outside /api/v1. No exceptions.
     $current = [];
 
     foreach (Route::getRoutes() as $route) {
         $uri = $route->uri();
-        if (! str_starts_with($uri, 'api/') || in_array($route->getName(), $allowed, true)) {
-            continue;
-        }
-
-        // The previous web release's paths, kept one release behind
-        // PreviousClientRoute (routes/api-previous-client.php).
-        if (in_array('previous_client', $route->gatherMiddleware(), true)) {
+        if (! str_starts_with($uri, 'api/')) {
             continue;
         }
 

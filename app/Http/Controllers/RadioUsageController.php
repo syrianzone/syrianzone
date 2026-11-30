@@ -24,7 +24,7 @@ class RadioUsageController extends Controller
     {
         $user = $request->user();
         if (! $user) {
-            return response()->json(['message' => 'Unauthenticated.', 'error' => 'Unauthenticated'], 401);
+            return response()->json(['message' => 'Unauthenticated.'], 401);
         }
 
         $validated = $request->validate(AccountRules::radioUsage());
@@ -34,8 +34,7 @@ class RadioUsageController extends Controller
 
         $totals = $usage->add($user, $deltaSeconds, $deltaBytes);
 
-        // previous: the pre-envelope keys, for one release (ADR-0003)
-        return Envelope::make($totals, previous: ['status' => 'ok', 'totals' => $totals]);
+        return Envelope::make($totals);
     }
 
     /** Zero the user's totals. The client clears its own counters alongside. */
@@ -43,7 +42,7 @@ class RadioUsageController extends Controller
     {
         $user = $request->user();
         if (! $user) {
-            return response()->json(['message' => 'Unauthenticated.', 'error' => 'Unauthenticated'], 401);
+            return response()->json(['message' => 'Unauthenticated.'], 401);
         }
 
         $settings = $user->settings ?? [];

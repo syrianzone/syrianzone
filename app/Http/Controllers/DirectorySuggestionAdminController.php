@@ -30,8 +30,6 @@ class DirectorySuggestionAdminController extends Controller
         return Envelope::make(
             $queue['suggestions'],
             meta: ['counts' => $queue['counts']],
-            // previous: the pre-envelope keys, for one release (ADR-0003)
-            previous: $queue,
         );
     }
 
@@ -78,8 +76,6 @@ class DirectorySuggestionAdminController extends Controller
         return Envelope::make(
             $presented,
             meta: ['message' => $message],
-            // previous: the pre-envelope keys, for one release (ADR-0003)
-            previous: ['suggestion' => $presented, 'message' => $message],
         );
     }
 }

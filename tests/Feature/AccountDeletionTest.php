@@ -97,9 +97,6 @@ describe('deleted by an administrator', function () {
             ->assertExactJson([
                 'data' => null,
                 'meta' => ['message' => 'تم حذف المستخدم بنجاح'],
-                // The previous release's keys; removed with the previous-release keys.
-                'ok' => true,
-                'message' => 'تم حذف المستخدم بنجاح',
             ]);
 
         $deleted = User::withTrashed()->find($moderator->id);
@@ -158,8 +155,7 @@ describe('deleted by an administrator', function () {
             ->assertJsonPath('data.permissions', [])
             ->assertJsonPath('data.effective_permissions', [])
             ->assertJsonPath('data.deleted_at', null)
-            // The previous release's key; removed with the previous-release keys.
-            ->assertJsonPath('user.permissions', []);
+            ->assertJsonMissingPath('user');
         app('auth')->forgetGuards();
 
         $this->withToken($oldToken)->getJson('/api/v1/user')->assertUnauthorized();

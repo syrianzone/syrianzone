@@ -4,7 +4,6 @@ use App\Exceptions\DomainActionException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
-use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -110,7 +109,6 @@ return Application::configure(basePath: dirname(__DIR__))
             // Session-or-bearer mounts: resolves a Sanctum token where the route
             // does not require auth:sanctum, so the action reads $request->user().
             'api_user'        => \App\Http\Middleware\ResolveApiUser::class,
-            'previous_client' => \App\Http\Middleware\PreviousClientRoute::class,
         ]);
         $middleware->statefulApi();
         $middleware->validateCsrfTokens(except: [
@@ -122,9 +120,6 @@ return Application::configure(basePath: dirname(__DIR__))
             // without a UX review — it would block legitimate guest voting.
             'api/v1/transit/studio/routes',
             'api/v1/auth/google/token',
-            // The previous release's paths (PreviousClientRoute), until it is gone.
-            'api/v1/studio/routes',
-            'guesswho/broadcasting/auth',
             // Echo's presence-channel auth sends only its session header.
             'api/v1/guesswho/broadcasting/auth',
         ]);
@@ -155,21 +150,6 @@ return Application::configure(basePath: dirname(__DIR__))
         });
 
         $exceptions->respond(function (Response $response, \Throwable $exception, Request $request) {
-            if (
-                $response instanceof JsonResponse
-                && $response->getStatusCode() >= 400
-            ) {
-                $data = $response->getData(true);
-                if (
-                    is_array($data)
-                    && ! isset($data['message'])
-                    && isset($data['error'])
-                    && is_string($data['error'])
-                ) {
-                    $response->setData(['message' => $data['error']] + $data);
-                }
-            }
-
             if (\App\Support\Errors\NotFoundPage::replaces($request, $response)) {
                 return \App\Support\Errors\NotFoundPage::render($request);
             }

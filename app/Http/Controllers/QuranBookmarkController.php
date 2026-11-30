@@ -16,8 +16,7 @@ class QuranBookmarkController extends Controller
   {
     $list = $bookmarks->listFor($request->user()->id);
 
-    // previous: the pre-envelope keys, for one release (ADR-0003)
-    return Envelope::make($list, previous: ['bookmarks' => $list]);
+    return Envelope::make($list);
   }
 
   public function store(Request $request, QuranBookmarks $bookmarks)
@@ -29,8 +28,6 @@ class QuranBookmarkController extends Controller
     return Envelope::make(
       $bookmark,
       status: 201,
-      // previous: the pre-envelope keys, for one release (ADR-0003)
-      previous: ['saved' => true, 'surah' => $validated['surah'], 'ayah' => $validated['ayah']],
     );
   }
 

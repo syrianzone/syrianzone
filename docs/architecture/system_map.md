@@ -45,7 +45,7 @@ graph TD
 | Search | Laravel Scout, `collection` driver by default (`SCOUT_DRIVER`) |
 | Storage | Cloudflare R2 via Flysystem S3 driver (media, transit geojson, tierlist assets, spatie backups) |
 | Auth | Google OAuth via Socialite; Sanctum bearer tokens (agent/MCP surface); capability middleware aliases (`transit_admin`, `places_admin`, …, `superadmin`) |
-| Monitoring | Sentry (Laravel + @sentry/react, CI sourcemap upload), Prometheus `/api/v1/metrics` (`/api/metrics`) |
+| Monitoring | Sentry (Laravel + @sentry/react, CI sourcemap upload), Prometheus `/api/v1/metrics` |
 | Backups | spatie/laravel-backup every 6h → local + R2 |
 | Bundler | Vite 8 (`laravel-vite-plugin`, SSR build, Bun in Docker stage 1) |
 

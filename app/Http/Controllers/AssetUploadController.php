@@ -138,10 +138,10 @@ class AssetUploadController extends Controller
             // (storage not configured, unreachable, credentials refused) is
             // not, and must not be reported as a bad cursor.
             if (! $isFirstPage && $e instanceof AwsException && $e->getStatusCode() === 400) {
-                return response()->json(['success' => false, 'message' => 'Invalid cursor.'], 422);
+                return response()->json(['message' => 'Invalid cursor.'], 422);
             }
 
-            return response()->json(['success' => false, 'message' => 'تعذر الوصول إلى مخزن الملفات. حاول مجدداً بعد قليل.'], 503);
+            return response()->json(['message' => 'تعذر الوصول إلى مخزن الملفات. حاول مجدداً بعد قليل.'], 503);
         }
 
         // One cursor page: the files are `data`; where the next page starts
@@ -155,8 +155,6 @@ class AssetUploadController extends Controller
         return Envelope::make(
             $result['files'],
             meta: $meta,
-            // previous: the pre-envelope keys, for one release (ADR-0003)
-            previous: ['success' => true, 'files' => $result['files']] + $meta,
         );
     }
 
@@ -167,20 +165,20 @@ class AssetUploadController extends Controller
         $file   = $request->file('file');
         $rawFolder = trim((string) $request->input('folder', 'uploads'), '/');
         if (str_contains($rawFolder, '..')) {
-            return response()->json(['success' => false, 'message' => 'This folder is not allowed.'], 422);
+            return response()->json(['message' => 'This folder is not allowed.'], 422);
         }
 
         $folder = trim((string) preg_replace('/[^a-zA-Z0-9_\-\/]/', '', $rawFolder), '/') ?: 'uploads';
         $top = explode('/', $folder)[0] ?? '';
         if (! in_array($top, self::ALLOWED_FOLDERS, true)) {
-            return response()->json(['success' => false, 'message' => 'This folder is not allowed.'], 422);
+            return response()->json(['message' => 'This folder is not allowed.'], 422);
         }
 
         // Derive the stored extension from content sniffing, never the client filename,
         // and enforce the explicit allowlist (blocking html/htm/svg/js/xml/php).
         $extension = strtolower((string) $file->extension());
         if (! in_array($extension, self::ALLOWED_EXTENSIONS, true)) {
-            return response()->json(['success' => false, 'message' => 'File type is not allowed.'], 422);
+            return response()->json(['message' => 'File type is not allowed.'], 422);
         }
 
         $originalName = pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME);
@@ -198,8 +196,7 @@ class AssetUploadController extends Controller
             'size'     => (int) $file->getSize(),
         ];
 
-        // previous: the pre-envelope keys, for one release (ADR-0003)
-        return Envelope::make($stored, 201, previous: ['success' => true] + $stored);
+        return Envelope::make($stored, 201);
     }
 
     public function destroy(Request $request, AssetLibrary $assets)
@@ -213,16 +210,14 @@ class AssetUploadController extends Controller
         // could delete avatars, entity icons, or the brandkit zip.
         $top = explode('/', $path)[0] ?? '';
         if (str_contains($path, '..') || ! in_array($top, self::ALLOWED_FOLDERS, true)) {
-            return response()->json(['success' => false, 'message' => 'This path cannot be deleted.'], 422);
+            return response()->json(['message' => 'This path cannot be deleted.'], 422);
         }
 
         if ($assets->delete(Actor::fromRequest($request), $path)) {
-            // No body: neither this release's page nor the previous one
-            // reads anything from a delete's answer.
             return response()->noContent();
         }
 
-        return response()->json(['success' => false, 'message' => 'الملف غير موجود'], 404);
+        return response()->json(['message' => 'الملف غير موجود'], 404);
     }
 }
 

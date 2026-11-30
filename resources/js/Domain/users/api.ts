@@ -54,43 +54,33 @@ export interface ToggleBanResponse {
     message?: string;
 }
 
-type Confirmed = { message: string };
+/** A write's answer on the wire: the record as `data`, the confirmation as `meta.message`. */
+type Written<T> = ApiEnvelope<T, Record<string, never>, { message: string }>;
 
-/**
- * A write's answer on the wire: the envelope (`data`, `meta.message`), or the
- * flat keys the previous release sends during a deploy (ADR-0003).
- */
-type Wire<T, Flat> = Partial<ApiEnvelope<T, Record<string, never>, Confirmed>> & Partial<Flat & Confirmed>;
-
-type UserWire = Wire<AdminUserRecord, { user: AdminUserRecord }>;
-type BanWire = Wire<{ id: number; is_banned: boolean }, { is_banned: boolean }>;
-
-const messageOf = (res: Wire<unknown, object>): string | undefined => res.meta?.message ?? res.message;
-
-const userWritten = (res: UserWire): UserMutationResponse => ({
-    user: (res.data ?? res.user) as AdminUserRecord,
-    message: messageOf(res),
+const userWritten = (res: Written<AdminUserRecord>): UserMutationResponse => ({
+    user: res.data,
+    message: res.meta?.message,
 });
 
 export const usersAdminApi = {
     async create(payload: CreateUserPayload): Promise<UserMutationResponse> {
-        return userWritten(await api.post<UserWire>(BASE, payload));
+        return userWritten(await api.post<Written<AdminUserRecord>>(BASE, payload));
     },
 
     async update(id: number, payload: UpdateUserPayload): Promise<UserMutationResponse> {
-        return userWritten(await api.put<UserWire>(`${BASE}/${id}`, payload));
+        return userWritten(await api.put<Written<AdminUserRecord>>(`${BASE}/${id}`, payload));
     },
 
     async remove(id: number): Promise<DeleteUserResponse> {
-        return { message: messageOf(await api.delete<Wire<null, object>>(`${BASE}/${id}`)) };
+        return { message: (await api.delete<Written<null>>(`${BASE}/${id}`)).meta?.message };
     },
 
     async restore(id: number): Promise<UserMutationResponse> {
-        return userWritten(await api.post<UserWire>(`${BASE}/${id}/restore`));
+        return userWritten(await api.post<Written<AdminUserRecord>>(`${BASE}/${id}/restore`));
     },
 
     async setBanned(id: number, banned: boolean): Promise<ToggleBanResponse> {
-        const res = await api.patch<BanWire>(`${BASE}/${id}/ban`, { banned });
-        return { is_banned: res.data?.is_banned ?? res.is_banned ?? banned, message: messageOf(res) };
+        const res = await api.patch<Written<{ id: number; is_banned: boolean }>>(`${BASE}/${id}/ban`, { banned });
+        return { is_banned: res.data.is_banned, message: res.meta?.message };
     },
 };

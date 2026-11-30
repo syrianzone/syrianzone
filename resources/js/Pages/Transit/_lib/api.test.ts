@@ -60,20 +60,17 @@ describe('transit import client', () => {
 describe('transit public client', () => {
   const map = { routes: { type: 'FeatureCollection', features: [] }, stops: { type: 'FeatureCollection', features: [] } }
 
-  it('reads the map from data, then the bare payload', async () => {
+  it('reads the map from data', async () => {
     get.mockResolvedValueOnce({ data: map })
-    expect(await transitApi.mapData('homs')).toEqual(map)
-
-    get.mockResolvedValueOnce(map)
     expect(await transitApi.mapData('homs')).toEqual(map)
   })
 
-  it('reads search results from data, then the old keys, and POIs from data only', async () => {
+  it('reads search results and POIs from data only', async () => {
     const results = { routes: [{ id: 'r' }], stops: [] }
     get.mockResolvedValueOnce({ data: results })
     expect(await transitApi.search('q', 'homs')).toEqual(results)
     get.mockResolvedValueOnce(results)
-    expect(await transitApi.search('q', 'homs')).toEqual(results)
+    expect(await transitApi.search('q', 'homs')).toBeUndefined()
 
     get.mockResolvedValueOnce({ data: [{ name: 'جامع' }] })
     expect(await transitApi.geocoderPois('q', 'homs')).toEqual({ places: [{ name: 'جامع' }] })
@@ -85,18 +82,13 @@ describe('transit public client', () => {
   it('reads a city\'s routes and the nearby stops from the envelope', async () => {
     get.mockResolvedValueOnce({ data: [{ id: 'r' }] })
     expect(await transitApi.routes('homs')).toEqual([{ id: 'r' }])
-    // The service worker can still serve the bare array an earlier release cached.
-    get.mockResolvedValueOnce([{ id: 'cached' }])
-    expect(await transitApi.routes('homs')).toEqual([{ id: 'cached' }])
     get.mockResolvedValueOnce({ data: [{ id: 's' }] })
     expect(await transitApi.nearbyStops(34.7, 36.7, 500)).toEqual([{ id: 's' }])
   })
 
-  it('reads a studio draft from data, then the bare draft', async () => {
+  it('reads a studio draft from data', async () => {
     const draft = { id: 7, city_id: 'homs', name_ar: 'خط' }
     get.mockResolvedValueOnce({ data: draft })
-    expect(await transitApi.studioRoute('7')).toEqual(draft)
-    get.mockResolvedValueOnce(draft)
     expect(await transitApi.studioRoute('7')).toEqual(draft)
 
     post.mockResolvedValueOnce({ data: { id: 8 } })

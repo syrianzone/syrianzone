@@ -21,8 +21,7 @@ it('answers the icon of a known Apple id from one upstream call', function () {
     Http::fake(['itunes.apple.com/*' => Http::response(['results' => [['artworkUrl512' => 'https://cdn.example/icon.png']]])]);
 
     $this->getJson('/api/v1/app-icon?store=apple&id=123456789')->assertOk()->assertJsonPath('data.icon', 'https://cdn.example/icon.png')
-        // the pre-envelope key: removed with the previous-release keys
-        ->assertJsonPath('icon', 'https://cdn.example/icon.png');
+        ->assertJsonMissingPath('icon');
     $this->getJson('/api/v1/app-icon?store=apple&id=123456789')->assertOk()->assertJsonPath('data.icon', 'https://cdn.example/icon.png');
 
     Http::assertSentCount(1);

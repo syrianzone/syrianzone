@@ -78,10 +78,9 @@ test('the web app saves its profile over the session and gets JSON back, not a r
         ->assertOk()
         ->assertJsonPath('data.name', 'جديد')
         ->assertJsonPath('meta.message', 'تم تحديث الحساب بنجاح')
-        // removed with the previous-release keys (ADR-0003)
-        ->assertJsonPath('ok', true)
-        ->assertJsonPath('message', 'تم تحديث الحساب بنجاح')
-        ->assertJsonPath('user.name', 'جديد');
+        ->assertJsonMissingPath('ok')
+        ->assertJsonMissingPath('message')
+        ->assertJsonMissingPath('user');
 
     expect($user->fresh()->name)->toBe('جديد');
 });

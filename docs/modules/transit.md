@@ -101,7 +101,7 @@ Finds all bus stops within $R$ meters (default: 500m) of the user's location coo
 
 ### B. GeoJSON Rendering (Map Data Load)
 Instead of retrieving raw columns, Laravel converts database geometric fields into GeoJSON-compliant strings at query time, and `TransitPresenter` turns each row into its Feature.
-*   **API**: `GET /api/v1/cities/{id}/map-data`
+*   **API**: `GET /api/v1/transit/cities/{id}/map-data`
 *   **SQL Logic** (`TransitController@getMapData`):
     ```sql
     -- Load route paths
@@ -255,7 +255,7 @@ writer never used.
 
 ### The city list (`cities` table, not a JSON mirror)
 
-`GET /api/v1/cities` and the `/transit` pages serve the same rows, built once by
+`GET /api/v1/transit/cities` and the `/transit` pages serve the same rows, built once by
 `App\Services\Transit\TransitCities` (`forPage()` without icons, `forApi()` with
 the governorate outline) and mapped once by `TransitPresenter::city()`. The
 payload carries the map group (`mapGroup`, `mapGroupLabel`) so the client renders

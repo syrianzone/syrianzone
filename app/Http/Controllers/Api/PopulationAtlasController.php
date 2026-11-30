@@ -22,9 +22,7 @@ class PopulationAtlasController extends Controller
     {
         $data = $atlas->master();
 
-        // previous: the pre-envelope keys, for one release (ADR-0003). The
-        // previous client's `/api/population/master` reads them too.
-        return Envelope::make($data, previous: $data);
+        return Envelope::make($data);
     }
 
     /**
@@ -34,9 +32,7 @@ class PopulationAtlasController extends Controller
     {
         $report = $atlas->environment();
 
-        // previous: the pre-envelope keys, for one release (ADR-0003). The
-        // previous client's `/api/population/env-report` reads them too.
-        return Envelope::make($report, previous: $report);
+        return Envelope::make($report);
     }
 
     public function renderIndex()

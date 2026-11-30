@@ -74,9 +74,8 @@ test('a superadmin can mint a token and gets the plaintext once', function () {
         ->assertJsonPath('data.abilities', ['places.review', 'places.approve'])
         ->assertJsonPath('data.dropped', [])
         ->assertJsonStructure(['data' => ['plain_text_token', 'abilities', 'dropped', 'expires_at'], 'meta' => ['message']])
-        // The previous release's keys; removed with the previous-release keys.
-        ->assertJsonPath('abilities', ['places.review', 'places.approve'])
-        ->assertJsonStructure(['plain_text_token', 'abilities', 'dropped', 'message']);
+        ->assertJsonMissingPath('abilities')
+        ->assertJsonMissingPath('plain_text_token')->assertJsonMissingPath('dropped')->assertJsonMissingPath('message');
 
     expect($owner->tokens()->count())->toBe(1);
 });
@@ -92,10 +91,10 @@ test('a request for capabilities the owner lacks is clamped, not granted', funct
             'permissions' => ['places.approve', 'polls.delete'],
         ])
         ->assertCreated()
-        ->assertJsonPath('abilities', ['places.approve'])
-        ->assertJsonPath('dropped', ['polls.delete']);
+        ->assertJsonPath('data.abilities', ['places.approve'])
+        ->assertJsonPath('data.dropped', ['polls.delete']);
 
-    expect($response->json('message'))->toContain('polls.delete');
+    expect($response->json('meta.message'))->toContain('polls.delete');
 });
 
 test('a token with no usable capability is refused rather than minted inert', function () {
@@ -227,8 +226,8 @@ test('a capability holder mints a token for themselves, clamped to what they hol
             'permissions' => ['places.review', 'places.delete', 'polls.delete'],
         ])
         ->assertCreated()
-        ->assertJsonPath('abilities', ['places.review'])
-        ->assertJsonPath('dropped', ['places.delete', 'polls.delete']);
+        ->assertJsonPath('data.abilities', ['places.review'])
+        ->assertJsonPath('data.dropped', ['places.delete', 'polls.delete']);
 
     expect($staff->tokens()->sole()->abilities)->toBe(['places.review']);
 });
@@ -325,8 +324,7 @@ test('a token can be revoked', function () {
         ->assertOk()
         ->assertJsonPath('data', null)
         ->assertJsonPath('meta', ['message' => 'تم إبطال الرمز «doomed»', 'revoked_count' => 1])
-        // The previous release's keys; removed with the previous-release keys.
-        ->assertJsonPath('message', 'تم إبطال الرمز «doomed»');
+        ->assertJsonMissingPath('message');
 
     expect($owner->fresh()->tokens()->count())->toBe(0);
 });
@@ -343,8 +341,7 @@ test('every token for a user can be revoked at once', function () {
         ->assertOk()
         ->assertJsonPath('data', null)
         ->assertJsonPath('meta', ['message' => 'تم إبطال 3 رمز', 'revoked_count' => 3])
-        // The previous release's keys; removed with the previous-release keys.
-        ->assertJsonPath('message', 'تم إبطال 3 رمز');
+        ->assertJsonMissingPath('message');
 
     expect($owner->fresh()->tokens()->count())->toBe(0);
 });
@@ -379,7 +376,7 @@ test('a minted token immediately works against the agent endpoint', function () 
             'permissions' => ['places.review'],
         ])
         ->assertCreated()
-        ->json('plain_text_token');
+        ->json('data.plain_text_token');
 
     // Drop the minting superadmin's session first. config('sanctum.guard')
     // checks the web guard before the bearer token, so with a session still in

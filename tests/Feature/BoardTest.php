@@ -29,9 +29,8 @@ test('a user with no board reads a null document', function () {
   $response = $this->actingAs(User::factory()->create())->getJson('/api/v1/board')
     ->assertOk()
     ->assertJsonPath('data', ['document' => null, 'updated_at' => null])
-    // removed with the previous-release keys (ADR-0003)
-    ->assertJsonPath('document', null)
-    ->assertJsonPath('updated_at', null);
+    ->assertJsonMissingPath('document')
+    ->assertJsonMissingPath('updated_at');
   assertMatchesContract($response, 'GET', '/v1/board');
 });
 
@@ -40,8 +39,7 @@ test('put creates then updates a single row', function () {
 
   $saved = $this->actingAs($user)->putJson('/api/v1/board', ['document' => boardDoc()])->assertOk();
   expect($saved->json('data.updated_at'))->toBeString()
-    // removed with the previous-release keys (ADR-0003)
-    ->and($saved->json('updated_at'))->toBe($saved->json('data.updated_at'));
+    ->and($saved->json())->not->toHaveKey('updated_at');
   $this->assertDatabaseCount('boards', 1);
 
   $this->actingAs($user)->putJson('/api/v1/board', ['document' => boardDoc([
@@ -52,8 +50,7 @@ test('put creates then updates a single row', function () {
   $this->actingAs($user)->getJson('/api/v1/board')
     ->assertJsonPath('data.document.dashboards.0.widgets.0.d', 'notes')
     ->assertJsonPath('data.document.dashboards.0.widgets.0.c.text', 'مرحبا')
-    // removed with the previous-release keys (ADR-0003)
-    ->assertJsonPath('document.dashboards.0.widgets.0.d', 'notes');
+    ->assertJsonMissingPath('document');
 });
 
 // Forward compatibility: a widget added on a newer client must survive a

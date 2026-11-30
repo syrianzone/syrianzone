@@ -14,26 +14,18 @@ use Illuminate\Http\JsonResponse;
  *
  * `included` and `meta` appear only when they have something in them. Errors
  * keep their own shape ({message, code, errors?}).
- *
- * While an endpoint moves to this shape, `previous` carries the keys its old
- * response had, next to `data`, for one release: a page still running the
- * previous release's JavaScript keeps working through a blue/green switch
- * (ADR-0003; expand, then contract). They are not part of the contract and
- * the next release drops them.
  */
 final class Envelope
 {
     /**
      * @param  array<string, mixed>  $included
      * @param  array<string, mixed>  $meta
-     * @param  array<string, mixed>  $previous
      */
     public static function make(
         mixed $data,
         int $status = 200,
         array $included = [],
         array $meta = [],
-        array $previous = [],
     ): JsonResponse {
         $body = ['data' => $data];
 
@@ -45,7 +37,7 @@ final class Envelope
             $body['meta'] = $meta;
         }
 
-        return response()->json($body + $previous, $status);
+        return response()->json($body, $status);
     }
 
     /**

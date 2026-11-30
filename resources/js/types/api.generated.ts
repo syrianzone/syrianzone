@@ -1695,9 +1695,7 @@ export interface paths {
         /**
          * Every hotel as map pins: a GeoJSON FeatureCollection
          * @description The body is the GeoJSON document itself (`{type, features}`, RFC 7946),
-         *     not the `{data}` envelope: map libraries read it as it is, and wrapping
-         *     it while the previous release still reads the bare keys would send
-         *     every pin twice.
+         *     not the `{data}` envelope: map libraries read it as it is.
          */
         get: operations["v1.hotels.map"];
         put?: never;
@@ -2009,9 +2007,7 @@ export interface paths {
         /**
          * Every approved place as map pins: a GeoJSON FeatureCollection
          * @description The body is the GeoJSON document itself (`{type, features}`, RFC 7946),
-         *     not the `{data}` envelope: map libraries read it as it is, and wrapping
-         *     it while the previous release still reads the bare keys would send
-         *     every pin twice.
+         *     not the `{data}` envelope: map libraries read it as it is.
          */
         get: operations["v1.places.map"];
         put?: never;
@@ -3551,10 +3547,8 @@ export interface paths {
         };
         /**
          * A route's line and its stops as a GeoJSON FeatureCollection
-         * @description Answered as plain GeoJSON, not inside `data`: the admin map of the
-         *     previous release reads `type` and `features` at the top level, so the
-         *     envelope would have to carry the whole geometry twice for a release
-         *     (ADR-0003), and a route's line is the largest body this API sends.
+         * @description The body is the GeoJSON document itself (`{type, features}`, RFC 7946),
+         *     not the `{data}` envelope: the map library reads it as it is.
          */
         get: operations["v1.admin.transit.routes.geojson"];
         put?: never;
@@ -4395,7 +4389,6 @@ export interface operations {
                     "application/json": {
                         /** @constant */
                         message: "المتجر غير مدعوم.";
-                        icon: null;
                         /**
                          * @description The kind of error, by status. Switch on this, not on `message`.
                          * @enum {string}
@@ -4404,7 +4397,6 @@ export interface operations {
                     } | {
                         /** @constant */
                         message: "اسم حزمة متجر جوجل بلاي غير صالح أو مفقود.";
-                        icon: null;
                         /**
                          * @description The kind of error, by status. Switch on this, not on `message`.
                          * @enum {string}
@@ -4413,7 +4405,6 @@ export interface operations {
                     } | {
                         /** @constant */
                         message: "معرّف متجر آبل غير صالح أو مفقود.";
-                        icon: null;
                         /**
                          * @description The kind of error, by status. Switch on this, not on `message`.
                          * @enum {string}
@@ -4501,7 +4492,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
                         /** @constant */
                         message: "تعذر الوصول إلى مخزن الملفات. حاول مجدداً بعد قليل.";
                         /**
@@ -4629,7 +4619,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
                         /** @constant */
                         message: "الملف غير موجود";
                         /**
@@ -8363,15 +8352,10 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: {
+        requestBody: {
             content: {
                 "application/json": {
-                    /**
-                     * @description Optional for one release (ADR-0003): the previous web release
-                     *     sends no body and means "toggle". Make it required when the
-                     *     previous-client routes are retired.
-                     */
-                    banned?: boolean;
+                    banned: boolean;
                 };
             };
         };
@@ -14300,8 +14284,6 @@ export interface operations {
                     "application/json": {
                         /** @constant */
                         message: "لا توجد شخصيات كافية لبدء اللعبة.";
-                        /** @constant */
-                        error: "لا توجد شخصيات كافية لبدء اللعبة.";
                         /**
                          * @description The kind of error, by status. Switch on this, not on `message`.
                          * @enum {string}
@@ -14368,8 +14350,6 @@ export interface operations {
                     "application/json": {
                         /** @constant */
                         message: "الغرفة ممتلئة بالكامل ولا يمكنك الانضمام.";
-                        /** @constant */
-                        error: "الغرفة ممتلئة بالكامل ولا يمكنك الانضمام.";
                         /**
                          * @description The kind of error, by status. Switch on this, not on `message`.
                          * @enum {string}
@@ -14442,8 +14422,6 @@ export interface operations {
                     "application/json": {
                         /** @constant */
                         message: "غير مصرح لك باللعب في هذه الغرفة.";
-                        /** @constant */
-                        error: "غير مصرح لك باللعب في هذه الغرفة.";
                         /**
                          * @description The kind of error, by status. Switch on this, not on `message`.
                          * @enum {string}
@@ -14460,8 +14438,6 @@ export interface operations {
                     "application/json": {
                         /** @constant */
                         message: "الغرفة غير موجودة.";
-                        /** @constant */
-                        error: "الغرفة غير موجودة.";
                         /**
                          * @description The kind of error, by status. Switch on this, not on `message`.
                          * @enum {string}
@@ -14478,8 +14454,6 @@ export interface operations {
                     "application/json": {
                         /** @constant */
                         message: "لا يمكن تغيير الشخصية بعد بدء اللعبة.";
-                        /** @constant */
-                        error: "لا يمكن تغيير الشخصية بعد بدء اللعبة.";
                         /**
                          * @description The kind of error, by status. Switch on this, not on `message`.
                          * @enum {string}
@@ -14488,8 +14462,6 @@ export interface operations {
                     } | {
                         /** @constant */
                         message: "ليس دورك الآن.";
-                        /** @constant */
-                        error: "ليس دورك الآن.";
                         /**
                          * @description The kind of error, by status. Switch on this, not on `message`.
                          * @enum {string}
@@ -14498,8 +14470,6 @@ export interface operations {
                     } | {
                         /** @constant */
                         message: "الخصم لم يختر شخصيته بعد.";
-                        /** @constant */
-                        error: "الخصم لم يختر شخصيته بعد.";
                         /**
                          * @description The kind of error, by status. Switch on this, not on `message`.
                          * @enum {string}
@@ -14516,8 +14486,6 @@ export interface operations {
                     "application/json": {
                         /** @constant */
                         message: "حجم البيانات كبير جداً.";
-                        /** @constant */
-                        error: "حجم البيانات كبير جداً.";
                         /**
                          * @description The kind of error, by status. Switch on this, not on `message`.
                          * @enum {string}
@@ -14588,8 +14556,6 @@ export interface operations {
                     "application/json": {
                         /** @constant */
                         message: "غير مصرح لك باللعب في هذه الغرفة.";
-                        /** @constant */
-                        error: "غير مصرح لك باللعب في هذه الغرفة.";
                         /**
                          * @description The kind of error, by status. Switch on this, not on `message`.
                          * @enum {string}
@@ -14606,8 +14572,6 @@ export interface operations {
                     "application/json": {
                         /** @constant */
                         message: "الغرفة غير موجودة.";
-                        /** @constant */
-                        error: "الغرفة غير موجودة.";
                         /**
                          * @description The kind of error, by status. Switch on this, not on `message`.
                          * @enum {string}
@@ -14671,8 +14635,6 @@ export interface operations {
                     "application/json": {
                         /** @constant */
                         message: "البيانات غير صالحة.";
-                        /** @constant */
-                        error: "البيانات غير صالحة.";
                         /**
                          * @description The kind of error, by status. Switch on this, not on `message`.
                          * @enum {string}
@@ -14689,8 +14651,6 @@ export interface operations {
                     "application/json": {
                         /** @constant */
                         message: "غير مصرح لك بالانضمام لهذه الغرفة.";
-                        /** @constant */
-                        error: "غير مصرح لك بالانضمام لهذه الغرفة.";
                         /**
                          * @description The kind of error, by status. Switch on this, not on `message`.
                          * @enum {string}
@@ -14699,8 +14659,6 @@ export interface operations {
                     } | {
                         /** @constant */
                         message: "القناة غير مسموح بها.";
-                        /** @constant */
-                        error: "القناة غير مسموح بها.";
                         /**
                          * @description The kind of error, by status. Switch on this, not on `message`.
                          * @enum {string}
@@ -14717,8 +14675,6 @@ export interface operations {
                     "application/json": {
                         /** @constant */
                         message: "الغرفة غير موجودة.";
-                        /** @constant */
-                        error: "الغرفة غير موجودة.";
                         /**
                          * @description The kind of error, by status. Switch on this, not on `message`.
                          * @enum {string}
@@ -14752,8 +14708,6 @@ export interface operations {
                     "application/json": {
                         /** @constant */
                         message: "لم يتم إعداد Reverb App Secret.";
-                        /** @constant */
-                        error: "لم يتم إعداد Reverb App Secret.";
                         /**
                          * @description The kind of error, by status. Switch on this, not on `message`.
                          * @enum {string}
@@ -26273,7 +26227,6 @@ export interface operations {
                 content: {
                     "application/json": {
                         message: string;
-                        error: string;
                         /**
                          * @description The kind of error, by status. Switch on this, not on `message`.
                          * @enum {string}
@@ -26619,8 +26572,6 @@ export interface operations {
                     "application/json": {
                         /** @constant */
                         message: "تعذّر تحديث حالة الخط. أعد المحاولة، وإن تكرّر الخطأ أبلغ المشرف.";
-                        /** @constant */
-                        error: "تعذّر تحديث حالة الخط. أعد المحاولة، وإن تكرّر الخطأ أبلغ المشرف.";
                         /**
                          * @description The kind of error, by status. Switch on this, not on `message`.
                          * @enum {string}
@@ -26765,7 +26716,6 @@ export interface operations {
                 content: {
                     "application/json": {
                         message: string;
-                        error: string;
                         /**
                          * @description The kind of error, by status. Switch on this, not on `message`.
                          * @enum {string}
@@ -26834,7 +26784,6 @@ export interface operations {
                 content: {
                     "application/json": {
                         message: string;
-                        error: string;
                         /**
                          * @description The kind of error, by status. Switch on this, not on `message`.
                          * @enum {string}
@@ -26905,7 +26854,6 @@ export interface operations {
                 content: {
                     "application/json": {
                         message: string;
-                        error: string;
                         /**
                          * @description The kind of error, by status. Switch on this, not on `message`.
                          * @enum {string}
@@ -26980,7 +26928,6 @@ export interface operations {
                 content: {
                     "application/json": {
                         message: string;
-                        error: string;
                         /**
                          * @description The kind of error, by status. Switch on this, not on `message`.
                          * @enum {string}
@@ -27957,7 +27904,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        ok: boolean;
                         /** @constant */
                         message: "لا يمكن حذف آخر مدير عام في النظام";
                         /**
@@ -27966,7 +27912,6 @@ export interface operations {
                          */
                         code: "validation_failed";
                     } | {
-                        ok: boolean;
                         /** @constant */
                         message: "لا يمكنك حذف حسابك الخاص";
                         /**

@@ -29,8 +29,7 @@ class BoardController extends Controller
       'updated_at' => $board?->updated_at?->toIso8601String(),
     ];
 
-    // previous: the pre-envelope keys, for one release (ADR-0003)
-    return Envelope::make($state, previous: $state);
+    return Envelope::make($state);
   }
 
   public function update(Request $request, Boards $boards)
@@ -54,7 +53,6 @@ class BoardController extends Controller
 
     $saved = ['updated_at' => $board->updated_at->toIso8601String()];
 
-    // previous: the pre-envelope keys, for one release (ADR-0003)
-    return Envelope::make($saved, previous: $saved);
+    return Envelope::make($saved);
   }
 }

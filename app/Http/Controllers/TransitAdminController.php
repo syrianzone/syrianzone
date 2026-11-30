@@ -165,8 +165,6 @@ class TransitAdminController extends Controller
         return $this->respond(
             'تعذّر حذف الخط. أعد المحاولة، وإن تكرّر الخطأ أبلغ المشرف.',
             fn () => $this->transit->destroyRoute(Actor::fromRequest($request), $route),
-            // No body: neither this release's admin map nor the previous
-            // one reads anything from a delete's answer.
             fn () => response()->noContent(),
         );
     }
@@ -283,10 +281,8 @@ class TransitAdminController extends Controller
     /**
      * A route's line and its stops as a GeoJSON FeatureCollection.
      *
-     * Answered as plain GeoJSON, not inside `data`: the admin map of the
-     * previous release reads `type` and `features` at the top level, so the
-     * envelope would have to carry the whole geometry twice for a release
-     * (ADR-0003), and a route's line is the largest body this API sends.
+     * The body is the GeoJSON document itself (`{type, features}`, RFC 7946),
+     * not the `{data}` envelope: the map library reads it as it is.
      */
     public function getRouteGeoJson(Request $request, $id, TransitPresenter $presenter): SymfonyResponse
     {
@@ -368,21 +364,14 @@ class TransitAdminController extends Controller
     }
 
     /**
-     * The legacy `{message, error}` envelope for an unexpected failure.
-     *
-     * The shape is a released contract (mobile clients read `<message>` and
-     * legacy callers read `<error>`), so it is produced in one place here. The
-     * text is the Arabic sentence the caller passed, in both keys: the exception
-     * message is for the log, not for a browser — a `QueryException` there
-     * would publish SQL and table names.
+     * An unexpected failure's answer. The text is the Arabic sentence the
+     * caller passed: the exception message is for the log, not for a browser
+     * (a `QueryException` there would publish SQL and table names).
      */
     private function failure(string $message, \Exception $e): JsonResponse
     {
         Log::error($message, ['exception' => $e]);
 
-        return response()->json([
-            'message' => $message,
-            'error' => $message,
-        ], 500);
+        return response()->json(['message' => $message], 500);
     }
 }

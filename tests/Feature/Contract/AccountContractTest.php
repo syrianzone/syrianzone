@@ -164,8 +164,7 @@ describe('the account', function () {
             ->assertOk();
 
         expect($response->json('data.avatar_url'))->toBeString()->not->toBeEmpty()
-            // removed with the previous-release keys (ADR-0003)
-            ->and($response->json('avatar_url'))->toBe($response->json('data.avatar_url'));
+            ->and($response->json())->not->toHaveKey('avatar_url');
         assertMatchesContract($response, 'POST', '/v1/account/avatar');
     });
 
@@ -296,17 +295,4 @@ describe('directory suggestions', function () {
             ->and($response->json('meta.message'))->toBeString()->not->toBeEmpty();
         assertMatchesContract($response, 'POST', '/v1/suggestions/{module}');
     });
-});
-
-describe('the previous release\'s account paths', function () {
-    // Removed with routes/api-previous-client.php and the previous_client
-    // block in routes/web.php.
-    it('still answers the bare user, and null for a guest', function (string $path) {
-        expect($this->getJson($path)->assertOk()->getContent())->toBe('{}');
-
-        $user = User::factory()->create();
-        $this->actingAs($user)->getJson($path)->assertOk()
-            ->assertJsonPath('id', $user->id)
-            ->assertJsonMissingPath('data');
-    })->with(['/api/v1/auth/user', '/user']);
 });

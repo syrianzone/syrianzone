@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 // The bookmarks list is served stale-while-revalidate by the service worker,
-// so the reader must accept the envelope and the body an earlier release cached.
+// so the reader must accept the envelope and the pre-envelope body still in that cache.
 const get = vi.fn();
 
 vi.mock('@/Lib/api', async (importOriginal) => {
@@ -22,13 +22,7 @@ describe('listBookmarks', () => {
     expect(await listBookmarks()).toEqual([bookmark]);
   });
 
-  it('prefers data while the previous key is still sent beside it', async () => {
-    get.mockResolvedValueOnce({ data: [bookmark], bookmarks: [bookmark] });
-
-    expect(await listBookmarks()).toEqual([bookmark]);
-  });
-
-  it('reads the body a previous release left in the offline cache', async () => {
+  it('reads the pre-envelope body the service worker can still hold in its cache', async () => {
     get.mockResolvedValueOnce({ bookmarks: [bookmark] });
 
     expect(await listBookmarks()).toEqual([bookmark]);

@@ -14,9 +14,8 @@ test('radio usage deltas accumulate rather than overwrite', function () {
   $this->actingAs($user)->postJson('/api/v1/user/radio-usage', ['seconds' => 30, 'bytes' => 480000])
     ->assertOk()
     ->assertJsonPath('data', ['bytes' => 480000, 'seconds' => 30])
-    // removed with the previous-release keys (ADR-0003)
-    ->assertJsonPath('status', 'ok')
-    ->assertJsonPath('totals', ['bytes' => 480000, 'seconds' => 30]);
+    ->assertJsonMissingPath('status')
+    ->assertJsonMissingPath('totals');
 
   $this->actingAs($user)->postJson('/api/v1/user/radio-usage', ['seconds' => 45, 'bytes' => 720000])
     ->assertOk()

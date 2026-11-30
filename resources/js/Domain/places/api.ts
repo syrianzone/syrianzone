@@ -1,4 +1,4 @@
-import { api as client, API_V1, dataOf, pageOf, type ApiEnvelope, type PaginatedEnvelope } from '@/Lib/api';
+import { api as client, API_V1, pageOf, type ApiEnvelope, type PaginatedEnvelope } from '@/Lib/api';
 import type {
   GeoSuggestion,
   AdminPlace,
@@ -43,7 +43,7 @@ export const api = {
   },
 
   async getPlace(id: number): Promise<PlaceDetail> {
-    return dataOf(await client.get<ApiEnvelope<PlaceDetail>>(`${base}/${id}`));
+    return (await client.get<ApiEnvelope<PlaceDetail>>(`${base}/${id}`)).data;
   },
 
   async submitPlace(data: { name: string; category: PlaceCategory; description: string; lat: number; lng: number; photos: File[] }): Promise<{ id: number; status: 'pending' }> {
@@ -54,7 +54,7 @@ export const api = {
     form.append('lat', String(data.lat));
     form.append('lng', String(data.lng));
     data.photos.forEach((photo) => form.append('photos[]', photo));
-    return dataOf(await client.post<ApiEnvelope<{ id: number; status: 'pending' }>>(base, form));
+    return (await client.post<ApiEnvelope<{ id: number; status: 'pending' }>>(base, form)).data;
   },
 
   async myPlaces(page?: number): Promise<Paginated<MyPlace>> {
@@ -62,25 +62,25 @@ export const api = {
   },
 
   async updateMyPlaceLocation(id: number, coords: LatLng): Promise<{ id: number; lat: number; lng: number; status: 'pending' }> {
-    return dataOf(await client.patch<ApiEnvelope<{ id: number; lat: number; lng: number; status: 'pending' }>>(`${API_V1}/my/places/${id}/location`, coords));
+    return (await client.patch<ApiEnvelope<{ id: number; lat: number; lng: number; status: 'pending' }>>(`${API_V1}/my/places/${id}/location`, coords)).data;
   },
 
   async updateMyPlace(id: number, data: Partial<{ name: string; category: PlaceCategory; description: string }>): Promise<{ id: number; name: string; category: PlaceCategory; description: string; status: 'pending' }> {
-    return dataOf(await client.patch<ApiEnvelope<{ id: number; name: string; category: PlaceCategory; description: string; status: 'pending' }>>(`${API_V1}/my/places/${id}`, data));
+    return (await client.patch<ApiEnvelope<{ id: number; name: string; category: PlaceCategory; description: string; status: 'pending' }>>(`${API_V1}/my/places/${id}`, data)).data;
   },
 
   async addMyPhoto(id: number, file: File): Promise<{ id: number; thumb_url: string; display_url: string; sort: number; place_status: 'pending' }> {
     const form = new FormData();
     form.append('photo', file);
-    return dataOf(await client.post<ApiEnvelope<{ id: number; thumb_url: string; display_url: string; sort: number; place_status: 'pending' }>>(`${API_V1}/my/places/${id}/photos`, form));
+    return (await client.post<ApiEnvelope<{ id: number; thumb_url: string; display_url: string; sort: number; place_status: 'pending' }>>(`${API_V1}/my/places/${id}/photos`, form)).data;
   },
 
   async deleteMyPhoto(photoId: number): Promise<{ id: number; place_status: 'pending' }> {
-    return dataOf(await client.delete<ApiEnvelope<{ id: number; place_status: 'pending' }>>(`${API_V1}/my/place-photos/${photoId}`));
+    return (await client.delete<ApiEnvelope<{ id: number; place_status: 'pending' }>>(`${API_V1}/my/place-photos/${photoId}`)).data;
   },
 
   async rotateMyPhoto(photoId: number): Promise<{ id: number; thumb_url: string; display_url: string }> {
-    return dataOf(await client.post<ApiEnvelope<{ id: number; thumb_url: string; display_url: string }>>(`${API_V1}/my/place-photos/${photoId}/rotate`));
+    return (await client.post<ApiEnvelope<{ id: number; thumb_url: string; display_url: string }>>(`${API_V1}/my/place-photos/${photoId}/rotate`)).data;
   },
 
   async deleteMyPlace(id: number): Promise<void> {
@@ -88,7 +88,7 @@ export const api = {
   },
 
   async resubmitMyPlace(id: number): Promise<{ id: number; status: 'pending' }> {
-    return dataOf(await client.post<ApiEnvelope<{ id: number; status: 'pending' }>>(`${API_V1}/my/places/${id}/resubmit`));
+    return (await client.post<ApiEnvelope<{ id: number; status: 'pending' }>>(`${API_V1}/my/places/${id}/resubmit`)).data;
   },
 
   async guides(sort: GuidesSort): Promise<{ sort: GuidesSort; guides: Guide[] }> {
@@ -105,11 +105,11 @@ export const api = {
   },
 
   async save(id: number): Promise<{ saved: boolean; saves_count: number }> {
-    return dataOf(await client.post<ApiEnvelope<{ saved: boolean; saves_count: number }>>(`${base}/${id}/save`));
+    return (await client.post<ApiEnvelope<{ saved: boolean; saves_count: number }>>(`${base}/${id}/save`)).data;
   },
 
   async unsave(id: number): Promise<{ saved: boolean; saves_count: number }> {
-    return dataOf(await client.delete<ApiEnvelope<{ saved: boolean; saves_count: number }>>(`${base}/${id}/save`));
+    return (await client.delete<ApiEnvelope<{ saved: boolean; saves_count: number }>>(`${base}/${id}/save`)).data;
   },
 
   async report(id: number, reason: PlaceReportReason, details?: string): Promise<{ message: string }> {
@@ -122,7 +122,7 @@ export const api = {
   },
 
   async adminResolveReport(id: number, action: 'dismiss' | 'unpublish'): Promise<{ id: number; status: PlaceReportStatus }> {
-    return dataOf(await client.post<ApiEnvelope<{ id: number; status: PlaceReportStatus }>>(`${API_V1}/admin/place-reports/${id}/resolve`, { action }));
+    return (await client.post<ApiEnvelope<{ id: number; status: PlaceReportStatus }>>(`${API_V1}/admin/place-reports/${id}/resolve`, { action })).data;
   },
 
   async adminListPlaces(status: 'pending' | 'approved' | 'rejected' | 'all', page?: number): Promise<Paginated<AdminPlace>> {
@@ -130,11 +130,11 @@ export const api = {
   },
 
   async adminApprove(id: number): Promise<{ id: number; status: string }> {
-    return dataOf(await client.post<ApiEnvelope<{ id: number; status: string }>>(`${API_V1}/admin/places/${id}/approve`));
+    return (await client.post<ApiEnvelope<{ id: number; status: string }>>(`${API_V1}/admin/places/${id}/approve`)).data;
   },
 
   async adminReject(id: number, reason: string | null): Promise<{ id: number; status: string }> {
-    return dataOf(await client.post<ApiEnvelope<{ id: number; status: string }>>(`${API_V1}/admin/places/${id}/reject`, { reason }));
+    return (await client.post<ApiEnvelope<{ id: number; status: string }>>(`${API_V1}/admin/places/${id}/reject`, { reason })).data;
   },
 
   async adminDeletePlace(id: number): Promise<void> {
@@ -142,13 +142,13 @@ export const api = {
   },
 
   async adminUpdatePlace(id: number, data: Partial<Pick<AdminPlace, 'name' | 'category' | 'description' | 'lat' | 'lng'>>): Promise<AdminPlace> {
-    return dataOf(await client.patch<ApiEnvelope<AdminPlace>>(`${API_V1}/admin/places/${id}`, data));
+    return (await client.patch<ApiEnvelope<AdminPlace>>(`${API_V1}/admin/places/${id}`, data)).data;
   },
 
   async adminAddPhoto(placeId: number, file: File): Promise<{ id: number; thumb_url: string; display_url: string; sort: number }> {
     const form = new FormData();
     form.append('photo', file);
-    return dataOf(await client.post<ApiEnvelope<{ id: number; thumb_url: string; display_url: string; sort: number }>>(`${API_V1}/admin/places/${placeId}/photos`, form));
+    return (await client.post<ApiEnvelope<{ id: number; thumb_url: string; display_url: string; sort: number }>>(`${API_V1}/admin/places/${placeId}/photos`, form)).data;
   },
 
   async adminDeletePhoto(photoId: number): Promise<void> {
@@ -156,13 +156,13 @@ export const api = {
   },
 
   async adminRotatePhoto(photoId: number): Promise<{ id: number; thumb_url: string; display_url: string }> {
-    return dataOf(await client.post<ApiEnvelope<{ id: number; thumb_url: string; display_url: string }>>(`${API_V1}/admin/place-photos/${photoId}/rotate`));
+    return (await client.post<ApiEnvelope<{ id: number; thumb_url: string; display_url: string }>>(`${API_V1}/admin/place-photos/${photoId}/rotate`)).data;
   },
 
   async adminReplacePhoto(photoId: number, file: File): Promise<{ id: number; thumb_url: string; display_url: string }> {
     const form = new FormData();
     form.append('photo', file);
-    return dataOf(await client.post<ApiEnvelope<{ id: number; thumb_url: string; display_url: string }>>(`${API_V1}/admin/place-photos/${photoId}/replace`, form));
+    return (await client.post<ApiEnvelope<{ id: number; thumb_url: string; display_url: string }>>(`${API_V1}/admin/place-photos/${photoId}/replace`, form)).data;
   },
 
   // Hotels (HalaSyria)
@@ -175,6 +175,6 @@ export const api = {
   },
 
   async getHotel(id: number): Promise<HotelDetail> {
-    return dataOf(await client.get<ApiEnvelope<HotelDetail>>(`${API_V1}/hotels/${id}`));
+    return (await client.get<ApiEnvelope<HotelDetail>>(`${API_V1}/hotels/${id}`)).data;
   },
 };

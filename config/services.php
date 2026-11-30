@@ -84,7 +84,7 @@ return [
     ],
 
     'metrics' => [
-        // Optional bearer token guarding /api/metrics; unset = public scrape.
+        // Optional bearer token guarding /api/v1/metrics; unset = public scrape.
         'token' => env('METRICS_TOKEN'),
     ],
 

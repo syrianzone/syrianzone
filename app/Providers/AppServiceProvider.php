@@ -193,10 +193,7 @@ class AppServiceProvider extends ServiceProvider
     }
 
     /**
-     * The legacy `{message, error}` 429 envelope, produced in one place.
-     *
-     * The shape is a released contract (mobile clients read `message`, older
-     * web callers read `error`), so both keys carry the same text.
+     * A limiter's 429 answer, produced in one place.
      *
      * The framework passes the rate-limit headers to this callback and attaches
      * only what the response carries; `Lib/api.ts` reads `Retry-After` to tell
@@ -207,7 +204,6 @@ class AppServiceProvider extends ServiceProvider
     {
         return fn ($request, array $headers) => response()->json([
             'message' => $message,
-            'error' => $message,
         ], 429, $headers);
     }
 }

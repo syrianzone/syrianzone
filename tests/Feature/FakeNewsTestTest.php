@@ -38,9 +38,8 @@ test('GET /api/v1/fakenews/stats returns empty snapshot with all 32 claims and s
 
     $data = $response->json('data');
 
-    // the pre-envelope keys: removed with the previous-release keys
-    expect($response->json('claims'))->toBe($data['claims'])
-        ->and($response->json('scores'))->toBe($data['scores']);
+    expect($response->json())->not->toHaveKey('claims')
+        ->and($response->json())->not->toHaveKey('scores');
 
     expect(array_keys($data['claims']))->toBe(EXPECTED_CLAIM_IDS);
     foreach (EXPECTED_CLAIM_IDS as $claimId) {
@@ -65,9 +64,8 @@ test('POST /api/v1/fakenews/answer increments true and false counters and reject
     ])
         ->assertOk()
         ->assertJsonPath('data.claims.s01.true', 1)
-        // the pre-envelope keys: removed with the previous-release keys
-        ->assertJsonPath('ok', true)
-        ->assertJsonPath('stats.claims.s01.true', 1)
+        ->assertJsonMissingPath('ok')
+        ->assertJsonMissingPath('stats')
         ->assertJsonPath('data.claims.s01.false', 0);
 
     $this->postJson('/api/v1/fakenews/answer', [
@@ -100,7 +98,7 @@ test('POST /api/v1/fakenews/answer increments true and false counters and reject
 test('POST /api/v1/fakenews/result increments score bucket, computes total_runs and average_score, and rejects out-of-range scores', function () {
     $this->postJson('/api/v1/fakenews/result', ['score' => 8])
         ->assertOk()
-        ->assertJsonPath('ok', true)
+        ->assertJsonMissingPath('ok')
         ->assertJsonPath('data.scores.8', 1)
         ->assertJsonPath('data.total_runs', 1)
         ->assertJsonPath('data.average_score', 8);

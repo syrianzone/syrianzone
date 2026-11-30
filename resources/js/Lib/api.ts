@@ -55,25 +55,6 @@ export function pageOf<T>(res: PaginatedEnvelope<T>): Page<T> {
   };
 }
 
-/**
- * The rows a list endpoint returned: `data` on the envelope, or a bare JSON
- * array. Only for the lists the service worker serves stale-while-revalidate
- * (public/sw.js): a visitor's cache can still hold the bare array an earlier
- * release answered, and it is shown before the refreshed body arrives.
- */
-export function listOf<T>(res: T[] | ApiEnvelope<T[]>): T[] {
-  return Array.isArray(res) ? res : (res?.data ?? []);
-}
-
-/**
- * The resource an endpoint returned: `data` on the envelope, or the bare
- * object the previous release sends. Only for resources that have no `data`
- * field of their own.
- */
-export function dataOf<T extends object>(res: ApiEnvelope<T> | T): T {
-  return 'data' in res && res.data !== null && typeof res.data === 'object' ? (res as ApiEnvelope<T>).data : (res as T);
-}
-
 export interface ApiRequestConfig {
   params?: Record<string, unknown>;
   signal?: AbortSignal;
@@ -158,7 +139,6 @@ function secondsPhrase(seconds: number): string {
 
 interface ErrorBody {
   message?: unknown;
-  error?: unknown;
   errors?: unknown;
   retry_after?: unknown;
 }
@@ -264,7 +244,7 @@ export function apiFieldErrors(err: unknown, options: { arabicOnly?: boolean } =
 
 /**
  * One Arabic message for any failure: validation field message, server
- * `message`/legacy `error` envelope, 429 (with `Retry-After` when present),
+ * `message`, 429 (with `Retry-After` when present),
  * session/throttling status, transport/timeout, the caller's `fallback`, then
  * the HTTP status text.
  *
@@ -276,10 +256,8 @@ export function apiErrorMessage(err: unknown, fallback = FALLBACK_MESSAGE): stri
     if (isArabicMessage(message)) return message;
   }
 
-  const body = errorBody(err);
-  for (const candidate of [body?.message, body?.error]) {
-    if (typeof candidate === 'string' && candidate && isArabicMessage(candidate)) return candidate;
-  }
+  const message = errorBody(err)?.message;
+  if (typeof message === 'string' && message && isArabicMessage(message)) return message;
 
   const status = apiErrorStatus(err);
   if (status === 429) {

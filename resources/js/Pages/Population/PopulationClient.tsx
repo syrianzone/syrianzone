@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo, useRef, lazy, Suspense } from 'react';
 import { Link } from '@inertiajs/react';
-import { api as client, apiErrorMessage, API_V1, dataOf, type ApiEnvelope } from '@/Lib/api';
+import { api as client, apiErrorMessage, API_V1, type ApiEnvelope } from '@/Lib/api';
 import { PopulationGroups, DATA_TYPES, DATA_TYPE_CONFIG, RainfallData, DataSource } from './types';
 import {
     Layers, Info, ChevronLeft, ChevronRight, X, BarChart3, CheckSquare, Square, ExternalLink,
@@ -151,16 +151,14 @@ export default function PopulationClient({
 
         // The climate report only feeds the environmental layer: fetch it in
         // parallel and let the atlas render as soon as the master data lands.
-        // `dataOf`: during a deploy the previous release may still answer the
-        // bare report, without `data`.
-        client.get<ApiEnvelope<EnvironmentalData> | EnvironmentalData>(`${API_V1}/atlas/environment`)
-            .then(res => { if (active) setEnvironmentalData(dataOf(res)); })
+        client.get<ApiEnvelope<EnvironmentalData>>(`${API_V1}/atlas/environment`)
+            .then(res => { if (active) setEnvironmentalData(res.data); })
             .catch(err => { if (active) notify.error(apiErrorMessage(err, 'تعذّر تحميل البيانات البيئية')); });
 
-        client.get<ApiEnvelope<AtlasMasterData> | AtlasMasterData>(`${API_V1}/atlas`)
+        client.get<ApiEnvelope<AtlasMasterData>>(`${API_V1}/atlas`)
             .then(res => {
                 if (!active) return;
-                const masterData = dataOf(res);
+                const masterData = res.data;
                 setLivePopulationData(masterData.groups);
                 setRainfallData(masterData.rainfall_data);
             })

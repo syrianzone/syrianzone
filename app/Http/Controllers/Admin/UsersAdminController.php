@@ -89,7 +89,6 @@ class UsersAdminController extends Controller
 
         if ($user->isSuperAdmin() && $data['role'] !== 'superadmin' && ! $this->users->hasOtherSuperAdmin($user)) {
             return response()->json([
-                'ok' => false,
                 'message' => 'لا يمكن تغيير دور آخر مدير عام في النظام',
             ], 422);
         }
@@ -112,14 +111,12 @@ class UsersAdminController extends Controller
 
         if ($request->user()?->is($user)) {
             return response()->json([
-                'ok' => false,
                 'message' => 'لا يمكنك حذف حسابك الخاص',
             ], 422);
         }
 
         if ($user->isSuperAdmin() && ! $this->users->hasOtherSuperAdmin($user)) {
             return response()->json([
-                'ok' => false,
                 'message' => 'لا يمكن حذف آخر مدير عام في النظام',
             ], 422);
         }
@@ -131,8 +128,6 @@ class UsersAdminController extends Controller
         return Envelope::make(
             null,
             meta: ['message' => $message],
-            // previous: the pre-envelope keys, for one release (ADR-0003)
-            previous: ['ok' => true, 'message' => $message],
         );
     }
 
@@ -155,8 +150,6 @@ class UsersAdminController extends Controller
             $account,
             $status,
             meta: ['message' => $message],
-            // previous: the pre-envelope keys, for one release (ADR-0003)
-            previous: ['ok' => true, 'user' => $account, 'message' => $message],
         );
     }
 

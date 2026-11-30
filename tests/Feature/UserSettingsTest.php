@@ -108,9 +108,8 @@ test('a bearer token is enough on the legacy session-or-token mount', function (
     ->patchJson('/api/v1/user/settings', ['settings' => ['governorate' => 'hama']])
     ->assertOk()
     ->assertJsonPath('data.governorate', 'hama')
-    // removed with the previous-release keys (ADR-0003)
-    ->assertJsonPath('status', 'ok')
-    ->assertJsonPath('settings.governorate', 'hama');
+    ->assertJsonMissingPath('status')
+    ->assertJsonMissingPath('settings');
 });
 
 test('user settings reject oversized or invalid sync payloads', function () {

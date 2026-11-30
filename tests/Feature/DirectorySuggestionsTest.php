@@ -93,7 +93,7 @@ test('signed-in users can submit add and edit suggestions across govtcvs, syoffi
             ],
         ])
         ->assertCreated()
-        ->assertJsonStructure(['id', 'message']);
+        ->assertJsonStructure(['data' => ['id'], 'meta' => ['message']]);
 
     $govtSuggestion = DirectorySuggestion::forModule('govtcvs')->first();
     expect($govtSuggestion)->not->toBeNull()
@@ -130,9 +130,8 @@ test('signed-in users can submit add and edit suggestions across govtcvs, syoffi
         ->assertCreated()
         ->assertJsonPath('data.id', DirectorySuggestion::forModule('govapps')->value('id'))
         ->assertJsonPath('meta.message', 'شكراً لمساهمتك، وصل اقتراحك وسيراجعه فريق التحرير قبل اعتماده.')
-        // removed with the previous-release keys (ADR-0003)
-        ->assertJsonPath('id', DirectorySuggestion::forModule('govapps')->value('id'))
-        ->assertJsonPath('message', 'شكراً لمساهمتك، وصل اقتراحك وسيراجعه فريق التحرير قبل اعتماده.');
+        ->assertJsonMissingPath('id')
+        ->assertJsonMissingPath('message');
 
     $appSuggestion = DirectorySuggestion::forModule('govapps')->first();
     expect($appSuggestion->target_label)->toBe('شام كاش')
@@ -247,9 +246,8 @@ test('module admin review endpoints enforce capabilities, isolate modules, and p
         ->assertJsonCount(1, 'data')
         ->assertJsonPath('data.0.id', $govtSuggestion->id)
         ->assertJsonPath('meta.counts.pending', 1)
-        // The previous release's keys; removed with the previous-release keys.
-        ->assertJsonCount(1, 'suggestions')
-        ->assertJsonPath('counts.pending', 1);
+        ->assertJsonMissingPath('suggestions')
+        ->assertJsonMissingPath('counts');
 
     $this->actingAs($viewOnly)
         ->postJson("/api/v1/admin/govtcvs/suggestions/{$govtSuggestion->id}/accept")
@@ -271,9 +269,8 @@ test('module admin review endpoints enforce capabilities, isolate modules, and p
         ->assertJsonPath('data.status', 'accepted')
         ->assertJsonPath('data.resolution_note', 'تم التحديث في الملف.')
         ->assertJsonPath('meta.message', 'تم اعتماد الاقتراح ووضع علامة تمت المعالجة.')
-        // The previous release's keys; removed with the previous-release keys.
-        ->assertJsonPath('suggestion.status', 'accepted')
-        ->assertJsonPath('message', 'تم اعتماد الاقتراح ووضع علامة تمت المعالجة.');
+        ->assertJsonMissingPath('suggestion')
+        ->assertJsonMissingPath('message');
 
     $this->actingAs($govtEditor)
         ->postJson("/api/v1/admin/govtcvs/suggestions/{$govtSuggestion->id}/dismiss")
@@ -287,8 +284,7 @@ test('module admin review endpoints enforce capabilities, isolate modules, and p
         ->assertOk()
         ->assertJsonPath('data.status', 'dismissed')
         ->assertJsonPath('meta.message', 'تم إهمال الاقتراح.')
-        // The previous release's keys; removed with the previous-release keys.
-        ->assertJsonPath('suggestion.status', 'dismissed');
+        ->assertJsonMissingPath('suggestion');
 
     $govAppsEditor = User::factory()->create(['role' => 'user', 'permissions' => ['govapps.edit']]);
     $this->actingAs($govAppsEditor)

@@ -1,4 +1,4 @@
-import { api as client, API_V1, dataOf, type ApiEnvelope } from '@/Lib/api';
+import { api as client, API_V1, type ApiEnvelope } from '@/Lib/api';
 import type { TierKey } from './tiers';
 import type {
   CandidateArchiveInput,
@@ -98,7 +98,6 @@ export const pollsApi = {
     const form = new FormData();
     form.append('file', file);
     form.append('folder', 'candidates');
-    // dataOf: the previous release answers the bare `{url}` during a deploy (ADR-0003).
-    return dataOf(await client.post<ApiEnvelope<{ url: string }> | { url: string }>(`${API_V1}/admin/assets/upload`, form));
+    return (await client.post<ApiEnvelope<{ url: string }>>(`${API_V1}/admin/assets/upload`, form)).data;
   },
 };

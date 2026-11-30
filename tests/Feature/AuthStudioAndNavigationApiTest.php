@@ -56,11 +56,10 @@ test('POST /api/v1/auth/google/token exchanges a valid Google id_token or access
         ->and($idTokenResp->json('data.user.email'))->toBe('shared@syrian.zone')
         // Custom R2 avatar is preserved rather than overwritten by Google picture
         ->and($idTokenResp->json('data.user.avatar_url'))->toBe('https://cdn.syrian.zone/avatars/1/custom.webp')
-        // removed with the previous-release keys (ADR-0003)
-        ->and($idTokenResp->json('token'))->toBe($token1)
-        ->and($idTokenResp->json('token_type'))->toBe('Bearer')
-        ->and($idTokenResp->json('user'))->toBe($idTokenResp->json('data.user'))
-        ->and($idTokenResp->json('expires_at'))->toBe($idTokenResp->json('data.expires_at'))
+        ->and($idTokenResp->json())->not->toHaveKey('token')
+        ->and($idTokenResp->json())->not->toHaveKey('token_type')
+        ->and($idTokenResp->json())->not->toHaveKey('user')
+        ->and($idTokenResp->json())->not->toHaveKey('expires_at')
         ->and(User::count())->toBe(1);
 
     // 2. Exchange via access_token on alias /api/v1/auth/google
@@ -79,9 +78,8 @@ test('POST /api/v1/auth/google/token exchanges a valid Google id_token or access
         ->getJson('/api/v1/user')
         ->assertOk()
         ->assertJsonPath('data.id', $existingWebUser->id)
-        // removed with the previous-release keys (ADR-0003)
-        ->assertJsonPath('id', $existingWebUser->id)
-        ->assertJsonPath('email', 'shared@syrian.zone');
+        ->assertJsonMissingPath('id')
+        ->assertJsonMissingPath('email');
 
     // 4. Mobile token has ['mobile'] ability, so it cannot be used as an MCP agent token
     $this->withHeader('Authorization', 'Bearer '.$token1)
@@ -93,9 +91,8 @@ test('POST /api/v1/auth/google/token exchanges a valid Google id_token or access
         ->postJson('/api/v1/auth/logout')
         ->assertOk()
         ->assertJsonPath('data', null)
-        // removed with the previous-release keys (ADR-0003)
-        ->assertJsonPath('ok', true)
-        ->assertJsonPath('message', 'Logged out');
+        ->assertJsonMissingPath('ok')
+        ->assertJsonMissingPath('message');
 
     expect($existingWebUser->tokens()->count())->toBe(1);
 
@@ -105,9 +102,8 @@ test('POST /api/v1/auth/google/token exchanges a valid Google id_token or access
         ->assertOk()
         ->assertJsonPath('data', null)
         ->assertJsonPath('meta.revoked_count', 1)
-        // removed with the previous-release keys (ADR-0003)
-        ->assertJsonPath('ok', true)
-        ->assertJsonPath('revoked_count', 1);
+        ->assertJsonMissingPath('ok')
+        ->assertJsonMissingPath('revoked_count');
 
     expect($existingWebUser->tokens()->count())->toBe(0);
 });
@@ -216,14 +212,6 @@ test('GET /api/v1/transit/studio/routes lists authenticated user drafts and stud
         ->and($listResp->json('data.0.route_id'))->toBe($liveRoute->id)
         ->and($listResp->json('data.0.city.id'))->toBe('damascus')
         ->and($listResp->json('data.0.linked_route.id'))->toBe($liveRoute->id);
-
-    // Legacy alias /api/v1/studio/routes returns identical payload
-    $legacyListResp = $this->withHeader('Authorization', 'Bearer '.$mobileToken)
-        ->getJson('/api/v1/transit/studio/routes')
-        ->assertOk();
-
-    expect($legacyListResp->json('data'))->toHaveCount(1)
-        ->and($legacyListResp->json('data.0.id'))->toBe($draftId);
 });
 
 test('GET /api/v1/navigation and superadmin PUT /api/v1/admin/navigation manage the single-source-of-truth navigation catalog', function () {

@@ -45,8 +45,7 @@ class GuessWhoController extends Controller
             return $this->jsonError('لا توجد شخصيات كافية لبدء اللعبة.', 400);
         }
 
-        // previous: the pre-envelope keys, for one release (ADR-0003)
-        return Envelope::make(['room_code' => $game->room_code], status: 201, previous: ['room_code' => $game->room_code]);
+        return Envelope::make(['room_code' => $game->room_code], status: 201);
     }
 
     public function showRoom($roomCode)
@@ -141,8 +140,7 @@ class GuessWhoController extends Controller
             return $this->jsonError('الغرفة ممتلئة بالكامل ولا يمكنك الانضمام.', 403);
         }
 
-        // previous: the pre-envelope keys, for one release (ADR-0003)
-        return Envelope::make(['role' => $role], previous: ['status' => 'joined', 'role' => $role]);
+        return Envelope::make(['role' => $role]);
     }
 
     /**
@@ -219,8 +217,7 @@ class GuessWhoController extends Controller
             'opponentRemaining' => $this->remainingFor($game, $opponentRole),
         ];
 
-        // previous: the pre-envelope keys, for one release (ADR-0003)
-        return Envelope::make($view, previous: $view);
+        return Envelope::make($view);
     }
 
     /** A player locks in a secret; once both have, the game starts and player 1 leads. */
@@ -382,19 +379,12 @@ class GuessWhoController extends Controller
 
         $state = ['turn' => $turn, 'status' => $game->status, 'winner' => $winner];
 
-        // previous: the pre-envelope keys, for one release (ADR-0003)
-        return Envelope::make($state, previous: ['status' => 'ok', 'state' => $state]);
+        return Envelope::make($state);
     }
 
-    /**
-     * Return a standardized JSON error with both `message` (standard) and
-     * `error` (legacy alias) so existing and standard consumers agree.
-     */
+    /** A refusal: the Arabic sentence the player reads, as `message`. */
     private function jsonError(string $message, int $status): JsonResponse
     {
-        return response()->json([
-            'message' => $message,
-            'error' => $message,
-        ], $status);
+        return response()->json(['message' => $message], $status);
     }
 }

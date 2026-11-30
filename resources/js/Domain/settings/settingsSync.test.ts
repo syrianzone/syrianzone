@@ -4,7 +4,7 @@ import { adoptAccountLocation, readDeviceCustomCoords } from '../location/prefer
 
 /** The one POST the sync and the conflict choices make, captured per test. */
 const { patchMock } = vi.hoisted(() => ({
-  patchMock: vi.fn(async (_path: string, _body?: unknown) => ({ status: 'ok' })),
+  patchMock: vi.fn(async (_path: string, _body?: unknown) => ({ data: {} })),
 }));
 vi.mock('@/Lib/api', () => ({ api: { patch: patchMock }, API_ROOT: '/api', API_V1: '/api/v1' }));
 

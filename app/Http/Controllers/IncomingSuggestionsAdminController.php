@@ -43,7 +43,6 @@ class IncomingSuggestionsAdminController extends Controller
 
         $overview = $this->overview->overviewFor($user);
 
-        // previous: the pre-envelope keys, for one release (ADR-0003)
-        return Envelope::make($overview, previous: $overview);
+        return Envelope::make($overview);
     }
 }

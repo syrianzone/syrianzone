@@ -56,7 +56,7 @@ interface F3aliaEvent {
 import { Label } from "@/Components/ui/label";
 import MainLayout from '@/Layouts/MainLayout';
 import { PageBody, PageHeader } from '@/Components/layout';
-import { api, API_V1, apiErrorMessage, dataOf, type ApiEnvelope } from '@/Lib/api';
+import { api, API_V1, apiErrorMessage, type ApiEnvelope } from '@/Lib/api';
 import {
     accountPatchForLocation,
     isDeviceLocation,
@@ -409,12 +409,12 @@ export default function Index({ serverYear, serverToday, ramadan }: RoznamaPageP
             setLoadingEvents(true);
             setEventsError(null);
             try {
-                const payload = dataOf(await api.get<ApiEnvelope<EventsPayload>>(`${API_V1}/events/today`, {
+                const payload = (await api.get<ApiEnvelope<EventsPayload>>(`${API_V1}/events/today`, {
                     params: {
                         governorate: showOtherGovEvents ? 'all' : location.city,
                     },
                     signal: ctrl.signal,
-                }));
+                })).data;
                 const fetchedEvents = (payload.events ?? []).map((e) => ({
                     id: e.id,
                     name: e.name,

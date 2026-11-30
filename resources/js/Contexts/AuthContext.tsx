@@ -1,6 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { usePage } from '@inertiajs/react';
-import { api, API_V1, dataOf, type ApiEnvelope } from '@/Lib/api';
+import { api, API_V1, type ApiEnvelope } from '@/Lib/api';
 import { hasCapability, type Capability } from '@/Lib/capabilities';
 import type { AuthProps, AuthUser } from '@/types/auth';
 
@@ -29,10 +29,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     const refreshUser = useCallback(async () => {
         try {
-            // The previous release's container answers the bare user for the
-            // length of a deploy (ADR-0003); dataOf reads both.
-            const res = await api.get<ApiEnvelope<AuthUser> | AuthUser>(`${API_V1}/user`);
-            setUser(dataOf(res));
+            const res = await api.get<ApiEnvelope<AuthUser>>(`${API_V1}/user`);
+            setUser(res.data);
         } catch {
             setUser(null);
         }

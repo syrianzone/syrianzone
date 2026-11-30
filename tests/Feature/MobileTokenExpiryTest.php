@@ -84,9 +84,8 @@ test('refresh rotates the token and extends its expiry', function () {
         ->assertJsonPath('data.token_type', 'Bearer')
         ->assertJsonPath('data.expires_at', Date::now()->addDays(90)->toIso8601String())
         ->assertJsonPath('data.user.id', $user->id)
-        // removed with the previous-release keys (ADR-0003)
-        ->assertJsonPath('token_type', 'Bearer')
-        ->assertJsonPath('user.id', $user->id);
+        ->assertJsonMissingPath('token_type')
+        ->assertJsonMissingPath('user');
 
     $new = $response->json('data.token');
     expect($new)->not->toBe($old)

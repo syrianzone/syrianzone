@@ -35,7 +35,7 @@ final class CallbackResultExtension implements MethodReturnTypeExtension
 
     /** Class => method => [status, string keys] of the failure it answers itself. */
     private const FAILURES = [
-        TransitAdminController::class => ['respond' => [500, ['message', 'error']]],
+        TransitAdminController::class => ['respond' => [500, ['message']]],
     ];
 
     public function shouldHandle(ObjectType $type): bool

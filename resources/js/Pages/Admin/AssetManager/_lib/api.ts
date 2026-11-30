@@ -1,4 +1,4 @@
-import { api as client, API_V1, dataOf, type ApiEnvelope } from '@/Lib/api';
+import { api as client, API_V1, type ApiEnvelope } from '@/Lib/api';
 
 /**
  * The hosted-file endpoints the asset manager calls: one page listing (paged by
@@ -23,11 +23,8 @@ export interface AssetPage {
   has_more: boolean;
 }
 
-/**
- * The list answer on the wire: the files as `data` with the cursor in `meta`,
- * or the flat keys the previous release sends during a deploy (ADR-0003).
- */
-type AssetListWire = Partial<ApiEnvelope<R2File[], Record<string, never>, Partial<Omit<AssetPage, 'files'>>>> & Partial<AssetPage>;
+/** The list answer on the wire: the files as `data`, the cursor and byte total in `meta`. */
+type AssetListWire = ApiEnvelope<R2File[], Record<string, never>, Omit<AssetPage, 'files'>>;
 
 export interface UploadResult {
   url: string;
@@ -41,10 +38,10 @@ export const assetsApi = {
   async list(params: { refresh?: 0 | 1; cursor?: string }): Promise<AssetPage> {
     const res = await client.get<AssetListWire>(`${base}/list`, { params });
     return {
-      files: res.data ?? res.files ?? [],
-      total_size: res.meta?.total_size ?? res.total_size ?? 0,
-      next_cursor: res.meta?.next_cursor ?? res.next_cursor ?? null,
-      has_more: res.meta?.has_more ?? res.has_more ?? false,
+      files: res.data,
+      total_size: res.meta?.total_size ?? 0,
+      next_cursor: res.meta?.next_cursor ?? null,
+      has_more: res.meta?.has_more ?? false,
     };
   },
 
@@ -52,8 +49,7 @@ export const assetsApi = {
     const form = new FormData();
     form.append('file', file);
     form.append('folder', folder);
-    // dataOf: the previous release answers the bare result during a deploy.
-    return dataOf(await client.post<ApiEnvelope<UploadResult> | UploadResult>(`${base}/upload`, form));
+    return (await client.post<ApiEnvelope<UploadResult>>(`${base}/upload`, form)).data;
   },
 
   /** Answers 204 with no body. */

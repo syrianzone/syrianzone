@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { api as client, apiErrorMessage, API_V1, dataOf, type ApiEnvelope } from '@/Lib/api';
+import { api as client, apiErrorMessage, API_V1, type ApiEnvelope } from '@/Lib/api';
 import { resolvePrayerParams, resolveWeatherPoint, type LocationPreference } from '../location/preference';
 import { SYRIA_TIMEZONE } from '../geography/syria';
 import { isValidTimeZone } from './zonedTime';
@@ -74,7 +74,7 @@ export async function fetchPrayerTimes(
   params: Record<string, string | number>,
   signal?: AbortSignal,
 ): Promise<PrayerTimesResponse> {
-  const data = dataOf(await client.get<ApiEnvelope<PrayerTimesResponse>>(PRAYER_TIMES_URL, { params, signal }));
+  const data = (await client.get<ApiEnvelope<PrayerTimesResponse>>(PRAYER_TIMES_URL, { params, signal })).data;
   if (!data.timings || typeof data.timings !== 'object') {
     throw new Error('بيانات مواقيت غير صالحة');
   }

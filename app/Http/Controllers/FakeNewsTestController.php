@@ -28,8 +28,7 @@ class FakeNewsTestController extends Controller
     {
         $snapshot = $this->stats->snapshot();
 
-        // previous: the pre-envelope keys, for one release (ADR-0003)
-        return Envelope::make($snapshot, previous: $snapshot);
+        return Envelope::make($snapshot);
     }
 
     /** Count one answer to a claim; answers with the refreshed counters. */
@@ -44,8 +43,7 @@ class FakeNewsTestController extends Controller
 
         $snapshot = $this->stats->snapshot();
 
-        // previous: the pre-envelope keys, for one release (ADR-0003)
-        return Envelope::make($snapshot, previous: ['ok' => true, 'stats' => $snapshot]);
+        return Envelope::make($snapshot);
     }
 
     /** Count one finished round; answers with the refreshed counters. */
@@ -59,7 +57,6 @@ class FakeNewsTestController extends Controller
 
         $snapshot = $this->stats->snapshot();
 
-        // previous: the pre-envelope keys, for one release (ADR-0003)
-        return Envelope::make($snapshot, previous: ['ok' => true, 'stats' => $snapshot]);
+        return Envelope::make($snapshot);
     }
 }

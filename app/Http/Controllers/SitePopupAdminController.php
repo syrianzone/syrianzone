@@ -26,8 +26,7 @@ class SitePopupAdminController extends Controller
     {
         $popup = SiteSetting::getPopup();
 
-        // previous: the pre-envelope keys, for one release (ADR-0003)
-        return Envelope::make($popup, previous: $popup);
+        return Envelope::make($popup);
     }
 
     public function update(Request $request, SiteSettingsService $settings): JsonResponse

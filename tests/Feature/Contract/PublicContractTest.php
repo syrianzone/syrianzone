@@ -31,8 +31,7 @@ use Illuminate\Support\Str;
 | docs/reference/openapi.json documents (tests/Support/Contract.php).
 |
 | Each endpoint that moved to the envelope here also asserts that its
-| pre-envelope keys are still beside `data`: a page running the previous
-| release reads them (ADR-0003). Those assertions go with the keys.
+| pre-envelope keys are gone.
 |
 */
 
@@ -81,8 +80,7 @@ describe('search', function () {
 
         foreach (['routes', 'places', 'phonebook', 'officials', 'govapps', 'govtcvs'] as $module) {
             expect($res->json("data.{$module}"))->toHaveCount(1, $module)
-                // the pre-envelope key: removed with the previous-release keys
-                ->and($res->json($module))->toBe($res->json("data.{$module}"));
+                ->and($res->json())->not->toHaveKey($module);
         }
         assertMatchesContract($res, 'GET', '/v1/search/global');
 
@@ -141,23 +139,20 @@ describe('fake news', function () {
     it('documents the counters, read and after each write', function () {
         $answer = $this->postJson('/api/v1/fakenews/answer', ['claim_id' => 's01', 'answer' => true])->assertOk();
         expect($answer->json('data.claims.s01'))->toBe(['true' => 1, 'false' => 0])
-            // the pre-envelope keys: removed with the previous-release keys
-            ->and($answer->json('ok'))->toBeTrue()
-            ->and($answer->json('stats'))->toBe($answer->json('data'));
+            ->and($answer->json())->not->toHaveKey('ok')
+            ->and($answer->json())->not->toHaveKey('stats');
         assertMatchesContract($answer, 'POST', '/v1/fakenews/answer');
 
         $result = $this->postJson('/api/v1/fakenews/result', ['score' => 8])->assertOk();
         expect($result->json('data.scores.8'))->toBe(1)
             ->and($result->json('data.average_score'))->toBe(8)
-            // the pre-envelope keys: removed with the previous-release keys
-            ->and($result->json('stats.total_runs'))->toBe(1);
+            ->and($result->json())->not->toHaveKey('stats');
         assertMatchesContract($result, 'POST', '/v1/fakenews/result');
 
         $stats = $this->getJson('/api/v1/fakenews/stats')->assertOk();
         expect($stats->json('data.total_runs'))->toBe(1)
-            // the pre-envelope keys: removed with the previous-release keys
-            ->and($stats->json('claims.s01'))->toBe(['true' => 1, 'false' => 0])
-            ->and($stats->json('total_runs'))->toBe(1);
+            ->and($stats->json())->not->toHaveKey('claims')
+            ->and($stats->json())->not->toHaveKey('total_runs');
         assertMatchesContract($stats, 'GET', '/v1/fakenews/stats');
     });
 });
@@ -216,9 +211,8 @@ describe('population atlas', function () {
         expect($res->json('data.groups.population.0.cities'))->toBe(['Damascus' => 2_500_000])
             ->and($res->json('data.groups.environmental.0'))->toBe(['source_id' => 1, 'cities' => ['Damascus' => 1, 'Homs' => 1]])
             ->and($res->json('data.rainfall_data.SY01.0.year'))->toBe(2023)
-            // the pre-envelope keys: removed with the previous-release keys
-            ->and($res->json('groups'))->toBe($res->json('data.groups'))
-            ->and($res->json('rainfall_data'))->toBe($res->json('data.rainfall_data'));
+            ->and($res->json())->not->toHaveKey('groups')
+            ->and($res->json())->not->toHaveKey('rainfall_data');
         assertMatchesContract($res, 'GET', '/v1/atlas');
     });
 
@@ -231,20 +225,14 @@ describe('population atlas', function () {
             ->and($res->json('data.metadata.cities_analyzed'))->toBe(2)
             // an empty reading is an object, like a filled one
             ->and($res->getContent())->toContain('"current_conditions":{}')
-            // the pre-envelope keys: removed with the previous-release keys
-            ->and($res->json('cities'))->toBe($res->json('data.cities'))
-            ->and($res->json('metadata.country'))->toBe('Syria')
-            ->and($res->json('summary'))->toBe($res->json('data.summary'))
-            ->and($res->json('country_level'))->toBe($res->json('data.country_level'));
+            ->and($res->json())->not->toHaveKey('cities')
+            ->and($res->json())->not->toHaveKey('metadata')
+            ->and($res->json())->not->toHaveKey('summary')
+            ->and($res->json())->not->toHaveKey('country_level');
         assertMatchesContract($res, 'GET', '/v1/atlas/environment');
     });
 
-    it('answers the previous client\'s paths with the same keys, and an empty atlas with objects', function () {
-        $old = $this->getJson('/api/population/master')->assertOk();
-        expect($old->json('groups.population.0.source_id'))->toBe(4)
-            ->and($old->json('rainfall_data.SY01'))->toHaveCount(1);
-        expect($this->getJson('/api/population/env-report')->assertOk()->json('cities.Damascus.population'))->toBe(2_500_000);
-
+    it('answers an empty atlas with objects', function () {
         PopulationDemographic::query()->delete();
         PopulationRainfall::query()->delete();
         PopulationEnvironmentalLog::query()->delete();
@@ -285,8 +273,7 @@ describe('app icon', function () {
 
         $found = $this->getJson('/api/v1/app-icon?store=apple&id=123456789')->assertOk();
         expect($found->json('data.icon'))->toBe('https://cdn.example/icon.png')
-            // the pre-envelope key: removed with the previous-release keys
-            ->and($found->json('icon'))->toBe('https://cdn.example/icon.png');
+            ->and($found->json())->not->toHaveKey('icon');
         assertMatchesContract($found, 'GET', '/v1/app-icon');
 
         $miss = $this->getJson('/api/v1/app-icon?store=apple&id=999')->assertOk();
@@ -329,15 +316,13 @@ describe('guess who', function () {
     it('documents a whole game: open, join, move, state, and the socket authorization', function () {
         $created = $this->postJson('/api/v1/guesswho/rooms', ['category_id' => (string) $this->category->id, 'player_session' => 'contract-A'])->assertCreated();
         $code = $created->json('data.room_code');
-        // the pre-envelope key: removed with the previous-release keys
-        expect($code)->toBeString()->and($created->json('room_code'))->toBe($code);
+        expect($code)->toBeString()->and($created->json())->not->toHaveKey('room_code');
         assertMatchesContract($created, 'POST', '/v1/guesswho/rooms');
 
         $joined = $this->postJson("/api/v1/guesswho/rooms/{$code}/join", ['player_session' => 'contract-B'])->assertOk();
         expect($joined->json('data'))->toBe(['role' => 'player_2'])
-            // the pre-envelope keys: removed with the previous-release keys
-            ->and($joined->json('status'))->toBe('joined')
-            ->and($joined->json('role'))->toBe('player_2');
+            ->and($joined->json())->not->toHaveKey('status')
+            ->and($joined->json())->not->toHaveKey('role');
         assertMatchesContract($joined, 'POST', '/v1/guesswho/rooms/{roomCode}/join');
 
         $room = GuessWhoGame::where('room_code', $code)->firstOrFail();
@@ -348,18 +333,16 @@ describe('guess who', function () {
             'sender_session' => 'contract-B', 'action' => 'select_ready', 'payload' => ['id' => $room->character_ids[1]],
         ])->assertOk();
         expect($moved->json('data'))->toBe(['turn' => 'player_1', 'status' => 'playing', 'winner' => null])
-            // the pre-envelope keys: removed with the previous-release keys
-            ->and($moved->json('status'))->toBe('ok')
-            ->and($moved->json('state'))->toBe($moved->json('data'));
+            ->and($moved->json())->not->toHaveKey('status')
+            ->and($moved->json())->not->toHaveKey('state');
         assertMatchesContract($moved, 'POST', '/v1/guesswho/rooms/{roomCode}/actions');
 
         $state = $this->getJson("/api/v1/guesswho/rooms/{$code}/state?sender_session=contract-A")->assertOk();
         expect($state->json('data.self'))->toBe('player_1')
             ->and($state->json('data.myCharacterId'))->toBe($room->character_ids[0])
-            // the pre-envelope keys: removed with the previous-release keys
-            ->and($state->json('self'))->toBe('player_1')
-            ->and($state->json('turn'))->toBe('player_1')
-            ->and($state->json('myCharacterId'))->toBe($room->character_ids[0]);
+            ->and($state->json())->not->toHaveKey('self')
+            ->and($state->json())->not->toHaveKey('turn')
+            ->and($state->json())->not->toHaveKey('myCharacterId');
         assertMatchesContract($state, 'GET', '/v1/guesswho/rooms/{roomCode}/state');
 
         // The Pusher protocol's own body, never enveloped.
@@ -367,16 +350,5 @@ describe('guess who', function () {
             ->postJson('/api/v1/guesswho/broadcasting/auth', ['socket_id' => '1.1', 'channel_name' => "presence-guesswho.{$code}"])->assertOk();
         expect(array_keys($auth->json()))->toBe(['auth', 'channel_data']);
         assertMatchesContract($auth, 'POST', '/v1/guesswho/broadcasting/auth');
-    });
-
-    it('still answers the earlier release\'s room paths with the keys it reads', function () {
-        $created = $this->postJson('/guesswho/rooms', ['category_id' => (string) $this->category->id, 'player_session' => 'old-session-A'])->assertSuccessful();
-        $code = $created->json('room_code');
-        expect($code)->toBeString();
-
-        $this->postJson("/guesswho/room/{$code}/join", ['player_session' => 'old-session-B'])
-            ->assertOk()->assertJsonPath('status', 'joined')->assertJsonPath('role', 'player_2');
-        $this->getJson("/guesswho/room/{$code}/state?sender_session=old-session-A")
-            ->assertOk()->assertJsonPath('self', 'player_1')->assertJsonPath('status', 'selecting');
     });
 });

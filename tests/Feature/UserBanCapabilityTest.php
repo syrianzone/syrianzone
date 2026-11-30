@@ -82,24 +82,21 @@ it('names the state, so a retried request does not undo the first', function () 
             ->assertExactJson([
                 'data' => ['id' => $target->id, 'is_banned' => true],
                 'meta' => ['message' => 'تم حظر المستخدم بنجاح'],
-                // The previous release's keys; removed with the previous-release keys.
-                'ok' => true,
-                'is_banned' => true,
-                'message' => 'تم حظر المستخدم بنجاح',
             ]);
     }
 
     expect($target->fresh()->is_banned)->toBeTrue();
 });
 
-it('toggles a ban request that does not say which state it wants, as the previous web release sends it', function () {
+it('refuses a ban request that does not say which state it wants', function () {
     $staff = User::factory()->create(['role' => 'user', 'permissions' => ['users.ban']]);
     $target = User::factory()->create();
 
-    $this->actingAs($staff)->patchJson("/api/v1/admin/users/{$target->id}/ban")->assertOk();
-    expect($target->fresh()->is_banned)->toBeTrue();
+    $this->actingAs($staff)
+        ->patchJson("/api/v1/admin/users/{$target->id}/ban")
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors('banned');
 
-    $this->actingAs($staff)->patchJson("/api/v1/admin/users/{$target->id}/ban")->assertOk();
     expect($target->fresh()->is_banned)->toBeFalse();
 });
 

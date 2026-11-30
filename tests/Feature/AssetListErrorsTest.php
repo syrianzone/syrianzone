@@ -47,10 +47,9 @@ it('lists the first page in its usual shape', function () {
         ->assertJsonPath('data.0.path', 'uploads/a.png')
         ->assertJsonPath('data.0.folder', 'uploads')
         ->assertJsonPath('meta', ['next_cursor' => null, 'has_more' => false, 'total_size' => 10])
-        // The previous release's keys; removed with the previous-release keys.
-        ->assertJsonPath('success', true)
-        ->assertJsonPath('files.0.path', 'uploads/a.png')
-        ->assertJsonStructure(['success', 'files', 'next_cursor', 'has_more', 'total_size']);
+        ->assertJsonMissingPath('success')
+        ->assertJsonMissingPath('files')
+        ->assertJsonMissingPath('next_cursor')->assertJsonMissingPath('has_more')->assertJsonMissingPath('total_size');
 });
 
 it('answers 422 Invalid cursor only when the storage refuses the cursor', function () {
@@ -66,7 +65,7 @@ it('answers 503 with a clear message when the storage fails', function (?string 
 
     $response = $this->actingAs($this->admin)->getJson('/api/v1/admin/assets/list'.($cursor ? "?cursor={$cursor}" : ''))
         ->assertStatus(503)
-        ->assertJsonPath('success', false);
+        ->assertJsonMissingPath('success');
 
     expect($response->json('message'))->toContain('مخزن الملفات')->not->toContain('cursor');
 })->with([null, 'abc']);
@@ -82,5 +81,5 @@ it('answers 503 when the storage is not configured', function () {
 
     $this->actingAs($this->admin)->getJson('/api/v1/admin/assets/list')
         ->assertStatus(503)
-        ->assertJsonPath('success', false);
+        ->assertJsonMissingPath('success');
 });

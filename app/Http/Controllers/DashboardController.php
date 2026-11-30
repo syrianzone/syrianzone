@@ -85,8 +85,6 @@ class DashboardController extends Controller
             return Envelope::make(
                 $payload,
                 meta: ['message' => $message],
-                // previous: the pre-envelope keys, for one release (ADR-0003)
-                previous: ['ok' => true, 'message' => $message, 'user' => $payload],
             );
         }
 
@@ -107,8 +105,7 @@ class DashboardController extends Controller
             return response()->json(['message' => 'تعذر معالجة الصورة'], 422);
         }
 
-        // previous: the pre-envelope keys, for one release (ADR-0003)
-        return Envelope::make(['avatar_url' => $url], previous: ['avatar_url' => $url]);
+        return Envelope::make(['avatar_url' => $url]);
     }
 
     public function deleteAccount(Request $request, AccountDeletion $deletion)
@@ -140,8 +137,7 @@ class DashboardController extends Controller
         $userToBan = $users->findOrFail($id);
         $data = $request->validate(UserRules::banState());
 
-        $banned = array_key_exists('banned', $data) ? (bool) $data['banned'] : ! $userToBan->is_banned;
-        $userToBan = $moderation->setBanned($userToBan, $banned, $request->user());
+        $userToBan = $moderation->setBanned($userToBan, (bool) $data['banned'], $request->user());
 
         $isBanned = (bool) $userToBan->is_banned;
         $message = $isBanned ? 'تم حظر المستخدم بنجاح' : 'تم إلغاء حظر المستخدم';
@@ -149,8 +145,6 @@ class DashboardController extends Controller
         return Envelope::make(
             ['id' => (int) $userToBan->id, 'is_banned' => $isBanned],
             meta: ['message' => $message],
-            // previous: the pre-envelope keys, for one release (ADR-0003)
-            previous: ['ok' => true, 'is_banned' => $userToBan->is_banned, 'message' => $message],
         );
     }
 }

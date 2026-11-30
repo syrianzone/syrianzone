@@ -36,8 +36,6 @@ class DirectorySuggestionController extends Controller
             ['id' => $suggestion->id],
             status: 201,
             meta: ['message' => $message],
-            // previous: the pre-envelope keys, for one release (ADR-0003)
-            previous: ['id' => $suggestion->id, 'message' => $message],
         );
     }
 }

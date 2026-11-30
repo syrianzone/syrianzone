@@ -18,8 +18,7 @@ test('user can bookmark an ayah and list it', function () {
     ->assertJsonPath('data.ayah', 1)
     ->assertJsonPath('data.page', 604)
     ->assertJsonPath('data.juz', 30)
-    // removed with the previous-release keys (ADR-0003)
-    ->assertJson(['saved' => true, 'surah' => 112, 'ayah' => 1]);
+    ->assertJsonMissingPath('saved')->assertJsonMissingPath('surah')->assertJsonMissingPath('ayah');
 
   $this->actingAs($user)
     ->getJson('/api/v1/quran-bookmarks')
@@ -29,9 +28,7 @@ test('user can bookmark an ayah and list it', function () {
     ->assertJsonPath('data.0.ayah', 1)
     ->assertJsonPath('data.0.page', 604)
     ->assertJsonPath('data.0.juz', 30)
-    // removed with the previous-release keys (ADR-0003)
-    ->assertJsonPath('bookmarks.0.surah', 112)
-    ->assertJsonPath('bookmarks.0.page', 604);
+    ->assertJsonMissingPath('bookmarks');
 });
 
 test('bookmarking the same ayah twice stays a single row', function () {
@@ -50,7 +47,7 @@ test('user can remove a bookmark', function () {
   $this->actingAs($user)->postJson('/api/v1/quran-bookmarks', ['surah' => 2, 'ayah' => 100, 'page' => 15, 'juz' => 1])->assertCreated();
   $this->actingAs($user)->deleteJson('/api/v1/quran-bookmarks/2/100')->assertNoContent();
 
-  $this->actingAs($user)->getJson('/api/v1/quran-bookmarks')->assertExactJson(['data' => [], 'bookmarks' => []]);
+  $this->actingAs($user)->getJson('/api/v1/quran-bookmarks')->assertExactJson(['data' => []]);
 });
 
 test('surah and ayah bounds are validated', function () {
@@ -67,5 +64,5 @@ test('bookmarks are scoped per user', function () {
   $b = User::factory()->create();
 
   $this->actingAs($a)->postJson('/api/v1/quran-bookmarks', ['surah' => 2, 'ayah' => 20, 'page' => 4, 'juz' => 1])->assertCreated();
-  $this->actingAs($b)->getJson('/api/v1/quran-bookmarks')->assertExactJson(['data' => [], 'bookmarks' => []]);
+  $this->actingAs($b)->getJson('/api/v1/quran-bookmarks')->assertExactJson(['data' => []]);
 });

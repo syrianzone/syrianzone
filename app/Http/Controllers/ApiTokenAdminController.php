@@ -126,8 +126,7 @@ class ApiTokenAdminController extends Controller
 
         $minted = $this->tokens->minted($issued);
 
-        // previous: the pre-envelope keys, for one release (ADR-0003)
-        return Envelope::make($minted, 201, meta: ['message' => $message], previous: $minted + ['message' => $message]);
+        return Envelope::make($minted, 201, meta: ['message' => $message]);
     }
 
     public function destroy(Request $request, int $id)
@@ -171,8 +170,6 @@ class ApiTokenAdminController extends Controller
         return Envelope::make(
             null,
             meta: ['message' => $message, 'revoked_count' => $count],
-            // previous: the pre-envelope keys, for one release (ADR-0003)
-            previous: ['message' => $message],
         );
     }
 

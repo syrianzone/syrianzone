@@ -8,28 +8,23 @@ import { api as client, API_V1, type ApiEnvelope } from '@/Lib/api';
 
 const base = `${API_V1}/admin/api-tokens`;
 
-type Confirmed = { message: string };
+/** An answer on the wire: the result as `data`, the confirmation as `meta.message`. */
+type Confirmed<T> = ApiEnvelope<T, Record<string, never>, { message: string }>;
 
-/**
- * An answer on the wire: the envelope (`data`, `meta.message`), or the flat
- * keys the previous release sends during a deploy (ADR-0003).
- */
-type Wire<T, Flat = object> = Partial<ApiEnvelope<T, Record<string, never>, Confirmed>> & Partial<Flat & Confirmed>;
-
-const messageOf = (res: Wire<unknown>): string => res.meta?.message ?? res.message ?? '';
+const messageOf = (res: Confirmed<unknown>): string => res.meta?.message ?? '';
 
 export const apiTokensApi = {
   /** Mints a token; `plain_text_token` is shown once and cannot be read again. */
   async issue(input: { user_id: number; name: string; ttl: string; permissions: string[] }): Promise<{ plain_text_token: string; message: string }> {
-    const res = await client.post<Wire<{ plain_text_token: string }, { plain_text_token: string }>>(base, input);
-    return { plain_text_token: res.data?.plain_text_token ?? res.plain_text_token ?? '', message: messageOf(res) };
+    const res = await client.post<Confirmed<{ plain_text_token: string }>>(base, input);
+    return { plain_text_token: res.data.plain_text_token, message: messageOf(res) };
   },
 
   async revoke(id: number): Promise<{ message: string }> {
-    return { message: messageOf(await client.delete<Wire<null>>(`${base}/${id}`)) };
+    return { message: messageOf(await client.delete<Confirmed<null>>(`${base}/${id}`)) };
   },
 
   async revokeAllForUser(userId: number): Promise<{ message: string }> {
-    return { message: messageOf(await client.delete<Wire<null>>(`${API_V1}/admin/users/${userId}/api-tokens`)) };
+    return { message: messageOf(await client.delete<Confirmed<null>>(`${API_V1}/admin/users/${userId}/api-tokens`)) };
   },
 };

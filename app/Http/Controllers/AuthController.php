@@ -228,8 +228,7 @@ class AuthController extends Controller
             'user' => $user->toAuthPayload(),
         ];
 
-        // previous: the pre-envelope keys, for one release (ADR-0003)
-        return Envelope::make($session, previous: $session);
+        return Envelope::make($session);
     }
 
     /**
@@ -248,26 +247,7 @@ class AuthController extends Controller
         // initial page load can never disagree about the user's capabilities.
         $payload = $user->toAuthPayload();
 
-        // previous: the pre-envelope keys, for one release (ADR-0003)
-        return Envelope::make($payload, previous: $payload);
-    }
-
-    /**
-     * The previous release's `/user` and `/api/v1/auth/user` paths
-     * (PreviousClientRoute): the bare payload, `null` for a guest. Removed
-     * with those routes.
-     */
-    public function user(Request $request)
-    {
-        $user = $request->user();
-
-        if ($user && $user->is_banned) {
-            return response()->json(['message' => 'تم حظر حسابك.'], 403);
-        }
-
-        // Shares one definition with the Inertia payload so /user and the
-        // initial page load can never disagree about the user's capabilities.
-        return response()->json($user?->toAuthPayload());
+        return Envelope::make($payload);
     }
 
     public function logout(Request $request)
@@ -303,8 +283,7 @@ class AuthController extends Controller
             }
         }
 
-        // previous: the pre-envelope keys, for one release (ADR-0003)
-        return Envelope::make(null, previous: ['ok' => true, 'message' => 'Logged out']);
+        return Envelope::make(null);
     }
 
     /**
@@ -329,8 +308,6 @@ class AuthController extends Controller
         return Envelope::make(
             null,
             meta: ['revoked_count' => $revoked],
-            // previous: the pre-envelope keys, for one release (ADR-0003)
-            previous: ['ok' => true, 'revoked_count' => $revoked, 'message' => 'Logged out from all devices'],
         );
     }
 }

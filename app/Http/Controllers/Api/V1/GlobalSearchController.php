@@ -23,7 +23,6 @@ class GlobalSearchController extends Controller
 
         $results = $this->search->results((string) ($validated['q'] ?? ''));
 
-        // previous: the pre-envelope keys, for one release (ADR-0003)
-        return Envelope::make($results, previous: $results);
+        return Envelope::make($results);
     }
 }

@@ -5,14 +5,6 @@ Regenerate with `UPDATE_ROUTE_MAP=1 vendor/bin/pest tests/Feature/Tooling/RouteM
 
 Request and response shapes live in [api.md](api.md) and the generated [openapi.json](openapi.json).
 
-## API: /api
-
-| Method | Path | Name | Handler | Guards |
-|---|---|---|---|---|
-| GET | `/api/metrics` | `metrics.scrape` | MetricsController@index | `throttle:10,1` |
-| GET | `/api/population/env-report` |  | PopulationAtlasController@getEnvironmentalDetails | `previous_client`, `throttle:60,1` |
-| GET | `/api/population/master` |  | PopulationAtlasController@getData | `previous_client`, `throttle:60,1` |
-
 ## API: /api/v1/account
 
 | Method | Path | Name | Handler | Guards |
@@ -44,7 +36,6 @@ Request and response shapes live in [api.md](api.md) and the generated [openapi.
 
 | Method | Path | Name | Handler | Guards |
 |---|---|---|---|---|
-| GET | `/api/v1/auth/user` |  | AuthController@user | `previous_client`, `api_user`, `throttle:60,1` |
 | POST | `/api/v1/auth/google/token` | `api.v1.auth.google.token` | AuthController@googleToken | `throttle:20,1` |
 | POST | `/api/v1/auth/logout-devices` | `api.v1.auth.logout-devices` | AuthController@apiLogoutAllDevices | `auth:sanctum`, `throttle:10,1` |
 | POST | `/api/v1/auth/logout` | `api.v1.auth.logout` | AuthController@apiLogout | `auth:sanctum`, `throttle:30,1` |
@@ -62,14 +53,6 @@ Request and response shapes live in [api.md](api.md) and the generated [openapi.
 | Method | Path | Name | Handler | Guards |
 |---|---|---|---|---|
 | GET | `/api/v1/bootstrap` | `api.v1.bootstrap.show` | BootstrapController@show | `throttle:60,1` |
-
-## API: /api/v1/cities
-
-| Method | Path | Name | Handler | Guards |
-|---|---|---|---|---|
-| GET | `/api/v1/cities/{id}/map-data` |  | TransitController@getMapData | `previous_client`, `throttle:60,1` |
-| GET | `/api/v1/cities/{id}/routes` |  | TransitController@getRoutes | `previous_client`, `throttle:60,1` |
-| GET | `/api/v1/cities` |  | TransitController@getCities | `previous_client`, `throttle:60,1` |
 
 ## API: /api/v1/compass
 
@@ -119,18 +102,6 @@ Request and response shapes live in [api.md](api.md) and the generated [openapi.
 | Method | Path | Name | Handler | Guards |
 |---|---|---|---|---|
 | GET | `/api/v1/feed` | `api.v1.feed.show` | FeedController@show | `throttle:60,1` |
-
-## API: /api/v1/geo
-
-| Method | Path | Name | Handler | Guards |
-|---|---|---|---|---|
-| GET | `/api/v1/geo/poi` |  | PoiSearchController@search | `previous_client`, `throttle:60,1` |
-
-## API: /api/v1/global-search
-
-| Method | Path | Name | Handler | Guards |
-|---|---|---|---|---|
-| GET | `/api/v1/global-search` |  | GlobalSearchController@search | `previous_client`, `throttle:60,1` |
 
 ## API: /api/v1/govapps
 
@@ -289,7 +260,6 @@ Request and response shapes live in [api.md](api.md) and the generated [openapi.
 | Method | Path | Name | Handler | Guards |
 |---|---|---|---|---|
 | GET | `/api/v1/search/global` | `api.v1.search.global` | GlobalSearchController@search | `throttle:60,1` |
-| GET | `/api/v1/search` |  | TransitController@search | `previous_client`, `throttle:60,1` |
 
 ## API: /api/v1/sites
 
@@ -297,23 +267,6 @@ Request and response shapes live in [api.md](api.md) and the generated [openapi.
 |---|---|---|---|---|
 | GET | `/api/v1/sites/{slug}` | `api.v1.sites.show` | SyrianSiteApiController@show | `throttle:public-api` |
 | GET | `/api/v1/sites` | `api.v1.sites.index` | SyrianSiteApiController@index | `throttle:public-api` |
-
-## API: /api/v1/stops
-
-| Method | Path | Name | Handler | Guards |
-|---|---|---|---|---|
-| GET | `/api/v1/stops/nearby` |  | TransitController@getNearbyStops | `previous_client`, `throttle:60,1` |
-
-## API: /api/v1/studio
-
-| Method | Path | Name | Handler | Guards |
-|---|---|---|---|---|
-| DELETE | `/api/v1/studio/routes/{id}` |  | TransitStudioController@destroy | `previous_client`, `auth:sanctum`, `throttle:10,1` |
-| GET | `/api/v1/studio/routes/{id}/from-route` |  | TransitStudioController@showForEdit | `previous_client`, `auth:sanctum` |
-| GET | `/api/v1/studio/routes/{id}` |  | TransitStudioController@show | `previous_client`, `auth:sanctum` |
-| GET | `/api/v1/studio/routes` |  | TransitStudioController@index | `previous_client`, `auth:sanctum`, `throttle:60,1` |
-| POST | `/api/v1/studio/routes` |  | TransitStudioController@store | `previous_client`, `api_user`, `throttle:studio-submit` |
-| PUT | `/api/v1/studio/routes/{id}` |  | TransitStudioController@update | `previous_client`, `auth:sanctum`, `throttle:60,1` |
 
 ## API: /api/v1/suggestions
 
@@ -371,7 +324,6 @@ Request and response shapes live in [api.md](api.md) and the generated [openapi.
 | Method | Path | Name | Handler | Guards |
 |---|---|---|---|---|
 | DELETE | `/api/v1/admin/api-tokens/{id}` | `api.v1.admin.api-tokens.destroy` | ApiTokenAdminController@destroy | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `agent_tokens` |
-| POST | `/api/v1/admin/api-tokens/revoke-all/{userId}` |  | ApiTokenAdminController@revokeAllForUser | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `agent_tokens`, `superadmin`, `previous_client` |
 | POST | `/api/v1/admin/api-tokens` | `api.v1.admin.api-tokens.store` | ApiTokenAdminController@store | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `agent_tokens` |
 
 ## Admin API: /api/v1/admin/assets
@@ -393,9 +345,7 @@ Request and response shapes live in [api.md](api.md) and the generated [openapi.
 | PATCH | `/api/v1/admin/compass/figures/{id}/toggle` | `api.v1.admin.compass.figures.toggle` | CompassAdminController@toggleFigure | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `compass_admin`, `compass_admin:compass.figures` |
 | PATCH | `/api/v1/admin/compass/personas/{id}/toggle` | `api.v1.admin.compass.personas.toggle` | CompassAdminController@togglePersona | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `compass_admin`, `compass_admin:compass.personas` |
 | POST | `/api/v1/admin/compass/figures/upload-image` | `api.v1.admin.compass.figures.upload-image` | CompassAdminController@uploadFigureImage | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `compass_admin`, `compass_admin:compass.figures` |
-| POST | `/api/v1/admin/compass/figures/{id}/toggle` |  | CompassAdminController@toggleFigure | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `compass_admin`, `compass_admin:compass.figures`, `previous_client` |
 | POST | `/api/v1/admin/compass/figures` | `api.v1.admin.compass.figures.store` | CompassAdminController@storeFigure | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `compass_admin`, `compass_admin:compass.figures` |
-| POST | `/api/v1/admin/compass/personas/{id}/toggle` |  | CompassAdminController@togglePersona | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `compass_admin`, `compass_admin:compass.personas`, `previous_client` |
 | POST | `/api/v1/admin/compass/personas` | `api.v1.admin.compass.personas.store` | CompassAdminController@storePersona | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `compass_admin`, `compass_admin:compass.personas` |
 | PUT | `/api/v1/admin/compass/figures/{id}` | `api.v1.admin.compass.figures.update` | CompassAdminController@updateFigure | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `compass_admin`, `compass_admin:compass.figures` |
 | PUT | `/api/v1/admin/compass/personas/{id}` | `api.v1.admin.compass.personas.update` | CompassAdminController@updatePersona | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `compass_admin`, `compass_admin:compass.personas` |
@@ -488,8 +438,6 @@ Request and response shapes live in [api.md](api.md) and the generated [openapi.
 | POST | `/api/v1/admin/phonebook/categories/reorder` | `api.v1.admin.phonebook.categories.reorder` | PhonebookAdminController@reorderCategories | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `phonebook_admin`, `phonebook_admin:phonebook.reorder` |
 | POST | `/api/v1/admin/phonebook/categories` | `api.v1.admin.phonebook.categories.store` | PhonebookAdminController@storeCategory | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `phonebook_admin`, `phonebook_admin:phonebook.create` |
 | POST | `/api/v1/admin/phonebook/entries/reorder` | `api.v1.admin.phonebook.entries.reorder` | PhonebookAdminController@reorderEntries | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `phonebook_admin`, `phonebook_admin:phonebook.reorder` |
-| POST | `/api/v1/admin/phonebook/entries/{id}/toggle` |  | PhonebookAdminController@toggleEntryActive | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `phonebook_admin`, `phonebook_admin:phonebook.toggle`, `previous_client` |
-| POST | `/api/v1/admin/phonebook/entries/{id}` |  | PhonebookAdminController@updateEntry | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `phonebook_admin`, `phonebook_admin:phonebook.edit`, `previous_client` |
 | POST | `/api/v1/admin/phonebook/entries` | `api.v1.admin.phonebook.entries.store` | PhonebookAdminController@storeEntry | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `phonebook_admin`, `phonebook_admin:phonebook.create` |
 | POST | `/api/v1/admin/phonebook/suggestions/{id}/accept` | `api.v1.admin.phonebook.suggestions.accept` | DirectorySuggestionAdminController@accept | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `phonebook_admin`, `phonebook_admin:phonebook.edit` |
 | POST | `/api/v1/admin/phonebook/suggestions/{id}/dismiss` | `api.v1.admin.phonebook.suggestions.dismiss` | DirectorySuggestionAdminController@dismiss | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `phonebook_admin`, `phonebook_admin:phonebook.edit` |
@@ -531,7 +479,6 @@ Request and response shapes live in [api.md](api.md) and the generated [openapi.
 | DELETE | `/api/v1/admin/polls/{id}` | `api.v1.admin.polls.destroy` | PollController@destroy | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `polls_admin`, `polls_admin:polls.delete` |
 | GET | `/api/v1/admin/polls/candidate-groups/{id}` | `api.v1.admin.polls.candidate-groups.show` | CandidateGroupController@show | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `polls_admin`, `polls_admin:any` |
 | GET | `/api/v1/admin/polls/candidate-groups` | `api.v1.admin.polls.candidate-groups.index` | CandidateGroupController@index | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `polls_admin`, `polls_admin:any` |
-| PATCH | `/api/v1/admin/polls/candidate-groups/{id}` |  | CandidateGroupController@update | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `polls_admin`, `polls_admin:polls.edit`, `previous_client` |
 | PATCH | `/api/v1/admin/polls/candidates/{id}/archive` | `api.v1.admin.polls.candidates.archive` | CandidateController@archive | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `polls_admin`, `polls_admin:polls.edit` |
 | PATCH | `/api/v1/admin/polls/candidates/{id}/restore` | `api.v1.admin.polls.candidates.restore` | CandidateController@restore | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `polls_admin`, `polls_admin:polls.edit` |
 | POST | `/api/v1/admin/polls/candidate-groups/reorder` | `api.v1.admin.polls.candidate-groups.reorder` | CandidateGroupController@reorder | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `polls_admin`, `polls_admin:polls.edit` |
@@ -597,7 +544,6 @@ Request and response shapes live in [api.md](api.md) and the generated [openapi.
 | POST | `/api/v1/admin/routes/import-publish` | `api.v1.admin.transit.import.publish` | TransitImportController@publish | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `transit_admin`, `transit_admin:transit.edit_routes`, `throttle:30,1,transit-import` |
 | POST | `/api/v1/admin/routes/split` | `api.v1.admin.transit.routes.split` | TransitAdminController@splitRoute | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `transit_admin`, `transit_admin:transit.edit_routes` |
 | POST | `/api/v1/admin/routes/{id}/move` | `api.v1.admin.transit.routes.move` | TransitAdminController@moveRoute | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `transit_admin`, `transit_admin:transit.edit_routes` |
-| POST | `/api/v1/admin/routes/{id}/status` |  | TransitAdminController@updateRouteStatus | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `transit_admin`, `transit_admin:transit.edit_routes`, `previous_client` |
 | PUT | `/api/v1/admin/routes/{id}` | `api.v1.admin.transit.routes.update` | TransitAdminController@updateRoute | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `transit_admin`, `transit_admin:transit.edit_routes` |
 
 ## Admin API: /api/v1/admin/site-popup
@@ -632,7 +578,6 @@ Request and response shapes live in [api.md](api.md) and the generated [openapi.
 | POST | `/api/v1/admin/syofficial/categories/reorder` | `api.v1.admin.syofficial.categories.reorder` | SyOfficialAdminController@reorderCategories | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `syofficial_admin`, `syofficial_admin:syofficial.reorder` |
 | POST | `/api/v1/admin/syofficial/categories` | `api.v1.admin.syofficial.categories.store` | SyOfficialAdminController@storeCategory | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `syofficial_admin`, `syofficial_admin:syofficial.create` |
 | POST | `/api/v1/admin/syofficial/entities/reorder` | `api.v1.admin.syofficial.entities.reorder` | SyOfficialAdminController@reorderEntities | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `syofficial_admin`, `syofficial_admin:syofficial.reorder` |
-| POST | `/api/v1/admin/syofficial/entities/{id}` |  | SyOfficialAdminController@updateEntity | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `syofficial_admin`, `syofficial_admin:syofficial.edit`, `previous_client` |
 | POST | `/api/v1/admin/syofficial/entities` | `api.v1.admin.syofficial.entities.store` | SyOfficialAdminController@storeEntity | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `syofficial_admin`, `syofficial_admin:syofficial.create` |
 | POST | `/api/v1/admin/syofficial/suggestions/{id}/accept` | `api.v1.admin.syofficial.suggestions.accept` | DirectorySuggestionAdminController@accept | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `syofficial_admin`, `syofficial_admin:syofficial.edit` |
 | POST | `/api/v1/admin/syofficial/suggestions/{id}/dismiss` | `api.v1.admin.syofficial.suggestions.dismiss` | DirectorySuggestionAdminController@dismiss | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `syofficial_admin`, `syofficial_admin:syofficial.edit` |
@@ -731,7 +676,6 @@ Request and response shapes live in [api.md](api.md) and the generated [openapi.
 | GET | `/govtcvs/movements` |  | GovtCvController@movements |  |
 | GET | `/govtcvs/{slug}` |  | GovtCvController@show |  |
 | GET | `/govtcvs` |  | GovtCvController@index |  |
-| GET | `/guesswho/room/{roomCode}/state` |  | GuessWhoController@state | `previous_client`, `throttle:60,1` |
 | GET | `/guesswho/room/{roomCode}` |  | GuessWhoController@showRoom |  |
 | GET | `/guesswho` |  | GuessWhoController@index |  |
 | GET | `/healthcheck` |  | closure |  |
@@ -788,7 +732,6 @@ Request and response shapes live in [api.md](api.md) and the generated [openapi.
 | GET | `/transit/city/{id}` |  | closure |  |
 | GET | `/transit/studio` |  | closure |  |
 | GET | `/transit` |  | closure |  |
-| GET | `/user` |  | AuthController@user | `previous_client` |
 | GET | `/wild/{slug}` |  | WildlifeController@show |  |
 | GET | `/wild` |  | WildlifeController@index |  |
 | GET | `/{key}.txt` |  | IndexNowController@key |  |
@@ -803,8 +746,4 @@ Request and response shapes live in [api.md](api.md) and the generated [openapi.
 | GET\|POST\|PUT\|PATCH\|DELETE\|OPTIONS | `/superadmin` |  | RedirectController |  |
 | GET\|POST\|PUT\|PATCH\|DELETE\|OPTIONS | `/syid/materials` |  | RedirectController |  |
 | GET\|POST\|PUT\|PATCH\|DELETE\|OPTIONS | `/syriafy` |  | RedirectController |  |
-| POST | `/guesswho/broadcasting/auth` |  | GuessWhoController@authenticateBroadcasting | `previous_client`, `throttle:30,1` |
-| POST | `/guesswho/room/{roomCode}/action` |  | GuessWhoController@action | `previous_client`, `throttle:120,1` |
-| POST | `/guesswho/room/{roomCode}/join` |  | GuessWhoController@joinRoom | `previous_client`, `throttle:30,1` |
-| POST | `/guesswho/rooms` |  | GuessWhoController@createRoom | `previous_client`, `throttle:10,1` |
 | POST | `/logout` |  | AuthController@logout |  |

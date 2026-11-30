@@ -159,9 +159,8 @@ test('the snapshot reports the requesting player own view', function () {
             'myEliminated' => [$room->character_ids[0]],
             'opponentRemaining' => 3,
         ]])
-        // the pre-envelope keys: removed with the previous-release keys
-        ->assertJsonPath('self', 'player_1')
-        ->assertJsonPath('myEliminated', [$room->character_ids[0]]);
+        ->assertJsonMissingPath('self')
+        ->assertJsonMissingPath('myEliminated');
 
     $this->getJson("/api/v1/guesswho/rooms/{$room->room_code}/state?sender_session=qa-X")->assertForbidden();
 });
@@ -233,14 +232,12 @@ test('a client with no cookies and no CSRF token can play a whole game on the v1
     $created = $this->postJson('/api/v1/guesswho/rooms', ['category_id' => (string) $category->id, 'player_session' => 'cli-session-A'])
         ->assertCreated()->assertCookieMissing(config('session.cookie'));
     $code = $created->json('data.room_code');
-    // the pre-envelope key: removed with the previous-release keys
-    expect($created->json('room_code'))->toBe($code);
+    expect($created->json())->not->toHaveKey('room_code');
 
     $this->postJson("/api/v1/guesswho/rooms/{$code}/join", ['player_session' => 'cli-session-B'])
         ->assertOk()->assertCookieMissing(config('session.cookie'))
         ->assertJsonPath('data.role', 'player_2')
-        // the pre-envelope keys: removed with the previous-release keys
-        ->assertJsonPath('status', 'joined')->assertJsonPath('role', 'player_2');
+        ->assertJsonMissingPath('status')->assertJsonMissingPath('role');
 
     $room = GuessWhoGame::where('room_code', $code)->firstOrFail();
     $this->postJson("/api/v1/guesswho/rooms/{$code}/actions", [

@@ -54,9 +54,6 @@ class SiteNavigationAdminController extends Controller
             return true;
         }));
 
-        // No `previous` keys: no page of the previous web release calls this
-        // (the site reads its navigation from Inertia props), and repeating
-        // the list would double a 44 KB body.
         $response = Envelope::make([
             'navbarTopCount' => $navigation['navbarTopCount'],
             'useSeparateNavbarOrder' => $navigation['useSeparateNavbarOrder'],

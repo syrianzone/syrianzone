@@ -4,10 +4,10 @@ Route: `/guesswho`. Realtime "Guess Who?" style game where two players pick char
 
 ## Flow
 
-1. **Lobby** — player creates a room (`POST /guesswho/rooms`) and shares the room code/URL.
-2. **Join** — second player joins via `POST /guesswho/room/{roomCode}/join`.
+1. **Lobby** — player creates a room (`POST /api/v1/guesswho/rooms`) and shares the room code/URL.
+2. **Join** — second player joins via `POST /api/v1/guesswho/rooms/{roomCode}/join`.
 3. **Selection** — both pick a secret character; the server stores each choice on the game row (`player_1_character_id` / `player_2_character_id`).
-4. **Start** — when both secrets are in, the server sets `status = playing` and gives the first turn to player 1; each move is `POST /guesswho/room/{roomCode}/action`, rebroadcast on the room's presence channel. Broadcasting auth at `POST /guesswho/broadcasting/auth`.
+4. **Start** — when both secrets are in, the server sets `status = playing` and gives the first turn to player 1; each move is `POST /api/v1/guesswho/rooms/{roomCode}/actions`, rebroadcast on the room's presence channel. Broadcasting auth at `POST /api/v1/guesswho/broadcasting/auth`.
 5. **Finish** — winner recorded (`winner_session`), status `finished`.
 
 ## Data model
@@ -19,8 +19,8 @@ Route: `/guesswho`. Realtime "Guess Who?" style game where two players pick char
 ## Implementation notes
 
 - **Transport.** Actions go through `GuessWhoController@action`, which validates the room, the sender being a player, and the rules the server owns — whose turn it is, the secrets, the eliminations — then broadcasts a `GuessWhoStateEvent` (`broadcastAs: 'state'`) on the `guesswho.{roomCode}` presence channel. The client listens for `.state` and reads the turn/phase/winner and the opponent's remaining count from it; it no longer decides turns locally.
-- **Channel authorisation.** Who may listen to a room is decided by `Support/GuessWho/RoomChannel` (session id from the `X-Guess-Who-Session-ID` header, body `session_id` or server session; then membership of one of the two player slots). Both entry points use it: the `guesswho.{roomCode}` channel definition in `routes/channels.php` and `POST /guesswho/broadcasting/auth`, which signs the connection itself because the players are guests — Laravel's broadcaster refuses a guarded channel without a signed-in user. The custom endpoint only ever signs `guesswho.*` channels.
-- **Resume.** `GET /guesswho/room/{roomCode}/state?sender_session=…` returns the requesting player's own view (status, turn, winner, their secret, their eliminations, the opponent's remaining count). The client fetches it once it has joined, so a refresh or a rejoin picks the game back up.
+- **Channel authorisation.** Who may listen to a room is decided by `Support/GuessWho/RoomChannel` (session id from the `X-Guess-Who-Session-ID` header, body `session_id` or server session; then membership of one of the two player slots). Both entry points use it: the `guesswho.{roomCode}` channel definition in `routes/channels.php` and `POST /api/v1/guesswho/broadcasting/auth`, which signs the connection itself because the players are guests — Laravel's broadcaster refuses a guarded channel without a signed-in user. The custom endpoint only ever signs `guesswho.*` channels.
+- **Resume.** `GET /api/v1/guesswho/rooms/{roomCode}/state?sender_session=…` returns the requesting player's own view (status, turn, winner, their secret, their eliminations, the opponent's remaining count). The client fetches it once it has joined, so a refresh or a rejoin picks the game back up.
 - **Eliminations** are stored per player (`player_1_eliminated` / `player_2_eliminated`) and only the remaining *count* is broadcast — the opponent never learns which characters were crossed off.
 - **WebRTC retirement.** The game used to run on two transports: Reverb for WebRTC signaling and an `RTCPeerConnection` data channel for the moves. Both are gone — the client uses one channel and the server relays nothing and owns all the state. `SignalingController` and `GuessWhoSignalingEvent` are deleted; `POST /guesswho/room/{roomCode}/signal` is gone.
 - Session identity via `Lib/guessWhoSession.ts` client helper.

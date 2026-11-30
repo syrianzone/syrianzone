@@ -57,7 +57,7 @@ class TransitPresenter
     }
 
     /**
-     * One city, as `/transit` and `GET /api/v1/cities` serve it.
+     * One city, as `/transit` and `GET /api/v1/transit/cities` serve it.
      *
      * `$city` must carry the two geometry columns the caller selected through
      * `ST_AsGeoJSON()` (`center_geojson`, `bounds_geojson`) and the published

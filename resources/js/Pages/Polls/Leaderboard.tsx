@@ -75,7 +75,10 @@ interface LeaderboardData {
     status?: string;
     generated_at?: string | null;
     groups?: LeaderboardGroup[];
-    [key: string]: any;
+    /** One ranked list per published category, under its `rankingKey`. */
+    rankings: Record<string, LeaderboardEntry[]>;
+    /** Each ranked candidate's daily series, under the candidate id. */
+    history: Record<string, Array<{ date: string; votes: number; score: number }>>;
 }
 
 interface LeaderboardProps extends LeaderboardData {}
@@ -97,7 +100,7 @@ function groupKey(group: LeaderboardGroup): string {
 }
 
 function rowsFor(data: LeaderboardData, group: LeaderboardGroup): LeaderboardEntry[] {
-    return data[groupKey(group)] || [];
+    return data.rankings?.[groupKey(group)] ?? [];
 }
 
 function buildSuccessorIndex(groups: LeaderboardGroup[], data: LeaderboardData): Record<string, string> {

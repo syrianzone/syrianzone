@@ -15,8 +15,6 @@ use App\Support\Seo\SeoMeta;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 
 class PollController extends Controller
@@ -256,30 +254,12 @@ class PollController extends Controller
     }
 
     /**
-     * Full leaderboard payload, cached 60s per poll + status. History and
-     * generated_at are inside the cached entry so every viewer in the same
-     * minute sees identical bytes (and the same ETag).
+     * The leaderboard both pages and the API serve (see
+     * TierlistLeaderboard::publicPayload(), which caches it).
      */
     private function leaderboardPayload(Poll $poll, string $status): array
     {
-        return Cache::remember(
-            // v2: groups are plain arrays carrying `rankingKey` (the payload
-            // shape before it could not drive the leaderboard tabs).
-            $this->tierlistLeaderboard->cacheKey($poll, $status),
-            60,
-            function () use ($poll, $status) {
-                $leaderboard = $this->tierlistLeaderboard->build($poll, $status);
-
-                return [
-                    'poll' => $poll,
-                    'groups' => $leaderboard['groups'],
-                    'status' => $leaderboard['status'],
-                    'generated_at' => now()->toIso8601String(),
-                    ...$leaderboard['rankings'],
-                    'history' => $this->getHistory($poll->id, $leaderboard['candidates']),
-                ];
-            }
-        );
+        return $this->tierlistLeaderboard->publicPayload($poll, $status);
     }
 
     public function submit(Request $request, VotingService $votingService, ?string $idOrSlug = null)
@@ -304,69 +284,5 @@ class PollController extends Controller
         );
 
         return Envelope::make(null);
-    }
-
-    private function getHistory($pollId, $candidates = null): array
-    {
-        $query = DB::table('daily_scores')
-            ->where('poll_id', $pollId)
-            ->select('candidate_id', 'day', 'votes', 'score')
-            // Primary-key order (poll_id, candidate_id, day): rows come back
-            // already grouped per candidate and date-sorted, with no filesort.
-            ->orderBy('candidate_id')
-            ->orderBy('day');
-
-        if ($candidates !== null) {
-            if ($candidates->isEmpty()) {
-                return [];
-            }
-            $query->whereIn('candidate_id', $candidates->keys());
-        }
-
-        // One pass. The rows arrive grouped per candidate and date-ordered (see
-        // the ORDER BY above), so there is nothing to group or sort again; doing
-        // that through collections cost more than the query for a year of
-        // daily scores.
-        $cutoffs = [];
-        $history = [];
-
-        foreach ($query->get() as $row) {
-            $id = $row->candidate_id;
-
-            if ($candidates !== null) {
-                if (! array_key_exists($id, $cutoffs)) {
-                    $c = $candidates->get($id);
-                    // false: not one of ours. null: no cutoff. string: last day of the term.
-                    $cutoffs[$id] = $c === null
-                        ? false
-                        : (($c->status === 'archived' && $c->term_ended_at) ? $c->term_ended_at->toDateString() : null);
-                }
-                if ($cutoffs[$id] === false || ($cutoffs[$id] !== null && ! ($row->day <= $cutoffs[$id]))) {
-                    continue;
-                }
-            }
-
-            $history[$id][] = [
-                'date' => $row->day,
-                'votes' => (int) $row->votes,
-                'score' => (int) $row->score,
-            ];
-        }
-
-        foreach ($history as $id => $series) {
-            // Downsample long histories to weekly buckets (last point per
-            // ISO week wins; the series is date-ordered). Charts cannot
-            // render thousands of daily points, and the payload stays
-            // bounded as the poll ages.
-            if (count($series) > 180) {
-                $bucketed = [];
-                foreach ($series as $point) {
-                    $bucketed[date('o-W', strtotime($point['date']))] = $point;
-                }
-                $history[$id] = array_values($bucketed);
-            }
-        }
-
-        return $history;
     }
 }

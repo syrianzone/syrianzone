@@ -4177,8 +4177,8 @@ export interface components {
                 };
             };
         };
-        /** @description Unauthenticated */
-        AuthenticationException: {
+        /** @description Not found */
+        ModelNotFoundException: {
             headers: {
                 [name: string]: unknown;
             };
@@ -4189,8 +4189,8 @@ export interface components {
                 };
             };
         };
-        /** @description Not found */
-        ModelNotFoundException: {
+        /** @description Unauthenticated */
+        AuthenticationException: {
             headers: {
                 [name: string]: unknown;
             };
@@ -5306,6 +5306,7 @@ export interface operations {
                     };
                 };
             };
+            404: components["responses"]["ModelNotFoundException"];
             422: components["responses"]["ValidationException"];
             /** @description Too many requests */
             429: {
@@ -5355,6 +5356,7 @@ export interface operations {
                     };
                 };
             };
+            404: components["responses"]["ModelNotFoundException"];
             /** @description Too many requests */
             429: {
                 headers: {
@@ -5384,7 +5386,7 @@ export interface operations {
                     /** Format: date-time */
                     term_ended_at?: string | null;
                     archive_reason?: string | null;
-                    successor_id?: string;
+                    successor_id?: string | null;
                 };
             };
         };
@@ -5412,6 +5414,7 @@ export interface operations {
                     };
                 };
             };
+            404: components["responses"]["ModelNotFoundException"];
             422: components["responses"]["ValidationException"];
             /** @description Too many requests */
             429: {
@@ -5461,6 +5464,7 @@ export interface operations {
                     };
                 };
             };
+            404: components["responses"]["ModelNotFoundException"];
             /** @description Too many requests */
             429: {
                 headers: {
@@ -5588,6 +5592,7 @@ export interface operations {
                 };
             };
             401: components["responses"]["AuthenticationException"];
+            404: components["responses"]["ModelNotFoundException"];
             /** @description Too many requests */
             429: {
                 headers: {
@@ -5644,6 +5649,7 @@ export interface operations {
                     };
                 };
             };
+            404: components["responses"]["ModelNotFoundException"];
             422: components["responses"]["ValidationException"];
             /** @description Too many requests */
             429: {
@@ -5697,6 +5703,7 @@ export interface operations {
                     };
                 };
             };
+            404: components["responses"]["ModelNotFoundException"];
             /** @description Too many requests */
             429: {
                 headers: {
@@ -5805,6 +5812,7 @@ export interface operations {
                     };
                 };
             };
+            404: components["responses"]["ModelNotFoundException"];
             /** @description Refused by a rule of the module */
             422: {
                 headers: {
@@ -12670,8 +12678,8 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": {
+                    /** @description A numeric category id, or `random` for a mixed game. */
                     category_id?: string | null;
-                    /** @description Can be numeric category ID or 'random' */
                     player_session: string;
                 };
             };
@@ -12758,6 +12766,7 @@ export interface operations {
                     };
                 };
             };
+            404: components["responses"]["ModelNotFoundException"];
             422: components["responses"]["ValidationException"];
             /** @description Too many requests */
             429: {
@@ -13082,7 +13091,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        data: components["schemas"]["GuessWhoCategory"] | null;
+                        data: components["schemas"]["GuessWhoCategory"];
                         meta?: {
                             /** @constant */
                             message: "تم إضافة الفئة بنجاح";
@@ -13132,7 +13141,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        data: components["schemas"]["GuessWhoCategory"] | null;
+                        data: components["schemas"]["GuessWhoCategory"];
                         meta?: {
                             /** @constant */
                             message: "تم تحديث الفئة بنجاح";
@@ -13141,6 +13150,7 @@ export interface operations {
                 };
             };
             401: components["responses"]["AuthenticationException"];
+            404: components["responses"]["ModelNotFoundException"];
             422: components["responses"]["ValidationException"];
             /** @description Too many requests */
             429: {
@@ -13182,6 +13192,7 @@ export interface operations {
                 };
             };
             401: components["responses"]["AuthenticationException"];
+            404: components["responses"]["ModelNotFoundException"];
             /** @description Too many requests */
             429: {
                 headers: {
@@ -13317,6 +13328,7 @@ export interface operations {
                 };
             };
             401: components["responses"]["AuthenticationException"];
+            404: components["responses"]["ModelNotFoundException"];
             422: components["responses"]["ValidationException"];
             /** @description Too many requests */
             429: {
@@ -13358,6 +13370,7 @@ export interface operations {
                 };
             };
             401: components["responses"]["AuthenticationException"];
+            404: components["responses"]["ModelNotFoundException"];
             /** @description Too many requests */
             429: {
                 headers: {
@@ -17145,6 +17158,7 @@ export interface operations {
                     };
                 };
             };
+            404: components["responses"]["ModelNotFoundException"];
             422: components["responses"]["ValidationException"];
             /** @description Too many requests */
             429: {
@@ -17248,6 +17262,7 @@ export interface operations {
                     };
                 };
             };
+            404: components["responses"]["ModelNotFoundException"];
             422: components["responses"]["ValidationException"];
             /** @description Too many requests */
             429: {
@@ -17362,6 +17377,7 @@ export interface operations {
                     };
                 };
             };
+            404: components["responses"]["ModelNotFoundException"];
             422: components["responses"]["ValidationException"];
             /** @description Too many requests */
             429: {
@@ -17411,6 +17427,7 @@ export interface operations {
                     };
                 };
             };
+            404: components["responses"]["ModelNotFoundException"];
             /** @description Too many requests */
             429: {
                 headers: {

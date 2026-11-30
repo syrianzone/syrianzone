@@ -3,8 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Http\Responses\Envelope;
-use App\Models\DailyScore;
 use App\Models\Poll;
+use App\Services\Polls\PollDirectory;
 use App\Services\Polls\PollEditor;
 use App\Services\Polls\PollRules;
 use App\Services\TierlistLeaderboard;
@@ -22,13 +22,15 @@ class PollController extends Controller
     public function __construct(
         private readonly TierlistLeaderboard $tierlistLeaderboard,
         private readonly PollEditor $editor,
+        private readonly PollDirectory $polls,
+        private readonly PollRules $rules,
     ) {}
 
     public function renderIndex(Request $request)
     {
         // Mirror the JSON index(): inactive polls are only visible to admins,
         // never rendered to guests.
-        $polls = $this->canViewInactive($request) ? Poll::all() : Poll::where('is_active', true)->get();
+        $polls = $this->polls->list($this->canViewInactive($request));
 
         return Inertia::render('Polls/Index', [
             'polls' => $polls,
@@ -38,7 +40,7 @@ class PollController extends Controller
     /**
      * Whether the caller may see polls that are not currently running.
      *
-     * Used by renderIndex() to decide between Poll::all() and the active-only
+     * Used by renderIndex() to decide between every poll and the active-only
      * set. Seeing a deactivated poll is a moderation view, so it is gated on
      * polls.edit rather than on a role — which meant a capability-only staff
      * account was shown a polls tab and then an active-only list.
@@ -60,7 +62,7 @@ class PollController extends Controller
 
     public function renderShow(Request $request, $slug)
     {
-        $poll = Poll::idOrSlug($slug)->firstOrFail();
+        $poll = $this->polls->findOrFailByIdOrSlug($slug);
         SeoMeta::remember($request, 'poll', $poll);
         $today = Carbon::now($poll->safeTimezone())->startOfDay();
 
@@ -87,8 +89,8 @@ class PollController extends Controller
 
     public function renderLeaderboard(Request $request, $slug)
     {
-        $validated = $request->validate(['status' => app(PollRules::class)->statusFilter()]);
-        $poll = Poll::idOrSlug($slug)->firstOrFail();
+        $validated = $request->validate($this->rules->statusFilters());
+        $poll = $this->polls->findOrFailByIdOrSlug($slug);
         SeoMeta::remember($request, 'poll', $poll);
         $status = PollRules::normalizeStatus($validated['status'] ?? 'active');
 
@@ -97,7 +99,7 @@ class PollController extends Controller
 
     public function renderTierList(Request $request)
     {
-        $poll = Poll::where('slug', Poll::coreSlug())->firstOrFail();
+        $poll = $this->polls->coreOrFail();
         $today = Carbon::now($poll->safeTimezone())->startOfDay();
 
         $groups = $poll->groups()->get();
@@ -145,8 +147,8 @@ class PollController extends Controller
 
     public function renderTierListLeaderboard(Request $request)
     {
-        $validated = $request->validate(['status' => app(PollRules::class)->statusFilter()]);
-        $poll = Poll::where('slug', Poll::coreSlug())->firstOrFail();
+        $validated = $request->validate($this->rules->statusFilters());
+        $poll = $this->polls->coreOrFail();
         $status = PollRules::normalizeStatus($validated['status'] ?? 'active');
 
         return Inertia::render('TierList/Leaderboard', $this->leaderboardPayload($poll, $status));
@@ -156,30 +158,20 @@ class PollController extends Controller
     {
         // Same gate as renderIndex(): the capability decides the same way
         // wherever the list is served.
-        return Envelope::make($this->canViewInactive($request) ? Poll::all() : Poll::where('is_active', true)->get());
+        return Envelope::make($this->polls->list($this->canViewInactive($request)));
     }
 
     public function store(Request $request)
     {
-        $data = $request->validate([
-            'title' => 'required|string|max:200',
-            'slug' => 'required|string|max:100|alpha_dash|unique:polls,slug',
-            'timezone' => 'nullable|string|max:64|timezone',
-            'is_active' => 'boolean',
-        ]);
+        $data = $request->validate($this->rules->poll());
 
         return Envelope::make($this->editor->createPoll(Actor::fromRequest($request), $data), 201);
     }
 
-    public function update(Request $request, $id)
+    public function update(Request $request, string $id)
     {
-        $poll = Poll::findOrFail($id);
-        $validated = $request->validate([
-            'title' => 'sometimes|string|max:200',
-            'slug' => 'sometimes|string|max:100|alpha_dash|unique:polls,slug,'.$id,
-            'timezone' => 'nullable|string|max:64|timezone',
-            'is_active' => 'boolean',
-        ]);
+        $poll = $this->polls->findOrFail($id);
+        $validated = $request->validate($this->rules->pollUpdate($id));
 
         // Renaming the core poll away is refused inside (it backs /tierlist).
         return Envelope::make($this->editor->updatePoll(Actor::fromRequest($request), $poll, $validated));
@@ -188,14 +180,14 @@ class PollController extends Controller
     public function destroy(Request $request, $id)
     {
         // Deleting the core poll is refused inside (it backs /tierlist).
-        $this->editor->deletePoll(Actor::fromRequest($request), Poll::findOrFail($id));
+        $this->editor->deletePoll(Actor::fromRequest($request), $this->polls->findOrFail($id));
 
         return Envelope::make(null);
     }
 
     public function show(Request $request, $idOrSlug)
     {
-        $poll = Poll::idOrSlug($idOrSlug)->firstOrFail();
+        $poll = $this->polls->findOrFailByIdOrSlug($idOrSlug);
         $today = Carbon::now($poll->safeTimezone())->startOfDay();
 
         // The dashboard editor reads this endpoint and must still see disabled
@@ -223,7 +215,7 @@ class PollController extends Controller
                 'candidates' => $candidatesQuery->get(),
             ],
             meta: [
-                'today_scores' => DailyScore::where('poll_id', $poll->id)->where('day', $today)->get(),
+                'today_scores' => $this->polls->scoresOn($poll, $today),
                 'vote_day' => $today->toIso8601String(),
             ],
         );
@@ -234,8 +226,8 @@ class PollController extends Controller
         // Resolve by UUID or slug (matches show()); canonical vocabulary is
         // active | former | all, with 'archived' accepted as an alias of
         // 'former'. Anything else is a 422, not a silent fallback to 'active'.
-        $validated = $request->validate(['status' => app(PollRules::class)->statusFilter()]);
-        $poll = Poll::idOrSlug($slug)->firstOrFail();
+        $validated = $request->validate($this->rules->statusFilters());
+        $poll = $this->polls->findOrFailByIdOrSlug($slug);
         $status = PollRules::normalizeStatus($validated['status'] ?? 'active');
         $results = $this->leaderboardPayload($poll, $status);
 
@@ -268,13 +260,9 @@ class PollController extends Controller
             $request->merge(['pollSlug' => $idOrSlug]);
         }
 
-        $data = $request->validate([
-            'pollSlug' => 'required|string',
-            'tiers' => 'required|array',
-            'deviceId' => 'required|string|min:8',
-        ]);
+        $data = $request->validate($this->rules->ballot());
 
-        $poll = Poll::idOrSlug($data['pollSlug'])->firstOrFail();
+        $poll = $this->polls->findOrFailByIdOrSlug($data['pollSlug']);
         $votingService->submit(
             $poll,
             $data['tiers'],

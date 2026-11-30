@@ -2,15 +2,13 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\GuessWhoCategory;
-use App\Models\GuessWhoCharacter;
 use App\Models\GuessWhoGame;
 use App\Events\GuessWhoStateEvent;
+use App\Services\GuessWho\GuessWhoRooms;
+use App\Services\GuessWho\GuessWhoRules;
 use App\Support\GuessWho\RoomChannel;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 use Inertia\Inertia;
 
 class GuessWhoController extends Controller
@@ -18,19 +16,12 @@ class GuessWhoController extends Controller
     /** Upper bound on a relayed game action payload (ids, counts, flags). */
     private const MAX_ACTION_BYTES = 16384;
 
+    public function __construct(private readonly GuessWhoRooms $rooms) {}
+
     public function index()
     {
-        $categories = GuessWhoCategory::where('is_active', true)
-            ->withCount(['characters' => function ($query) {
-                $query->where('is_active', true);
-            }])
-            ->get()
-            ->filter(function ($category) {
-                return $category->characters_count >= 12; // Minimum characters to play
-            })
-            ->values();
-
-        $totalActiveCharacters = GuessWhoCharacter::where('is_active', true)->count();
+        $categories = $this->rooms->playableCategories();
+        $totalActiveCharacters = $this->rooms->activeCharacterCount();
 
         return Inertia::render('GuessWho/Index', [
             'categories' => $categories,
@@ -40,54 +31,25 @@ class GuessWhoController extends Controller
 
     public function createRoom(Request $request)
     {
-        $request->validate([
-            'category_id' => 'nullable|string', // Can be numeric category ID or 'random'
-            'player_session' => 'required|string'
-        ]);
+        $request->validate(GuessWhoRules::newRoom());
 
-        $roomCode = Str::uuid()->toString();
-        $categoryId = null;
-        $characterIds = [];
+        // A numeric category id, or `random` for a board mixed across every category.
+        $categoryId = $request->filled('category_id') && $request->category_id !== 'random'
+            ? (int) $request->category_id
+            : null;
 
-        if ($request->filled('category_id') && $request->category_id !== 'random') {
-            $categoryId = (int) $request->category_id;
-            $characterIds = GuessWhoCharacter::where('category_id', $categoryId)
-                ->where('is_active', true)
-                ->inRandomOrder()
-                ->take(24)
-                ->pluck('id')
-                ->toArray();
-        } else {
-            // Mixed/Random game: Fetch exactly 24 characters randomly across all active categories
-            $characterIds = GuessWhoCharacter::where('is_active', true)
-                ->inRandomOrder()
-                ->take(24)
-                ->pluck('id')
-                ->toArray();
-        }
-
-        if (count($characterIds) < 12) {
+        $game = $this->rooms->open($categoryId, $request->player_session);
+        if ($game === null) {
             return $this->jsonError('لا توجد شخصيات كافية لبدء اللعبة.', 400);
         }
 
-        $game = GuessWhoGame::create([
-            'room_code' => $roomCode,
-            'category_id' => $categoryId,
-            'character_ids' => $characterIds,
-            'player_1_session' => $request->player_session,
-            'status' => 'lobby'
-        ]);
-
-        return response()->json(['room_code' => $roomCode]);
+        return response()->json(['room_code' => $game->room_code]);
     }
 
     public function showRoom($roomCode)
     {
-        $game = GuessWhoGame::where('room_code', $roomCode)->firstOrFail();
-
-        $characters = GuessWhoCharacter::whereIn('id', $game->character_ids ?? [])
-            ->where('is_active', true)
-            ->get();
+        $game = $this->rooms->findOrFail($roomCode);
+        $characters = $this->rooms->boardOf($game);
 
         $categoryName = $game->category ? $game->category->name_ar : 'عشوائي من كل الفئات';
 
@@ -123,7 +85,7 @@ class GuessWhoController extends Controller
         }
 
         $roomCode = $matches[1];
-        $game = GuessWhoGame::where('room_code', $roomCode)->first();
+        $game = $this->rooms->find($roomCode);
         if (!$game) {
             return $this->jsonError('الغرفة غير موجودة.', 404);
         }
@@ -159,42 +121,10 @@ class GuessWhoController extends Controller
 
     public function joinRoom(Request $request, $roomCode)
     {
-        $request->validate([
-            'player_session' => 'required|string'
-        ]);
+        $request->validate(GuessWhoRules::join());
 
-        $game = GuessWhoGame::where('room_code', $roomCode)->firstOrFail();
-        $playerSession = $request->player_session;
-
-        // Claim a slot inside a row lock: two concurrent joiners would both
-        // observe an empty slot and overwrite each other without it.
-        $role = DB::transaction(function () use ($game, $playerSession) {
-            $game = GuessWhoGame::where('room_code', $game->room_code)->lockForUpdate()->first();
-
-            if (empty($game->player_1_session)) {
-                $game->player_1_session = $playerSession;
-                $game->save();
-                return 'player_1';
-            }
-
-            if ($game->player_1_session === $playerSession) {
-                return 'player_1';
-            }
-
-            if (empty($game->player_2_session)) {
-                $game->player_2_session = $playerSession;
-                $game->status = 'selecting';
-                $game->save();
-                return 'player_2';
-            }
-
-            if ($game->player_2_session === $playerSession) {
-                return 'player_2';
-            }
-
-            // Both slots filled by other sessions
-            return null;
-        });
+        $game = $this->rooms->findOrFail($roomCode);
+        $role = $this->rooms->join($game, $request->player_session);
 
         if ($role === null) {
             return $this->jsonError('الغرفة ممتلئة بالكامل ولا يمكنك الانضمام.', 403);
@@ -214,11 +144,7 @@ class GuessWhoController extends Controller
     public function action(Request $request, $roomCode)
     {
         // Actions are tiny (a character id, a count, a flag); anything larger is abuse.
-        $validated = $request->validate([
-            'sender_session' => 'required|string',
-            'action' => 'required|string|max:40',
-            'payload' => 'nullable|array',
-        ]);
+        $validated = $request->validate(GuessWhoRules::move());
 
         $payload = $validated['payload'] ?? [];
         if (strlen(json_encode($payload)) > self::MAX_ACTION_BYTES) {
@@ -227,8 +153,7 @@ class GuessWhoController extends Controller
 
         // The whole move runs against a locked row: two moves sent at once
         // would otherwise both pass the turn check and both apply.
-        return DB::transaction(function () use ($roomCode, $validated, $payload) {
-            $game = GuessWhoGame::where('room_code', $roomCode)->lockForUpdate()->first();
+        return $this->rooms->withLockedRoom($roomCode, function (?GuessWhoGame $game) use ($validated, $payload) {
             if (!$game) {
                 return $this->jsonError('الغرفة غير موجودة.', 404);
             }
@@ -254,9 +179,9 @@ class GuessWhoController extends Controller
     /** The requesting player's own view of the game, for a fresh load or a refresh. */
     public function state(Request $request, $roomCode)
     {
-        $validated = $request->validate(['sender_session' => 'required|string']);
+        $validated = $request->validate(GuessWhoRules::state());
 
-        $game = GuessWhoGame::where('room_code', $roomCode)->first();
+        $game = $this->rooms->find($roomCode);
         if (!$game) {
             return $this->jsonError('الغرفة غير موجودة.', 404);
         }

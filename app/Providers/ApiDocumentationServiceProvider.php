@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Models\User;
+use App\Support\ApiDocs\CallbackResultExtension;
 use App\Support\ApiDocs\DocumentedArrayShapeExtension;
 use App\Support\ApiDocs\DocumentedStaticArrayShapeExtension;
 use App\Support\ApiDocs\EnvelopeTypeExtension;
@@ -62,7 +63,7 @@ final class ApiDocumentationServiceProvider extends ServiceProvider
             return;
         }
 
-        Scramble::registerExtensions([EnvelopeTypeExtension::class, DocumentedArrayShapeExtension::class, DocumentedStaticArrayShapeExtension::class, JsonMapTypeExtension::class, FreeFormJsonToSchema::class, RefusalToResponse::class]);
+        Scramble::registerExtensions([EnvelopeTypeExtension::class, CallbackResultExtension::class, DocumentedArrayShapeExtension::class, DocumentedStaticArrayShapeExtension::class, JsonMapTypeExtension::class, FreeFormJsonToSchema::class, RefusalToResponse::class]);
 
         Scramble::configure()
             ->routes(fn (Route $route): bool => str_starts_with($route->uri(), 'api/v1/') && $route->getName() !== null)

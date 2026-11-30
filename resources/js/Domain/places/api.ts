@@ -171,10 +171,10 @@ export const api = {
   },
 
   async listHotels(params: { city?: string; q?: string; min_stars?: number; max_price?: number; page?: number }): Promise<Paginated<HotelListItem>> {
-    return client.get(`${API_V1}/hotels`, { params });
+    return pageOf(await client.get<PaginatedEnvelope<HotelListItem>>(`${API_V1}/hotels`, { params }));
   },
 
   async getHotel(id: number): Promise<HotelDetail> {
-    return client.get(`${API_V1}/hotels/${id}`);
+    return dataOf(await client.get<ApiEnvelope<HotelDetail>>(`${API_V1}/hotels/${id}`));
   },
 };

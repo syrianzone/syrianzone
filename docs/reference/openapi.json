@@ -25583,7 +25583,121 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/LengthAwarePaginator"
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "integer"
+                                                    },
+                                                    "name": {
+                                                        "type": "string"
+                                                    },
+                                                    "name_ar": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "city": {
+                                                        "type": "string"
+                                                    },
+                                                    "city_ar": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "slug": {
+                                                        "type": "string"
+                                                    },
+                                                    "lat": {
+                                                        "type": "number"
+                                                    },
+                                                    "lng": {
+                                                        "type": "number"
+                                                    },
+                                                    "star_rating": {
+                                                        "type": [
+                                                            "integer",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "now_show_rate": {
+                                                        "type": [
+                                                            "number",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "currency": {
+                                                        "type": "string"
+                                                    },
+                                                    "thumb_url": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "source_url": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                "required": [
+                                                    "id",
+                                                    "name",
+                                                    "name_ar",
+                                                    "city",
+                                                    "city_ar",
+                                                    "slug",
+                                                    "lat",
+                                                    "lng",
+                                                    "star_rating",
+                                                    "now_show_rate",
+                                                    "currency",
+                                                    "thumb_url",
+                                                    "source_url"
+                                                ]
+                                            }
+                                        },
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "pagination": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "current_page": {
+                                                            "type": "integer"
+                                                        },
+                                                        "last_page": {
+                                                            "type": "integer"
+                                                        },
+                                                        "per_page": {
+                                                            "type": "integer"
+                                                        },
+                                                        "total": {
+                                                            "type": "integer"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "current_page",
+                                                        "last_page",
+                                                        "per_page",
+                                                        "total"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "pagination"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data",
+                                        "meta"
+                                    ]
                                 }
                             }
                         }
@@ -25637,165 +25751,179 @@
                                 "schema": {
                                     "type": "object",
                                     "properties": {
-                                        "id": {
-                                            "type": "integer"
-                                        },
-                                        "name": {
-                                            "type": "string"
-                                        },
-                                        "name_ar": {
-                                            "type": [
-                                                "string",
-                                                "null"
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "id": {
+                                                    "type": "integer"
+                                                },
+                                                "name": {
+                                                    "type": "string"
+                                                },
+                                                "name_ar": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "city": {
+                                                    "type": "string"
+                                                },
+                                                "city_ar": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "slug": {
+                                                    "type": "string"
+                                                },
+                                                "lat": {
+                                                    "type": "number"
+                                                },
+                                                "lng": {
+                                                    "type": "number"
+                                                },
+                                                "star_rating": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "now_show_rate": {
+                                                    "type": [
+                                                        "number",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "currency": {
+                                                    "type": "string"
+                                                },
+                                                "thumb_url": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "source_url": {
+                                                    "type": "string"
+                                                },
+                                                "city_slug": {
+                                                    "type": "string"
+                                                },
+                                                "rating": {
+                                                    "type": [
+                                                        "number",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "review_count": {
+                                                    "type": "integer"
+                                                },
+                                                "address": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "address_ar": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "phone": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "email": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "description": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "description_ar": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "images": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                "has_restaurant": {
+                                                    "type": "boolean"
+                                                },
+                                                "has_swimming_pool": {
+                                                    "type": "boolean"
+                                                },
+                                                "has_spa": {
+                                                    "type": "boolean"
+                                                },
+                                                "has_fitness_center": {
+                                                    "type": "boolean"
+                                                },
+                                                "has_parking": {
+                                                    "type": "boolean"
+                                                },
+                                                "has_airport_shuttle": {
+                                                    "type": "boolean"
+                                                },
+                                                "has_bar": {
+                                                    "type": "boolean"
+                                                },
+                                                "has_room_service": {
+                                                    "type": "boolean"
+                                                }
+                                            },
+                                            "required": [
+                                                "id",
+                                                "name",
+                                                "name_ar",
+                                                "city",
+                                                "city_ar",
+                                                "slug",
+                                                "lat",
+                                                "lng",
+                                                "star_rating",
+                                                "now_show_rate",
+                                                "currency",
+                                                "thumb_url",
+                                                "source_url",
+                                                "city_slug",
+                                                "rating",
+                                                "review_count",
+                                                "address",
+                                                "address_ar",
+                                                "phone",
+                                                "email",
+                                                "description",
+                                                "description_ar",
+                                                "images",
+                                                "has_restaurant",
+                                                "has_swimming_pool",
+                                                "has_spa",
+                                                "has_fitness_center",
+                                                "has_parking",
+                                                "has_airport_shuttle",
+                                                "has_bar",
+                                                "has_room_service"
                                             ]
-                                        },
-                                        "city": {
-                                            "type": "string"
-                                        },
-                                        "city_ar": {
-                                            "type": [
-                                                "string",
-                                                "null"
-                                            ]
-                                        },
-                                        "city_slug": {
-                                            "type": "string"
-                                        },
-                                        "slug": {
-                                            "type": "string"
-                                        },
-                                        "lat": {
-                                            "type": "number"
-                                        },
-                                        "lng": {
-                                            "type": "number"
-                                        },
-                                        "star_rating": {
-                                            "type": [
-                                                "integer",
-                                                "null"
-                                            ]
-                                        },
-                                        "rating": {
-                                            "type": [
-                                                "number",
-                                                "null"
-                                            ]
-                                        },
-                                        "review_count": {
-                                            "type": "integer"
-                                        },
-                                        "now_show_rate": {
-                                            "type": [
-                                                "number",
-                                                "null"
-                                            ]
-                                        },
-                                        "currency": {
-                                            "type": "string"
-                                        },
-                                        "address": {
-                                            "type": [
-                                                "string",
-                                                "null"
-                                            ]
-                                        },
-                                        "address_ar": {
-                                            "type": [
-                                                "string",
-                                                "null"
-                                            ]
-                                        },
-                                        "phone": {
-                                            "type": [
-                                                "string",
-                                                "null"
-                                            ]
-                                        },
-                                        "email": {
-                                            "type": [
-                                                "string",
-                                                "null"
-                                            ]
-                                        },
-                                        "description": {
-                                            "type": [
-                                                "string",
-                                                "null"
-                                            ]
-                                        },
-                                        "description_ar": {
-                                            "type": [
-                                                "string",
-                                                "null"
-                                            ]
-                                        },
-                                        "images": {
-                                            "type": [
-                                                "array",
-                                                "null"
-                                            ],
-                                            "items": {}
-                                        },
-                                        "has_restaurant": {
-                                            "type": "boolean"
-                                        },
-                                        "has_swimming_pool": {
-                                            "type": "boolean"
-                                        },
-                                        "has_spa": {
-                                            "type": "boolean"
-                                        },
-                                        "has_fitness_center": {
-                                            "type": "boolean"
-                                        },
-                                        "has_parking": {
-                                            "type": "boolean"
-                                        },
-                                        "has_airport_shuttle": {
-                                            "type": "boolean"
-                                        },
-                                        "has_bar": {
-                                            "type": "boolean"
-                                        },
-                                        "has_room_service": {
-                                            "type": "boolean"
-                                        },
-                                        "source_url": {
-                                            "type": "string"
                                         }
                                     },
                                     "required": [
-                                        "id",
-                                        "name",
-                                        "name_ar",
-                                        "city",
-                                        "city_ar",
-                                        "city_slug",
-                                        "slug",
-                                        "lat",
-                                        "lng",
-                                        "star_rating",
-                                        "rating",
-                                        "review_count",
-                                        "now_show_rate",
-                                        "currency",
-                                        "address",
-                                        "address_ar",
-                                        "phone",
-                                        "email",
-                                        "description",
-                                        "description_ar",
-                                        "images",
-                                        "has_restaurant",
-                                        "has_swimming_pool",
-                                        "has_spa",
-                                        "has_fitness_center",
-                                        "has_parking",
-                                        "has_airport_shuttle",
-                                        "has_bar",
-                                        "has_room_service",
-                                        "source_url"
+                                        "data"
                                     ]
                                 }
                             }
@@ -54146,123 +54274,6 @@
                     "twitter_url"
                 ],
                 "title": "HouseMember2026"
-            },
-            "LengthAwarePaginator": {
-                "type": "object",
-                "properties": {
-                    "current_page": {
-                        "type": "integer",
-                        "minimum": 1
-                    },
-                    "data": {
-                        "type": "array",
-                        "items": {
-                            "type": "string"
-                        }
-                    },
-                    "first_page_url": {
-                        "type": [
-                            "string",
-                            "null"
-                        ]
-                    },
-                    "from": {
-                        "type": [
-                            "integer",
-                            "null"
-                        ],
-                        "minimum": 1
-                    },
-                    "last_page_url": {
-                        "type": [
-                            "string",
-                            "null"
-                        ]
-                    },
-                    "last_page": {
-                        "type": "integer",
-                        "minimum": 1
-                    },
-                    "links": {
-                        "type": "array",
-                        "description": "Generated paginator links.",
-                        "items": {
-                            "type": "object",
-                            "properties": {
-                                "url": {
-                                    "type": [
-                                        "string",
-                                        "null"
-                                    ]
-                                },
-                                "label": {
-                                    "type": "string"
-                                },
-                                "active": {
-                                    "type": "boolean"
-                                }
-                            },
-                            "required": [
-                                "url",
-                                "label",
-                                "active"
-                            ]
-                        }
-                    },
-                    "next_page_url": {
-                        "type": [
-                            "string",
-                            "null"
-                        ]
-                    },
-                    "path": {
-                        "type": [
-                            "string",
-                            "null"
-                        ],
-                        "description": "Base path for paginator generated URLs."
-                    },
-                    "per_page": {
-                        "type": "integer",
-                        "description": "Number of items shown per page.",
-                        "minimum": 0
-                    },
-                    "prev_page_url": {
-                        "type": [
-                            "string",
-                            "null"
-                        ]
-                    },
-                    "to": {
-                        "type": [
-                            "integer",
-                            "null"
-                        ],
-                        "description": "Number of the last item in the slice.",
-                        "minimum": 1
-                    },
-                    "total": {
-                        "type": "integer",
-                        "description": "Total number of items being paginated.",
-                        "minimum": 0
-                    }
-                },
-                "required": [
-                    "current_page",
-                    "data",
-                    "first_page_url",
-                    "from",
-                    "last_page_url",
-                    "last_page",
-                    "links",
-                    "next_page_url",
-                    "path",
-                    "per_page",
-                    "prev_page_url",
-                    "to",
-                    "total"
-                ],
-                "title": "LengthAwarePaginator"
             },
             "OfficialCategory": {
                 "type": "object",

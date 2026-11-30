@@ -27,6 +27,8 @@ use Laravel\Mcp\Server\Tools\Annotations\IsDestructive;
 #[IsDestructive]
 class DeleteTransitRouteTool extends TransitTool
 {
+    protected bool $confirmsDeletion = true;
+
     protected array $permissions = [PermissionCatalogue::TRANSIT_DELETE_ROUTES];
 
     public function schema(JsonSchema $schema): array
@@ -35,6 +37,8 @@ class DeleteTransitRouteTool extends TransitTool
             'route_id' => $schema->string()
                 ->description('Id of the route to delete permanently.')
                 ->required(),
+
+            'confirm' => $this->confirmField($schema),
         ];
     }
 

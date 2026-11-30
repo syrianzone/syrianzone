@@ -117,15 +117,15 @@ test('write tools enforce their capability gates on the token even when the user
         [UpdateGovtOfficialTool::class, ['id' => $official->id, 'version' => 1, 'full_name_ar' => 'اسم معدل']],
         [PublishGovtOfficialTool::class, ['id' => $official->id]],
         [ArchiveGovtOfficialTool::class, ['id' => $official->id]],
-        [DeleteGovtOfficialTool::class, ['id' => $official->id]],
+        [DeleteGovtOfficialTool::class, ['id' => $official->id, 'confirm' => true]],
         [AddGovtTenureTool::class, ['official_id' => $official->id, 'role_title_ar' => 'وزير', 'tier' => 'minister']],
         [UpdateGovtTenureTool::class, ['tenure_id' => $tenure->id, 'role_title_ar' => 'وزير معدل']],
-        [DeleteGovtTenureTool::class, ['tenure_id' => $tenure->id]],
+        [DeleteGovtTenureTool::class, ['tenure_id' => $tenure->id, 'confirm' => true]],
         [SaveGovtCvEntryTool::class, ['official_id' => $official->id, 'section' => 'education', 'title_ar' => 'ماجستير']],
-        [DeleteGovtCvEntryTool::class, ['entry_id' => $cvEntry->id]],
+        [DeleteGovtCvEntryTool::class, ['entry_id' => $cvEntry->id, 'confirm' => true]],
         [AddGovtEvidenceTool::class, ['official_id' => $official->id, 'evidence_type' => 'cv_card', 'source_title_ar' => 'بطاقة']],
         [UpdateGovtEvidenceTool::class, ['evidence_id' => $evidence->id, 'official_id' => $official->id, 'source_title_ar' => 'بطاقة معدلة']],
-        [DeleteGovtEvidenceTool::class, ['evidence_id' => $evidence->id, 'official_id' => $official->id]],
+        [DeleteGovtEvidenceTool::class, ['evidence_id' => $evidence->id, 'official_id' => $official->id, 'confirm' => true]],
         [SaveGovtSlotTool::class, ['title_ar' => 'منصب جديد', 'tier' => 'minister']],
     ] as [$tool, $arguments]) {
         $res = callTool($tool, $arguments);
@@ -197,7 +197,7 @@ test('create-govt-official, update-govt-official, publish-govt-official, archive
     // 4. delete-govt-official (requires govtcvs.delete)
     govtcvsAgent(['govtcvs.delete']);
 
-    $deleted = toolPayload(callTool(DeleteGovtOfficialTool::class, ['id' => $officialId]));
+    $deleted = toolPayload(callTool(DeleteGovtOfficialTool::class, ['id' => $officialId, 'confirm' => true]));
     expect($deleted['deleted'])->toBeTrue()
         ->and(GovtOfficial::find($officialId))->toBeNull();
 });
@@ -355,6 +355,7 @@ test('save-govt-slot, add-govt-tenure, update-govt-tenure, delete-govt-tenure, s
     expect(callTool(DeleteGovtEvidenceTool::class, [
         'official_id' => $otherOfficial->id,
         'evidence_id' => $evidenceId,
+        'confirm' => true,
     ])->isError())->toBeTrue();
     expect(GovtEvidenceLink::find($evidenceId))->not->toBeNull();
 
@@ -362,6 +363,7 @@ test('save-govt-slot, add-govt-tenure, update-govt-tenure, delete-govt-tenure, s
     $deletedEvidence = toolPayload(callTool(DeleteGovtEvidenceTool::class, [
         'official_id' => $official->id,
         'evidence_id' => $evidenceId,
+        'confirm' => true,
     ]));
 
     expect($deletedEvidence['deleted'])->toBeTrue()
@@ -369,13 +371,13 @@ test('save-govt-slot, add-govt-tenure, update-govt-tenure, delete-govt-tenure, s
         ->and(GovtEvidenceLink::find($evidenceId))->toBeNull();
 
     // delete-govt-cv-entry
-    $deletedCv2 = toolPayload(callTool(DeleteGovtCvEntryTool::class, ['entry_id' => $cv2Id]));
+    $deletedCv2 = toolPayload(callTool(DeleteGovtCvEntryTool::class, ['entry_id' => $cv2Id, 'confirm' => true]));
     expect($deletedCv2['deleted'])->toBeTrue()
         ->and(GovtCvEntry::find($cv2Id))->toBeNull()
         ->and($official->fresh()->cv_completeness)->toBe('partial_bio');
 
     // delete-govt-tenure
-    $deletedTenure = toolPayload(callTool(DeleteGovtTenureTool::class, ['tenure_id' => $tenureId]));
+    $deletedTenure = toolPayload(callTool(DeleteGovtTenureTool::class, ['tenure_id' => $tenureId, 'confirm' => true]));
     expect($deletedTenure['deleted'])->toBeTrue()
         ->and(GovtTenure::find($tenureId))->toBeNull();
 });

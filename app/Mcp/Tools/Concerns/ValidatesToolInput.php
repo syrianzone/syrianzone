@@ -2,6 +2,7 @@
 
 namespace App\Mcp\Tools\Concerns;
 
+use Illuminate\Support\Arr;
 use Illuminate\Validation\ValidationException;
 use Laravel\Mcp\Request;
 
@@ -36,7 +37,21 @@ trait ValidatesToolInput
     }
 
     /**
-     * The input, validated against inputRules().
+     * Rules a whole kind of tool adds to its module's, whatever the module
+     * (AuditedTool: `confirm` on a permanent delete). A rule the module
+     * already declares wins.
+     *
+     * @return array<string, mixed>
+     */
+    protected function sharedRules(): array
+    {
+        return [];
+    }
+
+    /**
+     * The input, validated against inputRules(). A field only sharedRules()
+     * asks for is checked and left out: it is the base class's, not the
+     * tool's.
      *
      * @return array<string, mixed>
      *
@@ -44,16 +59,35 @@ trait ValidatesToolInput
      */
     final protected function validated(Request $request): array
     {
-        return $request->validate($this->inputRules($request), $this->messages());
+        $own = $this->inputRules($request);
+
+        return Arr::except(
+            $request->validate([...$this->sharedRules(), ...$own], $this->messages()),
+            array_keys(array_diff_key($this->sharedRules(), $own)),
+        );
     }
 
     /**
-     * inputRules() for the contract check, read without running the tool.
+     * The input validated without some fields, for an answer that has to be
+     * given before those fields are valid.
+     *
+     * @return array<string, mixed>
+     *
+     * @throws ValidationException
+     */
+    final protected function validatedWithout(Request $request, string ...$fields): array
+    {
+        return $request->validate(Arr::except($this->rulesFor($request), $fields), $this->messages());
+    }
+
+    /**
+     * The rules the tool is held to, for the contract check, read without
+     * running the tool.
      *
      * @return array<string, mixed>
      */
     final public function rulesFor(Request $request): array
     {
-        return $this->inputRules($request);
+        return [...$this->sharedRules(), ...$this->inputRules($request)];
     }
 }

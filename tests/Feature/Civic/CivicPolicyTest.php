@@ -91,15 +91,30 @@ it('lets a superadmin make the write', function (Closure $write) {
     expect(civicState($this->fixtures))->not->toBe($before);
 })->with('civic writes');
 
-it('lets an MCP agent write only with a superadmin owner\'s real token', function () {
+it('lets an MCP agent write only with a superadmin owner\'s token that carries the dataset\'s ability', function () {
     $owner = User::factory()->create(['role' => 'superadmin']);
     $editor = app(CivicEditor::class);
+    $agent = fn (array $abilities) => Actor::fromAgent(AgentContext::for($owner, agentToken($owner, $abilities)));
 
-    $editor->updateCrossing(Actor::fromAgent(AgentContext::for($owner, agentToken($owner, [PermissionCatalogue::COMPASS_FIGURES]))), $this->fixtures['crossing'], ['status' => 'closed']);
+    $editor->updateCrossing($agent([PermissionCatalogue::CIVIC_CROSSINGS]), $this->fixtures['crossing'], ['status' => 'closed']);
     expect($this->fixtures['crossing']->fresh()->status)->toBe('closed');
+
+    // A superadmin's token minted for something else, or for another dataset.
+    foreach ([[PermissionCatalogue::COMPASS_FIGURES], [PermissionCatalogue::CIVIC_SITES, PermissionCatalogue::CIVIC_HOUSE]] as $abilities) {
+        expect(fn () => $editor->updateCrossing($agent($abilities), $this->fixtures['crossing'], ['status' => 'open']))
+            ->toThrow(ActionNotAllowed::class);
+    }
+
+    // The ability without the role is worth nothing.
+    $staff = User::factory()->withPermissions(PermissionCatalogue::all())->create();
+    $staffAgent = Actor::fromAgent(AgentContext::for($staff, agentToken($staff, PermissionCatalogue::all())));
+    expect(fn () => $editor->updateCrossing($staffAgent, $this->fixtures['crossing'], ['status' => 'open']))
+        ->toThrow(ActionNotAllowed::class);
 
     expect(fn () => $editor->updateCrossing(Actor::fromAgent(AgentContext::anonymous()), $this->fixtures['crossing'], ['status' => 'open']))
         ->toThrow(ActionNotAllowed::class);
+
+    expect($this->fixtures['crossing']->fresh()->status)->toBe('closed');
 });
 
 it('keeps a generated slug unique for every caller', function () {

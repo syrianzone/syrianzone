@@ -34,10 +34,16 @@ it('still refuses a mobile token without the capability', function () {
         ->postJson("/api/v1/admin/promises/{$promise->id}/publish")
         ->assertForbidden();
 
-    expect(AdminAuditEvent::count())->toBe(0);
+    expect(AdminAuditEvent::pluck('status')->all())->toBe([403]);
 });
 
-it('keeps the older page-path reschedule route next to the API one', function () {
-    expect(Route::has('admin.promises.reschedule'))->toBeTrue()
+it('reschedules only on the audited admin API, not on a page path', function () {
+    expect(Route::has('admin.promises.reschedule'))->toBeFalse()
         ->and(Route::has('api.v1.admin.promises.reschedule'))->toBeTrue();
+
+    $promise = Promise::factory()->published()->create();
+
+    $this->actingAs(capabilityUser('promises.rule'))
+        ->postJson("/admin/promises/{$promise->id}/reschedule", [])
+        ->assertNotFound();
 });

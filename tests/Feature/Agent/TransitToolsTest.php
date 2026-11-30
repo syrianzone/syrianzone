@@ -173,7 +173,7 @@ it('refuses to delete a route outside the agent scope', function () {
     transitRoute('route-aleppo-1', 'aleppo');
 
     agentToken($this->scoped, ['transit.delete_routes']);
-    $response = callTool(DeleteTransitRouteTool::class, ['route_id' => 'route-aleppo-1']);
+    $response = callTool(DeleteTransitRouteTool::class, ['route_id' => 'route-aleppo-1', 'confirm' => true]);
 
     expect(toolText($response))->toContain(ActionNotAllowed::missing('transit.delete_routes')->getMessage())
         ->and(Route::find('route-aleppo-1'))->not->toBeNull();
@@ -220,7 +220,7 @@ it('refuses deleting with only the edit capability', function () {
     transitRoute('route-homs-1', 'homs');
 
     agentToken($this->scoped, ['transit.edit_routes']);
-    $response = callTool(DeleteTransitRouteTool::class, ['route_id' => 'route-homs-1']);
+    $response = callTool(DeleteTransitRouteTool::class, ['route_id' => 'route-homs-1', 'confirm' => true]);
 
     expect(toolText($response))->toContain('Permission denied')
         ->and(Route::find('route-homs-1'))->not->toBeNull();

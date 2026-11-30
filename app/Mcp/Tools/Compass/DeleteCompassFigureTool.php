@@ -27,6 +27,8 @@ use Laravel\Mcp\Server\Tools\Annotations\IsDestructive;
 #[IsDestructive]
 class DeleteCompassFigureTool extends AuditedTool
 {
+    protected bool $confirmsDeletion = true;
+
     protected array $permissions = [PermissionCatalogue::COMPASS_FIGURES];
 
     public function schema(JsonSchema $schema): array
@@ -36,6 +38,8 @@ class DeleteCompassFigureTool extends AuditedTool
                 ->description('Numeric id of the compass figure to delete permanently.')
                 ->min(1)
                 ->required(),
+
+            'confirm' => $this->confirmField($schema),
         ];
     }
 

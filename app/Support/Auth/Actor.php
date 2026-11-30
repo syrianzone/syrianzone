@@ -93,10 +93,11 @@ final class Actor
     /**
      * Whether the actor may perform a superadmin-only write, under the rule
      * the edges apply: the `superadmin` route middleware for a session or a
-     * Bearer token, and for an agent a real token owned by a superadmin. A
-     * banned superadmin can do nothing.
+     * Bearer token. An agent needs more than a superadmin owner: its token is
+     * a ceiling, so it must also carry $agentCapability, the ability naming
+     * what is being written. A banned superadmin can do nothing.
      */
-    public function isSuperAdmin(): bool
+    public function isSuperAdmin(string $agentCapability): bool
     {
         if ($this->channel === self::CHANNEL_SYSTEM) {
             return true;
@@ -106,7 +107,11 @@ final class Actor
             return false;
         }
 
-        return $this->channel !== self::CHANNEL_AGENT || $this->tokenId !== null;
+        if ($this->channel !== self::CHANNEL_AGENT) {
+            return true;
+        }
+
+        return $this->agent !== null && $this->agent->can($agentCapability);
     }
 
     /**

@@ -26,6 +26,8 @@ use Laravel\Mcp\Server\Tools\Annotations\IsDestructive;
 #[IsDestructive]
 class DeletePollCandidateTool extends PollTool
 {
+    protected bool $confirmsDeletion = true;
+
     protected array $permissions = [PermissionCatalogue::POLLS_DELETE];
 
     public function schema(JsonSchema $schema): array
@@ -34,6 +36,8 @@ class DeletePollCandidateTool extends PollTool
             'id' => $schema->string()
                 ->description('Candidate UUID to delete permanently.')
                 ->required(),
+
+            'confirm' => $this->confirmField($schema),
         ];
     }
 

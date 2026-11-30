@@ -25,6 +25,8 @@ use Laravel\Mcp\Server\Tools\Annotations\IsDestructive;
 #[IsDestructive]
 class DeletePlacePhotoTool extends PlacesTool
 {
+    protected bool $confirmsDeletion = true;
+
     protected array $permissions = [PermissionCatalogue::PLACES_MODERATE_PHOTOS];
 
     public function schema(JsonSchema $schema): array
@@ -33,6 +35,8 @@ class DeletePlacePhotoTool extends PlacesTool
             'photo_id' => $schema->integer()
                 ->description('Id of the photo to delete.')
                 ->required(),
+
+            'confirm' => $this->confirmField($schema),
         ];
     }
 

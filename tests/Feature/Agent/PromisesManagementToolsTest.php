@@ -59,7 +59,7 @@ test('each tool needs its own capability on the token, whatever the user holds',
     foreach ([
         [PublishPromiseTool::class, ['id' => $promise->id]],
         [SetPromiseStatusTool::class, ['id' => $promise->id, 'status' => 'in_progress', 'happened_on' => '2025-07-01', 'source_url' => 'https://example.com/s']],
-        [DeletePromiseTool::class, ['id' => $promise->id]],
+        [DeletePromiseTool::class, ['id' => $promise->id, 'confirm' => true]],
         [GetPromiseReviewQueueTool::class, []],
         [CreatePromiseSectorTool::class, ['id' => 'tourism', 'label' => 'السياحة']],
     ] as [$tool, $arguments]) {
@@ -179,7 +179,7 @@ test('delete-promise takes a promise off the site and its number is never reused
     promisesAgent(['promises.delete', 'promises.review']);
     $promise = Promise::factory()->published()->create();
 
-    $deleted = toolPayload(callTool(DeletePromiseTool::class, ['id' => $promise->id]));
+    $deleted = toolPayload(callTool(DeletePromiseTool::class, ['id' => $promise->id, 'confirm' => true]));
     $next = toolPayload(callTool(PublishPromiseTool::class, ['id' => Promise::factory()->create()->id]));
 
     expect($deleted['deleted'])->toBeTrue()
@@ -271,8 +271,8 @@ test('staff add people by name, correct them, and cannot delete one who has prom
         ->and(PromiseSpeaker::where('name', 'اسم آخر')->exists())->toBeFalse();
 
     Promise::factory()->create(['speaker_id' => $speaker->id]);
-    $inUse = callTool(DeletePromiseSpeakerTool::class, ['speaker_id' => $speaker->id]);
-    $unused = toolPayload(callTool(DeletePromiseSpeakerTool::class, ['speaker_id' => PromiseSpeaker::factory()->create()->id]));
+    $inUse = callTool(DeletePromiseSpeakerTool::class, ['speaker_id' => $speaker->id, 'confirm' => true]);
+    $unused = toolPayload(callTool(DeletePromiseSpeakerTool::class, ['speaker_id' => PromiseSpeaker::factory()->create()->id, 'confirm' => true]));
 
     expect($inUse->isError())->toBeTrue()
         ->and(PromiseSpeaker::find($speaker->id))->not->toBeNull()
@@ -287,7 +287,7 @@ test('staff manage sectors: icons survive a rename, used sectors are hidden not 
     callTool(CreatePromiseSectorTool::class, ['id' => 'tourism', 'label' => 'السياحة', 'icon' => 'landmark']);
     callTool(UpdatePromiseSectorTool::class, ['id' => 'tourism', 'label' => 'السياحة والآثار']);
     $hidden = toolPayload(callTool(TogglePromiseSectorTool::class, ['id' => 'tourism', 'is_active' => false]));
-    $inUse = callTool(DeletePromiseSectorTool::class, ['id' => 'electricity']);
+    $inUse = callTool(DeletePromiseSectorTool::class, ['id' => 'electricity', 'confirm' => true]);
 
     $tourism = PromiseSector::find('tourism');
     expect($badId->isError())->toBeTrue()

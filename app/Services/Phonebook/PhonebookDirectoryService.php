@@ -112,6 +112,16 @@ class PhonebookDirectoryService
     }
 
     /**
+     * How many entries a category holds: what deleting it would take along.
+     *
+     * @throws DirectoryActionException<404> notFound
+     */
+    public function categoryEntryCount(string $id): int
+    {
+        return $this->findCategory($id)->entries()->count();
+    }
+
+    /**
      * Hard delete. The entries in this category go with it via the foreign
      * key's ON DELETE CASCADE; returns how many went.
      *

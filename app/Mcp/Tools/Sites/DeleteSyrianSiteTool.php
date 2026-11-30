@@ -26,6 +26,8 @@ use Laravel\Mcp\Server\Tools\Annotations\IsDestructive;
 #[IsDestructive]
 class DeleteSyrianSiteTool extends SyrianSitesTool
 {
+    protected bool $confirmsDeletion = true;
+
     public function schema(JsonSchema $schema): array
     {
         return [
@@ -33,6 +35,8 @@ class DeleteSyrianSiteTool extends SyrianSitesTool
                 ->description('Numeric id of the site to delete permanently.')
                 ->min(1)
                 ->required(),
+
+            'confirm' => $this->confirmField($schema),
         ];
     }
 

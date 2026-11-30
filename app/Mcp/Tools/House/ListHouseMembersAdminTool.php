@@ -38,8 +38,8 @@ class ListHouseMembersAdminTool extends HouseTool
                 ->description('Optional membership status filter.'),
 
             'gender' => $schema->string()
-                ->enum(['M', 'F'])
-                ->description('Optional gender filter ("M" or "F").'),
+                ->enum(CivicRules::MEMBER_GENDERS)
+                ->description('Optional gender filter: "M" or "F" (either case).'),
 
             'q' => $schema->string()
                 ->description('Optional search text matched against name_ar, governorate_ar, district, town, member_number, or management_position.'),

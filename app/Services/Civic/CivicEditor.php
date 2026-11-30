@@ -7,6 +7,7 @@ use App\Models\Crossing;
 use App\Models\HouseMember2026;
 use App\Models\SyrianSite;
 use App\Support\Auth\Actor;
+use App\Support\Permissions\PermissionCatalogue;
 use Illuminate\Support\Str;
 
 /**
@@ -33,7 +34,7 @@ final class CivicEditor
      */
     public function createCrossing(Actor $actor, array $data): Crossing
     {
-        $this->policy->authorize($actor);
+        $this->policy->authorize($actor, PermissionCatalogue::CIVIC_CROSSINGS);
 
         $slug = trim((string) ($data['slug'] ?? ''));
         $generated = $slug === '';
@@ -70,7 +71,7 @@ final class CivicEditor
      */
     public function updateCrossing(Actor $actor, Crossing $crossing, array $changes): Crossing
     {
-        $this->policy->authorize($actor);
+        $this->policy->authorize($actor, PermissionCatalogue::CIVIC_CROSSINGS);
 
         $crossing->fill($changes)->save();
 
@@ -84,7 +85,7 @@ final class CivicEditor
      */
     public function deleteCrossing(Actor $actor, Crossing $crossing): void
     {
-        $this->policy->authorize($actor);
+        $this->policy->authorize($actor, PermissionCatalogue::CIVIC_CROSSINGS);
 
         $crossing->delete();
 
@@ -103,7 +104,7 @@ final class CivicEditor
      */
     public function createSite(Actor $actor, array $data): SyrianSite
     {
-        $this->policy->authorize($actor);
+        $this->policy->authorize($actor, PermissionCatalogue::CIVIC_SITES);
 
         $slug = trim((string) ($data['slug'] ?? ''));
         $generated = $slug === '';
@@ -135,7 +136,7 @@ final class CivicEditor
      */
     public function updateSite(Actor $actor, SyrianSite $site, array $changes): SyrianSite
     {
-        $this->policy->authorize($actor);
+        $this->policy->authorize($actor, PermissionCatalogue::CIVIC_SITES);
 
         $site->fill($changes)->save();
 
@@ -149,7 +150,7 @@ final class CivicEditor
      */
     public function deleteSite(Actor $actor, SyrianSite $site): void
     {
-        $this->policy->authorize($actor);
+        $this->policy->authorize($actor, PermissionCatalogue::CIVIC_SITES);
 
         $site->delete();
 
@@ -167,7 +168,7 @@ final class CivicEditor
      */
     public function createMember(Actor $actor, array $data): HouseMember2026
     {
-        $this->policy->authorize($actor);
+        $this->policy->authorize($actor, PermissionCatalogue::CIVIC_HOUSE);
 
         $member = HouseMember2026::create([
             'name_ar' => $data['name_ar'],
@@ -198,7 +199,7 @@ final class CivicEditor
      */
     public function updateMember(Actor $actor, HouseMember2026 $member, array $changes): HouseMember2026
     {
-        $this->policy->authorize($actor);
+        $this->policy->authorize($actor, PermissionCatalogue::CIVIC_HOUSE);
 
         if (array_key_exists('gender', $changes) && $changes['gender'] !== null) {
             $changes['gender'] = strtoupper((string) $changes['gender']);
@@ -216,7 +217,7 @@ final class CivicEditor
      */
     public function deleteMember(Actor $actor, HouseMember2026 $member): void
     {
-        $this->policy->authorize($actor);
+        $this->policy->authorize($actor, PermissionCatalogue::CIVIC_HOUSE);
 
         $member->delete();
 

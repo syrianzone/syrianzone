@@ -25,6 +25,8 @@ use Laravel\Mcp\Server\Tools\Annotations\IsDestructive;
 #[IsDestructive]
 class DeleteGovtEvidenceTool extends GovtCvsTool
 {
+    protected bool $confirmsDeletion = true;
+
     protected array $permissions = [PermissionCatalogue::GOVTCVS_EDIT];
 
     public function schema(JsonSchema $schema): array
@@ -36,6 +38,8 @@ class DeleteGovtEvidenceTool extends GovtCvsTool
 
             'official_id' => $schema->string()
                 ->description('Optional official UUID or slug to verify the evidence link belongs to this official.'),
+
+            'confirm' => $this->confirmField($schema),
         ];
     }
 

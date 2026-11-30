@@ -27,6 +27,8 @@ use Laravel\Mcp\Server\Tools\Annotations\IsDestructive;
 #[IsDestructive]
 class DeletePhonebookEntryTool extends AuditedTool
 {
+    protected bool $confirmsDeletion = true;
+
     protected array $permissions = [PermissionCatalogue::PHONEBOOK_DELETE];
 
     public function schema(JsonSchema $schema): array
@@ -35,6 +37,8 @@ class DeletePhonebookEntryTool extends AuditedTool
             'id' => $schema->string()
                 ->description('Id of the phonebook entry to delete permanently.')
                 ->required(),
+
+            'confirm' => $this->confirmField($schema),
         ];
     }
 

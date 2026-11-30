@@ -36,7 +36,7 @@ it('still refuses a mobile token without the capability', function () {
         ->assertForbidden();
 
     expect($place->fresh()->status)->toBe('pending')
-        ->and(AdminAuditEvent::count())->toBe(0);
+        ->and(AdminAuditEvent::pluck('status')->all())->toBe([403]);
 });
 
 it('counts each request once against the module limit of 60 a minute', function () {

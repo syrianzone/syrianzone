@@ -12,17 +12,20 @@ use Laravel\Sanctum\PersonalAccessToken;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Records every successful write to the admin JSON API in admin_audit_events.
+ * Records every successful write to the admin JSON API in admin_audit_events,
+ * and every write refused with a 403.
  *
  * Applied once to the routes/admin.php group, so each admin route that moves
  * there is audited without per-controller code. It is the admin API's single
  * audit writer, the counterpart of AuditedTool for MCP: one writer per
  * transport, so nothing is recorded twice.
  *
- * Only writes that succeeded are kept (a refused or failed request changed
- * nothing). Input is redacted (Redactor), uploaded files are reduced to their
- * name, size and type, and an oversized payload is replaced by its size. A
- * failure to write the row is logged and never fails the request.
+ * A write that succeeded is kept with its input: redacted (Redactor), uploaded
+ * files reduced to their name, size and type, and an oversized payload replaced
+ * by its size. A write refused as forbidden changed nothing, but someone
+ * reaching past their rights is what a trail is for, so it is kept too: who,
+ * the route and the status, without the input. Invalid and failed writes are
+ * not kept. A failure to write the row is logged and never fails the request.
  */
 final class AuditAdminWrites
 {
@@ -35,7 +38,8 @@ final class AuditAdminWrites
     {
         $response = $next($request);
 
-        if (in_array($request->method(), self::WRITE_METHODS, true) && $response->isSuccessful()) {
+        if (in_array($request->method(), self::WRITE_METHODS, true)
+            && ($response->isSuccessful() || $response->getStatusCode() === Response::HTTP_FORBIDDEN)) {
             $this->record($request, $response);
         }
 
@@ -57,7 +61,7 @@ final class AuditAdminWrites
                 'method' => $request->method(),
                 'path' => mb_substr('/'.ltrim($request->path(), '/'), 0, 255),
                 'route_parameters' => $route?->parameters() ?: null,
-                'input' => $this->input($request),
+                'input' => $response->isSuccessful() ? $this->input($request) : null,
                 'status' => $response->getStatusCode(),
                 'ip' => $request->ip(),
                 'user_agent' => mb_substr((string) $request->userAgent(), 0, 255) ?: null,

@@ -25,6 +25,8 @@ use Laravel\Mcp\Server\Tools\Annotations\IsDestructive;
 #[IsDestructive]
 class DeleteWildlifeSpeciesTool extends WildlifeTool
 {
+    protected bool $confirmsDeletion = true;
+
     protected array $permissions = [PermissionCatalogue::WILDLIFE_DELETE];
 
     public function schema(JsonSchema $schema): array
@@ -32,6 +34,8 @@ class DeleteWildlifeSpeciesTool extends WildlifeTool
         return [
             'slug' => $this->slugSchema($schema),
             'expected_version' => $this->versionSchema($schema),
+
+            'confirm' => $this->confirmField($schema),
         ];
     }
 

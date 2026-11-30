@@ -39,7 +39,7 @@ it('still refuses a mobile token outside the governorate scope', function () {
         ->assertForbidden();
 
     expect($route->fresh()->status)->toBe('published')
-        ->and(AdminAuditEvent::count())->toBe(0);
+        ->and(AdminAuditEvent::pluck('status')->all())->toBe([403]);
 });
 
 it('still refuses a mobile token without the capability', function () {
@@ -49,7 +49,7 @@ it('still refuses a mobile token without the capability', function () {
 
     $this->withToken($token)->deleteJson("/api/v1/admin/routes/{$route->id}")->assertForbidden();
 
-    expect(AdminAuditEvent::count())->toBe(0);
+    expect(AdminAuditEvent::pluck('status')->all())->toBe([403]);
 });
 
 it('keeps the POST status alias the dashboard calls', function () {

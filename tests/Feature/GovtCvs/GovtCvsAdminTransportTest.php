@@ -36,7 +36,7 @@ it('still refuses a mobile token without the capability', function () {
         ->postJson('/api/v1/admin/govtcvs/officials', ['full_name_ar' => 'مسؤول'])
         ->assertForbidden();
 
-    expect(AdminAuditEvent::count())->toBe(0);
+    expect(AdminAuditEvent::pluck('status')->all())->toBe([403]);
 });
 
 it('refuses an agent token, which belongs on /mcp', function () {

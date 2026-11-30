@@ -284,7 +284,10 @@
                                                 "guesswho.manage",
                                                 "assets.manage",
                                                 "site.popup",
-                                                "site.navigation"
+                                                "site.navigation",
+                                                "civic.crossings",
+                                                "civic.sites",
+                                                "civic.house"
                                             ]
                                         },
                                         "minItems": 1

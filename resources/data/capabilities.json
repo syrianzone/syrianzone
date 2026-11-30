@@ -1,5 +1,8 @@
 {
     "assets.manage": true,
+    "civic.crossings": true,
+    "civic.house": true,
+    "civic.sites": true,
     "compass.figures": true,
     "compass.personas": true,
     "compass.stats": true,

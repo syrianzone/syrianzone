@@ -26,6 +26,8 @@ use Laravel\Mcp\Server\Tools\Annotations\IsDestructive;
 #[IsDestructive]
 class DeleteGuessWhoCharacterTool extends AuditedTool
 {
+    protected bool $confirmsDeletion = true;
+
     protected array $permissions = [PermissionCatalogue::GUESSWHO_MANAGE];
 
     public function schema(JsonSchema $schema): array
@@ -35,6 +37,8 @@ class DeleteGuessWhoCharacterTool extends AuditedTool
                 ->description('Numeric id of the character to delete permanently.')
                 ->min(1)
                 ->required(),
+
+            'confirm' => $this->confirmField($schema),
         ];
     }
 

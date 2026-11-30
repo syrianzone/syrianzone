@@ -8,7 +8,11 @@ use App\Mcp\Tools\Concerns\ValidatesToolInput;
 use App\Support\Agents\AgentAudit;
 use App\Support\Agents\AgentContext;
 use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Contracts\JsonSchema\JsonSchema;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\Request as HttpRequest;
+use Illuminate\JsonSchema\Types\Type;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
@@ -32,6 +36,9 @@ use Throwable;
  *     $permissions, which drives shouldRegister() so an unprivileged token is
  *     never offered the tool at all, and guards the call as a second line of
  *     defence if the listing is ever bypassed.
+ *
+ * A call to a tool the token is not offered never reaches handle(): the server
+ * refuses it first, and AdminServer records that refusal.
  */
 abstract class AuditedTool extends Tool
 {
@@ -67,6 +74,23 @@ abstract class AuditedTool extends Tool
     protected array $anyPermissions = [];
 
     /**
+     * For data only a superadmin may touch (the civic datasets): on top of
+     * the capabilities above, the token's owner must be a superadmin. The
+     * capability keeps the token a ceiling, since a superadmin's token would
+     * otherwise carry the role's whole reach whatever abilities it was minted
+     * with; the role keeps a capability granted to anyone else worthless.
+     */
+    protected bool $superadminOnly = false;
+
+    /**
+     * Set on a tool that deletes for good. The one convention for those: the
+     * input carries `confirm` (confirmField() in the schema), and anything
+     * but confirm=true is answered with deletionWarning() and deletes nothing,
+     * so one misread id is not enough to lose data.
+     */
+    protected bool $confirmsDeletion = false;
+
+    /**
      * Optional secondary gate for governorate-scoped tools. Return the city id
      * the arguments resolve to, or null when the tool is not city-scoped.
      */
@@ -84,7 +108,7 @@ abstract class AuditedTool extends Tool
         try {
             $this->authorize($context, $request);
 
-            $response = $this->run($request, $context);
+            $response = $this->unconfirmedDeletion($request) ?? $this->run($request, $context);
 
             // A tool that refuses in-domain (e.g. approving an already-approved
             // place) returns Response::error() rather than throwing, so the
@@ -115,6 +139,14 @@ abstract class AuditedTool extends Tool
             $this->audit($context, $http, $request, $started, AgentAudit::OUTCOME_ERROR, $e->getMessage());
 
             return Response::error($e->getMessage());
+        } catch (ModelNotFoundException $e) {
+            // A wrong id is the caller's mistake, not a fault: answer it as
+            // one, and keep it out of the error tracker.
+            $message = $this->describeMissing($e);
+
+            $this->audit($context, $http, $request, $started, AgentAudit::OUTCOME_ERROR, $message);
+
+            return Response::error($message);
         } catch (Throwable $e) {
             report($e);
 
@@ -138,16 +170,14 @@ abstract class AuditedTool extends Tool
      * the tool exists; that saves context and stops it spending turns
      * discovering a 403. RequiresApiToken guarantees a real token, so a null
      * context here means local/stdio use, where nothing is filtered.
+     *
+     * Final, like authorize(): a tool states what it needs in $permissions,
+     * $anyPermissions and $superadminOnly, so no subclass can swap the gate
+     * for a weaker one of its own.
      */
-    public function shouldRegister(?AgentContext $context = null): bool
+    final public function shouldRegister(?AgentContext $context = null): bool
     {
-        if ($this->anyPermissions !== []) {
-            $context ??= $this->resolveContext();
-
-            return $context === null || $context->canAny($this->anyPermissions);
-        }
-
-        if ($this->permissions === []) {
+        if ($this->anyPermissions === [] && $this->permissions === [] && ! $this->superadminOnly) {
             return true;
         }
 
@@ -157,11 +187,23 @@ abstract class AuditedTool extends Tool
             return true;
         }
 
-        return $context->canAll($this->permissions);
+        if ($this->superadminOnly && ! $this->ownerIsSuperAdmin($context)) {
+            return false;
+        }
+
+        return $this->anyPermissions !== []
+            ? $context->canAny($this->anyPermissions)
+            : $context->canAll($this->permissions);
     }
 
-    protected function authorize(AgentContext $context, Request $request): void
+    final protected function authorize(AgentContext $context, Request $request): void
     {
+        if ($this->superadminOnly && ! $this->ownerIsSuperAdmin($context)) {
+            throw new AuthorizationException(
+                'Permission denied: this tool requires an authenticated superadmin API token.'
+            );
+        }
+
         if ($this->anyPermissions !== []) {
             if (! $context->canAny($this->anyPermissions)) {
                 $context->authorizeAny($this->anyPermissions);
@@ -175,6 +217,50 @@ abstract class AuditedTool extends Tool
         if ($cityId !== null || $this->isCityScoped()) {
             $this->authorizeCity($context, $cityId);
         }
+    }
+
+    /**
+     * The `confirm` field of a tool that sets $confirmsDeletion.
+     */
+    protected function confirmField(JsonSchema $schema): Type
+    {
+        return $schema->boolean()
+            ->description('Must be true: this delete is permanent and cannot be undone. Any other value is answered with what would be deleted, and deletes nothing.')
+            ->required();
+    }
+
+    /**
+     * What an unconfirmed call is told. Override to say what else goes with
+     * the record, such as how many children a category takes with it.
+     *
+     * @param  array<string, mixed>  $input  The validated input, without `confirm`.
+     */
+    protected function deletionWarning(array $input): string
+    {
+        return 'Refusing to delete: nothing was deleted. This delete is permanent and cannot be undone. '
+            .'Verify the id with the matching list or get tool, then call again with confirm=true.';
+    }
+
+    protected function sharedRules(): array
+    {
+        return $this->confirmsDeletion ? ['confirm' => ['required', 'boolean']] : [];
+    }
+
+    private function unconfirmedDeletion(Request $request): ?Response
+    {
+        if (! $this->confirmsDeletion || in_array($request->get('confirm'), [true, 1, '1'], true)) {
+            return null;
+        }
+
+        return Response::error($this->deletionWarning($this->validatedWithout($request, 'confirm')));
+    }
+
+    private function ownerIsSuperAdmin(AgentContext $context): bool
+    {
+        return $context->user !== null
+            && $context->token !== null
+            && $context->user->isSuperAdmin()
+            && ! $context->user->is_banned;
     }
 
     private function resolveContext(): ?AgentContext
@@ -255,6 +341,18 @@ abstract class AuditedTool extends Tool
     protected function auditArguments(Request $request): array
     {
         return $request->all();
+    }
+
+    private function describeMissing(ModelNotFoundException $e): string
+    {
+        $model = $e->getModel();
+        $ids = implode(', ', array_map(strval(...), $e->getIds()));
+
+        return sprintf(
+            'Not found: no %s exists with %s. Re-read the matching list tool for valid ids.',
+            $model === null ? 'record' : Str::of(class_basename($model))->snake(' ')->toString(),
+            $ids === '' ? 'that id' : 'id '.$ids,
+        );
     }
 
     private function describeValidation(ValidationException $e): string

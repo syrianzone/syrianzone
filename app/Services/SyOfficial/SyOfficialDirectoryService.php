@@ -231,6 +231,18 @@ class SyOfficialDirectoryService
     }
 
     /**
+     * How many entities a category holds: what deleting it would take along.
+     *
+     * @throws DirectoryActionException<404> notFound
+     */
+    public function categoryEntityCount(string $id): int
+    {
+        $this->findCategory($id);
+
+        return OfficialEntity::where('category_id', $id)->count();
+    }
+
+    /**
      * Hard delete. The entities in this category go with it via the foreign
      * key's ON DELETE CASCADE, so report the count before calling.
      *

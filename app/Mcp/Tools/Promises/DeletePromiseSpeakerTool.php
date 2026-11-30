@@ -25,6 +25,8 @@ use Laravel\Mcp\Server\Tools\Annotations\IsDestructive;
 #[IsDestructive]
 class DeletePromiseSpeakerTool extends PromisesTool
 {
+    protected bool $confirmsDeletion = true;
+
     protected array $permissions = [PermissionCatalogue::PROMISES_SPEAKERS];
 
     public function schema(JsonSchema $schema): array
@@ -33,6 +35,8 @@ class DeletePromiseSpeakerTool extends PromisesTool
             'speaker_id' => $schema->string()
                 ->description('UUID of the person (the id in their `speaker:` ref).')
                 ->required(),
+
+            'confirm' => $this->confirmField($schema),
         ];
     }
 

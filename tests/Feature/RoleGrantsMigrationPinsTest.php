@@ -83,6 +83,9 @@ it('pins the migration catalogue to the capabilities that existed when it ran', 
         PermissionCatalogue::WILDLIFE_EDIT,
         PermissionCatalogue::WILDLIFE_PUBLISH,
         PermissionCatalogue::WILDLIFE_DELETE,
+        PermissionCatalogue::CIVIC_CROSSINGS,
+        PermissionCatalogue::CIVIC_SITES,
+        PermissionCatalogue::CIVIC_HOUSE,
     ];
 
     expect(roleGrantsMigrationCatalogue())

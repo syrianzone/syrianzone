@@ -28,6 +28,8 @@ class DeletePlaceTool extends PlacesTool
 {
     protected array $permissions = [PermissionCatalogue::PLACES_DELETE];
 
+    protected bool $confirmsDeletion = true;
+
     public function schema(JsonSchema $schema): array
     {
         return [
@@ -35,9 +37,7 @@ class DeletePlaceTool extends PlacesTool
                 ->description('Id of the place to delete permanently.')
                 ->required(),
 
-            'confirm' => $schema->boolean()
-                ->description('Must be true. Guards against an agent deleting a place on a misread id — this operation cannot be undone.')
-                ->required(),
+            'confirm' => $this->confirmField($schema),
         ];
     }
 
@@ -46,15 +46,14 @@ class DeletePlaceTool extends PlacesTool
         return app(PlaceRules::class)->deletion();
     }
 
+    protected function deletionWarning(array $input): string
+    {
+        return 'Refusing to delete: pass confirm=true once you have verified the place id with get-place. Deletion is permanent.';
+    }
+
     protected function run(Request $request, AgentContext $context): Response|ResponseFactory
     {
         $validated = $this->validated($request);
-
-        if (! $validated['confirm']) {
-            return Response::error(
-                'Refusing to delete: pass confirm=true once you have verified the place id with get-place. Deletion is permanent.'
-            );
-        }
 
         $actor = Actor::fromAgent($context);
 

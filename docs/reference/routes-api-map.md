@@ -686,7 +686,6 @@ Request and response shapes live in [api.md](api.md) and the generated [openapi.
 | GET | `/admin` | `admin.index` | AdminOverviewController@index | `auth` |
 | GET\|POST\|PUT\|PATCH\|DELETE\|OPTIONS | `/admin/polls/create` |  | RedirectController | `auth:web,sanctum` |
 | GET\|POST\|PUT\|PATCH\|DELETE\|OPTIONS | `/admin/polls/{id}/edit` |  | RedirectController | `auth:web,sanctum` |
-| POST | `/admin/promises/{promise}/reschedule` | `admin.promises.reschedule` | PromisesAdminController@reschedule | `auth:web,sanctum`, `promises_admin`, `promises_admin:promises.rule` |
 
 ## MCP: /mcp
 

@@ -99,7 +99,7 @@ it('refuses the MCP tools without their capability', function () {
     agentToken($owner, ['govapps.edit', 'syofficial.edit']);
 
     expect(toolText(callTool(ToggleGovAppTool::class, ['id' => $app->id, 'is_active' => false])))->toContain('Permission denied')
-        ->and(toolText(callTool(DeleteSyOfficialEntityTool::class, ['id' => $entity->id])))->toContain('Permission denied')
+        ->and(toolText(callTool(DeleteSyOfficialEntityTool::class, ['id' => $entity->id, 'confirm' => true])))->toContain('Permission denied')
         ->and($app->fresh()->is_active)->toBeTrue()
         ->and(OfficialEntity::find($entity->id))->not->toBeNull();
 });

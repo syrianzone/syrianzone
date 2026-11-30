@@ -327,7 +327,7 @@ final class WildlifeRules
         return [
             'state' => 'sometimes|in:draft,published,hidden',
             'has_draft' => 'sometimes|boolean',
-            'group' => 'sometimes|string',
+            'group' => 'sometimes|string|in:'.implode(',', self::GROUPS),
             'query' => 'sometimes|string|max:100',
         ];
     }

@@ -64,13 +64,52 @@ it('records a Bearer write with its token and route parameters', function () {
         ->and($event->route_parameters)->toBe(['id' => (string) $id]);
 });
 
-it('records nothing for reads, refusals and failed writes', function () {
+it('records nothing for reads, invalid writes and failed writes', function () {
     $this->actingAs($this->admin)->getJson('/api/v1/admin/crossings')->assertOk();
     $this->actingAs($this->admin)->postJson('/api/v1/admin/crossings', [])->assertUnprocessable();
-    $this->actingAs(User::factory()->create())->postJson('/api/v1/admin/crossings', ['name_ar' => 'x'])->assertForbidden();
     $this->actingAs($this->admin)->deleteJson('/api/v1/admin/crossings/999999')->assertNotFound();
+    $this->actingAs(User::factory()->create())->getJson('/api/v1/admin/crossings')->assertForbidden();
 
     expect(AdminAuditEvent::count())->toBe(0);
+});
+
+it('records a write refused as forbidden, without its input', function () {
+    $staff = User::factory()->create();
+
+    $this->actingAs($staff)
+        ->postJson('/api/v1/admin/crossings', ['name_ar' => 'معبر', 'name_en' => 'Nasib'])
+        ->assertForbidden();
+
+    $event = AdminAuditEvent::sole();
+
+    expect($event->user_id)->toBe($staff->id)
+        ->and($event->status)->toBe(403)
+        ->and($event->action)->toBe('api.v1.admin.crossings.store')
+        ->and($event->method)->toBe('POST')
+        ->and($event->path)->toBe('/api/v1/admin/crossings')
+        ->and($event->input)->toBeNull();
+});
+
+it('records a write a module capability guard refuses', function () {
+    $staff = capabilityUser('places.review');
+
+    $this->actingAs($staff)->deleteJson('/api/v1/admin/places/1')->assertForbidden();
+
+    expect(AdminAuditEvent::sole())
+        ->status->toBe(403)
+        ->method->toBe('DELETE')
+        ->user_id->toBe($staff->id);
+});
+
+it('never fails a refused request when the audit row cannot be written', function () {
+    Schema::drop('admin_audit_events');
+    Log::spy();
+
+    $this->actingAs(User::factory()->create())
+        ->postJson('/api/v1/admin/crossings', ['name_ar' => 'معبر'])
+        ->assertForbidden();
+
+    Log::shouldHaveReceived('warning')->withArgs(fn ($message) => $message === 'admin.audit.write_failed')->once();
 });
 
 it('never fails the request when the audit row cannot be written', function () {
@@ -99,12 +138,20 @@ describe('input', function () {
             'name' => 'kept',
             'password' => 'hunter2',
             'nested' => ['Token' => 'sz_secret', 'note' => 'kept'],
+            'access_token' => 'ya29.secret',
+            'new_password' => 'hunter3',
+            'clientSecret' => 'shh',
+            'headers' => ['X-Api-Key' => 'k', 'Authorization' => 'Bearer t'],
         ])->assertCreated();
 
         expect(AdminAuditEvent::sole()->input)->toBe([
             'name' => 'kept',
             'password' => '[redacted]',
             'nested' => ['Token' => '[redacted]', 'note' => 'kept'],
+            'access_token' => '[redacted]',
+            'new_password' => '[redacted]',
+            'clientSecret' => '[redacted]',
+            'headers' => ['X-Api-Key' => '[redacted]', 'Authorization' => '[redacted]'],
         ]);
     });
 

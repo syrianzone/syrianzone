@@ -26,6 +26,8 @@ use Laravel\Mcp\Server\Tools\Annotations\IsDestructive;
 #[IsDestructive]
 class DeleteHouseMemberTool extends HouseTool
 {
+    protected bool $confirmsDeletion = true;
+
     public function schema(JsonSchema $schema): array
     {
         return [
@@ -33,6 +35,8 @@ class DeleteHouseMemberTool extends HouseTool
                 ->description('Numeric id of the house member to delete permanently.')
                 ->min(1)
                 ->required(),
+
+            'confirm' => $this->confirmField($schema),
         ];
     }
 

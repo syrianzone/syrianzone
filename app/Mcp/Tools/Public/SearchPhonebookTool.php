@@ -3,7 +3,6 @@
 namespace App\Mcp\Tools\Public;
 
 use App\Services\Phonebook\PhonebookCache;
-use App\Support\ArabicSearch;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\Validation\ValidationException;
 use Laravel\Mcp\Request;
@@ -55,36 +54,12 @@ class SearchPhonebookTool extends Tool
             return Response::error(implode(' ', collect($e->errors())->flatten()->all()));
         }
 
-        $categories = PhonebookCache::categories();
-        $entries = PhonebookCache::entries();
-
         $categoryId = trim((string) ($validated['category_id'] ?? ''));
         $query = trim((string) ($validated['q'] ?? ''));
         $limit = (int) ($validated['limit'] ?? 50);
 
-        $filtered = $entries;
-
-        if ($categoryId !== '') {
-            $filtered = array_values(array_filter(
-                $filtered,
-                fn (array $item): bool => (string) ($item['category_id'] ?? '') === $categoryId,
-            ));
-        }
-
-        $folded = ArabicSearch::fold($query);
-        if ($folded !== '') {
-            $filtered = array_values(array_filter($filtered, function (array $item) use ($folded): bool {
-                $haystack = ArabicSearch::fold(implode(' ', [
-                    (string) ($item['name_ar'] ?? ''),
-                    (string) ($item['name_en'] ?? ''),
-                    (string) ($item['number'] ?? ''),
-                    (string) ($item['category_ar'] ?? ''),
-                    (string) ($item['category_en'] ?? ''),
-                ]));
-
-                return str_contains($haystack, $folded);
-            }));
-        }
+        $categories = PhonebookCache::categories();
+        $filtered = PhonebookCache::search($categoryId, $query);
 
         $total = count($filtered);
         $sliced = array_slice($filtered, 0, $limit);

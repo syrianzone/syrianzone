@@ -4,6 +4,7 @@ namespace App\Services\Phonebook;
 
 use App\Models\PhonebookCategory;
 use App\Models\PhonebookEntry;
+use App\Support\ArabicSearch;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Cache;
 
@@ -18,7 +19,7 @@ final class PhonebookCache
 {
     public const CATEGORIES_KEY = 'phonebook:db_categories_v1';
 
-    public const ENTRIES_KEY = 'phonebook:db_entries_v1';
+    public const ENTRIES_KEY = 'phonebook:db_entries_v2';
 
     /**
      * @return Collection<int, PhonebookCategory>
@@ -33,30 +34,81 @@ final class PhonebookCache
     }
 
     /**
-     * @return list<array<string, mixed>>
+     * @return list<array{id: string, category_id: string, category_ar: string, category_en: string, name_ar: string, name_en: string, number: string, is_whatsapp: bool, source_url: string}>
      */
     public static function entries(): array
     {
         return Cache::remember(self::ENTRIES_KEY, 600, function () {
-            return PhonebookEntry::with('category')
+            $entries = PhonebookEntry::with('category')
                 ->where('is_active', true)
                 ->whereHas('category', fn ($q) => $q->where('is_active', true))
                 ->orderBy('order_column')
-                ->get()
-                ->map(fn (PhonebookEntry $item) => [
-                    'id' => $item->id,
-                    'category_id' => $item->category_id,
-                    'category_ar' => $item->category?->label_ar ?? '',
-                    'category_en' => $item->category?->label_en ?? '',
-                    'name_ar' => $item->name_ar,
-                    'name_en' => $item->name_en ?? '',
-                    'number' => $item->number,
+                ->get();
+
+            $items = [];
+            foreach ($entries as $item) {
+                $items[] = [
+                    'id' => (string) $item->id,
+                    'category_id' => (string) $item->category_id,
+                    'category_ar' => (string) ($item->category?->label_ar ?? ''),
+                    'category_en' => (string) ($item->category?->label_en ?? ''),
+                    'name_ar' => (string) $item->name_ar,
+                    'name_en' => (string) ($item->name_en ?? ''),
+                    'number' => (string) $item->number,
                     'is_whatsapp' => (bool) $item->is_whatsapp,
-                    'source_url' => $item->source_url ?? '',
-                ])
-                ->values()
-                ->all();
+                    'source_url' => (string) ($item->source_url ?? ''),
+                ];
+            }
+
+            return $items;
         });
+    }
+
+    /**
+     * The active entries in one category (blank for all) that match a query
+     * across both names, the number and the category labels, folding Arabic
+     * spelling variants. A blank query matches every entry.
+     *
+     * @return list<array{id: string, category_id: string, category_ar: string, category_en: string, name_ar: string, name_en: string, number: string, is_whatsapp: bool, source_url: string}>
+     */
+    public static function search(string $categoryId, string $query): array
+    {
+        $folded = ArabicSearch::fold($query);
+        $matches = [];
+        foreach (self::entries() as $item) {
+            if ($categoryId !== '' && $item['category_id'] !== $categoryId) {
+                continue;
+            }
+            if ($folded !== '' && ! str_contains(ArabicSearch::fold(implode(' ', [
+                $item['name_ar'], $item['name_en'], $item['number'], $item['category_ar'], $item['category_en'],
+            ])), $folded)) {
+                continue;
+            }
+            $matches[] = $item;
+        }
+
+        return $matches;
+    }
+
+    /**
+     * The active categories as the public API presents them.
+     *
+     * @return list<array{id: string, label_ar: string, label_en: string, icon: ?string, order_column: int}>
+     */
+    public static function publicCategories(): array
+    {
+        $out = [];
+        foreach (self::categories() as $cat) {
+            $out[] = [
+                'id' => (string) $cat->id,
+                'label_ar' => (string) $cat->label_ar,
+                'label_en' => (string) $cat->label_en,
+                'icon' => $cat->icon,
+                'order_column' => (int) $cat->order_column,
+            ];
+        }
+
+        return $out;
     }
 
     public static function forget(): void

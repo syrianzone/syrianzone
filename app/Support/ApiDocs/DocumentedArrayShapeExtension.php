@@ -37,12 +37,20 @@ final class DocumentedArrayShapeExtension implements MethodReturnTypeExtension
 
     public function getMethodReturnType(MethodCallEvent $event): ?Type
     {
-        $node = $this->documentedShape($event->methodDefiningClassName ?? $event->getInstance()->name, $event->getName());
+        return self::documentedType($event->methodDefiningClassName ?? $event->getInstance()->name, $event->getName());
+    }
+
+    /**
+     * The method's documented return type, when it is a complete shape.
+     */
+    public static function documentedType(string $class, string $method): ?Type
+    {
+        $node = self::documentedShape($class, $method);
 
         return $node === null ? null : PhpDocTypeHelper::toType($node);
     }
 
-    private function documentedShape(string $class, string $method): ?TypeNode
+    private static function documentedShape(string $class, string $method): ?TypeNode
     {
         try {
             $docComment = (new ReflectionMethod($class, $method))->getDocComment();

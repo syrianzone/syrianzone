@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Calendar, ExternalLink } from 'lucide-react';
 import { formatGregorianSyrianShort } from '@/Lib/syrian-date';
-import { api, API_ROOT } from '@/Lib/api';
+import { api, API_V1, dataOf, type ApiEnvelope } from '@/Lib/api';
 import { governorateNameForF3aliaProvince } from '@/Domain/geography/governorates';
 
 /** Upstream event links reach an href: only http(s) passes, else the platform. */
@@ -50,10 +50,10 @@ export default function F3aliaEvents({ governorate }: F3aliaEventsProps) {
         const ctrl = new AbortController();
         void (async () => {
             try {
-                const payload = await api.get<EventsPayload>(`${API_ROOT}/events/today`, {
+                const payload = dataOf(await api.get<ApiEnvelope<EventsPayload>>(`${API_V1}/events/today`, {
                     params: { governorate, scope: 'upcoming' },
                     signal: ctrl.signal,
-                });
+                }));
                 if (ctrl.signal.aborted) return;
                 setEvent(payload.events?.[0] ?? null);
             } catch {

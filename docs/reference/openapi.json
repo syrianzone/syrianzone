@@ -34,20 +34,48 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "anyOf": [
-                                        {
-                                            "type": "object",
-                                            "properties": {
-                                                "items": {
-                                                    "type": "array",
-                                                    "items": {}
-                                                }
-                                            },
-                                            "required": [
-                                                "items"
-                                            ]
-                                        },
-                                        {}
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "string"
+                                                    },
+                                                    "title": {
+                                                        "type": "string"
+                                                    },
+                                                    "url": {
+                                                        "type": "string"
+                                                    },
+                                                    "tags": {
+                                                        "type": "array",
+                                                        "items": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "answer_count": {
+                                                        "type": "integer"
+                                                    },
+                                                    "created_at": {
+                                                        "type": "integer"
+                                                    }
+                                                },
+                                                "required": [
+                                                    "id",
+                                                    "title",
+                                                    "url",
+                                                    "tags",
+                                                    "answer_count",
+                                                    "created_at"
+                                                ]
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
                                     ]
                                 }
                             }
@@ -10719,8 +10747,9 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "anyOf": [
-                                        {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
                                             "type": "object",
                                             "properties": {
                                                 "governorate": {
@@ -10731,7 +10760,81 @@
                                                 },
                                                 "events": {
                                                     "type": "array",
-                                                    "items": {}
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "string"
+                                                            },
+                                                            "name": {
+                                                                "type": "string"
+                                                            },
+                                                            "description": {
+                                                                "type": "string"
+                                                            },
+                                                            "url": {
+                                                                "type": "string"
+                                                            },
+                                                            "address": {
+                                                                "type": "string"
+                                                            },
+                                                            "is_online": {
+                                                                "type": "boolean"
+                                                            },
+                                                            "is_free": {
+                                                                "type": "boolean"
+                                                            },
+                                                            "ticket_price": {
+                                                                "type": [
+                                                                    "number",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "event_date": {
+                                                                "type": "string"
+                                                            },
+                                                            "event_time": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "province": {
+                                                                "type": "string"
+                                                            },
+                                                            "provinceName": {
+                                                                "type": "string"
+                                                            },
+                                                            "category": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "organizer": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "name",
+                                                            "description",
+                                                            "url",
+                                                            "address",
+                                                            "is_online",
+                                                            "is_free",
+                                                            "ticket_price",
+                                                            "event_date",
+                                                            "event_time",
+                                                            "province",
+                                                            "provinceName",
+                                                            "category",
+                                                            "organizer"
+                                                        ]
+                                                    }
                                                 }
                                             },
                                             "required": [
@@ -10739,8 +10842,10 @@
                                                 "is_fallback",
                                                 "events"
                                             ]
-                                        },
-                                        {}
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
                                     ]
                                 }
                             }
@@ -11078,7 +11183,13 @@
                         "in": "query",
                         "required": true,
                         "schema": {
-                            "type": "string"
+                            "type": "string",
+                            "enum": [
+                                "jard",
+                                "sana",
+                                "halab-today",
+                                "syrian-observer"
+                            ]
                         }
                     }
                 ],
@@ -11088,12 +11199,10 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "anyOf": [
-                                        {
-                                            "type": [
-                                                "object",
-                                                "null"
-                                            ],
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
                                             "properties": {
                                                 "source": {
                                                     "type": "string"
@@ -11104,10 +11213,7 @@
                                                 "items": {
                                                     "type": "array",
                                                     "items": {
-                                                        "type": [
-                                                            "object",
-                                                            "null"
-                                                        ],
+                                                        "type": "object",
                                                         "properties": {
                                                             "title": {
                                                                 "type": "string"
@@ -11138,8 +11244,10 @@
                                                 "title",
                                                 "items"
                                             ]
-                                        },
-                                        {}
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
                                     ]
                                 }
                             }
@@ -44832,85 +44940,80 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "anyOf": [
-                                        {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
                                             "type": "object",
                                             "properties": {
-                                                "recipe": {
+                                                "id": {
                                                     "type": [
-                                                        "object",
+                                                        "integer",
                                                         "null"
-                                                    ],
-                                                    "properties": {
-                                                        "id": {},
-                                                        "name": {},
-                                                        "url": {
-                                                            "type": "string",
-                                                            "description": "verified against the live app: /recipes/{slug} renders Recipes/Show and\nself-references as the canonical url, an unknown slug 404s"
-                                                        },
-                                                        "image_url": {
-                                                            "type": [
-                                                                "string",
-                                                                "null"
-                                                            ]
-                                                        },
-                                                        "city": {
-                                                            "type": "null"
-                                                        },
-                                                        "time_needed": {
-                                                            "type": "array",
-                                                            "items": {
-                                                                "type": "object",
-                                                                "properties": {
-                                                                    "label": {
-                                                                        "type": "string"
-                                                                    },
-                                                                    "value": {
-                                                                        "type": "string"
-                                                                    }
-                                                                },
-                                                                "required": [
-                                                                    "label",
-                                                                    "value"
-                                                                ]
-                                                            }
-                                                        },
-                                                        "difficulty": {},
-                                                        "tags": {
-                                                            "type": "array",
-                                                            "items": {
-                                                                "type": [
-                                                                    "string",
-                                                                    "null"
-                                                                ]
-                                                            }
-                                                        }
-                                                    },
-                                                    "required": [
-                                                        "id",
-                                                        "name",
-                                                        "url",
-                                                        "image_url",
-                                                        "city",
-                                                        "time_needed",
-                                                        "difficulty",
-                                                        "tags"
                                                     ]
+                                                },
+                                                "name": {
+                                                    "type": "string"
+                                                },
+                                                "url": {
+                                                    "type": "string"
+                                                },
+                                                "image_url": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "city": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "time_needed": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "label": {
+                                                                "type": "string"
+                                                            },
+                                                            "value": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "label",
+                                                            "value"
+                                                        ]
+                                                    }
+                                                },
+                                                "difficulty": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "tags": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "string"
+                                                    }
                                                 }
                                             },
                                             "required": [
-                                                "recipe"
-                                            ]
-                                        },
-                                        {
-                                            "type": "object",
-                                            "properties": {
-                                                "recipe": {}
-                                            },
-                                            "required": [
-                                                "recipe"
+                                                "id",
+                                                "name",
+                                                "url",
+                                                "image_url",
+                                                "city",
+                                                "time_needed",
+                                                "difficulty",
+                                                "tags"
                                             ]
                                         }
+                                    },
+                                    "required": [
+                                        "data"
                                     ]
                                 }
                             }

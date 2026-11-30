@@ -50,8 +50,11 @@ const OFFLINE_API_PATHS = [
     '/api/weather',
     '/api/v1/weather',
     '/api/events/today',
+    '/api/v1/events/today',
     '/api/recipe-of-the-day',
+    '/api/v1/recipes/today',
     '/api/feed',
+    '/api/v1/feed',
     // what the web client actually requests (Board/_lib/sources.ts,
     // Transit/admin + Components/GlobalSearch), not only the canonical mounts
     '/api/v1/cities',

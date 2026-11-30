@@ -1,6 +1,1 @@
-{
-    "GET /v1/answers": 1,
-    "GET /v1/events/today": 1,
-    "GET /v1/feed": 1,
-    "GET /v1/recipes/today": 1
-}
+[]

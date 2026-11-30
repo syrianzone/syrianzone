@@ -1829,7 +1829,16 @@
         "consular"
       ],
       "description_ar": "تنشر وزارة الخارجية والمغتربين عنوان القنصلية وبريدها في قائمة البعثات.",
-      "channels": [],
+      "channels": [
+        {
+          "platform": "twitter",
+          "url": "https://x.com/sycgggaziantep"
+        },
+        {
+          "platform": "facebook",
+          "url": "https://www.facebook.com/SyCGGaziantep"
+        }
+      ],
       "internal_path": null,
       "sensitive": false,
       "source_url": "https://mofaex.gov.sy/diplomatic-missions",

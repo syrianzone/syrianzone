@@ -104,7 +104,6 @@ documents violations by every party; its card describes it neutrally.
 | `ecsc.gov.sy` / `anjez.gov.sy` (Citizen Service Centre, «معاملاتي» / «أنجز») | Does not open from outside Syria (confirmed by review); `anjez.gov.sy` is only a frame around `ecsc.gov.sy`. Not useful to readers abroad, so not listed. |
 | `gabc.gov.sy` (Ports and Customs Authority) | Some news items look like placeholders (one is titled «فرصة استثمارية لانشاء منتجع سياحي2»). Removed by review decision. |
 | `sytpra.gov.sy` (telecom regulator) | Licensing information only; no page for travellers or phone registration was found. |
-| Gaziantep consulate channels | The ministry lists the X handle `sycgggaziantep` (three g's, possibly a typo) and a Facebook *post* link, not a page. Listed without channels. |
 | Beirut embassy Telegram | The ministry lists `t.me/saemBot`, a bot, not a channel. Not listed (decision); the embassy keeps its Facebook page. |
 | `france-visas.gouv.fr` family page | Answered 503 on the day. |
 | `informationsverige.se` | Useful Arabic information site, but the publisher is not stated on the page. |
@@ -122,6 +121,7 @@ documents violations by every party; its card describes it neutrally.
   never copy amounts.
 - **Central Bank** (`cb.gov.sy`): the page source contains a hidden template line «نسخة تجريبية للعرض — هذا ليس الموقع الحكومي الرسمي»; the visible banner reads «موقع حكومي رسمي تابع لحكومة الجمهورية العربية السورية». Listed; re-check the banner on the next review.
 - **Interior Ministry apps on Google Play** («الشؤون المدنية», «صوتك وصل»): published under the developer account "MOFA SY", the same account as the foreign ministry's app. The package names belong to the ministry (`civilaffairs.moi.gov.sy.mica`, `sy.moi.sw_app`).
+- **Gaziantep consulate accounts**: the X handle `sycgggaziantep` (as the ministry lists it, three g's) and the Facebook page `SyCGGaziantep` were confirmed by review; the ministry's own Facebook entry is a post link, so the page URL is used instead.
 - **Social links.** Facebook and Instagram pages cannot be opened without an
   account; their URLs are exactly as the ministry lists them.
 - **Pages that refuse automated requests** (UNHCR help sites, SNHR, InfoMigrants,

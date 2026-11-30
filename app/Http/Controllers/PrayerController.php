@@ -419,7 +419,11 @@ class PrayerController extends Controller
       return response()->json(['message' => 'تعذر تحميل المواقيت'], 502);
     }
 
-    return Envelope::make($payload)->header('Cache-Control', 'public, max-age=300');
+    // The timings are for one Damascus day. No HTTP cache may keep them past
+    // midnight, or a client that reloads at midnight gets yesterday's times.
+    $maxAge = min(300, $today->copy()->endOfDay()->timestamp - $today->timestamp + 1);
+
+    return Envelope::make($payload)->header('Cache-Control', "public, max-age={$maxAge}");
   }
 
   /**

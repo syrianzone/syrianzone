@@ -19,10 +19,12 @@ This document is the single canonical reference for all JSON API endpoints in **
   ```
 - On a development machine, `/docs/api` serves a browsable reference of the same spec. The deployed images (production and staging) install without dev dependencies, so they have no docs routes; production also refuses to register them as a second guard.
 - `resources/js/types/api.generated.ts` holds TypeScript types generated from the spec (`npm run api:types`, never edited by hand). The gate runs `npm run api:types:check`, which fails when the file does not match the spec. Frontend code reads a response type as `paths['/v1/places']['get']['responses'][200]['content']['application/json']`. `Domain/<module>/api.ts` switches to these types module by module.
-- The spec describes request parameters and validation precisely. Response bodies come from what Scramble can infer, with three project rules on top (`app/Support/ApiDocs/`):
-  - `Envelope::make()` is documented as `{data, included?, meta?}`, with `data` typed from its first argument. The deprecated `legacy` keys are left out.
-  - A service method that states its exact array shape (`@return array{...}` or `list<array{...}>`) is documented with that shape, not with Scramble's guess.
-  - Where a controller builds its response in a way inference can't follow, a `@response array{...}` tag on the controller method states the shape.
+- The spec describes request parameters and validation precisely. Response bodies come from what Scramble can infer, with these project rules on top (`app/Support/ApiDocs/`):
+  - `Envelope::make()` is documented as `{data, included?, meta?}`, with `data` typed from its first argument.
+  - A service or model method that states its exact array shape (`@return array{...}` or `list<array{...}>`) is documented with that shape, not with Scramble's guess. This holds for instance and static calls alike.
+  - A value that is open by design (a board widget's own settings, a GeoJSON feature's `properties`) is written as `\App\Support\ApiDocs\FreeFormJson` inside such a shape. It is documented as an object of any keys, marked `x-free-form: true`. Use it only where the keys really belong to the value's author.
+  - Where a controller builds its response in a way inference can't follow, a `@response array{...}` tag on the controller method states the shape. Prefer typing at the source: a `@response` tag replaces the inferred error responses.
+- **Every public response is typed.** `tests/Feature/Tooling/ApiLayeringRatchetTest.php` fails the gate when a public (non-admin) success response documents any untyped part. The only open parts it accepts are the marked free-form objects above.
 - **Documented shapes are tested.** `tests/Feature/Tooling/ApiContractTest.php` calls each enveloped public endpoint with realistic data and validates the real body against the schema the spec documents (`tests/Support/Contract.php`). A module's endpoints join that test in the PR that moves them to the envelope. When it fails, fix the code or its annotation so inference is right, then regenerate the spec; never hand-edit the spec.
 
 ### Required Headers

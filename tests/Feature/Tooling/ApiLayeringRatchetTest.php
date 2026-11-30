@@ -303,9 +303,6 @@ it('documents a type for every public response', function () {
         }
     }
 
-    assertRatchet(
-        'untyped-public-responses.json',
-        $current,
-        'A public response must document its shape: the public docs are generated from the contract (type it, or give the controller a @response)',
-    );
+    // Every public response is typed: no ratchet, no exceptions.
+    expect(array_keys($current))->toBe([], 'A public response must document its shape: the public docs are generated from the contract. Type it at the source (an exact @return shape on the service), or mark a value that is open by design with App\\Support\\ApiDocs\\FreeFormJson');
 });

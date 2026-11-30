@@ -1,5 +1,6 @@
 <?php
 
+use App\Mcp\Tools\Abroad\CreateAbroadCountryTool;
 use App\Mcp\Tools\Abroad\CreateAbroadResourceTool;
 use App\Mcp\Tools\Abroad\ListAbroadResourcesAdminTool;
 use App\Mcp\Tools\Abroad\ToggleAbroadResourceTool;
@@ -179,4 +180,85 @@ it('lists, creates, updates, and toggles abroad resources via admin MCP tools', 
 
     expect($toggled['is_active'])->toBeFalse()
         ->and(AbroadResource::where('slug', 'de-bamf-portal')->value('is_active'))->toBeFalse();
+});
+
+it('creates abroad countries via HTTP and MCP, rejects duplicates, and flushes cache', function () {
+    $plainUser = User::factory()->create(['role' => 'user', 'permissions' => []]);
+    $creator = User::factory()->create(['role' => 'user', 'permissions' => ['abroad.create']]);
+
+    $this->actingAs($plainUser)
+        ->postJson('/api/v1/admin/abroad/countries', [
+            'slug' => 'saudi-arabia',
+            'iso2' => 'sa',
+            'name_ar' => 'السعودية',
+            'name_en' => 'Saudi Arabia',
+        ])
+        ->assertForbidden();
+
+    $createdRes = $this->actingAs($creator)
+        ->postJson('/api/v1/admin/abroad/countries', [
+            'slug' => 'saudi-arabia',
+            'iso2' => 'sa',
+            'name_ar' => 'السعودية',
+            'name_en' => 'Saudi Arabia',
+        ])
+        ->assertCreated()
+        ->assertJsonPath('data.slug', 'saudi-arabia')
+        ->assertJsonPath('data.iso2', 'SA')
+        ->assertJsonPath('data.is_active', true);
+    assertMatchesContract($createdRes, 'POST', '/v1/admin/abroad/countries');
+
+    // Duplicate slug or ISO2 and reserved "global" are rejected
+    $this->actingAs($creator)
+        ->postJson('/api/v1/admin/abroad/countries', [
+            'slug' => 'saudi-arabia',
+            'iso2' => 'JO',
+            'name_ar' => 'مكرر',
+            'name_en' => 'Duplicate',
+        ])
+        ->assertUnprocessable();
+
+    $this->actingAs($creator)
+        ->postJson('/api/v1/admin/abroad/countries', [
+            'slug' => 'global',
+            'iso2' => 'GL',
+            'name_ar' => 'عالمي',
+            'name_en' => 'Global',
+        ])
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors(['slug']);
+
+    expect(app(AbroadDirectory::class)->country('saudi-arabia'))->not->toBeNull();
+
+    // MCP create-abroad-country + create-abroad-resource under the new country
+    agentToken(
+        capabilityUser(['abroad.create']),
+        ['abroad.create'],
+    );
+
+    $mcpCountry = toolPayload(callTool(CreateAbroadCountryTool::class, [
+        'slug' => 'jordan',
+        'iso2' => 'jo',
+        'name_ar' => 'الأردن',
+        'name_en' => 'Jordan',
+    ]));
+
+    expect($mcpCountry['created'])->toBeTrue()
+        ->and($mcpCountry['country']['slug'])->toBe('jordan')
+        ->and($mcpCountry['country']['iso2'])->toBe('JO');
+
+    $mcpResource = toolPayload(callTool(CreateAbroadResourceTool::class, [
+        'country' => 'jordan',
+        'kind' => 'host_gov',
+        'name_ar' => 'بوابة الحكومة الإلكترونية الأردنية',
+        'url' => 'https://portal.jordan.gov.jo',
+        'languages' => ['ar', 'en'],
+        'topics' => ['general'],
+        'description_ar' => 'البوابة الرسمية للخدمات الحكومية الإلكترونية في المملكة الأردنية الهاشمية.',
+        'verified_at' => '2026-12-01',
+        'verified_via' => 'browser',
+    ]));
+
+    expect($mcpResource['created'])->toBeTrue()
+        ->and($mcpResource['resource']['country'])->toBe('jordan');
 });

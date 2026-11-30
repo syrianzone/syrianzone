@@ -536,6 +536,9 @@ Route::prefix('v1/admin')
         });
 
         Route::prefix('abroad')->middleware('abroad_admin')->where(['slug' => '[a-z0-9-]+'])->group(function () {
+            Route::post('/countries', [AbroadAdminController::class, 'storeCountry'])
+                ->middleware('abroad_admin:abroad.create')
+                ->name('api.v1.admin.abroad.countries.store');
             Route::post('/resources', [AbroadAdminController::class, 'storeResource'])
                 ->middleware('abroad_admin:abroad.create')
                 ->name('api.v1.admin.abroad.resources.store');

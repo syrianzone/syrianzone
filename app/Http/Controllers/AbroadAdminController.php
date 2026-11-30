@@ -33,6 +33,15 @@ class AbroadAdminController extends Controller
         ]);
     }
 
+    public function storeCountry(Request $request): JsonResponse
+    {
+        $validated = $request->validate(AbroadRules::storeCountry());
+
+        $country = $this->service->createCountry(Actor::fromRequest($request), $validated);
+
+        return $this->done('تم إضافة البلد بنجاح', $this->presenter->country($country), 201);
+    }
+
     public function storeResource(Request $request): JsonResponse
     {
         $validated = $request->validate(AbroadRules::storeResource());

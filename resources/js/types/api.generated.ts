@@ -5380,7 +5380,16 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody?: {
+            content: {
+                "application/json": {
+                    /** Format: date-time */
+                    term_ended_at?: string | null;
+                    archive_reason?: string | null;
+                    successor_id?: string | null;
+                };
+            };
+        };
         responses: {
             200: {
                 headers: {
@@ -12669,6 +12678,7 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": {
+                    /** @description A numeric category id, or `random` for a mixed game. */
                     category_id?: string | null;
                     player_session: string;
                 };
@@ -13114,7 +13124,16 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody: {
+            content: {
+                "application/json": {
+                    name_ar: string;
+                    name_en: string;
+                    slug: string;
+                    is_active?: boolean;
+                };
+            };
+        };
         responses: {
             200: {
                 headers: {
@@ -17324,7 +17343,16 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody?: {
+            content: {
+                "application/json": {
+                    title?: string;
+                    slug?: string;
+                    timezone?: string | null;
+                    is_active?: boolean;
+                };
+            };
+        };
         responses: {
             200: {
                 headers: {

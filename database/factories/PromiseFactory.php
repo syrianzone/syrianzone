@@ -4,6 +4,7 @@ namespace Database\Factories;
 
 use App\Models\Promise;
 use App\Models\PromiseSpeaker;
+use App\Support\Facts;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 class PromiseFactory extends Factory
@@ -58,7 +59,16 @@ class PromiseFactory extends Factory
     {
         static $last = 0;
 
-        return $last = max($last, (int) Promise::withTrashed()->max('number')) + 1;
+        $last = max($last, (int) Promise::withTrashed()->max('number')) + 1;
+
+        // Real promises with these numbers carry a hand-written search title
+        // (Facts::promiseSearchOverride). A test that reaches one, which
+        // depends on test order, would see that title instead of its own.
+        while (Facts::promiseSearchOverride($last) !== null) {
+            $last++;
+        }
+
+        return $last;
     }
 
     public function overdue(): static

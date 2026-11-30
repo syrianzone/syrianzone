@@ -104,7 +104,11 @@ class PlaceDirectory
             if ($needle === '') {
                 $needle = $q;
             }
-            $query->where(fn ($w) => $w->where('name_fold', 'LIKE', "%{$needle}%")->orWhere('description_fold', 'LIKE', "%{$needle}%"));
+            // A literal substring: `%` and `_` match themselves. An explicit ESCAPE
+            // character, because MySQL and SQLite disagree on a default.
+            $like = '%'.str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $needle).'%';
+            $query->where(fn ($w) => $w->whereRaw("name_fold LIKE ? ESCAPE '!'", [$like])
+                ->orWhereRaw("description_fold LIKE ? ESCAPE '!'", [$like]));
         }
         if (($filters['sort'] ?? 'newest') === 'popular') {
             $query->orderByDesc('saves_count')->latest();
@@ -127,6 +131,9 @@ class PlaceDirectory
         $latDelta = $radiusKm / 111.045;
         $lngDelta = $radiusKm / (111.045 * max(cos(deg2rad($lat)), 0.01));
         $radiusM = $radiusKm * 1000;
+        // Longitude degrees shrink with latitude; squared, it weights the planar
+        // distance the database sorts by.
+        $lngWeight = cos(deg2rad($lat)) ** 2;
 
         return Place::where(function ($q) use ($pendingOwnerId) {
             $q->where('status', 'approved');
@@ -137,6 +144,13 @@ class PlaceDirectory
             ->when($excludeId !== null, fn ($q) => $q->where('id', '!=', $excludeId))
             ->whereBetween('lat', [$lat - $latDelta, $lat + $latDelta])
             ->whereBetween('lng', [$lng - $lngDelta, $lng + $lngDelta])
+            // A dense box can hold thousands of places for a list of `$limit`: the
+            // database keeps the nearest by planar distance (plain arithmetic, so
+            // it runs on every driver), and the exact distance below orders them.
+            // Twice the limit covers the rows the two measures rank differently.
+            ->orderByRaw('(lat - ?) * (lat - ?) + (lng - ?) * (lng - ?) * ?', [$lat, $lat, $lng, $lng, $lngWeight])
+            ->orderBy('id')
+            ->limit($limit * 2)
             ->with(self::thumbPhotos())
             ->get()
             ->map(function (Place $p) use ($lat, $lng) {

@@ -22,6 +22,9 @@ use Illuminate\Support\Facades\DB;
  *
  * Rules that must not be relaxed:
  *  - Only `pending` places may be approved or rejected.
+ *  - A place merged into another is closed: it can be deleted, but it is never
+ *    approved and no owner change sends it back to review, or the duplicate
+ *    would be published again behind a page that redirects to the survivor.
  *  - At most MAX_PHOTOS_PER_PLACE photos, at least one.
  *  - Both photo-count guards run under a row lock on the place, so concurrent
  *    writers cannot both read 9 and end at 11 (or both pass min-1 and leave 0).
@@ -85,6 +88,7 @@ class PlaceModerationService
      * @throws ActionNotAllowed<403> missing
      * @throws PlaceActionException<400> notPending
      * @throws PlaceActionException<404> notFound
+     * @throws PlaceActionException<409> merged
      */
     public function approve(Actor $actor, int $id, array $attributes = []): Place
     {
@@ -92,6 +96,7 @@ class PlaceModerationService
 
         $place = $this->findOrFail($id);
 
+        $this->assertNotMerged($place);
         $this->assertPending($place);
 
         $place->update($attributes + ['status' => 'approved', 'approved_at' => now()]);
@@ -199,12 +204,16 @@ class PlaceModerationService
      *
      * @throws ActionNotAllowed<403> missing
      * @throws PlaceActionException<404> notFound
+     * @throws PlaceActionException<409> merged
      * @throws PlaceActionException<422> photoLimit
      */
     public function addPhoto(Actor $actor, int $placeId, UploadedFile $file, bool $reentersModeration = false): PlacePhoto
     {
         $place = $this->findOrFail($placeId);
         $this->policy->authorizeOwnerOr($actor, $place, PlacePolicy::EDIT);
+        if ($reentersModeration) {
+            $this->assertNotMerged($place);
+        }
 
         // guard + store under a lock on the place row so two concurrent adds
         // cannot both read count 9 and end at 11
@@ -283,12 +292,16 @@ class PlaceModerationService
      *                                    the place back to review, moderation does not.
      *
      * @throws ActionNotAllowed<403> missing
+     * @throws PlaceActionException<409> merged
      * @throws PlaceActionException<422> lastPhoto
      */
     public function deletePhoto(Actor $actor, int $photoId, bool $reentersModeration = false): void
     {
         $photo = PlacePhoto::with('place')->findOrFail($photoId);
         $this->policy->authorizeOwnerOr($actor, $photo->place, PlacePolicy::MODERATE_PHOTOS);
+        if ($reentersModeration) {
+            $this->assertNotMerged($photo->place);
+        }
 
         // same lock as addPhoto: two concurrent deletes on a 2-photo place must
         // not both pass the min-1 guard and leave the place with zero photos
@@ -332,6 +345,13 @@ class PlaceModerationService
         return $place;
     }
 
+    private function assertNotMerged(Place $place): void
+    {
+        if ($place->merged_into_id !== null) {
+            throw PlaceActionException::merged();
+        }
+    }
+
     private function assertPending(Place $place): void
     {
         if ($place->status !== 'pending') {
@@ -350,10 +370,12 @@ class PlaceModerationService
      * @param  array<string, mixed>  $attributes
      *
      * @throws ActionNotAllowed<403> missing
+     * @throws PlaceActionException<409> merged
      */
     public function returnToModeration(Actor $actor, Place $place, array $attributes = []): void
     {
         $this->policy->authorizeOwnerOr($actor, $place, PlacePolicy::EDIT);
+        $this->assertNotMerged($place);
 
         $this->markPending($place, $attributes);
 

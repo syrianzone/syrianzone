@@ -22076,7 +22076,7 @@
                                         "type": "string",
                                         "format": "binary",
                                         "contentMediaType": "application/octet-stream",
-                                        "description": "Maximum file size: 8192 kilobytes."
+                                        "description": "the edge cap refuses a decompression bomb before GD allocates the bitmap"
                                     }
                                 },
                                 "required": [
@@ -34495,6 +34495,25 @@
                             }
                         }
                     },
+                    "409": {
+                        "description": "Refused by a rule of the module",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
                     "429": {
                         "description": "Too many requests",
                         "content": {
@@ -34629,6 +34648,25 @@
                         "$ref": "#/components/responses/ValidationException"
                     },
                     "403": {
+                        "description": "Refused by a rule of the module",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "409": {
                         "description": "Refused by a rule of the module",
                         "content": {
                             "application/json": {
@@ -34853,6 +34891,25 @@
                     "404": {
                         "$ref": "#/components/responses/ModelNotFoundException"
                     },
+                    "409": {
+                        "description": "Refused by a rule of the module",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
                     "422": {
                         "$ref": "#/components/responses/ValidationException"
                     },
@@ -34972,6 +35029,25 @@
                             }
                         }
                     },
+                    "409": {
+                        "description": "Refused by a rule of the module",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
                     "429": {
                         "description": "Too many requests",
                         "content": {
@@ -35054,6 +35130,25 @@
                         }
                     },
                     "403": {
+                        "description": "Refused by a rule of the module",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "409": {
                         "description": "Refused by a rule of the module",
                         "content": {
                             "application/json": {
@@ -35560,6 +35655,25 @@
                         }
                     },
                     "404": {
+                        "description": "Refused by a rule of the module",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "409": {
                         "description": "Refused by a rule of the module",
                         "content": {
                             "application/json": {
@@ -36233,6 +36347,25 @@
                             }
                         }
                     },
+                    "409": {
+                        "description": "Refused by a rule of the module",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
                     "422": {
                         "$ref": "#/components/responses/ValidationException"
                     },
@@ -36530,6 +36663,25 @@
                         "description": "No content"
                     },
                     "403": {
+                        "description": "Refused by a rule of the module",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "409": {
                         "description": "Refused by a rule of the module",
                         "content": {
                             "application/json": {

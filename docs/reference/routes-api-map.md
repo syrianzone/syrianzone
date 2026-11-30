@@ -230,7 +230,7 @@ Request and response shapes live in [api.md](api.md) and the generated [openapi.
 | Method | Path | Name | Handler | Guards |
 |---|---|---|---|---|
 | DELETE | `/api/v1/places/{id}/save` | `api.v1.places.save.destroy` | PlaceEngagementController@unsave | `auth:sanctum`, `throttle:60,1` |
-| GET | `/api/v1/places/geocode` | `api.v1.places.geocode` | PlaceController@geocode | `api_user`, `throttle:60,1` |
+| GET | `/api/v1/places/geocode` | `api.v1.places.geocode` | PlaceController@geocode | `api_user`, `throttle:60,1`, `throttle:places-geocode` |
 | GET | `/api/v1/places/map` | `api.v1.places.map` | PlaceController@mapData | `api_user`, `throttle:60,1` |
 | GET | `/api/v1/places/nearby` | `api.v1.places.nearby` | PlaceController@nearby | `api_user`, `throttle:60,1` |
 | GET | `/api/v1/places/photos` | `api.v1.places.photos` | PlaceDiscoveryController@photos | `api_user`, `throttle:60,1` |
@@ -238,7 +238,7 @@ Request and response shapes live in [api.md](api.md) and the generated [openapi.
 | GET | `/api/v1/places` | `api.v1.places.index` | PlaceController@index | `api_user`, `throttle:60,1` |
 | POST | `/api/v1/places/{id}/report` | `api.v1.places.report.store` | PlaceReportController@store | `auth:sanctum`, `throttle:10,60` |
 | POST | `/api/v1/places/{id}/save` | `api.v1.places.save.store` | PlaceEngagementController@save | `auth:sanctum`, `throttle:60,1` |
-| POST | `/api/v1/places` | `api.v1.places.store` | PlaceController@store | `auth:sanctum`, `throttle:60,1` |
+| POST | `/api/v1/places` | `api.v1.places.store` | PlaceController@store | `auth:sanctum`, `throttle:places-submit` |
 
 ## API: /api/v1/polls
 

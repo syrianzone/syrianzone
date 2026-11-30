@@ -221,7 +221,8 @@ final class GovtCvRules
     public function portraitUpload(): array
     {
         return [
-            'image' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:8192'],
+            // the edge cap refuses a decompression bomb before GD allocates the bitmap
+            'image' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:8192', 'dimensions:max_width=8000,max_height=8000'],
         ];
     }
 
@@ -502,6 +503,7 @@ final class GovtCvRules
             'image.image' => 'الملف المرفوع ليس صورة صالحة',
             'image.mimes' => 'الصيغ المقبولة للصورة: JPG وPNG وWebP',
             'image.max' => 'حجم الصورة يتجاوز 8 ميغابايت',
+            'image.dimensions' => 'أبعاد الصورة يجب ألا تتجاوز 8000 بكسل',
         ];
     }
 

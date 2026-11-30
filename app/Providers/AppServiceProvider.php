@@ -156,6 +156,30 @@ class AppServiceProvider extends ServiceProvider
         // exhaust the budget of another token that happens to share an egress
         // IP; falls back to the user id, then the IP for unauthenticated hits
         // that still need a throttle slot.
+        // Each new query can cost a paid Google call, so the geocoder gets a
+        // far tighter limit than the reads around it. The search box debounces,
+        // so a person typing stays well under it.
+        RateLimiter::for('places-geocode', function (Request $request) {
+            $limit = $request->user()
+                ? Limit::perMinute(30)->by('user:'.$request->user()->id)
+                : Limit::perMinute(12)->by('ip:'.$request->ip());
+
+            return $limit->response($this->throttled('تم تجاوز حد طلبات البحث. يرجى المحاولة بعد قليل.'));
+        });
+
+        // A flood backstop, not a submission cap: a contributor adding places
+        // one after another never reaches it, while a script is bounded per
+        // minute and per hour (each submission can carry ten large photos).
+        RateLimiter::for('places-submit', function (Request $request) {
+            $key = 'user:'.($request->user()?->id ?? 'ip:'.$request->ip());
+            $response = $this->throttled('أرسلت أماكن كثيرة في وقت قصير، يرجى المحاولة لاحقاً.');
+
+            return [
+                Limit::perMinute(10)->by('minute:'.$key)->response($response),
+                Limit::perHour(60)->by('hour:'.$key)->response($response),
+            ];
+        });
+
         RateLimiter::for('mcp', function (Request $request) {
             $tokenKey = $request->user()?->currentAccessToken();
 

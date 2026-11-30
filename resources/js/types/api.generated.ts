@@ -11646,7 +11646,7 @@ export interface operations {
                 "multipart/form-data": {
                     /**
                      * Format: binary
-                     * @description Maximum file size: 8192 kilobytes.
+                     * @description the edge cap refuses a decompression bomb before GD allocates the bitmap
                      */
                     image: string;
                 };
@@ -16011,6 +16011,18 @@ export interface operations {
                 };
             };
             404: components["responses"]["ModelNotFoundException"];
+            /** @description Refused by a rule of the module */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                    };
+                };
+            };
             422: components["responses"]["ValidationException"];
             /** @description Too many requests */
             429: {
@@ -16123,6 +16135,18 @@ export interface operations {
                 };
             };
             404: components["responses"]["ModelNotFoundException"];
+            /** @description Refused by a rule of the module */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                    };
+                };
+            };
             422: components["responses"]["ValidationException"];
             /** @description Too many requests */
             429: {
@@ -16190,6 +16214,18 @@ export interface operations {
                 };
             };
             404: components["responses"]["ModelNotFoundException"];
+            /** @description Refused by a rule of the module */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                    };
+                };
+            };
             422: components["responses"]["ValidationException"];
             /** @description Too many requests */
             429: {
@@ -16255,6 +16291,18 @@ export interface operations {
                 };
             };
             404: components["responses"]["ModelNotFoundException"];
+            /** @description Refused by a rule of the module */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                    };
+                };
+            };
             /** @description Too many requests */
             429: {
                 headers: {
@@ -16308,6 +16356,18 @@ export interface operations {
                 };
             };
             404: components["responses"]["ModelNotFoundException"];
+            /** @description Refused by a rule of the module */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                    };
+                };
+            };
             /** @description Refused by a rule of the module */
             422: {
                 headers: {
@@ -16522,6 +16582,18 @@ export interface operations {
             };
             /** @description Refused by a rule of the module */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                    };
+                };
+            };
+            /** @description Refused by a rule of the module */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -16845,6 +16917,18 @@ export interface operations {
                     };
                 };
             };
+            /** @description Refused by a rule of the module */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                    };
+                };
+            };
             422: components["responses"]["ValidationException"];
             /** @description Too many requests */
             429: {
@@ -17008,6 +17092,18 @@ export interface operations {
             401: components["responses"]["AuthenticationException"];
             /** @description Refused by a rule of the module */
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                    };
+                };
+            };
+            /** @description Refused by a rule of the module */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };

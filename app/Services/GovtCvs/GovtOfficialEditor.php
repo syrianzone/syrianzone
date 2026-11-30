@@ -11,10 +11,14 @@ use App\Models\GovtOfficialAlias;
 use App\Support\ArabicPersonName;
 use App\Support\ArabicSearch;
 use App\Support\Auth\Actor;
+use App\Support\Images\ImageSanitizer;
+use App\Support\Images\UnprocessableImage;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
+use Intervention\Image\Encoders\WebpEncoder;
 
 /**
  * Writes to `GovtOfficial`, its aliases, CV entries, evidence links, and portrait uploads,
@@ -22,6 +26,9 @@ use Illuminate\Support\Str;
  */
 final class GovtOfficialEditor
 {
+    /** Longest edge of a stored portrait; the pages show it far smaller. */
+    private const PORTRAIT_EDGE = 1200;
+
     public function __construct(
         private readonly GovtTenureTracker $tracker,
         private readonly GovtCvPolicy $policy,
@@ -242,22 +249,33 @@ final class GovtOfficialEditor
      * Upload a portrait photo for an official to R2 (or local public disk fallback)
      * under `govtcvs/portraits/`.
      *
+     * The upload is never stored as sent: the public file is a WebP this app
+     * encoded, so it carries no EXIF and no extension chosen by the client.
+     *
      * @throws ActionNotAllowed<403> missing
+     * @throws ValidationException when the bytes cannot be decoded
      */
     public function uploadPortrait(Actor $actor, GovtOfficial $official, UploadedFile $file): GovtOfficial
     {
         $this->policy->authorize($actor, GovtCvPolicy::EDIT);
 
-        $filename = $official->slug.'-'.Str::lower(Str::random(6)).'.'.$file->extension();
+        try {
+            $webp = (string) ImageSanitizer::load((string) file_get_contents($file->getRealPath()), self::PORTRAIT_EDGE)
+                ->encode(new WebpEncoder(quality: 85));
+        } catch (UnprocessableImage) {
+            throw ValidationException::withMessages(['image' => ['تعذرت معالجة الصورة، جرّب صورة بأبعاد أصغر أو بصيغة JPG']]);
+        }
+
+        $filename = $official->slug.'-'.Str::lower(Str::random(6)).'.webp';
 
         if (config('filesystems.media_disk', 'public') === 'r2' && ! empty(config('filesystems.disks.r2.bucket'))) {
             $path = "govtcvs/portraits/{$filename}";
             $disk = Storage::disk('r2');
-            $disk->putFileAs('govtcvs/portraits', $file, $filename, 'public');
+            $disk->put($path, $webp, 'public');
             $url = $disk->url($path);
         } else {
             $rel = "images/govtcvs/portraits/{$filename}";
-            Storage::disk('public')->putFileAs('images/govtcvs/portraits', $file, $filename);
+            Storage::disk('public')->put($rel, $webp);
             $url = '/storage/'.$rel;
         }
 

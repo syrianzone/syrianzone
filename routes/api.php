@@ -237,6 +237,7 @@ Route::prefix('v1')->group(function () {
         Route::get('/places/nearby', [PlaceController::class, 'nearby'])
             ->name('api.v1.places.nearby');
         Route::get('/places/geocode', [PlaceController::class, 'geocode'])
+            ->middleware('throttle:places-geocode')
             ->name('api.v1.places.geocode');
         Route::get('/places/photos', [PlaceDiscoveryController::class, 'photos'])
             ->name('api.v1.places.photos');
@@ -263,7 +264,7 @@ Route::prefix('v1')->group(function () {
         // No per-user submission cap: moderation gates everything to the public map,
         // so this throttle is only a flood backstop no normal use touches.
         Route::post('/places', [PlaceController::class, 'store'])
-            ->middleware('throttle:60,1')
+            ->middleware('throttle:places-submit')
             ->name('api.v1.places.store');
         Route::get('/my/places', [PlaceController::class, 'mine'])
             ->middleware('throttle:60,1')

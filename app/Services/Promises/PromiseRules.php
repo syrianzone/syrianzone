@@ -3,6 +3,7 @@
 namespace App\Services\Promises;
 
 use App\Models\Promise;
+use App\Models\PromiseReport;
 use App\Models\PromiseSource;
 use App\Models\PromiseUpdate;
 use App\Support\Governorates;
@@ -34,7 +35,7 @@ final class PromiseRules
     /**
      * @return array<string, mixed>
      */
-    public function promise(?Promise $promise = null): array
+    public function promise(?string $id = null): array
     {
         $measure = ['nullable', 'numeric', 'between:-'.self::MAX_MEASURE.','.self::MAX_MEASURE];
 
@@ -71,13 +72,13 @@ final class PromiseRules
             'restates_promise_id' => [
                 'nullable', 'string',
                 Rule::exists('promises', 'id')->where('review_status', 'published')->whereNull('deleted_at'),
-                Rule::notIn(array_filter([$promise?->id])),
+                Rule::notIn(array_filter([$id])),
             ],
             'related_promise_ids' => ['nullable', 'array', 'max:20'],
             'related_promise_ids.*' => [
                 'string', 'distinct',
                 Rule::exists('promises', 'id')->where('review_status', 'published')->whereNull('deleted_at'),
-                Rule::notIn(array_filter([$promise?->id])),
+                Rule::notIn(array_filter([$id])),
             ],
             'sources' => ['required', 'array', 'min:1', 'max:20'],
             'sources.*.url' => ['required', 'url:http,https', 'max:2048'],
@@ -219,6 +220,148 @@ final class PromiseRules
     public function version(): array
     {
         return ['required', 'integer', 'min:0'];
+    }
+
+    /**
+     * Saving the editor form: the promise's rules plus the version its fields
+     * were loaded at.
+     *
+     * @return array<string, mixed>
+     */
+    public function versionedPromise(string $id): array
+    {
+        return ['version' => $this->version(), ...$this->promise($id)];
+    }
+
+    /**
+     * An editor's image upload: a source screenshot or a speaker photo.
+     *
+     * @return array<string, mixed>
+     */
+    public function image(): array
+    {
+        return [
+            'image' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:8192', 'dimensions:max_width=4800,max_height=4800'],
+            'kind' => ['nullable', Rule::in(['speaker', 'source'])],
+        ];
+    }
+
+    /**
+     * A visitor's suggested promise: an existing speaker or a new name, the
+     * statement and when and where it was made, and its sources.
+     *
+     * @return array<string, mixed>
+     */
+    public function suggestion(): array
+    {
+        return [
+            'speaker_ref' => ['nullable', 'string', 'max:80', 'required_without:speaker_name'],
+            'speaker_name' => ['nullable', 'string', 'max:255', 'required_without:speaker_ref'],
+            'speaker_title' => ['nullable', 'string', 'max:255'],
+            'title' => ['required', 'string', 'max:200'],
+            'quote' => ['required', 'string', 'max:5000'],
+            'statement_date' => [
+                'required', 'date',
+                'after_or_equal:'.Promise::EARLIEST_STATEMENT_DATE,
+                'before_or_equal:'.Promise::today()->format('Y-m-d'),
+            ],
+            'statement_venue' => ['nullable', Rule::in(Promise::VENUES)],
+            'deadline_wording' => ['nullable', 'string', 'max:255'],
+            'source_urls' => ['required', 'array', 'min:1', 'max:5'],
+            'source_urls.*' => ['required', 'url:http,https', 'max:2048'],
+            'note' => ['nullable', 'string', 'max:2000'],
+        ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function suggestionMessages(): array
+    {
+        return [
+            'speaker_ref.required_without' => 'اختر المسؤول من القائمة أو اكتب اسمه',
+            'speaker_name.required_without' => 'اختر المسؤول من القائمة أو اكتب اسمه',
+            'speaker_name.max' => 'الاسم طويل جداً',
+            'speaker_title.max' => 'المنصب طويل جداً',
+            'title.required' => 'اكتب عنواناً مختصراً للوعد',
+            'title.max' => 'العنوان طويل جداً (200 حرف كحد أقصى)',
+            'quote.required' => 'اكتب نص الوعد كما قاله المسؤول',
+            'quote.max' => 'النص طويل جداً',
+            'statement_date.required' => 'حدد تاريخ التصريح',
+            'statement_date.date' => 'تاريخ التصريح غير صالح',
+            'statement_date.after_or_equal' => 'يغطي العداد الوعود التي أُطلقت منذ 8 كانون الأول 2024',
+            'statement_date.before_or_equal' => 'لا يمكن أن يكون تاريخ التصريح في المستقبل',
+            'statement_venue.in' => 'اختر مكان التصريح من القائمة',
+            'deadline_wording.max' => 'عبارة الموعد طويلة جداً',
+            'source_urls.required' => 'أضف رابطاً واحداً على الأقل للمصدر',
+            'source_urls.min' => 'أضف رابطاً واحداً على الأقل للمصدر',
+            'source_urls.max' => 'خمسة مصادر كحد أقصى',
+            'source_urls.*.required' => 'أحد روابط المصادر فارغ',
+            'source_urls.*.url' => 'يجب أن يكون رابط المصدر صالحاً ويبدأ بـ https://',
+            'source_urls.*.max' => 'رابط المصدر طويل جداً',
+            'note.max' => 'الملاحظات طويلة جداً',
+        ];
+    }
+
+    /**
+     * A visitor's report on a published promise. A progress report needs a
+     * source link.
+     *
+     * @return array<string, mixed>
+     */
+    public function visitorReport(bool $isProgress): array
+    {
+        return [
+            'kind' => ['required', Rule::in(PromiseReport::KINDS)],
+            'body' => ['required', 'string', 'min:10', 'max:2000'],
+            'source_url' => [
+                Rule::requiredIf($isProgress),
+                'nullable', 'url:http,https', 'max:2048',
+            ],
+        ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function visitorReportMessages(): array
+    {
+        return [
+            'kind.required' => 'نوع الرسالة غير صالح',
+            'kind.in' => 'نوع الرسالة غير صالح',
+            'body.required' => 'اكتب ما تريد إبلاغنا به',
+            'body.min' => 'اكتب 10 أحرف على الأقل',
+            'body.max' => 'النص طويل جداً',
+            'source_url.required' => 'أرفق رابطاً يثبت التحديث',
+            'source_url.url' => 'يجب أن يكون الرابط صالحاً ويبدأ بـ https://',
+            'source_url.max' => 'الرابط طويل جداً',
+        ];
+    }
+
+    /**
+     * A "will it be kept?" vote, from an account or a device.
+     *
+     * @return array<string, mixed>
+     */
+    public function vote(): array
+    {
+        return [
+            'believes' => ['required', 'boolean'],
+            'device_id' => ['nullable', 'string', 'max:64'],
+        ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function voteMessages(): array
+    {
+        return [
+            'believes.required' => 'اختر إجابة',
+            'believes.boolean' => 'اختر إجابة',
+            'device_id.string' => 'تعذّر تسجيل التصويت، أعد تحميل الصفحة وحاول مجدداً',
+            'device_id.max' => 'تعذّر تسجيل التصويت، أعد تحميل الصفحة وحاول مجدداً',
+        ];
     }
 
     /**

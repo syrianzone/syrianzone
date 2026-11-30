@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Responses\Envelope;
 use App\Models\Promise;
 use App\Models\PromiseSector;
+use App\Services\Promises\PromiseDirectory;
 use App\Services\Promises\PromiseEditor;
 use App\Services\Promises\PromiseFormOptions;
 use App\Services\Promises\PromiseModerationService;
@@ -18,7 +19,6 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
-use Illuminate\Validation\Rule;
 use Inertia\Response;
 
 /**
@@ -37,17 +37,14 @@ class PromisesAdminController extends Controller
         private readonly PromiseSectorService $sectors,
         private readonly PromiseRules $rules,
         private readonly PromiseFormOptions $formOptions,
+        private readonly PromiseDirectory $promises,
     ) {}
 
     // ── Pages ──────────────────────────────────────────────────────────
 
     public function renderIndex(): Response
     {
-        $promises = Promise::query()
-            ->with(['speaker', 'submitter'])
-            ->withCount(['sources', 'reports as pending_reports_count' => fn ($q) => $q->where('status', 'pending')])
-            ->orderByDesc('updated_at')
-            ->get();
+        $promises = $this->promises->forAdminList();
 
         return inertia('Admin/Promises/Index', [
             'promises' => $promises->map(fn (Promise $p) => $this->presenter->adminRow($p))->all(),
@@ -110,10 +107,7 @@ class PromisesAdminController extends Controller
     public function update(Request $request, string $id): JsonResponse
     {
         $promise = $this->findPromise($id);
-        $data = $request->validate(
-            ['version' => $this->rules->version(), ...$this->rules->promise($promise)],
-            $this->rules->messages(),
-        );
+        $data = $request->validate($this->rules->versionedPromise($id), $this->rules->messages());
 
         $version = (int) $data['version'];
         unset($data['version']);
@@ -207,10 +201,7 @@ class PromisesAdminController extends Controller
      */
     public function uploadImage(Request $request): JsonResponse
     {
-        $request->validate([
-            'image' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:8192', 'dimensions:max_width=4800,max_height=4800'],
-            'kind' => ['nullable', Rule::in(['speaker', 'source'])],
-        ], $this->rules->messages());
+        $request->validate($this->rules->image(), $this->rules->messages());
 
         $folder = $request->input('kind') === 'speaker' ? 'speakers' : 'sources';
         $file = $request->file('image');

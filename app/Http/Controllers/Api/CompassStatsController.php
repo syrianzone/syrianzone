@@ -5,55 +5,36 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Responses\Envelope;
 use App\Models\CompassResult;
-use App\Support\Compass\CompassStats;
+use App\Services\Compass\CompassRules;
+use App\Services\Compass\CompassRuns;
 use Illuminate\Http\Request;
 
 class CompassStatsController extends Controller
 {
+    public function __construct(
+        private readonly CompassRuns $runs,
+        private readonly CompassRules $rules,
+    ) {}
+
     /** Anonymous stats submission: store a run detached from any account.
      *  Both logged-in and logged-out users may call this; consent is explicit. */
     public function store(Request $request)
     {
-        $data = $request->validate([
-            'version' => 'required|in:short,standard,full',
-            'answers' => 'required|array',
-            'scores' => 'nullable|array',
-            'align' => 'nullable|array',
-            'topFigure' => 'nullable|string|max:255',
-            'topScore' => 'nullable|numeric|min:0|max:1',
-            'spectrum' => 'nullable|string|max:64',
-            'consistency' => 'nullable|numeric|min:0|max:1',
-            'answered' => 'nullable|integer|min:0|max:500',
-        ]);
-
-        $row = CompassResult::create([
-            'user_id' => null,                 // anonymous by construction
-            'version' => $data['version'],
-            'answers' => $data['answers'],
-            'scores' => $data['scores'] ?? [],
-            'align' => $data['align'] ?? [],
-            'top_figure' => $data['topFigure'] ?? null,
-            'top_score' => $data['topScore'] ?? null,
-            'spectrum' => $data['spectrum'] ?? null,
-            'consistency' => $data['consistency'] ?? null,
-            'answered' => $data['answered'] ?? count($data['answers']),
-            'stats_consent' => true,
-        ]);
+        $data = $request->validate($this->rules->anonymousRun());
 
         // Return an opaque delete token so the client can remove exactly this row
         // if the user opts back out (the client never sees the numeric id).
-        CompassStats::forgetPublicCache();
+        $row = $this->runs->recordAnonymous($data);
 
         return Envelope::make(['token' => $this->tokenFor($row)]);
     }
 
     public function destroy(Request $request)
     {
-        $data = $request->validate(['token' => 'required|string|max:128']);
+        $data = $request->validate($this->rules->statsToken());
         $id = $this->idFromToken($data['token']);
         if ($id) {
-            CompassResult::where('id', $id)->whereNull('user_id')->where('stats_consent', true)->delete();
-            CompassStats::forgetPublicCache();
+            $this->runs->deleteAnonymous($id);
         }
 
         return Envelope::make(null);

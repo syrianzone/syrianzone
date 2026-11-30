@@ -4,7 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Promise;
-use App\Models\PromiseSector;
+use App\Services\Promises\PromiseDirectory;
 use App\Services\Promises\PromisePresenter;
 use App\Support\Facts;
 use App\Support\Governorates;
@@ -18,6 +18,7 @@ class PromisesPublicApiController extends Controller
 {
     public function __construct(
         private readonly PromisePresenter $presenter,
+        private readonly PromiseDirectory $promises,
     ) {}
 
     public function index(Request $request): JsonResponse
@@ -62,7 +63,7 @@ class PromisesPublicApiController extends Controller
     {
         $payload = [
             'data' => [
-                'sectors' => PromiseSector::active()->orderBy('order_column')->get()->map(fn (PromiseSector $sector) => $sector->toOption())->all(),
+                'sectors' => $this->promises->sectorOptions(),
                 'governorates' => Governorates::options(),
                 'statuses' => Facts::promiseStatuses(),
                 'states' => Facts::promiseStates(),
@@ -91,10 +92,7 @@ class PromisesPublicApiController extends Controller
 
     public function show(int $number): JsonResponse
     {
-        $promise = Promise::published()
-            ->with([...PromisePresenter::PUBLIC_WITH, 'updates' => fn ($q) => $q->orderBy('happened_on')->orderBy('id')])
-            ->where('number', $number)
-            ->firstOrFail();
+        $promise = $this->promises->findPublishedForDetailOrFail($number);
 
         return response()->json([
             'data' => $this->presenter->detail($promise),

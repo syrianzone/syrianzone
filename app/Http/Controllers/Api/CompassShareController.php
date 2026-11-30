@@ -4,41 +4,27 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Http\Responses\Envelope;
-use App\Models\CompassResult;
+use App\Services\Compass\CompassRules;
+use App\Services\Compass\CompassRuns;
 use App\Support\JsonMap;
 use Illuminate\Http\Request;
 
 class CompassShareController extends Controller
 {
+    public function __construct(
+        private readonly CompassRuns $runs,
+        private readonly CompassRules $rules,
+    ) {}
+
     /** Create (or return) an account-independent share key for a result.
      *  Identical version + answers always hash to the same key, so different
      *  users with the same result get the exact same share link. */
     public function store(Request $request)
     {
-        $data = $request->validate([
-            'version' => 'required|in:short,standard,full',
-            'answers' => 'required|array',
-        ]);
+        $data = $request->validate($this->rules->share());
 
-        // Canonicalise: sort keys so answer order never changes the hash.
-        $answers = $data['answers'];
-        ksort($answers);
-        $shareId = substr(hash('sha256', $data['version'].'|'.json_encode($answers)), 0, 32);
-
-        // Idempotent: return existing share row if present, else create one
-        // detached from any account (user_id = null).
-        $existing = CompassResult::where('share_id', $shareId)->first();
-        if (! $existing) {
-            CompassResult::create([
-                'user_id' => null,
-                'version' => $data['version'],
-                'share_id' => $shareId,
-                'answers' => $answers,
-                'scores' => [],
-                'align' => [],
-                'answered' => count($answers),
-            ]);
-        }
+        // Idempotent: the same version and answers always get the same key.
+        $shareId = $this->runs->share($data['version'], $data['answers']);
 
         return Envelope::make(['share_id' => $shareId]);
     }
@@ -50,7 +36,7 @@ class CompassShareController extends Controller
      */
     public function show($shareId)
     {
-        $row = CompassResult::where('share_id', $shareId)->first();
+        $row = $this->runs->findShared($shareId);
         if (! $row) {
             abort(404, 'العنصر غير موجود.');
         }

@@ -57,7 +57,7 @@ class UpdatePromiseTool extends PromisesTool
             $data = $request->validate([
                 'id' => 'required|string',
                 'expected_version' => $rules->version(),
-                ...$rules->promise($promise),
+                ...$rules->promise($promise->id),
             ], $rules->messages());
 
             $readVersion = (int) $data['expected_version'];

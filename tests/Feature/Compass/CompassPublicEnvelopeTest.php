@@ -85,6 +85,8 @@ it('sends empty keyed maps as objects, never lists', function () {
     $results = $this->actingAs($user)->getJson('/api/v1/compass/results')->assertOk()->getContent();
     expect($results)->toContain('"scores":{}')->toContain('"align":{}')->toContain('"answers":{}');
 
-    $config = $this->getJson('/api/v1/compass/config')->assertOk()->getContent();
-    expect($config)->toContain('"positions":{}')->toContain('"center":{}')->toContain('"ranges":{}');
+    $response = $this->getJson('/api/v1/compass/config')->assertOk();
+    expect($response->getContent())->toContain('"positions":{}')->toContain('"center":{}')->toContain('"ranges":{}');
+    // The roster's documented shape (it was documented as a string before).
+    assertMatchesContract($response, 'GET', '/v1/compass/config');
 });

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Responses\Envelope;
 use App\Models\SyrianSite;
 use App\Services\Civic\CivicEditor;
 use App\Support\Auth\Actor;
@@ -35,11 +36,7 @@ class SyrianSiteAdminController extends Controller
 
         $sites = $query->get();
 
-        return response()->json([
-            'success' => true,
-            'sites' => $sites,
-            'total' => $sites->count(),
-        ]);
+        return Envelope::make($sites->values());
     }
 
     public function store(Request $request, CivicEditor $editor): JsonResponse
@@ -48,10 +45,7 @@ class SyrianSiteAdminController extends Controller
 
         $site = $editor->createSite(Actor::fromRequest($request), $data);
 
-        return response()->json([
-            'success' => true,
-            'site' => $site,
-        ], 201);
+        return Envelope::make($site, 201);
     }
 
     public function update(Request $request, CivicEditor $editor, int $id): JsonResponse
@@ -59,17 +53,14 @@ class SyrianSiteAdminController extends Controller
         $site = SyrianSite::findOrFail($id);
         $data = $request->validate($this->rules($site, isUpdate: true));
 
-        return response()->json([
-            'success' => true,
-            'site' => $editor->updateSite(Actor::fromRequest($request), $site, $data),
-        ]);
+        return Envelope::make($editor->updateSite(Actor::fromRequest($request), $site, $data));
     }
 
     public function destroy(Request $request, CivicEditor $editor, int $id): JsonResponse
     {
         $editor->deleteSite(Actor::fromRequest($request), SyrianSite::findOrFail($id));
 
-        return response()->json(['success' => true]);
+        return Envelope::make(null);
     }
 
     /**

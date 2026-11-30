@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Responses\Envelope;
 use App\Models\Crossing;
 use App\Services\Civic\CivicEditor;
 use App\Support\Auth\Actor;
@@ -38,11 +39,7 @@ class CrossingAdminController extends Controller
 
         $crossings = $query->get();
 
-        return response()->json([
-            'success' => true,
-            'crossings' => $crossings,
-            'total' => $crossings->count(),
-        ]);
+        return Envelope::make($crossings->values());
     }
 
     public function store(Request $request, CivicEditor $editor): JsonResponse
@@ -51,10 +48,7 @@ class CrossingAdminController extends Controller
 
         $crossing = $editor->createCrossing(Actor::fromRequest($request), $data);
 
-        return response()->json([
-            'success' => true,
-            'crossing' => $crossing,
-        ], 201);
+        return Envelope::make($crossing, 201);
     }
 
     public function update(Request $request, CivicEditor $editor, int $id): JsonResponse
@@ -62,17 +56,14 @@ class CrossingAdminController extends Controller
         $crossing = Crossing::findOrFail($id);
         $data = $request->validate($this->rules($crossing, isUpdate: true));
 
-        return response()->json([
-            'success' => true,
-            'crossing' => $editor->updateCrossing(Actor::fromRequest($request), $crossing, $data),
-        ]);
+        return Envelope::make($editor->updateCrossing(Actor::fromRequest($request), $crossing, $data));
     }
 
     public function destroy(Request $request, CivicEditor $editor, int $id): JsonResponse
     {
         $editor->deleteCrossing(Actor::fromRequest($request), Crossing::findOrFail($id));
 
-        return response()->json(['success' => true]);
+        return Envelope::make(null);
     }
 
     /**

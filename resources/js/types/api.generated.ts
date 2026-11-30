@@ -6772,9 +6772,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
-                        crossings: components["schemas"]["Crossing"][];
-                        total: number;
+                        data: components["schemas"]["Crossing"][];
                     };
                 };
             };
@@ -6830,8 +6828,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
-                        crossing: components["schemas"]["Crossing"];
+                        data: components["schemas"]["Crossing"];
                     };
                 };
             };
@@ -6890,8 +6887,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
-                        crossing: components["schemas"]["Crossing"];
+                        data: components["schemas"]["Crossing"];
                     };
                 };
             };
@@ -6928,7 +6924,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        data: null;
                     };
                 };
             };
@@ -11892,8 +11888,8 @@ export interface operations {
                         /** @enum {string|null} */
                         winner: "player_1" | "player_2" | null;
                         myCharacterId: number | null;
-                        myEliminated: unknown[];
-                        opponentRemaining: unknown;
+                        myEliminated: number[];
+                        opponentRemaining: number | null;
                     };
                 };
             };
@@ -11961,7 +11957,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         auth: string;
-                        channel_data: string | Record<string, never>;
+                        channel_data: string;
                     };
                 };
             };
@@ -12526,9 +12522,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
-                        members: components["schemas"]["HouseMember2026"][];
-                        total: number;
+                        data: components["schemas"]["HouseMember2026"][];
                     };
                 };
             };
@@ -12583,8 +12577,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
-                        member: components["schemas"]["HouseMember2026"];
+                        data: components["schemas"]["HouseMember2026"];
                     };
                 };
             };
@@ -12642,8 +12635,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
-                        member: components["schemas"]["HouseMember2026"];
+                        data: components["schemas"]["HouseMember2026"];
                     };
                 };
             };
@@ -12680,7 +12672,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        data: null;
                     };
                 };
             };
@@ -19401,9 +19393,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
-                        sites: components["schemas"]["SyrianSite"][];
-                        total: number;
+                        data: components["schemas"]["SyrianSite"][];
                     };
                 };
             };
@@ -19451,8 +19441,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
-                        site: components["schemas"]["SyrianSite"];
+                        data: components["schemas"]["SyrianSite"];
                     };
                 };
             };
@@ -19503,8 +19492,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
-                        site: components["schemas"]["SyrianSite"];
+                        data: components["schemas"]["SyrianSite"];
                     };
                 };
             };
@@ -19541,7 +19529,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        data: null;
                     };
                 };
             };

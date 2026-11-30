@@ -234,11 +234,11 @@ export default function SitesAdminIndex({ sites: initialSites }: SitesAdminIndex
         setErrors({});
         try {
             if (editing) {
-                const { site } = await sitesAdminApi.update(editing.id, payload);
+                const site = await sitesAdminApi.update(editing.id, payload);
                 setSites((prev) => sortSites(prev.map((s) => (s.id === site.id ? site : s))));
                 notify.success('تم تحديث الموقع بنجاح');
             } else {
-                const { site } = await sitesAdminApi.create(payload);
+                const site = await sitesAdminApi.create(payload);
                 setSites((prev) => sortSites([...prev, site]));
                 notify.success('تمت إضافة الموقع بنجاح');
             }

@@ -5382,7 +5382,16 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody?: {
+            content: {
+                "application/json": {
+                    /** Format: date-time */
+                    term_ended_at?: string | null;
+                    archive_reason?: string | null;
+                    successor_id?: string | null;
+                };
+            };
+        };
         responses: {
             200: {
                 headers: {
@@ -12702,6 +12711,7 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": {
+                    /** @description A numeric category id, or `random` for a mixed game. */
                     category_id?: string | null;
                     player_session: string;
                 };
@@ -13147,7 +13157,16 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody: {
+            content: {
+                "application/json": {
+                    name_ar: string;
+                    name_en: string;
+                    slug: string;
+                    is_active?: boolean;
+                };
+            };
+        };
         responses: {
             200: {
                 headers: {
@@ -17357,7 +17376,16 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody?: {
+            content: {
+                "application/json": {
+                    title?: string;
+                    slug?: string;
+                    timezone?: string | null;
+                    is_active?: boolean;
+                };
+            };
+        };
         responses: {
             200: {
                 headers: {
@@ -18374,7 +18402,7 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": {
-                    version?: string;
+                    version: number;
                     speaker_ref: string;
                     speaker_title?: string | null;
                     co_speakers?: {
@@ -18388,7 +18416,7 @@ export interface operations {
                     institution_id?: string | null;
                     sector_id?: string | null;
                     is_national?: boolean;
-                    governorates?: string[];
+                    governorates?: ("damascus" | "rural-damascus" | "aleppo" | "homs" | "hama" | "latakia" | "tartus" | "idlib" | "deir-ez-zor" | "raqqa" | "hasakah" | "daraa" | "sweida" | "quneitra")[];
                     tags?: string[];
                     /** Format: date */
                     statement_date: string;

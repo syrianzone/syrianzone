@@ -107,7 +107,7 @@ class PromisesAdminController extends Controller
     public function update(Request $request, string $id): JsonResponse
     {
         $promise = $this->findPromise($id);
-        $data = $request->validate($this->rules->versionedPromise($promise), $this->rules->messages());
+        $data = $request->validate($this->rules->versionedPromise($id), $this->rules->messages());
 
         $version = (int) $data['version'];
         unset($data['version']);

@@ -35,7 +35,7 @@ final class PromiseRules
     /**
      * @return array<string, mixed>
      */
-    public function promise(?Promise $promise = null): array
+    public function promise(?string $id = null): array
     {
         $measure = ['nullable', 'numeric', 'between:-'.self::MAX_MEASURE.','.self::MAX_MEASURE];
 
@@ -72,13 +72,13 @@ final class PromiseRules
             'restates_promise_id' => [
                 'nullable', 'string',
                 Rule::exists('promises', 'id')->where('review_status', 'published')->whereNull('deleted_at'),
-                Rule::notIn(array_filter([$promise?->id])),
+                Rule::notIn(array_filter([$id])),
             ],
             'related_promise_ids' => ['nullable', 'array', 'max:20'],
             'related_promise_ids.*' => [
                 'string', 'distinct',
                 Rule::exists('promises', 'id')->where('review_status', 'published')->whereNull('deleted_at'),
-                Rule::notIn(array_filter([$promise?->id])),
+                Rule::notIn(array_filter([$id])),
             ],
             'sources' => ['required', 'array', 'min:1', 'max:20'],
             'sources.*.url' => ['required', 'url:http,https', 'max:2048'],
@@ -228,9 +228,9 @@ final class PromiseRules
      *
      * @return array<string, mixed>
      */
-    public function versionedPromise(Promise $promise): array
+    public function versionedPromise(string $id): array
     {
-        return ['version' => $this->version(), ...$this->promise($promise)];
+        return ['version' => $this->version(), ...$this->promise($id)];
     }
 
     /**

@@ -73,6 +73,8 @@ final class TransitRules
             'geojson.features.*.geometry' => $required.'array',
             'geojson.features.*.geometry.type' => $required.'string|in:LineString,MultiLineString,Point',
             'geojson.features.*.geometry.coordinates' => $required.'array|min:1',
+            // GeoJSON: an object of the author's own keys, or null.
+            'geojson.features.*.properties' => 'sometimes|nullable|array',
         ];
     }
 }

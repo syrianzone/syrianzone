@@ -10,6 +10,7 @@ use App\Models\TransitRouteLog;
 use App\Models\User;
 use App\Services\Transit\TransitAdminService;
 use App\Services\Transit\TransitCache;
+use App\Services\Transit\TransitPresenter;
 use App\Services\Transit\TransitRules;
 use App\Support\Auth\Actor;
 use App\Support\Permissions\PermissionCatalogue;
@@ -124,7 +125,7 @@ class TransitStudioController extends Controller
         return $this->draftResponse($draft);
     }
 
-    public function showForEdit(Request $request, $routeId)
+    public function showForEdit(Request $request, $routeId, TransitPresenter $presenter)
     {
         if (! $request->user()) {
             abort(401, 'سجل الدخول للمتابعة');
@@ -134,31 +135,7 @@ class TransitStudioController extends Controller
 
         $this->ensureStudioTransitCityAccess($request, $route->city_id);
 
-        $geomJson = DB::table('route_geometries')
-            ->selectRaw('ST_AsGeoJSON(geometry) as geojson')
-            ->where('route_id', $route->id)
-            ->value('geojson');
-
-        $features = [];
-        if ($geomJson) {
-            $decoded = json_decode($geomJson, true);
-            $features[] = [
-                'type' => 'Feature',
-                'properties' => ['type' => 'route'],
-                'geometry' => $decoded,
-            ];
-        }
-
-        foreach ($route->stopPoints() as $s) {
-            $stopGeom = $s->geojson;
-            if ($stopGeom) {
-                $features[] = [
-                    'type' => 'Feature',
-                    'properties' => ['type' => 'stop', 'nameAr' => $s->name_ar],
-                    'geometry' => json_decode($stopGeom, true),
-                ];
-            }
-        }
+        $features = $presenter->editableFeatures($route);
 
         $payload = [
             'id' => $route->id,

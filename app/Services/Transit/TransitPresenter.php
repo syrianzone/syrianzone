@@ -7,6 +7,7 @@ use App\Models\Route;
 use App\Models\RouteDraft;
 use App\Models\TransitRouteLog;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Facades\DB;
 
 /**
  * The shape transit records are presented in, for the admin UI, the public map
@@ -21,6 +22,40 @@ use Illuminate\Database\Eloquent\Collection;
  */
 class TransitPresenter
 {
+    /**
+     * A published route as studio features, for opening it in the editor:
+     * its line (when it has geometry) then its stops in route order.
+     * Geometries are GeoJSON positions, `[longitude, latitude]`.
+     *
+     * @return list<array{type: 'Feature', properties: array{type: 'route'|'stop', nameAr?: string}, geometry: array{type: string, coordinates: list<float>|list<list<float>>|list<list<list<float>>>}}>
+     */
+    public function editableFeatures(Route $route): array
+    {
+        $features = [];
+
+        $line = DB::table('route_geometries')
+            ->selectRaw('ST_AsGeoJSON(geometry) as geojson')
+            ->where('route_id', $route->id)
+            ->value('geojson');
+        $geometry = is_string($line) ? json_decode($line, true) : null;
+        if (is_array($geometry)) {
+            $features[] = ['type' => 'Feature', 'properties' => ['type' => 'route'], 'geometry' => $geometry];
+        }
+
+        foreach ($route->stopPoints() as $stop) {
+            $geometry = is_string($stop->geojson) ? json_decode($stop->geojson, true) : null;
+            if (is_array($geometry)) {
+                $features[] = [
+                    'type' => 'Feature',
+                    'properties' => ['type' => 'stop', 'nameAr' => (string) $stop->name_ar],
+                    'geometry' => $geometry,
+                ];
+            }
+        }
+
+        return $features;
+    }
+
     /**
      * One city, as `/transit` and `GET /api/v1/cities` serve it.
      *

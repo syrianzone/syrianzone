@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Support\ApiDocs\DocumentedArrayShapeExtension;
 use App\Support\ApiDocs\DocumentedStaticArrayShapeExtension;
 use App\Support\ApiDocs\EnvelopeTypeExtension;
+use App\Support\ApiDocs\FreeFormJsonToSchema;
 use App\Support\ApiDocs\GeoJsonCoordinates;
 use App\Support\ApiDocs\JsonMapTypeExtension;
 use App\Support\ApiDocs\RequiredWithoutRule;
@@ -60,7 +61,7 @@ final class ApiDocumentationServiceProvider extends ServiceProvider
             return;
         }
 
-        Scramble::registerExtensions([EnvelopeTypeExtension::class, DocumentedArrayShapeExtension::class, DocumentedStaticArrayShapeExtension::class, JsonMapTypeExtension::class]);
+        Scramble::registerExtensions([EnvelopeTypeExtension::class, DocumentedArrayShapeExtension::class, DocumentedStaticArrayShapeExtension::class, JsonMapTypeExtension::class, FreeFormJsonToSchema::class]);
 
         Scramble::configure()
             ->routes(fn (Route $route): bool => str_starts_with($route->uri(), 'api/v1/') && $route->getName() !== null)

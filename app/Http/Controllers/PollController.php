@@ -168,7 +168,7 @@ class PollController extends Controller
         return Envelope::make($this->editor->createPoll(Actor::fromRequest($request), $data), 201);
     }
 
-    public function update(Request $request, $id)
+    public function update(Request $request, string $id)
     {
         $poll = $this->polls->findOrFail($id);
         $validated = $request->validate($this->rules->pollUpdate($id));

@@ -6,6 +6,7 @@ use Carbon\CarbonImmutable;
 use Closure;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 /**
  * Cache for the public /promises payload.
@@ -29,22 +30,41 @@ class PromiseIndexCache
     private const KEY = 'promises:index:v2:';
 
     /**
+     * The current generation of the payload; every flush replaces it.
+     *
+     * Forgetting the day's key is not enough on its own: a render that began
+     * before an unpublish committed finishes after the flush and would store
+     * its stale payload for a full TTL. Because the generation is part of the
+     * key, that late write lands under a key nobody reads any more.
+     */
+    private const GENERATION_KEY = 'promises:index:generation';
+
+    /**
      * @param  Closure(): array<string, mixed>  $build
      * @return array<string, mixed>
      */
     public static function remember(CarbonImmutable $today, Closure $build): array
     {
-        return Cache::remember(self::KEY.$today->format('Y-m-d'), self::TTL_SECONDS, $build);
+        return Cache::remember(self::key($today, (string) Cache::get(self::GENERATION_KEY, '')), self::TTL_SECONDS, $build);
     }
 
     public static function flush(): void
     {
         DB::afterCommit(function () {
+            $stale = (string) Cache::get(self::GENERATION_KEY, '');
+            Cache::forever(self::GENERATION_KEY, Str::random(12));
+
+            // The old generation's payloads would only expire; drop them now.
             // Either side of midnight in Syria: the key is dated in Syrian time.
             $today = CarbonImmutable::now('UTC');
             foreach ([$today->subDay(), $today, $today->addDay()] as $day) {
-                Cache::forget(self::KEY.$day->format('Y-m-d'));
+                Cache::forget(self::key($day, $stale));
             }
         });
+    }
+
+    private static function key(CarbonImmutable $day, string $generation): string
+    {
+        return self::KEY.$day->format('Y-m-d').($generation === '' ? '' : ':'.$generation);
     }
 }

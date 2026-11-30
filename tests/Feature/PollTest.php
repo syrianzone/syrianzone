@@ -1,9 +1,12 @@
 <?php
 
+use App\Models\Ballot;
 use App\Models\Candidate;
 use App\Models\CandidateGroup;
 use App\Models\Poll;
 use App\Models\User;
+use App\Services\VotingService;
+use Illuminate\Support\Str;
 
 test('the json list is public: active polls only, whoever asks', function () {
     // /api/v1/polls is the public list. Editors see unlaunched polls on the
@@ -194,4 +197,104 @@ test('a bearer polls editor gets the full roster, like a session', function () {
     $this->withToken($token)->getJson('/api/v1/polls/bearer-roster')
         ->assertOk()
         ->assertJsonCount(1, 'included.groups');
+});
+
+/**
+ * A poll with three candidates, and a ballot ranking them.
+ *
+ * @return array{0: Poll, 1: array<string, mixed>}
+ */
+function pollWithBallot(array $pollAttributes = []): array
+{
+    $poll = Poll::factory()->create($pollAttributes);
+    $ids = Candidate::factory()->count(3)->create(['poll_id' => $poll->id])->pluck('id');
+
+    return [$poll, ['deviceId' => 'device-one', 'tiers' => [
+        'S' => [['candidateId' => $ids[0], 'pos' => 0], ['candidateId' => $ids[1], 'pos' => 1]],
+        'A' => [], 'B' => [['candidateId' => $ids[2], 'pos' => 0]], 'C' => [], 'D' => [], 'F' => [],
+    ]]];
+}
+
+test('a poll that is not running takes no ballots', function () {
+    [$poll, $ballot] = pollWithBallot(['slug' => 'closed', 'is_active' => false]);
+
+    $this->postJson('/api/v1/polls/closed/ballots', $ballot)
+        ->assertStatus(409)
+        ->assertJsonPath('message', 'التصويت في هذا الاستطلاع مغلق حالياً.');
+
+    $this->assertDatabaseCount('ballots', 0);
+    $this->assertDatabaseCount('daily_scores', 0);
+});
+
+test('a malformed ballot is a validation error, never a server error', function (Closure $tiers) {
+    [, $ballot] = pollWithBallot(['slug' => 'shape']);
+
+    $this->postJson('/api/v1/polls/shape/ballots', ['deviceId' => 'device-one', 'tiers' => $tiers($ballot['tiers'])])
+        ->assertStatus(422)
+        ->assertJsonPath('errors', fn (array $errors) => str_starts_with((string) array_key_first($errors), 'tiers'));
+
+    $this->assertDatabaseCount('ballots', 0);
+})->with([
+    'a tier that is text' => [fn (array $tiers) => [...$tiers, 'S' => 'abc']],
+    'an item that is text' => [fn (array $tiers) => [...$tiers, 'S' => ['abc']]],
+    'an item without a candidate' => [fn (array $tiers) => [...$tiers, 'A' => [['pos' => 0]]]],
+    'a candidate id that is not a uuid' => [fn (array $tiers) => [...$tiers, 'A' => [['candidateId' => 'abc']]]],
+    'a candidate id that is a list' => [fn (array $tiers) => [...$tiers, 'A' => [['candidateId' => ['x']]]]],
+    'a position that is text' => [fn (array $tiers) => [...$tiers, 'S' => [['candidateId' => $tiers['S'][0]['candidateId'], 'pos' => 'first']]]],
+    'a tier that does not exist' => [fn (array $tiers) => [...$tiers, 'Z' => []]],
+    'a tier keyed like a map' => [fn (array $tiers) => [...$tiers, 'S' => ['x' => $tiers['S'][0]]]],
+]);
+
+test('a signed-in voter is counted by account, whatever device id is sent', function () {
+    [$poll, $ballot] = pollWithBallot(['slug' => 'accounts']);
+    $user = User::factory()->create();
+
+    $this->actingAs($user)->postJson('/api/v1/polls/accounts/ballots', $ballot)->assertOk();
+    $this->actingAs($user)->postJson('/api/v1/polls/accounts/ballots', [...$ballot, 'deviceId' => 'another-device'])
+        ->assertStatus(422)
+        ->assertJsonPath('message', 'لقد صوّتت اليوم بالفعل.');
+
+    expect(Ballot::where('poll_id', $poll->id)->pluck('voter_key')->all())->toBe([hash('sha256', 'user:'.$user->id)]);
+});
+
+test('a mobile token votes as its account', function () {
+    [$poll, $ballot] = pollWithBallot(['slug' => 'tokens']);
+    $user = User::factory()->create();
+
+    $this->withToken($user->createToken('Phone', ['mobile'])->plainTextToken)
+        ->postJson('/api/v1/polls/tokens/ballots', $ballot)->assertOk();
+
+    expect(Ballot::where('poll_id', $poll->id)->value('voter_key'))->toBe(hash('sha256', 'user:'.$user->id));
+});
+
+test('one address is held to a daily number of guest ballots per poll, and an account still gets through', function () {
+    [$poll, $ballot] = pollWithBallot(['slug' => 'address', 'timezone' => 'UTC']);
+    [$otherPoll, $otherBallot] = pollWithBallot(['slug' => 'other-address', 'timezone' => 'UTC']);
+    $address = hash('sha256', '127.0.0.1');
+    $today = now('UTC')->startOfDay();
+
+    $rows = [];
+    foreach (range(1, VotingService::BALLOTS_PER_ADDRESS_PER_DAY) as $i) {
+        $rows[] = ['id' => (string) Str::uuid(), 'poll_id' => $poll->id, 'vote_day' => $today, 'voter_key' => 'voter-'.$i, 'ip_hash' => $address];
+    }
+    // Yesterday's ballots from the address do not count toward today.
+    $rows[] = ['id' => (string) Str::uuid(), 'poll_id' => $otherPoll->id, 'vote_day' => $today->copy()->subDay(), 'voter_key' => 'old', 'ip_hash' => $address];
+    Ballot::insert($rows);
+
+    $this->postJson('/api/v1/polls/address/ballots', $ballot)
+        ->assertStatus(429)
+        ->assertJsonPath('message', 'وصل عدد الأصوات من شبكتك إلى الحد اليومي. سجّل الدخول لتصوّت بحسابك، أو حاول غداً.');
+
+    // The cap is per poll, and an account is not stopped by it.
+    $this->postJson('/api/v1/polls/other-address/ballots', $otherBallot)->assertOk();
+    $this->actingAs(User::factory()->create())->postJson('/api/v1/polls/address/ballots', $ballot)->assertOk();
+});
+
+test('a very long User-Agent is cut, not stored whole', function () {
+    [$poll, $ballot] = pollWithBallot(['slug' => 'agent']);
+
+    $this->withHeader('User-Agent', str_repeat('A', 5000))
+        ->postJson('/api/v1/polls/agent/ballots', $ballot)->assertOk();
+
+    expect(strlen(Ballot::where('poll_id', $poll->id)->value('user_agent')))->toBe(512);
 });

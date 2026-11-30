@@ -3,7 +3,9 @@
 namespace App\Services\Compass;
 
 use App\Models\CompassFigure;
+use App\Support\Compass\CompassStats;
 use App\Support\Validation\PartialRules;
+use Closure;
 use Illuminate\Validation\Rule;
 
 /**
@@ -158,18 +160,18 @@ final class CompassRules
     /**
      * A run a signed-in user saves to their history.
      *
-     * @return array<string, string>
+     * @return array<string, mixed>
      */
     public function savedRun(): array
     {
         return [
             'version' => 'required|'.self::VERSIONS,
-            'answers' => 'required|array',
-            'scores' => 'required|array',
-            'align' => 'required|array',
+            'answers' => ['required', 'array', $this->answerMap()],
+            'scores' => ['required', 'array', $this->scoreMap()],
+            'align' => ['required', 'array', $this->alignMap()],
             'topFigure' => 'nullable|string|max:255',
             'topScore' => 'nullable|numeric|min:0|max:1',
-            'spectrum' => 'nullable|string|max:64',
+            'spectrum' => $this->spectrum(),
             'consistency' => 'nullable|numeric|min:0|max:1',
             'answered' => 'nullable|integer|min:0|max:500',
             'statsConsent' => 'nullable|boolean',
@@ -179,18 +181,18 @@ final class CompassRules
     /**
      * A run submitted anonymously for the statistics.
      *
-     * @return array<string, string>
+     * @return array<string, mixed>
      */
     public function anonymousRun(): array
     {
         return [
             'version' => 'required|'.self::VERSIONS,
-            'answers' => 'required|array',
-            'scores' => 'nullable|array',
-            'align' => 'nullable|array',
+            'answers' => ['required', 'array', $this->answerMap()],
+            'scores' => ['nullable', 'array', $this->scoreMap()],
+            'align' => ['nullable', 'array', $this->alignMap()],
             'topFigure' => 'nullable|string|max:255',
             'topScore' => 'nullable|numeric|min:0|max:1',
-            'spectrum' => 'nullable|string|max:64',
+            'spectrum' => $this->spectrum(),
             'consistency' => 'nullable|numeric|min:0|max:1',
             'answered' => 'nullable|integer|min:0|max:500',
         ];
@@ -199,14 +201,76 @@ final class CompassRules
     /**
      * Sharing a result: its quiz version and its answers.
      *
-     * @return array<string, string>
+     * @return array<string, mixed>
      */
     public function share(): array
     {
         return [
             'version' => 'required|'.self::VERSIONS,
-            'answers' => 'required|array',
+            'answers' => ['required', 'array', $this->answerMap()],
         ];
+    }
+
+    /**
+     * The maps below are checked whole, by key and by value, rather than with
+     * `field.*` rules: the keys are the point (a run is stored and, for the
+     * statistics and share links, served back to the public), and a wildcard
+     * rule says nothing about them. Keeping to real statement keys also bounds
+     * the size: a run cannot carry more answers than there are statements.
+     */
+    private function answerMap(): Closure
+    {
+        return function (string $attribute, mixed $value, Closure $fail): void {
+            foreach ((array) $value as $key => $answer) {
+                if (! CompassStats::isAnswerKey($key) || ! CompassStats::isAnswerValue($answer)) {
+                    $fail('إجابات الاختبار غير صالحة.');
+
+                    return;
+                }
+            }
+        };
+    }
+
+    /** Axis scores: one per axis at most, each null (not answered) or within -1..1. */
+    private function scoreMap(): Closure
+    {
+        return function (string $attribute, mixed $value, Closure $fail): void {
+            foreach ((array) $value as $axis => $score) {
+                $known = in_array($axis, CompassStats::AXIS_IDS, true);
+
+                if (! $known || ($score !== null && ! CompassStats::isNumberWithin($score, -1.0, 1.0))) {
+                    $fail('نتائج المحاور غير صالحة.');
+
+                    return;
+                }
+            }
+        };
+    }
+
+    /** The foreign-alignment tally: one bounded number per bloc. */
+    private function alignMap(): Closure
+    {
+        return function (string $attribute, mixed $value, Closure $fail): void {
+            foreach ((array) $value as $bloc => $weight) {
+                $known = in_array($bloc, CompassStats::BLOC_IDS, true);
+
+                if (! $known || ! CompassStats::isNumberWithin($weight, -CompassStats::ALIGN_LIMIT, CompassStats::ALIGN_LIMIT)) {
+                    $fail('نتائج التوجّه الخارجي غير صالحة.');
+
+                    return;
+                }
+            }
+        };
+    }
+
+    /**
+     * The persona a run landed in, by slug.
+     *
+     * @return list<string>
+     */
+    private function spectrum(): array
+    {
+        return ['nullable', 'string', 'max:64', 'regex:'.CompassStats::SPECTRUM_PATTERN];
     }
 
     /**

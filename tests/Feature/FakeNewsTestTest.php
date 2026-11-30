@@ -146,3 +146,13 @@ test('stats tables store no user_id or identifying columns even when actingAs a 
     expect(DB::table('fake_news_score_stats')->get()->all())
         ->toHaveCount(1);
 });
+
+test('the public stats read is rate limited on its own counter', function () {
+    foreach (range(1, 60) as $i) {
+        $this->getJson('/api/v1/fakenews/stats')->assertOk();
+    }
+
+    $this->getJson('/api/v1/fakenews/stats')->assertStatus(429);
+    // Reading the stats does not use up a player's answers.
+    $this->postJson('/api/v1/fakenews/result', ['score' => 3])->assertOk();
+});

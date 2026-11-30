@@ -20,9 +20,9 @@ function compassRunPayload(): array
 {
     return [
         'version' => 'short',
-        'answers' => ['q1' => 2, 'q2' => -1],
+        'answers' => ['auth_lib#0' => 2, 'rel_sec#3' => -1],
         'scores' => ['auth_lib' => 0.4, 'rel_sec' => null],
-        'align' => ['baath' => 0.1, 'civ' => 0.7],
+        'align' => ['west' => 1.5, 'neutral' => -3],
         'topFigure' => 'شخصية', 'topScore' => 0.8, 'spectrum' => 'civic', 'consistency' => 0.9, 'answered' => 2,
     ];
 }
@@ -49,13 +49,13 @@ it('answers saved runs in the envelope', function () {
 });
 
 it('answers a share and an anonymous submission in the envelope', function () {
-    $share = $this->postJson('/api/v1/compass/shares', ['version' => 'short', 'answers' => ['q2' => -1, 'q1' => 2]])->assertOk();
+    $share = $this->postJson('/api/v1/compass/shares', ['version' => 'short', 'answers' => ['rel_sec#3' => -1, 'auth_lib#0' => 2]])->assertOk();
     $shareId = $share->json('data.share_id');
     expect($shareId)->toBeString();
     assertMatchesContract($share, 'POST', '/v1/compass/shares');
 
     $shown = $this->getJson("/api/v1/compass/shares/{$shareId}")->assertOk();
-    expect($shown->json('data.answers'))->toBe(['q1' => 2, 'q2' => -1]);
+    expect($shown->json('data.answers'))->toBe(['auth_lib#0' => 2, 'rel_sec#3' => -1]);
     assertMatchesContract($shown, 'GET', '/v1/compass/shares/{shareId}');
 
     $submitted = $this->postJson('/api/v1/compass/stats', compassRunPayload())->assertOk();

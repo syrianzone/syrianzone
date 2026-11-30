@@ -53,7 +53,7 @@ test('poll submit under-minimum selection is an Arabic validation refusal, not a
     ]);
 
     $this->postJson('/api/v1/polls/'.$poll->slug.'/ballots', [
-        'tiers' => ['S' => ['only-one']],
+        'tiers' => ['S' => [['candidateId' => '00000000-0000-0000-0000-0000000000c1']]],
         'deviceId' => 'device-standard-test-1234',
     ])
         ->assertStatus(422)
@@ -74,13 +74,13 @@ test('voting rate limiter returns both standard message and legacy error key on 
 
     for ($i = 0; $i < 10; $i++) {
         $this->postJson('/api/v1/polls/'.$poll->slug.'/ballots', [
-            'tiers' => ['S' => ['only-one']],
+            'tiers' => ['S' => [['candidateId' => '00000000-0000-0000-0000-0000000000c1']]],
             'deviceId' => 'device-rate-limit-1234',
         ]);
     }
 
     $this->postJson('/api/v1/polls/'.$poll->slug.'/ballots', [
-        'tiers' => ['S' => ['only-one']],
+        'tiers' => ['S' => [['candidateId' => '00000000-0000-0000-0000-0000000000c1']]],
         'deviceId' => 'device-rate-limit-1234',
     ])
         ->assertStatus(429)

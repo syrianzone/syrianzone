@@ -84,6 +84,7 @@ test('update-promise edits drafts and published promises alike, given the versio
         'id' => $published->id,
         'expected_version' => $read['version'],
         'title' => 'عنوان منشور مصحح',
+        'deadline_date' => $published->deadline_date?->format('Y-m-d'),
     ]));
 
     expect(toolPayload($res)['updated'])->toBeTrue()
@@ -222,4 +223,33 @@ test('create-promise with a bogus speaker_ref returns an error mentioning search
 
     expect($res->isError())->toBeTrue()
         ->and(toolText($res))->toContain('search-promise-speakers');
+});
+
+test('update-promise cannot move the deadline of a promise that was ever public without promises.rule', function () {
+    $user = agentUser(['permissions' => ['promises.edit']]);
+    agentToken($user, ['promises.edit']);
+
+    $published = Promise::factory()->published()->overdue()->create();
+    $deadline = $published->deadline_date->format('Y-m-d');
+
+    $res = callTool(UpdatePromiseTool::class, promisePayload([
+        'id' => $published->id,
+        'expected_version' => $published->fresh()->version,
+        'deadline_date' => '2031-01-01',
+    ]));
+
+    expect($res->isError())->toBeTrue()
+        ->and($published->fresh()->deadline_date->format('Y-m-d'))->toBe($deadline);
+
+    $ruler = agentUser(['permissions' => ['promises.edit', 'promises.rule']]);
+    agentToken($ruler, ['promises.edit', 'promises.rule']);
+
+    $res = callTool(UpdatePromiseTool::class, promisePayload([
+        'id' => $published->id,
+        'expected_version' => $published->fresh()->version,
+        'deadline_date' => '2031-01-01',
+    ]));
+
+    expect(toolPayload($res)['updated'])->toBeTrue()
+        ->and($published->fresh()->deadline_date->format('Y-m-d'))->toBe('2031-01-01');
 });

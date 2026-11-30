@@ -105,7 +105,7 @@ test('/api/v1/polls/{idOrSlug}/ballots and /api/v1/polls/{idOrSlug}/leaderboard 
         ->assertJsonPath('data.poll.slug', 'standard-poll');
 
     $this->postJson("/api/v1/polls/{$poll->slug}/ballots", [
-        'tiers' => ['S' => ['c1']],
+        'tiers' => ['S' => [['candidateId' => '00000000-0000-0000-0000-0000000000c1']]],
         'deviceId' => '1234567890',
     ])
         ->assertStatus(422)

@@ -199,10 +199,12 @@ final class PollEditor
      * @param  array<string, mixed>  $attributes  must include `poll_id`
      *
      * @throws ActionNotAllowed<403> missing
+     * @throws PollActionException<422> groupOfAnotherPoll
      */
     public function createCandidate(Actor $actor, array $attributes): Candidate
     {
         $this->policy->authorize($actor, PollPolicy::CREATE);
+        $this->assertGroupOfPoll($attributes['candidate_group_id'] ?? null, $attributes['poll_id'] ?? null);
 
         $candidate = Candidate::create([
             'id' => (string) Str::uuid(),
@@ -220,10 +222,12 @@ final class PollEditor
      * @param  array<string, mixed>  $attributes
      *
      * @throws ActionNotAllowed<403> missing
+     * @throws PollActionException<422> groupOfAnotherPoll
      */
     public function updateCandidate(Actor $actor, Candidate $candidate, array $attributes): Candidate
     {
         $this->policy->authorize($actor, PollPolicy::EDIT);
+        $this->assertGroupOfPoll($attributes['candidate_group_id'] ?? null, $candidate->poll_id);
 
         $candidate->update($attributes);
 
@@ -298,6 +302,23 @@ final class PollEditor
         $this->forgetLeaderboard($candidate->poll_id);
 
         return $candidate->fresh();
+    }
+
+    /**
+     * A candidate's category must be one of its own poll's: another poll's
+     * category would file the candidate under a board it is not on.
+     *
+     * @throws PollActionException<422> groupOfAnotherPoll
+     */
+    private function assertGroupOfPoll(mixed $groupId, mixed $pollId): void
+    {
+        if ($groupId === null || $groupId === '') {
+            return;
+        }
+
+        if (! CandidateGroup::where('id', $groupId)->where('poll_id', $pollId)->exists()) {
+            throw PollActionException::groupOfAnotherPoll();
+        }
     }
 
     /**

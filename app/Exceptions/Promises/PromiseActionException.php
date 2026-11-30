@@ -45,6 +45,8 @@ class PromiseActionException extends DomainActionException
 
     public const STALE = 'stale';
 
+    public const DEADLINE_NEEDS_RULING = 'deadline_needs_ruling';
+
     public static function notFound(string $what = 'الوعد'): self
     {
         return new self(self::NOT_FOUND, "{$what} غير موجود");
@@ -165,13 +167,25 @@ class PromiseActionException extends DomainActionException
         );
     }
 
+    /**
+     * The deadline decides when a public promise shows as overdue, so moving
+     * it is a ruling: it goes through the sourced, logged reschedule.
+     */
+    public static function deadlineNeedsRuling(): self
+    {
+        return new self(
+            self::DEADLINE_NEEDS_RULING,
+            'لا يمكن تغيير موعد وعد نُشر سابقاً من نموذج التعديل، استخدم «تأجيل الموعد» مع ذكر المصدر (يتطلب صلاحية الحكم على الوعود)',
+        );
+    }
+
     public function httpStatus(): int
     {
         return match ($this->kind) {
             self::NOT_FOUND => 404,
             self::NOT_PENDING, self::NOT_PUBLISHED, self::ALREADY_PUBLISHED,
             self::VOTING_CLOSED, self::LOG_IS_PERMANENT, self::ONLY_LATEST_STATUS, self::STALE => 409,
-            self::BANNED => 403,
+            self::BANNED, self::DEADLINE_NEEDS_RULING => 403,
             default => 422,
         };
     }

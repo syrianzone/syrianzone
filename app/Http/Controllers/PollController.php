@@ -41,7 +41,8 @@ class PollController extends Controller
      * Whether the caller may see polls that are not currently running.
      *
      * Used by renderIndex() to decide between every poll and the active-only
-     * set. Seeing a deactivated poll is a moderation view, so it is gated on
+     * set, and by every read of one poll: a poll that is not running is not
+     * found for anyone else. Seeing a deactivated poll is a moderation view, so it is gated on
      * polls.edit rather than on a role — which meant a capability-only staff
      * account was shown a polls tab and then an active-only list.
      *
@@ -62,7 +63,7 @@ class PollController extends Controller
 
     public function renderShow(Request $request, $slug)
     {
-        $poll = $this->polls->findOrFailByIdOrSlug($slug);
+        $poll = $this->polls->findReadableOrFail($slug, $this->canViewInactive($request));
         SeoMeta::remember($request, 'poll', $poll);
         $today = Carbon::now($poll->safeTimezone())->startOfDay();
 
@@ -90,7 +91,7 @@ class PollController extends Controller
     public function renderLeaderboard(Request $request, $slug)
     {
         $validated = $request->validate($this->rules->statusFilters());
-        $poll = $this->polls->findOrFailByIdOrSlug($slug);
+        $poll = $this->polls->findReadableOrFail($slug, $this->canViewInactive($request));
         SeoMeta::remember($request, 'poll', $poll);
         $status = PollRules::normalizeStatus($validated['status'] ?? 'active');
 
@@ -180,14 +181,14 @@ class PollController extends Controller
 
     public function show(Request $request, $idOrSlug)
     {
-        $poll = $this->polls->findOrFailByIdOrSlug($idOrSlug);
-        $today = Carbon::now($poll->safeTimezone())->startOfDay();
-
         // The dashboard editor reads this endpoint and must still see disabled
         // categories (it is how they get re-enabled), so a polls editor gets the
         // full roster. Everyone else gets what the public pages show: published
         // categories only, and no candidate from a disabled one.
-        $isEditor = $request->user()?->hasPermission(PermissionCatalogue::POLLS_EDIT) ?? false;
+        $isEditor = $this->canViewInactive($request);
+
+        $poll = $this->polls->findReadableOrFail($idOrSlug, $isEditor);
+        $today = Carbon::now($poll->safeTimezone())->startOfDay();
 
         $groups = $poll->groups()->get();
 
@@ -220,11 +221,18 @@ class PollController extends Controller
         // active | former | all, with 'archived' accepted as an alias of
         // 'former'. Anything else is a 422, not a silent fallback to 'active'.
         $validated = $request->validate($this->rules->statusFilters());
-        $poll = $this->polls->findOrFailByIdOrSlug($slug);
+        $poll = $this->polls->findReadableOrFail($slug, $this->canViewInactive($request));
         $status = PollRules::normalizeStatus($validated['status'] ?? 'active');
         $results = $this->leaderboardPayload($poll, $status);
 
         $response = Envelope::make($results);
+
+        // Only an editor reads a poll that is not running: a shared cache must
+        // not hand their copy to the next guest.
+        if (! $poll->is_active) {
+            return $response->setPrivate();
+        }
+
         // generated_at is part of the cached payload, so the ETag is stable
         // for the cache TTL and a second viewer within 60s gets a 304.
         $response->setEtag(sha1($response->getContent() ?: ''));
@@ -252,12 +260,16 @@ class PollController extends Controller
         $data = $request->validate($this->rules->ballot());
 
         $poll = $this->polls->findOrFailByIdOrSlug($idOrSlug);
+        $user = $request->user();
+
+        // One ballot a day per account when signed in; otherwise per device.
         $votingService->submit(
             $poll,
             $data['tiers'],
-            hash('sha256', $data['deviceId']),
+            hash('sha256', $user !== null ? 'user:'.$user->id : $data['deviceId']),
             hash('sha256', $request->ip() ?: 'unknown'),
-            $request->header('User-Agent')
+            $request->header('User-Agent'),
+            signedIn: $user !== null,
         );
 
         return Envelope::make(null);

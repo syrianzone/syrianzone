@@ -84,7 +84,7 @@ Request and response shapes live in [api.md](api.md) and the generated [openapi.
 | GET | `/api/v1/compass/stats` | `api.v1.compass.stats.index` | CompassPublicApiController@stats | `throttle:public-api` |
 | POST | `/api/v1/compass/results` | `api.v1.compass.results.store` | CompassResultController@store | `auth:sanctum`, `throttle:60,1`, `throttle:20,1,compass-results` |
 | POST | `/api/v1/compass/shares` | `api.v1.compass.shares.store` | CompassShareController@store | `throttle:30,1` |
-| POST | `/api/v1/compass/stats` | `api.v1.compass.stats.store` | CompassStatsController@store | `throttle:30,1`, `throttle:compass-stats` |
+| POST | `/api/v1/compass/stats` | `api.v1.compass.stats.store` | CompassStatsController@store | `throttle:30,1`, `api_user`, `throttle:compass-stats` |
 
 ## API: /api/v1/contributors
 
@@ -110,7 +110,7 @@ Request and response shapes live in [api.md](api.md) and the generated [openapi.
 
 | Method | Path | Name | Handler | Guards |
 |---|---|---|---|---|
-| GET | `/api/v1/fakenews/stats` | `api.v1.fakenews.stats` | FakeNewsTestController@stats |  |
+| GET | `/api/v1/fakenews/stats` | `api.v1.fakenews.stats` | FakeNewsTestController@stats | `throttle:60,1,fakenews-stats` |
 | POST | `/api/v1/fakenews/answer` | `api.v1.fakenews.answer` | FakeNewsTestController@recordAnswer | `throttle:120,1` |
 | POST | `/api/v1/fakenews/result` | `api.v1.fakenews.result` | FakeNewsTestController@recordResult | `throttle:30,1` |
 
@@ -244,13 +244,13 @@ Request and response shapes live in [api.md](api.md) and the generated [openapi.
 
 | Method | Path | Name | Handler | Guards |
 |---|---|---|---|---|
-| GET | `/api/v1/polls/{idOrSlug}/ballots` | `api.v1.polls.ballots.index` | VotingDataController@ballots | `throttle:public-api` |
-| GET | `/api/v1/polls/{idOrSlug}/candidates` | `api.v1.polls.candidates.index` | VotingDataController@candidates | `throttle:public-api` |
-| GET | `/api/v1/polls/{idOrSlug}/leaderboard` | `api.v1.polls.leaderboard` | PollController@leaderboard | `throttle:public-api` |
-| GET | `/api/v1/polls/{idOrSlug}/scores` | `api.v1.polls.scores.index` | VotingDataController@scores | `throttle:public-api` |
-| GET | `/api/v1/polls/{idOrSlug}` | `api.v1.polls.show` | PollController@show | `throttle:public-api`, `api_user` |
-| GET | `/api/v1/polls` | `api.v1.polls.index` | VotingDataController@index | `throttle:public-api` |
-| POST | `/api/v1/polls/{idOrSlug}/ballots` | `api.v1.polls.ballots.store` | PollController@submit | `throttle:voting` |
+| GET | `/api/v1/polls/{idOrSlug}/ballots` | `api.v1.polls.ballots.index` | VotingDataController@ballots | `api_user`, `throttle:public-api` |
+| GET | `/api/v1/polls/{idOrSlug}/candidates` | `api.v1.polls.candidates.index` | VotingDataController@candidates | `api_user`, `throttle:public-api` |
+| GET | `/api/v1/polls/{idOrSlug}/leaderboard` | `api.v1.polls.leaderboard` | PollController@leaderboard | `api_user`, `throttle:public-api` |
+| GET | `/api/v1/polls/{idOrSlug}/scores` | `api.v1.polls.scores.index` | VotingDataController@scores | `api_user`, `throttle:public-api` |
+| GET | `/api/v1/polls/{idOrSlug}` | `api.v1.polls.show` | PollController@show | `api_user`, `throttle:public-api` |
+| GET | `/api/v1/polls` | `api.v1.polls.index` | VotingDataController@index | `api_user`, `throttle:public-api` |
+| POST | `/api/v1/polls/{idOrSlug}/ballots` | `api.v1.polls.ballots.store` | PollController@submit | `api_user`, `throttle:voting` |
 
 ## API: /api/v1/prayer-times
 

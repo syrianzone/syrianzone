@@ -11,7 +11,7 @@ use App\Models\GovApp;
 beforeEach(function () {
     GovApp::factory()->create([
         'id' => 'sham-cash',
-        'name' => 'Sham Cash',
+        'name' => 'Sham Wallet',
         'name_ar' => 'شام كاش',
         'description_ar' => 'محفظة إلكترونية',
         'images' => ['https://cdn.example/a.webp', '', null],
@@ -40,7 +40,7 @@ it('lists the active apps in their documented shape', function () {
 });
 
 it('finds an app by its English name as well as its Arabic one', function () {
-    foreach (['sham cash', 'شام', 'sham-cash'] as $q) {
+    foreach (['wallet', 'شام', 'sham-cash'] as $q) {
         $res = $this->getJson('/api/v1/govapps?q='.urlencode($q))->assertOk();
 
         expect(collect($res->json('data'))->pluck('id')->all())->toBe(['sham-cash'])

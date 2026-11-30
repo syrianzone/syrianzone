@@ -131,6 +131,9 @@ export default function Game2048() {
       setBoard(saved.board);
       setScore(saved.score);
       setKeepPlaying(saved.keepPlaying);
+      // A run saved with the win card up comes back with it up: the player
+      // still owes the choice between carrying on and starting over.
+      setPhase(!saved.keepPlaying && highestTile(saved.board) >= TARGET ? 'won' : 'playing');
     } else {
       setBoard(newBoard(nextId));
     }

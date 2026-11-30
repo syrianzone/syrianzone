@@ -31,8 +31,11 @@
 }
 
 .sz-2048-column {
-    /* The score row is fixed height, so the board gets the rest. */
-    --sz-2048-chrome: 4.75rem;
+    /* Everything in the column besides the board, all fixed height: the score
+       row (h-16 + mb-3) and the hint under the board (mt-3 + one text-xs line).
+       The board gets the rest, so nothing is clipped by the `fit` layout. Keep
+       in step with those utilities in Game2048.tsx. */
+    --sz-2048-chrome: calc(4rem + 0.75rem + 0.75rem + 1rem);
     width: min(100cqw, 100cqh - var(--sz-2048-chrome), 34rem);
 }
 

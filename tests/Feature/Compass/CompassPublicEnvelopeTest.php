@@ -68,6 +68,13 @@ it('answers a share and an anonymous submission in the envelope', function () {
     assertMatchesContract($withdrawn, 'DELETE', '/v1/compass/stats');
 });
 
+it('answers an unknown share with a documented 404', function () {
+    $missing = $this->getJson('/api/v1/compass/shares/does-not-exist')->assertNotFound();
+
+    expect($missing->json('message'))->toBe('العنصر غير موجود.');
+    assertMatchesContract($missing, 'GET', '/v1/compass/shares/{shareId}');
+});
+
 it('sends empty keyed maps as objects, never lists', function () {
     $user = User::factory()->create();
     CompassResult::create(['user_id' => $user->id, 'version' => 'short', 'answers' => [], 'scores' => [], 'align' => [], 'answered' => 0]);

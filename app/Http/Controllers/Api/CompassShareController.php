@@ -52,7 +52,7 @@ class CompassShareController extends Controller
     {
         $row = CompassResult::where('share_id', $shareId)->first();
         if (! $row) {
-            return response()->json(['message' => 'العنصر غير موجود.'], 404);
+            abort(404, 'العنصر غير موجود.');
         }
 
         // The answers are keyed by question id: always a JSON object.

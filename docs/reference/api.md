@@ -184,13 +184,14 @@ Every JSON error response (`HTTP >= 400`) returns a standardized JSON object wit
 Single-call cold-start payload (`App\Http\Controllers\Api\BootstrapController`, mounted in `routes/api-bootstrap.php`, `throttle:60,1`, route name `api.v1.bootstrap.show`) designed for mobile and static clients so they can hydrate navigation, popup announcements, themes, reference constants, and dataset change fingerprints in one request.
 
 - **Caching & Conditional Requests**: Returns a strong `ETag` (16-char SHA-1 prefix of the JSON payload) and `Cache-Control: public, max-age=300, stale-while-revalidate=3600`. Clients sending a matching `If-None-Match` receive `304 Not Modified` with an empty body.
-- **Top-level Payload Keys**:
-  - `apiVersion`: `"1"`
-  - `navigation`: Normalized navigation & icon catalog from `SiteSetting::getNavigation()`
-  - `popup`: Homepage popup configuration from `SiteSetting::getPopup()`
-  - `themes`: `{ defaults: { light, dark }, items: [{ id, nameAr, isDark, bg, primary }] }`
-  - `reference`: `{ governorates, prayerMethods, mediaBaseUrl }`
-  - `datasetVersions`: 12-character SHA-1 fingerprints (cached 60s) for `phonebook`, `syofficial`, `govapps`, `wildlife`, `promises`, `govtcvs`, `crossings`, `ministries`, `sites`, `house`, `compass`, and `governorates` — clients compare hashes and only re-fetch datasets whose version changed.
+- **Response (`200 OK`)**: the payload is under `data`, like every enveloped endpoint (`{ "data": { … } }`):
+  - `data.apiVersion`: `"1"`
+  - `data.navigation`: Normalized navigation & icon catalog from `SiteSetting::getNavigation()`
+  - `data.popup`: Homepage popup configuration from `SiteSetting::getPopup()`
+  - `data.themes`: `{ defaults: { light, dark }, items: [{ id, nameAr, isDark, bg, primary }] }`
+  - `data.reference`: `{ governorates: [{ id, name_ar, name_en, lat, lng, sort_order }], prayerMethods: { default_method, methods: [{ id, name_ar, name_en, detail }] }, mediaBaseUrl }`
+  - `data.datasetVersions`: 12-character SHA-1 fingerprints (cached 60s) for `phonebook`, `syofficial`, `govapps`, `wildlife`, `promises`, `govtcvs`, `crossings`, `ministries`, `sites`, `house`, `compass`, and `governorates` — clients compare hashes and only re-fetch datasets whose version changed.
+- The exact shape is in [`openapi.json`](openapi.json) (`GET /v1/bootstrap`), built by `App\Services\Bootstrap\BootstrapPayload`.
 
 ### 2.2 Dynamic Navigation & Exported Module Icons (`/api/v1/navigation`)
 

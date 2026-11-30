@@ -4118,7 +4118,7 @@ export interface components {
                     /** @description Free-form JSON object: its keys are chosen by its author and are not part of this contract. */
                     properties?: {
                         [key: string]: unknown;
-                    };
+                    } | null;
                 }[];
             };
             status: string;
@@ -5084,8 +5084,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         data: {
-                            /** @constant */
-                            apiVersion: "1";
+                            apiVersion: string;
                             navigation: {
                                 navbarTopCount: number;
                                 useSeparateNavbarOrder: boolean;
@@ -21090,6 +21089,7 @@ export interface operations {
                                 /** @description GeoJSON positions, each `[longitude, latitude]`: one for a `Point`, a list for a `LineString`, a list of lists for a `MultiLineString`. */
                                 coordinates: number[] | number[][] | number[][][];
                             };
+                            properties?: string[] | null;
                         }[];
                     };
                 };
@@ -21204,6 +21204,7 @@ export interface operations {
                                 /** @description GeoJSON positions, each `[longitude, latitude]`: one for a `Point`, a list for a `LineString`, a list of lists for a `MultiLineString`. */
                                 coordinates: number[] | number[][] | number[][][];
                             };
+                            properties?: string[] | null;
                         }[];
                     };
                 };
@@ -21327,6 +21328,7 @@ export interface operations {
                                 /** @description GeoJSON positions, each `[longitude, latitude]`: one for a `Point`, a list for a `LineString`, a list of lists for a `MultiLineString`. */
                                 coordinates?: number[] | number[][] | number[][][];
                             };
+                            properties?: string[] | null;
                         }[];
                     };
                 };

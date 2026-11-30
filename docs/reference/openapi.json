@@ -2516,8 +2516,7 @@
                                             "type": "object",
                                             "properties": {
                                                 "apiVersion": {
-                                                    "type": "string",
-                                                    "const": "1"
+                                                    "type": "string"
                                                 },
                                                 "navigation": {
                                                     "type": "object",
@@ -50647,6 +50646,15 @@
                                                                 "type",
                                                                 "coordinates"
                                                             ]
+                                                        },
+                                                        "properties": {
+                                                            "type": [
+                                                                "array",
+                                                                "null"
+                                                            ],
+                                                            "items": {
+                                                                "type": "string"
+                                                            }
                                                         }
                                                     },
                                                     "required": [
@@ -50903,6 +50911,15 @@
                                                                 "type",
                                                                 "coordinates"
                                                             ]
+                                                        },
+                                                        "properties": {
+                                                            "type": [
+                                                                "array",
+                                                                "null"
+                                                            ],
+                                                            "items": {
+                                                                "type": "string"
+                                                            }
                                                         }
                                                     },
                                                     "required": [
@@ -51267,6 +51284,15 @@
                                                                         }
                                                                     ]
                                                                 }
+                                                            }
+                                                        },
+                                                        "properties": {
+                                                            "type": [
+                                                                "array",
+                                                                "null"
+                                                            ],
+                                                            "items": {
+                                                                "type": "string"
                                                             }
                                                         }
                                                     }
@@ -55457,7 +55483,10 @@
                                             ]
                                         },
                                         "properties": {
-                                            "type": "object",
+                                            "type": [
+                                                "object",
+                                                "null"
+                                            ],
                                             "description": "Free-form JSON object: its keys are chosen by its author and are not part of this contract.",
                                             "x-free-form": true,
                                             "additionalProperties": {}

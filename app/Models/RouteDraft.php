@@ -11,7 +11,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 /**
  * A contributed route, or an edit to a live one, waiting for review.
  *
- * @property array{type: string, features: list<array{type?: string, geometry: array{type: string, coordinates: list<float>|list<list<float>>|list<list<list<float>>>}, properties?: FreeFormJson}>} $geojson a GeoJSON FeatureCollection: one line and its stops. Each geometry is validated on write (TransitRules::routeGeoJson); `properties` is what the studio or an import attached (`nameAr`, `colorIndex`, …), free-form by GeoJSON's design
+ * @property array{type: string, features: list<array{type?: string, geometry: array{type: string, coordinates: list<float>|list<list<float>>|list<list<list<float>>>}, properties?: FreeFormJson|null}>} $geojson a GeoJSON FeatureCollection: one line and its stops. Each geometry is validated on write (TransitRules::routeGeoJson); `properties` is what the studio or an import attached (`nameAr`, `colorIndex`, …), free-form by GeoJSON's design, or null as GeoJSON allows
  */
 class RouteDraft extends Model
 {

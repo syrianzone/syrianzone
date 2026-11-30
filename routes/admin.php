@@ -687,7 +687,7 @@ Route::prefix('v1/admin')
                     ->name('api.v1.admin.users.api-tokens.destroy-all');
             });
 
-            Route::patch('/{id}/ban', [DashboardController::class, 'toggleBan'])
+            Route::patch('/{id}/ban', [DashboardController::class, 'setBan'])
                 ->middleware(['users_admin', 'users_admin:users.ban'])
                 ->name('api.v1.admin.users.ban');
         });

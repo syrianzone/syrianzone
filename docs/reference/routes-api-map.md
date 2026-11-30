@@ -17,8 +17,8 @@ Request and response shapes live in [api.md](api.md) and the generated [openapi.
 
 | Method | Path | Name | Handler | Guards |
 |---|---|---|---|---|
-| DELETE | `/api/v1/account` | `api.v1.account.destroy` | DashboardController@deleteAccount | `auth:sanctum` |
-| PATCH | `/api/v1/account` | `api.v1.account.update` | DashboardController@updateAccount | `auth:sanctum` |
+| DELETE | `/api/v1/account` | `api.v1.account.destroy` | DashboardController@deleteAccount | `auth:sanctum`, `throttle:5,1,account-delete` |
+| PATCH | `/api/v1/account` | `api.v1.account.update` | DashboardController@updateAccount | `auth:sanctum`, `throttle:20,1,account-update` |
 | POST | `/api/v1/account/avatar` | `api.v1.account.avatar.store` | DashboardController@updateAvatar | `auth:sanctum`, `throttle:10,1` |
 
 ## API: /api/v1/answers
@@ -645,7 +645,7 @@ Request and response shapes live in [api.md](api.md) and the generated [openapi.
 |---|---|---|---|---|
 | DELETE | `/api/v1/admin/users/{id}` | `api.v1.admin.users.destroy` | UsersAdminController@destroy | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `superadmin` |
 | DELETE | `/api/v1/admin/users/{userId}/api-tokens` | `api.v1.admin.users.api-tokens.destroy-all` | ApiTokenAdminController@revokeAllForUser | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `superadmin`, `agent_tokens` |
-| PATCH | `/api/v1/admin/users/{id}/ban` | `api.v1.admin.users.ban` | DashboardController@toggleBan | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `users_admin`, `users_admin:users.ban` |
+| PATCH | `/api/v1/admin/users/{id}/ban` | `api.v1.admin.users.ban` | DashboardController@setBan | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `users_admin`, `users_admin:users.ban` |
 | POST | `/api/v1/admin/users/{id}/restore` | `api.v1.admin.users.restore` | UsersAdminController@restore | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `superadmin` |
 | POST | `/api/v1/admin/users` | `api.v1.admin.users.store` | UsersAdminController@store | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `superadmin` |
 | PUT | `/api/v1/admin/users/{id}` | `api.v1.admin.users.update` | UsersAdminController@update | `auth:sanctum`, `FirstPartyAdminTransport`, `throttle:120,1`, `AuditAdminWrites`, `superadmin` |

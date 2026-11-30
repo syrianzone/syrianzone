@@ -350,7 +350,7 @@ export default function UsersIndex({
 
         setBusyUserId(user.id);
         try {
-            const res = await usersAdminApi.toggleBan(user.id);
+            const res = await usersAdminApi.setBanned(user.id, willBan);
             notify.success(
                 res.message ?? (res.is_banned ? 'تم حظر المستخدم بنجاح' : 'تم إلغاء حظر المستخدم'),
             );
@@ -365,7 +365,7 @@ export default function UsersIndex({
     const handleDelete = async (user: AdminUserRecord) => {
         const confirmed = await confirmDialog({
             title: `حذف المستخدم «${user.name}»؟`,
-            description: 'سيتم نقل الحساب إلى سلة المحذوفات ويمكن استعادته لاحقاً.',
+            description: 'سيتم إنهاء جلسات المستخدم وإلغاء رموزه وصلاحياته، ولن يتمكن من تسجيل الدخول حتى تستعيد الحساب. الاستعادة لا تعيد الصلاحيات.',
             confirmText: 'حذف المستخدم',
             cancelText: 'إلغاء',
             destructive: true,

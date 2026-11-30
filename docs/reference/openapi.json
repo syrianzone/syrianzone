@@ -1347,19 +1347,35 @@
                         }
                     },
                     "403": {
-                        "description": "",
+                        "description": "Refused by a rule of the module",
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "message": {
-                                            "type": "string",
-                                            "const": "\u062a\u0645 \u062d\u0638\u0631 \u062d\u0633\u0627\u0628\u0643."
+                                    "anyOf": [
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "message": {
+                                                    "type": "string",
+                                                    "const": "\u062a\u0645 \u062d\u0638\u0631 \u062d\u0633\u0627\u0628\u0643."
+                                                }
+                                            },
+                                            "required": [
+                                                "message"
+                                            ]
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "message": {
+                                                    "type": "string",
+                                                    "description": "Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English."
+                                                }
+                                            },
+                                            "required": [
+                                                "message"
+                                            ]
                                         }
-                                    },
-                                    "required": [
-                                        "message"
                                     ]
                                 }
                             }
@@ -8967,6 +8983,25 @@
                             }
                         }
                     },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
                     "422": {
                         "$ref": "#/components/responses/ValidationException"
                     },
@@ -8999,6 +9034,25 @@
                                     },
                                     "required": [
                                         "ok"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
                                     ]
                                 }
                             }
@@ -9097,7 +9151,7 @@
         "/v1/admin/users/{id}/ban": {
             "patch": {
                 "operationId": "v1.admin.users.ban",
-                "summary": "Ban or unban a user submitter. Requires the `users.ban` capability,\nenforced by the users_admin middleware on the route",
+                "summary": "Ban or unban a user submitter, to the state the request names: sending\nit twice changes nothing the second time. Requires the `users.ban`\ncapability, enforced by the users_admin middleware on the route",
                 "tags": [
                     "Dashboard"
                 ],
@@ -9111,6 +9165,24 @@
                         }
                     }
                 ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "banned": {
+                                        "type": "boolean"
+                                    }
+                                },
+                                "required": [
+                                    "banned"
+                                ]
+                            }
+                        }
+                    }
+                },
                 "responses": {
                     "200": {
                         "description": "",
@@ -9179,6 +9251,9 @@
                                 }
                             }
                         }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
                     },
                     "404": {
                         "$ref": "#/components/responses/ModelNotFoundException"
@@ -57675,6 +57750,25 @@
                                     "required": [
                                         "ok",
                                         "user",
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Refused by a rule of the module",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English."
+                                        }
+                                    },
+                                    "required": [
                                         "message"
                                     ]
                                 }

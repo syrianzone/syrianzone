@@ -773,8 +773,9 @@ export interface paths {
         options?: never;
         head?: never;
         /**
-         * Ban or unban a user submitter. Requires the `users.ban` capability,
-         *     enforced by the users_admin middleware on the route
+         * Ban or unban a user submitter, to the state the request names: sending
+         *     it twice changes nothing the second time. Requires the `users.ban`
+         *     capability, enforced by the users_admin middleware on the route
          */
         patch: operations["v1.admin.users.ban"];
         trace?: never;
@@ -4781,6 +4782,7 @@ export interface operations {
                     };
                 };
             };
+            /** @description Refused by a rule of the module */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -4789,6 +4791,9 @@ export interface operations {
                     "application/json": {
                         /** @constant */
                         message: "تم حظر حسابك.";
+                    } | {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
                     };
                 };
             };
@@ -7663,6 +7668,18 @@ export interface operations {
                 };
             };
             401: components["responses"]["AuthenticationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "v1.account.update": {
@@ -7758,6 +7775,18 @@ export interface operations {
             };
             401: components["responses"]["AuthenticationException"];
             422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "v1.account.avatar.store": {
@@ -7814,7 +7843,13 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody: {
+            content: {
+                "application/json": {
+                    banned: boolean;
+                };
+            };
+        };
         responses: {
             200: {
                 headers: {
@@ -7843,6 +7878,7 @@ export interface operations {
                 };
             };
             404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
             /** @description Too many requests */
             429: {
                 headers: {
@@ -24792,6 +24828,18 @@ export interface operations {
             };
             401: components["responses"]["AuthenticationException"];
             404: components["responses"]["ModelNotFoundException"];
+            /** @description Refused by a rule of the module */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                    };
+                };
+            };
             /** @description Too many requests */
             429: {
                 headers: {

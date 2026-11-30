@@ -32,7 +32,14 @@ class BoardController extends Controller
   {
     // Cheap guard before validation: `c` is an open bag holding user text, so
     // cap the payload by bytes rather than trying to bound every field.
-    if (strlen($request->getContent()) > self::MAX_BYTES) {
+    // The decoded document is what gets stored, and a form or multipart body
+    // leaves the raw content empty, so both are measured. Encoded as the
+    // browser does (no \u escapes), or Arabic text would count three times.
+    $document = $request->input('document');
+    $stored = is_array($document)
+      ? strlen((string) json_encode($document, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES))
+      : 0;
+    if (max(strlen($request->getContent()), $stored) > self::MAX_BYTES) {
       return response()->json(['message' => 'حجم اللوحة كبير جداً'], 422);
     }
 

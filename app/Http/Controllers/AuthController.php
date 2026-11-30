@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Exceptions\Users\AccountSignInException;
 use App\Models\User;
 use App\Services\Account\AccountRules;
 use App\Services\Account\GoogleAccounts;
@@ -45,12 +46,16 @@ class AuthController extends Controller
             return redirect('/?error=auth_failed');
         }
 
-        $user = $this->accounts->resolve(
-            email: $email,
-            googleId: $googleUser->getId(),
-            name: $googleUser->getName(),
-            avatar: $googleUser->getAvatar(),
-        );
+        try {
+            $user = $this->accounts->resolve(
+                email: $email,
+                googleId: $googleUser->getId(),
+                name: $googleUser->getName(),
+                avatar: $googleUser->getAvatar(),
+            );
+        } catch (AccountSignInException) {
+            return redirect('/?error=account_deleted');
+        }
 
         // Banned accounts must not be able to (re)login via Google; their
         // existing sessions are handled by middleware, this gates new logins.

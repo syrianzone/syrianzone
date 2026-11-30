@@ -196,11 +196,6 @@ it('refuses a superadmin at the service layer, not just in the tool', function (
     }
 });
 
-it('toggles for the dashboard while still refusing the same targets', function () {
-    $service = app(UserModerationService::class);
-    $actor = User::factory()->create(['is_banned' => false]);
-    $target = User::factory()->create(['is_banned' => false]);
-
-    expect($service->toggleBanned($target, $actor)->is_banned)->toBeTrue()
-        ->and($service->toggleBanned($target->fresh(), $actor)->is_banned)->toBeFalse();
+it('has no toggle: every surface names the state it wants', function () {
+    expect(method_exists(UserModerationService::class, 'toggleBanned'))->toBeFalse();
 });

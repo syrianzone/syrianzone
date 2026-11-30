@@ -76,4 +76,17 @@ class UserRules
             'is_banned' => 'required|boolean',
         ];
     }
+
+    /**
+     * The dashboard's ban request: the state the account should end in, so a
+     * retried request cannot undo the first.
+     *
+     * @return array<string, mixed>
+     */
+    public static function banState(): array
+    {
+        return [
+            'banned' => 'required|boolean',
+        ];
+    }
 }

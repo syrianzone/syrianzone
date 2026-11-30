@@ -131,7 +131,7 @@ class UsersAdminController extends Controller
             ], 422);
         }
 
-        $user->delete();
+        $this->users->delete($user);
 
         return response()->json([
             'ok' => true,
@@ -141,12 +141,11 @@ class UsersAdminController extends Controller
 
     public function restore(int $id): JsonResponse
     {
-        $user = $this->users->findTrashedOrFail($id);
-        $user->restore();
+        $user = $this->users->restore($this->users->findTrashedOrFail($id));
 
         return response()->json([
             'ok' => true,
-            'user' => $this->serializeUser($user->fresh()),
+            'user' => $this->serializeUser($user),
             'message' => 'تم استعادة المستخدم بنجاح',
         ]);
     }

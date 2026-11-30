@@ -98,11 +98,13 @@ Route::prefix('v1')->group(function () {
             ->name('api.v1.user.show');
 
         Route::patch('/account', [DashboardController::class, 'updateAccount'])
+            ->middleware('throttle:20,1,account-update')
             ->name('api.v1.account.update');
         Route::post('/account/avatar', [DashboardController::class, 'updateAvatar'])
             ->middleware('throttle:10,1')
             ->name('api.v1.account.avatar.store');
         Route::delete('/account', [DashboardController::class, 'deleteAccount'])
+            ->middleware('throttle:5,1,account-delete')
             ->name('api.v1.account.destroy');
 
         // User settings & Quran radio usage API endpoints

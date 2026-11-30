@@ -41,3 +41,25 @@ it('refuses the 21st compass result in a minute, not the 11th', function () {
 
     $this->actingAs($user)->postJson('/api/v1/compass/results', [])->assertTooManyRequests();
 });
+
+it('limits account edits and deletion on counters of their own', function () {
+    $throttles = fn (string $name) => collect(Router::getRoutes()->getByName($name)->gatherMiddleware())
+        ->filter(fn ($m) => is_string($m) && str_starts_with($m, 'throttle:'))
+        ->values()
+        ->all();
+
+    // Prefixed: an unprefixed limit would share the caller's counter with every
+    // other route, and a busy session could then not delete its account.
+    expect($throttles('api.v1.account.update'))->toBe(['throttle:20,1,account-update'])
+        ->and($throttles('api.v1.account.destroy'))->toBe(['throttle:5,1,account-delete']);
+});
+
+it('refuses the 21st account edit in a minute', function () {
+    $user = User::factory()->create();
+
+    foreach (range(1, 20) as $_) {
+        $this->actingAs($user)->patchJson('/api/v1/account', ['name' => 'اسم'])->assertOk();
+    }
+
+    $this->actingAs($user)->patchJson('/api/v1/account', ['name' => 'اسم'])->assertTooManyRequests();
+});

@@ -11,7 +11,7 @@ use Illuminate\Support\Str;
 /**
  * User moderation: banning and unbanning.
  *
- * Extracted from DashboardController::toggleBan so the dashboard and the agent
+ * Extracted from the dashboard controller so the dashboard and the agent
  * MCP surface enforce the same two refusals. A controller-only role list would
  * have meant the agent path quietly lacked them.
  *
@@ -61,13 +61,20 @@ class UserModerationService
     }
 
     /**
-     * Cut off every credential a banned user already holds.
+     * Cut off every credential an account already holds: on a ban, and when
+     * the account is deleted.
      *
      * Login refuses banned users, but tokens, open sessions and the
      * remember-me cookie were issued before the ban and outlived it. Tokens
      * are deleted rather than suspended, so lifting a ban does not revive them.
+     *
+     * Session rows can only be found by user on the `database` driver. On any
+     * other driver a banned user's session is ended by EndBannedSession on its
+     * next request instead, and a deleted user's session stops resolving while
+     * the row is trashed; one that is never used in between outlives an unban
+     * or a restore until it expires.
      */
-    private function endAccess(User $target): void
+    public function endAccess(User $target): void
     {
         app(TokenIssuer::class)->revokeAllFor($target);
 
@@ -81,15 +88,5 @@ class UserModerationService
         // Rotating the remember token invalidates every remember-me cookie.
         $target->setRememberToken(Str::random(60));
         $target->save();
-    }
-
-    /**
-     * Flip the current state, for the dashboard's existing toggle UI.
-     *
-     * @throws UserModerationException<403> selfBan, targetIsSuperadmin
-     */
-    public function toggleBanned(User $target, ?User $actor = null): User
-    {
-        return $this->setBanned($target, ! (bool) $target->is_banned, $actor);
     }
 }

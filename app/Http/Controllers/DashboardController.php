@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Services\Account\AccountDeletion;
 use App\Services\Account\AccountHub;
 use App\Services\Account\AccountRules;
 use App\Services\Admin\IncomingSuggestionsOverviewService;
@@ -10,6 +11,7 @@ use App\Services\AvatarService;
 use App\Services\Polls\PollDirectory;
 use App\Services\Users\UserAdminService;
 use App\Services\Users\UserModerationService;
+use App\Services\Users\UserRules;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
@@ -103,16 +105,13 @@ class DashboardController extends Controller
         return response()->json(['avatar_url' => $url]);
     }
 
-    public function deleteAccount(Request $request, AvatarService $avatars, AccountHub $hub)
+    public function deleteAccount(Request $request, AccountDeletion $deletion)
     {
         $user = $request->user();
 
-        $hub->handOverContent($user);
-
-        // Remove hosted avatars so R2 does not keep avatars/{id}/* forever.
-        $avatars->deleteForUser($user);
-
-        $user->tokens()->delete();
+        // Tokens, sessions and the hosted avatar go now; the account itself is
+        // kept for a grace period (AccountDeletion).
+        $deletion->deleteOwn($user);
 
         Auth::guard('web')->logout();
         if ($request->hasSession()) {
@@ -120,20 +119,20 @@ class DashboardController extends Controller
             $request->session()->regenerateToken();
         }
 
-        $user->delete(); // Triggers soft delete
-
         return response()->json(['ok' => true]);
     }
 
     /**
-     * Ban or unban a user submitter. Requires the `users.ban` capability,
-     * enforced by the users_admin middleware on the route.
+     * Ban or unban a user submitter, to the state the request names: sending
+     * it twice changes nothing the second time. Requires the `users.ban`
+     * capability, enforced by the users_admin middleware on the route.
      */
-    public function toggleBan(Request $request, $id, UserModerationService $moderation, UserAdminService $users)
+    public function setBan(Request $request, $id, UserModerationService $moderation, UserAdminService $users)
     {
         $userToBan = $users->findOrFail($id);
+        $data = $request->validate(UserRules::banState());
 
-        $userToBan = $moderation->toggleBanned($userToBan, $request->user());
+        $userToBan = $moderation->setBanned($userToBan, (bool) $data['banned'], $request->user());
 
         return response()->json([
             'ok' => true,

@@ -40785,7 +40785,8 @@
                                 "type": "object",
                                 "properties": {
                                     "version": {
-                                        "type": "string"
+                                        "type": "integer",
+                                        "minimum": 0
                                     },
                                     "speaker_ref": {
                                         "type": "string",
@@ -40860,7 +40861,23 @@
                                     "governorates": {
                                         "type": "array",
                                         "items": {
-                                            "type": "string"
+                                            "type": "string",
+                                            "enum": [
+                                                "damascus",
+                                                "rural-damascus",
+                                                "aleppo",
+                                                "homs",
+                                                "hama",
+                                                "latakia",
+                                                "tartus",
+                                                "idlib",
+                                                "deir-ez-zor",
+                                                "raqqa",
+                                                "hasakah",
+                                                "daraa",
+                                                "sweida",
+                                                "quneitra"
+                                            ]
                                         }
                                     },
                                     "tags": {
@@ -41044,6 +41061,7 @@
                                     }
                                 },
                                 "required": [
+                                    "version",
                                     "speaker_ref",
                                     "title",
                                     "quote",

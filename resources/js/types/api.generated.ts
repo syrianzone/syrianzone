@@ -18407,7 +18407,7 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": {
-                    version?: string;
+                    version: number;
                     speaker_ref: string;
                     speaker_title?: string | null;
                     co_speakers?: {
@@ -18421,7 +18421,7 @@ export interface operations {
                     institution_id?: string | null;
                     sector_id?: string | null;
                     is_national?: boolean;
-                    governorates?: string[];
+                    governorates?: ("damascus" | "rural-damascus" | "aleppo" | "homs" | "hama" | "latakia" | "tartus" | "idlib" | "deir-ez-zor" | "raqqa" | "hasakah" | "daraa" | "sweida" | "quneitra")[];
                     tags?: string[];
                     /** Format: date */
                     statement_date: string;

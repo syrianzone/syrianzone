@@ -13546,6 +13546,7 @@ export interface operations {
                     };
                 };
             };
+            404: components["responses"]["ModelNotFoundException"];
             /** @description Too many requests */
             429: {
                 headers: {
@@ -15097,7 +15098,6 @@ export interface operations {
                                 id: number;
                                 name: string;
                                 category: string;
-                                /** @description user_id lets the client filter pins to one guide without a per-user cache */
                                 user_id: number;
                                 thumb_url: string | null;
                             };
@@ -15498,6 +15498,7 @@ export interface operations {
                     };
                 };
             };
+            404: components["responses"]["ModelNotFoundException"];
             422: components["responses"]["ValidationException"];
             /** @description Too many requests */
             429: {
@@ -15544,18 +15545,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description Refused by a rule of the module */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
-                        message: string;
-                    };
-                };
-            };
+            404: components["responses"]["ModelNotFoundException"];
             /** @description Too many requests */
             429: {
                 headers: {
@@ -15620,6 +15610,7 @@ export interface operations {
                     };
                 };
             };
+            404: components["responses"]["ModelNotFoundException"];
             422: components["responses"]["ValidationException"];
             /** @description Too many requests */
             429: {
@@ -15686,18 +15677,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description Refused by a rule of the module */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
-                        message: string;
-                    };
-                };
-            };
+            404: components["responses"]["ModelNotFoundException"];
             422: components["responses"]["ValidationException"];
             /** @description Too many requests */
             429: {
@@ -15762,6 +15742,7 @@ export interface operations {
                     };
                 };
             };
+            404: components["responses"]["ModelNotFoundException"];
             /** @description Too many requests */
             429: {
                 headers: {
@@ -15814,6 +15795,7 @@ export interface operations {
                     };
                 };
             };
+            404: components["responses"]["ModelNotFoundException"];
             /** @description Refused by a rule of the module */
             422: {
                 headers: {
@@ -15878,6 +15860,7 @@ export interface operations {
                     };
                 };
             };
+            404: components["responses"]["ModelNotFoundException"];
             /** @description Refused by a rule of the module */
             422: {
                 headers: {

@@ -3,14 +3,14 @@
 namespace App\Http\Controllers;
 
 use App\Http\Responses\Envelope;
-use App\Models\Place;
 use App\Models\PlaceReport;
+use App\Services\Places\PlaceDirectory;
 use App\Services\Places\PlaceModerationService;
 use App\Services\Places\PlacePolicy;
+use App\Services\Places\PlaceReportService;
+use App\Services\Places\PlaceRules;
 use App\Support\Auth\Actor;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Validation\Rule;
 
 /**
  * Visitor reports on published places, and the moderation queue for them.
@@ -20,7 +20,7 @@ use Illuminate\Validation\Rule;
  */
 class PlaceReportController extends Controller
 {
-    public function store(Request $request, int $id)
+    public function store(Request $request, int $id, PlaceDirectory $directory, PlaceRules $rules, PlaceReportService $reports)
     {
         $user = $request->user();
         if ($user->is_banned) {
@@ -28,24 +28,14 @@ class PlaceReportController extends Controller
         }
 
         // Only published places are visible to other users, so only those can be reported.
-        $place = Place::where('status', 'approved')->find($id);
+        $place = $directory->findApproved($id);
         if (! $place) {
             return response()->json(['message' => 'العنصر غير موجود.'], 404);
         }
 
-        $validated = $request->validate([
-            'reason' => ['required', 'string', Rule::in(PlaceReport::REASONS)],
-            'details' => 'nullable|string|max:1000',
-        ], [
-            'reason.required' => 'اختر سبب البلاغ',
-            'reason.in' => 'سبب البلاغ غير صالح',
-            'details.max' => 'التفاصيل يجب ألا تتجاوز 1000 حرف',
-        ]);
+        $validated = $request->validate($rules->report(), $rules->reportMessages());
 
-        $report = PlaceReport::firstOrCreate(
-            ['place_id' => $place->id, 'user_id' => $user->id],
-            ['reason' => $validated['reason'], 'details' => $validated['details'] ?? null],
-        );
+        $report = $reports->file($place, $user->id, $validated);
 
         // Nothing to return but the thank-you text, which is `meta.message`.
         if (! $report->wasRecentlyCreated) {
@@ -59,19 +49,12 @@ class PlaceReportController extends Controller
         return Envelope::make(null, 201, meta: ['message' => $message]);
     }
 
-    public function index(Request $request)
+    public function index(Request $request, PlaceRules $rules, PlaceReportService $reports)
     {
-        $validated = $request->validate([
-            'status' => ['sometimes', Rule::in([...PlaceReport::STATUSES, 'all'])],
-        ]);
+        $validated = $request->validate($rules->reportFilters());
         $status = $validated['status'] ?? 'open';
 
-        $query = PlaceReport::with(['user', 'place'])->latest();
-        if ($status !== 'all') {
-            $query->where('status', $status);
-        }
-
-        return Envelope::paginated($query->paginate(20)->through(fn (PlaceReport $r) => [
+        return Envelope::paginated($reports->queue($status)->through(fn (PlaceReport $r) => [
             'id' => $r->id,
             'reason' => $r->reason,
             'details' => $r->details,
@@ -94,11 +77,9 @@ class PlaceReportController extends Controller
      * Only open reports can be acted on, so a stale admin tab cannot re-hide a
      * place that was re-approved after an earlier report was handled.
      */
-    public function resolve(Request $request, int $id, PlaceModerationService $places, PlacePolicy $policy)
+    public function resolve(Request $request, int $id, PlaceModerationService $places, PlacePolicy $policy, PlaceRules $rules, PlaceReportService $reports)
     {
-        $validated = $request->validate([
-            'action' => 'required|string|in:dismiss,unpublish',
-        ]);
+        $validated = $request->validate($rules->reportDecision());
         $action = $validated['action'];
 
         // Deciding a report is an approval decision either way. Check it before
@@ -106,22 +87,7 @@ class PlaceReportController extends Controller
         $actor = Actor::fromRequest($request);
         $policy->authorize($actor, PlacePolicy::APPROVE);
 
-        $report = DB::transaction(function () use ($id, $action) {
-            $report = PlaceReport::lockForUpdate()->findOrFail($id);
-            if ($report->status !== 'open') {
-                return null;
-            }
-
-            if ($action === 'dismiss') {
-                $report->update(['status' => 'dismissed']);
-            } else {
-                PlaceReport::where('place_id', $report->place_id)
-                    ->where('status', 'open')
-                    ->update(['status' => 'resolved']);
-            }
-
-            return $report;
-        });
+        $report = $reports->closeOpen($id, $action);
 
         if ($report === null) {
             return response()->json(['message' => 'تمت معالجة هذا البلاغ مسبقاً'], 409);

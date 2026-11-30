@@ -3,7 +3,10 @@
 namespace App\Services\Hotels;
 
 use App\Models\Hotel;
+use App\Services\HalaSyriaService;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Facades\Cache;
 
 /**
  * The public hotels directory (HalaSyria data synced into the local table):
@@ -12,6 +15,46 @@ use Illuminate\Pagination\LengthAwarePaginator;
 class HotelDirectory
 {
     public const PER_PAGE = 20;
+
+    /**
+     * Every hotel with a position, as map pins, cached until the next sync.
+     *
+     * @return array<string, mixed>
+     */
+    public function mapGeoJson(): array
+    {
+        return Cache::remember(HalaSyriaService::MAP_CACHE_KEY, 300, function () {
+            $hotels = Hotel::select('id', 'lat', 'lng', 'name', 'name_ar', 'city', 'city_ar', 'star_rating', 'now_show_rate', 'images', 'slug')->whereNotNull('lat')->whereNotNull('lng')->get();
+
+            return [
+                'type' => 'FeatureCollection',
+                'features' => $hotels->map(fn ($h) => [
+                    'type' => 'Feature',
+                    'geometry' => ['type' => 'Point', 'coordinates' => [$h->lng, $h->lat]],
+                    'properties' => [
+                        'id' => $h->id,
+                        'name' => $h->name,
+                        'name_ar' => $h->name_ar,
+                        'type' => 'hotel',
+                        'star_rating' => $h->star_rating,
+                        'now_show_rate' => $h->now_show_rate,
+                        'city' => $h->city,
+                        'city_ar' => $h->city_ar,
+                        'thumb_url' => $h->thumb_url,
+                        'slug' => $h->slug,
+                    ],
+                ])->values()->all(),
+            ];
+        });
+    }
+
+    /**
+     * @throws ModelNotFoundException
+     */
+    public function findOrFail(int $id): Hotel
+    {
+        return Hotel::findOrFail($id);
+    }
 
     /**
      * One page of hotels by name, filtered by the given criteria; an absent

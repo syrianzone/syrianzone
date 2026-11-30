@@ -75,9 +75,13 @@ it('keeps /api routes out of the web middleware group', function () {
 
 /**
  * The pattern that finds a query or inline validation in controller code:
- * DB::, ->validate(, Validator::make, and any static call on an App\Models
- * class to an Eloquent query method or to one of the models' own scopes
- * (Promise::published(), Place::where(), Official::findOrFail(), ...).
+ * DB::, any static call on an App\Models class to an Eloquent query method or
+ * to one of the models' own scopes (Promise::published(), Place::where(),
+ * Official::findOrFail(), ...), and a ->validate( or Validator::make( whose
+ * rules are not the module's Rules class. Validating with the Rules class
+ * (`$request->validate($this->rules->official())`, `PlaceRules::store()`,
+ * `$rules->...`) is the intended shape: the rules live in one place, the
+ * controller only applies them.
  */
 function controllerQueryPattern(): string
 {
@@ -102,7 +106,9 @@ function controllerQueryPattern(): string
 
     $methods = array_merge($builder, array_map('preg_quote', array_unique($scopes)));
 
-    return '/DB::|->validate\(|Validator::make|\b(?:'.implode('|', array_map('preg_quote', $models)).')::(?:'.implode('|', $methods).')\(/';
+    $notRules = '(?!\s*(?:\$this->rules->|\$rules->|[A-Z]\w*Rules::))';
+
+    return '/DB::|->validate\('.$notRules.'|Validator::make\([^,]*,'.$notRules.'|\b(?:'.implode('|', array_map('preg_quote', $models)).')::(?:'.implode('|', $methods).')\(/';
 }
 
 it('counts every common form of controller query', function () {
@@ -118,8 +124,12 @@ it('counts every common form of controller query', function () {
         Promise::timezone();
         Cache::get('key');
         Str::slug('x');
+        $request->validate($this->rules->official(), $this->rules->messages());
+        $request->validate(PlaceRules::store());
+        Validator::make($input, $rules->tenure());
         PHP;
 
+    // The last three validate with the module's Rules class, which is the intended shape.
     expect(preg_match_all(controllerQueryPattern(), $code))->toBe(8);
 });
 

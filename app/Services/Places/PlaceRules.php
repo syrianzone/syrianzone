@@ -2,7 +2,9 @@
 
 namespace App\Services\Places;
 
+use App\Models\PlaceReport;
 use App\Support\Facts;
+use App\Support\RejectionReason;
 use Illuminate\Validation\Rule;
 
 /**
@@ -162,6 +164,99 @@ final class PlaceRules
             'sort' => ['sometimes', Rule::in(['newest', 'popular'])],
             'user_id' => ['sometimes', 'integer', 'min:1'],
         ];
+    }
+
+    /**
+     * The photo grid's filter: one author's photos.
+     *
+     * @return array<string, mixed>
+     */
+    public function photoGridFilters(): array
+    {
+        return ['user_id' => ['sometimes', 'integer', 'min:1']];
+    }
+
+    /**
+     * The guides leaderboard's sort.
+     *
+     * @return array<string, mixed>
+     */
+    public function guideSort(): array
+    {
+        return ['sort' => ['sometimes', Rule::in(GuideLeaderboard::SORTS)]];
+    }
+
+    /**
+     * The admin list's moderation status filter.
+     *
+     * @return array<string, mixed>
+     */
+    public function adminFilters(): array
+    {
+        return ['status' => $this->statusFilter()];
+    }
+
+    /**
+     * A rejection's optional reason, shown to the author.
+     *
+     * @return array<string, mixed>
+     */
+    public function rejection(): array
+    {
+        return ['reason' => RejectionReason::rules()];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function rejectionMessages(): array
+    {
+        return RejectionReason::messages();
+    }
+
+    /**
+     * A visitor's report on a published place.
+     *
+     * @return array<string, mixed>
+     */
+    public function report(): array
+    {
+        return [
+            'reason' => ['required', 'string', Rule::in(PlaceReport::REASONS)],
+            'details' => 'nullable|string|max:1000',
+        ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function reportMessages(): array
+    {
+        return [
+            'reason.required' => 'اختر سبب البلاغ',
+            'reason.in' => 'سبب البلاغ غير صالح',
+            'details.max' => 'التفاصيل يجب ألا تتجاوز 1000 حرف',
+        ];
+    }
+
+    /**
+     * The report queue's status filter: a stored status, or `all`.
+     *
+     * @return array<string, mixed>
+     */
+    public function reportFilters(): array
+    {
+        return ['status' => ['sometimes', Rule::in([...PlaceReport::STATUSES, 'all'])]];
+    }
+
+    /**
+     * Deciding a report: dismiss it, or uphold it and unpublish the place.
+     *
+     * @return array<string, mixed>
+     */
+    public function reportDecision(): array
+    {
+        return ['action' => 'required|string|in:dismiss,unpublish'];
     }
 
     /**

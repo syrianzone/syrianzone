@@ -9,6 +9,7 @@ use App\Models\PromiseSector;
 use App\Models\PromiseSource;
 use App\Models\PromiseSpeaker;
 use App\Models\PromiseUpdate;
+use App\Support\ArabicSearch;
 use App\Support\Facts;
 use App\Support\Governorates;
 use Carbon\CarbonImmutable;
@@ -38,7 +39,7 @@ class PromisePresenter
      * filter chips instant and the server-rendered page complete for search
      * engines.
      *
-     * @return array<string, mixed>
+     * @return array{promises: list<array{id: string, number: int|null, title: string, speaker: array{id: string, name: string, title: string|null, image: string|null}, coSpeakers: list<array{id: string, name: string, title: string|null, image: string|null}>, institution: array{id: string, name: string}|null, sector: array{id: string, label: string, icon: string|null}|null, isNational: bool, governorates: list<string>, tags: list<string>, statementDate: string, deadlineDate: string|null, deadlineWording: string|null, originalDeadlineDate: string|null, originalDeadlineWording: string|null, postponedCount: int, status: string, state: string, daysLeft: int|null, daysSince: int, counter: array{mode: 'since'|'left'|'today'|'overdue'|'closed'|'took'|'early'|'ontime'|'late', value: int|null}, keptLate: bool, resolvedAt: string|null, target: array{value: float, unit: string|null, baseline: float|null, baselineNote: string|null, current: float|null, currentOn: string|null, percent: int|null}|null, votingOpen: bool, votes: array{yes: int, no: int}}>, stats: array{total: int, fulfilled: int, keptLate: int, partiallyFulfilled: int, broken: int, overdue: int, open: int, postponed: int, retracted: int}, filters: array{sectors: list<array{id: string, label: string, icon: string|null}>, governorates: list<array{id: string, label: string}>, institutions: list<array{id: string, name: string}>, speakers: list<array{id: string, name: string}>, tags: list<string>}, dueSoonDays: int}
      */
     public function index(): array
     {
@@ -49,16 +50,19 @@ class PromisePresenter
         // Tallies change far more often than the tracker, so they are merged
         // in per request instead of living in (and flushing) the index cache.
         $tallies = $this->votes->tallies();
-        $index['promises'] = array_map(
-            fn (array $card) => [...$card, 'votes' => $tallies[$card['id']] ?? ['yes' => 0, 'no' => 0]],
-            $index['promises'],
-        );
+        $promises = [];
+        foreach ($index['promises'] as $card) {
+            $promises[] = [...$card, 'votes' => $tallies[$card['id']] ?? ['yes' => 0, 'no' => 0]];
+        }
+        $index['promises'] = $promises;
 
         return $index;
     }
 
     /**
-     * @return array<string, mixed>
+     * The cached part of the index: the cards without their vote tallies.
+     *
+     * @return array{promises: list<array{id: string, number: int|null, title: string, speaker: array{id: string, name: string, title: string|null, image: string|null}, coSpeakers: list<array{id: string, name: string, title: string|null, image: string|null}>, institution: array{id: string, name: string}|null, sector: array{id: string, label: string, icon: string|null}|null, isNational: bool, governorates: list<string>, tags: list<string>, statementDate: string, deadlineDate: string|null, deadlineWording: string|null, originalDeadlineDate: string|null, originalDeadlineWording: string|null, postponedCount: int, status: string, state: string, daysLeft: int|null, daysSince: int, counter: array{mode: 'since'|'left'|'today'|'overdue'|'closed'|'took'|'early'|'ontime'|'late', value: int|null}, keptLate: bool, resolvedAt: string|null, target: array{value: float, unit: string|null, baseline: float|null, baselineNote: string|null, current: float|null, currentOn: string|null, percent: int|null}|null, votingOpen: bool}>, stats: array{total: int, fulfilled: int, keptLate: int, partiallyFulfilled: int, broken: int, overdue: int, open: int, postponed: int, retracted: int}, filters: array{sectors: list<array{id: string, label: string, icon: string|null}>, governorates: list<array{id: string, label: string}>, institutions: list<array{id: string, name: string}>, speakers: list<array{id: string, name: string}>, tags: list<string>}, dueSoonDays: int}
      */
     private function buildIndex(CarbonImmutable $today): array
     {
@@ -89,7 +93,7 @@ class PromisePresenter
     }
 
     /**
-     * @return array<string, mixed>
+     * @return array{id: string, number: int|null, title: string, speaker: array{id: string, name: string, title: string|null, image: string|null}, coSpeakers: list<array{id: string, name: string, title: string|null, image: string|null}>, institution: array{id: string, name: string}|null, sector: array{id: string, label: string, icon: string|null}|null, isNational: bool, governorates: list<string>, tags: list<string>, statementDate: string, deadlineDate: string|null, deadlineWording: string|null, originalDeadlineDate: string|null, originalDeadlineWording: string|null, postponedCount: int, status: string, state: string, daysLeft: int|null, daysSince: int, counter: array{mode: 'since'|'left'|'today'|'overdue'|'closed'|'took'|'early'|'ontime'|'late', value: int|null}, keptLate: bool, resolvedAt: string|null, target: array{value: float, unit: string|null, baseline: float|null, baselineNote: string|null, current: float|null, currentOn: string|null, percent: int|null}|null, votingOpen: bool}
      */
     public function card(Promise $promise, ?CarbonImmutable $today = null): array
     {
@@ -190,10 +194,7 @@ class PromisePresenter
             'quoteIsVerbatim' => (bool) $promise->quote_is_verbatim,
             'statementVenue' => $promise->statement_venue,
             'deadlineReasoning' => $promise->deadline_reasoning,
-            'governorateNames' => array_values(array_filter(array_map(
-                fn (string $slug) => Governorates::label($slug),
-                $promise->governorates(),
-            ))),
+            'governorateNames' => $this->governorateNames($promise),
             'speakerXHandle' => $promise->speaker?->resolvedXHandle(),
             'sources' => $promise->sources->map(fn (PromiseSource $source) => $source->toPayload())->all(),
             'updates' => $promise->updates->map(fn (PromiseUpdate $update) => $update->toPayload())->all(),
@@ -217,7 +218,7 @@ class PromisePresenter
      * Scoreboard counts over a set of cards.
      *
      * @param  Collection<int, array<string, mixed>>  $cards
-     * @return array<string, int>
+     * @return array{total: int, fulfilled: int, keptLate: int, partiallyFulfilled: int, broken: int, overdue: int, open: int, postponed: int, retracted: int}
      */
     public function stats(Collection $cards): array
     {
@@ -425,9 +426,73 @@ class PromisePresenter
     }
 
     /**
+     * The Arabic names of the promise's governorates, skipping unknown slugs.
+     *
+     * @return list<string>
+     */
+    private function governorateNames(Promise $promise): array
+    {
+        $names = [];
+        foreach ($promise->governorates() as $slug) {
+            $label = Governorates::label($slug);
+            if ($label !== null && $label !== '') {
+                $names[] = $label;
+            }
+        }
+
+        return $names;
+    }
+
+    /**
+     * The listed promises that match every given filter; a blank filter is
+     * ignored. `state` matches the displayed state or the stored status,
+     * `speakerId` the speaker or a co-speaker, and `q` (folded for Arabic
+     * spelling variants) the number, title, speaker, institution, sector and tags.
+     *
+     * @param  list<array{id: string, number: int|null, title: string, speaker: array{id: string, name: string, title: string|null, image: string|null}, coSpeakers: list<array{id: string, name: string, title: string|null, image: string|null}>, institution: array{id: string, name: string}|null, sector: array{id: string, label: string, icon: string|null}|null, isNational: bool, governorates: list<string>, tags: list<string>, statementDate: string, deadlineDate: string|null, deadlineWording: string|null, originalDeadlineDate: string|null, originalDeadlineWording: string|null, postponedCount: int, status: string, state: string, daysLeft: int|null, daysSince: int, counter: array{mode: 'since'|'left'|'today'|'overdue'|'closed'|'took'|'early'|'ontime'|'late', value: int|null}, keptLate: bool, resolvedAt: string|null, target: array{value: float, unit: string|null, baseline: float|null, baselineNote: string|null, current: float|null, currentOn: string|null, percent: int|null}|null, votingOpen: bool, votes: array{yes: int, no: int}}>  $promises
+     * @return list<array{id: string, number: int|null, title: string, speaker: array{id: string, name: string, title: string|null, image: string|null}, coSpeakers: list<array{id: string, name: string, title: string|null, image: string|null}>, institution: array{id: string, name: string}|null, sector: array{id: string, label: string, icon: string|null}|null, isNational: bool, governorates: list<string>, tags: list<string>, statementDate: string, deadlineDate: string|null, deadlineWording: string|null, originalDeadlineDate: string|null, originalDeadlineWording: string|null, postponedCount: int, status: string, state: string, daysLeft: int|null, daysSince: int, counter: array{mode: 'since'|'left'|'today'|'overdue'|'closed'|'took'|'early'|'ontime'|'late', value: int|null}, keptLate: bool, resolvedAt: string|null, target: array{value: float, unit: string|null, baseline: float|null, baselineNote: string|null, current: float|null, currentOn: string|null, percent: int|null}|null, votingOpen: bool, votes: array{yes: int, no: int}}>
+     */
+    public function filter(array $promises, string $q, string $state, string $sector, string $governorate, string $speakerId, string $institutionId): array
+    {
+        $folded = ArabicSearch::fold($q);
+        $matches = [];
+        foreach ($promises as $p) {
+            if ($state !== '' && $p['state'] !== $state && $p['status'] !== $state) {
+                continue;
+            }
+            if ($sector !== '' && ($p['sector']['id'] ?? null) !== $sector) {
+                continue;
+            }
+            if ($governorate !== '' && ! in_array($governorate, $p['governorates'], true)) {
+                continue;
+            }
+            if ($speakerId !== '' && $p['speaker']['id'] !== $speakerId
+                && ! in_array($speakerId, array_column($p['coSpeakers'], 'id'), true)) {
+                continue;
+            }
+            if ($institutionId !== '' && ($p['institution']['id'] ?? null) !== $institutionId) {
+                continue;
+            }
+            if ($folded !== '' && ! str_contains(ArabicSearch::fold(implode(' ', [
+                (string) $p['number'],
+                $p['title'],
+                $p['speaker']['name'],
+                $p['institution']['name'] ?? '',
+                $p['sector']['label'] ?? '',
+                implode(' ', $p['tags']),
+            ])), $folded)) {
+                continue;
+            }
+            $matches[] = $p;
+        }
+
+        return $matches;
+    }
+
+    /**
      * Target and progress, or null when the promise has no measurable target.
      *
-     * @return array<string, mixed>|null
+     * @return array{value: float, unit: string|null, baseline: float|null, baselineNote: string|null, current: float|null, currentOn: string|null, percent: int|null}|null
      */
     private function target(Promise $promise): ?array
     {

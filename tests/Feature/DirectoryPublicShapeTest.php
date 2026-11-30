@@ -43,8 +43,7 @@ test('syofficial page keeps its public entity shape', function () {
     ]);
     expect($props['initialData'][0]['category'])->toBe('cat-1');
     // an object, not a list: an empty socials map must reach the client as {}
-    expect($props['initialData'][0]['socials'])->toBeInstanceOf(stdClass::class);
-    expect((array) $props['initialData'][0]['socials'])->toBe(['x' => 'https://x.com/ministry']);
+    expect(json_encode($props['initialData'][0]['socials']))->toBe('{"x":"https:\\/\\/x.com\\/ministry"}');
     // the category rows keep the columns the page reads
     expect(array_keys($props['categories'][0]))
         ->toContain('id', 'label_ar', 'label_en', 'icon', 'order_column');

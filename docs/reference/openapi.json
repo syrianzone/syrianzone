@@ -2194,10 +2194,78 @@
                                     "properties": {
                                         "document": {
                                             "type": [
-                                                "array",
+                                                "object",
                                                 "null"
                                             ],
-                                            "items": {}
+                                            "properties": {
+                                                "v": {
+                                                    "type": "integer"
+                                                },
+                                                "activeId": {
+                                                    "type": "string"
+                                                },
+                                                "updatedAt": {
+                                                    "type": "string"
+                                                },
+                                                "dashboards": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "string"
+                                                            },
+                                                            "name": {
+                                                                "type": "string"
+                                                            },
+                                                            "widgets": {
+                                                                "type": "array",
+                                                                "items": {
+                                                                    "type": "object",
+                                                                    "properties": {
+                                                                        "i": {
+                                                                            "type": "string"
+                                                                        },
+                                                                        "d": {
+                                                                            "type": "string"
+                                                                        },
+                                                                        "w": {
+                                                                            "type": "integer"
+                                                                        },
+                                                                        "h": {
+                                                                            "type": "integer"
+                                                                        },
+                                                                        "c": {
+                                                                            "type": "object",
+                                                                            "description": "Free-form JSON object: its keys are chosen by its author and are not part of this contract.",
+                                                                            "x-free-form": true,
+                                                                            "additionalProperties": {}
+                                                                        }
+                                                                    },
+                                                                    "required": [
+                                                                        "i",
+                                                                        "d",
+                                                                        "w",
+                                                                        "h",
+                                                                        "c"
+                                                                    ]
+                                                                }
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "name",
+                                                            "widgets"
+                                                        ]
+                                                    }
+                                                }
+                                            },
+                                            "required": [
+                                                "v",
+                                                "activeId",
+                                                "updatedAt",
+                                                "dashboards"
+                                            ]
                                         },
                                         "updated_at": {
                                             "type": [

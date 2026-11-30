@@ -146,6 +146,10 @@ it('keeps queries and inline validation out of controllers', function () {
  * Untyped means: an empty schema (`{}`), an object with neither properties
  * nor a typed `additionalProperties`, or an array without typed `items`.
  *
+ * An object marked `x-free-form: true` with a description is open on purpose
+ * (App\Support\ApiDocs\FreeFormJson: a widget's own settings, a GeoJSON
+ * feature's properties), not untyped. The mark is only honoured on an object.
+ *
  * @param  array<string, mixed>  $spec
  * @param  array<string, true>  $seen  refs already followed
  */
@@ -153,6 +157,10 @@ function hasUntypedSchema(mixed $schema, array $spec, array &$seen = []): bool
 {
     if (! is_array($schema) || $schema === []) {
         return true;
+    }
+
+    if (($schema['x-free-form'] ?? false) === true) {
+        return ! in_array('object', (array) ($schema['type'] ?? []), true) || trim((string) ($schema['description'] ?? '')) === '';
     }
 
     if (isset($schema['$ref'])) {
@@ -255,6 +263,9 @@ it('finds every way a schema can be untyped', function (array $schema, bool $unt
     'an array of untyped objects' => [['type' => 'array', 'items' => ['type' => 'object']], true],
     'a typed tuple' => [['type' => 'array', 'prefixItems' => [['type' => 'number'], ['type' => 'number']]], false],
     'an untyped anyOf branch' => [['anyOf' => [['type' => 'string'], []]], true],
+    'a free-form object, marked and described' => [['type' => 'object', 'description' => 'Its author\'s keys.', 'x-free-form' => true], false],
+    'a free-form mark with no description' => [['type' => 'object', 'x-free-form' => true], true],
+    'a free-form mark on a non-object' => [['type' => 'array', 'description' => 'x', 'x-free-form' => true], true],
     'a fully typed object' => [['type' => 'object', 'properties' => ['a' => ['type' => 'string'], 'b' => ['type' => 'array', 'items' => ['type' => 'integer']]]], false],
 ]);
 

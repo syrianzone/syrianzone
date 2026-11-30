@@ -22,7 +22,7 @@ class BoardController extends Controller
     $board = Board::where('user_id', $request->user()->id)->first();
 
     return response()->json([
-      'document' => $board?->document,
+      'document' => $board?->apiDocument(),
       'updated_at' => $board?->updated_at?->toIso8601String(),
     ]);
   }

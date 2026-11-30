@@ -4959,7 +4959,25 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        document: unknown[] | null;
+                        document: {
+                            v: number;
+                            activeId: string;
+                            updatedAt: string;
+                            dashboards: {
+                                id: string;
+                                name: string;
+                                widgets: {
+                                    i: string;
+                                    d: string;
+                                    w: number;
+                                    h: number;
+                                    /** @description Free-form JSON object: its keys are chosen by its author and are not part of this contract. */
+                                    c: {
+                                        [key: string]: unknown;
+                                    };
+                                }[];
+                            }[];
+                        } | null;
                         updated_at: string | null;
                     };
                 };

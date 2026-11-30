@@ -83,6 +83,20 @@ it('filters by every documented filter, and a miss returns none', function () {
     assertMatchesContract($res, 'GET', '/v1/promises');
 });
 
+it('matches a state against the displayed state or the stored status, under either query name', function () {
+    $late = Promise::factory()->published()->overdue()->create(['title' => 'وعد متأخر']);
+    $kept = Promise::factory()->published()->create(['title' => 'وعد منجز', 'status' => 'fulfilled', 'resolved_at' => '2025-08-01']);
+    $numbers = fn (string $query) => collect($this->getJson('/api/v1/promises?'.$query)->assertOk()->json('data.promises'))
+        ->pluck('number')->sort()->values()->all();
+
+    // Displayed as overdue, stored as pending: each name finds it.
+    expect($numbers('state=overdue'))->toBe([$late->number])
+        ->and($numbers('status=overdue'))->toBe([$late->number])
+        ->and($numbers('state=pending'))->toBe([$this->full->number, $this->bare->number, $late->number])
+        ->and($numbers('state=fulfilled'))->toBe([$kept->number])
+        ->and($numbers('status=fulfilled'))->toBe([$kept->number]);
+});
+
 it('searches the sector by its label', function () {
     $label = $this->full->sector->label;
 

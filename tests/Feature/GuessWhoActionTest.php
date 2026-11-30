@@ -216,3 +216,48 @@ test('the v1 tree runs in the api group and answers like the legacy tree', funct
             ->and($route->gatherMiddleware())->toContain('api')->not->toContain('web');
     }
 });
+
+test('a client with no cookies and no CSRF token can play a whole game on the v1 tree', function () {
+    config([
+        'broadcasting.connections.reverb.secret' => 'test-secret',
+        'broadcasting.connections.reverb.key' => 'test-key',
+    ]);
+    $category = GuessWhoCategory::create(['name_ar' => 'فئة', 'name_en' => 'Category', 'slug' => 'cat-'.Str::random(8), 'is_active' => true]);
+    foreach (range(1, 12) as $i) {
+        GuessWhoCharacter::create(['category_id' => $category->id, 'name_ar' => 'شخصية '.$i, 'name_en' => 'Character '.$i, 'image_path' => 'img/'.$i.'.png', 'is_active' => true]);
+    }
+
+    // A plain API client: JSON only, no browser Origin, no session cookie.
+    $created = $this->postJson('/api/v1/guesswho/rooms', ['category_id' => (string) $category->id, 'player_session' => 'cli-A'])
+        ->assertOk()->assertCookieMissing(config('session.cookie'));
+    $code = $created->json('room_code');
+
+    $this->postJson("/api/v1/guesswho/rooms/{$code}/join", ['player_session' => 'cli-B'])
+        ->assertOk()->assertCookieMissing(config('session.cookie'));
+
+    $room = GuessWhoGame::where('room_code', $code)->firstOrFail();
+    $this->postJson("/api/v1/guesswho/rooms/{$code}/actions", [
+        'sender_session' => 'cli-A', 'action' => 'select_ready', 'payload' => ['id' => $room->character_ids[0]],
+    ])->assertOk();
+
+    $this->withHeader('X-Guess-Who-Session-ID', 'cli-B')
+        ->postJson('/api/v1/guesswho/broadcasting/auth', ['socket_id' => '1.1', 'channel_name' => "presence-guesswho.{$code}"])
+        ->assertOk()->assertJsonStructure(['auth', 'channel_data']);
+});
+
+test('only the legacy tree runs the CSRF check; the v1 tree does not', function () {
+    // Laravel skips the CSRF check while running tests, so read it off the
+    // routes' resolved middleware instead of sending a request without a token.
+    $router = app('router');
+    $csrf = fn (string $name) => in_array(
+        \Illuminate\Foundation\Http\Middleware\PreventRequestForgery::class,
+        $router->gatherRouteMiddleware($router->getRoutes()->getByName($name)),
+        true,
+    );
+
+    expect($csrf('api.v1.guesswho.rooms.store'))->toBeFalse()
+        ->and($csrf('api.v1.guesswho.broadcasting.auth'))->toBeFalse();
+
+    $legacy = collect($router->getRoutes()->getRoutes())->first(fn ($r) => $r->uri() === 'guesswho/rooms' && in_array('POST', $r->methods(), true));
+    expect(in_array(\Illuminate\Foundation\Http\Middleware\PreventRequestForgery::class, $router->gatherRouteMiddleware($legacy), true))->toBeTrue();
+});

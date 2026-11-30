@@ -11,6 +11,194 @@
         }
     ],
     "paths": {
+        "/v1/admin/abroad/countries": {
+            "post": {
+                "operationId": "v1.admin.abroad.countries.store",
+                "tags": [
+                    "AbroadAdmin"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "slug": {
+                                        "type": "string",
+                                        "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+                                        "minLength": 2,
+                                        "maxLength": 64
+                                    },
+                                    "iso2": {
+                                        "type": "string",
+                                        "pattern": "^[A-Za-z]{2}$",
+                                        "minLength": 2,
+                                        "maxLength": 2
+                                    },
+                                    "name_ar": {
+                                        "type": "string",
+                                        "minLength": 2,
+                                        "maxLength": 200
+                                    },
+                                    "name_en": {
+                                        "type": "string",
+                                        "minLength": 2,
+                                        "maxLength": 200
+                                    },
+                                    "sort_order": {
+                                        "type": [
+                                            "integer",
+                                            "null"
+                                        ],
+                                        "minimum": 0,
+                                        "maximum": 100000
+                                    },
+                                    "is_active": {
+                                        "type": "boolean"
+                                    }
+                                },
+                                "required": [
+                                    "slug",
+                                    "iso2",
+                                    "name_ar",
+                                    "name_en"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "id": {
+                                                    "type": "integer"
+                                                },
+                                                "slug": {
+                                                    "type": "string"
+                                                },
+                                                "iso2": {
+                                                    "type": "string"
+                                                },
+                                                "name_ar": {
+                                                    "type": "string"
+                                                },
+                                                "name_en": {
+                                                    "type": "string"
+                                                },
+                                                "sort_order": {
+                                                    "type": "integer"
+                                                },
+                                                "is_active": {
+                                                    "type": "boolean"
+                                                }
+                                            },
+                                            "required": [
+                                                "id",
+                                                "slug",
+                                                "iso2",
+                                                "name_ar",
+                                                "name_en",
+                                                "sort_order",
+                                                "is_active"
+                                            ]
+                                        },
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "message": {
+                                                    "type": "string",
+                                                    "const": "\u062a\u0645 \u0625\u0636\u0627\u0641\u0629 \u0627\u0644\u0628\u0644\u062f \u0628\u0646\u062c\u0627\u062d"
+                                                }
+                                            },
+                                            "required": [
+                                                "message"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Refused by a rule of the module",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English."
+                                        },
+                                        "code": {
+                                            "type": "string",
+                                            "description": "The kind of error, by status. Switch on this, not on `message`.",
+                                            "enum": [
+                                                "forbidden"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "message",
+                                        "code"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        },
+                                        "code": {
+                                            "type": "string",
+                                            "description": "The kind of error, by status. Switch on this, not on `message`.",
+                                            "enum": [
+                                                "too_many_requests"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "message",
+                                        "code"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ]
+            }
+        },
         "/v1/admin/abroad/resources": {
             "post": {
                 "operationId": "v1.admin.abroad.resources.store",

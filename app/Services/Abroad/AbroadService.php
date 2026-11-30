@@ -9,6 +9,7 @@ use App\Models\AbroadResource;
 use App\Support\ArabicSearch;
 use App\Support\Auth\Actor;
 use App\Support\Permissions\PermissionCatalogue;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 
@@ -83,6 +84,51 @@ final class AbroadService
         }
 
         return $rows;
+    }
+
+    /**
+     * Create a new host country in the Syrians-abroad directory.
+     *
+     * @param  array<string, mixed>  $data
+     *
+     * @throws ActionNotAllowed<403>
+     * @throws DirectoryActionException
+     */
+    public function createCountry(Actor $actor, array $data): AbroadCountry
+    {
+        $this->authorize($actor, PermissionCatalogue::ABROAD_CREATE);
+
+        $slug = strtolower(trim((string) $data['slug']));
+        $iso2 = strtoupper(trim((string) $data['iso2']));
+
+        if (AbroadCountry::query()->where('slug', $slug)->exists()) {
+            throw DirectoryActionException::idTaken("يوجد بلد بنفس المعرّف ({$slug}) مسبقاً.");
+        }
+
+        if (AbroadCountry::query()->where('iso2', $iso2)->exists()) {
+            throw DirectoryActionException::idTaken("يوجد بلد بنفس رمز الدولة ({$iso2}) مسبقاً.");
+        }
+
+        $nextOrder = isset($data['sort_order'])
+            ? (int) $data['sort_order']
+            : ((int) AbroadCountry::query()->max('sort_order') + 1);
+
+        try {
+            $country = AbroadCountry::create([
+                'slug' => $slug,
+                'iso2' => $iso2,
+                'name_ar' => trim((string) $data['name_ar']),
+                'name_en' => trim((string) $data['name_en']),
+                'sort_order' => $nextOrder,
+                'is_active' => array_key_exists('is_active', $data) ? (bool) $data['is_active'] : true,
+            ]);
+        } catch (UniqueConstraintViolationException) {
+            throw DirectoryActionException::idTaken("يوجد بلد بنفس المعرّف ({$slug}) أو رمز الدولة ({$iso2}) مسبقاً.");
+        }
+
+        AbroadDirectory::forgetCache();
+
+        return $country;
     }
 
     /**

@@ -4,6 +4,7 @@ namespace App\Mcp\Servers;
 
 use App\Mcp\Resources\AgentPermissionsResource;
 use App\Mcp\Resources\AgentTokenResource;
+use App\Mcp\Tools\Abroad\CreateAbroadCountryTool;
 use App\Mcp\Tools\Abroad\CreateAbroadResourceTool;
 use App\Mcp\Tools\Abroad\ListAbroadResourcesAdminTool;
 use App\Mcp\Tools\Abroad\ToggleAbroadResourceTool;
@@ -391,6 +392,7 @@ class AdminServer extends Server
             UpdatePhonebookEntryTool::class,
             DeletePhonebookEntryTool::class,
 
+            CreateAbroadCountryTool::class,
             CreateAbroadResourceTool::class,
             UpdateAbroadResourceTool::class,
             ToggleAbroadResourceTool::class,

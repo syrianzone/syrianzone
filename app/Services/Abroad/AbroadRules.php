@@ -74,6 +74,23 @@ final class AbroadRules
     }
 
     /**
+     * Creating a host country in the Syrians-abroad directory.
+     *
+     * @return array<string, list<mixed>>
+     */
+    public static function storeCountry(): array
+    {
+        return [
+            'slug' => ['required', 'string', 'min:2', 'max:64', 'regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/', Rule::notIn(['global'])],
+            'iso2' => ['required', 'string', 'size:2', 'regex:/^[A-Za-z]{2}$/'],
+            'name_ar' => ['required', 'string', 'min:2', 'max:200'],
+            'name_en' => ['required', 'string', 'min:2', 'max:200'],
+            'sort_order' => ['nullable', 'integer', 'min:0', 'max:100000'],
+            'is_active' => ['sometimes', 'boolean'],
+        ];
+    }
+
+    /**
      * Creating a resource in the Syrians-abroad directory.
      *
      * @return array<string, list<mixed>>

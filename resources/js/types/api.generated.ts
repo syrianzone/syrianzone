@@ -13056,14 +13056,117 @@ export interface operations {
                                 source_json_url: string;
                             };
                             eras: {
-                                [key: string]: unknown;
+                                id: string;
+                                label_ar: string;
+                                short_label_ar: string;
+                                period_ar: string;
+                                start_date: string;
+                                end_date: string | null;
+                                summary_ar: string;
+                                source_url: string;
                             }[];
-                            restructurings: unknown[];
-                            /**
-                             * @description One copy of every entry: the page splits it into the current
-                             *     cabinet, historical ministries and sovereign bodies itself.
-                             */
-                            all_ministries: unknown[];
+                            restructurings: {
+                                id: string;
+                                date: string;
+                                kind: string;
+                                title_ar: string;
+                                summary_ar: string;
+                                decree?: string;
+                                from_slugs: string[];
+                                to_slugs: string[];
+                                source_url: string;
+                                from_ministries: {
+                                    slug: string;
+                                    name_ar: string;
+                                    status: string;
+                                    kind: string;
+                                }[];
+                                to_ministries: {
+                                    slug: string;
+                                    name_ar: string;
+                                    status: string;
+                                    kind: string;
+                                }[];
+                            }[];
+                            all_ministries: {
+                                slug: string;
+                                kind: string;
+                                name_ar: string;
+                                name_en: string;
+                                status: string;
+                                sort_order: number;
+                                official_entity_id: string | null;
+                                entity_image: string | null;
+                                entity_description_ar: string | null;
+                                predecessors: {
+                                    slug: string;
+                                    name_ar: string;
+                                    status: string;
+                                    kind: string;
+                                }[];
+                                successors: {
+                                    slug: string;
+                                    name_ar: string;
+                                    status: string;
+                                    kind: string;
+                                }[];
+                                lineage_summary_ar: string | null;
+                                jard_url: string;
+                                current_holder: {
+                                    name: string;
+                                    title: string;
+                                    era: string;
+                                    start_date: string | null;
+                                    end_date: string | null;
+                                    is_current: boolean;
+                                    decree: string | null;
+                                    notes: string | null;
+                                    source_url: string;
+                                    source_label: string;
+                                    govtcvs_slug: string | null;
+                                    govtcvs_url: string | null;
+                                    portrait_url: string | null;
+                                    bio_summary_ar: string | null;
+                                    office_status: string | null;
+                                    cv_completeness: string | null;
+                                } | null;
+                                holders: {
+                                    name: string;
+                                    title: string;
+                                    era: string;
+                                    start_date: string | null;
+                                    end_date: string | null;
+                                    is_current: boolean;
+                                    decree: string | null;
+                                    notes: string | null;
+                                    source_url: string;
+                                    source_label: string;
+                                    govtcvs_slug: string | null;
+                                    govtcvs_url: string | null;
+                                    portrait_url: string | null;
+                                    bio_summary_ar: string | null;
+                                    office_status: string | null;
+                                    cv_completeness: string | null;
+                                }[];
+                                deputies: {
+                                    name: string;
+                                    title: string;
+                                    era: string;
+                                    start_date: string | null;
+                                    end_date: string | null;
+                                    is_current: boolean;
+                                    decree: string | null;
+                                    notes: string | null;
+                                    source_url: string;
+                                    source_label: string;
+                                    govtcvs_slug: string | null;
+                                    govtcvs_url: string | null;
+                                    portrait_url: string | null;
+                                    bio_summary_ar: string | null;
+                                    office_status: string | null;
+                                    cv_completeness: string | null;
+                                }[];
+                            }[];
                             stats: {
                                 current_ministries: number;
                                 historical_ministries: number;
@@ -13121,18 +13224,25 @@ export interface operations {
                                 source_json_url: string;
                             };
                             eras: {
-                                [key: string]: unknown;
+                                id: string;
+                                label_ar: string;
+                                short_label_ar: string;
+                                period_ar: string;
+                                start_date: string;
+                                end_date: string | null;
+                                summary_ar: string;
+                                source_url: string;
                             }[];
                             ministry: {
-                                slug: unknown;
-                                kind: unknown;
-                                name_ar: unknown;
-                                name_en: unknown;
-                                status: unknown;
-                                sort_order: unknown;
-                                official_entity_id: unknown;
-                                entity_image: null;
-                                entity_description_ar: null;
+                                slug: string;
+                                kind: string;
+                                name_ar: string;
+                                name_en: string;
+                                status: string;
+                                sort_order: number;
+                                official_entity_id: string | null;
+                                entity_image: string | null;
+                                entity_description_ar: string | null;
                                 predecessors: {
                                     slug: string;
                                     name_ar: string;
@@ -13145,12 +13255,76 @@ export interface operations {
                                     status: string;
                                     kind: string;
                                 }[];
-                                lineage_summary_ar: unknown;
-                                jard_url: unknown;
-                                current_holder: string;
-                                holders: unknown[];
-                                deputies: unknown[];
-                                lineage_events: unknown[];
+                                lineage_summary_ar: string | null;
+                                jard_url: string;
+                                current_holder: {
+                                    name: string;
+                                    title: string;
+                                    era: string;
+                                    start_date: string | null;
+                                    end_date: string | null;
+                                    is_current: boolean;
+                                    decree: string | null;
+                                    notes: string | null;
+                                    source_url: string;
+                                    source_label: string;
+                                    govtcvs_slug: string | null;
+                                    govtcvs_url: string | null;
+                                    portrait_url: string | null;
+                                    bio_summary_ar: string | null;
+                                    office_status: string | null;
+                                    cv_completeness: string | null;
+                                } | null;
+                                holders: {
+                                    name: string;
+                                    title: string;
+                                    era: string;
+                                    start_date: string | null;
+                                    end_date: string | null;
+                                    is_current: boolean;
+                                    decree: string | null;
+                                    notes: string | null;
+                                    source_url: string;
+                                    source_label: string;
+                                    govtcvs_slug: string | null;
+                                    govtcvs_url: string | null;
+                                    portrait_url: string | null;
+                                    bio_summary_ar: string | null;
+                                    office_status: string | null;
+                                    cv_completeness: string | null;
+                                }[];
+                                deputies: {
+                                    name: string;
+                                    title: string;
+                                    era: string;
+                                    start_date: string | null;
+                                    end_date: string | null;
+                                    is_current: boolean;
+                                    decree: string | null;
+                                    notes: string | null;
+                                    source_url: string;
+                                    source_label: string;
+                                    govtcvs_slug: string | null;
+                                    govtcvs_url: string | null;
+                                    portrait_url: string | null;
+                                    bio_summary_ar: string | null;
+                                    office_status: string | null;
+                                    cv_completeness: string | null;
+                                }[];
+                                lineage_events: {
+                                    date: string;
+                                    kind: string;
+                                    label_ar: string;
+                                    decree?: string;
+                                    related_slugs: string[];
+                                    source_url: string;
+                                    related_ministries: {
+                                        slug: string;
+                                        name_ar: string;
+                                        status: string;
+                                        kind: string;
+                                    }[];
+                                }[];
                             };
                             official_accounts: {
                                 primary: {
@@ -13159,7 +13333,9 @@ export interface operations {
                                     name_en: string;
                                     description_ar: string | null;
                                     image: string | null;
-                                    socials: string;
+                                    socials: {
+                                        [key: string]: string;
+                                    };
                                     syofficial_url: string;
                                 } | null;
                                 affiliated: {
@@ -13168,26 +13344,28 @@ export interface operations {
                                     name_en: string;
                                     description_ar: string | null;
                                     image: string | null;
-                                    socials: string;
+                                    socials: {
+                                        [key: string]: string;
+                                    };
                                     syofficial_url: string;
                                 }[];
                             };
                             gov_apps: {
                                 id: string;
-                                name_ar: string | null;
+                                name_ar: string;
                                 description_ar: string | null;
                                 icon: string | null;
                                 has_guide: boolean;
-                                url: string | "/govapps";
+                                url: string;
                                 website: string | null;
                             }[];
                             promises: {
                                 id: string;
-                                number: number | null;
+                                number: number;
                                 title: string;
                                 status: string;
                                 display_state: string;
-                                statement_date: string;
+                                statement_date: string | null;
                                 deadline_date: string | null;
                                 speaker_name: string;
                                 speaker_slug: string | null;
@@ -13198,7 +13376,12 @@ export interface operations {
                                 label_ar: string;
                                 url: string;
                             }[];
-                            siblings: unknown[];
+                            siblings: {
+                                slug: string;
+                                name_ar: string;
+                                status: string;
+                                kind: string;
+                            }[];
                         } | null;
                         meta: {
                             slug: string;

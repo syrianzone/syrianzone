@@ -23,6 +23,7 @@ This document is the single canonical reference for all JSON API endpoints in **
   - `Envelope::make()` is documented as `{data, included?, meta?}`, with `data` typed from its first argument. The deprecated `legacy` keys are left out.
   - A service method that states its exact array shape (`@return array{...}` or `list<array{...}>`) is documented with that shape, not with Scramble's guess.
   - Where a controller builds its response in a way inference can't follow, a `@response array{...}` tag on the controller method states the shape.
+  - **Refusals.** A service that refuses with a module exception (`DomainActionException`) states the status in its docblock: `@throws PromiseActionException<409> votingClosed`. Every endpoint whose call chain reaches that method then documents the status, with an Arabic `{message}` body. The status lives in the exception's `kind`, so it is written by hand. `tests/Feature/Tooling/RefusalDocsTest.php` calls each named factory and fails when a tag's status is not the one it answers. A bare `@throws PromiseActionException` documents nothing.
 - **Documented shapes are tested.** `tests/Feature/Tooling/ApiContractTest.php` calls each enveloped public endpoint with realistic data and validates the real body against the schema the spec documents (`tests/Support/Contract.php`). A module's endpoints join that test in the PR that moves them to the envelope. When it fails, fix the code or its annotation so inference is right, then regenerate the spec; never hand-edit the spec.
 
 ### Required Headers

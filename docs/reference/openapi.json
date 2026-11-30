@@ -30186,7 +30186,49 @@
                                                 },
                                                 "entries": {
                                                     "type": "array",
-                                                    "items": {}
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "string"
+                                                            },
+                                                            "category_id": {
+                                                                "type": "string"
+                                                            },
+                                                            "category_ar": {
+                                                                "type": "string"
+                                                            },
+                                                            "category_en": {
+                                                                "type": "string"
+                                                            },
+                                                            "name_ar": {
+                                                                "type": "string"
+                                                            },
+                                                            "name_en": {
+                                                                "type": "string"
+                                                            },
+                                                            "number": {
+                                                                "type": "string"
+                                                            },
+                                                            "is_whatsapp": {
+                                                                "type": "boolean"
+                                                            },
+                                                            "source_url": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "category_id",
+                                                            "category_ar",
+                                                            "category_en",
+                                                            "name_ar",
+                                                            "name_en",
+                                                            "number",
+                                                            "is_whatsapp",
+                                                            "source_url"
+                                                        ]
+                                                    }
                                                 }
                                             },
                                             "required": [
@@ -46057,7 +46099,51 @@
                                                 },
                                                 "entities": {
                                                     "type": "array",
-                                                    "items": {}
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "string"
+                                                            },
+                                                            "name": {
+                                                                "type": "string"
+                                                            },
+                                                            "name_ar": {
+                                                                "type": "string"
+                                                            },
+                                                            "description": {
+                                                                "type": "string"
+                                                            },
+                                                            "description_ar": {
+                                                                "type": "string"
+                                                            },
+                                                            "image": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "category": {
+                                                                "type": "string"
+                                                            },
+                                                            "socials": {
+                                                                "type": "object",
+                                                                "additionalProperties": {
+                                                                    "type": "string"
+                                                                }
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "name",
+                                                            "name_ar",
+                                                            "description",
+                                                            "description_ar",
+                                                            "image",
+                                                            "category",
+                                                            "socials"
+                                                        ]
+                                                    }
                                                 }
                                             },
                                             "required": [

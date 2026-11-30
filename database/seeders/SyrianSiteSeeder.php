@@ -3,49 +3,41 @@
 namespace Database\Seeders;
 
 use App\Models\SyrianSite;
-use App\Services\ExternalData\ExternalSheetCache;
+use App\Support\Facts;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Str;
 
 class SyrianSiteSeeder extends Seeder
 {
-    public const SHEET_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTCrz7GpfTDmtgKipQd3IqyMPle1ehoG77VO2SQRDqKC9zRRKO3FDI60VoYhA_XqlzoKQ6gZDrIuIjL/pub?output=csv';
-
     public function run(): void
     {
-        $rows = [];
+        $rows = Facts::json('sites')['sites'] ?? [];
 
-        try {
-            foreach (ExternalSheetCache::rows(ExternalSheetCache::SITES, self::SHEET_URL, ['رابط الموقع', 'اسم الموقع']) as $index => $row) {
-                $urlVal = trim((string) ($row['رابط الموقع'] ?? ''));
-                $nameVal = trim((string) ($row['اسم الموقع'] ?? ''));
-                if ($urlVal === '' || $nameVal === '') {
-                    continue;
-                }
-
-                $baseSlug = Str::slug($nameVal) ?: 'site';
-                $slug = $baseSlug.'-'.substr(sha1($nameVal.'|'.$urlVal), 0, 8);
-
-                $rows[] = [
-                    'slug' => $slug,
-                    'name' => $nameVal,
-                    'description' => trim((string) ($row['توصيف الموقع'] ?? '')) ?: null,
-                    'url' => $urlVal,
-                    'category' => trim((string) ($row['نوع الموقع'] ?? '')) ?: null,
-                    'tags' => [],
-                    'icon_url' => null,
-                    'is_active' => true,
-                    'sort_order' => $index + 1,
-                ];
+        foreach ($rows as $index => $row) {
+            $slug = trim((string) ($row['slug'] ?? ''));
+            $name = trim((string) ($row['name'] ?? ''));
+            $url = trim((string) ($row['url'] ?? ''));
+            if ($slug === '' || $name === '' || $url === '') {
+                continue;
             }
-        } catch (\Throwable $e) {
-            $this->command?->warn('Could not fetch Syrian sites sheet: '.$e->getMessage());
-        }
 
-        foreach ($rows as $row) {
             SyrianSite::updateOrCreate(
-                ['slug' => $row['slug']],
-                $row,
+                ['slug' => $slug],
+                [
+                    'name' => $name,
+                    'description' => ($row['description'] ?? null) !== null && trim((string) $row['description']) !== ''
+                        ? trim((string) $row['description'])
+                        : null,
+                    'url' => $url,
+                    'category' => ($row['category'] ?? null) !== null && trim((string) $row['category']) !== ''
+                        ? trim((string) $row['category'])
+                        : null,
+                    'tags' => is_array($row['tags'] ?? null) ? array_values($row['tags']) : [],
+                    'icon_url' => ($row['icon_url'] ?? null) !== null && trim((string) $row['icon_url']) !== ''
+                        ? trim((string) $row['icon_url'])
+                        : null,
+                    'is_active' => (bool) ($row['is_active'] ?? true),
+                    'sort_order' => (int) ($row['sort_order'] ?? ($index + 1)),
+                ],
             );
         }
 

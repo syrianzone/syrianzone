@@ -352,7 +352,7 @@ Route::prefix('v1')->group(function () {
     // Public add / suggest-change submissions across directory modules
     Route::middleware(['auth:sanctum', 'throttle:15,60'])->group(function () {
         Route::post('/suggestions/{module}', [DirectorySuggestionController::class, 'store'])
-            ->whereIn('module', ['govtcvs', 'syofficial', 'govapps', 'phonebook', 'abroad'])
+            ->whereIn('module', ['govtcvs', 'syofficial', 'govapps', 'phonebook', 'abroad', 'sites'])
             ->name('api.v1.suggestions.store');
     });
 

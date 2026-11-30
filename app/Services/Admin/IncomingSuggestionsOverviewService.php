@@ -46,6 +46,10 @@ final class IncomingSuggestionsOverviewService
             'label' => 'السوريون في الخارج',
             'admin_url' => '/admin/abroad',
         ],
+        'sites' => [
+            'label' => 'المواقع السورية',
+            'admin_url' => '/admin/sites',
+        ],
         'promises' => [
             'label' => 'عداد الوعود',
             'admin_url' => '/admin/promises/review',
@@ -72,6 +76,8 @@ final class IncomingSuggestionsOverviewService
         'govapps' => ['govapps.edit'],
         'phonebook' => ['phonebook.edit'],
         'abroad' => ['abroad.edit'],
+        // 'sites' is intentionally omitted here: /admin/sites is superadmin-only,
+        // so only $user->isSuperAdmin() (handled above) receives the 'sites' section.
         'promises' => ['promises.review'],
         'places' => ['places.review', 'places.approve'],
         'transit' => ['transit.review_drafts'],

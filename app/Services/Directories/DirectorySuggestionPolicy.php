@@ -21,6 +21,7 @@ final class DirectorySuggestionPolicy
         'govapps' => PermissionCatalogue::GOVAPPS_EDIT,
         'phonebook' => PermissionCatalogue::PHONEBOOK_EDIT,
         'abroad' => PermissionCatalogue::ABROAD_EDIT,
+        'sites' => PermissionCatalogue::CIVIC_SITES,
     ];
 
     /**
@@ -28,6 +29,14 @@ final class DirectorySuggestionPolicy
      */
     public function authorizeReview(Actor $actor, string $module): void
     {
+        if ($module === 'sites') {
+            if (! $actor->isSuperAdmin(PermissionCatalogue::CIVIC_SITES)) {
+                throw ActionNotAllowed::missing(PermissionCatalogue::CIVIC_SITES);
+            }
+
+            return;
+        }
+
         $capability = self::REVIEW[$module] ?? $module.'.edit';
 
         if (! $actor->can($capability)) {

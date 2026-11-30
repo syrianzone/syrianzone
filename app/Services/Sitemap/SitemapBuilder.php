@@ -15,6 +15,7 @@ use App\Models\Place;
 use App\Models\Poll;
 use App\Models\Promise;
 use App\Models\Route as TransitRoute;
+use App\Models\SyrianSite;
 use App\Services\Abroad\AbroadDirectory;
 use App\Services\ExternalData\ExternalSheetCache;
 use App\Services\Places\PlaceHubService;
@@ -142,8 +143,10 @@ class SitemapBuilder
             ]),
             '/tierlist' => $tierListPoll ? $this->pollLastmod($tierListPoll) : null,
             '/tierlist/leaderboard' => $tierListPoll ? $this->leaderboardLastmod($tierListPoll->id) : null,
-            // Sheet-backed page: last successful fetch time, not a deploy stamp.
-            '/sites' => $this->sheetTime(ExternalSheetCache::SITES),
+            '/sites' => $this->latestOf([
+                SyrianSite::active()->max('updated_at'),
+                $this->sheetTime(ExternalSheetCache::SITES),
+            ]),
         ]);
     }
 

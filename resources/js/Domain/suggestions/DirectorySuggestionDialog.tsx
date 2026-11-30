@@ -141,6 +141,23 @@ const MODULE_COPY: Record<SuggestionModule, ModuleCopy> = {
         detailsPlaceholderEdit: 'وضّح الرابط الجديد أو الرابط المعطّل أو التصحيح المطلوب...',
         sourceLabel: 'رابط مصدر يثبت صحة الجهة أو التعديل (اختياري)',
     },
+    sites: {
+        dialogTitleAdd: 'إضافة موقع أو اقتراح تعديل',
+        dialogTitleEdit: 'اقتراح تعديل على موقع في الدليل',
+        dialogDescription:
+            'اقترح موقعاً سورياً جديداً لإضافته إلى الدليل، أو أبلغ عن رابط معطّل أو تحديث في بيانات موقع موجود.',
+        addTabLabel: 'إضافة موقع جديد',
+        editTabLabel: 'تعديل موقع موجود',
+        addTitleLabel: 'اسم الموقع',
+        addTitlePlaceholder: 'مثال: ذاكرة إبداعية للثورة السورية',
+        editTitleLabel: 'ملخص التعديل المقترح (اختياري)',
+        editTitlePlaceholder: 'مثال: تحديث رابط الموقع أو تعديل التصنيف',
+        targetPickerLabel: 'اختر الموقع المراد تعديله (اختياري)',
+        targetSearchPlaceholder: 'ابحث باسم الموقع...',
+        detailsPlaceholderAdd: 'اكتب وصفاً موجزاً عن الموقع وما يقدّمه...',
+        detailsPlaceholderEdit: 'وضّح الرابط الجديد أو التصحيح المطلوب أو سبب الإبلاغ...',
+        sourceLabel: 'رابط مصدر إضافي (اختياري)',
+    },
 };
 
 export interface DirectorySuggestionDialogProps {
@@ -189,6 +206,7 @@ export default function DirectorySuggestionDialog({
     const [isWhatsapp, setIsWhatsapp] = useState(false);
     const [abroadUrl, setAbroadUrl] = useState('');
     const [abroadPublisher, setAbroadPublisher] = useState('');
+    const [siteUrl, setSiteUrl] = useState('');
 
     const [errors, setErrors] = useState<Record<string, string>>({});
     const [saving, setSaving] = useState(false);
@@ -222,6 +240,7 @@ export default function DirectorySuggestionDialog({
         setIsWhatsapp(false);
         setAbroadUrl('');
         setAbroadPublisher('');
+        setSiteUrl('');
         setErrors({});
         setSubmittedMessage(null);
     };
@@ -297,6 +316,12 @@ export default function DirectorySuggestionDialog({
                 country: categoryId || undefined,
                 url: abroadUrl.trim() || undefined,
                 publisher: abroadPublisher.trim() || undefined,
+            };
+        }
+        if (module === 'sites') {
+            return {
+                url: siteUrl.trim() || undefined,
+                category: categoryId || undefined,
             };
         }
         return {
@@ -808,6 +833,48 @@ export default function DirectorySuggestionDialog({
                                         message={errors['payload.url']}
                                     />
                                 </div>
+                            </div>
+                        )}
+
+                        {module === 'sites' && (
+                            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                                <div className="space-y-1.5 sm:col-span-2">
+                                    <Label htmlFor="sg-site-url">
+                                        {effectiveKind === 'add' ? 'رابط الموقع' : 'رابط الموقع (اختياري)'}
+                                    </Label>
+                                    <Input
+                                        id="sg-site-url"
+                                        type="url"
+                                        dir="ltr"
+                                        inputMode="url"
+                                        placeholder="https://"
+                                        required={effectiveKind === 'add'}
+                                        value={siteUrl}
+                                        onChange={(e) => setSiteUrl(e.target.value)}
+                                        {...fieldA11y('sg-site-url-error', errors['payload.url'])}
+                                    />
+                                    <FieldError
+                                        id="sg-site-url-error"
+                                        message={errors['payload.url']}
+                                    />
+                                </div>
+                                {categories.length > 0 && (
+                                    <div className="space-y-1.5 sm:col-span-2">
+                                        <Label htmlFor="sg-site-category">التصنيف (اختياري)</Label>
+                                        <Select value={categoryId} onValueChange={setCategoryId}>
+                                            <SelectTrigger id="sg-site-category">
+                                                <SelectValue placeholder="اختر التصنيف" />
+                                            </SelectTrigger>
+                                            <SelectContent>
+                                                {categories.map((cat) => (
+                                                    <SelectItem key={cat.id} value={cat.id}>
+                                                        {cat.label}
+                                                    </SelectItem>
+                                                ))}
+                                            </SelectContent>
+                                        </Select>
+                                    </div>
+                                )}
                             </div>
                         )}
 

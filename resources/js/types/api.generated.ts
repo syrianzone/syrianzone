@@ -4218,8 +4218,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        items: unknown[];
-                    } | unknown;
+                        data: {
+                            id: string;
+                            title: string;
+                            url: string;
+                            tags: string[];
+                            answer_count: number;
+                            created_at: number;
+                        }[];
+                    };
                 };
             };
             422: components["responses"]["ValidationException"];
@@ -8058,10 +8065,27 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        governorate: string;
-                        is_fallback: boolean;
-                        events: unknown[];
-                    } | unknown;
+                        data: {
+                            governorate: string;
+                            is_fallback: boolean;
+                            events: {
+                                id: string;
+                                name: string;
+                                description: string;
+                                url: string;
+                                address: string;
+                                is_online: boolean;
+                                is_free: boolean;
+                                ticket_price: number | null;
+                                event_date: string;
+                                event_time: string | null;
+                                province: string;
+                                provinceName: string;
+                                category: string | null;
+                                organizer: string | null;
+                            }[];
+                        };
+                    };
                 };
             };
             422: components["responses"]["ValidationException"];
@@ -8214,7 +8238,7 @@ export interface operations {
     "v1.feed.show": {
         parameters: {
             query: {
-                source: string;
+                source: "jard" | "sana" | "halab-today" | "syrian-observer";
             };
             header?: never;
             path?: never;
@@ -8227,15 +8251,17 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": ({
-                        source: string;
-                        title: string;
-                        items: ({
+                    "application/json": {
+                        data: {
+                            source: string;
                             title: string;
-                            link: string | null;
-                            published_at: string | null;
-                        } | null)[];
-                    } | null) | unknown;
+                            items: {
+                                title: string;
+                                link: string | null;
+                                published_at: string | null;
+                            }[];
+                        };
+                    };
                 };
             };
             422: components["responses"]["ValidationException"];
@@ -18790,25 +18816,19 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        recipe: {
-                            id: unknown;
-                            name: unknown;
-                            /**
-                             * @description verified against the live app: /recipes/{slug} renders Recipes/Show and
-                             *     self-references as the canonical url, an unknown slug 404s
-                             */
+                        data: {
+                            id: number | null;
+                            name: string;
                             url: string;
                             image_url: string | null;
-                            city: null;
+                            city: string | null;
                             time_needed: {
                                 label: string;
                                 value: string;
                             }[];
-                            difficulty: unknown;
-                            tags: (string | null)[];
-                        } | null;
-                    } | {
-                        recipe: unknown;
+                            difficulty: string | null;
+                            tags: string[];
+                        };
                     };
                 };
             };

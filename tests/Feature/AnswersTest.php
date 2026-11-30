@@ -40,39 +40,39 @@ function answersPayload(?array $list = null): array {
 test('normalizes a realistic upstream payload', function () {
   Http::fake(['*' => Http::response(answersPayload(), 200)]);
 
-  $response = $this->getJson('/api/answers')->assertOk();
+  $response = $this->getJson('/api/v1/answers')->assertOk();
 
-  $response->assertJsonPath('items.0.id', '10010000000000123')
-    ->assertJsonPath('items.0.title', 'كيف فيني اشتري تطبيق من جوجل بلاي من داخل سوريا')
-    ->assertJsonPath('items.0.url', 'https://answers.syrian.zone/questions/10010000000000123')
-    ->assertJsonPath('items.0.tags', ['أسئلة عامّة', 'أسئلة المغتربين'])
-    ->assertJsonPath('items.0.answer_count', 1)
-    ->assertJsonPath('items.0.created_at', 1784501445);
+  $response->assertJsonPath('data.0.id', '10010000000000123')
+    ->assertJsonPath('data.0.title', 'كيف فيني اشتري تطبيق من جوجل بلاي من داخل سوريا')
+    ->assertJsonPath('data.0.url', 'https://answers.syrian.zone/questions/10010000000000123')
+    ->assertJsonPath('data.0.tags', ['أسئلة عامّة', 'أسئلة المغتربين'])
+    ->assertJsonPath('data.0.answer_count', 1)
+    ->assertJsonPath('data.0.created_at', 1784501445);
 
   // the upstream blob does not leak through
-  $response->assertJsonMissingPath('items.0.operator')
-    ->assertJsonMissingPath('items.0.vote_count')
-    ->assertJsonMissingPath('items.0.url_title')
-    ->assertJsonMissingPath('data');
+  $response->assertJsonMissingPath('data.0.operator')
+    ->assertJsonMissingPath('data.0.vote_count')
+    ->assertJsonMissingPath('data.0.url_title')
+    ->assertJsonMissingPath('items');
 });
 
 test('requests the default limit and passes a custom one upstream', function () {
   Http::fake(['*' => Http::response(answersPayload(), 200)]);
 
-  $this->getJson('/api/answers')->assertOk();
+  $this->getJson('/api/v1/answers')->assertOk();
   Http::assertSent(fn ($request) => str_contains($request->url(), 'page_size=8')
     && str_contains($request->url(), 'order=newest'));
 
-  $this->getJson('/api/answers?limit=15')->assertOk();
+  $this->getJson('/api/v1/answers?limit=15')->assertOk();
   Http::assertSent(fn ($request) => str_contains($request->url(), 'page_size=15'));
 });
 
 test('rejects a limit above the maximum or a non numeric one', function () {
   Http::fake();
 
-  $this->getJson('/api/answers?limit=21')->assertStatus(422);
-  $this->getJson('/api/answers?limit=0')->assertStatus(422);
-  $this->getJson('/api/answers?limit=abc')->assertStatus(422);
+  $this->getJson('/api/v1/answers?limit=21')->assertStatus(422);
+  $this->getJson('/api/v1/answers?limit=0')->assertStatus(422);
+  $this->getJson('/api/v1/answers?limit=abc')->assertStatus(422);
 
   Http::assertNothingSent();
 });
@@ -80,8 +80,8 @@ test('rejects a limit above the maximum or a non numeric one', function () {
 test('caches a successful response instead of refetching', function () {
   Http::fake(['*' => Http::response(answersPayload(), 200)]);
 
-  $this->getJson('/api/answers')->assertOk();
-  $this->getJson('/api/answers')->assertOk();
+  $this->getJson('/api/v1/answers')->assertOk();
+  $this->getJson('/api/v1/answers')->assertOk();
 
   Http::assertSentCount(1);
 });
@@ -89,8 +89,8 @@ test('caches a successful response instead of refetching', function () {
 test('caches per limit, not globally', function () {
   Http::fake(['*' => Http::response(answersPayload(), 200)]);
 
-  $this->getJson('/api/answers?limit=5')->assertOk();
-  $this->getJson('/api/answers?limit=6')->assertOk();
+  $this->getJson('/api/v1/answers?limit=5')->assertOk();
+  $this->getJson('/api/v1/answers?limit=6')->assertOk();
 
   Http::assertSentCount(2);
 });
@@ -102,21 +102,21 @@ test('does not cache upstream failures', function () {
     ->push('nope', 500)
     ->push(answersPayload(), 200);
 
-  $this->getJson('/api/answers')
+  $this->getJson('/api/v1/answers')
     ->assertStatus(502)
     ->assertJsonPath('message', 'تعذر تحميل الأسئلة');
 
   // the retry reaches upstream, which it could not do if the 500 had been cached
-  $this->getJson('/api/answers')
+  $this->getJson('/api/v1/answers')
     ->assertOk()
-    ->assertJsonPath('items.0.id', '10010000000000123');
+    ->assertJsonPath('data.0.id', '10010000000000123');
 });
 
 // Apache Answer answers HTTP 200 with an error code in the body.
 test('treats a non 200 code in a successful http response as a failure', function () {
   Http::fake(['*' => Http::response(['code' => 500, 'reason' => 'base.unknown', 'data' => null], 200)]);
 
-  $this->getJson('/api/answers')
+  $this->getJson('/api/v1/answers')
     ->assertStatus(502)
     ->assertJsonPath('message', 'تعذر تحميل الأسئلة');
 });
@@ -124,13 +124,13 @@ test('treats a non 200 code in a successful http response as a failure', functio
 test('handles a malformed upstream payload', function () {
   Http::fake(['*' => Http::response(['code' => 200, 'data' => ['count' => 0]], 200)]);
 
-  $this->getJson('/api/answers')->assertStatus(502);
+  $this->getJson('/api/v1/answers')->assertStatus(502);
 });
 
 test('handles an upstream connection error', function () {
   Http::fake(fn () => throw new \Illuminate\Http\Client\ConnectionException('timeout'));
 
-  $this->getJson('/api/answers')
+  $this->getJson('/api/v1/answers')
     ->assertStatus(502)
     ->assertJsonPath('message', 'تعذر تحميل الأسئلة');
 });
@@ -138,7 +138,7 @@ test('handles an upstream connection error', function () {
 test('returns an empty item list when upstream has no questions', function () {
   Http::fake(['*' => Http::response(answersPayload([]), 200)]);
 
-  $this->getJson('/api/answers')->assertOk()->assertJsonPath('items', []);
+  $this->getJson('/api/v1/answers')->assertOk()->assertJsonPath('data', []);
 });
 
 test('tolerates a question missing optional fields', function () {
@@ -146,8 +146,17 @@ test('tolerates a question missing optional fields', function () {
     ['id' => '10010000000000999', 'title' => 'سؤال بلا وسوم'],
   ]), 200)]);
 
-  $this->getJson('/api/answers')->assertOk()
-    ->assertJsonPath('items.0.tags', [])
-    ->assertJsonPath('items.0.answer_count', 0)
-    ->assertJsonPath('items.0.url', 'https://answers.syrian.zone/questions/10010000000000999');
+  $this->getJson('/api/v1/answers')->assertOk()
+    ->assertJsonPath('data.0.tags', [])
+    ->assertJsonPath('data.0.answer_count', 0)
+    ->assertJsonPath('data.0.url', 'https://answers.syrian.zone/questions/10010000000000999');
+});
+
+test('answers its documented shape in the envelope', function () {
+  Http::fake(['*' => Http::response(answersPayload(), 200)]);
+
+  $response = $this->getJson('/api/v1/answers')->assertOk();
+
+  expect(array_keys($response->json()))->toBe(['data']);
+  assertMatchesContract($response, 'GET', '/v1/answers');
 });

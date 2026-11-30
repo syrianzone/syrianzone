@@ -40,26 +40,26 @@ test('normalizes a realistic upstream payload', function () {
     eventRow(['id' => '1700', 'name' => 'حفل', 'isFree' => false, 'ticketPrice' => 25000.0, 'eventLink' => null]),
   ]), 200)]);
 
-  $response = $this->getJson('/api/events/today?governorate=damascus')->assertOk();
+  $response = $this->getJson('/api/v1/events/today?governorate=damascus')->assertOk();
 
-  $response->assertJsonPath('governorate', 'damascus')
-    ->assertJsonPath('is_fallback', false)
-    ->assertJsonCount(2, 'events')
-    ->assertJsonPath('events.0.id', '1647')
-    ->assertJsonPath('events.0.name', 'بطولة الشطرنج')
-    ->assertJsonPath('events.0.url', 'https://app.f3alia.com/?event_id=1647')
-    ->assertJsonPath('events.0.event_time', '09:00:00')
-    ->assertJsonPath('events.0.category', 'رياضية و صحية')
-    ->assertJsonPath('events.0.organizer', 'المركز الثقافي')
-    ->assertJsonPath('events.0.province', 'DAMASCUS')
-    ->assertJsonPath('events.0.provinceName', 'دمشق')
-    ->assertJsonPath('events.0.is_free', true)
+  $response->assertJsonPath('data.governorate', 'damascus')
+    ->assertJsonPath('data.is_fallback', false)
+    ->assertJsonCount(2, 'data.events')
+    ->assertJsonPath('data.events.0.id', '1647')
+    ->assertJsonPath('data.events.0.name', 'بطولة الشطرنج')
+    ->assertJsonPath('data.events.0.url', 'https://app.f3alia.com/?event_id=1647')
+    ->assertJsonPath('data.events.0.event_time', '09:00:00')
+    ->assertJsonPath('data.events.0.category', 'رياضية و صحية')
+    ->assertJsonPath('data.events.0.organizer', 'المركز الثقافي')
+    ->assertJsonPath('data.events.0.province', 'DAMASCUS')
+    ->assertJsonPath('data.events.0.provinceName', 'دمشق')
+    ->assertJsonPath('data.events.0.is_free', true)
     // a free event carries no price, so the widget never renders "0 ل.س"
-    ->assertJsonPath('events.0.ticket_price', null)
-    ->assertJsonPath('events.1.is_free', false)
-    ->assertJsonPath('events.1.ticket_price', 25000)
+    ->assertJsonPath('data.events.0.ticket_price', null)
+    ->assertJsonPath('data.events.1.is_free', false)
+    ->assertJsonPath('data.events.1.ticket_price', 25000)
     // a row without a link falls back to resolving the event by id
-    ->assertJsonPath('events.1.url', 'https://app.f3alia.com/?event_id=1700');
+    ->assertJsonPath('data.events.1.url', 'https://app.f3alia.com/?event_id=1700');
 });
 
 // The core invariant: "today" is an interval test, not an equality test on
@@ -95,9 +95,9 @@ test('includes a multi day event spanning today and excludes a future one', func
     eventRow(['id' => 'open-ended-today', 'endDate' => null]),
   ]), 200)]);
 
-  $ids = $this->getJson('/api/events/today?governorate=damascus')
+  $ids = $this->getJson('/api/v1/events/today?governorate=damascus')
     ->assertOk()
-    ->json('events.*.id');
+    ->json('data.events.*.id');
 
   expect($ids)->toBe(['spanning', 'today-only', 'ends-today', 'open-ended-today']);
 });
@@ -111,14 +111,14 @@ test('scope=upcoming returns future events that the default today scope drops', 
   ]);
 
   Http::fake(['*' => Http::response(eventsPayload([$future]), 200)]);
-  $this->getJson('/api/events/today?governorate=damascus&scope=upcoming')
+  $this->getJson('/api/v1/events/today?governorate=damascus&scope=upcoming')
     ->assertOk()
-    ->assertJsonPath('events.0.id', 'next-week');
+    ->assertJsonPath('data.events.0.id', 'next-week');
 
   Http::fake(['*' => Http::response(eventsPayload([$future]), 200)]);
-  $this->getJson('/api/events/today?governorate=damascus')
+  $this->getJson('/api/v1/events/today?governorate=damascus')
     ->assertOk()
-    ->assertJsonCount(0, 'events');
+    ->assertJsonCount(0, 'data.events');
 });
 
 test('scope=upcoming keeps the all-syria fallback', function () {
@@ -130,16 +130,16 @@ test('scope=upcoming keeps the all-syria fallback', function () {
       'endDate' => now()->addWeek()->toDateString(),
     ])]), 200);
 
-  $this->getJson('/api/events/today?governorate=quneitra&scope=upcoming')
+  $this->getJson('/api/v1/events/today?governorate=quneitra&scope=upcoming')
     ->assertOk()
-    ->assertJsonPath('is_fallback', true)
-    ->assertJsonPath('events.0.id', 'elsewhere-later');
+    ->assertJsonPath('data.is_fallback', true)
+    ->assertJsonPath('data.events.0.id', 'elsewhere-later');
 });
 
 test('rejects an unknown scope', function () {
   Http::fake();
 
-  $this->getJson('/api/events/today?governorate=damascus&scope=weekend')->assertStatus(422);
+  $this->getJson('/api/v1/events/today?governorate=damascus&scope=weekend')->assertStatus(422);
 });
 
 test('caps the list at ten events', function () {
@@ -149,16 +149,16 @@ test('caps the list at ten events', function () {
   }
   Http::fake(['*' => Http::response(eventsPayload($rows), 200)]);
 
-  $this->getJson('/api/events/today?governorate=damascus')
+  $this->getJson('/api/v1/events/today?governorate=damascus')
     ->assertOk()
-    ->assertJsonCount(10, 'events');
+    ->assertJsonCount(10, 'data.events');
 });
 
 test('rejects an unknown or missing governorate', function () {
   Http::fake();
 
-  $this->getJson('/api/events/today?governorate=paris')->assertStatus(422);
-  $this->getJson('/api/events/today')->assertStatus(422);
+  $this->getJson('/api/v1/events/today?governorate=paris')->assertStatus(422);
+  $this->getJson('/api/v1/events/today')->assertStatus(422);
 
   Http::assertNothingSent();
 });
@@ -166,10 +166,10 @@ test('rejects an unknown or missing governorate', function () {
 test('accepts the all syria option and sends a null province', function () {
   Http::fake(['*' => Http::response(eventsPayload([eventRow()]), 200)]);
 
-  $this->getJson('/api/events/today?governorate=all')
+  $this->getJson('/api/v1/events/today?governorate=all')
     ->assertOk()
-    ->assertJsonPath('governorate', 'all')
-    ->assertJsonPath('is_fallback', false);
+    ->assertJsonPath('data.governorate', 'all')
+    ->assertJsonPath('data.is_fallback', false);
 
   Http::assertSent(fn ($request) => $request['variables']['province'] === null);
 });
@@ -177,7 +177,7 @@ test('accepts the all syria option and sends a null province', function () {
 test('maps the governorate key to the f3alia province enum server side', function () {
   Http::fake(['*' => Http::response(eventsPayload([eventRow()]), 200)]);
 
-  $this->getJson('/api/events/today?governorate=sweida')->assertOk();
+  $this->getJson('/api/v1/events/today?governorate=sweida')->assertOk();
 
   Http::assertSent(fn ($request) => $request['variables']['province'] === 'AS_SUWAYDA'
     && $request['variables']['fromDate'] === now()->toDateString());
@@ -186,7 +186,7 @@ test('maps the governorate key to the f3alia province enum server side', functio
 test('folds rural damascus onto the damascus province', function () {
   Http::fake(['*' => Http::response(eventsPayload([eventRow()]), 200)]);
 
-  $this->getJson('/api/events/today?governorate=rural-damascus')->assertOk();
+  $this->getJson('/api/v1/events/today?governorate=rural-damascus')->assertOk();
 
   Http::assertSent(fn ($request) => $request['variables']['province'] === 'DAMASCUS');
 });
@@ -196,10 +196,10 @@ test('falls back to all syria when the governorate has nothing today', function 
     ->push(eventsPayload([]), 200)
     ->push(eventsPayload([eventRow(['id' => 'elsewhere'])]), 200);
 
-  $this->getJson('/api/events/today?governorate=quneitra')
+  $this->getJson('/api/v1/events/today?governorate=quneitra')
     ->assertOk()
-    ->assertJsonPath('is_fallback', true)
-    ->assertJsonPath('events.0.id', 'elsewhere');
+    ->assertJsonPath('data.is_fallback', true)
+    ->assertJsonPath('data.events.0.id', 'elsewhere');
 
   Http::assertSentCount(2);
 });
@@ -212,27 +212,27 @@ test('falls back when the governorate returns only future events', function () {
     ->push(eventsPayload([eventRow(['id' => 'later', 'eventDate' => now()->addWeek()->toDateString(), 'endDate' => now()->addWeek()->toDateString()])]), 200)
     ->push(eventsPayload([eventRow(['id' => 'elsewhere'])]), 200);
 
-  $this->getJson('/api/events/today?governorate=quneitra')
+  $this->getJson('/api/v1/events/today?governorate=quneitra')
     ->assertOk()
-    ->assertJsonPath('is_fallback', true)
-    ->assertJsonCount(1, 'events')
-    ->assertJsonPath('events.0.id', 'elsewhere');
+    ->assertJsonPath('data.is_fallback', true)
+    ->assertJsonCount(1, 'data.events')
+    ->assertJsonPath('data.events.0.id', 'elsewhere');
 });
 
 test('reports an empty day rather than failing when nothing is on anywhere', function () {
   Http::fake(['*' => Http::response(eventsPayload([]), 200)]);
 
-  $this->getJson('/api/events/today?governorate=quneitra')
+  $this->getJson('/api/v1/events/today?governorate=quneitra')
     ->assertOk()
-    ->assertJsonPath('is_fallback', false)
-    ->assertJsonCount(0, 'events');
+    ->assertJsonPath('data.is_fallback', false)
+    ->assertJsonCount(0, 'data.events');
 });
 
 test('caches a successful response instead of refetching', function () {
   Http::fake(['*' => Http::response(eventsPayload([eventRow()]), 200)]);
 
-  $this->getJson('/api/events/today?governorate=homs')->assertOk();
-  $this->getJson('/api/events/today?governorate=homs')->assertOk();
+  $this->getJson('/api/v1/events/today?governorate=homs')->assertOk();
+  $this->getJson('/api/v1/events/today?governorate=homs')->assertOk();
 
   Http::assertSentCount(1);
 });
@@ -240,8 +240,8 @@ test('caches a successful response instead of refetching', function () {
 test('caches per governorate, not globally', function () {
   Http::fake(['*' => Http::response(eventsPayload([eventRow()]), 200)]);
 
-  $this->getJson('/api/events/today?governorate=homs')->assertOk();
-  $this->getJson('/api/events/today?governorate=hama')->assertOk();
+  $this->getJson('/api/v1/events/today?governorate=homs')->assertOk();
+  $this->getJson('/api/v1/events/today?governorate=hama')->assertOk();
 
   Http::assertSentCount(2);
 });
@@ -256,10 +256,10 @@ test('the cache key rolls over at midnight', function () {
   ]), 200));
 
   $this->travelTo(now()->startOfDay()->subMinutes(5));
-  $this->getJson('/api/events/today?governorate=homs')->assertOk();
+  $this->getJson('/api/v1/events/today?governorate=homs')->assertOk();
 
   $this->travelTo(now()->addMinutes(10));
-  $this->getJson('/api/events/today?governorate=homs')->assertOk();
+  $this->getJson('/api/v1/events/today?governorate=homs')->assertOk();
 
   Http::assertSentCount(2);
 });
@@ -270,14 +270,14 @@ test('does not cache upstream failures', function () {
     ->push('nope', 500)
     ->push(eventsPayload([eventRow()]), 200);
 
-  $this->getJson('/api/events/today?governorate=damascus')
+  $this->getJson('/api/v1/events/today?governorate=damascus')
     ->assertStatus(502)
     ->assertJsonPath('message', 'تعذر تحميل الفعاليات');
 
   // the retry reaches upstream, which it could not do if the 500 had been cached
-  $this->getJson('/api/events/today?governorate=damascus')
+  $this->getJson('/api/v1/events/today?governorate=damascus')
     ->assertOk()
-    ->assertJsonCount(1, 'events');
+    ->assertJsonCount(1, 'data.events');
 });
 
 // GraphQL answers 200 with an `errors` array on a failed query, so the status
@@ -288,7 +288,7 @@ test('treats a graphql errors array as an upstream failure', function () {
     'data' => null,
   ], 200)]);
 
-  $this->getJson('/api/events/today?governorate=damascus')
+  $this->getJson('/api/v1/events/today?governorate=damascus')
     ->assertStatus(502)
     ->assertJsonPath('message', 'تعذر تحميل الفعاليات');
 });
@@ -296,11 +296,21 @@ test('treats a graphql errors array as an upstream failure', function () {
 test('handles a malformed upstream payload', function () {
   Http::fake(['*' => Http::response(['unexpected' => true], 200)]);
 
-  $this->getJson('/api/events/today?governorate=damascus')->assertStatus(502);
+  $this->getJson('/api/v1/events/today?governorate=damascus')->assertStatus(502);
 });
 
 test('handles an upstream connection error', function () {
   Http::fake(fn () => throw new \Illuminate\Http\Client\ConnectionException('timeout'));
 
-  $this->getJson('/api/events/today?governorate=damascus')->assertStatus(502);
+  $this->getJson('/api/v1/events/today?governorate=damascus')->assertStatus(502);
+});
+
+test('answers its documented shape in the envelope', function () {
+  Http::fake(['*' => Http::response(eventsPayload([eventRow(['id' => 1647, 'eventDate' => now()->toDateString()])]), 200)]);
+
+  $response = $this->getJson('/api/v1/events/today?governorate=damascus')->assertOk();
+
+  expect(array_keys($response->json()))->toBe(['data'])
+    ->and(array_keys($response->json('data')))->toBe(['governorate', 'is_fallback', 'events']);
+  assertMatchesContract($response, 'GET', '/v1/events/today');
 });

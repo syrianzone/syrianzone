@@ -8,7 +8,6 @@
     "GET /v1/govapps/{id}": 1,
     "GET /v1/guides": 1,
     "GET /v1/hotels/{id}": 1,
-    "GET /v1/phonebook": 1,
     "GET /v1/prayer-times": 1,
     "GET /v1/promises": 1,
     "GET /v1/promises/{number}": 1,

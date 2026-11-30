@@ -13947,7 +13947,17 @@ export interface operations {
                                 icon: string | null;
                                 order_column: number;
                             }[];
-                            entries: unknown[];
+                            entries: {
+                                id: string;
+                                category_id: string;
+                                category_ar: string;
+                                category_en: string;
+                                name_ar: string;
+                                name_en: string;
+                                number: string;
+                                is_whatsapp: boolean;
+                                source_url: string;
+                            }[];
                         };
                         meta: {
                             categories_count: number;

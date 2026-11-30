@@ -1,4 +1,4 @@
-import { api as client, API_ROOT, API_V1, dataOf, type ApiEnvelope } from '@/Lib/api';
+import { api as client, API_V1, dataOf, listOf, type ApiEnvelope } from '@/Lib/api';
 import { api } from '@/Domain/places/api';
 import type { Guide, GuidesSort, NearbyPlace } from '@/Domain/places/types';
 import { fetchPrayerTimes, type PrayerTimesResponse } from '@/Domain/prayer/times';
@@ -81,8 +81,7 @@ export const sources = {
   // every method below is proxied through the app for the same reason as the
   // weather worker: the browser never talks to a third-party host directly
   async answers(limit: number): Promise<AnswerQuestion[]> {
-    const data = await client.get<{ items?: AnswerQuestion[] }>(`${API_ROOT}/answers`, { params: { limit } });
-    return data.items ?? [];
+    return listOf(await client.get<ApiEnvelope<AnswerQuestion[]>>(`${API_V1}/answers`, { params: { limit } }));
   },
 
   async recipeOfTheDay(): Promise<Recipe> {

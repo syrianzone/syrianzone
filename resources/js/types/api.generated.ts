@@ -5075,7 +5075,104 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": Record<string, never> | string;
+                    "application/json": {
+                        data: {
+                            /** @constant */
+                            apiVersion: "1";
+                            navigation: {
+                                navbarTopCount: number;
+                                useSeparateNavbarOrder: boolean;
+                                navbarOrder: string[];
+                                groups: {
+                                    id: string;
+                                    title: string;
+                                }[];
+                                items: {
+                                    id: string;
+                                    title: string;
+                                    subtitle: string;
+                                    text: string;
+                                    href: string;
+                                    type: string;
+                                    target: string;
+                                    iconKey: string | null;
+                                    iconUrl: string | null;
+                                    iconUrlDark: string | null;
+                                    image: string | null;
+                                    imageDark: string | null;
+                                    group: string | null;
+                                    groupOrder: number | null;
+                                    isFlag: boolean;
+                                    external: boolean;
+                                    isInternal: boolean;
+                                    enabled: boolean;
+                                    showOnHome: boolean;
+                                    showInNavbar: boolean;
+                                    surfaces: string[];
+                                    subCategories: {
+                                        id: string;
+                                        title: string;
+                                        subtitle: string;
+                                        href: string;
+                                        /** @enum {string} */
+                                        type: "native" | "web" | "external";
+                                        target: string;
+                                        iconKey: string | null;
+                                        iconUrl: string | null;
+                                        iconUrlDark: string | null;
+                                    }[];
+                                    sortOrder: number;
+                                    isCustom: boolean;
+                                }[];
+                                version: number;
+                            };
+                            popup: {
+                                enabled: boolean;
+                                title: string;
+                                description: string;
+                                buttonText: string;
+                                dismissText: string;
+                                link: string;
+                                version: number;
+                            };
+                            themes: {
+                                defaults: {
+                                    light: string;
+                                    dark: string;
+                                };
+                                items: {
+                                    id: string;
+                                    nameAr: string;
+                                    isDark: boolean;
+                                    bg: string;
+                                    primary: string;
+                                }[];
+                            };
+                            reference: {
+                                governorates: {
+                                    id: string;
+                                    name_ar: string;
+                                    name_en: string;
+                                    lat: number;
+                                    lng: number;
+                                    sort_order: number;
+                                }[];
+                                prayerMethods: {
+                                    default_method: number;
+                                    methods: {
+                                        id: number;
+                                        name_ar: string;
+                                        name_en: string;
+                                        detail: string;
+                                    }[];
+                                };
+                                mediaBaseUrl: string;
+                            };
+                            datasetVersions: {
+                                [key: string]: string;
+                            };
+                        };
+                    };
                 };
             };
             304: {

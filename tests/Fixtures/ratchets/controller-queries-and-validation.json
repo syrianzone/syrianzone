@@ -6,7 +6,6 @@
     "app/Http/Controllers/Admin/SyrianSiteAdminController.php": 5,
     "app/Http/Controllers/Admin/UsersAdminController.php": 14,
     "app/Http/Controllers/AnswersController.php": 1,
-    "app/Http/Controllers/Api/BootstrapController.php": 1,
     "app/Http/Controllers/Api/CompassPublicApiController.php": 3,
     "app/Http/Controllers/Api/CompassResultController.php": 5,
     "app/Http/Controllers/Api/CompassShareController.php": 4,

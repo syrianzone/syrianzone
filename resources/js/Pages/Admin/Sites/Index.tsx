@@ -314,7 +314,7 @@ export default function SitesAdminIndex({ sites: initialSites }: SitesAdminIndex
         >
             <div className="space-y-4">
                 <div
-                    role="tablist"
+                    {...tabs.tabListProps}
                     aria-label="أقسام إدارة المواقع السورية"
                     className="inline-flex rounded-lg border border-border bg-muted/40 p-1"
                 >

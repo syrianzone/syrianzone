@@ -1,8 +1,12 @@
 <?php
 
+use App\Mcp\Tools\Suggestions\ListDirectorySuggestionsTool;
+use App\Mcp\Tools\Suggestions\ReviewDirectorySuggestionTool;
 use App\Models\SyrianSite;
 use App\Models\User;
+use App\Services\Admin\IncomingSuggestionsOverviewService;
 use App\Support\Facts;
+use Illuminate\Support\Carbon;
 use Inertia\Testing\AssertableInertia as Assert;
 
 it('seeds the committed sites dataset once and serves tags and icon_url on /sites', function () {
@@ -129,16 +133,57 @@ it('supports add and edit directory suggestions for sites and admin review', fun
     assertMatchesContract($acceptRes, 'POST', '/v1/admin/sites/suggestions/{id}/accept');
 });
 
+it('blocks non-superadmin accounts with civic.sites from sites suggestions via inbox and MCP', function () {
+    config()->set('mcp.enabled', true);
+
+    $user = User::factory()->create();
+    $nonSuperAdmin = User::factory()->create([
+        'role' => 'user',
+        'permissions' => ['civic.sites', '*'],
+    ]);
+
+    $addRes = $this->actingAs($user)
+        ->postJson('/api/v1/suggestions/sites', [
+            'kind' => 'add',
+            'title' => 'موقع مقترح',
+            'details' => 'وصف موقع مقترح لاختبار الصلاحيات.',
+            'payload' => [
+                'url' => 'https://perm-test.example.org',
+            ],
+        ])
+        ->assertCreated();
+
+    $suggestionId = (int) $addRes->json('data.id');
+
+    expect(app(IncomingSuggestionsOverviewService::class)->allowedSectionsFor($nonSuperAdmin))
+        ->not->toContain('sites');
+
+    agentToken($nonSuperAdmin, ['civic.sites']);
+
+    expect(callTool(ListDirectorySuggestionsTool::class, ['module' => 'sites'])->isError())->toBeTrue();
+    expect(callTool(ReviewDirectorySuggestionTool::class, [
+        'module' => 'sites',
+        'id' => $suggestionId,
+        'decision' => 'accepted',
+    ])->isError())->toBeTrue();
+});
+
 it('uses syrian_sites updated_at for /sites lastmod in sitemap', function () {
-    SyrianSite::create([
+    $timestamp = Carbon::parse('2026-11-15T12:34:56Z');
+
+    $site = SyrianSite::create([
         'slug' => 'sitemap-site',
         'name' => 'موقع للخريطة',
         'url' => 'https://sitemap-site.example.org',
         'is_active' => true,
         'sort_order' => 1,
     ]);
+    $site->timestamps = false;
+    $site->forceFill(['updated_at' => $timestamp])->save();
 
-    $this->get('/sitemap.xml')
+    $xml = $this->get('/sitemap.xml')
         ->assertOk()
-        ->assertSee('https://syrian.zone/sites</loc>', escape: false);
+        ->getContent();
+
+    expect($xml)->toMatch('#<loc>https://syrian\.zone/sites</loc>\s*<lastmod>2026-11-15T12:34:56\+00:00</lastmod>#');
 });

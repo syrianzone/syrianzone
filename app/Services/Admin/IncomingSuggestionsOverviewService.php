@@ -76,7 +76,8 @@ final class IncomingSuggestionsOverviewService
         'govapps' => ['govapps.edit'],
         'phonebook' => ['phonebook.edit'],
         'abroad' => ['abroad.edit'],
-        'sites' => ['civic.sites'],
+        // 'sites' is intentionally omitted here: /admin/sites is superadmin-only,
+        // so only $user->isSuperAdmin() (handled above) receives the 'sites' section.
         'promises' => ['promises.review'],
         'places' => ['places.review', 'places.approve'],
         'transit' => ['transit.review_drafts'],

@@ -2,11 +2,13 @@
 
 namespace App\Mcp\Tools\Suggestions;
 
+use App\Exceptions\ActionNotAllowed;
 use App\Mcp\Tools\AuditedTool;
 use App\Models\DirectorySuggestion;
 use App\Services\Directories\DirectorySuggestionRules;
 use App\Services\Directories\DirectorySuggestionService;
 use App\Support\Agents\AgentContext;
+use App\Support\Auth\Actor;
 use App\Support\Permissions\PermissionCatalogue;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
@@ -91,13 +93,23 @@ class ListDirectorySuggestionsTool extends AuditedTool
         $requestedModule = $validated['module'] ?? null;
         $status = (string) ($validated['status'] ?? 'pending');
 
+        $actor = Actor::fromAgent($context);
+
         if ($requestedModule !== null) {
-            $context->authorizeAny(self::permissionsForModule($requestedModule));
+            if ($requestedModule === 'sites') {
+                if (! $actor->isSuperAdmin(PermissionCatalogue::CIVIC_SITES)) {
+                    throw ActionNotAllowed::missing(PermissionCatalogue::CIVIC_SITES);
+                }
+            } else {
+                $context->authorizeAny(PermissionCatalogue::forModule($requestedModule));
+            }
             $modules = [$requestedModule];
         } else {
             $modules = array_values(array_filter(
                 DirectorySuggestion::MODULES,
-                static fn (string $module): bool => $context->canAny(self::permissionsForModule($module)),
+                static fn (string $module): bool => $module === 'sites'
+                    ? $actor->isSuperAdmin(PermissionCatalogue::CIVIC_SITES)
+                    : $context->canAny(PermissionCatalogue::forModule($module)),
             ));
         }
 
@@ -137,17 +149,5 @@ class ListDirectorySuggestionsTool extends AuditedTool
             'by_module' => $byModule,
             'suggestions' => $suggestions,
         ]);
-    }
-
-    /**
-     * @return list<string>
-     */
-    private static function permissionsForModule(string $module): array
-    {
-        if ($module === 'sites') {
-            return [PermissionCatalogue::CIVIC_SITES];
-        }
-
-        return PermissionCatalogue::forModule($module);
     }
 }

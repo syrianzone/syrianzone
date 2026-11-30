@@ -187,3 +187,42 @@ export interface PlaceHubProps {
   places: PlaceHubItem[];
   otherHubs: PlaceHubOtherLink[];
 }
+
+export type PlaceEditSuggestionStatus = 'pending' | 'approved' | 'rejected';
+
+export interface PlaceEditSuggestionInput {
+  name?: string | null;
+  category?: PlaceCategory | null;
+  description?: string | null;
+  lat?: number | null;
+  lng?: number | null;
+  note?: string | null;
+}
+
+export interface AdminPlaceEditSuggestion {
+  id: number;
+  place_id: number;
+  status: PlaceEditSuggestionStatus;
+  proposed: {
+    name: string | null;
+    category: PlaceCategory | null;
+    description: string | null;
+    lat: number | null;
+    lng: number | null;
+  };
+  note: string | null;
+  resolution_note: string | null;
+  created_at: string | null;
+  reviewed_at: string | null;
+  user: { id: number; name: string } | null;
+  reviewer: { id: number; name: string } | null;
+  place: {
+    id: number;
+    name: string;
+    category: PlaceCategory;
+    description: string;
+    lat: number;
+    lng: number;
+    status: PlaceStatus;
+  } | null;
+}

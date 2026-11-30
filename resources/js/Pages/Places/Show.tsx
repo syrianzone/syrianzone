@@ -30,6 +30,7 @@ import { EngagementBar } from './_components/EngagementBar';
 import { LevelBadge } from './_components/LevelBadge';
 import { Lightbox } from './_components/Lightbox';
 import { ReportButton } from './_components/ReportButton';
+import { SuggestPlaceEditButton } from './_components/SuggestPlaceEditButton';
 
 export interface PlaceShowProps {
   place: PlaceDetail;
@@ -450,7 +451,8 @@ export default function PlaceShow({
                     </p>
                   )}
 
-                  <div className="flex justify-end border-t border-border/50 pt-2">
+                  <div className="flex flex-wrap items-center justify-end gap-2 border-t border-border/50 pt-2">
+                    <SuggestPlaceEditButton place={place} muted />
                     <ReportButton placeId={place.id} muted />
                   </div>
                 </CardContent>

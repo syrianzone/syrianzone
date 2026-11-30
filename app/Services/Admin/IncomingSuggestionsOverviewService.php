@@ -4,6 +4,7 @@ namespace App\Services\Admin;
 
 use App\Models\DirectorySuggestion;
 use App\Models\Place;
+use App\Models\PlaceEditSuggestion;
 use App\Models\PlaceReport;
 use App\Models\Promise;
 use App\Models\PromiseReport;
@@ -119,6 +120,7 @@ final class IncomingSuggestionsOverviewService
             + PromiseReport::inReviewQueue()->count()
             + Place::where('status', 'pending')->count()
             + PlaceReport::where('status', 'open')->whereHas('place')->count()
+            + PlaceEditSuggestion::pending()->whereHas('place')->count()
             + RouteDraft::where('status', 'pending')->count();
     }
 
@@ -154,7 +156,8 @@ final class IncomingSuggestionsOverviewService
 
         if (in_array('places', $allowed, true)) {
             $total += Place::where('status', 'pending')->count()
-                + PlaceReport::where('status', 'open')->whereHas('place')->count();
+                + PlaceReport::where('status', 'open')->whereHas('place')->count()
+                + PlaceEditSuggestion::pending()->whereHas('place')->count();
         }
 
         if (in_array('transit', $allowed, true)) {
@@ -387,18 +390,20 @@ final class IncomingSuggestionsOverviewService
             }
         }
 
-        // 3. Mishwar / Places (pending place submissions + open place reports)
+        // 3. Mishwar / Places (pending place submissions + open place reports + pending edit suggestions)
         if (in_array('places', $allowedSections, true)) {
             $pendingPlacesCount = Place::where('status', 'pending')->count();
             $openPlaceReportsCount = PlaceReport::where('status', 'open')->whereHas('place')->count();
+            $pendingPlaceEditsCount = PlaceEditSuggestion::pending()->whereHas('place')->count();
 
             $sectionSummaries['places'] = [
                 'id' => 'places',
                 'label' => self::SECTIONS['places']['label'],
                 'admin_url' => self::SECTIONS['places']['admin_url'],
-                'pending_count' => $pendingPlacesCount + $openPlaceReportsCount,
+                'pending_count' => $pendingPlacesCount + $openPlaceReportsCount + $pendingPlaceEditsCount,
                 'breakdown' => array_values(array_filter([
                     $pendingPlacesCount > 0 ? ['label' => 'أماكن جديدة', 'count' => $pendingPlacesCount] : null,
+                    $pendingPlaceEditsCount > 0 ? ['label' => 'تعديلات', 'count' => $pendingPlaceEditsCount] : null,
                     $openPlaceReportsCount > 0 ? ['label' => 'بلاغات', 'count' => $openPlaceReportsCount] : null,
                 ])),
             ];
@@ -461,6 +466,36 @@ final class IncomingSuggestionsOverviewService
                     'action_meta' => [
                         'report_reason' => $report->reason,
                         'place_status' => $report->place?->status ?? 'approved',
+                    ],
+                ];
+            }
+
+            $pendingPlaceEdits = PlaceEditSuggestion::pending()
+                ->whereHas('place')
+                ->with(['user:id,name', 'place:id,name,category,status'])
+                ->latest('created_at')
+                ->limit($perQueueLimit)
+                ->get();
+
+            foreach ($pendingPlaceEdits as $edit) {
+                $items[] = [
+                    'uid' => 'place_edit:'.$edit->id,
+                    'section' => 'places',
+                    'item_type' => 'place_edit_suggestion',
+                    'record_id' => $edit->id,
+                    'title' => $edit->place?->name ?? 'مكان في مشوار',
+                    'subtitle' => $edit->name ? "الاسم المقترح: {$edit->name}" : null,
+                    'details' => $edit->note ?? $edit->description,
+                    'payload' => JsonMap::of(array_filter([
+                        'place_category' => $edit->category,
+                    ], fn ($v) => $v !== null && $v !== '')),
+                    'source_url' => null,
+                    'submitter_name' => $edit->user?->name ?? 'مستخدم محذوف',
+                    'created_at' => $edit->created_at?->toIso8601String(),
+                    'section_admin_url' => '/admin/places',
+                    'item_admin_url' => '/admin/places',
+                    'action_meta' => [
+                        'place_id' => $edit->place_id,
                     ],
                 ];
             }

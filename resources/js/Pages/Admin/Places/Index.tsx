@@ -20,14 +20,19 @@ import { confirmDialog } from '@/Lib/confirm';
 import { PlaceReviewCard } from './PlaceReviewCard';
 import { RejectDialog } from './RejectDialog';
 import { ReportsTab } from './ReportsTab';
+import { EditSuggestionsTab } from './EditSuggestionsTab';
 import { useTabList } from '@/Lib/useTabList';
 import { cn } from '@/Lib/utils';
 
 type StatusFilter = 'pending' | 'approved' | 'rejected' | 'all';
 
-const TABS = ['places', 'reports'] as const;
+const TABS = ['places', 'edits', 'reports'] as const;
 type Tab = (typeof TABS)[number];
-const TAB_LABELS: Record<Tab, string> = { places: 'الأماكن', reports: 'البلاغات' };
+const TAB_LABELS: Record<Tab, string> = {
+  places: 'الأماكن',
+  edits: 'تعديلات مقترحة',
+  reports: 'البلاغات',
+};
 
 const STATUS_OPTIONS: { value: StatusFilter; label: string }[] = [
   { value: 'pending', label: 'قيد الانتظار' },
@@ -136,6 +141,10 @@ export default function Index() {
         {tab === 'reports' ? (
           <div {...tabs.panelProps('reports')}>
             <ReportsTab />
+          </div>
+        ) : tab === 'edits' ? (
+          <div {...tabs.panelProps('edits')}>
+            <EditSuggestionsTab />
           </div>
         ) : (
           <div {...tabs.panelProps('places')} className="space-y-4">

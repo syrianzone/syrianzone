@@ -2,6 +2,7 @@ import { api as client, API_V1, pageOf, type ApiEnvelope, type PaginatedEnvelope
 import type {
   GeoSuggestion,
   AdminPlace,
+  AdminPlaceEditSuggestion,
   AdminPlaceReport,
   GridPhoto,
   Guide,
@@ -15,6 +16,8 @@ import type {
   Paginated,
   PlaceCategory,
   PlaceDetail,
+  PlaceEditSuggestionInput,
+  PlaceEditSuggestionStatus,
   PlaceFeatureCollection,
   PlaceListItem,
   PlaceReportReason,
@@ -163,6 +166,50 @@ export const api = {
     const form = new FormData();
     form.append('photo', file);
     return (await client.post<ApiEnvelope<{ id: number; thumb_url: string; display_url: string }>>(`${API_V1}/admin/place-photos/${photoId}/replace`, form)).data;
+  },
+
+  async suggestEdit(placeId: number, input: PlaceEditSuggestionInput): Promise<{ id: number; message: string }> {
+    const res = await client.post<ApiEnvelope<{ id: number }, Record<string, never>, { message: string }>>(
+      `${API_V1}/places/${placeId}/edit-suggestions`,
+      input,
+    );
+    return { id: res.data.id, message: res.meta?.message ?? 'شكراً لمساهمتك، وصل اقتراح التعديل.' };
+  },
+
+  async adminListEditSuggestions(
+    status: PlaceEditSuggestionStatus | 'all' = 'pending',
+    page = 1,
+  ): Promise<Paginated<AdminPlaceEditSuggestion>> {
+    return pageOf(
+      await client.get<PaginatedEnvelope<AdminPlaceEditSuggestion>>(
+        `${API_V1}/admin/place-edit-suggestions`,
+        { params: { status, page } },
+      ),
+    );
+  },
+
+  async adminApproveEditSuggestion(
+    id: number,
+    resolutionNote?: string,
+  ): Promise<{ suggestion: AdminPlaceEditSuggestion; message: string }> {
+    const res = await client.post<
+      ApiEnvelope<AdminPlaceEditSuggestion, Record<string, never>, { message: string }>
+    >(`${API_V1}/admin/place-edit-suggestions/${id}/approve`, {
+      resolution_note: resolutionNote?.trim() || null,
+    });
+    return { suggestion: res.data, message: res.meta?.message ?? 'تم اعتماد التعديل وتطبيقه.' };
+  },
+
+  async adminRejectEditSuggestion(
+    id: number,
+    resolutionNote?: string,
+  ): Promise<{ suggestion: AdminPlaceEditSuggestion; message: string }> {
+    const res = await client.post<
+      ApiEnvelope<AdminPlaceEditSuggestion, Record<string, never>, { message: string }>
+    >(`${API_V1}/admin/place-edit-suggestions/${id}/reject`, {
+      resolution_note: resolutionNote?.trim() || null,
+    });
+    return { suggestion: res.data, message: res.meta?.message ?? 'تم رفض الاقتراح.' };
   },
 
   // Hotels (HalaSyria)

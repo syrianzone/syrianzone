@@ -24,6 +24,7 @@ use App\Http\Controllers\HotelController;
 use App\Http\Controllers\MetricsController;
 use App\Http\Controllers\PlaceController;
 use App\Http\Controllers\PlaceDiscoveryController;
+use App\Http\Controllers\PlaceEditSuggestionController;
 use App\Http\Controllers\PlaceEngagementController;
 use App\Http\Controllers\PlaceReportController;
 use App\Http\Controllers\PollController;
@@ -309,6 +310,9 @@ Route::prefix('v1')->group(function () {
         Route::post('/places/{id}/report', [PlaceReportController::class, 'store'])
             ->whereNumber('id')->middleware('throttle:10,60')
             ->name('api.v1.places.report.store');
+        Route::post('/places/{id}/edit-suggestions', [PlaceEditSuggestionController::class, 'store'])
+            ->whereNumber('id')->middleware('throttle:15,60')
+            ->name('api.v1.places.edit-suggestions.store');
     });
 
     // Promises tracker (عداد الوعود): visitor input. Suggestions and reports

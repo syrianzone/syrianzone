@@ -7,8 +7,15 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 // on `loadedmetadata` and started the recitation again with source null.
 
 vi.mock('@/Domain/quran/mp3quran', () => ({
-  fetchSurahs: vi.fn(async () => [{ number: 1, code: '001', ayah_count: 7 }]),
-  getSurah: vi.fn(async () => ({ files: {}, timings: ['ayah'] })),
+  fetchSurahs: vi.fn(async () => [
+    { number: 1, code: '001', ayah_count: 7 },
+    { number: 2, code: '002', ayah_count: 286 },
+  ]),
+  // One file per surah, so a jump to another surah replaces the loaded file.
+  getSurah: vi.fn(async (_code: string, surah: number) => ({
+    files: { url: `https://audio.test/${surah}.mp3` },
+    timings: ['ayah'],
+  })),
   getAyahTimings: vi.fn(async () => ({ ayahs: [[1, 0, 4000], [2, 4000, 8000]] })),
   getWordTimings: vi.fn(async () => ({ words: [] })),
   getLetterTimings: vi.fn(async () => ({ letters: [] })),
@@ -16,7 +23,7 @@ vi.mock('@/Domain/quran/mp3quran', () => ({
 
 vi.mock('@/Domain/quran/quranAudio', async (importOriginal) => ({
   ...(await importOriginal<typeof import('./quranAudio')>()),
-  pickAudioTier: () => 'https://audio.test/001.mp3',
+  pickAudioTier: (files: { url?: string }) => files.url ?? null,
 }));
 
 /** Just enough of HTMLAudioElement: src as an attribute, play/pause events. */
@@ -27,6 +34,7 @@ class FakeAudio extends EventTarget {
   currentTime = 0;
   paused = true;
   private source = '';
+  private hadSource = false;
 
   constructor() {
     super();
@@ -50,11 +58,14 @@ class FakeAudio extends EventTarget {
   }
 
   load() {
-    // A load with no source empties the element (it was playing or loading).
-    if (!this.source) {
-      this.paused = true;
-      this.dispatchEvent(new Event('emptied'));
-    }
+    // Like a browser: loading empties an element that held a file (stopped,
+    // silenced, or a new file replacing the old one), and `emptied` arrives
+    // as a later task, after the code that called load() has moved on.
+    const held = this.hadSource;
+    this.hadSource = Boolean(this.source);
+    if (!held && this.source) return;
+    this.paused = true;
+    setTimeout(() => this.dispatchEvent(new Event('emptied')), 0);
   }
 
   play() {
@@ -77,6 +88,15 @@ const handlers = new Map<string, () => void>();
 /** Same-origin tabs, in one process: every channel of a name hears the others. */
 class FakeChannel {
   static open: FakeChannel[] = [];
+  /** While set, messages wait here (in flight between tabs) until release(). */
+  static held: Array<() => void> | null = null;
+
+  static release() {
+    const deliveries = FakeChannel.held ?? [];
+    FakeChannel.held = null;
+    for (const deliver of deliveries) deliver();
+  }
+
   onmessage: ((event: { data: unknown }) => void) | null = null;
   received: unknown[] = [];
 
@@ -87,8 +107,12 @@ class FakeChannel {
   postMessage(data: unknown) {
     for (const other of FakeChannel.open) {
       if (other === this || other.name !== this.name) continue;
-      other.received.push(data);
-      other.onmessage?.({ data });
+      const deliver = () => {
+        other.received.push(data);
+        other.onmessage?.({ data });
+      };
+      if (FakeChannel.held) FakeChannel.held.push(deliver);
+      else deliver();
     }
   }
 
@@ -131,7 +155,7 @@ afterEach(async () => {
 describe('quranPlayer ownership', () => {
   it('does not start when stopped while the surah file was loading', async () => {
     const { useQuranPlayer, el } = await startRadio();
-    expect(el.src).toBe('https://audio.test/001.mp3'); // loading, seek pending
+    expect(el.src).toBe('https://audio.test/1.mp3'); // loading, seek pending
 
     useQuranPlayer.getState().stop();
     el.dispatchEvent(new Event('loadedmetadata')); // the file arrives after the stop
@@ -164,6 +188,24 @@ describe('quranPlayer ownership', () => {
     await flush();
 
     expect(useQuranPlayer.getState()).toMatchObject({ source: null, current: null, loading: false });
+  });
+
+  it('keeps loading while a new file replaces the playing one', async () => {
+    const { useQuranPlayer, el } = await startRadio();
+    el.dispatchEvent(new Event('loadedmetadata'));
+    expect(useQuranPlayer.getState().playing).toBe(true);
+
+    // Jump to the next surah: a new file, whose `emptied` comes after the swap.
+    useQuranPlayer.getState().playContinuous({ start: { surah: 2, ayah: 1 } });
+    await flush();
+    await flush();
+    expect(el.src).toBe('https://audio.test/2.mp3');
+    await flush(); // the replaced file's `emptied` has fired by now
+
+    expect(useQuranPlayer.getState()).toMatchObject({ loading: true, source: 'continuous' });
+
+    el.dispatchEvent(new Event('loadedmetadata'));
+    expect(useQuranPlayer.getState()).toMatchObject({ loading: false, playing: true });
   });
 
   it('shows loading from the first tap, before the queue arrives', async () => {
@@ -208,14 +250,16 @@ describe('one recitation at a time', () => {
     otherTab.close();
   });
 
-  it('pauses (not stops) when another tab starts playing', async () => {
+  it('pauses (not stops) when another tab starts playing later', async () => {
     const { useQuranPlayer, el } = await startRadio();
     el.dispatchEvent(new Event('loadedmetadata'));
     expect(el.paused).toBe(false);
 
     const otherTab = new FakeChannel('sz-quran-player');
-    otherTab.postMessage({ type: 'playing', from: 'another-tab' });
+    otherTab.postMessage({ type: 'playing', from: 'another-tab', at: Date.now() - 60_000 });
+    expect(el.paused).toBe(false); // an older start elsewhere does not win
 
+    otherTab.postMessage({ type: 'playing', from: 'another-tab', at: Date.now() + 60_000 });
     expect(el.paused).toBe(true);
     expect(useQuranPlayer.getState()).toMatchObject({ playing: false, source: 'continuous' });
     otherTab.close();
@@ -241,5 +285,57 @@ describe('one recitation at a time', () => {
 
     second.el.dispatchEvent(new Event('loadedmetadata'));
     expect(second.el.paused).toBe(false);
+  });
+
+  /**
+   * Two open tabs whose starts overlap: each announces before hearing the
+   * other. Both pages are loaded first (each module copy opens its channel on
+   * load), then both start. The second copy is a fresh module with its own
+   * audio element and channel, i.e. another tab; the page-wide registry is
+   * cleared between the starts, since real tabs do not share one.
+   */
+  async function overlappingTabs(atFirst: number, atSecond: number) {
+    const now = vi.spyOn(Date, 'now');
+    const firstTab = await import('./quranPlayer');
+    vi.resetModules();
+    const secondTab = await import('./quranPlayer');
+    FakeChannel.held = [];
+
+    const start = async (tab: typeof firstTab, at: number) => {
+      now.mockReturnValue(at);
+      tab.useQuranPlayer.getState().playContinuous();
+      await flush();
+      await flush();
+      const el = FakeAudio.last!;
+      el.dispatchEvent(new Event('loadedmetadata'));
+      return { useQuranPlayer: tab.useQuranPlayer, el };
+    };
+
+    const first = await start(firstTab, atFirst);
+    delete (globalThis as Record<string, unknown>).__szQuranLiveAudio;
+    const second = await start(secondTab, atSecond);
+
+    expect(first.el).not.toBe(second.el);
+    expect(first.el.paused).toBe(false);
+    expect(second.el.paused).toBe(false);
+
+    FakeChannel.release(); // both messages arrive, each in the other tab
+    now.mockRestore();
+    return { first, second };
+  }
+
+  it('leaves the later of two overlapping starts playing', async () => {
+    const { first, second } = await overlappingTabs(1_000, 2_000);
+
+    expect(first.el.paused).toBe(true);
+    expect(second.el.paused).toBe(false);
+    first.useQuranPlayer.getState().stop();
+  });
+
+  it('leaves exactly one tab playing when both start in the same instant', async () => {
+    const { first, second } = await overlappingTabs(5_000, 5_000);
+
+    expect([first.el.paused, second.el.paused].filter((paused) => !paused)).toHaveLength(1);
+    first.useQuranPlayer.getState().stop();
   });
 });

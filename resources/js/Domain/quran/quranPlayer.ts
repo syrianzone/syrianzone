@@ -299,14 +299,57 @@ function silence(el: HTMLAudioElement): void {
 
 let channel: BroadcastChannel | null = null;
 const tabId = Math.random().toString(36).slice(2);
+/** When this tab last started playing: its claim to be the one tab that sounds. */
+let claimAt = 0;
+
+interface PlayingClaim {
+  type: 'playing';
+  from: string;
+  at: number;
+}
 
 function announcePlaying(): void {
+  claimAt = Date.now();
   try {
-    channel?.postMessage({ type: 'playing', from: tabId });
+    channel?.postMessage({ type: 'playing', from: tabId, at: claimAt } satisfies PlayingClaim);
   } catch {
     /* channel closed */
   }
 }
+
+/**
+ * Whether another tab's claim beats ours. The latest start wins (the tab the
+ * visitor touched last); a tie breaks on the tab id. Both tabs run the same
+ * comparison on each other's claim, so when two starts overlap before either
+ * message arrives, exactly one tab pauses — never both.
+ */
+function claimBeatsOurs(claim: Partial<PlayingClaim>): boolean {
+  const at = Number(claim.at) || 0;
+  return at > claimAt || (at === claimAt && String(claim.from) > tabId);
+}
+
+/**
+ * Listen from the moment the player module loads (browser only), not from the
+ * first play: two tabs that start together must each hear the other's claim,
+ * and a channel opened only at play time would miss a claim sent just before.
+ * BroadcastChannel is local to the browser: no network.
+ */
+function openChannel(): void {
+  if (channel || typeof Audio === 'undefined' || typeof BroadcastChannel === 'undefined') return;
+  try {
+    channel = new BroadcastChannel(CHANNEL_NAME);
+    channel.onmessage = (event: MessageEvent<Partial<PlayingClaim>>) => {
+      const claim = event.data;
+      const el = audio;
+      if (!el || el.paused || claim?.type !== 'playing' || claim.from === tabId) return;
+      // A newer start elsewhere: pause here (resumable, not stopped).
+      if (claimBeatsOurs(claim)) el.pause();
+    };
+  } catch {
+    channel = null;
+  }
+}
+openChannel();
 
 function ensureAudio(): HTMLAudioElement | null {
   if (typeof Audio === 'undefined') return null;
@@ -343,17 +386,7 @@ function attach(el: HTMLAudioElement): void {
     }
     announcePlaying();
   });
-  if (typeof BroadcastChannel !== 'undefined' && !channel) {
-    try {
-      channel = new BroadcastChannel(CHANNEL_NAME);
-      channel.onmessage = (event: MessageEvent<{ type?: string; from?: string }>) => {
-        // Another tab started a recitation: pause here (resumable, not stopped).
-        if (event.data?.type === 'playing' && event.data.from !== tabId && !el.paused) el.pause();
-      };
-    } catch {
-      channel = null;
-    }
-  }
+
   el.addEventListener('playing', () => {
     if (ownerless()) return;
     useQuranPlayer.setState({ playing: true, loading: false });
@@ -365,9 +398,12 @@ function attach(el: HTMLAudioElement): void {
     useQuranPlayer.setState({ activeWord: null });
     if (!ownerless()) setPlaybackState('paused');
   });
-  // Emptied (stopped here, or silenced by a newer copy of the player):
-  // nothing is playing or loading any more, whatever events came before.
+  // Emptied with no source left (stopped here, or silenced by a newer copy
+  // of the player): nothing is playing or loading any more. Browsers also
+  // fire `emptied`, later, when playFrom() swaps one file for another; that
+  // load is still under way, so it keeps its loading state.
   el.addEventListener('emptied', () => {
+    if (el.getAttribute('src')) return;
     useQuranPlayer.setState({ playing: false, loading: false });
   });
   el.addEventListener('timeupdate', handleTimeUpdate);

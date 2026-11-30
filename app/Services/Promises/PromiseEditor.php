@@ -79,6 +79,7 @@ class PromiseEditor
      * @param  array<string, mixed>  $data  validated input
      *
      * @throws ActionNotAllowed<403> missing
+     * @throws PromiseActionException<403> deadlineNeedsRuling
      * @throws PromiseActionException<404> notFound
      * @throws PromiseActionException<409> sameStatus
      * @throws PromiseActionException<422> badRestatement, badSpeakerRef, dateOutOfOrder, sourceRequired, speakerNotApproved, statementAfterLog
@@ -86,6 +87,15 @@ class PromiseEditor
     public function save(Actor $actor, ?Promise $promise, array $data): Promise
     {
         $this->policy->authorize($actor, $promise === null ? PromisePolicy::CREATE : PromisePolicy::EDIT);
+
+        // Once a promise has been public its deadline is what readers saw it
+        // held to: an editor resubmits it unchanged, and only a ruler moves it
+        // (normally through rescheduleDeadline, which records a source).
+        if ($promise?->published_at !== null
+            && ($data['deadline_date'] ?? null) !== $promise->deadline_date?->format('Y-m-d')
+            && ! $actor->can(PromisePolicy::RULE)) {
+            throw PromiseActionException::deadlineNeedsRuling();
+        }
 
         return DB::transaction(function () use ($promise, $data, $actor) {
             $speaker = $this->speakers->resolve((string) $data['speaker_ref'], forStaff: true);
@@ -177,6 +187,7 @@ class PromiseEditor
      * @param  array<string, mixed>  $data  validated input
      *
      * @throws ActionNotAllowed<403> missing
+     * @throws PromiseActionException<403> deadlineNeedsRuling
      * @throws PromiseActionException<404> notFound
      * @throws PromiseActionException<409> sameStatus, staleEdit
      * @throws PromiseActionException<422> badRestatement, badSpeakerRef, dateOutOfOrder, sourceRequired, speakerNotApproved, statementAfterLog

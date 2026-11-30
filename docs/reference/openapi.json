@@ -3091,7 +3091,9 @@
                                         "type": [
                                             "string",
                                             "null"
-                                        ]
+                                        ],
+                                        "pattern": "^(https?:\\/\\/|(?!\\/\\/)(?![A-Za-z][A-Za-z0-9+.\\-]*:))",
+                                        "maxLength": 2048
                                     },
                                     "category": {
                                         "type": [
@@ -3146,6 +3148,9 @@
                             }
                         }
                     },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
                     "429": {
                         "description": "Too many requests",
                         "content": {
@@ -3164,9 +3169,6 @@
                                 }
                             }
                         }
-                    },
-                    "422": {
-                        "$ref": "#/components/responses/ValidationException"
                     },
                     "401": {
                         "$ref": "#/components/responses/AuthenticationException"
@@ -3229,7 +3231,9 @@
                                         "type": [
                                             "string",
                                             "null"
-                                        ]
+                                        ],
+                                        "pattern": "^(https?:\\/\\/|(?!\\/\\/)(?![A-Za-z][A-Za-z0-9+.\\-]*:))",
+                                        "maxLength": 2048
                                     },
                                     "category": {
                                         "type": [
@@ -3283,6 +3287,9 @@
                             }
                         }
                     },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
                     "429": {
                         "description": "Too many requests",
                         "content": {
@@ -3301,9 +3308,6 @@
                                 }
                             }
                         }
-                    },
-                    "422": {
-                        "$ref": "#/components/responses/ValidationException"
                     },
                     "404": {
                         "$ref": "#/components/responses/ModelNotFoundException"
@@ -6224,6 +6228,7 @@
                                             "string",
                                             "null"
                                         ],
+                                        "pattern": "^[A-Za-z0-9_-]{1,64}$",
                                         "maxLength": 64
                                     },
                                     "consistency": {
@@ -6826,6 +6831,7 @@
                                             "string",
                                             "null"
                                         ],
+                                        "pattern": "^[A-Za-z0-9_-]{1,64}$",
                                         "maxLength": 64
                                     },
                                     "consistency": {
@@ -11782,6 +11788,25 @@
                                         "scores",
                                         "total_runs",
                                         "average_score"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
                                     ]
                                 }
                             }
@@ -26246,10 +26271,13 @@
                                             "string",
                                             "null"
                                         ],
-                                        "description": "A numeric category id, or `random` for a mixed game."
+                                        "description": "A numeric category id, or `random` for a mixed game.",
+                                        "maxLength": 20
                                     },
                                     "player_session": {
-                                        "type": "string"
+                                        "type": "string",
+                                        "minLength": 8,
+                                        "maxLength": 64
                                     }
                                 },
                                 "required": [
@@ -26351,7 +26379,9 @@
                                 "type": "object",
                                 "properties": {
                                     "player_session": {
-                                        "type": "string"
+                                        "type": "string",
+                                        "minLength": 8,
+                                        "maxLength": 64
                                     }
                                 },
                                 "required": [
@@ -26471,7 +26501,8 @@
                                 "type": "object",
                                 "properties": {
                                     "sender_session": {
-                                        "type": "string"
+                                        "type": "string",
+                                        "maxLength": 64
                                     },
                                     "action": {
                                         "type": "string",
@@ -26731,7 +26762,8 @@
                         "in": "query",
                         "required": true,
                         "schema": {
-                            "type": "string"
+                            "type": "string",
+                            "maxLength": 64
                         }
                     }
                 ],
@@ -38228,13 +38260,33 @@
                                     "tiers": {
                                         "type": "array",
                                         "items": {
-                                            "type": "string"
-                                        },
-                                        "minItems": 1
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "candidateId": {
+                                                        "type": "string",
+                                                        "format": "uuid"
+                                                    },
+                                                    "pos": {
+                                                        "type": [
+                                                            "integer",
+                                                            "null"
+                                                        ],
+                                                        "minimum": 0,
+                                                        "maximum": 500
+                                                    }
+                                                },
+                                                "required": [
+                                                    "candidateId"
+                                                ]
+                                            }
+                                        }
                                     },
                                     "deviceId": {
                                         "type": "string",
-                                        "minLength": 8
+                                        "minLength": 8,
+                                        "maxLength": 128
                                     }
                                 },
                                 "required": [
@@ -38264,8 +38316,8 @@
                             }
                         }
                     },
-                    "429": {
-                        "description": "Too many requests",
+                    "409": {
+                        "description": "Refused by a rule of the module",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -38273,11 +38325,46 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "description": "Error overview."
+                                            "description": "Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English."
                                         }
                                     },
                                     "required": [
                                         "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Refused by a rule of the module\n\nToo many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "anyOf": [
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "message": {
+                                                    "type": "string",
+                                                    "description": "Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English."
+                                                }
+                                            },
+                                            "required": [
+                                                "message"
+                                            ]
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "message": {
+                                                    "type": "string",
+                                                    "description": "Error overview."
+                                                }
+                                            },
+                                            "required": [
+                                                "message"
+                                            ]
+                                        }
                                     ]
                                 }
                             }

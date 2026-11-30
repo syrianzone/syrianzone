@@ -113,7 +113,7 @@ test('publishing a restatement postpones the original only when the token may ru
 
 test('linking a restatement with update-promise postpones the original only when the token may rule', function () {
     $original = Promise::factory()->published()->overdue()->create();
-    $restatement = Promise::factory()->published()->create(['statement_date' => '2025-10-01']);
+    $restatement = Promise::factory()->published()->create(['statement_date' => '2025-10-01', 'deadline_date' => '2026-06-01']);
     $link = fn (?string $restates) => callTool(UpdatePromiseTool::class, [
         'id' => $restatement->id,
         'expected_version' => $restatement->fresh()->version,

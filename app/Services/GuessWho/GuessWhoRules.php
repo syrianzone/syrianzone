@@ -10,6 +10,18 @@ use App\Support\Validation\PartialRules;
 final class GuessWhoRules
 {
     /**
+     * A player's session id is a secret the browser makes up: a UUID, or about
+     * twenty random characters where `crypto.randomUUID` is missing
+     * (resources/js/Lib/guessWhoSession.ts). It is the only credential a
+     * guest holds for a room, so a new one may not be trivially short; the
+     * cap keeps it well inside its column.
+     */
+    private const NEW_SESSION = 'required|string|min:8|max:64';
+
+    /** A session id presented against a room: compared with the stored one, so only bounded. */
+    private const SESSION = 'required|string|max:64';
+
+    /**
      * Opening a room: a numeric category id or `random`, and the creator's session.
      *
      * @return array<string, mixed>
@@ -18,8 +30,8 @@ final class GuessWhoRules
     {
         return [
             // A numeric category id, or `random` for a mixed game.
-            'category_id' => 'nullable|string',
-            'player_session' => 'required|string',
+            'category_id' => 'nullable|string|max:20',
+            'player_session' => self::NEW_SESSION,
         ];
     }
 
@@ -28,7 +40,7 @@ final class GuessWhoRules
      */
     public static function join(): array
     {
-        return ['player_session' => 'required|string'];
+        return ['player_session' => self::NEW_SESSION];
     }
 
     /**
@@ -39,7 +51,7 @@ final class GuessWhoRules
     public static function move(): array
     {
         return [
-            'sender_session' => 'required|string',
+            'sender_session' => self::SESSION,
             'action' => 'required|string|max:40',
             'payload' => 'nullable|array',
         ];
@@ -50,7 +62,7 @@ final class GuessWhoRules
      */
     public static function state(): array
     {
-        return ['sender_session' => 'required|string'];
+        return ['sender_session' => self::SESSION];
     }
 
     /**

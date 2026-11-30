@@ -2,6 +2,7 @@
 
 namespace App\Services\Compass;
 
+use App\Models\CompassPersona;
 use App\Models\CompassResult;
 use App\Support\Compass\CompassStats;
 use Illuminate\Database\Eloquent\Collection;
@@ -103,6 +104,14 @@ class CompassRuns
      */
     public function recordAnonymous(array $run): CompassResult
     {
+        // The public statistics list each persona label they count, so only a
+        // real persona's slug is kept. Dropped rather than refused: a persona
+        // retired while the visitor was mid-quiz is no fault of theirs.
+        $spectrum = $run['spectrum'] ?? null;
+        if ($spectrum !== null && ! CompassPersona::where('slug', $spectrum)->exists()) {
+            $spectrum = null;
+        }
+
         $row = CompassResult::create([
             'user_id' => null,
             'version' => $run['version'],
@@ -111,7 +120,7 @@ class CompassRuns
             'align' => $run['align'] ?? [],
             'top_figure' => $run['topFigure'] ?? null,
             'top_score' => $run['topScore'] ?? null,
-            'spectrum' => $run['spectrum'] ?? null,
+            'spectrum' => $spectrum,
             'consistency' => $run['consistency'] ?? null,
             'answered' => $run['answered'] ?? count($run['answers']),
             'stats_consent' => true,

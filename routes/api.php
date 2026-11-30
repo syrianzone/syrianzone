@@ -218,8 +218,10 @@ Route::prefix('v1')->group(function () {
                 ->name('api.v1.compass.shares.show');
 
             // Anonymous stats submission (opt-in), open to guests and users.
+            // api_user: the limiter gives a signed-in (Bearer) user their own
+            // counter instead of the guest one their shared IP is on.
             Route::post('/stats', [CompassStatsController::class, 'store'])
-                ->middleware('throttle:compass-stats')
+                ->middleware(['api_user', 'throttle:compass-stats'])
                 ->name('api.v1.compass.stats.store');
             Route::delete('/stats', [CompassStatsController::class, 'destroy'])
                 ->name('api.v1.compass.stats.destroy');
@@ -350,12 +352,12 @@ Route::prefix('v1')->group(function () {
     });
 
     // Never exposes voter identifiers (voter_key, ip_hash, user_agent) or polls.user_id.
-    Route::middleware('throttle:public-api')->group(function () {
+    // api_user: a poll that is not running is readable by a polls editor only,
+    // whether signed in by session or by Bearer token.
+    Route::middleware(['api_user', 'throttle:public-api'])->group(function () {
         Route::get('/polls', [VotingDataController::class, 'index'])
             ->name('api.v1.polls.index');
-        // api_user: a bearer polls editor gets the full roster, as a session does.
         Route::get('/polls/{idOrSlug}', [PollController::class, 'show'])
-            ->middleware('api_user')
             ->name('api.v1.polls.show');
         Route::get('/polls/{idOrSlug}/candidates', [VotingDataController::class, 'candidates'])
             ->name('api.v1.polls.candidates.index');
@@ -367,8 +369,9 @@ Route::prefix('v1')->group(function () {
             ->name('api.v1.polls.leaderboard');
     });
 
+    // api_user: a signed-in voter's ballot is keyed to the account.
     Route::post('/polls/{idOrSlug}/ballots', [PollController::class, 'submit'])
-        ->middleware('throttle:voting')
+        ->middleware(['api_user', 'throttle:voting'])
         ->name('api.v1.polls.ballots.store');
 
     // Public read-only widgets.
@@ -396,7 +399,7 @@ Route::prefix('v1')->group(function () {
     });
 
     Route::prefix('fakenews')->group(function () {
-        Route::get('/stats', [FakeNewsTestController::class, 'stats'])->name('api.v1.fakenews.stats');
+        Route::get('/stats', [FakeNewsTestController::class, 'stats'])->middleware('throttle:60,1,fakenews-stats')->name('api.v1.fakenews.stats');
         Route::post('/answer', [FakeNewsTestController::class, 'recordAnswer'])->middleware('throttle:120,1')->name('api.v1.fakenews.answer');
         Route::post('/result', [FakeNewsTestController::class, 'recordResult'])->middleware('throttle:30,1')->name('api.v1.fakenews.result');
     });

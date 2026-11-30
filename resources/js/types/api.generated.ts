@@ -8800,6 +8800,18 @@ export interface operations {
                     };
                 };
             };
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "v1.fakenews.answer": {
@@ -17775,7 +17787,11 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": {
-                    tiers: string[];
+                    tiers: {
+                        /** Format: uuid */
+                        candidateId: string;
+                        pos?: number | null;
+                    }[][];
                     deviceId: string;
                 };
             };
@@ -17792,14 +17808,33 @@ export interface operations {
                 };
             };
             404: components["responses"]["ModelNotFoundException"];
+            /** @description Refused by a rule of the module */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                    };
+                };
+            };
             422: components["responses"]["ValidationException"];
-            /** @description Too many requests */
+            /**
+             * @description Refused by a rule of the module
+             *
+             *     Too many requests
+             */
             429: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": {
+                        /** @description Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English. */
+                        message: string;
+                    } | {
                         /** @description Error overview. */
                         message: string;
                     };

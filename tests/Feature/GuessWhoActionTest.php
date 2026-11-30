@@ -4,6 +4,7 @@ use App\Models\GuessWhoCategory;
 use App\Models\GuessWhoCharacter;
 use App\Models\GuessWhoGame;
 use App\Models\User;
+use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Support\Str;
 
 // The action endpoint is the WebRTC data channel's replacement, and the server
@@ -174,8 +175,8 @@ test('admin can delete a category and character even when referenced by active o
         'room_code' => (string) Str::uuid(),
         'category_id' => null,
         'character_ids' => $characterIds,
-        'player_1_session' => 'mix-A',
-        'player_2_session' => 'mix-B',
+        'player_1_session' => 'mix-session-A',
+        'player_2_session' => 'mix-session-B',
         'player_1_character_id' => $characterIds[0],
         'player_2_character_id' => $characterIds[2],
         'status' => 'finished',
@@ -226,19 +227,19 @@ test('a client with no cookies and no CSRF token can play a whole game on the v1
     }
 
     // A plain API client: JSON only, no browser Origin, no session cookie.
-    $created = $this->postJson('/api/v1/guesswho/rooms', ['category_id' => (string) $category->id, 'player_session' => 'cli-A'])
+    $created = $this->postJson('/api/v1/guesswho/rooms', ['category_id' => (string) $category->id, 'player_session' => 'cli-session-A'])
         ->assertOk()->assertCookieMissing(config('session.cookie'));
     $code = $created->json('room_code');
 
-    $this->postJson("/api/v1/guesswho/rooms/{$code}/join", ['player_session' => 'cli-B'])
+    $this->postJson("/api/v1/guesswho/rooms/{$code}/join", ['player_session' => 'cli-session-B'])
         ->assertOk()->assertCookieMissing(config('session.cookie'));
 
     $room = GuessWhoGame::where('room_code', $code)->firstOrFail();
     $this->postJson("/api/v1/guesswho/rooms/{$code}/actions", [
-        'sender_session' => 'cli-A', 'action' => 'select_ready', 'payload' => ['id' => $room->character_ids[0]],
+        'sender_session' => 'cli-session-A', 'action' => 'select_ready', 'payload' => ['id' => $room->character_ids[0]],
     ])->assertOk();
 
-    $this->withHeader('X-Guess-Who-Session-ID', 'cli-B')
+    $this->withHeader('X-Guess-Who-Session-ID', 'cli-session-B')
         ->postJson('/api/v1/guesswho/broadcasting/auth', ['socket_id' => '1.1', 'channel_name' => "presence-guesswho.{$code}"])
         ->assertOk()->assertJsonStructure(['auth', 'channel_data']);
 });
@@ -248,7 +249,7 @@ test('the game routes carry no CSRF check of their own', function () {
     // routes' resolved middleware instead of sending a request without a token.
     $router = app('router');
     $csrf = fn (string $name) => in_array(
-        \Illuminate\Foundation\Http\Middleware\PreventRequestForgery::class,
+        PreventRequestForgery::class,
         $router->gatherRouteMiddleware($router->getRoutes()->getByName($name)),
         true,
     );
@@ -274,4 +275,25 @@ test('the v1 state and presence-auth answers match the documented contract', fun
         ->postJson('/api/v1/guesswho/broadcasting/auth', ['socket_id' => '1.1', 'channel_name' => "presence-guesswho.{$room->room_code}"])
         ->assertOk();
     assertMatchesContract($auth, 'POST', '/v1/guesswho/broadcasting/auth');
+});
+
+test('a new player session is neither trivially short nor unbounded', function () {
+    $room = guessWhoRoom(['player_2_session' => null]);
+    $category = GuessWhoCategory::first();
+
+    foreach (['a', str_repeat('s', 65)] as $session) {
+        $this->postJson('/api/v1/guesswho/rooms', ['category_id' => (string) $category->id, 'player_session' => $session])
+            ->assertStatus(422)->assertJsonValidationErrors('player_session');
+        $this->postJson("/api/v1/guesswho/rooms/{$room->room_code}/join", ['player_session' => $session])
+            ->assertStatus(422)->assertJsonValidationErrors('player_session');
+    }
+
+    act($room, str_repeat('s', 65), 'pass_turn')->assertStatus(422);
+    $this->getJson("/api/v1/guesswho/rooms/{$room->room_code}/state?sender_session=".str_repeat('s', 65))->assertStatus(422);
+
+    // What the browser sends: a UUID, or the fallback's random characters.
+    foreach ([(string) Str::uuid(), 'k3j9x0q2m1ab7c4d5e6f'] as $session) {
+        $fresh = guessWhoRoom(['player_2_session' => null]);
+        $this->postJson("/api/v1/guesswho/rooms/{$fresh->room_code}/join", ['player_session' => $session])->assertOk();
+    }
 });

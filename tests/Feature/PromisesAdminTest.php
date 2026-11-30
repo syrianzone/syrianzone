@@ -1,6 +1,9 @@
 <?php
 
 use App\Models\Candidate;
+use App\Models\OfficialCategory;
+use App\Models\OfficialEntity;
+use App\Models\Poll;
 use App\Models\Promise;
 use App\Models\PromiseReport;
 use App\Models\PromiseSector;
@@ -212,11 +215,11 @@ test('a person already in the tier list becomes one linked speaker however often
 });
 
 test('free-text names match directory entries despite titles, patronymics and cross-directory overlap', function () {
-    $poll = \App\Models\Poll::factory()->create(['slug' => \App\Models\Poll::coreSlug(), 'is_active' => true]);
+    $poll = Poll::factory()->create(['slug' => Poll::coreSlug(), 'is_active' => true]);
     $candidate = Candidate::factory()->create(['poll_id' => $poll->id, 'name' => 'د. عبدالقادر الحصرية', 'status' => 'active']);
     $ministerCand = Candidate::factory()->create(['poll_id' => $poll->id, 'name' => 'محمد تركو', 'title' => 'وزير التربية', 'status' => 'active']);
-    $category = \App\Models\OfficialCategory::create(['id' => 'ministers', 'label_ar' => 'الوزراء', 'label_en' => 'Ministers', 'is_active' => true]);
-    $official = \App\Models\OfficialEntity::create([
+    $category = OfficialCategory::create(['id' => 'ministers', 'label_ar' => 'الوزراء', 'label_en' => 'Ministers', 'is_active' => true]);
+    $official = OfficialEntity::create([
         'id' => 'pf-turko',
         'category_id' => $category->id,
         'name' => 'Mohammad Turko',
@@ -516,7 +519,7 @@ test('linking a restatement postpones the original only for staff who may rule',
     $editorOnly = User::factory()->create(['role' => 'user', 'permissions' => ['promises.edit']]);
     $ruler = moduleStaff('promises');
     $original = Promise::factory()->published()->overdue()->create();
-    $restatement = Promise::factory()->published()->create(['statement_date' => '2025-10-01']);
+    $restatement = Promise::factory()->published()->create(['statement_date' => '2025-10-01', 'deadline_date' => '2026-06-01']);
     $payload = fn () => promisePayload([
         'version' => $restatement->fresh()->version,
         'speaker_ref' => 'speaker:'.$restatement->speaker_id,
@@ -607,4 +610,51 @@ test('the import takes the verdict only from marked evidence and fails loudly on
         ->and(Promise::where('title', 'دليل قبل التصريح')->exists())->toBeFalse();
 
     @unlink($file);
+});
+
+test('a promise that was ever public keeps its deadline unless a ruler moves it', function () {
+    $editor = User::factory()->create(['role' => 'user', 'permissions' => ['promises.edit']]);
+    $ruler = moduleStaff('promises');
+    $promise = Promise::factory()->published()->overdue()->create();
+    $deadline = $promise->deadline_date->format('Y-m-d');
+    $payload = fn (array $changes) => promisePayload([
+        'version' => $promise->fresh()->version,
+        'speaker_ref' => 'speaker:'.$promise->speaker_id,
+        'statement_date' => $promise->statement_date->format('Y-m-d'),
+        'deadline_date' => $deadline,
+        ...$changes,
+    ]);
+
+    // Far in the future, or removed: either way "overdue" would vanish unsourced.
+    foreach (['2031-01-01', null] as $moved) {
+        $this->actingAs($editor)->putJson("/api/v1/admin/promises/{$promise->id}", $payload(['deadline_date' => $moved]))
+            ->assertForbidden()
+            ->assertJsonPath('message', 'لا يمكن تغيير موعد وعد نُشر سابقاً من نموذج التعديل، استخدم «تأجيل الموعد» مع ذكر المصدر (يتطلب صلاحية الحكم على الوعود)');
+    }
+    expect($promise->fresh()->deadline_date->format('Y-m-d'))->toBe($deadline)
+        ->and($promise->fresh()->updates()->count())->toBe(0);
+
+    // The same deadline resubmitted with another edit is an ordinary save.
+    $this->actingAs($editor)->putJson("/api/v1/admin/promises/{$promise->id}", $payload(['title' => 'عنوان مصحح']))->assertOk();
+    expect($promise->fresh()->title)->toBe('عنوان مصحح');
+
+    // Unpublishing does not reopen it: the promise has been public.
+    $this->actingAs($ruler)->postJson("/api/v1/admin/promises/{$promise->id}/unpublish")->assertOk();
+    $this->actingAs($editor)->putJson("/api/v1/admin/promises/{$promise->id}", $payload(['deadline_date' => '2031-01-01']))->assertForbidden();
+
+    $this->actingAs($ruler)->putJson("/api/v1/admin/promises/{$promise->id}", $payload(['deadline_date' => '2031-01-01']))->assertOk();
+    expect($promise->fresh()->deadline_date->format('Y-m-d'))->toBe('2031-01-01');
+});
+
+test('an editor sets the deadline of a promise that has never been public', function () {
+    $editor = User::factory()->create(['role' => 'user', 'permissions' => ['promises.edit']]);
+    $draft = Promise::factory()->create();
+
+    $this->actingAs($editor)->putJson("/api/v1/admin/promises/{$draft->id}", promisePayload([
+        'version' => $draft->fresh()->version,
+        'speaker_ref' => 'speaker:'.$draft->speaker_id,
+        'deadline_date' => '2027-03-01',
+    ]))->assertOk();
+
+    expect($draft->fresh()->deadline_date->format('Y-m-d'))->toBe('2027-03-01');
 });

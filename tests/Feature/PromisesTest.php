@@ -9,7 +9,9 @@ use App\Models\PromiseReport;
 use App\Models\PromiseSpeaker;
 use App\Models\PromiseVote;
 use App\Models\User;
+use App\Services\Promises\PromiseIndexCache;
 use App\Support\Seo\SeoMeta;
+use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -358,4 +360,27 @@ test('public validation messages are in Arabic', function () {
         ->assertUnprocessable()
         ->assertJsonPath('errors.title.0', 'اكتب عنواناً مختصراً للوعد')
         ->assertJsonPath('errors.source_urls.0', 'أضف رابطاً واحداً على الأقل للمصدر');
+});
+
+test('a list render that straddles an unpublish does not put the stale list back in the cache', function () {
+    $today = CarbonImmutable::parse('2026-03-01');
+    $build = fn (string $payload) => fn () => ['promises' => [$payload]];
+
+    // A render begins (and reads the tracker) just before an unpublish commits...
+    $staleRender = function () use ($today, $build) {
+        return PromiseIndexCache::remember($today, function () use ($build) {
+            PromiseIndexCache::flush();   // ...the unpublish lands while it is still building.
+
+            return $build('before the unpublish')();
+        });
+    };
+    $staleRender();
+
+    // The next visitor must get a fresh build, not the one that raced the flush.
+    expect(PromiseIndexCache::remember($today, $build('after the unpublish')))->toBe(['promises' => ['after the unpublish']])
+        // And an ordinary flush still drops what is cached.
+        ->and(PromiseIndexCache::remember($today, $build('cached')))->toBe(['promises' => ['after the unpublish']]);
+
+    PromiseIndexCache::flush();
+    expect(PromiseIndexCache::remember($today, $build('rebuilt')))->toBe(['promises' => ['rebuilt']]);
 });

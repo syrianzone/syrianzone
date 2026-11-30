@@ -27,6 +27,56 @@ final class CompassStats
         'central_federal', 'identity_civic', 'ris_communal', 'women_rights', 'sect_memory',
     ];
 
+    /** The foreign-alignment blocs a run's `align` tally is keyed by. */
+    public const BLOC_IDS = ['west', 'gulf', 'turkish', 'east', 'neutral'];
+
+    /**
+     * Most statements one axis (or the alignment set) can hold. The statements
+     * live in the client (resources/js/Domain/compass/questions.ts, at most 25
+     * per axis today); the headroom lets that file grow without a server
+     * change, while still bounding how many keys a run can carry.
+     */
+    public const MAX_QUESTIONS_PER_AXIS = 60;
+
+    /**
+     * Whether `$key` names a statement: `<axis>#<index>` or `align#<index>`,
+     * the keys the client engine writes (axisKey() / alignKey()).
+     */
+    public static function isAnswerKey(mixed $key): bool
+    {
+        if (! is_string($key) || preg_match('/^([a-z_]+)#(0|[1-9][0-9]?)$/', $key, $m) !== 1) {
+            return false;
+        }
+
+        return (int) $m[2] < self::MAX_QUESTIONS_PER_AXIS
+            && ($m[1] === 'align' || in_array($m[1], self::AXIS_IDS, true));
+    }
+
+    /** Whether `$value` is one of the five answers, -2 (strongly against) to +2. */
+    public static function isAnswerValue(mixed $value): bool
+    {
+        return (is_int($value) || is_float($value) || (is_string($value) && is_numeric($value)))
+            && in_array((float) $value, [-2.0, -1.0, 0.0, 1.0, 2.0], true);
+    }
+
+    /** Whether `$value` is a finite number between `$min` and `$max`. */
+    public static function isNumberWithin(mixed $value, float $min, float $max): bool
+    {
+        if (! is_int($value) && ! is_float($value) && ! (is_string($value) && is_numeric($value))) {
+            return false;
+        }
+
+        $number = (float) $value;
+
+        return is_finite($number) && $number >= $min && $number <= $max;
+    }
+
+    /** The widest a bloc's tally can plausibly be: answers of ±2 times the summed weights. */
+    public const ALIGN_LIMIT = 100.0;
+
+    /** A persona slug as CompassEditor writes it (and the seeded ones, which use `_`). */
+    public const SPECTRUM_PATTERN = '/^[A-Za-z0-9_-]{1,64}$/';
+
     /** @return array<int, string> */
     public static function scopes(): array
     {
@@ -52,7 +102,7 @@ final class CompassStats
      * The running tally is cached under this key. Bump the suffix whenever the
      * shape of the tally (not the output) changes.
      */
-    private const TALLY_KEY = 'compass-stats-tally-v2';
+    private const TALLY_KEY = 'compass-stats-tally-v3';
 
     /**
      * Backstop: a tally is rebuilt from scratch once it is this old, counted
@@ -149,6 +199,12 @@ final class CompassStats
      * by hand: hydrating an Eloquent model per run (and running its casts) cost
      * several times the query itself.
      *
+     * A stored run is not trusted: rows written before submissions were
+     * whitelisted can hold any key and any number. Only real statement, axis
+     * and bloc keys with in-range finite values are counted, so one bad row
+     * can neither bloat the public payload nor put INF/NaN into an average
+     * (which JSON cannot encode).
+     *
      * @param  array<string, mixed>  $tally
      * @return array<string, mixed>
      */
@@ -182,20 +238,24 @@ final class CompassStats
             $answers = $decode($row->answers);
 
             foreach ($decode($row->align) as $bloc => $weight) {
-                if (is_numeric($weight)) {
+                if (in_array($bloc, self::BLOC_IDS, true) && self::isNumberWithin($weight, -self::ALIGN_LIMIT, self::ALIGN_LIMIT)) {
                     $tally['align'][$bloc] = ($tally['align'][$bloc] ?? 0.0) + (float) $weight;
                 }
             }
 
+            $spectrum = is_string($row->spectrum) && preg_match(self::SPECTRUM_PATTERN, $row->spectrum) === 1
+                ? $row->spectrum
+                : null;
+
             $rowScopes = in_array($version, $scopes, true) ? ['all', $version] : ['all'];
 
             foreach ($rowScopes as $scope) {
-                if ($row->spectrum) {
-                    $tally['bySpectrum'][$scope][$row->spectrum] = ($tally['bySpectrum'][$scope][$row->spectrum] ?? 0) + 1;
+                if ($spectrum !== null) {
+                    $tally['bySpectrum'][$scope][$spectrum] = ($tally['bySpectrum'][$scope][$spectrum] ?? 0) + 1;
                 }
 
                 foreach ($scores as $axisId => $value) {
-                    if ($value === null || ! is_numeric($value)) {
+                    if (! in_array($axisId, self::AXIS_IDS, true) || ! self::isNumberWithin($value, -1.0, 1.0)) {
                         continue;
                     }
                     $tally['axis'][$scope][$axisId] ??= [0.0, 0];
@@ -204,13 +264,10 @@ final class CompassStats
                 }
 
                 foreach ($answers as $key => $value) {
-                    if (! is_numeric($value)) {
+                    if (! self::isAnswerKey($key) || ! self::isAnswerValue($value)) {
                         continue;
                     }
                     $idx = (int) $value + 2;
-                    if ($idx < 0 || $idx > 4) {
-                        continue;
-                    }
                     $tally['questions'][$key][$scope] ??= [0, [0, 0, 0, 0, 0]];
                     $tally['questions'][$key][$scope][0]++;
                     $tally['questions'][$key][$scope][1][$idx]++;

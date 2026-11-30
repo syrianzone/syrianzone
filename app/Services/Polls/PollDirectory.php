@@ -9,6 +9,7 @@ use App\Models\Poll;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Support\Collection as SupportCollection;
 
 /**
  * Finding polls, their categories and candidates for the pages and the JSON
@@ -60,6 +61,52 @@ class PollDirectory
     public function findOrFailByIdOrSlug(string $idOrSlug, array $columns = ['*']): Poll
     {
         return Poll::idOrSlug($idOrSlug)->firstOrFail($columns);
+    }
+
+    /**
+     * A poll by its UUID or its slug, as the public may read it: a poll that
+     * is not running is not found unless `$includeInactive` (a polls editor,
+     * who needs it to switch the poll back on). `$columns` must carry
+     * `is_active`.
+     *
+     * @param  list<string>  $columns
+     *
+     * @throws ModelNotFoundException
+     */
+    public function findReadableOrFail(string $idOrSlug, bool $includeInactive, array $columns = ['*']): Poll
+    {
+        $poll = $this->findOrFailByIdOrSlug($idOrSlug, $columns);
+
+        if (! $poll->is_active && ! $includeInactive) {
+            throw (new ModelNotFoundException)->setModel(Poll::class, [$idOrSlug]);
+        }
+
+        return $poll;
+    }
+
+    /**
+     * The ids of a poll's disabled categories: their candidates are not
+     * published.
+     *
+     * @return SupportCollection<int, string>
+     */
+    public function disabledGroupIds(Poll $poll): SupportCollection
+    {
+        return $poll->groups()->disabled()->pluck('id');
+    }
+
+    /**
+     * The ids of the candidates in a poll's disabled categories.
+     *
+     * @return SupportCollection<int, string>
+     */
+    public function unpublishedCandidateIds(Poll $poll): SupportCollection
+    {
+        $groupIds = $this->disabledGroupIds($poll);
+
+        return $groupIds->isEmpty()
+            ? $groupIds
+            : Candidate::where('poll_id', $poll->id)->whereIn('candidate_group_id', $groupIds)->pluck('id');
     }
 
     /**

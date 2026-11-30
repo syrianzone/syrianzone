@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Exceptions\Polls\PollActionException;
 use App\Models\Ballot;
 use App\Models\BallotItem;
 use App\Models\Candidate;
@@ -25,9 +26,42 @@ class VotingService
         'F' => [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
     ];
 
-    public function submit(Poll $poll, array $tiers, string $voterKey, string $ipHash, ?string $userAgent): void
+    /**
+     * Ballots one network address may cast in one poll in one day before
+     * guests on it are refused.
+     *
+     * A guest's voter key is a device id the client makes up, so without this
+     * the only brake on one machine is the route limit (10 a minute, about
+     * 14,400 a day). The number has to stay well above honest use: Syrian
+     * mobile carriers put very many subscribers behind a few shared addresses
+     * (carrier-grade NAT), so one address can be hundreds of real voters. 300
+     * leaves that room while cutting what one address can stuff by about 50
+     * times. A signed-in voter is never stopped by it: an account is held
+     * to its own one ballot a day, and is the way through for an honest voter
+     * on a saturated address.
+     */
+    public const BALLOTS_PER_ADDRESS_PER_DAY = 300;
+
+    /** A User-Agent is kept for abuse review only; a browser's is a few hundred bytes. */
+    private const USER_AGENT_MAX = 512;
+
+    /**
+     * Records one ballot for today (in the poll's timezone).
+     *
+     * @param  array<string, list<array{candidateId: string, pos?: int|null}>>  $tiers  validated by PollRules::ballot()
+     * @param  bool  $signedIn  the voter key is an account, not a device
+     *
+     * @throws PollActionException<409> votingClosed
+     * @throws PollActionException<429> addressLimit
+     */
+    public function submit(Poll $poll, array $tiers, string $voterKey, string $ipHash, ?string $userAgent, bool $signedIn = false): void
     {
+        if (! $poll->is_active) {
+            throw PollActionException::votingClosed();
+        }
+
         $voteDay = Carbon::now($poll->safeTimezone())->startOfDay();
+        $userAgent = $userAgent === null ? null : mb_substr($userAgent, 0, self::USER_AGENT_MAX);
 
         $this->rejectIncompleteBallot($tiers);
         $this->rejectIneligibleCandidates($poll, $tiers);
@@ -42,8 +76,24 @@ class VotingService
             ]);
         }
 
+        if (! $signedIn && $this->ballotsFrom($poll, $voteDay, $ipHash) >= self::BALLOTS_PER_ADDRESS_PER_DAY) {
+            throw PollActionException::addressLimit();
+        }
+
         try {
-            DB::transaction(function () use ($poll, $voteDay, $voterKey, $ipHash, $userAgent, $tiers) {
+            DB::transaction(function () use ($poll, $voteDay, $voterKey, $ipHash, $userAgent, $tiers, $signedIn) {
+                // The check above is the cheap early answer; this one holds.
+                // Guest ballots in one poll take the poll row's lock, so two
+                // concurrent requests from one address cannot both see 299
+                // and both insert. Guest volume is low enough for that order.
+                if (! $signedIn) {
+                    Poll::whereKey($poll->id)->lockForUpdate()->value('id');
+
+                    if ($this->ballotsFrom($poll, $voteDay, $ipHash) >= self::BALLOTS_PER_ADDRESS_PER_DAY) {
+                        throw PollActionException::addressLimit();
+                    }
+                }
+
                 $ballot = Ballot::create([
                     'poll_id' => $poll->id,
                     'vote_day' => $voteDay,
@@ -74,6 +124,15 @@ class VotingService
             }
             throw $e;
         }
+    }
+
+    /** Today's ballots in this poll from one address (read off the poll-and-day index). */
+    private function ballotsFrom(Poll $poll, Carbon $voteDay, string $ipHash): int
+    {
+        return Ballot::where('poll_id', $poll->id)
+            ->where('vote_day', $voteDay)
+            ->where('ip_hash', $ipHash)
+            ->count();
     }
 
     /**

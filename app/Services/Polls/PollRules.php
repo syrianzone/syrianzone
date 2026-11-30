@@ -77,16 +77,34 @@ final class PollRules
         ];
     }
 
+    /** The tiers of a ballot, best first. */
+    public const TIERS = ['S', 'A', 'B', 'C', 'D', 'F'];
+
+    /** Far above any roster; it only bounds what one request can make the server read. */
+    private const MAX_TIER_ITEMS = 500;
+
     /**
-     * A tier-list ballot: the poll, the tiers and the device it came from.
+     * Schemes an image address may use: a web URL, or a path on this site (the
+     * shipped portraits). Anything else with a scheme (`javascript:`, `data:`)
+     * and protocol-relative addresses are refused.
+     */
+    private const IMAGE_URL_PATTERN = '/^(https?:\/\/|(?!\/\/)(?![A-Za-z][A-Za-z0-9+.\-]*:))/';
+
+    /**
+     * A tier-list ballot: the tiers, each a list of `{candidateId, pos}` as the
+     * tier board sends it, and the device it came from.
      *
-     * @return array<string, string>
+     * @return array<string, mixed>
      */
     public function ballot(): array
     {
         return [
-            'tiers' => 'required|array',
-            'deviceId' => 'required|string|min:8',
+            'tiers' => ['required', 'array:'.implode(',', self::TIERS)],
+            'tiers.*' => ['array', 'list', 'max:'.self::MAX_TIER_ITEMS],
+            'tiers.*.*' => ['array'],
+            'tiers.*.*.candidateId' => ['required', 'uuid'],
+            'tiers.*.*.pos' => ['sometimes', 'nullable', 'integer', 'min:0', 'max:'.self::MAX_TIER_ITEMS],
+            'deviceId' => 'required|string|min:8|max:128',
         ];
     }
 
@@ -103,7 +121,7 @@ final class PollRules
             'name' => 'required|string|max:255',
             'title' => 'nullable|string|max:255',
             'x_handle' => ['nullable', 'string', 'regex:/^@?[A-Za-z0-9_]{1,15}$/'],
-            'image_url' => 'nullable|string',
+            'image_url' => $this->imageUrl(),
             'category' => 'nullable|string',
         ];
     }
@@ -120,10 +138,18 @@ final class PollRules
             'name' => 'string|max:255',
             'title' => 'nullable|string|max:255',
             'x_handle' => ['nullable', 'string', 'regex:/^@?[A-Za-z0-9_]{1,15}$/'],
-            'image_url' => 'nullable|string',
+            'image_url' => $this->imageUrl(),
             'category' => 'nullable|string',
             'sort' => 'integer',
         ];
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function imageUrl(): array
+    {
+        return ['nullable', 'string', 'max:2048', 'regex:'.self::IMAGE_URL_PATTERN];
     }
 
     /**
@@ -348,14 +374,11 @@ final class PollRules
     }
 
     /**
-     * An agent's image URL is capped at the URL length the tools have always
-     * accepted.
-     *
      * @return list<mixed>
      */
     private function agentImageUrl(mixed $rule): array
     {
-        return [...$this->list($rule), 'max:2048'];
+        return $this->list($rule);
     }
 
     /**

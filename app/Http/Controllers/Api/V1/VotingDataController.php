@@ -7,6 +7,7 @@ use App\Http\Responses\Envelope;
 use App\Models\Poll;
 use App\Services\Polls\PollDirectory;
 use App\Services\Polls\PollRules;
+use App\Support\Permissions\PermissionCatalogue;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
@@ -21,7 +22,11 @@ use Illuminate\Validation\ValidationException;
  */
 class VotingDataController extends Controller
 {
-    private const MAX_PER_PAGE = 1000;
+    /**
+     * A page is bounded twice: by rows, and by the date window below. 200
+     * ballots with their items is already a large body on a slow connection.
+     */
+    private const MAX_PER_PAGE = 200;
 
     private const DEFAULT_PER_PAGE = 100;
 
@@ -37,7 +42,9 @@ class VotingDataController extends Controller
     /**
      * Maximum inclusive date span for scores/ballots scans. The (poll_id,
      * vote_day) index bounds each page, but an unbounded range is still a
-     * full-table walk — reject it with a 422 instead of serving it slowly.
+     * full-table walk (and a count of it, for the pagination) — reject it with
+     * a 422 instead of serving it slowly. A missing end of the range is filled
+     * in from the other one, and no range at all means the latest window.
      */
     private const MAX_DATE_SPAN_DAYS = 31;
 
@@ -61,7 +68,7 @@ class VotingDataController extends Controller
      */
     public function candidates(Request $request, $idOrSlug)
     {
-        $poll = $this->findPoll($idOrSlug);
+        $poll = $this->findPoll($request, $idOrSlug);
 
         // Same vocabulary as the legacy leaderboard (see PollRules::STATUSES):
         // active | former | all, with 'archived' accepted as an alias of
@@ -75,6 +82,11 @@ class VotingDataController extends Controller
             $query->where('status', $status === 'former' ? 'archived' : $status);
         }
 
+        // A disabled category is not published, so neither is its roster.
+        if (! $this->isEditor($request)) {
+            $query->outsideDisabledGroups($this->polls->disabledGroupIds($poll));
+        }
+
         return Envelope::make($query->get(self::CANDIDATE_COLUMNS));
     }
 
@@ -83,23 +95,28 @@ class VotingDataController extends Controller
      */
     public function scores(Request $request, $idOrSlug)
     {
-        $poll = $this->findPoll($idOrSlug);
+        $poll = $this->findPoll($request, $idOrSlug);
         $filters = $request->validate($this->rules->scoreFilters());
-        $this->assertDateSpan($filters['from'] ?? null, $filters['to'] ?? null);
+        [$from, $to] = $this->window($filters['from'] ?? null, $filters['to'] ?? null, $poll);
 
         $query = $poll->dailyScores()
             ->select(['candidate_id', 'day', 'votes', 'score'])
             ->orderBy('day')
-            ->orderBy('candidate_id');
+            ->orderBy('candidate_id')
+            ->where('day', '>=', $from->toDateString())
+            ->where('day', '<', $to->copy()->addDay()->toDateString());
 
-        if (! empty($filters['from'])) {
-            $query->where('day', '>=', Carbon::parse($filters['from'])->toDateString());
-        }
-        if (! empty($filters['to'])) {
-            $query->where('day', '<', Carbon::parse($filters['to'])->addDay()->toDateString());
-        }
         if (! empty($filters['candidate_id'])) {
             $query->where('candidate_id', $filters['candidate_id']);
+        }
+
+        // The scores of a disabled category's candidates are not published
+        // either (the leaderboard leaves them out the same way).
+        if (! $this->isEditor($request)) {
+            $hidden = $this->polls->unpublishedCandidateIds($poll);
+            if ($hidden->isNotEmpty()) {
+                $query->whereNotIn('candidate_id', $hidden);
+            }
         }
 
         return Envelope::paginated($query->paginate($this->perPage($request)));
@@ -110,45 +127,62 @@ class VotingDataController extends Controller
      */
     public function ballots(Request $request, $idOrSlug)
     {
-        $poll = $this->findPoll($idOrSlug);
+        $poll = $this->findPoll($request, $idOrSlug);
         $filters = $request->validate($this->rules->ballotFilters());
-        $this->assertDateSpan($filters['from'] ?? null, $filters['to'] ?? null);
+        [$from, $to] = $this->window($filters['from'] ?? null, $filters['to'] ?? null, $poll);
 
         $query = $poll->ballots()
             ->select(self::BALLOT_COLUMNS)
             ->with('items:id,ballot_id,candidate_id,tier,position')
             ->orderBy('vote_day')
-            ->orderBy('id');
-
-        if (! empty($filters['from'])) {
-            $query->where('vote_day', '>=', Carbon::parse($filters['from'])->toDateString());
-        }
-        if (! empty($filters['to'])) {
-            $query->where('vote_day', '<', Carbon::parse($filters['to'])->addDay()->toDateString());
-        }
+            ->orderBy('id')
+            ->where('vote_day', '>=', $from->toDateString())
+            ->where('vote_day', '<', $to->copy()->addDay()->toDateString());
 
         return Envelope::paginated($query->paginate($this->perPage($request)));
     }
 
-    private function findPoll($idOrSlug): Poll
+    /** A poll that is not running is not found, except by a polls editor. */
+    private function findPoll(Request $request, $idOrSlug): Poll
     {
-        return $this->polls->findOrFailByIdOrSlug((string) $idOrSlug, self::POLL_COLUMNS);
+        return $this->polls->findReadableOrFail((string) $idOrSlug, $this->isEditor($request), self::POLL_COLUMNS);
     }
 
-    private function assertDateSpan(?string $from, ?string $to): void
+    private function isEditor(Request $request): bool
     {
-        if ($from === null || $to === null) {
-            return;
+        return $request->user()?->hasPermission(PermissionCatalogue::POLLS_EDIT) ?? false;
+    }
+
+    /**
+     * The inclusive days a scan covers, never more than MAX_DATE_SPAN_DAYS
+     * apart: both ends as asked, or the missing one derived from the other,
+     * or the window ending today (in the poll's timezone) when neither is
+     * given.
+     *
+     * @return array{0: Carbon, 1: Carbon}
+     */
+    private function window(?string $from, ?string $to, Poll $poll): array
+    {
+        $start = $from !== null ? Carbon::parse($from)->startOfDay() : null;
+        $end = $to !== null ? Carbon::parse($to)->startOfDay() : null;
+
+        if ($start !== null && $end !== null) {
+            if ($start->diffInDays($end, true) > self::MAX_DATE_SPAN_DAYS - 1) {
+                throw ValidationException::withMessages([
+                    'to' => 'Date range must not exceed '.self::MAX_DATE_SPAN_DAYS.' days (inclusive).',
+                ]);
+            }
+
+            return [$start, $end];
         }
 
-        $span = Carbon::parse($from)->startOfDay()
-            ->diffInDays(Carbon::parse($to)->startOfDay(), true);
-
-        if ($span > self::MAX_DATE_SPAN_DAYS) {
-            throw ValidationException::withMessages([
-                'to' => 'Date range must not exceed '.self::MAX_DATE_SPAN_DAYS.' days.',
-            ]);
+        if ($start !== null) {
+            return [$start, $start->copy()->addDays(self::MAX_DATE_SPAN_DAYS - 1)];
         }
+
+        $end ??= Carbon::now($poll->safeTimezone())->startOfDay();
+
+        return [$end->copy()->subDays(self::MAX_DATE_SPAN_DAYS - 1), $end];
     }
 
     private function perPage(Request $request): int

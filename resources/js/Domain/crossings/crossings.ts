@@ -39,12 +39,6 @@ export const { meta, crossings } = data as {
  */
 export const SOURCE_PAGE_URL = 'https://syria-border-crossings.vercel.app/';
 
-/** The country-wide view the map opens on, and returns to when a card closes. */
-export const DEFAULT_CENTER: [number, number] = [38.0, 35.0];
-export const DEFAULT_ZOOM = 6.1;
-/** Close enough to read one crossing's surroundings without losing the border. */
-export const CROSSING_ZOOM = 9;
-
 export const DIRECTION_LABELS: Record<Direction, string> = {
     north: 'المنافذ الشمالية',
     west: 'المنافذ الغربية',
@@ -154,18 +148,6 @@ export const STATUS_TEXT: Record<Status, string> = {
     pending: 'جارٍ التحقق',
 };
 
-/**
- * Hex rather than tailwind tokens: the map paints circles, not DOM nodes.
- * Each shade clears >= 3:1 against both the light (#fafaf8) and dark (#0e0e0e)
- * basemaps.
- */
-export const STATUS_COLORS: Record<Status, string> = {
-    open: '#059669',
-    closed: '#dc2626',
-    opening: '#c86a07',
-    pending: '#64748b',
-};
-
 /** 963989860267 -> +963 989 860 267 */
 export function formatIntl(intl: string) {
     return `+${intl.slice(0, 3)} ${intl.slice(3, 6)} ${intl.slice(6, 9)} ${intl.slice(9)}`;
@@ -205,21 +187,4 @@ export async function shareCrossing(c: Crossing) {
         { title: c.name, text },
         { successMessage: 'تم نسخ تفاصيل المعبر', failureMessage: 'تعذّرت مشاركة تفاصيل المعبر' },
     );
-}
-
-export function toFeatureCollection(list: Crossing[], nowMin: number | null): GeoJSON.FeatureCollection {
-    return {
-        type: 'FeatureCollection',
-        features: list.map((c) => ({
-            type: 'Feature',
-            id: c.n,
-            geometry: { type: 'Point', coordinates: [c.lon, c.lat] },
-            properties: {
-                n: c.n,
-                name: c.name,
-                color: STATUS_COLORS[statusOf(c, nowMin)],
-                status: STATUS_TEXT[statusOf(c, nowMin)],
-            },
-        })),
-    };
 }

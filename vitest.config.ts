@@ -12,7 +12,7 @@ export default defineConfig({
     },
   },
   test: {
-    include: ['resources/js/**/*.test.{ts,tsx}', 'scripts/og/**/*.test.ts'],
+    include: ['resources/js/**/*.test.{ts,tsx}', 'scripts/**/*.test.ts'],
     environment: 'node',
   },
 });

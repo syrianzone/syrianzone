@@ -5,26 +5,16 @@ import { Input } from '@/Components/ui/input';
 import MainLayout from '@/Layouts/MainLayout';
 import { CrossingsTable } from './_components/CrossingsTable';
 import { CrossingDetail } from './_components/CrossingDetail';
-import { MapErrorBoundary } from './_components/MapErrorBoundary';
+import { CrossingsIllustration } from './_components/CrossingsIllustration';
 import {
-    CROSSING_ZOOM,
     crossings,
-    DEFAULT_CENTER,
-    DEFAULT_ZOOM,
     meta,
     SOURCE_PAGE_URL,
     statusOf,
     syriaMinutes,
     syriaNow,
     syriaOffsetLabel,
-    toFeatureCollection,
 } from '@/Domain/crossings/crossings';
-
-// maplibre and the basemap style are a large chunk, and the table answers the
-// common question on its own, so the map arrives after the first paint.
-const CrossingsMap = React.lazy(() =>
-    import('./_components/CrossingsMap').then((m) => ({ default: m.CrossingsMap }))
-);
 
 // Own interval so the ticking second hand doesn't re-render the table or the map.
 const SyriaClock = React.memo(function SyriaClock() {
@@ -65,7 +55,6 @@ export default function CrossingsPage() {
     const [nowMin, setNowMin] = useState<number | null>(null);
     const [selectedId, setSelectedId] = useState<number | null>(null);
     const [hoveredId, setHoveredId] = useState<number | null>(null);
-    const [focus, setFocus] = useState<{ lng: number; lat: number; zoom: number; key: number } | null>(null);
 
     // Statuses depend on the current time, so they are resolved after mount
     // (keeps SSR and the first client render identical) and refreshed every 30s.
@@ -89,7 +78,6 @@ export default function CrossingsPage() {
         const target = crossings.find((c) => c.n === n);
         if (!target) return;
         setSelectedId(target.n);
-        setFocus({ lng: target.lon, lat: target.lat, zoom: CROSSING_ZOOM, key: Date.now() });
     }, []);
 
     const filtered = useMemo(() => {
@@ -98,7 +86,7 @@ export default function CrossingsPage() {
         return crossings.filter((c) => c.name.includes(q) || (c.country ?? '').includes(q));
     }, [query]);
 
-    const features = useMemo(() => toFeatureCollection(filtered, nowMin), [filtered, nowMin]);
+    const visibleDirections = useMemo(() => new Set(filtered.map((c) => c.direction)), [filtered]);
 
     const counts = useMemo(() => {
         if (nowMin === null) return null;
@@ -127,22 +115,27 @@ export default function CrossingsPage() {
         detailHeadingRef.current?.focus({ preventScroll: true });
     }, [selectedId]);
 
+    // A tap fires mouseenter with no matching mouseleave, which would latch a
+    // hover preview open on a phone. Only devices that can hover get one; this
+    // is the one hover handler both the list and the drawing share.
+    const preview = (n: number | null) => {
+        if (n !== null && !window.matchMedia('(hover: hover)').matches) return;
+        setHoveredId(n);
+    };
+
     const select = (n: number) => {
         const target = crossings.find((c) => c.n === n);
         if (!target) return;
         focusDetailRef.current = true;
         setSelectedId(n);
         setHoveredId(null);
-        setFocus({ lng: target.lon, lat: target.lat, zoom: CROSSING_ZOOM, key: Date.now() });
     };
 
-    // Closing the card also undoes the zoom the selection caused, so the map is
-    // back to the country view the page opened on rather than parked on whichever
-    // crossing was last read.
+    // Closing the card leaves the country view exactly as it was: selection is
+    // the only thing that changes, so there is no camera to restore.
     const closeDetail = () => {
         setSelectedId(null);
         setHoveredId(null);
-        setFocus({ lng: DEFAULT_CENTER[0], lat: DEFAULT_CENTER[1], zoom: DEFAULT_ZOOM, key: Date.now() });
     };
 
     return (
@@ -156,8 +149,7 @@ export default function CrossingsPage() {
               what phones handle worst (browser chrome makes 100vh taller than the
               visible area, and the inner list ends up unreachable). Only from lg
               does this become the pinned split: in RTL the table docks on the
-              start (right) side, the map fills the end (left), clear of the map's
-              bottom-left controls.
+              start (right) side and the map fills the end (left).
             */}
             <div className="flex flex-col-reverse lg:h-[calc(100vh-var(--sz-navbar-h))] lg:flex-row lg:overflow-hidden" dir="rtl">
                 <aside className="flex flex-col border-border bg-card lg:min-h-0 lg:w-[26%] lg:min-w-[320px] lg:max-w-[440px] lg:border-e">
@@ -210,9 +202,13 @@ export default function CrossingsPage() {
                         )}
                     </div>
 
-                    <div className="lg:min-h-0 lg:flex-1 lg:overflow-y-auto">
-                        <CrossingsTable crossings={filtered} nowMin={nowMin} selectedId={selectedId} onSelect={select} />
-                    </div>
+                    <CrossingsTable
+                        crossings={filtered}
+                        nowMin={nowMin}
+                        selectedId={selectedId}
+                        onSelect={select}
+                        onHover={preview}
+                    />
 
                     <p className="border-t border-border px-4 py-2.5 text-[10px] leading-relaxed text-muted-foreground">
                         الحالة إرشادية، تُحسب بمقارنة توقيت سوريا بساعات العمل. البيانات من{' '}
@@ -229,28 +225,19 @@ export default function CrossingsPage() {
                     </p>
                 </aside>
 
-                <div className="relative isolate z-0 h-[45vh] shrink-0 lg:h-auto lg:min-h-0 lg:flex-1">
-                    <MapErrorBoundary className="h-full w-full">
-                        <React.Suspense
-                            fallback={
-                                <div className="flex h-full w-full items-center justify-center bg-muted/30 text-sm text-muted-foreground">
-                                    جاري تحميل الخريطة...
-                                </div>
-                            }
-                        >
-                            <CrossingsMap
-                                data={features}
-                                selectedId={shownId}
-                                focus={focus}
-                                onSelect={select}
-                                onHover={setHoveredId}
-                                className="h-full w-full"
-                            />
-                        </React.Suspense>
-                    </MapErrorBoundary>
+                <div className="relative h-[45vh] shrink-0 bg-background lg:h-auto lg:min-h-0 lg:flex-1">
+                    <CrossingsIllustration
+                        crossings={filtered}
+                        nowMin={nowMin}
+                        selectedId={selectedId}
+                        hoveredId={hoveredId}
+                        visibleDirections={visibleDirections}
+                        onSelect={select}
+                        onHover={preview}
+                    />
 
                     {shown && (
-                        <div className="pointer-events-none absolute inset-x-3 bottom-3 z-[400] flex justify-start lg:inset-x-auto lg:start-4 lg:top-4 lg:bottom-auto">
+                        <div className="pointer-events-none absolute inset-x-3 bottom-3 z-10 flex justify-start lg:inset-x-auto lg:start-4 lg:top-4 lg:bottom-auto">
                             <CrossingDetail
                                 crossing={shown}
                                 nowMin={nowMin}

@@ -248,7 +248,7 @@ class SeoMeta
                 'name' => config('seo.site_name'),
                 'alternateName' => $alternateName,
                 'url' => $base.'/',
-                'logo' => $base.'/assets/icon-512.png',
+                'logo' => $base.'/assets/icon-512-v2.png',
                 'sameAs' => array_values((array) config('seo.same_as', [])),
             ]),
             array_filter([

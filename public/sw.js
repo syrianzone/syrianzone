@@ -3,9 +3,9 @@
 // fails if one stops matching a registered route (or a file in public/), or if a
 // signed-in route is not covered by the no-cache list. Keep the path literals
 // inside these constants so the test can read them.
-const CACHE_NAME = 'syrian-zone-cache-v4';
-// v6: drops cached bodies of the removed /api/* and /api/v1 alias paths.
-const RUNTIME_CACHE = 'syrian-zone-runtime-v7';
+const CACHE_NAME = 'syrian-zone-cache-v5';
+// v8: drops cached old-brand /assets/ entries from before the versioned filenames.
+const RUNTIME_CACHE = 'syrian-zone-runtime-v8';
 
 // Public pages precached so an offline visit still opens the shell.
 const PRECACHE_PAGES = [
@@ -20,9 +20,9 @@ const PRECACHE_PAGES = [
 
 // Static files precached with them.
 const PRECACHE_ASSETS = [
-    '/assets/logo-darkmode.svg',
-    '/assets/logo-lightmode.svg',
-    '/assets/favicon.png',
+    '/assets/logo-darkmode-v2.svg',
+    '/assets/logo-lightmode-v2.svg',
+    '/assets/favicon-v2.png',
     '/flag-replacer/1f1f8-1f1fe.svg',
     '/quran-data/hafs-16/manifest.json',
     '/quran-data/hafs-24/manifest.json',

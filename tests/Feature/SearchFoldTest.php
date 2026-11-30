@@ -26,7 +26,7 @@ use Illuminate\Support\Facades\DB;
 test('global search finds a hamza alef written without one', function () {
     Place::factory()->approved()->create(['name' => 'أحمد الشامي']);
 
-    $this->getJson('/api/v1/search/global?q=احمد')
+    $this->getJson('/api/v1/search/global?q='.urlencode('احمد'))
         ->assertOk()
         ->assertJsonPath('places.0.name', 'أحمد الشامي');
 });
@@ -34,7 +34,7 @@ test('global search finds a hamza alef written without one', function () {
 test('global search finds a ta marbuta written as ha', function () {
     Place::factory()->approved()->create(['name' => 'صلاة الجمعة']);
 
-    $this->getJson('/api/v1/search/global?q=صلاه')
+    $this->getJson('/api/v1/search/global?q='.urlencode('صلاه'))
         ->assertOk()
         ->assertJsonPath('places.0.name', 'صلاة الجمعة');
 });

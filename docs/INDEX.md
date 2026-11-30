@@ -52,6 +52,7 @@ Start with [`AGENTS.md`](../AGENTS.md) for non-negotiable rules and `bash script
 |---|---|
 | [modules/agent-mcp.md](modules/agent-mcp.md) | Agent/MCP surfaces: authenticated `/mcp/admin` (tokens, permission ceiling, audit trail) and unauthenticated read-only `/mcp/public` |
 | [modules/board.md](modules/board.md) | "لوحتي" widget dashboard at `/board` — normative spec |
+| [modules/crossings.md](modules/crossings.md) | Border crossings and ports at `/crossings` — live status list and the static illustrated map |
 | [modules/directories.md](modules/directories.md) | SyOfficial, Phonebook, Gov Apps, and Hotels directories |
 | [modules/games.md](modules/games.md) | Games hub at `/games`: 2048, Solitaire, Tarneeb, Trix, and FakeNewsTest (`/games/fakenews`) |
 | [modules/guess-who.md](modules/guess-who.md) | Multiplayer Guess Who game relayed over Laravel Reverb |

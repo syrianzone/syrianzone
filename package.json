@@ -15,6 +15,7 @@
     "og:icons": "bun scripts/og/export-icons.tsx",
     "og:tokens": "node scripts/og/export-tokens.mjs",
     "og:map": "node scripts/og/export-map.mjs",
+    "map:crossings": "node scripts/export-crossings-map.mjs",
     "brand:kit": "node scripts/brand-kit/build.mjs",
     "api:types": "openapi-typescript docs/reference/openapi.json -o resources/js/types/api.generated.ts",
     "api:types:check": "openapi-typescript docs/reference/openapi.json -o resources/js/types/api.generated.ts --check"

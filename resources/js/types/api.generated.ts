@@ -4110,7 +4110,15 @@ export interface components {
             geojson: {
                 type: string;
                 features: {
-                    [key: string]: unknown;
+                    type?: string;
+                    geometry: {
+                        type: string;
+                        coordinates: number[] | number[][] | number[][][];
+                    };
+                    /** @description Free-form JSON object: its keys are chosen by its author and are not part of this contract. */
+                    properties?: {
+                        [key: string]: unknown;
+                    };
                 }[];
             };
             status: string;
@@ -21343,24 +21351,19 @@ export interface operations {
                             geojson: {
                                 /** @constant */
                                 type: "FeatureCollection";
-                                features: ({
+                                features: {
                                     /** @constant */
                                     type: "Feature";
                                     properties: {
-                                        /** @constant */
-                                        type: "route";
+                                        /** @enum {string} */
+                                        type: "route" | "stop";
+                                        nameAr?: string;
                                     };
-                                    geometry: unknown;
-                                } | {
-                                    /** @constant */
-                                    type: "Feature";
-                                    properties: {
-                                        /** @constant */
-                                        type: "stop";
-                                        nameAr: string;
+                                    geometry: {
+                                        type: string;
+                                        coordinates: number[] | number[][] | number[][][];
                                     };
-                                    geometry: unknown;
-                                })[];
+                                }[];
                             };
                             /** @constant */
                             status: "published";

@@ -70,19 +70,20 @@ class ListPlacesTool extends PlacesTool
         ];
     }
 
+    protected function inputRules(Request $request): array
+    {
+        return app(PlaceRules::class)->moderationQueue();
+    }
+
     protected function run(Request $request, AgentContext $context): Response|ResponseFactory
     {
-        $validated = $request->validate([
-            'status' => app(PlaceRules::class)->statusFilter(),
-            'page' => 'sometimes|integer|min:1',
-            'per_page' => 'sometimes|integer|min:1|max:100',
-        ]);
+        $validated = $this->validated($request);
 
         $status = $validated['status'] ?? 'pending';
         $perPage = $validated['per_page'] ?? 20;
 
         $presenter = app(PlacePresenter::class);
-        $page = $presenter->paginate($status, $perPage, $context->id());
+        $page = $presenter->paginate($status, $perPage, $context->id(), (int) ($validated['page'] ?? 1));
 
         return Response::structured([
             'status' => $status,

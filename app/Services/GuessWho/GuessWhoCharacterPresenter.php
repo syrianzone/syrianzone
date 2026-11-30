@@ -36,6 +36,33 @@ final class GuessWhoCharacterPresenter
     }
 
     /**
+     * A character as the MCP tools return it: its category's Arabic name
+     * (load `category:id,name_ar`), and its traits unless `$withAttributes`
+     * is false (the list leaves them out).
+     *
+     * @return array<string, mixed>
+     */
+    public function forAgent(GuessWhoCharacter $character, bool $withAttributes = true): array
+    {
+        $row = [
+            'id' => $character->id,
+            'category_id' => $character->category_id,
+            'category_name_ar' => $character->category?->name_ar,
+            'name_ar' => $character->name_ar,
+            'name_en' => $character->name_en,
+            'image_path' => $character->image_path,
+        ];
+
+        if ($withAttributes) {
+            $row['attributes'] = $character->getAttribute('attributes');
+        }
+
+        $row['is_active'] = (bool) $character->is_active;
+
+        return $row;
+    }
+
+    /**
      * The traits as stored, with every value a string or null: writes are
      * validated that way, and this keeps a hand-edited row to the contract.
      *

@@ -2,11 +2,13 @@
 
 namespace App\Mcp\Tools\Users;
 
-use App\Models\User;
+use App\Services\Users\UserAdminService;
 use App\Services\Users\UserModerationService;
+use App\Services\Users\UserRules;
 use App\Support\Agents\AgentContext;
 use App\Support\Permissions\PermissionCatalogue;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
 use Laravel\Mcp\ResponseFactory;
@@ -67,19 +69,19 @@ class SetUserBanTool extends UsersTool
         ];
     }
 
+    protected function inputRules(Request $request): array
+    {
+        return UserRules::ban();
+    }
+
     protected function run(Request $request, AgentContext $context): Response|ResponseFactory
     {
-        $validated = $request->validate([
-            'user_id' => 'required|integer|min:1',
-            'is_banned' => 'required|boolean',
-        ]);
+        $validated = $this->validated($request);
 
         return $this->attempt(function () use ($validated, $context) {
-            $actor = $context->user;
-
-            $target = User::find($validated['user_id']);
-
-            if ($target === null) {
+            try {
+                $target = app(UserAdminService::class)->findOrFail((int) $validated['user_id']);
+            } catch (ModelNotFoundException) {
                 return Response::error(sprintf(
                     'No user exists with id %d. There is no list-users tool, so confirm the id with the operator.',
                     $validated['user_id']
@@ -88,10 +90,11 @@ class SetUserBanTool extends UsersTool
 
             $wasBanned = (bool) $target->is_banned;
 
+            // The service takes the acting user, which arms its self-ban guard.
             $user = app(UserModerationService::class)->setBanned(
                 $target,
                 (bool) $validated['is_banned'],
-                $actor,
+                $context->user,
             );
 
             return Response::structured([

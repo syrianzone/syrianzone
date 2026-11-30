@@ -2,6 +2,7 @@
 
 namespace App\Mcp\Tools\Promises;
 
+use App\Services\Promises\PromiseRules;
 use App\Services\Promises\SpeakerDirectory;
 use App\Support\Agents\AgentContext;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
@@ -39,11 +40,14 @@ class SearchPromiseSpeakersTool extends PromisesTool
         ];
     }
 
+    protected function inputRules(Request $request): array
+    {
+        return app(PromiseRules::class)->speakerSearch();
+    }
+
     protected function run(Request $request, AgentContext $context): Response|ResponseFactory
     {
-        $validated = $request->validate([
-            'query' => 'required|string|max:80',
-        ]);
+        $validated = $this->validated($request);
 
         return $this->attempt(function () use ($validated) {
             $q = mb_substr(trim((string) $validated['query']), 0, 80);

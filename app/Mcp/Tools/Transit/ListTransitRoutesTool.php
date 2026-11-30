@@ -68,12 +68,14 @@ class ListTransitRoutesTool extends TransitTool
         ];
     }
 
+    protected function inputRules(Request $request): array
+    {
+        return TransitRules::routeFilters();
+    }
+
     protected function run(Request $request, AgentContext $context): Response|ResponseFactory
     {
-        $validated = $request->validate([
-            'status' => 'sometimes|'.TransitRules::statusRule(withAll: true),
-            'city_id' => 'sometimes|string|max:64',
-        ]);
+        $validated = $this->validated($request);
 
         $allowed = $context->allowedTransitCities();
 
@@ -87,8 +89,7 @@ class ListTransitRoutesTool extends TransitTool
 
         $status = $validated['status'] ?? 'all';
 
-        $routes = app(TransitAdminService::class)->routes($allowed)
-            ->when($status !== 'all', fn ($q) => $q->where('status', $status));
+        $routes = app(TransitAdminService::class)->routes($allowed, $status === 'all' ? null : $status);
 
         return Response::structured([
             'count' => $routes->count(),

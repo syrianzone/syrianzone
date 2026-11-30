@@ -4,7 +4,9 @@ namespace App\Mcp\Tools\SyOfficial;
 
 use App\Services\SyOfficial\SyOfficialDirectoryService;
 use App\Services\SyOfficial\SyOfficialPresenter;
+use App\Services\SyOfficial\SyOfficialRules;
 use App\Support\Agents\AgentContext;
+use App\Support\Auth\Actor;
 use App\Support\Permissions\PermissionCatalogue;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
@@ -41,15 +43,18 @@ class ToggleSyOfficialEntityTool extends SyOfficialTool
         ];
     }
 
+    protected function inputRules(Request $request): array
+    {
+        return SyOfficialRules::entityVisibility();
+    }
+
     protected function run(Request $request, AgentContext $context): Response|ResponseFactory
     {
-        $validated = $request->validate([
-            'id' => 'required|string|max:128',
-            'is_active' => 'required|boolean',
-        ]);
+        $validated = $this->validated($request);
 
-        return $this->attempt(function () use ($validated) {
+        return $this->attempt(function () use ($validated, $context) {
             $entity = app(SyOfficialDirectoryService::class)->setEntityActive(
+                Actor::fromAgent($context),
                 $validated['id'],
                 (bool) $validated['is_active'],
             );

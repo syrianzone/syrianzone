@@ -2,6 +2,7 @@
 
 namespace App\Mcp\Tools\GovtCvs;
 
+use App\Services\GovtCvs\GovtCvRules;
 use App\Services\GovtCvs\GovtOfficialEditor;
 use App\Support\Agents\AgentContext;
 use App\Support\Auth\Actor;
@@ -35,10 +36,14 @@ class DeleteGovtOfficialTool extends GovtCvsTool
         ];
     }
 
+    protected function inputRules(Request $request): array
+    {
+        return app(GovtCvRules::class)->officialKey();
+    }
+
     protected function run(Request $request, AgentContext $context): Response|ResponseFactory
     {
-        $validated = $request->validate(['id' => ['required', 'string']]);
-
+        $validated = $this->validated($request);
         $actor = Actor::fromAgent($context);
 
         return $this->attempt(function () use ($validated, $actor) {

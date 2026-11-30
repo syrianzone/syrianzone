@@ -2,8 +2,10 @@
 
 namespace App\Mcp\Tools\Polls;
 
-use App\Models\CandidateGroup;
+use App\Services\Polls\PollDirectory;
 use App\Services\Polls\PollEditor;
+use App\Services\Polls\PollPresenter;
+use App\Services\Polls\PollRules;
 use App\Support\Agents\AgentContext;
 use App\Support\Auth\Actor;
 use App\Support\Permissions\PermissionCatalogue;
@@ -54,29 +56,25 @@ class CreatePollCandidateTool extends PollTool
         ];
     }
 
+    protected function inputRules(Request $request): array
+    {
+        return app(PollRules::class)->agentCandidate();
+    }
+
     protected function run(Request $request, AgentContext $context): Response|ResponseFactory
     {
-        $validated = $request->validate([
-            'poll' => 'required|string|max:128',
-            'candidate_group_id' => 'nullable|string|exists:candidate_groups,id',
-            'name' => 'required|string|max:255',
-            'title' => 'nullable|string|max:255',
-            'x_handle' => ['nullable', 'string', 'regex:/^@?[A-Za-z0-9_]{1,15}$/'],
-            'image_url' => 'nullable|string|max:2048',
-            'category' => 'nullable|string|max:64',
-            'sort' => 'sometimes|integer',
-            'term_started_at' => 'nullable|date',
-        ]);
+        $validated = $this->validated($request);
+        $polls = app(PollDirectory::class);
 
-        $poll = $this->resolvePoll($validated['poll']);
+        $poll = $polls->findByIdOrSlug($validated['poll']);
         if ($poll === null) {
             return Response::error("No poll found for '{$validated['poll']}'. Call list-polls for valid slugs and ids.");
         }
 
         $group = null;
         if (! empty($validated['candidate_group_id'])) {
-            $group = CandidateGroup::find($validated['candidate_group_id']);
-            if ($group === null || $group->poll_id !== $poll->id) {
+            $group = $polls->groupOfPoll($validated['candidate_group_id'], $poll->id);
+            if ($group === null) {
                 return Response::error('The specified candidate_group_id does not belong to this poll.');
             }
         }
@@ -100,7 +98,7 @@ class CreatePollCandidateTool extends PollTool
 
         return Response::structured([
             'created' => true,
-            'candidate' => $this->formatCandidate($candidate->fresh()),
+            'candidate' => app(PollPresenter::class)->candidate($candidate),
         ]);
     }
 }

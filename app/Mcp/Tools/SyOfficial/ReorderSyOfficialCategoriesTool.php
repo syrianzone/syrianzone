@@ -3,7 +3,9 @@
 namespace App\Mcp\Tools\SyOfficial;
 
 use App\Services\SyOfficial\SyOfficialDirectoryService;
+use App\Services\SyOfficial\SyOfficialRules;
 use App\Support\Agents\AgentContext;
+use App\Support\Auth\Actor;
 use App\Support\Permissions\PermissionCatalogue;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
@@ -41,40 +43,22 @@ class ReorderSyOfficialCategoriesTool extends SyOfficialTool
         ];
     }
 
+    protected function inputRules(Request $request): array
+    {
+        return SyOfficialRules::reorderCategories();
+    }
+
     protected function run(Request $request, AgentContext $context): Response|ResponseFactory
     {
-        $validated = $request->validate([
-            'orders' => 'required|array',
-            'orders.*.id' => 'required|string|max:64',
-            'orders.*.order_column' => 'required|integer',
+        // An unknown id is refused by the rules (`exists`), so a bad id is a
+        // validation error the agent can fix, not a silent no-op update.
+        $validated = $this->validated($request);
+
+        $written = app(SyOfficialDirectoryService::class)->reorderCategories(Actor::fromAgent($context), $validated['orders']);
+
+        return Response::structured([
+            'reordered' => true,
+            'categories_updated' => $written,
         ]);
-
-        $ids = array_column($validated['orders'], 'id');
-
-        return $this->attempt(function () use ($validated, $ids) {
-            $service = app(SyOfficialDirectoryService::class);
-
-            // The existence check lives here rather than in the service so a bad
-            // id is a validation error the agent can fix, not a silent no-op
-            // update that reports success.
-            $missing = array_values(array_diff(
-                $ids,
-                $service->categories()->pluck('id')->all(),
-            ));
-
-            if ($missing !== []) {
-                return Response::error(sprintf(
-                    'No category exists with id: %s. Call list-syofficial-categories for the valid ids.',
-                    implode(', ', $missing)
-                ));
-            }
-
-            $written = $service->reorderCategories($validated['orders']);
-
-            return Response::structured([
-                'reordered' => true,
-                'categories_updated' => $written,
-            ]);
-        });
     }
 }

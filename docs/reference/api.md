@@ -697,13 +697,13 @@ Voter-identifying data is **never** returned by any endpoint:
 
 | Method & Canonical Path | Route Name | Legacy Alias | Rate Limit | Description |
 |---|---|---|---|---|
-| `GET /api/v1/polls` | `api.v1.polls.index` | `GET /api/polls` | `public-api` (`60/min`) | List active polls (`id`, `title`, `slug`, `timezone`, `is_active`, `created_at`) |
-| `GET /api/v1/polls/{idOrSlug}` | `api.v1.polls.show` | `GET /api/polls/{idOrSlug}` | `public-api` (`60/min`) | Poll metadata + `groups` + `candidates` |
+| `GET /api/v1/polls` | `api.v1.polls.index` | — | `public-api` (`60/min`) | List active polls (`id`, `title`, `slug`, `timezone`, `is_active`, `created_at`) |
+| `GET /api/v1/polls/{idOrSlug}` | `api.v1.polls.show` | — | `public-api` (`60/min`) | The poll as `data`; its published categories and active candidates as `included` (`?include_archived=1` adds archived ones; a `polls.edit` holder gets the full roster); today's scores and `vote_day` as `meta` |
 | `GET /api/v1/polls/{idOrSlug}/candidates` | `api.v1.polls.candidates.index` | — | `public-api` (`60/min`) | Candidates filtered by `?status=active\|archived\|all` (default `all`) |
 | `GET /api/v1/polls/{idOrSlug}/scores` | `api.v1.polls.scores.index` | — | `public-api` (`60/min`) | Paginated daily score rows (`?from=YYYY-MM-DD&to=YYYY-MM-DD&candidate_id=&per_page=100..1000`) |
 | `GET /api/v1/polls/{idOrSlug}/ballots` | `api.v1.polls.ballots.index` | — | `public-api` (`60/min`) | Paginated anonymized ballots + tier items (`?from=YYYY-MM-DD&to=YYYY-MM-DD&per_page=100..1000`) |
-| `GET /api/v1/polls/{idOrSlug}/leaderboard` | `api.v1.polls.leaderboard` | `GET /api/polls/{idOrSlug}/leaderboard` | `public-api` (`60/min`) | Cached (60s + ETag) leaderboard rankings + daily history (`?status=active\|former\|all`) |
-| `POST /api/v1/polls/{idOrSlug}/ballots` | `api.v1.polls.ballots.store` | `POST /api/submit` | `voting` (`10/min`) | Submit a tier-list ballot for a poll (minimum 3 candidates ranked) |
+| `GET /api/v1/polls/{idOrSlug}/leaderboard` | `api.v1.polls.leaderboard` | — | `public-api` (`60/min`) | Cached (60s + ETag) leaderboard rankings + daily history (`?status=active\|former\|all`) |
+| `POST /api/v1/polls/{idOrSlug}/ballots` | `api.v1.polls.ballots.store` | — | `voting` (`10/min`) | Submit a tier-list ballot for a poll (minimum 3 candidates ranked) |
 
 The leaderboard payload carries `groups` as `{ id, name, key, rankingKey,
 sortOrder, isDefault }`, and each published category's ranking rows live under
@@ -727,7 +727,7 @@ rather than after the 60s TTL.
   }
 }
 ```
-- Note: When calling the legacy `POST /api/submit` or `POST /api/v1/polls/ballots` endpoint without `{idOrSlug}` in the URL, include `"pollSlug": "best-ministers"` in the JSON body.
+- The poll is named only by the path; there is no body-addressed or unversioned copy.
 - Returns `200 OK` `{ "ok": true }` on success, `400` `{ "message": "Minimum selection is 3", "error": "Minimum selection is 3" }` if fewer than 3 candidates are assigned across tiers, or `429` if rate-limited (`10/min` per IP+device).
 
 ---
@@ -846,10 +846,10 @@ These endpoints accept either a stateful Web session cookie + CSRF token (`web` 
 | Method & Canonical Path | Route Name | Legacy Alias | Auth | Rate Limit | Description |
 |---|---|---|---|---|---|
 | `GET /api/v1/user` | `api.v1.user.show` | `GET /api/v1/auth/user`, `GET /api/user`, `GET /user` | Session or Bearer | — | Current user profile + `effective_permissions` + `transit_scope` |
-| `PATCH\|PUT /api/v1/account` | `api.v1.account.update` | `POST /api/account/update` | Session or Bearer | — | Update account `name` (returns JSON for Bearer requests, Inertia redirect for Web). **`email` is immutable** (bound to Google OAuth): `DashboardController::updateAccount()` accepts the unchanged email submitted by the profile form, but rejects any attempt to change it (`422`). |
+| `PATCH /api/v1/account` | `api.v1.account.update` | `POST /api/account/update` | Session or Bearer | — | Update account `name` (returns JSON for Bearer requests, Inertia redirect for Web). **`email` is immutable** (bound to Google OAuth): `DashboardController::updateAccount()` accepts the unchanged email submitted by the profile form, but rejects any attempt to change it (`422`). |
 | `POST /api/v1/account/avatar` | `api.v1.account.avatar.store` | `POST /api/account/avatar` | Session or Bearer | `10/min` | Upload profile avatar (`max 2MB`; returns `{ ok, avatar_url, user }` for Bearer requests) |
 | `DELETE /api/v1/account` | `api.v1.account.destroy` | `POST /api/account/delete` | Session or Bearer | — | Soft-delete user account & revoke tokens |
-| `PATCH\|PUT\|POST /api/v1/user/settings` | `api.v1.user.settings.update` | `POST /api/user/settings` | Session or Bearer | `60/min` | Merge whitelisted user preferences (`theme`, `fontFamily`, `governorate`, `customLinks`, the prayer/Quran keys, etc.) |
+| `PATCH /api/v1/user/settings` | `api.v1.user.settings.update` | `POST /api/user/settings` | Session or Bearer | `60/min` | Merge whitelisted user preferences (`theme`, `fontFamily`, `governorate`, `customLinks`, the prayer/Quran keys, etc.) |
 | `POST /api/v1/user/radio-usage` | `api.v1.user.radio-usage.store` | `POST /api/user/radio-usage` | Session or Bearer | `60/min` | Add Quran radio streaming delta (`bytes`, `seconds`) under row lock |
 | `DELETE /api/v1/user/radio-usage` | `api.v1.user.radio-usage.destroy` | `POST /api/user/radio-usage/clear` | Session or Bearer | `10/min` | Reset Quran radio usage counters |
 | `GET /api/v1/board` | `api.v1.board.show` | — | Session or Bearer | `60/min` | Fetch user's synced `/board` widget layout |
@@ -877,9 +877,8 @@ Every admin endpoint is protected by `auth:web,sanctum` and a per-route capabili
 ### 10.1 Polls Admin (`polls_admin`)
 The dashboard's poll editor writes under `/api/v1/admin/polls`, in the `api`
 middleware group with the other admin APIs (Sanctum session or first-party
-token, audited). The unversioned `/api/polls|candidate-groups|candidates`
-write paths are gone; the public reads (`GET /api/polls`, `/api/polls/{idOrSlug}`
-and its leaderboard) stay where they are.
+token, audited). The unversioned `/api/polls*` and `/api/submit` paths are gone;
+the public reads and ballots live only under `/api/v1/polls`.
 
 | Method & Path | Required Capability |
 |---|---|
@@ -903,13 +902,12 @@ and its leaderboard) stay where they are.
 to `false` disables the category without deleting it: the row, its candidates,
 images and scores stay, but the category leaves `/tierlist` and `/polls/{slug}`,
 its ranks and history drop out of the leaderboard and its X snapshots, and
-`/api/submit` rejects ballots naming its candidates. Disabling the default
+ballots naming its candidates are rejected. Disabling the default
 category clears `is_default`, and a disabled category cannot be set as the
-default. `GET /api/polls/{idOrSlug}` returns the full roster (disabled
+default. `GET /api/v1/polls/{idOrSlug}` returns the full roster (disabled
 categories included) only to callers holding `polls.edit` — that is how the
-dashboard editor finds a disabled category again; guests get the published
-subset. The read-only data API (`/api/v1/polls/*`) stays raw and lists every
-group and candidate, including disabled and archived ones.
+dashboard editor finds a disabled category again; everyone else gets the
+published subset.
 
 ### 10.2 Places (Mishwar) Admin (`places_admin`)
 | Method & Canonical Path | Required Capability |
@@ -994,7 +992,7 @@ They are not JSON endpoints — an over-long field comes back as the standard
 
 All legacy endpoints below remain **100% functional** and invoke the exact same controller logic as their canonical `/api/v1/*` counterparts. New features, mobile clients, and documentation should use the canonical paths.
 
-Where both rows describe the same module (auth token, global search, transit reads and studio, Compass shares, poll ballots/leaderboard, and the public widgets), the route is defined **once** in `routes/*.php` and mounted under both paths, so an alias cannot drift from its canonical URL. The remaining alias pairs are older controller entry points that still exist on purpose.
+Where both rows describe the same module (auth token, global search, transit reads and studio, Compass shares, and the public widgets), the route is defined **once** in `routes/*.php` and mounted under both paths, so an alias cannot drift from its canonical URL. The remaining alias pairs are older controller entry points that still exist on purpose.
 
 | Legacy Path | Canonical `/api/v1/*` Path |
 |---|---|
@@ -1012,10 +1010,6 @@ Where both rows describe the same module (auth token, global search, transit rea
 | `GET /api/v1/studio/routes/{id}/from-route` | `GET /api/v1/transit/studio/routes/{id}/from-route` |
 | `POST /api/v1/compass/share` | `POST /api/v1/compass/shares` |
 | `GET /api/v1/compass/share/{shareId}` | `GET /api/v1/compass/shares/{shareId}` |
-| `GET /api/polls` | `GET /api/v1/polls` |
-| `GET /api/polls/{idOrSlug}` | `GET /api/v1/polls/{idOrSlug}` |
-| `GET /api/polls/{idOrSlug}/leaderboard` | `GET /api/v1/polls/{idOrSlug}/leaderboard` |
-| `POST /api/submit` | `POST /api/v1/polls/{idOrSlug}/ballots` |
 | `GET /api/contributors` | `GET /api/v1/contributors` |
 | `GET /api/contributors/{contributor}` | `GET /api/v1/contributors/{contributor}` |
 | `GET /api/population/master` | `GET /api/v1/atlas` |

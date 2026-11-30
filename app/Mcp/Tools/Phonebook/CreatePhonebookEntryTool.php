@@ -4,9 +4,11 @@ namespace App\Mcp\Tools\Phonebook;
 
 use App\Exceptions\Directories\DirectoryActionException;
 use App\Mcp\Tools\AuditedTool;
-use App\Models\PhonebookEntry;
 use App\Services\Phonebook\PhonebookDirectoryService;
+use App\Services\Phonebook\PhonebookPresenter;
+use App\Services\Phonebook\PhonebookRules;
 use App\Support\Agents\AgentContext;
+use App\Support\Auth\Actor;
 use App\Support\Permissions\PermissionCatalogue;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
@@ -63,48 +65,25 @@ class CreatePhonebookEntryTool extends AuditedTool
         ];
     }
 
+    protected function inputRules(Request $request): array
+    {
+        return PhonebookRules::storeEntry();
+    }
+
     protected function run(Request $request, AgentContext $context): Response|ResponseFactory
     {
-        $validated = $request->validate([
-            'id' => 'sometimes|nullable|string|max:128|unique:phonebook_entries,id|alpha_dash',
-            'category_id' => 'required|string|max:64|exists:phonebook_categories,id',
-            'name_ar' => 'required|string|max:255',
-            'name_en' => 'sometimes|nullable|string|max:255',
-            'number' => 'required|string|max:64',
-            'is_whatsapp' => 'sometimes|boolean',
-            'source_url' => 'sometimes|nullable|url|max:500',
-            'is_active' => 'sometimes|boolean',
-        ]);
+        $validated = $this->validated($request);
 
         try {
-            $entry = app(PhonebookDirectoryService::class)->createEntry($validated);
+            $entry = app(PhonebookDirectoryService::class)->createEntry(Actor::fromAgent($context), $validated);
             $entry->load('category');
 
             return Response::structured([
                 'created' => true,
-                'entry' => $this->present($entry),
+                'entry' => app(PhonebookPresenter::class)->entry($entry),
             ]);
         } catch (DirectoryActionException $e) {
             return Response::error($e->getMessage());
         }
-    }
-
-    /**
-     * @return array<string, mixed>
-     */
-    private function present(PhonebookEntry $entry): array
-    {
-        return [
-            'id' => $entry->id,
-            'category_id' => $entry->category_id,
-            'category_label_ar' => $entry->category?->label_ar,
-            'name_ar' => $entry->name_ar,
-            'name_en' => $entry->name_en,
-            'number' => $entry->number,
-            'is_whatsapp' => (bool) $entry->is_whatsapp,
-            'source_url' => $entry->source_url,
-            'order_column' => (int) $entry->order_column,
-            'is_active' => (bool) $entry->is_active,
-        ];
     }
 }

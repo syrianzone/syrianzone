@@ -4,7 +4,6 @@ namespace App\Mcp\Tools\Wildlife;
 
 use App\Exceptions\Wildlife\WildlifeActionException;
 use App\Mcp\Tools\AuditedTool;
-use App\Models\WildlifeSpecies;
 use App\Support\Permissions\PermissionCatalogue;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Response;
@@ -14,7 +13,8 @@ use Laravel\Mcp\ResponseFactory;
  * Shared base for the wildlife guide tools (docs/modules/wildlife.md).
  *
  * The domain rules live in App\Services\Wildlife: WildlifeRules checks a
- * record, WildlifeEditor applies a change. A tool only translates arguments in
+ * record, WildlifeEditor applies a change (WildlifePolicy decides who may),
+ * WildlifeDirectory reads and WildlifePresenter shapes the output. A tool only translates arguments in
  * and refusals out, so the agent surface and any later dashboard cannot apply
  * different rules.
  */
@@ -102,51 +102,5 @@ abstract class WildlifeTool extends AuditedTool
             ]))->description('At least two, the Red List assessment among them.'),
             'lastReviewed' => $schema->string()->description('YYYY-MM-DD: the day the record was checked against its sources.'),
         ])->description('The whole species record. get-wildlife-options returns a template and the allowed values.');
-    }
-
-    /**
-     * @return array<string, mixed>
-     */
-    protected function summary(WildlifeSpecies $species): array
-    {
-        $shown = $species->record ?? $species->draft ?? [];
-
-        return [
-            'slug' => $species->slug,
-            'name_ar' => $shown['nameAr'] ?? null,
-            'name_en' => $shown['nameEn'] ?? null,
-            'scientific' => $shown['scientific'] ?? null,
-            'group' => $shown['group'] ?? null,
-            'syria_status' => $shown['syriaStatus'] ?? null,
-            'iucn_category' => $shown['iucn']['category'] ?? null,
-            'state' => $species->state(),
-            'has_draft' => $species->draft !== null,
-            'version' => $species->version,
-            'position' => $species->position,
-            'url' => $species->isPublic() ? url('/wild/'.$species->slug) : null,
-        ];
-    }
-
-    /**
-     * @return array<string, mixed>
-     */
-    protected function detail(WildlifeSpecies $species): array
-    {
-        $species->loadMissing('draftAuthor:id,name', 'publisher:id,name');
-
-        return [
-            ...$this->summary($species),
-            'record' => $species->record,
-            'draft' => $species->draft,
-            'draft_updated_by' => $species->draftAuthor?->name,
-            'draft_updated_at' => $species->draft_updated_at?->toIso8601String(),
-            'published_by' => $species->publisher?->name,
-            'published_at' => $species->published_at?->toIso8601String(),
-        ];
-    }
-
-    protected function findSpecies(string $slug): WildlifeSpecies
-    {
-        return WildlifeSpecies::where('slug', $slug)->first() ?? throw WildlifeActionException::notFound($slug);
     }
 }

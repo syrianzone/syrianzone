@@ -3,7 +3,10 @@
 namespace App\Mcp\Tools\Wildlife;
 
 use App\Services\Wildlife\WildlifeEditor;
+use App\Services\Wildlife\WildlifePresenter;
+use App\Services\Wildlife\WildlifeRules;
 use App\Support\Agents\AgentContext;
+use App\Support\Auth\Actor;
 use App\Support\Permissions\PermissionCatalogue;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
@@ -34,18 +37,19 @@ class MoveWildlifeSpeciesTool extends WildlifeTool
         ];
     }
 
+    protected function inputRules(Request $request): array
+    {
+        return app(WildlifeRules::class)->move();
+    }
+
     protected function run(Request $request, AgentContext $context): Response|ResponseFactory
     {
-        $validated = $request->validate([
-            'slug' => 'required|string|max:80',
-            'expected_version' => 'required|integer|min:1',
-            'after_slug' => 'sometimes|nullable|string|max:80|different:slug',
-        ]);
+        $validated = $this->validated($request);
 
-        return $this->attempt(function () use ($validated) {
-            $species = app(WildlifeEditor::class)->move($validated['slug'], $validated['after_slug'] ?? null, (int) $validated['expected_version']);
+        return $this->attempt(function () use ($validated, $context) {
+            $species = app(WildlifeEditor::class)->move(Actor::fromAgent($context), $validated['slug'], $validated['after_slug'] ?? null, (int) $validated['expected_version']);
 
-            return Response::structured(['moved' => true, 'species' => $this->summary($species)]);
+            return Response::structured(['moved' => true, 'species' => app(WildlifePresenter::class)->summary($species)]);
         });
     }
 }

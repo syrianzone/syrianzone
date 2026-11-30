@@ -30,6 +30,8 @@ class UpdatePromiseSpeakerTool extends PromisesTool
 {
     protected array $permissions = [PermissionCatalogue::PROMISES_SPEAKERS];
 
+    protected bool $formMessages = true;
+
     public function schema(JsonSchema $schema): array
     {
         return [
@@ -51,13 +53,14 @@ class UpdatePromiseSpeakerTool extends PromisesTool
         return 'Call list-promise-speakers to find valid ids.';
     }
 
+    protected function inputRules(Request $request): array
+    {
+        return app(PromiseRules::class)->speakerReplacement();
+    }
+
     protected function run(Request $request, AgentContext $context): Response|ResponseFactory
     {
-        $rules = app(PromiseRules::class);
-        $data = $request->validate(
-            ['speaker_id' => 'required|string', ...$rules->speaker(required: true)],
-            $rules->messages(),
-        );
+        $data = $this->validated($request);
         $actor = Actor::fromAgent($context);
 
         return $this->attempt(function () use ($data, $actor) {

@@ -2,17 +2,16 @@
 
 namespace App\Mcp\Tools\Public;
 
+use App\Mcp\Tools\PublicTool;
 use App\Services\Wildlife\WildlifeData;
-use App\Support\ArabicSearch;
+use App\Services\Wildlife\WildlifeRules;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
-use Illuminate\Validation\ValidationException;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
 use Laravel\Mcp\ResponseFactory;
 use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
 use Laravel\Mcp\Server\Attributes\Title;
-use Laravel\Mcp\Server\Tool;
 use Laravel\Mcp\Server\Tools\Annotations\IsIdempotent;
 use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 
@@ -24,7 +23,7 @@ use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 )]
 #[IsReadOnly]
 #[IsIdempotent]
-class ListWildlifeTool extends Tool
+class ListWildlifeTool extends PublicTool
 {
     public function schema(JsonSchema $schema): array
     {
@@ -49,20 +48,14 @@ class ListWildlifeTool extends Tool
         ];
     }
 
-    public function handle(Request $request): Response|ResponseFactory
+    protected function inputRules(Request $request): array
     {
-        try {
-            $validated = $request->validate([
-                'slug' => 'sometimes|nullable|string|max:120',
-                'q' => 'sometimes|nullable|string|max:120',
-                'group' => 'sometimes|nullable|string|max:64',
-                'status' => 'sometimes|nullable|string|max:32',
-                'limit' => 'sometimes|integer|min:1|max:200',
-            ]);
-        } catch (ValidationException $e) {
-            return Response::error(implode(' ', collect($e->errors())->flatten()->all()));
-        }
+        return app(WildlifeRules::class)->publicFilters();
+    }
 
+    protected function run(Request $request): Response|ResponseFactory
+    {
+        $validated = $this->validated($request);
         $service = app(WildlifeData::class);
         $slug = trim((string) ($validated['slug'] ?? ''));
 
@@ -75,49 +68,12 @@ class ListWildlifeTool extends Tool
             return Response::structured($detail);
         }
 
-        $hub = $service->forHub();
-        $species = is_array($hub['species'] ?? null) ? $hub['species'] : [];
-
-        $query = trim((string) ($validated['q'] ?? ''));
-        $group = trim((string) ($validated['group'] ?? ''));
-        $status = trim((string) ($validated['status'] ?? ''));
-        $limit = (int) ($validated['limit'] ?? 50);
-
-        $filtered = $species;
-
-        if ($group !== '') {
-            $filtered = array_values(array_filter(
-                $filtered,
-                fn (array $s): bool => (string) ($s['group'] ?? $s['taxon_group'] ?? '') === $group,
-            ));
-        }
-
-        if ($status !== '') {
-            $filtered = array_values(array_filter(
-                $filtered,
-                fn (array $s): bool => (string) ($s['iucn']['category'] ?? $s['iucn_status'] ?? '') === $status
-                    || (string) ($s['syriaStatus'] ?? $s['status'] ?? '') === $status,
-            ));
-        }
-
-        $folded = ArabicSearch::fold($query);
-        if ($folded !== '') {
-            $filtered = array_values(array_filter($filtered, function (array $s) use ($folded): bool {
-                $altNames = is_array($s['altNamesAr'] ?? null) ? implode(' ', $s['altNamesAr']) : '';
-                $haystack = ArabicSearch::fold(implode(' ', [
-                    (string) ($s['slug'] ?? ''),
-                    (string) ($s['nameAr'] ?? $s['name_ar'] ?? ''),
-                    $altNames,
-                    (string) ($s['nameEn'] ?? $s['name_en'] ?? ''),
-                    (string) ($s['scientific'] ?? $s['scientific_name'] ?? ''),
-                    (string) ($s['subspecies'] ?? ''),
-                ]));
-
-                return str_contains($haystack, $folded);
-            }));
-        }
-
-        $sliced = array_slice($filtered, 0, $limit);
+        $filtered = $service->filteredHub(
+            query: trim((string) ($validated['q'] ?? '')),
+            group: trim((string) ($validated['group'] ?? '')),
+            status: trim((string) ($validated['status'] ?? '')),
+        )['species'];
+        $sliced = array_slice($filtered, 0, (int) ($validated['limit'] ?? 50));
 
         return Response::structured([
             'total' => count($filtered),

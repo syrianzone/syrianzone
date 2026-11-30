@@ -9,6 +9,7 @@ use App\Models\GovtEvidenceLink;
 use App\Models\GovtOfficeSlot;
 use App\Models\GovtOfficial;
 use App\Models\GovtTenure;
+use App\Services\GovtCvs\GovtCvRules;
 use App\Services\GovtCvs\GovtCvVocabulary;
 use App\Services\GovtCvs\GovtOfficialEditor;
 use App\Services\GovtCvs\GovtTenureTracker;
@@ -30,6 +31,16 @@ abstract class GovtCvsTool extends AuditedTool
         PermissionCatalogue::GOVTCVS_SLOTS,
         PermissionCatalogue::GOVTCVS_DELETE,
     ];
+
+    /**
+     * The module's Arabic validation messages, shared with the HTTP API.
+     *
+     * @return array<string, string>
+     */
+    protected function messages(): array
+    {
+        return app(GovtCvRules::class)->messages();
+    }
 
     /**
      * @param  callable(): (Response|ResponseFactory)  $callback

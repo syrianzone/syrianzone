@@ -31,6 +31,8 @@ class ReschedulePromiseTool extends PromisesTool
 {
     protected array $permissions = [PermissionCatalogue::PROMISES_RULE];
 
+    protected bool $formMessages = true;
+
     public function schema(JsonSchema $schema): array
     {
         return [
@@ -69,19 +71,18 @@ class ReschedulePromiseTool extends PromisesTool
         ];
     }
 
+    protected function inputRules(Request $request): array
+    {
+        return app(PromiseRules::class)->promiseReschedule($this->idArgument($request));
+    }
+
     protected function run(Request $request, AgentContext $context): Response|ResponseFactory
     {
+        $data = $this->validated($request);
         $actor = Actor::fromAgent($context);
 
-        return $this->attempt(function () use ($request, $actor) {
-            $promise = $this->findPromise((string) $request->get('id'));
-
-            $rules = app(PromiseRules::class);
-            $data = $request->validate([
-                'id' => ['required', 'string'],
-                ...$rules->reschedule($promise),
-            ], $rules->messages());
-
+        return $this->attempt(function () use ($data, $actor) {
+            $promise = $this->findPromise($data['id']);
             $promise = app(PromiseEditor::class)->rescheduleDeadline($actor, $promise, $data);
 
             return Response::structured([

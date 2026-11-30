@@ -2,9 +2,11 @@
 
 namespace App\Services\Phonebook;
 
+use App\Exceptions\ActionNotAllowed;
 use App\Exceptions\Directories\DirectoryActionException;
 use App\Models\PhonebookCategory;
 use App\Models\PhonebookEntry;
+use App\Support\Auth\Actor;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -24,6 +26,8 @@ use Illuminate\Support\Str;
  */
 class PhonebookDirectoryService
 {
+    public function __construct(private readonly PhonebookPolicy $policy) {}
+
     /**
      * @return Collection<int, PhonebookCategory>
      */
@@ -72,9 +76,13 @@ class PhonebookDirectoryService
 
     /**
      * @param  array<string, mixed>  $attributes
+     *
+     * @throws ActionNotAllowed<403> missing
      */
-    public function createCategory(array $attributes): PhonebookCategory
+    public function createCategory(Actor $actor, array $attributes): PhonebookCategory
     {
+        $this->policy->authorize($actor, PhonebookPolicy::CREATE);
+
         $attributes['order_column'] = (int) (PhonebookCategory::max('order_column') ?? 0) + 1;
         $attributes['is_active'] = $attributes['is_active'] ?? true;
 
@@ -89,10 +97,12 @@ class PhonebookDirectoryService
      * @param  array<string, mixed>  $attributes
      *
      * @throws DirectoryActionException<404> notFound
+     * @throws ActionNotAllowed<403> missing
      */
-    public function updateCategory(string $id, array $attributes): PhonebookCategory
+    public function updateCategory(Actor $actor, string $id, array $attributes): PhonebookCategory
     {
         $category = $this->findCategory($id);
+        $this->policy->authorizeChanges($actor, $category, $attributes);
 
         $category->update($attributes);
 
@@ -103,22 +113,33 @@ class PhonebookDirectoryService
 
     /**
      * Hard delete. The entries in this category go with it via the foreign
-     * key's ON DELETE CASCADE.
+     * key's ON DELETE CASCADE; returns how many went.
      *
      * @throws DirectoryActionException<404> notFound
+     * @throws ActionNotAllowed<403> missing
      */
-    public function deleteCategory(string $id): void
+    public function deleteCategory(Actor $actor, string $id): int
     {
-        $this->findCategory($id)->delete();
+        $category = $this->findCategory($id);
+        $this->policy->authorize($actor, PhonebookPolicy::DELETE);
+
+        $entries = $category->entries()->count();
+        $category->delete();
 
         $this->flushCache();
+
+        return $entries;
     }
 
     /**
      * @param  array<string, mixed>  $attributes
+     *
+     * @throws ActionNotAllowed<403> missing
      */
-    public function createEntry(array $attributes): PhonebookEntry
+    public function createEntry(Actor $actor, array $attributes): PhonebookEntry
     {
+        $this->policy->authorize($actor, PhonebookPolicy::CREATE);
+
         if (empty($attributes['id'])) {
             // ULID keeps the prefix the seeder and client already use, and is
             // unique per millisecond, unlike time() + a three-digit random.
@@ -142,10 +163,12 @@ class PhonebookDirectoryService
      * @param  array<string, mixed>  $attributes
      *
      * @throws DirectoryActionException<404> notFound
+     * @throws ActionNotAllowed<403> missing
      */
-    public function updateEntry(string $id, array $attributes): PhonebookEntry
+    public function updateEntry(Actor $actor, string $id, array $attributes): PhonebookEntry
     {
         $entry = $this->findEntry($id);
+        $this->policy->authorizeChanges($actor, $entry, $attributes);
 
         $entry->update($this->normalizeOptionalText($attributes));
 
@@ -156,10 +179,12 @@ class PhonebookDirectoryService
 
     /**
      * @throws DirectoryActionException<404> notFound
+     * @throws ActionNotAllowed<403> missing
      */
-    public function toggleEntryActive(string $id): PhonebookEntry
+    public function toggleEntryActive(Actor $actor, string $id): PhonebookEntry
     {
         $entry = $this->findEntry($id);
+        $this->policy->authorize($actor, PhonebookPolicy::TOGGLE);
 
         $entry->is_active = ! $entry->is_active;
         $entry->save();
@@ -171,10 +196,14 @@ class PhonebookDirectoryService
 
     /**
      * @throws DirectoryActionException<404> notFound
+     * @throws ActionNotAllowed<403> missing
      */
-    public function deleteEntry(string $id): void
+    public function deleteEntry(Actor $actor, string $id): void
     {
-        $this->findEntry($id)->delete();
+        $entry = $this->findEntry($id);
+        $this->policy->authorize($actor, PhonebookPolicy::DELETE);
+
+        $entry->delete();
 
         $this->flushCache();
     }
@@ -182,17 +211,25 @@ class PhonebookDirectoryService
     /**
      * @param  array<int, array{id: string, order_column: int}>  $orders
      * @return int Number of rows written.
+     *
+     * @throws ActionNotAllowed<403> missing
      */
-    public function reorderCategories(array $orders): int
+    public function reorderCategories(Actor $actor, array $orders): int
     {
+        $this->policy->authorize($actor, PhonebookPolicy::REORDER);
+
         return $this->applyOrder(PhonebookCategory::class, $orders);
     }
 
     /**
      * @param  array<int, array{id: string, order_column: int}>  $orders
+     *
+     * @throws ActionNotAllowed<403> missing
      */
-    public function reorderEntries(array $orders): int
+    public function reorderEntries(Actor $actor, array $orders): int
     {
+        $this->policy->authorize($actor, PhonebookPolicy::REORDER);
+
         return $this->applyOrder(PhonebookEntry::class, $orders);
     }
 

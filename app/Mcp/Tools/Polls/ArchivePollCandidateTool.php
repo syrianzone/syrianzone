@@ -2,8 +2,10 @@
 
 namespace App\Mcp\Tools\Polls;
 
-use App\Models\Candidate;
+use App\Services\Polls\PollDirectory;
 use App\Services\Polls\PollEditor;
+use App\Services\Polls\PollPresenter;
+use App\Services\Polls\PollRules;
 use App\Support\Agents\AgentContext;
 use App\Support\Auth\Actor;
 use App\Support\Permissions\PermissionCatalogue;
@@ -45,22 +47,18 @@ class ArchivePollCandidateTool extends PollTool
         ];
     }
 
+    protected function inputRules(Request $request): array
+    {
+        return app(PollRules::class)->agentCandidateArchive();
+    }
+
     protected function run(Request $request, AgentContext $context): Response|ResponseFactory
     {
-        $validated = $request->validate([
-            'id' => 'required|string|max:64',
-            'term_ended_at' => 'nullable|date',
-            'archive_reason' => 'nullable|string|max:200',
-            'successor_id' => 'nullable|string|exists:candidates,id',
-        ]);
+        $validated = $this->validated($request);
 
-        $candidate = Candidate::with('poll')->find($validated['id']);
+        $candidate = app(PollDirectory::class)->findCandidate($validated['id']);
         if ($candidate === null) {
             return Response::error("No candidate exists with id {$validated['id']}.");
-        }
-
-        if (! empty($validated['successor_id']) && $validated['successor_id'] === $candidate->id) {
-            return Response::error('A candidate cannot be their own successor.');
         }
 
         $candidate = app(PollEditor::class)->archiveCandidate(
@@ -73,7 +71,7 @@ class ArchivePollCandidateTool extends PollTool
 
         return Response::structured([
             'archived' => true,
-            'candidate' => $this->formatCandidate($candidate),
+            'candidate' => app(PollPresenter::class)->candidate($candidate),
         ]);
     }
 }

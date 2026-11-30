@@ -2,9 +2,9 @@
 
 namespace App\Mcp\Tools\Promises;
 
-use App\Exceptions\Promises\PromiseActionException;
-use App\Models\Promise;
+use App\Services\Promises\PromiseEditor;
 use App\Services\Promises\PromisePresenter;
+use App\Services\Promises\PromiseRules;
 use App\Support\Agents\AgentContext;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
@@ -43,17 +43,19 @@ class GetPromiseTool extends PromisesTool
         ];
     }
 
+    protected function inputRules(Request $request): array
+    {
+        return app(PromiseRules::class)->promiseLookup();
+    }
+
     protected function run(Request $request, AgentContext $context): Response|ResponseFactory
     {
-        $validated = $request->validate([
-            'id' => 'required_without:number|nullable|string',
-            'number' => 'required_without:id|nullable|integer|min:1',
-        ]);
+        $validated = $this->validated($request);
 
         return $this->attempt(function () use ($validated) {
             $promise = ! empty($validated['id'])
                 ? $this->findPromise($validated['id'])
-                : (Promise::where('number', (int) $validated['number'])->first() ?? throw PromiseActionException::notFound());
+                : app(PromiseEditor::class)->findByNumber((int) $validated['number']);
 
             return Response::structured([
                 'promise' => app(PromisePresenter::class)->adminDetail($promise),

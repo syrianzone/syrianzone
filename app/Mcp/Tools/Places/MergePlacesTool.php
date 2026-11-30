@@ -4,11 +4,11 @@ namespace App\Mcp\Tools\Places;
 
 use App\Services\Places\PlaceMergeService;
 use App\Services\Places\PlaceModerationService;
+use App\Services\Places\PlaceRules;
 use App\Support\Agents\AgentContext;
 use App\Support\Auth\Actor;
 use App\Support\Permissions\PermissionCatalogue;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
-use Illuminate\Validation\Rule;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
 use Laravel\Mcp\ResponseFactory;
@@ -61,14 +61,14 @@ class MergePlacesTool extends PlacesTool
         ];
     }
 
+    protected function inputRules(Request $request): array
+    {
+        return app(PlaceRules::class)->merge();
+    }
+
     protected function run(Request $request, AgentContext $context): Response|ResponseFactory
     {
-        $validated = $request->validate([
-            'source_id' => ['required', 'integer', 'min:1'],
-            'target_id' => ['required', 'integer', 'min:1'],
-            'dry_run' => ['sometimes', 'boolean'],
-            'keep_description' => ['sometimes', 'string', Rule::in(PlaceMergeService::KEEP_DESCRIPTION_OPTIONS)],
-        ]);
+        $validated = $this->validated($request);
 
         $actor = Actor::fromAgent($context);
 

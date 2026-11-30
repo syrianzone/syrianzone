@@ -83,21 +83,19 @@ class SaveGovtSlotTool extends GovtCvsTool
         return 'Call list-govt-slots or get-govtcv-options to find valid office slot ids.';
     }
 
+    protected function inputRules(Request $request): array
+    {
+        return app(GovtCvRules::class)->officeSlotUpsert(filled($request->get('slot_id')) ? (string) $request->get('slot_id') : null);
+    }
+
     protected function run(Request $request, AgentContext $context): Response|ResponseFactory
     {
+        $data = $this->validated($request);
+        $isUpdate = filled($data['slot_id'] ?? null);
         $actor = Actor::fromAgent($context);
 
-        return $this->attempt(function () use ($request, $actor) {
-            $slotId = $request->get('slot_id');
-            $isUpdate = filled($slotId);
-            $slot = $isUpdate ? $this->findSlot((string) $slotId) : null;
-
-            $rules = app(GovtCvRules::class);
-            $data = $request->validate([
-                'slot_id' => ['nullable', 'string'],
-                ...$rules->officeSlot($slot, partial: $isUpdate),
-            ], $rules->messages());
-
+        return $this->attempt(function () use ($data, $isUpdate, $actor) {
+            $slot = $isUpdate ? $this->findSlot((string) $data['slot_id']) : null;
             unset($data['slot_id']);
 
             $saved = app(GovtTenureTracker::class)->saveSlot($actor, $slot, $data);

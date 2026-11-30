@@ -147,6 +147,13 @@ test('poll candidate write tools create, update, archive, restore, and delete wi
         ->and($archived['candidate']['term_ended_at'])->toBe('2026-11-18')
         ->and($archived['candidate']['successor_id'])->toBe($successorId);
 
+    // A candidate cannot succeed itself, through archive or update.
+    $self = callTool(ArchivePollCandidateTool::class, ['id' => $successorId, 'successor_id' => $successorId]);
+    expect($self->isError())->toBeTrue()
+        ->and(toolText($self))->toContain('A candidate cannot be their own successor.');
+    expect(callTool(UpdatePollCandidateTool::class, ['id' => $successorId, 'successor_id' => $successorId])->isError())->toBeTrue()
+        ->and(Candidate::find($successorId)->successor_id)->toBeNull();
+
     $restored = toolPayload(callTool(RestorePollCandidateTool::class, ['id' => $oldMinister->id]));
     expect($restored['restored'])->toBeTrue()
         ->and($restored['candidate']['status'])->toBe('active')

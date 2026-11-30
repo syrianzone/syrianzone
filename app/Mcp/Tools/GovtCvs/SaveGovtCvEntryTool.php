@@ -78,24 +78,21 @@ class SaveGovtCvEntryTool extends GovtCvsTool
         ];
     }
 
+    protected function inputRules(Request $request): array
+    {
+        return app(GovtCvRules::class)->cvEntryUpsert();
+    }
+
     protected function run(Request $request, AgentContext $context): Response|ResponseFactory
     {
-        $isUpdate = filled($request->get('entry_id'));
-        $rules = app(GovtCvRules::class);
-
-        $data = $request->validate([
-            'official_id' => [$isUpdate ? 'nullable' : 'required', 'string'],
-            'entry_id' => ['nullable', 'string'],
-            ...$rules->cvEntry(partial: $isUpdate),
-        ], $rules->messages());
-
+        $data = $this->validated($request);
+        $isUpdate = filled($data['entry_id'] ?? null);
         $actor = Actor::fromAgent($context);
 
         return $this->attempt(function () use ($data, $isUpdate, $actor) {
             $official = ! empty($data['official_id']) ? $this->findOfficial((string) $data['official_id']) : null;
             $entry = $isUpdate ? $this->findCvEntry((string) $data['entry_id'], $official) : null;
             $official ??= $entry->official;
-
             unset($data['official_id'], $data['entry_id']);
 
             $saved = app(GovtOfficialEditor::class)->saveCvEntry($actor, $official, $entry, $data);

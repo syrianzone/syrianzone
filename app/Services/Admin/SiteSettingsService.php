@@ -2,7 +2,9 @@
 
 namespace App\Services\Admin;
 
+use App\Exceptions\ActionNotAllowed;
 use App\Models\SiteSetting;
+use App\Support\Auth\Actor;
 
 /**
  * Saves the site settings an admin edits: the navigation (or its reset to the
@@ -11,9 +13,17 @@ use App\Models\SiteSetting;
  */
 class SiteSettingsService
 {
-    /** Drops the saved navigation so the defaults apply again. */
-    public function resetNavigation(): void
+    public function __construct(private readonly SiteSettingsPolicy $policy) {}
+
+    /**
+     * Drops the saved navigation so the defaults apply again.
+     *
+     * @throws ActionNotAllowed<403> missing
+     */
+    public function resetNavigation(Actor $actor): void
     {
+        $this->policy->authorize($actor, SiteSettingsPolicy::NAVIGATION);
+
         SiteSetting::where('key', SiteSetting::SITE_NAVIGATION_KEY)->delete();
         SiteSetting::flushNavigationCache();
     }
@@ -24,9 +34,13 @@ class SiteSettingsService
      * once, with every item not named appended.
      *
      * @param  array<string, mixed>  $validated
+     *
+     * @throws ActionNotAllowed<403> missing
      */
-    public function saveNavigation(array $validated, ?int $updatedBy): void
+    public function saveNavigation(Actor $actor, array $validated): void
     {
+        $this->policy->authorize($actor, SiteSettingsPolicy::NAVIGATION);
+
         $builtInById = [];
         $builtInByHref = [];
         foreach (SiteSetting::defaultNavigationItems() as $builtIn) {
@@ -77,7 +91,7 @@ class SiteSettingsService
             'items' => $normalizedItems,
             'version' => (int) ($current['version'] ?? 0) + 1,
         ];
-        $row->updated_by = $updatedBy;
+        $row->updated_by = $actor->id();
         $row->save();
 
         SiteSetting::flushNavigationCache();
@@ -87,14 +101,18 @@ class SiteSettingsService
      * Saves the validated homepage popup over the defaults.
      *
      * @param  array<string, mixed>  $validated
+     *
+     * @throws ActionNotAllowed<403> missing
      */
-    public function savePopup(array $validated, ?int $updatedBy): void
+    public function savePopup(Actor $actor, array $validated): void
     {
+        $this->policy->authorize($actor, SiteSettingsPolicy::POPUP);
+
         $row = SiteSetting::firstOrNew(['key' => SiteSetting::HOMEPAGE_POPUP_KEY]);
         $current = is_array($row->value) ? $row->value : SiteSetting::defaults();
         $validated['version'] = (int) ($current['version'] ?? 0) + 1;
         $row->value = array_merge(SiteSetting::defaults(), $validated);
-        $row->updated_by = $updatedBy;
+        $row->updated_by = $actor->id();
         $row->save();
 
         SiteSetting::flushPopupCache();

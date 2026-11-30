@@ -3,7 +3,10 @@
 namespace App\Mcp\Tools\Wildlife;
 
 use App\Services\Wildlife\WildlifeEditor;
+use App\Services\Wildlife\WildlifePresenter;
+use App\Services\Wildlife\WildlifeRules;
 use App\Support\Agents\AgentContext;
+use App\Support\Auth\Actor;
 use App\Support\Permissions\PermissionCatalogue;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
@@ -38,20 +41,21 @@ class UpdateWildlifeDraftTool extends WildlifeTool
         ];
     }
 
+    protected function inputRules(Request $request): array
+    {
+        return app(WildlifeRules::class)->draft();
+    }
+
     protected function run(Request $request, AgentContext $context): Response|ResponseFactory
     {
-        $validated = $request->validate([
-            'slug' => 'required|string|max:80',
-            'expected_version' => 'required|integer|min:1',
-            'record' => 'required|array',
-        ]);
+        $validated = $this->validated($request);
 
         return $this->attempt(function () use ($validated, $context) {
             $species = app(WildlifeEditor::class)->saveDraft(
-                $validated['slug'], $validated['record'], (int) $validated['expected_version'], $context->user,
+                Actor::fromAgent($context), $validated['slug'], $validated['record'], (int) $validated['expected_version'],
             );
 
-            return Response::structured(['saved' => true, 'species' => $this->detail($species)]);
+            return Response::structured(['saved' => true, 'species' => app(WildlifePresenter::class)->detail($species)]);
         });
     }
 }

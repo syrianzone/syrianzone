@@ -1,4 +1,4 @@
-import { api as client, API_ROOT, API_V1, type ApiEnvelope } from '@/Lib/api';
+import { api as client, API_V1, type ApiEnvelope } from '@/Lib/api';
 import type { TierKey } from './tiers';
 import type {
   CandidateArchiveInput,
@@ -23,14 +23,14 @@ export interface RankingSubmission {
  */
 export const pollsApi = {
   /** The public daily ranking from the tier board. */
-  submit(payload: RankingSubmission): Promise<void> {
-    return client.post(`${API_ROOT}/submit`, payload);
+  submit({ pollSlug, ...ballot }: RankingSubmission): Promise<void> {
+    return client.post(`${API_V1}/polls/${encodeURIComponent(pollSlug)}/ballots`, ballot);
   },
 
   /** A poll with its categories and candidates (`data` + `included`). */
   async details(id: string): Promise<PollDetails> {
     const res = await client.get<ApiEnvelope<Poll, { groups: PollGroup[]; candidates: PollCandidate[] }>>(
-      `${API_ROOT}/polls/${id}`,
+      `${API_V1}/polls/${id}`,
       { params: { include_archived: 1 } },
     );
     return { poll: res.data, groups: res.included?.groups ?? [], candidates: res.included?.candidates ?? [] };
@@ -50,7 +50,7 @@ export const pollsApi = {
 
   /** The public ranking; the page owns the shape because it renders it. */
   async leaderboard<T>(slug: string, status: string): Promise<T> {
-    return (await client.get<ApiEnvelope<T>>(`${API_ROOT}/polls/${slug}/leaderboard`, { params: { status } })).data;
+    return (await client.get<ApiEnvelope<T>>(`${API_V1}/polls/${slug}/leaderboard`, { params: { status } })).data;
   },
 
   async createGroup(input: { poll_id: string; name: string }): Promise<PollGroup> {

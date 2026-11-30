@@ -3,6 +3,8 @@
 namespace App\Mcp\Tools\Sites;
 
 use App\Services\Civic\CivicEditor;
+use App\Services\Civic\CivicPresenter;
+use App\Services\Civic\CivicRules;
 use App\Support\Agents\AgentContext;
 use App\Support\Auth\Actor;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
@@ -60,15 +62,20 @@ class CreateSyrianSiteTool extends SyrianSitesTool
         ];
     }
 
+    protected function inputRules(Request $request): array
+    {
+        return CivicRules::site();
+    }
+
     protected function run(Request $request, AgentContext $context): Response|ResponseFactory
     {
-        $data = $request->validate($this->rules());
+        $data = $this->validated($request);
 
         $site = app(CivicEditor::class)->createSite(Actor::fromAgent($context), $data);
 
         return Response::structured([
             'created' => true,
-            'site' => $this->present($site),
+            'site' => app(CivicPresenter::class)->site($site),
         ]);
     }
 }

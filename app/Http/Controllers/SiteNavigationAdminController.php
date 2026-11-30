@@ -6,6 +6,7 @@ use App\Http\Responses\Envelope;
 use App\Models\SiteSetting;
 use App\Services\Admin\SiteSettingsRules;
 use App\Services\Admin\SiteSettingsService;
+use App\Support\Auth\Actor;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
@@ -65,7 +66,7 @@ class SiteNavigationAdminController extends Controller
     {
         $rawItems = $request->input('items');
         if ($request->boolean('reset') || ($request->has('items') && is_array($rawItems) && count($rawItems) === 0)) {
-            $settings->resetNavigation();
+            $settings->resetNavigation(Actor::fromRequest($request));
             $fresh = SiteSetting::getNavigation();
 
             return $this->saved($fresh, 'تمت استعادة الترتيب الافتراضي للأقسام والقوائم');
@@ -89,7 +90,7 @@ class SiteNavigationAdminController extends Controller
             }
         }
 
-        $settings->saveNavigation($validated, $request->user()?->id);
+        $settings->saveNavigation(Actor::fromRequest($request), $validated);
 
         $fresh = SiteSetting::getNavigation();
 

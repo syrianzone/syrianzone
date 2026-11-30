@@ -3,9 +3,11 @@
 namespace App\Mcp\Tools\Crossings;
 
 use App\Models\Crossing;
+use App\Services\Civic\CivicDirectory;
+use App\Services\Civic\CivicPresenter;
+use App\Services\Civic\CivicRules;
 use App\Support\Agents\AgentContext;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
-use Illuminate\Validation\Rule;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
 use Laravel\Mcp\ResponseFactory;
@@ -53,42 +55,28 @@ class ListCrossingsAdminTool extends CrossingsTool
         ];
     }
 
+    protected function inputRules(Request $request): array
+    {
+        return CivicRules::crossingFilters();
+    }
+
     protected function run(Request $request, AgentContext $context): Response|ResponseFactory
     {
-        $validated = $request->validate([
-            'type' => ['sometimes', 'nullable', 'string', Rule::in(['crossing', 'port'])],
-            'status' => ['sometimes', 'nullable', 'string', Rule::in(['open', 'closed', 'opening_soon', 'unknown'])],
-            'is_active' => ['sometimes', 'boolean'],
-            'q' => ['sometimes', 'nullable', 'string', 'max:120'],
-        ]);
+        $validated = $this->validated($request);
+        $q = trim((string) ($validated['q'] ?? ''));
 
-        $query = Crossing::query()->ordered();
+        $crossings = app(CivicDirectory::class)->searchCrossings(
+            type: ($validated['type'] ?? null) ?: null,
+            status: ($validated['status'] ?? null) ?: null,
+            isActive: array_key_exists('is_active', $validated) ? (bool) $validated['is_active'] : null,
+            q: $q !== '' ? $q : null,
+        );
 
-        if (! empty($validated['type'])) {
-            $query->where('type', $validated['type']);
-        }
-        if (! empty($validated['status'])) {
-            $query->where('status', $validated['status']);
-        }
-        if (array_key_exists('is_active', $validated)) {
-            $query->where('is_active', (bool) $validated['is_active']);
-        }
-        if (! empty($validated['q']) && trim((string) $validated['q']) !== '') {
-            $q = '%'.trim((string) $validated['q']).'%';
-            $query->where(function ($sub) use ($q) {
-                $sub->where('name_ar', 'like', $q)
-                    ->orWhere('name_en', 'like', $q)
-                    ->orWhere('slug', 'like', $q)
-                    ->orWhere('country', 'like', $q)
-                    ->orWhere('governorate', 'like', $q);
-            });
-        }
-
-        $crossings = $query->get();
+        $presenter = app(CivicPresenter::class);
 
         return Response::structured([
             'count' => $crossings->count(),
-            'crossings' => $crossings->map(fn (Crossing $c) => $this->present($c))->values()->all(),
+            'crossings' => $crossings->map(fn (Crossing $c) => $presenter->crossing($c))->values()->all(),
         ]);
     }
 }

@@ -4,6 +4,9 @@ namespace App\Mcp\Tools\GuessWho;
 
 use App\Mcp\Tools\AuditedTool;
 use App\Models\GuessWhoCharacter;
+use App\Services\GuessWho\GuessWhoCharacterPresenter;
+use App\Services\GuessWho\GuessWhoEditor;
+use App\Services\GuessWho\GuessWhoRules;
 use App\Support\Agents\AgentContext;
 use App\Support\Permissions\PermissionCatalogue;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
@@ -57,31 +60,24 @@ class ListGuessWhoCharactersTool extends AuditedTool
         ];
     }
 
+    protected function inputRules(Request $request): array
+    {
+        return GuessWhoRules::characterFilters();
+    }
+
     protected function run(Request $request, AgentContext $context): Response|ResponseFactory
     {
-        $validated = $request->validate([
-            'category_id' => 'sometimes|integer|min:1',
-            'only_active' => 'sometimes|boolean',
-        ]);
+        $validated = $this->validated($request);
 
-        $characters = GuessWhoCharacter::query()
-            ->with('category:id,name_ar')
-            ->when(isset($validated['category_id']), fn ($q) => $q->where('category_id', $validated['category_id']))
-            ->when(($validated['only_active'] ?? false) === true, fn ($q) => $q->where('is_active', true))
-            ->orderBy('id')
-            ->get();
+        $characters = app(GuessWhoEditor::class)->characters(
+            isset($validated['category_id']) ? (int) $validated['category_id'] : null,
+            ($validated['only_active'] ?? false) === true,
+        );
+        $presenter = app(GuessWhoCharacterPresenter::class);
 
         return Response::structured([
             'count' => $characters->count(),
-            'characters' => $characters->map(fn (GuessWhoCharacter $char) => [
-                'id' => $char->id,
-                'category_id' => $char->category_id,
-                'category_name_ar' => $char->category?->name_ar,
-                'name_ar' => $char->name_ar,
-                'name_en' => $char->name_en,
-                'image_path' => $char->image_path,
-                'is_active' => (bool) $char->is_active,
-            ])->all(),
+            'characters' => $characters->map(fn (GuessWhoCharacter $char) => $presenter->forAgent($char, withAttributes: false))->all(),
         ]);
     }
 }

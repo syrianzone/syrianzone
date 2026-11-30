@@ -2,17 +2,16 @@
 
 namespace App\Mcp\Tools\Public;
 
-use App\Models\Crossing;
-use App\Support\ArabicSearch;
+use App\Mcp\Tools\PublicTool;
+use App\Services\Civic\CivicDirectory;
+use App\Services\Civic\CivicRules;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
-use Illuminate\Validation\ValidationException;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
 use Laravel\Mcp\ResponseFactory;
 use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
 use Laravel\Mcp\Server\Attributes\Title;
-use Laravel\Mcp\Server\Tool;
 use Laravel\Mcp\Server\Tools\Annotations\IsIdempotent;
 use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 
@@ -24,7 +23,7 @@ use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 )]
 #[IsReadOnly]
 #[IsIdempotent]
-class ListCrossingsTool extends Tool
+class ListCrossingsTool extends PublicTool
 {
     public function schema(JsonSchema $schema): array
     {
@@ -40,60 +39,24 @@ class ListCrossingsTool extends Tool
         ];
     }
 
-    public function handle(Request $request): Response|ResponseFactory
+    protected function inputRules(Request $request): array
     {
-        try {
-            $validated = $request->validate([
-                'q' => 'sometimes|nullable|string|max:120',
-                'country' => 'sometimes|nullable|string|max:64',
-                'direction' => 'sometimes|nullable|string|max:32',
-            ]);
-        } catch (ValidationException $e) {
-            return Response::error(implode(' ', collect($e->errors())->flatten()->all()));
-        }
+        return CivicRules::publicCrossingFilters();
+    }
 
-        $data = Crossing::publicDataset();
-        $crossings = is_array($data['crossings'] ?? null) ? $data['crossings'] : [];
-
-        $query = trim((string) ($validated['q'] ?? ''));
-        $country = trim((string) ($validated['country'] ?? ''));
-        $direction = trim((string) ($validated['direction'] ?? ''));
-
-        $filtered = $crossings;
-
-        if ($country !== '') {
-            $countryFold = ArabicSearch::fold($country);
-            $filtered = array_values(array_filter(
-                $filtered,
-                fn (array $c): bool => str_contains(ArabicSearch::fold((string) ($c['country'] ?? '')), $countryFold),
-            ));
-        }
-
-        if ($direction !== '') {
-            $filtered = array_values(array_filter(
-                $filtered,
-                fn (array $c): bool => mb_strtolower((string) ($c['direction'] ?? '')) === mb_strtolower($direction),
-            ));
-        }
-
-        $folded = ArabicSearch::fold($query);
-        if ($folded !== '') {
-            $filtered = array_values(array_filter($filtered, function (array $c) use ($folded): bool {
-                $haystack = ArabicSearch::fold(implode(' ', [
-                    (string) ($c['name'] ?? ''),
-                    (string) ($c['slug'] ?? ''),
-                    (string) ($c['country'] ?? ''),
-                    (string) ($c['opType'] ?? ''),
-                ]));
-
-                return str_contains($haystack, $folded);
-            }));
-        }
+    protected function run(Request $request): Response|ResponseFactory
+    {
+        $validated = $this->validated($request);
+        $result = app(CivicDirectory::class)->searchPublicCrossings(
+            q: trim((string) ($validated['q'] ?? '')),
+            country: trim((string) ($validated['country'] ?? '')),
+            direction: trim((string) ($validated['direction'] ?? '')),
+        );
 
         return Response::structured([
-            'meta' => $data['meta'] ?? [],
-            'count' => count($filtered),
-            'crossings' => $filtered,
+            'meta' => $result['meta'],
+            'count' => count($result['crossings']),
+            'crossings' => $result['crossings'],
         ]);
     }
 }

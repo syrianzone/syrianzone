@@ -44,6 +44,27 @@ class PlaceReportService
     }
 
     /**
+     * One page of the agents' report queue: reports in one status (or `all`)
+     * on places that still exist, newest first, with the author's and the
+     * place's identifying columns.
+     *
+     * @return LengthAwarePaginator<int, PlaceReport>
+     */
+    public function page(string $status, int $perPage, int $page): LengthAwarePaginator
+    {
+        $query = PlaceReport::query()
+            ->whereHas('place')
+            ->with(['user:id,name', 'place:id,name,status'])
+            ->latest();
+
+        if ($status !== 'all') {
+            $query->where('status', $status);
+        }
+
+        return $query->paginate($perPage, ['*'], 'page', $page);
+    }
+
+    /**
      * Closes an open report: `dismiss` marks it dismissed; `unpublish` resolves
      * every open report on its place. Null when the report was already handled,
      * so a stale admin tab cannot act on it twice. The caller unpublishes the

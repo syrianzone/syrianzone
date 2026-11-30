@@ -3,8 +3,11 @@
 namespace App\Mcp\Tools\GuessWho;
 
 use App\Mcp\Tools\AuditedTool;
-use App\Models\GuessWhoCharacter;
+use App\Services\GuessWho\GuessWhoCharacterPresenter;
+use App\Services\GuessWho\GuessWhoEditor;
+use App\Services\GuessWho\GuessWhoRules;
 use App\Support\Agents\AgentContext;
+use App\Support\Auth\Actor;
 use App\Support\Permissions\PermissionCatalogue;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
@@ -55,45 +58,32 @@ class UpdateGuessWhoCharacterTool extends AuditedTool
         ];
     }
 
+    protected function inputRules(Request $request): array
+    {
+        return GuessWhoRules::agentCharacterChanges();
+    }
+
     protected function run(Request $request, AgentContext $context): Response|ResponseFactory
     {
-        $id = (int) $request->get('id', 0);
-        $character = $id > 0 ? GuessWhoCharacter::find($id) : null;
+        $validated = $this->validated($request);
+        $editor = app(GuessWhoEditor::class);
 
+        $character = $editor->findCharacter((int) $validated['id']);
         if ($character === null) {
-            return Response::error("Guess Who character #{$id} was not found. Call list-guesswho-characters to see valid ids.");
+            return Response::error("Guess Who character #{$validated['id']} was not found. Call list-guesswho-characters to see valid ids.");
         }
-
-        $validated = $request->validate([
-            'id' => 'required|integer|min:1',
-            'category_id' => 'sometimes|integer|exists:guess_who_categories,id',
-            'name_ar' => 'sometimes|string|max:255',
-            'name_en' => 'sometimes|string|max:255',
-            'image_path' => ['sometimes', 'nullable', 'string', 'max:1024', 'regex:/^guesswho\/(?!.*\.\.)[A-Za-z0-9._-]+(?:\/[A-Za-z0-9._-]+)*$/'],
-            'attributes' => 'sometimes|nullable|array',
-            'is_active' => 'sometimes|boolean',
-        ]);
 
         $updates = collect($validated)->except('id')->all();
         if ($updates === []) {
             return Response::error('Provide at least one field to update.');
         }
 
-        $character->update($updates);
+        $character = $editor->changeCharacter(Actor::fromAgent($context), $character, $updates);
         $character->load('category:id,name_ar');
 
         return Response::structured([
             'updated' => true,
-            'character' => [
-                'id' => $character->id,
-                'category_id' => $character->category_id,
-                'category_name_ar' => $character->category?->name_ar,
-                'name_ar' => $character->name_ar,
-                'name_en' => $character->name_en,
-                'image_path' => $character->image_path,
-                'attributes' => $character->attributes,
-                'is_active' => (bool) $character->is_active,
-            ],
+            'character' => app(GuessWhoCharacterPresenter::class)->forAgent($character),
         ]);
     }
 }

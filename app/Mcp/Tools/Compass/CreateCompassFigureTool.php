@@ -5,12 +5,12 @@ namespace App\Mcp\Tools\Compass;
 use App\Mcp\Tools\AuditedTool;
 use App\Models\CompassFigure;
 use App\Services\Compass\CompassEditor;
+use App\Services\Compass\CompassRules;
 use App\Support\Agents\AgentContext;
 use App\Support\Auth\Actor;
 use App\Support\Compass\CompassStats;
 use App\Support\Permissions\PermissionCatalogue;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
-use Illuminate\Validation\Rule;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
 use Laravel\Mcp\ResponseFactory;
@@ -66,19 +66,14 @@ class CreateCompassFigureTool extends AuditedTool
         ];
     }
 
+    protected function inputRules(Request $request): array
+    {
+        return app(CompassRules::class)->agentFigure();
+    }
+
     protected function run(Request $request, AgentContext $context): Response|ResponseFactory
     {
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'max:255', Rule::unique('compass_figures', 'name')],
-            'category' => ['required', Rule::in(CompassFigure::CATEGORIES)],
-            'align' => ['sometimes', 'nullable', 'string', 'max:64'],
-            'positions' => ['required', 'array'],
-            'positions.*' => ['nullable', 'numeric', 'min:-1', 'max:1'],
-            'image_url' => ['sometimes', 'nullable', 'string', 'url:http,https', 'max:2048'],
-            'image_path' => ['sometimes', 'nullable', 'string', 'max:1024', 'regex:'.CompassEditor::IMAGE_PATH_PATTERN],
-            'enabled' => ['sometimes', 'boolean'],
-            'sort_order' => ['sometimes', 'nullable', 'integer', 'min:0', 'max:100000'],
-        ]);
+        $validated = $this->validated($request);
 
         $figure = app(CompassEditor::class)->createFigure(Actor::fromAgent($context), [
             ...$validated,

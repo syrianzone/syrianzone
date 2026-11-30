@@ -62,21 +62,26 @@ What blocks "one API":
                                          │
               Module actions (App\Services\<Module>): Rules → Policy → write → Audit
                                          │
-                 Resources (App\Http\Resources\<Module>): one per entity
+             Presenters (App\Services\<Module>\*Presenter): one shape per entity
 ```
 
 Rules every module follows once migrated:
 
 1. Controllers and MCP tools are thin: no queries, no inline rules, no
-   hand-built arrays.
+   hand-built arrays (`ApiLayeringRatchetTest`, no exceptions).
 2. Every write takes an `Actor` (user, channel `web|bearer|mcp`, token id)
    and the action authorizes through a policy. Each transport has exactly one
    audit writer at its edge: `AuditAdminWrites` for `routes/admin.php`
    (`admin_audit_events`), `AuditedTool` for MCP (`mcp_tool_calls`). Services
-   do not write audit rows, so nothing is recorded twice.
-3. One `<Module>Rules` class is the only validation source; MCP input schemas
-   are generated from it.
-4. One resource per entity, used by Inertia props, JSON and MCP output.
+   do not write audit rows, so nothing is recorded twice. The anonymous
+   public MCP tools (`PublicTool`) only read public data and are not audited.
+3. One `<Module>Rules` class is the only validation source, for HTTP and
+   MCP alike: a tool returns one Rules call from `inputRules()` and validates
+   through `ValidatesToolInput`, and `McpToolContractTest` holds each tool's
+   schema to exactly those fields and required fields.
+4. One presenter shape per entity, shared by the JSON API and MCP output.
+   Admin endpoints that answer with the stored row keep the model's own
+   serialization, documented exactly in the spec.
 5. `{data, meta}` envelope, `snake_case`, paginated lists, Arabic messages via
    `lang/ar`.
 6. Admin JSON routes live in the admin route file, not `routes/web.php`.
@@ -129,6 +134,22 @@ its own. The steps are independent and can merge in any order.
    - every alias route carries the `Deprecated` middleware.
 
 ## Phase 2 — One PR per module
+
+**Done (2026-11-30).** Every module's writes take an `Actor` and authorize
+through its policy (SyOfficial, GovApps, Phonebook, Guess Who, Wildlife,
+directory suggestions, site settings and assets were the last); every
+controller and MCP tool is thin; MCP validates against the Rules classes with
+a schema contract test. The module notes below are settled:
+
+- Account and settings writes take one verb each (`PATCH`); the `PUT`/`POST`
+  copies are gone.
+- Polls: `/api/polls*`, `/api/submit` and `POST /api/v1/polls/ballots` are
+  gone. `GET /api/v1/polls/{idOrSlug}` is the one poll read (published roster
+  for everyone, full roster for `polls.edit`, today's scores in `meta`), and a
+  ballot names its poll in the path only.
+- Compass personas: the public payload's `id` is the slug on purpose (the
+  engine, saved results and stats key on it); admin payloads carry both the
+  row `id` and the `slug`.
 
 Each module PR does all of this, so the module is "done" when it merges:
 

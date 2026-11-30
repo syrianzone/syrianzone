@@ -10,6 +10,8 @@ use PhpParser\Node\Expr\StaticCall;
 use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
+use PhpParser\Node\Stmt\ClassMethod;
+use PhpParser\Node\Stmt\Return_;
 use PhpParser\NodeFinder;
 use PhpParser\ParserFactory;
 
@@ -215,6 +217,122 @@ it('keeps queries and inline validation out of controllers', function () {
 
     // Every controller is thin: no ratchet, no exceptions.
     expect($current)->toBe([], 'Controllers stay thin: queries belong in a service, validation in the module\'s Rules class (a static call on an *Rules class, or a call on $rules / $this->rules, as the whole rules argument)');
+});
+
+/**
+ * What keeps an MCP tool from being thin: queries, any validate() or
+ * Validator::make() call of its own (a tool validates through
+ * ValidatesToolInput::validated()), and an inputRules() method that returns anything but
+ * one call on the module's Rules class (`PhonebookRules::storeEntry()`,
+ * `app(PollRules::class)->poll()`, `$this->rules->store()`) or `[]`.
+ *
+ * @return list<string>
+ */
+function mcpToolViolations(string $code): array
+{
+    $found = [];
+
+    if (preg_match_all(controllerQueryPattern(), $code, $m) > 0) {
+        foreach ($m[0] as $query) {
+            $found[] = 'query: '.trim($query);
+        }
+    }
+
+    $ast = (new ParserFactory)->createForHostVersion()->parse($code) ?? [];
+    $finder = new NodeFinder;
+
+    foreach ($finder->find($ast, fn ($node) => $node instanceof MethodCall || $node instanceof StaticCall) as $call) {
+        $name = $call->name instanceof Identifier ? $call->name->toString() : null;
+        if ($call instanceof MethodCall && $name === 'validate') {
+            $found[] = 'validates inline (use $this->validated($request))';
+        }
+        if ($call instanceof StaticCall && $name === 'make' && $call->class instanceof Name && $call->class->getLast() === 'Validator') {
+            $found[] = 'Validator::make (use $this->validated($request))';
+        }
+    }
+
+    $isRulesCall = function (?Expr $expr): bool {
+        if ($expr instanceof Expr\Array_ && $expr->items === []) {
+            return true;
+        }
+        if ($expr instanceof StaticCall) {
+            return $expr->class instanceof Name && str_ends_with($expr->class->getLast(), 'Rules');
+        }
+        if (! $expr instanceof MethodCall) {
+            return false;
+        }
+        $on = $expr->var;
+        if ($on instanceof Variable && $on->name === 'rules') {
+            return true;
+        }
+        if ($on instanceof PropertyFetch && $on->var instanceof Variable && $on->var->name === 'this'
+            && $on->name instanceof Identifier && $on->name->toString() === 'rules') {
+            return true;
+        }
+
+        // app(SomeRules::class)->method()
+        return $on instanceof Expr\FuncCall && $on->name instanceof Name && $on->name->toString() === 'app'
+            && ($on->args[0] ?? null) instanceof Arg
+            && $on->args[0]->value instanceof Expr\ClassConstFetch
+            && $on->args[0]->value->class instanceof Name
+            && str_ends_with($on->args[0]->value->class->getLast(), 'Rules');
+    };
+
+    foreach ($finder->find($ast, fn ($node) => $node instanceof ClassMethod && $node->name->toString() === 'inputRules') as $method) {
+        foreach ($finder->findInstanceOf($method->stmts ?? [], Return_::class) as $return) {
+            if (! $isRulesCall($return->expr)) {
+                $found[] = 'inputRules() must return one call on the module\'s Rules class';
+            }
+        }
+    }
+
+    return $found;
+}
+
+it('keeps queries and inline validation out of MCP tools', function () {
+    $current = [];
+
+    foreach (File::allFiles(app_path('Mcp/Tools')) as $file) {
+        // The one place that validates: the shared input trait.
+        if ($file->getRelativePathname() === 'Concerns/ValidatesToolInput.php') {
+            continue;
+        }
+
+        foreach (mcpToolViolations($file->getContents()) as $violation) {
+            $current[] = $file->getRelativePathname().': '.$violation;
+        }
+    }
+
+    // Every MCP tool is thin: no ratchet, no exceptions.
+    expect($current)->toBe([], 'MCP tools stay thin: queries belong in the module service, rules in its Rules class (returned from inputRules(), checked by ValidatesToolInput::validated())');
+});
+
+it('tells a thin MCP tool from a thick one', function () {
+    $thin = <<<'PHP'
+<?php
+class T {
+    protected function inputRules(Request $request): array { return PhonebookRules::storeEntry(); }
+    protected function run(Request $request, AgentContext $c) { $data = $this->validated($request); return $this->service->create($data); }
+}
+PHP;
+    $instance = <<<'PHP'
+<?php
+class T { protected function inputRules(Request $request): array { return app(PollRules::class)->poll(); } }
+PHP;
+    $thick = <<<'PHP'
+<?php
+class T {
+    protected function inputRules(Request $request): array { return ['id' => 'required', ...PhonebookRules::storeEntry()]; }
+    protected function run(Request $request, AgentContext $c) {
+        $request->validate(['x' => 'required']);
+        return PhonebookEntry::where('id', 1)->first();
+    }
+}
+PHP;
+
+    expect(mcpToolViolations($thin))->toBe([])
+        ->and(mcpToolViolations($instance))->toBe([])
+        ->and(count(mcpToolViolations($thick)))->toBe(3);
 });
 
 /**

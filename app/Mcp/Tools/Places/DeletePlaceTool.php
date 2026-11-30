@@ -3,6 +3,7 @@
 namespace App\Mcp\Tools\Places;
 
 use App\Services\Places\PlaceModerationService;
+use App\Services\Places\PlaceRules;
 use App\Support\Agents\AgentContext;
 use App\Support\Auth\Actor;
 use App\Support\Permissions\PermissionCatalogue;
@@ -40,12 +41,14 @@ class DeletePlaceTool extends PlacesTool
         ];
     }
 
+    protected function inputRules(Request $request): array
+    {
+        return app(PlaceRules::class)->deletion();
+    }
+
     protected function run(Request $request, AgentContext $context): Response|ResponseFactory
     {
-        $validated = $request->validate([
-            'place_id' => 'required|integer|min:1',
-            'confirm' => 'required|boolean',
-        ]);
+        $validated = $this->validated($request);
 
         if (! $validated['confirm']) {
             return Response::error(

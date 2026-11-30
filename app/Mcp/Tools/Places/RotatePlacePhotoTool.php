@@ -3,6 +3,7 @@
 namespace App\Mcp\Tools\Places;
 
 use App\Services\Places\PlaceModerationService;
+use App\Services\Places\PlaceRules;
 use App\Support\Agents\AgentContext;
 use App\Support\Auth\Actor;
 use App\Support\Permissions\PermissionCatalogue;
@@ -37,11 +38,14 @@ class RotatePlacePhotoTool extends PlacesTool
         ];
     }
 
+    protected function inputRules(Request $request): array
+    {
+        return app(PlaceRules::class)->photoRef();
+    }
+
     protected function run(Request $request, AgentContext $context): Response|ResponseFactory
     {
-        $validated = $request->validate([
-            'photo_id' => 'required|integer|min:1',
-        ]);
+        $validated = $this->validated($request);
 
         $actor = Actor::fromAgent($context);
 

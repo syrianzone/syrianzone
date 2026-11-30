@@ -5,6 +5,8 @@ namespace App\Mcp\Tools\Phonebook;
 use App\Mcp\Tools\AuditedTool;
 use App\Models\PhonebookEntry;
 use App\Services\Phonebook\PhonebookDirectoryService;
+use App\Services\Phonebook\PhonebookPresenter;
+use App\Services\Phonebook\PhonebookRules;
 use App\Support\Agents\AgentContext;
 use App\Support\Permissions\PermissionCatalogue;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
@@ -65,12 +67,14 @@ class ListPhonebookEntriesTool extends AuditedTool
         ];
     }
 
+    protected function inputRules(Request $request): array
+    {
+        return PhonebookRules::entryFilters();
+    }
+
     protected function run(Request $request, AgentContext $context): Response|ResponseFactory
     {
-        $validated = $request->validate([
-            'category_id' => 'sometimes|string|max:64',
-            'only_active' => 'sometimes|boolean',
-        ]);
+        $validated = $this->validated($request);
 
         $entries = app(PhonebookDirectoryService::class)->entries()
             ->when(
@@ -85,18 +89,7 @@ class ListPhonebookEntriesTool extends AuditedTool
 
         return Response::structured([
             'count' => $entries->count(),
-            'entries' => $entries->map(fn (PhonebookEntry $entry) => [
-                'id' => $entry->id,
-                'category_id' => $entry->category_id,
-                'category_label_ar' => $entry->category?->label_ar,
-                'name_ar' => $entry->name_ar,
-                'name_en' => $entry->name_en,
-                'number' => $entry->number,
-                'is_whatsapp' => (bool) $entry->is_whatsapp,
-                'source_url' => $entry->source_url,
-                'order_column' => (int) $entry->order_column,
-                'is_active' => (bool) $entry->is_active,
-            ])->all(),
+            'entries' => $entries->map(fn (PhonebookEntry $entry) => app(PhonebookPresenter::class)->entry($entry))->all(),
         ]);
     }
 }

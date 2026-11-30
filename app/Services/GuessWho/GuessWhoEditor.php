@@ -2,9 +2,11 @@
 
 namespace App\Services\GuessWho;
 
+use App\Exceptions\ActionNotAllowed;
 use App\Models\GuessWhoCategory;
 use App\Models\GuessWhoCharacter;
 use App\Models\GuessWhoGame;
+use App\Support\Auth\Actor;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\UploadedFile;
@@ -14,24 +16,49 @@ use Illuminate\Support\Str;
 
 /**
  * The Guess Who editor's writes: categories and characters, their images on
- * the media disk, and detaching them from games before they go.
+ * the media disk, and detaching them from games before they go. Whichever
+ * caller makes a write (the dashboard over HTTP or an MCP tool), it checks the
+ * actor's capability through GuessWhoPolicy first.
  */
 class GuessWhoEditor
 {
+    /** A portrait path the app itself writes: under `guesswho/`, no `..`. */
+    public const IMAGE_PATH_PATTERN = '/^guesswho\/(?!.*\.\.)[A-Za-z0-9._-]+(?:\/[A-Za-z0-9._-]+)*$/';
+
+    public function __construct(private readonly GuessWhoPolicy $policy) {}
+
     /**
+     * The categories with their `characters_count`, or only the active ones.
+     *
      * @return Collection<int, GuessWhoCategory>
      */
-    public function categories(): Collection
+    public function categories(bool $onlyActive = false): Collection
     {
-        return GuessWhoCategory::withCount('characters')->orderBy('id')->get();
+        return GuessWhoCategory::withCount('characters')
+            ->when($onlyActive, fn ($q) => $q->where('is_active', true))
+            ->orderBy('id')
+            ->get();
     }
 
     /**
+     * The characters with their category, optionally of one category or only
+     * the active ones.
+     *
      * @return Collection<int, GuessWhoCharacter>
      */
-    public function characters(): Collection
+    public function characters(?int $categoryId = null, bool $onlyActive = false): Collection
     {
-        return GuessWhoCharacter::with('category:id,name_ar')->orderBy('id')->get();
+        return GuessWhoCharacter::with('category:id,name_ar')
+            ->when($categoryId !== null, fn ($q) => $q->where('category_id', $categoryId))
+            ->when($onlyActive, fn ($q) => $q->where('is_active', true))
+            ->orderBy('id')
+            ->get();
+    }
+
+    /** A character by id, or null. */
+    public function findCharacter(int $id): ?GuessWhoCharacter
+    {
+        return GuessWhoCharacter::find($id);
     }
 
     /**
@@ -52,9 +79,13 @@ class GuessWhoEditor
 
     /**
      * @param  array{name_ar: string, name_en: string, slug: string, is_active?: bool}  $attributes
+     *
+     * @throws ActionNotAllowed<403> missing
      */
-    public function createCategory(array $attributes): GuessWhoCategory
+    public function createCategory(Actor $actor, array $attributes): GuessWhoCategory
     {
+        $this->policy->authorize($actor, GuessWhoPolicy::MANAGE);
+
         $category = GuessWhoCategory::create([
             'name_ar' => $attributes['name_ar'],
             'name_en' => $attributes['name_en'],
@@ -67,9 +98,13 @@ class GuessWhoEditor
 
     /**
      * @param  array{name_ar: string, name_en: string, slug: string, is_active?: bool}  $attributes
+     *
+     * @throws ActionNotAllowed<403> missing
      */
-    public function updateCategory(GuessWhoCategory $category, array $attributes): GuessWhoCategory
+    public function updateCategory(Actor $actor, GuessWhoCategory $category, array $attributes): GuessWhoCategory
     {
+        $this->policy->authorize($actor, GuessWhoPolicy::MANAGE);
+
         $category->update([
             'name_ar' => $attributes['name_ar'],
             'name_en' => $attributes['name_en'],
@@ -84,9 +119,13 @@ class GuessWhoEditor
      * Deletes a category, its characters and its games, and detaches the
      * characters from games in other categories; then drops the images no
      * other character uses.
+     *
+     * @throws ActionNotAllowed<403> missing
      */
-    public function deleteCategory(GuessWhoCategory $category): void
+    public function deleteCategory(Actor $actor, GuessWhoCategory $category): void
     {
+        $this->policy->authorize($actor, GuessWhoPolicy::MANAGE);
+
         $characters = $category->characters()->get(['id', 'image_path']);
         $characterIds = $characters->pluck('id')->all();
         $imagePaths = $characters->pluck('image_path')->filter()->unique()->values()->all();
@@ -110,15 +149,22 @@ class GuessWhoEditor
     }
 
     /**
-     * @param  array{category_id: int|string, name_ar: string, name_en: string, attributes?: array<string, string|null>|null, is_active?: bool}  $attributes
+     * A character with its portrait: an uploaded image (the dashboard), or a
+     * stored `image_path` (an agent; empty when none is given).
+     *
+     * @param  array{category_id: int|string, name_ar: string, name_en: string, image_path?: string|null, attributes?: array<string, string|null>|null, is_active?: bool}  $attributes
+     *
+     * @throws ActionNotAllowed<403> missing
      */
-    public function createCharacter(array $attributes, UploadedFile $image): GuessWhoCharacter
+    public function createCharacter(Actor $actor, array $attributes, ?UploadedFile $image): GuessWhoCharacter
     {
+        $this->policy->authorize($actor, GuessWhoPolicy::MANAGE);
+
         $character = GuessWhoCharacter::create([
             'category_id' => $attributes['category_id'],
             'name_ar' => $attributes['name_ar'],
             'name_en' => $attributes['name_en'],
-            'image_path' => $this->storeImage($image),
+            'image_path' => $image !== null ? $this->storeImage($image) : ($attributes['image_path'] ?? ''),
             'attributes' => $attributes['attributes'] ?? null,
             'is_active' => $attributes['is_active'] ?? true,
         ]);
@@ -131,9 +177,13 @@ class GuessWhoEditor
      * old file goes once no other character uses it).
      *
      * @param  array{category_id: int|string, name_ar: string, name_en: string, attributes?: array<string, string|null>|null, is_active?: bool}  $attributes
+     *
+     * @throws ActionNotAllowed<403> missing
      */
-    public function updateCharacter(GuessWhoCharacter $character, array $attributes, ?UploadedFile $image): GuessWhoCharacter
+    public function updateCharacter(Actor $actor, GuessWhoCharacter $character, array $attributes, ?UploadedFile $image): GuessWhoCharacter
     {
+        $this->policy->authorize($actor, GuessWhoPolicy::MANAGE);
+
         $oldImagePath = $character->image_path;
         $imagePath = $image !== null ? $this->storeImage($image) : $oldImagePath;
 
@@ -153,9 +203,32 @@ class GuessWhoEditor
         return $character->fresh();
     }
 
-    /** Deletes a character after detaching it from games, then its unused image. */
-    public function deleteCharacter(GuessWhoCharacter $character): void
+    /**
+     * Changes only the given fields of a character (an agent's partial edit).
+     * A new `image_path` is stored as given; the old file is left in place.
+     *
+     * @param  array<string, mixed>  $changes
+     *
+     * @throws ActionNotAllowed<403> missing
+     */
+    public function changeCharacter(Actor $actor, GuessWhoCharacter $character, array $changes): GuessWhoCharacter
     {
+        $this->policy->authorize($actor, GuessWhoPolicy::MANAGE);
+
+        $character->update($changes);
+
+        return $character;
+    }
+
+    /**
+     * Deletes a character after detaching it from games, then its unused image.
+     *
+     * @throws ActionNotAllowed<403> missing
+     */
+    public function deleteCharacter(Actor $actor, GuessWhoCharacter $character): void
+    {
+        $this->policy->authorize($actor, GuessWhoPolicy::MANAGE);
+
         $imagePath = $character->image_path;
 
         DB::transaction(function () use ($character) {

@@ -3,6 +3,7 @@
 namespace App\Mcp\Tools\Transit;
 
 use App\Services\Transit\TransitAdminService;
+use App\Services\Transit\TransitRules;
 use App\Support\Agents\AgentContext;
 use App\Support\Auth\Actor;
 use App\Support\Permissions\PermissionCatalogue;
@@ -37,19 +38,20 @@ class DeleteTransitRouteTool extends TransitTool
         ];
     }
 
+    protected function inputRules(Request $request): array
+    {
+        return TransitRules::routeRef();
+    }
+
     protected function run(Request $request, AgentContext $context): Response|ResponseFactory
     {
-        $validated = $request->validate([
-            'route_id' => 'required|string|max:191',
-        ]);
+        $validated = $this->validated($request);
 
         $actor = Actor::fromAgent($context);
 
-        return $this->attempt(function () use ($validated, $context, $actor) {
+        return $this->attempt(function () use ($validated, $actor) {
             $service = app(TransitAdminService::class);
             $route = $service->findRoute($validated['route_id']);
-
-            $this->guardCity($context, PermissionCatalogue::TRANSIT_DELETE_ROUTES, $route->city_id);
 
             $stopsRemoved = $service->destroyRoute($actor, $route);
 

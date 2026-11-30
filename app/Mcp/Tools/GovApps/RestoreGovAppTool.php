@@ -3,8 +3,10 @@
 namespace App\Mcp\Tools\GovApps;
 
 use App\Services\GovApps\GovAppPresenter;
+use App\Services\GovApps\GovAppRules;
 use App\Services\GovApps\GovAppService;
 use App\Support\Agents\AgentContext;
+use App\Support\Auth\Actor;
 use App\Support\Permissions\PermissionCatalogue;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
@@ -53,14 +55,17 @@ class RestoreGovAppTool extends GovAppsTool
         ];
     }
 
+    protected function inputRules(Request $request): array
+    {
+        return GovAppRules::app();
+    }
+
     protected function run(Request $request, AgentContext $context): Response|ResponseFactory
     {
-        $validated = $request->validate([
-            'id' => 'required|string|max:128',
-        ]);
+        $validated = $this->validated($request);
 
-        return $this->attempt(function () use ($validated) {
-            $app = app(GovAppService::class)->restore($validated['id']);
+        return $this->attempt(function () use ($validated, $context) {
+            $app = app(GovAppService::class)->restore(Actor::fromAgent($context), $validated['id']);
 
             return Response::structured([
                 'restored' => true,

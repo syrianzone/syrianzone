@@ -4,6 +4,8 @@ namespace App\Mcp\Tools\Compass;
 
 use App\Mcp\Tools\AuditedTool;
 use App\Models\CompassPersona;
+use App\Services\Compass\CompassRoster;
+use App\Services\Compass\CompassRules;
 use App\Support\Agents\AgentContext;
 use App\Support\Permissions\PermissionCatalogue;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
@@ -52,17 +54,16 @@ class ListCompassPersonasTool extends AuditedTool
         ];
     }
 
+    protected function inputRules(Request $request): array
+    {
+        return app(CompassRules::class)->personaFilters();
+    }
+
     protected function run(Request $request, AgentContext $context): Response|ResponseFactory
     {
-        $validated = $request->validate([
-            'only_enabled' => 'sometimes|boolean',
-        ]);
+        $validated = $this->validated($request);
 
-        $personas = CompassPersona::query()
-            ->when(($validated['only_enabled'] ?? false) === true, fn ($q) => $q->where('enabled', true))
-            ->orderBy('sort_order')
-            ->orderBy('id')
-            ->get();
+        $personas = app(CompassRoster::class)->personas(($validated['only_enabled'] ?? false) === true);
 
         return Response::structured([
             'count' => $personas->count(),

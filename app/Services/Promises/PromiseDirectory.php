@@ -4,6 +4,7 @@ namespace App\Services\Promises;
 
 use App\Models\Promise;
 use App\Models\PromiseSector;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 
@@ -41,11 +42,42 @@ class PromiseDirectory
      */
     public function forAdminList(): Collection
     {
+        return $this->adminListQuery()->get();
+    }
+
+    /**
+     * The admin list narrowed for an agent: by review status and verdict
+     * ("all" for either), a title search, and a cap.
+     *
+     * @return Collection<int, Promise>
+     */
+    public function forAdminSearch(string $reviewStatus, string $status, string $search, int $limit): Collection
+    {
+        $query = $this->adminListQuery();
+
+        if ($reviewStatus !== 'all') {
+            $query->where('review_status', $reviewStatus);
+        }
+
+        if ($status !== 'all') {
+            $query->where('status', $status);
+        }
+
+        if ($search !== '') {
+            $like = '%'.str_replace(['\\', '%', '_'], ['\\\\', '\%', '\_'], $search).'%';
+            $query->where('title', 'like', $like);
+        }
+
+        return $query->limit($limit)->get();
+    }
+
+    /** @return Builder<Promise> */
+    private function adminListQuery(): Builder
+    {
         return Promise::query()
             ->with(['speaker', 'submitter'])
             ->withCount(['sources', 'reports as pending_reports_count' => fn ($q) => $q->where('status', 'pending')])
-            ->orderByDesc('updated_at')
-            ->get();
+            ->orderByDesc('updated_at');
     }
 
     /**

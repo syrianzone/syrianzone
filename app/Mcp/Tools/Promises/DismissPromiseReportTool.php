@@ -29,6 +29,8 @@ class DismissPromiseReportTool extends PromisesTool
 {
     protected array $permissions = [PermissionCatalogue::PROMISES_REVIEW];
 
+    protected bool $formMessages = true;
+
     public function schema(JsonSchema $schema): array
     {
         return [
@@ -47,10 +49,14 @@ class DismissPromiseReportTool extends PromisesTool
         return 'Call get-promise-review-queue to find pending reports.';
     }
 
+    protected function inputRules(Request $request): array
+    {
+        return app(PromiseRules::class)->reportReview();
+    }
+
     protected function run(Request $request, AgentContext $context): Response|ResponseFactory
     {
-        $rules = app(PromiseRules::class);
-        $validated = $request->validate(['report_id' => 'required|integer', ...$rules->note()], $rules->messages());
+        $validated = $this->validated($request);
         $actor = Actor::fromAgent($context);
 
         return $this->attempt(function () use ($validated, $actor) {

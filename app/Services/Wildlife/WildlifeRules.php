@@ -261,4 +261,90 @@ final class WildlifeRules
 
         return $errors;
     }
+
+    /**
+     * Naming one species.
+     *
+     * @return array<string, mixed>
+     */
+    public function species(): array
+    {
+        return ['slug' => 'required|string|max:80'];
+    }
+
+    /**
+     * Naming one species and the version the writer read, for a write that is
+     * refused when someone else wrote in between.
+     *
+     * @return array<string, mixed>
+     */
+    public function versioned(): array
+    {
+        return [...$this->species(), 'expected_version' => 'required|integer|min:1'];
+    }
+
+    /**
+     * A new species: the whole record (checked by errors() in the editor) and
+     * optionally the species to place it after.
+     *
+     * @return array<string, mixed>
+     */
+    public function newSpecies(): array
+    {
+        return [
+            'record' => 'required|array',
+            'after_slug' => 'sometimes|nullable|string|max:80',
+        ];
+    }
+
+    /**
+     * A new draft for a species: the whole record, at the version read.
+     *
+     * @return array<string, mixed>
+     */
+    public function draft(): array
+    {
+        return [...$this->versioned(), 'record' => 'required|array'];
+    }
+
+    /**
+     * Moving a species right after another one, or first when none is named.
+     *
+     * @return array<string, mixed>
+     */
+    public function move(): array
+    {
+        return [...$this->versioned(), 'after_slug' => 'sometimes|nullable|string|max:80|different:slug'];
+    }
+
+    /**
+     * Filtering the editors' species list.
+     *
+     * @return array<string, mixed>
+     */
+    public function adminFilters(): array
+    {
+        return [
+            'state' => 'sometimes|in:draft,published,hidden',
+            'has_draft' => 'sometimes|boolean',
+            'group' => 'sometimes|string',
+            'query' => 'sometimes|string|max:100',
+        ];
+    }
+
+    /**
+     * Searching the published guide, or naming one species to read in full.
+     *
+     * @return array<string, mixed>
+     */
+    public function publicFilters(): array
+    {
+        return [
+            'slug' => 'sometimes|nullable|string|max:120',
+            'q' => 'sometimes|nullable|string|max:120',
+            'group' => 'sometimes|nullable|string|max:64',
+            'status' => 'sometimes|nullable|string|max:32',
+            'limit' => 'sometimes|integer|min:1|max:200',
+        ];
+    }
 }

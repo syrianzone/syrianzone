@@ -4,10 +4,11 @@ namespace App\Mcp\Tools\Compass;
 
 use App\Mcp\Tools\AuditedTool;
 use App\Models\CompassFigure;
+use App\Services\Compass\CompassRoster;
+use App\Services\Compass\CompassRules;
 use App\Support\Agents\AgentContext;
 use App\Support\Permissions\PermissionCatalogue;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
-use Illuminate\Validation\Rule;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
 use Laravel\Mcp\ResponseFactory;
@@ -58,19 +59,19 @@ class ListCompassFiguresTool extends AuditedTool
         ];
     }
 
+    protected function inputRules(Request $request): array
+    {
+        return app(CompassRules::class)->figureFilters();
+    }
+
     protected function run(Request $request, AgentContext $context): Response|ResponseFactory
     {
-        $validated = $request->validate([
-            'category' => ['sometimes', Rule::in(CompassFigure::CATEGORIES)],
-            'only_enabled' => 'sometimes|boolean',
-        ]);
+        $validated = $this->validated($request);
 
-        $figures = CompassFigure::query()
-            ->when(isset($validated['category']), fn ($q) => $q->where('category', $validated['category']))
-            ->when(($validated['only_enabled'] ?? false) === true, fn ($q) => $q->where('enabled', true))
-            ->orderBy('sort_order')
-            ->orderBy('id')
-            ->get();
+        $figures = app(CompassRoster::class)->figures(
+            $validated['category'] ?? null,
+            ($validated['only_enabled'] ?? false) === true,
+        );
 
         return Response::structured([
             'count' => $figures->count(),

@@ -4,6 +4,7 @@ namespace App\Mcp\Tools\GovtCvs;
 
 use App\Models\GovtOfficeSlot;
 use App\Services\GovtCvs\GovtCvPresenter;
+use App\Services\GovtCvs\GovtTenureTracker;
 use App\Support\Agents\AgentContext;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
@@ -35,12 +36,7 @@ class ListGovtSlotsTool extends GovtCvsTool
     protected function run(Request $request, AgentContext $context): Response|ResponseFactory
     {
         return $this->attempt(function () {
-            $slots = GovtOfficeSlot::query()
-                ->with(['institution', 'replacedBy', 'tenures.official'])
-                ->withCount('tenures')
-                ->orderBy('title_ar')
-                ->get();
-
+            $slots = app(GovtTenureTracker::class)->slots();
             $presenter = app(GovtCvPresenter::class);
 
             return Response::structured([

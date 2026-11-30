@@ -4,6 +4,7 @@ namespace App\Mcp\Tools\Places;
 
 use App\Services\Places\PlaceModerationService;
 use App\Services\Places\PlacePresenter;
+use App\Services\Places\PlaceRules;
 use App\Support\Agents\AgentContext;
 use App\Support\Permissions\PermissionCatalogue;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
@@ -38,11 +39,14 @@ class GetPlaceTool extends PlacesTool
         ];
     }
 
+    protected function inputRules(Request $request): array
+    {
+        return app(PlaceRules::class)->placeRef();
+    }
+
     protected function run(Request $request, AgentContext $context): Response|ResponseFactory
     {
-        $validated = $request->validate([
-            'place_id' => 'required|integer|min:1',
-        ]);
+        $validated = $this->validated($request);
 
         return $this->attempt(function () use ($validated, $context) {
             $presenter = app(PlacePresenter::class);

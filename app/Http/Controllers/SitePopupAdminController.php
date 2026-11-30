@@ -6,6 +6,7 @@ use App\Http\Controllers\Concerns\AnswersAdminWrites;
 use App\Models\SiteSetting;
 use App\Services\Admin\SiteSettingsRules;
 use App\Services\Admin\SiteSettingsService;
+use App\Support\Auth\Actor;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -29,7 +30,7 @@ class SitePopupAdminController extends Controller
     {
         $validated = $request->validate(SiteSettingsRules::popup());
 
-        $settings->savePopup($validated, $request->user()?->id);
+        $settings->savePopup(Actor::fromRequest($request), $validated);
 
         return $this->done('تم حفظ إعدادات النافذة المنبثقة', SiteSetting::getPopup());
     }

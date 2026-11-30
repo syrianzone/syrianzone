@@ -3,6 +3,7 @@
 namespace App\Mcp\Tools\Places;
 
 use App\Services\Places\PlaceModerationService;
+use App\Services\Places\PlaceRules;
 use App\Support\Agents\AgentContext;
 use App\Support\Auth\Actor;
 use App\Support\Permissions\PermissionCatalogue;
@@ -42,12 +43,19 @@ class RejectPlaceTool extends PlacesTool
         ];
     }
 
+    protected function inputRules(Request $request): array
+    {
+        return app(PlaceRules::class)->placeRejection();
+    }
+
+    protected function messages(): array
+    {
+        return app(PlaceRules::class)->rejectionMessages();
+    }
+
     protected function run(Request $request, AgentContext $context): Response|ResponseFactory
     {
-        $validated = $request->validate([
-            'place_id' => 'required|integer|min:1',
-            'reason' => RejectionReason::rules(),
-        ], RejectionReason::messages());
+        $validated = $this->validated($request);
 
         $actor = Actor::fromAgent($context);
 

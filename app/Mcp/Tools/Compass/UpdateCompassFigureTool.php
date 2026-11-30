@@ -5,12 +5,13 @@ namespace App\Mcp\Tools\Compass;
 use App\Mcp\Tools\AuditedTool;
 use App\Models\CompassFigure;
 use App\Services\Compass\CompassEditor;
+use App\Services\Compass\CompassRoster;
+use App\Services\Compass\CompassRules;
 use App\Support\Agents\AgentContext;
 use App\Support\Auth\Actor;
 use App\Support\Compass\CompassStats;
 use App\Support\Permissions\PermissionCatalogue;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
-use Illuminate\Validation\Rule;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
 use Laravel\Mcp\ResponseFactory;
@@ -66,37 +67,29 @@ class UpdateCompassFigureTool extends AuditedTool
         ];
     }
 
+    protected function inputRules(Request $request): array
+    {
+        return app(CompassRules::class)->agentFigureChanges($request->get('id'));
+    }
+
     protected function run(Request $request, AgentContext $context): Response|ResponseFactory
     {
-        $id = (int) $request->get('id', 0);
-        $figure = $id > 0 ? CompassFigure::find($id) : null;
+        $validated = $this->validated($request);
 
+        $figure = app(CompassRoster::class)->findFigure($validated['id']);
         if ($figure === null) {
-            return Response::error("Compass figure #{$id} was not found. Call list-compass-figures to see valid ids.");
+            return Response::error("Compass figure #{$validated['id']} was not found. Call list-compass-figures to see valid ids.");
         }
 
-        $validated = $request->validate([
-            'id' => ['required', 'integer', 'min:1'],
-            'name' => ['sometimes', 'string', 'max:255', Rule::unique('compass_figures', 'name')->ignore($figure->id)],
-            'category' => ['sometimes', Rule::in(CompassFigure::CATEGORIES)],
-            'align' => ['sometimes', 'nullable', 'string', 'max:64'],
-            'positions' => ['sometimes', 'array'],
-            'positions.*' => ['nullable', 'numeric', 'min:-1', 'max:1'],
-            'image_url' => ['sometimes', 'nullable', 'string', 'url:http,https', 'max:2048'],
-            'image_path' => ['sometimes', 'nullable', 'string', 'max:1024', 'regex:'.CompassEditor::IMAGE_PATH_PATTERN],
-            'enabled' => ['sometimes', 'boolean'],
-            'sort_order' => ['sometimes', 'integer', 'min:0', 'max:100000'],
-        ]);
+        $updates = collect($validated)->except('id')->all();
 
-        $updates = [];
-        foreach (['name', 'category', 'align', 'image_url', 'image_path', 'enabled', 'sort_order'] as $field) {
-            if (array_key_exists($field, $validated)) {
-                $updates[$field] = $validated[$field];
-            }
+        // A null sort order keeps the current one, as the dashboard form does.
+        if (array_key_exists('sort_order', $updates) && $updates['sort_order'] === null) {
+            unset($updates['sort_order']);
         }
 
-        if (array_key_exists('positions', $validated)) {
-            $updates['positions'] = CompassEditor::positions($validated['positions']);
+        if (array_key_exists('positions', $updates)) {
+            $updates['positions'] = CompassEditor::positions($updates['positions']);
         }
 
         if ($updates === []) {

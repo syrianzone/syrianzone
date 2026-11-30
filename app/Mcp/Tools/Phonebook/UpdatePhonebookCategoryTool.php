@@ -4,9 +4,11 @@ namespace App\Mcp\Tools\Phonebook;
 
 use App\Exceptions\Directories\DirectoryActionException;
 use App\Mcp\Tools\AuditedTool;
-use App\Models\PhonebookCategory;
 use App\Services\Phonebook\PhonebookDirectoryService;
+use App\Services\Phonebook\PhonebookPresenter;
+use App\Services\Phonebook\PhonebookRules;
 use App\Support\Agents\AgentContext;
+use App\Support\Auth\Actor;
 use App\Support\Permissions\PermissionCatalogue;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
@@ -53,15 +55,14 @@ class UpdatePhonebookCategoryTool extends AuditedTool
         ];
     }
 
+    protected function inputRules(Request $request): array
+    {
+        return PhonebookRules::categoryChanges();
+    }
+
     protected function run(Request $request, AgentContext $context): Response|ResponseFactory
     {
-        $validated = $request->validate([
-            'id' => 'required|string|max:64',
-            'label_ar' => 'sometimes|string|max:255',
-            'label_en' => 'sometimes|string|max:255',
-            'icon' => 'sometimes|nullable|string|max:64',
-            'is_active' => 'sometimes|boolean',
-        ]);
+        $validated = $this->validated($request);
 
         $id = $validated['id'];
         $attributes = collect($validated)->except('id')->all();
@@ -70,34 +71,15 @@ class UpdatePhonebookCategoryTool extends AuditedTool
             return Response::error('Provide at least one field to update.');
         }
 
-        if (array_key_exists('is_active', $attributes)) {
-            $context->authorize(PermissionCatalogue::PHONEBOOK_TOGGLE);
-        }
-
         try {
-            $category = app(PhonebookDirectoryService::class)->updateCategory($id, $attributes);
+            $category = app(PhonebookDirectoryService::class)->updateCategory(Actor::fromAgent($context), $id, $attributes);
 
             return Response::structured([
                 'updated' => true,
-                'category' => $this->present($category),
+                'category' => app(PhonebookPresenter::class)->category($category),
             ]);
         } catch (DirectoryActionException $e) {
             return Response::error($e->getMessage().' Call list-phonebook-categories to see valid ids.');
         }
-    }
-
-    /**
-     * @return array<string, mixed>
-     */
-    private function present(PhonebookCategory $category): array
-    {
-        return [
-            'id' => $category->id,
-            'label_ar' => $category->label_ar,
-            'label_en' => $category->label_en,
-            'icon' => $category->icon,
-            'order_column' => (int) $category->order_column,
-            'is_active' => (bool) $category->is_active,
-        ];
     }
 }

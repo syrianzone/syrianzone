@@ -2,17 +2,17 @@
 
 namespace App\Mcp\Tools\Public;
 
+use App\Mcp\Tools\PublicTool;
 use App\Services\Promises\PromisePresenter;
+use App\Services\Promises\PromiseRules;
 use App\Support\ArabicSearch;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
-use Illuminate\Validation\ValidationException;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
 use Laravel\Mcp\ResponseFactory;
 use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
 use Laravel\Mcp\Server\Attributes\Title;
-use Laravel\Mcp\Server\Tool;
 use Laravel\Mcp\Server\Tools\Annotations\IsIdempotent;
 use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 
@@ -24,7 +24,7 @@ use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 )]
 #[IsReadOnly]
 #[IsIdempotent]
-class ListPromisesTool extends Tool
+class ListPromisesTool extends PublicTool
 {
     public function schema(JsonSchema $schema): array
     {
@@ -49,19 +49,14 @@ class ListPromisesTool extends Tool
         ];
     }
 
-    public function handle(Request $request): Response|ResponseFactory
+    protected function inputRules(Request $request): array
     {
-        try {
-            $validated = $request->validate([
-                'q' => 'sometimes|nullable|string|max:120',
-                'state' => 'sometimes|nullable|string|max:64',
-                'sector' => 'sometimes|nullable|string|max:64',
-                'governorate' => 'sometimes|nullable|string|max:64',
-                'limit' => 'sometimes|integer|min:1|max:100',
-            ]);
-        } catch (ValidationException $e) {
-            return Response::error(implode(' ', collect($e->errors())->flatten()->all()));
-        }
+        return app(PromiseRules::class)->publicSearch();
+    }
+
+    protected function run(Request $request): Response|ResponseFactory
+    {
+        $validated = $this->validated($request);
 
         $index = app(PromisePresenter::class)->index();
         $promises = is_array($index['promises'] ?? null) ? $index['promises'] : [];

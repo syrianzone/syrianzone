@@ -19,7 +19,8 @@ use App\Models\User;
 use App\Services\Directories\SquareWebpImageService;
 use App\Services\GovApps\GovAppService;
 use App\Services\SyOfficial\SyOfficialDirectoryService;
-use Illuminate\Support\Facades\Http;
+use App\Support\Auth\Actor;
+use App\Support\Security\SafeRemoteImageFetcher;
 
 /*
 |--------------------------------------------------------------------------
@@ -198,7 +199,7 @@ it('catches a mixed-category entity reorder before it scrambles the order', func
 it('requires both delete and edit to restore a soft-deleted app', function () {
     $app = GovApp::factory()->create();
     agentToken($this->user, ['govapps.delete']);
-    app(GovAppService::class)->delete($app->id);
+    app(GovAppService::class)->delete(Actor::system(), $app->id);
 
     // Delete alone is not enough to put content back in public view.
     $refused = callTool(RestoreGovAppTool::class, ['id' => $app->id]);
@@ -214,7 +215,7 @@ it('requires both delete and edit to restore a soft-deleted app', function () {
 it('restores to the visibility the app had before deletion', function () {
     $app = GovApp::factory()->inactive()->create();
     $service = app(GovAppService::class);
-    $service->delete($app->id);
+    $service->delete(Actor::system(), $app->id);
 
     agentToken($this->user, ['govapps.delete', 'govapps.edit']);
     $payload = toolPayload(callTool(RestoreGovAppTool::class, ['id' => $app->id]));
@@ -225,7 +226,7 @@ it('restores to the visibility the app had before deletion', function () {
 
 it('tells the agent a deleted app id stays taken', function () {
     $app = GovApp::factory()->create(['id' => 'services']);
-    app(GovAppService::class)->delete($app->id);
+    app(GovAppService::class)->delete(Actor::system(), $app->id);
 
     agentToken($this->user, ['govapps.create']);
     $response = callTool(CreateGovAppTool::class, [
@@ -268,12 +269,12 @@ it('refuses a list-shaped links argument from create-gov-app and keeps keyed lin
 });
 
 it('downloads and stores icon_url on R2 when creating a gov app via MCP', function () {
-    $fetcher = Mockery::mock(\App\Support\Security\SafeRemoteImageFetcher::class);
+    $fetcher = Mockery::mock(SafeRemoteImageFetcher::class);
     $fetcher->shouldReceive('fetch')
         ->once()
         ->with('https://example.test/icon.png')
         ->andReturn('fake-png-bytes');
-    app()->instance(\App\Support\Security\SafeRemoteImageFetcher::class, $fetcher);
+    app()->instance(SafeRemoteImageFetcher::class, $fetcher);
 
     $mock = Mockery::mock(SquareWebpImageService::class);
     $mock->shouldReceive('storeSquareWebpFromBytes')
@@ -297,12 +298,12 @@ it('downloads and stores icon_url on R2 when creating a gov app via MCP', functi
 it('downloads and stores image_url on R2 when creating a SyOfficial entity via MCP', function () {
     $category = OfficialCategory::factory()->create(['id' => 'ministries']);
 
-    $fetcher = Mockery::mock(\App\Support\Security\SafeRemoteImageFetcher::class);
+    $fetcher = Mockery::mock(SafeRemoteImageFetcher::class);
     $fetcher->shouldReceive('fetch')
         ->once()
         ->with('https://example.test/logo.png')
         ->andReturn('fake-logo-bytes');
-    app()->instance(\App\Support\Security\SafeRemoteImageFetcher::class, $fetcher);
+    app()->instance(SafeRemoteImageFetcher::class, $fetcher);
 
     $mock = Mockery::mock(SquareWebpImageService::class);
     $mock->shouldReceive('storeSquareWebpFromBytes')

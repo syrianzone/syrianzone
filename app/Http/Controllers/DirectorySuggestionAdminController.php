@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Services\Directories\DirectorySuggestionRules;
 use App\Services\Directories\DirectorySuggestionService;
+use App\Support\Auth\Actor;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -30,7 +31,7 @@ class DirectorySuggestionAdminController extends Controller
         $validated = $request->validate(DirectorySuggestionRules::review());
 
         $suggestion = $this->service->review(
-            $request->user(),
+            Actor::fromRequest($request),
             $module,
             $id,
             'accepted',
@@ -49,7 +50,7 @@ class DirectorySuggestionAdminController extends Controller
         $validated = $request->validate(DirectorySuggestionRules::review());
 
         $suggestion = $this->service->review(
-            $request->user(),
+            Actor::fromRequest($request),
             $module,
             $id,
             'dismissed',

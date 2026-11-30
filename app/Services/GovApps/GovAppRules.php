@@ -2,12 +2,20 @@
 
 namespace App\Services\GovApps;
 
+use App\Support\Validation\PartialRules;
+
 /**
  * Validation rules for the government apps admin: creating, editing and
  * reordering apps.
  */
 final class GovAppRules
 {
+    /**
+     * An agent's icon: a remote http(s) URL the service downloads and
+     * converts, in place of the dashboard's uploaded file.
+     */
+    private const ICON_URL = 'sometimes|nullable|url|max:2048';
+
     /**
      * A new app, with its caller-chosen id.
      *
@@ -90,5 +98,69 @@ final class GovAppRules
             'orders.*.id' => 'required|exists:gov_apps,id',
             'orders.*.order_column' => 'required|integer',
         ];
+    }
+
+    /**
+     * An agent's new app: the dashboard's fields with an icon URL in place of
+     * the upload. The id's uniqueness is left to the service, which knows a
+     * soft-deleted app still holds its id and says so.
+     *
+     * @return array<string, mixed>
+     */
+    public static function newApp(): array
+    {
+        $rules = array_map(
+            fn ($rule) => is_string($rule)
+                ? implode('|', array_filter(explode('|', $rule), fn (string $r) => ! str_starts_with($r, 'unique:')))
+                : $rule,
+            self::store(),
+        );
+        unset($rules['icon_file']);
+
+        return [...$rules, 'icon_url' => self::ICON_URL];
+    }
+
+    /**
+     * An agent's edit of an app: its id, and only the fields to change.
+     * Visibility is toggle-gov-app's, not this edit's.
+     *
+     * @return array<string, mixed>
+     */
+    public static function changes(): array
+    {
+        $rules = self::update();
+        unset($rules['icon_file'], $rules['is_active']);
+
+        return ['id' => 'required|string|max:128', ...PartialRules::of($rules), 'icon_url' => self::ICON_URL];
+    }
+
+    /**
+     * Naming one app.
+     *
+     * @return array<string, mixed>
+     */
+    public static function app(): array
+    {
+        return ['id' => 'required|string|max:128'];
+    }
+
+    /**
+     * Showing or hiding one app.
+     *
+     * @return array<string, mixed>
+     */
+    public static function visibility(): array
+    {
+        return ['id' => 'required|string|max:128', 'is_active' => 'required|boolean'];
+    }
+
+    /**
+     * Filtering the app list.
+     *
+     * @return array<string, mixed>
+     */
+    public static function filters(): array
+    {
+        return ['only_active' => 'sometimes|boolean'];
     }
 }

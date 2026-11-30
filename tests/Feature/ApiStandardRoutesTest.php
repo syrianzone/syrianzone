@@ -168,3 +168,12 @@ test('canonical /api/v1/user/settings and /api/v1/account routes work for authen
 
     expect($user->fresh()->name)->toBe('Updated Name');
 });
+
+test('the account and settings writes answer one verb each', function () {
+    $user = User::factory()->create();
+
+    // PATCH is the only write verb for both; the PUT and POST copies are gone.
+    $this->actingAs($user)->putJson('/api/v1/account', ['name' => 'x'])->assertStatus(405);
+    $this->actingAs($user)->putJson('/api/v1/user/settings', ['settings' => []])->assertStatus(405);
+    $this->actingAs($user)->postJson('/api/v1/user/settings', ['settings' => []])->assertStatus(405);
+});

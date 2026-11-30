@@ -2,8 +2,12 @@
 
 namespace App\Mcp\Tools\Wildlife;
 
+use App\Services\Wildlife\WildlifeDirectory;
 use App\Services\Wildlife\WildlifeEditor;
+use App\Services\Wildlife\WildlifePresenter;
+use App\Services\Wildlife\WildlifeRules;
 use App\Support\Agents\AgentContext;
+use App\Support\Auth\Actor;
 use App\Support\Permissions\PermissionCatalogue;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
@@ -35,23 +39,25 @@ class PublishWildlifeSpeciesTool extends WildlifeTool
         ];
     }
 
+    protected function inputRules(Request $request): array
+    {
+        return app(WildlifeRules::class)->versioned();
+    }
+
     protected function run(Request $request, AgentContext $context): Response|ResponseFactory
     {
-        $validated = $request->validate([
-            'slug' => 'required|string|max:80',
-            'expected_version' => 'required|integer|min:1',
-        ]);
+        $validated = $this->validated($request);
 
         return $this->attempt(function () use ($validated, $context) {
-            $editor = $this->findSpecies($validated['slug'])->draft_updated_by;
-            $species = app(WildlifeEditor::class)->publish($validated['slug'], (int) $validated['expected_version'], $context->user);
+            $editor = app(WildlifeDirectory::class)->speciesOrFail($validated['slug'])->draft_updated_by;
+            $species = app(WildlifeEditor::class)->publish(Actor::fromAgent($context), $validated['slug'], (int) $validated['expected_version']);
 
             return Response::structured([
                 'published' => true,
                 'url' => url('/wild/'.$species->slug),
                 // The guide asks for a second reviewer; say so when it was not one.
                 'reviewed_by_draft_author' => $editor !== null && $editor === $context->user?->id,
-                'species' => $this->detail($species),
+                'species' => app(WildlifePresenter::class)->detail($species),
             ]);
         });
     }

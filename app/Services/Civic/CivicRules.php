@@ -10,6 +10,14 @@ use Illuminate\Validation\Rule;
  */
 final class CivicRules
 {
+    public const CROSSING_TYPES = ['crossing', 'port'];
+
+    public const CROSSING_STATUSES = ['open', 'closed', 'opening_soon', 'unknown'];
+
+    public const MEMBER_GENDERS = ['M', 'F', 'm', 'f'];
+
+    public const MEMBER_STATUSES = ['active', 'resigned', 'dead', 'inactive'];
+
     /**
      * Creating a crossing, or editing crossing `$id` (every field optional, its
      * own slug allowed).
@@ -32,8 +40,8 @@ final class CivicRules
             'name_en' => ['nullable', 'string', 'max:255'],
             'country' => ['nullable', 'string', 'max:128'],
             'governorate' => ['nullable', 'string', 'max:128'],
-            'type' => ['sometimes', 'string', Rule::in(['crossing', 'port'])],
-            'status' => ['sometimes', 'string', Rule::in(['open', 'closed', 'opening_soon', 'unknown'])],
+            'type' => ['sometimes', 'string', Rule::in(self::CROSSING_TYPES)],
+            'status' => ['sometimes', 'string', Rule::in(self::CROSSING_STATUSES)],
             'hours_ar' => ['nullable', 'string', 'max:500'],
             'notes_ar' => ['nullable', 'string', 'max:5000'],
             'phone' => ['nullable', 'string', 'max:64'],
@@ -60,12 +68,12 @@ final class CivicRules
             'governorate_ar' => ['nullable', 'string', 'max:128'],
             'district' => ['nullable', 'string', 'max:128'],
             'town' => ['nullable', 'string', 'max:128'],
-            'gender' => ['nullable', 'string', Rule::in(['M', 'F', 'm', 'f'])],
+            'gender' => ['nullable', 'string', Rule::in(self::MEMBER_GENDERS)],
             'birth_year' => ['nullable', 'integer', 'between:1900,2025'],
             'age' => ['nullable', 'integer', 'between:18,120'],
             'selection_method' => ['nullable', 'string', 'max:128'],
             'category' => ['nullable', 'string', 'max:128'],
-            'status' => ['sometimes', 'string', Rule::in(['active', 'resigned', 'dead', 'inactive'])],
+            'status' => ['sometimes', 'string', Rule::in(self::MEMBER_STATUSES)],
             'member_number' => [
                 'nullable',
                 'string',
@@ -106,5 +114,114 @@ final class CivicRules
             'is_active' => ['sometimes', 'boolean'],
             'sort_order' => ['sometimes', 'integer', 'min:0'],
         ];
+    }
+
+    /**
+     * Naming one crossing, site or member by its numeric id.
+     *
+     * @return array<string, mixed>
+     */
+    public static function recordId(): array
+    {
+        return ['id' => 'required|integer|min:1'];
+    }
+
+    /**
+     * An agent's edit of crossing `$id`: the id, and only the fields to change.
+     *
+     * @return array<string, mixed>
+     */
+    public static function crossingChanges(mixed $id): array
+    {
+        return [...self::recordId(), ...self::crossing(self::numericId($id), isUpdate: true)];
+    }
+
+    /**
+     * Filtering the admin crossing list.
+     *
+     * @return array<string, mixed>
+     */
+    public static function crossingFilters(): array
+    {
+        return [
+            'type' => ['sometimes', 'nullable', 'string', Rule::in(self::CROSSING_TYPES)],
+            'status' => ['sometimes', 'nullable', 'string', Rule::in(self::CROSSING_STATUSES)],
+            'is_active' => ['sometimes', 'boolean'],
+            'q' => ['sometimes', 'nullable', 'string', 'max:120'],
+        ];
+    }
+
+    /**
+     * Searching the public crossing dataset.
+     *
+     * @return array<string, mixed>
+     */
+    public static function publicCrossingFilters(): array
+    {
+        return [
+            'q' => 'sometimes|nullable|string|max:120',
+            'country' => 'sometimes|nullable|string|max:64',
+            'direction' => 'sometimes|nullable|string|max:32',
+        ];
+    }
+
+    /**
+     * An agent's edit of member `$id`: the id, and only the fields to change.
+     *
+     * @return array<string, mixed>
+     */
+    public static function houseMemberChanges(mixed $id): array
+    {
+        return [...self::recordId(), ...self::houseMember(self::numericId($id), isUpdate: true)];
+    }
+
+    /**
+     * Filtering the admin member list.
+     *
+     * @return array<string, mixed>
+     */
+    public static function houseMemberFilters(): array
+    {
+        return [
+            'governorate' => ['sometimes', 'nullable', 'string', 'max:128'],
+            'status' => ['sometimes', 'nullable', 'string', Rule::in(self::MEMBER_STATUSES)],
+            'gender' => ['sometimes', 'nullable', 'string', Rule::in(self::MEMBER_GENDERS)],
+            'q' => ['sometimes', 'nullable', 'string', 'max:120'],
+        ];
+    }
+
+    /**
+     * An agent's edit of site `$id`: the id, and only the fields to change.
+     *
+     * @return array<string, mixed>
+     */
+    public static function siteChanges(mixed $id): array
+    {
+        return [...self::recordId(), ...self::site(self::numericId($id), isUpdate: true)];
+    }
+
+    /**
+     * Filtering the admin site list.
+     *
+     * @return array<string, mixed>
+     */
+    public static function siteFilters(): array
+    {
+        return [
+            'category' => ['sometimes', 'nullable', 'string', 'max:128'],
+            'is_active' => ['sometimes', 'boolean'],
+            'q' => ['sometimes', 'nullable', 'string', 'max:120'],
+        ];
+    }
+
+    /**
+     * The id a uniqueness rule may ignore: only a real integer id, so a
+     * malformed one fails its own rule instead of reaching the query.
+     */
+    private static function numericId(mixed $id): ?int
+    {
+        $int = filter_var($id, FILTER_VALIDATE_INT);
+
+        return $int === false ? null : $int;
     }
 }

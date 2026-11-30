@@ -3,9 +3,11 @@
 namespace App\Mcp\Tools\House;
 
 use App\Models\HouseMember2026;
+use App\Services\Civic\CivicDirectory;
+use App\Services\Civic\CivicPresenter;
+use App\Services\Civic\CivicRules;
 use App\Support\Agents\AgentContext;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
-use Illuminate\Validation\Rule;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
 use Laravel\Mcp\ResponseFactory;
@@ -53,45 +55,28 @@ class ListHouseMembersAdminTool extends HouseTool
         ];
     }
 
+    protected function inputRules(Request $request): array
+    {
+        return CivicRules::houseMemberFilters();
+    }
+
     protected function run(Request $request, AgentContext $context): Response|ResponseFactory
     {
-        $validated = $request->validate([
-            'governorate' => ['sometimes', 'nullable', 'string', 'max:128'],
-            'status' => ['sometimes', 'nullable', 'string', Rule::in(['active', 'resigned', 'dead', 'inactive'])],
-            'gender' => ['sometimes', 'nullable', 'string', Rule::in(['M', 'F', 'm', 'f'])],
-            'q' => ['sometimes', 'nullable', 'string', 'max:120'],
-        ]);
+        $validated = $this->validated($request);
+        $q = trim((string) ($validated['q'] ?? ''));
 
-        $query = HouseMember2026::query()
-            ->orderBy('governorate_ar')
-            ->orderBy('name_ar');
+        $members = app(CivicDirectory::class)->searchHouseMembers(
+            governorate: ($validated['governorate'] ?? null) ?: null,
+            status: ($validated['status'] ?? null) ?: null,
+            gender: ($validated['gender'] ?? null) ?: null,
+            q: $q !== '' ? $q : null,
+        );
 
-        if (! empty($validated['governorate'])) {
-            $query->where('governorate_ar', $validated['governorate']);
-        }
-        if (! empty($validated['status'])) {
-            $query->where('status', $validated['status']);
-        }
-        if (! empty($validated['gender'])) {
-            $query->where('gender', strtoupper((string) $validated['gender']));
-        }
-        if (! empty($validated['q']) && trim((string) $validated['q']) !== '') {
-            $q = '%'.trim((string) $validated['q']).'%';
-            $query->where(function ($sub) use ($q) {
-                $sub->where('name_ar', 'like', $q)
-                    ->orWhere('governorate_ar', 'like', $q)
-                    ->orWhere('district', 'like', $q)
-                    ->orWhere('town', 'like', $q)
-                    ->orWhere('member_number', 'like', $q)
-                    ->orWhere('management_position', 'like', $q);
-            });
-        }
-
-        $members = $query->get();
+        $presenter = app(CivicPresenter::class);
 
         return Response::structured([
             'count' => $members->count(),
-            'members' => $members->map(fn (HouseMember2026 $member) => $this->present($member))->values()->all(),
+            'members' => $members->map(fn (HouseMember2026 $member) => $presenter->houseMember($member))->values()->all(),
         ]);
     }
 }

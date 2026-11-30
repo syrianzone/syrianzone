@@ -108,6 +108,26 @@ class PromiseSectorService
     }
 
     /**
+     * What is wrong with a proposed order, by kind: ids that name no sector,
+     * ids given twice, and sectors left out. A partial list would leave the
+     * sectors it skips colliding with the positions it assigns, so an order
+     * must name every sector exactly once. Empty when the order is complete.
+     *
+     * @param  array<int, string>  $ids
+     * @return array<string, list<string>>
+     */
+    public function orderProblems(array $ids): array
+    {
+        $known = $this->ids();
+
+        return array_filter([
+            'Unknown' => array_values(array_diff($ids, $known)),
+            'Repeated' => array_values(array_unique(array_diff_assoc($ids, array_unique($ids)))),
+            'Missing' => array_values(array_diff($known, $ids)),
+        ]);
+    }
+
+    /**
      * Number the given sectors in this order, from zero.
      *
      * @param  array<int, string>  $ids

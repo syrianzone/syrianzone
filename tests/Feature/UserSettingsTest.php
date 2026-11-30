@@ -3,13 +3,13 @@
 use App\Models\User;
 
 test('guests cannot write user settings', function () {
-  $this->postJson('/api/v1/user/settings', ['settings' => ['governorate' => 'aleppo']])->assertUnauthorized();
+  $this->patchJson('/api/v1/user/settings', ['settings' => ['governorate' => 'aleppo']])->assertUnauthorized();
 });
 
 test('user settings accept the sync keys', function () {
   $user = User::factory()->create();
 
-  $this->actingAs($user)->postJson('/api/v1/user/settings', ['settings' => [
+  $this->actingAs($user)->patchJson('/api/v1/user/settings', ['settings' => [
     'governorate' => 'aleppo',
     'eventsGovernorate' => 'homs',
     'muslimCity' => 'homs',
@@ -28,7 +28,7 @@ test('user settings accept the sync keys', function () {
 test('user settings merge instead of replacing', function () {
   $user = User::factory()->create(['role' => 'user', 'settings' => ['theme' => 'dark']]);
 
-  $this->actingAs($user)->postJson('/api/v1/user/settings', ['settings' => ['governorate' => 'hama']])->assertOk();
+  $this->actingAs($user)->patchJson('/api/v1/user/settings', ['settings' => ['governorate' => 'hama']])->assertOk();
 
   expect($user->fresh()->settings)->toMatchArray(['theme' => 'dark', 'governorate' => 'hama']);
 });
@@ -68,7 +68,7 @@ test('every key of the AccountSettingsPatch contract is persisted', function () 
   $user = User::factory()->create();
 
   $response = $this->actingAs($user)
-    ->postJson('/api/v1/user/settings', ['settings' => $patch])
+    ->patchJson('/api/v1/user/settings', ['settings' => $patch])
     ->assertOk();
 
   $stored = $user->fresh()->settings;
@@ -85,7 +85,7 @@ test('the six vestigial preference keys are no longer part of the contract', fun
   // language belonged to the home clock and site-search widgets, both removed.
   $user = User::factory()->create();
 
-  $response = $this->actingAs($user)->postJson('/api/v1/user/settings', ['settings' => [
+  $response = $this->actingAs($user)->patchJson('/api/v1/user/settings', ['settings' => [
     'clockFormat' => '24',
     'showClock' => true,
     'searchEngine' => 'google',
@@ -105,7 +105,7 @@ test('a bearer token is enough on the legacy session-or-token mount', function (
   $token = $user->createToken('mobile', ['mobile'])->plainTextToken;
 
   $this->withHeader('Authorization', 'Bearer '.$token)
-    ->postJson('/api/v1/user/settings', ['settings' => ['governorate' => 'hama']])
+    ->patchJson('/api/v1/user/settings', ['settings' => ['governorate' => 'hama']])
     ->assertOk()
     ->assertJsonPath('settings.governorate', 'hama');
 });
@@ -114,13 +114,13 @@ test('user settings reject oversized or invalid sync payloads', function () {
   $user = User::factory()->create();
 
   // unknown method + out-of-range page
-  $this->actingAs($user)->postJson('/api/v1/user/settings', ['settings' => ['muslimMethod' => 6]])->assertStatus(422);
-  $this->actingAs($user)->postJson('/api/v1/user/settings', ['settings' => ['quranLastPage' => 605]])->assertStatus(422);
+  $this->actingAs($user)->patchJson('/api/v1/user/settings', ['settings' => ['muslimMethod' => 6]])->assertStatus(422);
+  $this->actingAs($user)->patchJson('/api/v1/user/settings', ['settings' => ['quranLastPage' => 605]])->assertStatus(422);
 
   // prayer log capped at 31 days
   $log = [];
   for ($i = 0; $i < 32; $i++) {
     $log[sprintf('2026-08-%02d', $i + 1)] = ['Fajr' => true];
   }
-  $this->actingAs($user)->postJson('/api/v1/user/settings', ['settings' => ['prayerLog' => $log]])->assertStatus(422);
+  $this->actingAs($user)->patchJson('/api/v1/user/settings', ['settings' => ['prayerLog' => $log]])->assertStatus(422);
 });

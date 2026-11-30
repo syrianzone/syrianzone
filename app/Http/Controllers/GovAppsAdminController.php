@@ -7,6 +7,7 @@ use App\Services\Directories\DirectorySuggestionService;
 use App\Services\GovApps\GovAppPresenter;
 use App\Services\GovApps\GovAppRules;
 use App\Services\GovApps\GovAppService;
+use App\Support\Auth\Actor;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -37,6 +38,7 @@ class GovAppsAdminController extends Controller
         $validated = $request->validate(GovAppRules::store());
 
         $app = $this->apps->create(
+            Actor::fromRequest($request),
             $validated,
             $validated['links'] ?? [],
             $request->file('icon_file'),
@@ -52,6 +54,7 @@ class GovAppsAdminController extends Controller
         $validated = $request->validate(GovAppRules::update());
 
         $app = $this->apps->update(
+            Actor::fromRequest($request),
             $id,
             $validated,
             // null means "leave the existing links alone". The dashboard
@@ -66,7 +69,7 @@ class GovAppsAdminController extends Controller
 
     public function destroy(Request $request, string $id): JsonResponse
     {
-        $this->apps->delete($id);
+        $this->apps->delete(Actor::fromRequest($request), $id);
 
         return $this->done('تم حذف التطبيق بنجاح');
     }
@@ -75,7 +78,7 @@ class GovAppsAdminController extends Controller
     {
         $validated = $request->validate(GovAppRules::reorder());
 
-        $this->apps->reorder($validated['orders']);
+        $this->apps->reorder(Actor::fromRequest($request), $validated['orders']);
 
         return $this->done('تم إعادة الترتيب بنجاح');
     }

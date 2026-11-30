@@ -2,8 +2,8 @@
 
 namespace App\Services\GovtCvs;
 
-use App\Models\GovtOfficeSlot;
 use App\Models\GovtOfficial;
+use Illuminate\Support\Arr;
 use Illuminate\Validation\Rule;
 
 /**
@@ -14,21 +14,39 @@ use Illuminate\Validation\Rule;
  */
 final class GovtCvRules
 {
+    /**
+     * The primary key of the official `$id` names, resolved the way the
+     * editor finds it (the UUID, else the slug), so a slug that happens to
+     * look like a UUID still names its own row. Null when nothing matches.
+     */
+    private function resolveOfficialId(?string $id): ?string
+    {
+        if ($id === null || $id === '') {
+            return null;
+        }
+
+        return GovtOfficial::query()->whereKey($id)->value('id')
+            ?? GovtOfficial::query()->where('slug', $id)->value('id');
+    }
+
     public const LINK_PATTERN = '#^(https?://|/storage/|/images/|images/)#i';
 
     /**
-     * Validation rules for creating or updating a `GovtOfficial`.
+     * Validation rules for creating or updating a `GovtOfficial`. `$id` is the
+     * edited official's UUID or slug, whose own values the unique checks skip.
      *
      * @return array<string, mixed>
      */
-    public function official(?GovtOfficial $official = null, bool $partial = false): array
+    public function official(?string $id = null, bool $partial = false): array
     {
         $req = $partial ? 'sometimes' : 'required';
+        $self = $this->resolveOfficialId($id);
+        $unique = fn (string $column) => Rule::unique('govt_officials', $column)->ignore($self, 'id');
 
         return [
             'slug' => [
                 'nullable', 'string', 'max:160', 'regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/',
-                Rule::unique('govt_officials', 'slug')->ignore($official?->id),
+                $unique('slug'),
             ],
             'full_name_ar' => [$req, 'string', 'max:255'],
             'display_name_ar' => ['nullable', 'string', 'max:255'],
@@ -48,19 +66,19 @@ final class GovtCvRules
             'last_seen_in_office_at' => ['nullable', 'date_format:Y-m-d'],
             'candidate_id' => [
                 'nullable', 'string', 'exists:candidates,id',
-                Rule::unique('govt_officials', 'candidate_id')->ignore($official?->id),
+                $unique('candidate_id'),
             ],
             'promise_speaker_id' => [
                 'nullable', 'string', 'exists:promise_speakers,id',
-                Rule::unique('govt_officials', 'promise_speaker_id')->ignore($official?->id),
+                $unique('promise_speaker_id'),
             ],
             'official_entity_id' => [
                 'nullable', 'string', 'max:255', 'exists:official_entities,id',
-                Rule::unique('govt_officials', 'official_entity_id')->ignore($official?->id),
+                $unique('official_entity_id'),
             ],
             'house_member_id' => [
                 'nullable', 'integer', 'exists:house_members_2026,id',
-                Rule::unique('govt_officials', 'house_member_id')->ignore($official?->id),
+                $unique('house_member_id'),
             ],
             'publish_status' => ['nullable', Rule::in(GovtCvVocabulary::publishStatuses())],
             'verification_level' => ['nullable', Rule::in(GovtCvVocabulary::verificationLevels())],
@@ -165,18 +183,19 @@ final class GovtCvRules
     }
 
     /**
-     * Validation rules for creating or updating a `GovtOfficeSlot`.
+     * Validation rules for creating or updating a `GovtOfficeSlot`. `$id` is
+     * the edited slot's UUID.
      *
      * @return array<string, mixed>
      */
-    public function officeSlot(?GovtOfficeSlot $slot = null, bool $partial = false): array
+    public function officeSlot(?string $id = null, bool $partial = false): array
     {
         $req = $partial ? 'sometimes' : 'required';
 
         return [
             'slug' => [
                 'nullable', 'string', 'max:160', 'regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/',
-                Rule::unique('govt_office_slots', 'slug')->ignore($slot?->id),
+                Rule::unique('govt_office_slots', 'slug')->ignore($id),
             ],
             'title_ar' => [$req, 'string', 'max:255'],
             'institution_id' => ['nullable', 'string', 'max:255', 'exists:official_entities,id'],
@@ -189,7 +208,7 @@ final class GovtCvRules
             'lineage_note_ar' => ['nullable', 'string', 'max:5000'],
             'replaced_by_slot_id' => [
                 'nullable', 'string', 'exists:govt_office_slots,id',
-                Rule::notIn(array_filter([$slot?->id])),
+                Rule::notIn(array_filter([$id])),
             ],
         ];
     }
@@ -204,6 +223,198 @@ final class GovtCvRules
         return [
             'image' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:8192'],
         ];
+    }
+
+    /**
+     * An agent's new official: the official fields without `version`, which
+     * only an edit uses.
+     *
+     * @return array<string, mixed>
+     */
+    public function newOfficial(): array
+    {
+        return Arr::except($this->official(), 'version');
+    }
+
+    /**
+     * Naming one official by UUID or slug.
+     *
+     * @return array<string, mixed>
+     */
+    public function officialKey(): array
+    {
+        return ['id' => ['required', 'string']];
+    }
+
+    /**
+     * Reading one official: its UUID or its slug.
+     *
+     * @return array<string, mixed>
+     */
+    public function officialLookup(): array
+    {
+        return [
+            'id' => ['required_without:slug', 'nullable', 'string'],
+            'slug' => ['required_without:id', 'nullable', 'string'],
+        ];
+    }
+
+    /**
+     * Filtering and paging the admin list of officials.
+     *
+     * @return array<string, mixed>
+     */
+    public function officialFilters(): array
+    {
+        return [
+            'q' => ['sometimes', 'nullable', 'string', 'max:100'],
+            'publish_status' => ['sometimes', 'nullable', Rule::in(GovtCvVocabulary::publishStatuses())],
+            'office_status' => ['sometimes', 'nullable', Rule::in(GovtCvVocabulary::officeStatuses())],
+            'tier' => ['sometimes', 'nullable', Rule::in(GovtCvVocabulary::tiers())],
+            'institution_id' => ['sometimes', 'nullable', 'string', 'max:255'],
+            'cv_completeness' => ['sometimes', 'nullable', Rule::in(GovtCvVocabulary::cvCompleteness())],
+            'per_page' => ['sometimes', 'integer', 'between:1,200'],
+            'page' => ['sometimes', 'integer', 'min:1'],
+        ];
+    }
+
+    /**
+     * An agent's edit of an official: its UUID or slug, the version it read,
+     * and only the fields to change. `$id` is the official being edited.
+     *
+     * @return array<string, mixed>
+     */
+    public function officialChanges(?string $id = null): array
+    {
+        return [
+            ...$this->official($id, partial: true),
+            'id' => ['required', 'string'],
+            'version' => ['required', 'integer', 'min:1'],
+        ];
+    }
+
+    /**
+     * A new tenure on the official named by UUID or slug.
+     *
+     * @return array<string, mixed>
+     */
+    public function officialTenure(): array
+    {
+        return ['official_id' => ['required', 'string'], ...$this->tenure()];
+    }
+
+    /**
+     * An agent's edit of a tenure: its UUID, optionally the official it must
+     * belong to, and only the fields to change.
+     *
+     * @return array<string, mixed>
+     */
+    public function tenureChanges(): array
+    {
+        return [...$this->tenureKey(), ...$this->tenure(partial: true)];
+    }
+
+    /**
+     * Naming one tenure, optionally with the official it must belong to.
+     *
+     * @return array<string, mixed>
+     */
+    public function tenureKey(): array
+    {
+        return ['tenure_id' => ['required', 'string'], 'official_id' => ['nullable', 'string']];
+    }
+
+    /**
+     * Creating or editing a CV entry. Without `entry_id` it is a new entry on
+     * `official_id` and the fields a new entry needs are required; with it,
+     * only the fields to change are sent.
+     *
+     * @return array<string, mixed>
+     */
+    public function cvEntryUpsert(): array
+    {
+        return self::requiredWithout([
+            'official_id' => ['required', 'nullable', 'string'],
+            'entry_id' => ['nullable', 'string'],
+            ...$this->cvEntry(),
+        ], 'entry_id');
+    }
+
+    /**
+     * Naming one CV entry, optionally with the official it must belong to.
+     *
+     * @return array<string, mixed>
+     */
+    public function cvEntryKey(): array
+    {
+        return ['entry_id' => ['required', 'string'], 'official_id' => ['nullable', 'string']];
+    }
+
+    /**
+     * A new evidence link on the official named by UUID or slug.
+     *
+     * @return array<string, mixed>
+     */
+    public function officialEvidenceLink(): array
+    {
+        return ['official_id' => ['required', 'string'], ...$this->evidenceLink()];
+    }
+
+    /**
+     * An agent's edit of an evidence link: its UUID, optionally the official
+     * it must belong to, and only the fields to change.
+     *
+     * @return array<string, mixed>
+     */
+    public function evidenceLinkChanges(): array
+    {
+        return [...$this->evidenceLinkKey(), ...$this->evidenceLink(partial: true)];
+    }
+
+    /**
+     * Naming one evidence link, optionally with the official it must belong to.
+     *
+     * @return array<string, mixed>
+     */
+    public function evidenceLinkKey(): array
+    {
+        return ['evidence_id' => ['required', 'string'], 'official_id' => ['nullable', 'string']];
+    }
+
+    /**
+     * Creating or editing an office slot. Without `slot_id` it is a new slot
+     * and the fields a new slot needs are required; with it, only the fields
+     * to change are sent. `$slotId` is the slot being edited.
+     *
+     * @return array<string, mixed>
+     */
+    public function officeSlotUpsert(?string $slotId = null): array
+    {
+        return self::requiredWithout([
+            'slot_id' => ['nullable', 'string'],
+            ...$this->officeSlot($slotId),
+        ], 'slot_id');
+    }
+
+    /**
+     * The rules with every top-level `required` turned into
+     * `required_without:$key`: required when creating, optional when `$key`
+     * names the record to edit.
+     *
+     * @param  array<string, mixed>  $rules
+     * @return array<string, mixed>
+     */
+    private static function requiredWithout(array $rules, string $key): array
+    {
+        foreach ($rules as $field => $rule) {
+            if (str_contains($field, '.') || ! is_array($rule)) {
+                continue;
+            }
+
+            $rules[$field] = array_map(fn ($r) => $r === 'required' ? 'required_without:'.$key : $r, $rule);
+        }
+
+        return $rules;
     }
 
     /**
@@ -291,6 +502,23 @@ final class GovtCvRules
             'image.image' => 'الملف المرفوع ليس صورة صالحة',
             'image.mimes' => 'الصيغ المقبولة للصورة: JPG وPNG وWebP',
             'image.max' => 'حجم الصورة يتجاوز 8 ميغابايت',
+        ];
+    }
+
+    /**
+     * Searching the public officials: a text, a tenure status, a tier, an
+     * institution, and how many officials to return.
+     *
+     * @return array<string, mixed>
+     */
+    public function publicSearch(): array
+    {
+        return [
+            'q' => 'sometimes|nullable|string|max:120',
+            'status' => 'sometimes|nullable|string|max:32',
+            'tier' => 'sometimes|nullable|string|max:64',
+            'institution_id' => 'sometimes|nullable|string|max:64',
+            'limit' => 'sometimes|integer|min:1|max:100',
         ];
     }
 }

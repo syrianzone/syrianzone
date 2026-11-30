@@ -3,6 +3,8 @@
 namespace App\Mcp\Tools\Crossings;
 
 use App\Services\Civic\CivicEditor;
+use App\Services\Civic\CivicPresenter;
+use App\Services\Civic\CivicRules;
 use App\Support\Agents\AgentContext;
 use App\Support\Auth\Actor;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
@@ -80,15 +82,20 @@ class CreateCrossingTool extends CrossingsTool
         ];
     }
 
+    protected function inputRules(Request $request): array
+    {
+        return CivicRules::crossing();
+    }
+
     protected function run(Request $request, AgentContext $context): Response|ResponseFactory
     {
-        $data = $request->validate($this->rules());
+        $data = $this->validated($request);
 
         $crossing = app(CivicEditor::class)->createCrossing(Actor::fromAgent($context), $data);
 
         return Response::structured([
             'created' => true,
-            'crossing' => $this->present($crossing),
+            'crossing' => app(CivicPresenter::class)->crossing($crossing),
         ]);
     }
 }

@@ -115,4 +115,96 @@ class PollDirectory
     {
         return Candidate::findOrFail($id);
     }
+
+    /**
+     * Every poll with its `candidates_count`, newest first, or only the
+     * running ones.
+     *
+     * @return Collection<int, Poll>
+     */
+    public function withCandidateCountsNewestFirst(bool $onlyActive): Collection
+    {
+        return Poll::query()
+            ->withCount('candidates')
+            ->when($onlyActive, fn ($q) => $q->where('is_active', true))
+            ->orderByDesc('created_at')
+            ->get();
+    }
+
+    /**
+     * A poll by its UUID or its slug, or null.
+     */
+    public function findByIdOrSlug(string $idOrSlug): ?Poll
+    {
+        return Poll::idOrSlug($idOrSlug)->first();
+    }
+
+    /**
+     * A poll's categories in order, each with its `candidates_count`.
+     *
+     * @return Collection<int, CandidateGroup>
+     */
+    public function groupsWithCandidateCounts(int|string $pollId): Collection
+    {
+        return CandidateGroup::query()
+            ->where('poll_id', $pollId)
+            ->withCount('candidates')
+            ->orderBy('sort_order')
+            ->get();
+    }
+
+    /**
+     * The category, when it belongs to the poll; otherwise null.
+     */
+    public function groupOfPoll(int|string $groupId, int|string $pollId): ?CandidateGroup
+    {
+        $group = CandidateGroup::find($groupId);
+
+        return $group !== null && $group->poll_id === $pollId ? $group : null;
+    }
+
+    /**
+     * A candidate with its poll, or null.
+     */
+    public function findCandidate(int|string $id): ?Candidate
+    {
+        return Candidate::with('poll')->find($id);
+    }
+
+    /**
+     * A poll's candidates in sort and name order, with their category,
+     * filtered by status (`active`, `former` or `all`), category id or key,
+     * and a name or title search.
+     *
+     * @return Collection<int, Candidate>
+     */
+    public function candidatesOf(Poll $poll, string $status, ?string $groupId = null, ?string $groupKey = null, ?string $search = null): Collection
+    {
+        $query = Candidate::query()
+            ->with('group')
+            ->where('poll_id', $poll->id)
+            ->orderBy('sort')
+            ->orderBy('name');
+
+        if ($status === 'active') {
+            $query->where('status', 'active');
+        } elseif ($status === 'former') {
+            $query->where('status', PollRules::DB_STATUS_ALIAS);
+        }
+
+        if ($groupId !== null && $groupId !== '') {
+            $query->where('candidate_group_id', $groupId);
+        }
+
+        if ($groupKey !== null && $groupKey !== '') {
+            $query->whereHas('group', fn ($q) => $q->where('key', $groupKey));
+        }
+
+        if ($search !== null && $search !== '') {
+            $term = '%'.$search.'%';
+            $query->where(fn ($q) => $q->where('name', 'like', $term)->orWhere('title', 'like', $term));
+        }
+
+        return $query->get();
+    }
 }

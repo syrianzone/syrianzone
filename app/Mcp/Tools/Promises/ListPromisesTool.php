@@ -3,10 +3,11 @@
 namespace App\Mcp\Tools\Promises;
 
 use App\Models\Promise;
+use App\Services\Promises\PromiseDirectory;
 use App\Services\Promises\PromisePresenter;
+use App\Services\Promises\PromiseRules;
 use App\Support\Agents\AgentContext;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
-use Illuminate\Validation\Rule;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
 use Laravel\Mcp\ResponseFactory;
@@ -55,40 +56,22 @@ class ListPromisesTool extends PromisesTool
         ];
     }
 
+    protected function inputRules(Request $request): array
+    {
+        return app(PromiseRules::class)->promiseFilters();
+    }
+
     protected function run(Request $request, AgentContext $context): Response|ResponseFactory
     {
-        $validated = $request->validate([
-            'review_status' => ['sometimes', Rule::in([...Promise::REVIEW_STATUSES, 'all'])],
-            'status' => ['sometimes', Rule::in([...Promise::statuses(), 'all'])],
-            'search' => ['sometimes', 'nullable', 'string', 'max:100'],
-            'limit' => ['sometimes', 'integer', 'between:1,200'],
-        ]);
+        $validated = $this->validated($request);
 
         return $this->attempt(function () use ($validated) {
-            $reviewStatus = $validated['review_status'] ?? 'all';
-            $status = $validated['status'] ?? 'all';
-            $search = trim((string) ($validated['search'] ?? ''));
-            $limit = (int) ($validated['limit'] ?? 50);
-
-            $query = Promise::query()
-                ->with(['speaker', 'submitter'])
-                ->withCount(['sources', 'reports as pending_reports_count' => fn ($q) => $q->where('status', 'pending')])
-                ->orderByDesc('updated_at');
-
-            if ($reviewStatus !== 'all') {
-                $query->where('review_status', $reviewStatus);
-            }
-
-            if ($status !== 'all') {
-                $query->where('status', $status);
-            }
-
-            if ($search !== '') {
-                $like = '%'.str_replace(['\\', '%', '_'], ['\\\\', '\%', '\_'], $search).'%';
-                $query->where('title', 'like', $like);
-            }
-
-            $promises = $query->limit($limit)->get();
+            $promises = app(PromiseDirectory::class)->forAdminSearch(
+                $validated['review_status'] ?? 'all',
+                $validated['status'] ?? 'all',
+                trim((string) ($validated['search'] ?? '')),
+                (int) ($validated['limit'] ?? 50),
+            );
             $presenter = app(PromisePresenter::class);
 
             return Response::structured([

@@ -4,6 +4,7 @@ namespace App\Services\Places;
 
 use App\Models\Place;
 use App\Models\PlacePhoto;
+use App\Models\PlaceReport;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 
@@ -31,7 +32,7 @@ class PlacePresenter
     /**
      * @return LengthAwarePaginator<int, Place>
      */
-    public function paginate(?string $status, int $perPage = 20, ?int $viewerId = null): LengthAwarePaginator
+    public function paginate(?string $status, int $perPage = 20, ?int $viewerId = null, ?int $page = null): LengthAwarePaginator
     {
         $query = $this->query($viewerId);
 
@@ -39,7 +40,8 @@ class PlacePresenter
             $query->where('status', $status);
         }
 
-        return $query->paginate($perPage);
+        // A null page is read off the HTTP request; an agent passes its own.
+        return $query->paginate($perPage, ['*'], 'page', $page);
     }
 
     public function present(Place $place, ?int $viewerId = null): Place
@@ -147,6 +149,32 @@ class PlacePresenter
             'thumb_url' => $photo->thumb_url,
             'display_url' => $photo->display_url,
             'sort' => $photo->sort,
+        ];
+    }
+
+    /**
+     * A visitor report in the agents' report queue, with its author (or a
+     * placeholder once the account is gone) and the place it is filed on.
+     *
+     * @return array<string, mixed>
+     */
+    public function report(PlaceReport $r): array
+    {
+        return [
+            'id' => $r->id,
+            'reason' => $r->reason,
+            'details' => $r->details,
+            'status' => $r->status,
+            'created_at' => $r->created_at?->toIso8601String(),
+            'user' => [
+                'id' => $r->user?->id,
+                'name' => $r->user?->name ?? 'مستخدم محذوف',
+            ],
+            'place' => [
+                'id' => $r->place?->id,
+                'name' => $r->place?->name,
+                'status' => $r->place?->status,
+            ],
         ];
     }
 

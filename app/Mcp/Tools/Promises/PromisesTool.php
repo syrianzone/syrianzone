@@ -7,8 +7,10 @@ use App\Mcp\Tools\AuditedTool;
 use App\Models\Promise;
 use App\Models\PromiseSource;
 use App\Services\Promises\PromiseEditor;
+use App\Services\Promises\PromiseRules;
 use App\Support\Permissions\PermissionCatalogue;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
+use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
 use Laravel\Mcp\ResponseFactory;
 
@@ -33,6 +35,29 @@ abstract class PromisesTool extends AuditedTool
         PermissionCatalogue::PROMISES_SPEAKERS,
         PermissionCatalogue::PROMISES_DELETE,
     ];
+
+    /**
+     * Whether validation errors use the dashboard's Arabic messages: true for
+     * the tools that fill in one of its forms, false for those that only name
+     * an id, where the default English message tells the agent more.
+     */
+    protected bool $formMessages = false;
+
+    /**
+     * @return array<string, string>
+     */
+    protected function messages(): array
+    {
+        return $this->formMessages ? app(PromiseRules::class)->messages() : [];
+    }
+
+    /** The `id` argument when it is a string, for rules that depend on the promise. */
+    protected function idArgument(Request $request): ?string
+    {
+        $id = $request->get('id');
+
+        return is_string($id) ? $id : null;
+    }
 
     /**
      * @param  callable(): (Response|ResponseFactory)  $callback

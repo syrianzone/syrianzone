@@ -34,11 +34,14 @@ class CreateGovtOfficialTool extends GovtCvsTool
         return $this->officialFieldsSchema($schema, partial: false);
     }
 
+    protected function inputRules(Request $request): array
+    {
+        return app(GovtCvRules::class)->newOfficial();
+    }
+
     protected function run(Request $request, AgentContext $context): Response|ResponseFactory
     {
-        $rules = app(GovtCvRules::class);
-        $data = $request->validate($rules->official(), $rules->messages());
-
+        $data = $this->validated($request);
         $actor = Actor::fromAgent($context);
 
         return $this->attempt(function () use ($data, $actor) {

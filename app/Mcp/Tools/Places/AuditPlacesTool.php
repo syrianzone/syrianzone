@@ -3,10 +3,10 @@
 namespace App\Mcp\Tools\Places;
 
 use App\Services\Places\PlaceAuditService;
+use App\Services\Places\PlaceRules;
 use App\Support\Agents\AgentContext;
 use App\Support\Permissions\PermissionCatalogue;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
-use Illuminate\Validation\Rule;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
 use Laravel\Mcp\ResponseFactory;
@@ -52,13 +52,14 @@ class AuditPlacesTool extends PlacesTool
         ];
     }
 
+    protected function inputRules(Request $request): array
+    {
+        return app(PlaceRules::class)->auditFilters();
+    }
+
     protected function run(Request $request, AgentContext $context): Response|ResponseFactory
     {
-        $validated = $request->validate([
-            'kinds' => ['sometimes', 'array'],
-            'kinds.*' => ['string', Rule::in(PlaceAuditService::KINDS)],
-            'limit' => ['sometimes', 'integer', 'min:1', 'max:200'],
-        ]);
+        $validated = $this->validated($request);
 
         $kinds = $validated['kinds'] ?? null;
         $limit = (int) ($validated['limit'] ?? PlaceAuditService::DEFAULT_LIMIT);

@@ -2,8 +2,10 @@
 
 namespace App\Mcp\Tools\Polls;
 
-use App\Models\Candidate;
+use App\Services\Polls\PollDirectory;
 use App\Services\Polls\PollEditor;
+use App\Services\Polls\PollPresenter;
+use App\Services\Polls\PollRules;
 use App\Support\Agents\AgentContext;
 use App\Support\Auth\Actor;
 use App\Support\Permissions\PermissionCatalogue;
@@ -37,13 +39,16 @@ class RestorePollCandidateTool extends PollTool
         ];
     }
 
+    protected function inputRules(Request $request): array
+    {
+        return app(PollRules::class)->candidateRef();
+    }
+
     protected function run(Request $request, AgentContext $context): Response|ResponseFactory
     {
-        $validated = $request->validate([
-            'id' => 'required|string|max:64',
-        ]);
+        $validated = $this->validated($request);
 
-        $candidate = Candidate::with('poll')->find($validated['id']);
+        $candidate = app(PollDirectory::class)->findCandidate($validated['id']);
         if ($candidate === null) {
             return Response::error("No candidate exists with id {$validated['id']}.");
         }
@@ -52,7 +57,7 @@ class RestorePollCandidateTool extends PollTool
 
         return Response::structured([
             'restored' => true,
-            'candidate' => $this->formatCandidate($candidate),
+            'candidate' => app(PollPresenter::class)->candidate($candidate),
         ]);
     }
 }

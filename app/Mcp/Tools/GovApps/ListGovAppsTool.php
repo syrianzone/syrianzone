@@ -3,6 +3,7 @@
 namespace App\Mcp\Tools\GovApps;
 
 use App\Services\GovApps\GovAppPresenter;
+use App\Services\GovApps\GovAppRules;
 use App\Services\GovApps\GovAppService;
 use App\Support\Agents\AgentContext;
 use App\Support\Permissions\PermissionCatalogue;
@@ -79,11 +80,14 @@ class ListGovAppsTool extends GovAppsTool
         ];
     }
 
+    protected function inputRules(Request $request): array
+    {
+        return GovAppRules::filters();
+    }
+
     protected function run(Request $request, AgentContext $context): Response|ResponseFactory
     {
-        $validated = $request->validate([
-            'only_active' => 'sometimes|boolean',
-        ]);
+        $validated = $this->validated($request);
 
         $apps = app(GovAppService::class)->apps()
             ->when(

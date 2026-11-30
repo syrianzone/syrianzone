@@ -2,11 +2,13 @@
 
 namespace App\Mcp\Tools\Crossings;
 
-use App\Models\Crossing;
+use App\Services\Civic\CivicDirectory;
 use App\Services\Civic\CivicEditor;
+use App\Services\Civic\CivicRules;
 use App\Support\Agents\AgentContext;
 use App\Support\Auth\Actor;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
 use Laravel\Mcp\ResponseFactory;
@@ -34,14 +36,18 @@ class DeleteCrossingTool extends CrossingsTool
         ];
     }
 
+    protected function inputRules(Request $request): array
+    {
+        return CivicRules::recordId();
+    }
+
     protected function run(Request $request, AgentContext $context): Response|ResponseFactory
     {
-        $validated = $request->validate([
-            'id' => 'required|integer|min:1',
-        ]);
+        $validated = $this->validated($request);
 
-        $crossing = Crossing::find($validated['id']);
-        if ($crossing === null) {
+        try {
+            $crossing = app(CivicDirectory::class)->crossingOrFail((int) $validated['id']);
+        } catch (ModelNotFoundException) {
             return Response::error(sprintf(
                 'Crossing with id %d not found. Call list-crossings-admin to see valid ids.',
                 $validated['id']

@@ -2,11 +2,13 @@
 
 namespace App\Mcp\Tools\Sites;
 
-use App\Models\SyrianSite;
+use App\Services\Civic\CivicDirectory;
 use App\Services\Civic\CivicEditor;
+use App\Services\Civic\CivicRules;
 use App\Support\Agents\AgentContext;
 use App\Support\Auth\Actor;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
 use Laravel\Mcp\ResponseFactory;
@@ -34,14 +36,18 @@ class DeleteSyrianSiteTool extends SyrianSitesTool
         ];
     }
 
+    protected function inputRules(Request $request): array
+    {
+        return CivicRules::recordId();
+    }
+
     protected function run(Request $request, AgentContext $context): Response|ResponseFactory
     {
-        $validated = $request->validate([
-            'id' => 'required|integer|min:1',
-        ]);
+        $validated = $this->validated($request);
 
-        $site = SyrianSite::find($validated['id']);
-        if ($site === null) {
+        try {
+            $site = app(CivicDirectory::class)->siteOrFail((int) $validated['id']);
+        } catch (ModelNotFoundException) {
             return Response::error(sprintf(
                 'Syrian site with id %d not found. Call list-syrian-sites-admin to see valid ids.',
                 $validated['id']

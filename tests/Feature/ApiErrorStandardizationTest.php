@@ -52,8 +52,7 @@ test('poll submit under-minimum selection is an Arabic validation refusal, not a
         'timezone' => 'UTC',
     ]);
 
-    $this->postJson('/api/submit', [
-        'pollSlug' => $poll->slug,
+    $this->postJson('/api/v1/polls/'.$poll->slug.'/ballots', [
         'tiers' => ['S' => ['only-one']],
         'deviceId' => 'device-standard-test-1234',
     ])
@@ -74,15 +73,13 @@ test('voting rate limiter returns both standard message and legacy error key on 
     ]);
 
     for ($i = 0; $i < 10; $i++) {
-        $this->postJson('/api/submit', [
-            'pollSlug' => $poll->slug,
+        $this->postJson('/api/v1/polls/'.$poll->slug.'/ballots', [
             'tiers' => ['S' => ['only-one']],
             'deviceId' => 'device-rate-limit-1234',
         ]);
     }
 
-    $this->postJson('/api/submit', [
-        'pollSlug' => $poll->slug,
+    $this->postJson('/api/v1/polls/'.$poll->slug.'/ballots', [
         'tiers' => ['S' => ['only-one']],
         'deviceId' => 'device-rate-limit-1234',
     ])
@@ -100,7 +97,7 @@ test('unauthenticated user settings and radio usage endpoints answer the standar
     // standard body; the legacy `error` key belonged to the retired
     // unversioned routes.
     foreach ([
-        ['POST', '/api/v1/user/settings', ['settings' => ['theme' => 'dark']]],
+        ['PATCH', '/api/v1/user/settings', ['settings' => ['theme' => 'dark']]],
         ['POST', '/api/v1/user/radio-usage', ['bytes' => 100, 'seconds' => 10]],
         ['DELETE', '/api/v1/user/radio-usage', []],
     ] as [$method, $url, $body]) {
@@ -123,7 +120,7 @@ test('user settings size caps are Arabic validation refusals, not the legacy env
     }
 
     $this->actingAs($user)
-        ->postJson('/api/v1/user/settings', [
+        ->patchJson('/api/v1/user/settings', [
             'settings' => [
                 'customLinks' => $links,
             ],

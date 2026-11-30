@@ -78,13 +78,14 @@ class ListTransitDraftsTool extends TransitTool
         ];
     }
 
+    protected function inputRules(Request $request): array
+    {
+        return TransitRules::draftFilters();
+    }
+
     protected function run(Request $request, AgentContext $context): Response|ResponseFactory
     {
-        $validated = $request->validate([
-            'status' => 'sometimes|'.TransitRules::draftStatusRule(withAll: true),
-            'city_id' => 'sometimes|string|max:64',
-            'limit' => 'sometimes|integer|min:1|max:500',
-        ]);
+        $validated = $this->validated($request);
 
         $limit = $validated['limit'] ?? 100;
         $service = app(TransitAdminService::class);

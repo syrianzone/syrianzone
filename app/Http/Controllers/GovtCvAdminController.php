@@ -108,7 +108,7 @@ class GovtCvAdminController extends Controller
     public function updateOfficial(Request $request, string $id): JsonResponse
     {
         $official = $this->editor->findOfficial($id);
-        $data = $request->validate($this->rules->official($official, partial: true), $this->rules->messages());
+        $data = $request->validate($this->rules->official($id, partial: true), $this->rules->messages());
         $official = $this->editor->saveOfficial(Actor::fromRequest($request), $official, $data);
 
         return $this->officialResponse($official);
@@ -301,7 +301,7 @@ class GovtCvAdminController extends Controller
     public function updateSlot(Request $request, string $id): JsonResponse
     {
         $slot = $this->tracker->findSlot($id);
-        $data = $request->validate($this->rules->officeSlot($slot, partial: true), $this->rules->messages());
+        $data = $request->validate($this->rules->officeSlot($id, partial: true), $this->rules->messages());
         $slot = $this->tracker->saveSlot(Actor::fromRequest($request), $slot, $data);
 
         $item = $this->presenter->slotItem($slot);

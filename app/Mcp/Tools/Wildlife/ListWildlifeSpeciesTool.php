@@ -3,6 +3,9 @@
 namespace App\Mcp\Tools\Wildlife;
 
 use App\Models\WildlifeSpecies;
+use App\Services\Wildlife\WildlifeDirectory;
+use App\Services\Wildlife\WildlifePresenter;
+use App\Services\Wildlife\WildlifeRules;
 use App\Support\Agents\AgentContext;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
@@ -38,32 +41,22 @@ class ListWildlifeSpeciesTool extends WildlifeTool
         ];
     }
 
+    protected function inputRules(Request $request): array
+    {
+        return app(WildlifeRules::class)->adminFilters();
+    }
+
     protected function run(Request $request, AgentContext $context): Response|ResponseFactory
     {
-        $validated = $request->validate([
-            'state' => 'sometimes|in:draft,published,hidden',
-            'has_draft' => 'sometimes|boolean',
-            'group' => 'sometimes|string',
-            'query' => 'sometimes|string|max:100',
-        ]);
+        $validated = $this->validated($request);
 
-        $items = WildlifeSpecies::query()->orderBy('position')->orderBy('id')->get()
-            ->map(fn (WildlifeSpecies $s) => $this->summary($s))
-            ->filter(function (array $s) use ($validated) {
-                if (isset($validated['state']) && $s['state'] !== $validated['state']) {
-                    return false;
-                }
-                if (isset($validated['has_draft']) && $s['has_draft'] !== (bool) $validated['has_draft']) {
-                    return false;
-                }
-                if (isset($validated['group']) && $s['group'] !== $validated['group']) {
-                    return false;
-                }
-                $q = mb_strtolower(trim((string) ($validated['query'] ?? '')));
-
-                return $q === '' || str_contains(mb_strtolower(implode(' ', [$s['slug'], $s['name_ar'], $s['name_en'], $s['scientific']])), $q);
-            })
-            ->values();
+        $presenter = app(WildlifePresenter::class);
+        $items = app(WildlifeDirectory::class)->search(
+            state: $validated['state'] ?? null,
+            hasDraft: isset($validated['has_draft']) ? (bool) $validated['has_draft'] : null,
+            group: $validated['group'] ?? null,
+            query: (string) ($validated['query'] ?? ''),
+        )->map(fn (WildlifeSpecies $species) => $presenter->summary($species));
 
         return Response::structured(['count' => $items->count(), 'species' => $items->all()]);
     }

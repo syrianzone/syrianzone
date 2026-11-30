@@ -3,7 +3,9 @@
 namespace App\Mcp\Tools\SyOfficial;
 
 use App\Services\SyOfficial\SyOfficialDirectoryService;
+use App\Services\SyOfficial\SyOfficialRules;
 use App\Support\Agents\AgentContext;
+use App\Support\Auth\Actor;
 use App\Support\Permissions\PermissionCatalogue;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
@@ -44,51 +46,41 @@ class ReorderSyOfficialEntitiesTool extends SyOfficialTool
         ];
     }
 
+    protected function inputRules(Request $request): array
+    {
+        return SyOfficialRules::entityOrder();
+    }
+
     protected function run(Request $request, AgentContext $context): Response|ResponseFactory
     {
-        $validated = $request->validate([
-            'orders' => 'required|array',
-            'orders.*.id' => 'required|string|max:128',
-            'orders.*.order_column' => 'required|integer',
-            'category_id' => 'sometimes|string|max:64',
-        ]);
+        // An unknown id is refused by the rules (`exists`), so a bad id is a
+        // validation error the agent can fix, not a silent no-op update.
+        $validated = $this->validated($request);
 
-        $ids = array_column($validated['orders'], 'id');
+        $service = app(SyOfficialDirectoryService::class);
 
-        return $this->attempt(function () use ($validated, $ids) {
-            $service = app(SyOfficialDirectoryService::class);
+        if (isset($validated['category_id'])) {
             $entities = $service->entities()->keyBy('id');
 
-            $missing = array_values(array_diff($ids, $entities->keys()->all()));
+            $foreign = array_values(array_filter(
+                array_column($validated['orders'], 'id'),
+                fn (string $id) => $entities[$id]->category_id !== $validated['category_id'],
+            ));
 
-            if ($missing !== []) {
+            if ($foreign !== []) {
                 return Response::error(sprintf(
-                    'No entity exists with id: %s. Call list-syofficial-entities for the valid ids.',
-                    implode(', ', $missing)
+                    'These entities are not in category "%s": %s. Ordering is per category, so send one category at a time.',
+                    $validated['category_id'],
+                    implode(', ', $foreign)
                 ));
             }
+        }
 
-            if (isset($validated['category_id'])) {
-                $foreign = array_values(array_filter(
-                    $ids,
-                    fn (string $id) => $entities[$id]->category_id !== $validated['category_id'],
-                ));
+        $written = $service->reorderEntities(Actor::fromAgent($context), $validated['orders']);
 
-                if ($foreign !== []) {
-                    return Response::error(sprintf(
-                        'These entities are not in category "%s": %s. Ordering is per category, so send one category at a time.',
-                        $validated['category_id'],
-                        implode(', ', $foreign)
-                    ));
-                }
-            }
-
-            $written = $service->reorderEntities($validated['orders']);
-
-            return Response::structured([
-                'reordered' => true,
-                'entities_updated' => $written,
-            ]);
-        });
+        return Response::structured([
+            'reordered' => true,
+            'entities_updated' => $written,
+        ]);
     }
 }

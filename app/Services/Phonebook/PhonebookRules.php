@@ -2,6 +2,8 @@
 
 namespace App\Services\Phonebook;
 
+use App\Support\Validation\PartialRules;
+
 /**
  * Validation rules for the phonebook admin: categories, entries and their
  * order.
@@ -101,6 +103,91 @@ final class PhonebookRules
             'orders' => 'required|array',
             'orders.*.id' => 'required|exists:phonebook_entries,id',
             'orders.*.order_column' => 'required|integer',
+        ];
+    }
+
+    /**
+     * An agent's edit of a category: its id, and only the fields to change.
+     *
+     * @return array<string, mixed>
+     */
+    public static function categoryChanges(): array
+    {
+        return ['id' => 'required|string|max:64', ...PartialRules::of(self::updateCategory())];
+    }
+
+    /**
+     * An agent's edit of an entry: its id, and only the fields to change.
+     *
+     * @return array<string, mixed>
+     */
+    public static function entryChanges(): array
+    {
+        return ['id' => 'required|string|max:128', ...PartialRules::of(self::updateEntry())];
+    }
+
+    /**
+     * Naming one category.
+     *
+     * @return array<string, mixed>
+     */
+    public static function category(): array
+    {
+        return ['id' => 'required|string|max:64'];
+    }
+
+    /**
+     * Naming one entry.
+     *
+     * @return array<string, mixed>
+     */
+    public static function entry(): array
+    {
+        return ['id' => 'required|string|max:128'];
+    }
+
+    /**
+     * Showing or hiding one category.
+     *
+     * @return array<string, mixed>
+     */
+    public static function categoryVisibility(): array
+    {
+        return ['id' => 'required|string|max:64', 'is_active' => 'required|boolean'];
+    }
+
+    /**
+     * Filtering the category list.
+     *
+     * @return array<string, mixed>
+     */
+    public static function categoryFilters(): array
+    {
+        return ['only_active' => 'sometimes|boolean'];
+    }
+
+    /**
+     * Filtering the entry list.
+     *
+     * @return array<string, mixed>
+     */
+    public static function entryFilters(): array
+    {
+        return ['category_id' => 'sometimes|string|max:64', 'only_active' => 'sometimes|boolean'];
+    }
+
+    /**
+     * Searching the public phonebook: a text, a category, and how many
+     * entries to return.
+     *
+     * @return array<string, mixed>
+     */
+    public static function publicSearch(): array
+    {
+        return [
+            'q' => 'sometimes|nullable|string|max:120',
+            'category_id' => 'sometimes|nullable|string|max:64',
+            'limit' => 'sometimes|integer|min:1|max:200',
         ];
     }
 }

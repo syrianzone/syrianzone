@@ -4,6 +4,7 @@ namespace App\Mcp\Tools\SyOfficial;
 
 use App\Services\SyOfficial\SyOfficialDirectoryService;
 use App\Services\SyOfficial\SyOfficialPresenter;
+use App\Services\SyOfficial\SyOfficialRules;
 use App\Support\Agents\AgentContext;
 use App\Support\Permissions\PermissionCatalogue;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
@@ -72,12 +73,14 @@ class ListSyOfficialEntitiesTool extends SyOfficialTool
         ];
     }
 
+    protected function inputRules(Request $request): array
+    {
+        return SyOfficialRules::entityFilters();
+    }
+
     protected function run(Request $request, AgentContext $context): Response|ResponseFactory
     {
-        $validated = $request->validate([
-            'category_id' => 'sometimes|string|max:64',
-            'only_active' => 'sometimes|boolean',
-        ]);
+        $validated = $this->validated($request);
 
         $service = app(SyOfficialDirectoryService::class);
 

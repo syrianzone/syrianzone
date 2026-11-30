@@ -44,22 +44,20 @@ class UpdateGovtTenureTool extends GovtCvsTool
         ];
     }
 
+    protected function inputRules(Request $request): array
+    {
+        return app(GovtCvRules::class)->tenureChanges();
+    }
+
     protected function run(Request $request, AgentContext $context): Response|ResponseFactory
     {
-        $rules = app(GovtCvRules::class);
-        $data = $request->validate([
-            'tenure_id' => ['required', 'string'],
-            'official_id' => ['nullable', 'string'],
-            ...$rules->tenure(partial: true),
-        ], $rules->messages());
-
+        $data = $this->validated($request);
         $actor = Actor::fromAgent($context);
 
         return $this->attempt(function () use ($data, $actor) {
             $official = ! empty($data['official_id']) ? $this->findOfficial((string) $data['official_id']) : null;
             $tenure = $this->findTenure((string) $data['tenure_id'], $official);
             $official ??= $tenure->official;
-
             unset($data['tenure_id'], $data['official_id']);
 
             $updated = app(GovtTenureTracker::class)->saveTenure($actor, $official, $tenure, $data);

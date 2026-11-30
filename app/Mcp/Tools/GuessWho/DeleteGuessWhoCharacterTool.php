@@ -3,12 +3,12 @@
 namespace App\Mcp\Tools\GuessWho;
 
 use App\Mcp\Tools\AuditedTool;
-use App\Models\GuessWhoCharacter;
-use App\Models\GuessWhoGame;
+use App\Services\GuessWho\GuessWhoEditor;
+use App\Services\GuessWho\GuessWhoRules;
 use App\Support\Agents\AgentContext;
+use App\Support\Auth\Actor;
 use App\Support\Permissions\PermissionCatalogue;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
-use Illuminate\Support\Facades\DB;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
 use Laravel\Mcp\ResponseFactory;
@@ -38,34 +38,23 @@ class DeleteGuessWhoCharacterTool extends AuditedTool
         ];
     }
 
+    protected function inputRules(Request $request): array
+    {
+        return GuessWhoRules::characterRef();
+    }
+
     protected function run(Request $request, AgentContext $context): Response|ResponseFactory
     {
-        $validated = $request->validate([
-            'id' => 'required|integer|min:1',
-        ]);
+        $validated = $this->validated($request);
+        $editor = app(GuessWhoEditor::class);
 
-        $character = GuessWhoCharacter::find($validated['id']);
+        $character = $editor->findCharacter((int) $validated['id']);
         if ($character === null) {
             return Response::error("Guess Who character #{$validated['id']} was not found. Call list-guesswho-characters to see valid ids.");
         }
 
-        $imagePath = $character->image_path;
-
-        DB::transaction(function () use ($character): void {
-            GuessWhoGame::where('player_1_character_id', $character->id)
-                ->update(['player_1_character_id' => null]);
-            GuessWhoGame::where('player_2_character_id', $character->id)
-                ->update(['player_2_character_id' => null]);
-            $character->delete();
-        });
-
-        if (
-            is_string($imagePath)
-            && preg_match('/^guesswho\/(?!.*\.\.)[A-Za-z0-9._-]+(?:\/[A-Za-z0-9._-]+)*$/', $imagePath) === 1
-            && ! GuessWhoCharacter::where('image_path', $imagePath)->exists()
-        ) {
-            GuessWhoCharacter::deleteStoredImage($imagePath);
-        }
+        // Detaches it from games first; its image goes when no other character uses it.
+        $editor->deleteCharacter(Actor::fromAgent($context), $character);
 
         return Response::structured([
             'deleted' => true,

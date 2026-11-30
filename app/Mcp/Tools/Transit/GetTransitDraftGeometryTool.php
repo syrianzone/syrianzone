@@ -3,6 +3,7 @@
 namespace App\Mcp\Tools\Transit;
 
 use App\Services\Transit\TransitAdminService;
+use App\Services\Transit\TransitRules;
 use App\Support\Agents\AgentContext;
 use App\Support\Permissions\PermissionCatalogue;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
@@ -68,11 +69,14 @@ class GetTransitDraftGeometryTool extends TransitTool
         ];
     }
 
+    protected function inputRules(Request $request): array
+    {
+        return TransitRules::draftRef();
+    }
+
     protected function run(Request $request, AgentContext $context): Response|ResponseFactory
     {
-        $validated = $request->validate([
-            'draft_id' => 'required|integer|min:1',
-        ]);
+        $validated = $this->validated($request);
 
         $service = app(TransitAdminService::class);
         $draft = $service->findDraft($validated['draft_id']);

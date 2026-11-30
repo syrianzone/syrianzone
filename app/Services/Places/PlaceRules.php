@@ -260,6 +260,118 @@ final class PlaceRules
     }
 
     /**
+     * An agent naming one place.
+     *
+     * @return array<string, mixed>
+     */
+    public function placeRef(): array
+    {
+        return ['place_id' => 'required|integer|min:1'];
+    }
+
+    /**
+     * An agent naming one photo.
+     *
+     * @return array<string, mixed>
+     */
+    public function photoRef(): array
+    {
+        return ['photo_id' => 'required|integer|min:1'];
+    }
+
+    /**
+     * An agent's permanent delete: the place, and an explicit confirmation.
+     *
+     * @return array<string, mixed>
+     */
+    public function deletion(): array
+    {
+        return [...$this->placeRef(), 'confirm' => 'required|boolean'];
+    }
+
+    /**
+     * An agent's rejection: the place, and the optional reason.
+     *
+     * @return array<string, mixed>
+     */
+    public function placeRejection(): array
+    {
+        return [...$this->placeRef(), ...$this->rejection()];
+    }
+
+    /**
+     * An agent's edit: the place, and only the admin-editor fields to change.
+     *
+     * @return array<string, mixed>
+     */
+    public function placeChanges(): array
+    {
+        return [...$this->placeRef(), ...$this->edit()];
+    }
+
+    /**
+     * A page of a moderation listing.
+     *
+     * @return array<string, mixed>
+     */
+    public function paging(): array
+    {
+        return [
+            'page' => 'sometimes|integer|min:1',
+            'per_page' => 'sometimes|integer|min:1|max:100',
+        ];
+    }
+
+    /**
+     * An agent's moderation queue: the admin list's status filter, paged.
+     *
+     * @return array<string, mixed>
+     */
+    public function moderationQueue(): array
+    {
+        return [...$this->adminFilters(), ...$this->paging()];
+    }
+
+    /**
+     * An agent's report queue: the report status filter, paged.
+     *
+     * @return array<string, mixed>
+     */
+    public function reportQueue(): array
+    {
+        return [...$this->reportFilters(), ...$this->paging()];
+    }
+
+    /**
+     * The data-quality audit: which kinds to run, and how many findings each.
+     *
+     * @return array<string, mixed>
+     */
+    public function auditFilters(): array
+    {
+        return [
+            'kinds' => ['sometimes', 'array'],
+            'kinds.*' => ['string', Rule::in(PlaceAuditService::KINDS)],
+            'limit' => ['sometimes', 'integer', 'min:1', 'max:200'],
+        ];
+    }
+
+    /**
+     * Merging a duplicate place into the one kept.
+     *
+     * @return array<string, mixed>
+     */
+    public function merge(): array
+    {
+        return [
+            'source_id' => ['required', 'integer', 'min:1'],
+            'target_id' => ['required', 'integer', 'min:1'],
+            'dry_run' => ['sometimes', 'boolean'],
+            'keep_description' => ['sometimes', 'string', Rule::in(PlaceMergeService::KEEP_DESCRIPTION_OPTIONS)],
+        ];
+    }
+
+    /**
      * The geocoder proxy's query.
      *
      * @return array<string, mixed>

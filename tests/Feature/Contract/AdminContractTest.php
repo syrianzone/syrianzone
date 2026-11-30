@@ -411,3 +411,16 @@ describe('transit moderation', function () {
         assertMatchesContract($res, 'POST', '/v1/admin/routes/split');
     });
 });
+
+it('takes a poll candidate portrait into the folder the polls editor uploads to', function () {
+    // resources/js/Domain/polls/api.ts uploadImage() posts folder=candidates.
+    Storage::fake('r2');
+
+    $res = $this->actingAs(capabilityUser('assets.manage'))->post('/api/v1/admin/assets/upload', [
+        'file' => UploadedFile::fake()->image('face.png', 40, 40),
+        'folder' => 'candidates',
+    ], ['Accept' => 'application/json'])->assertCreated();
+
+    expect($res->json('data.path'))->toStartWith('candidates/')
+        ->and($res->json('data.url'))->toBeString();
+});

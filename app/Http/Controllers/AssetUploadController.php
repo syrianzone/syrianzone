@@ -34,12 +34,12 @@ class AssetUploadController extends Controller
         }
 
         return new S3Client([
-            'version'                 => 'latest',
-            'region'                  => $cfg['region'] ?? 'auto',
-            'endpoint'                => $cfg['endpoint'],
+            'version' => 'latest',
+            'region' => $cfg['region'] ?? 'auto',
+            'endpoint' => $cfg['endpoint'],
             'use_path_style_endpoint' => $cfg['use_path_style_endpoint'] ?? true,
-            'credentials'             => [
-                'key'    => $cfg['key'],
+            'credentials' => [
+                'key' => $cfg['key'],
                 'secret' => $cfg['secret'],
             ],
         ]);
@@ -54,6 +54,8 @@ class AssetUploadController extends Controller
     private const ALLOWED_FOLDERS = [
         'uploads', 'downloads', 'tierlist', 'syofficial', 'govapps',
         'avatars', 'guesswho', 'places', 'compass',
+        // Poll candidate portraits (the polls editor's image upload).
+        'candidates',
     ];
 
     /** @var list<string> */
@@ -66,28 +68,28 @@ class AssetUploadController extends Controller
     public function list(Request $request)
     {
         $validated = $request->validate(AssetRules::listing());
-        $cursor  = $validated['cursor'] ?? null;
+        $cursor = $validated['cursor'] ?? null;
         $perPage = min((int) ($validated['per_page'] ?? 50), 200);
         $refresh = (bool) ($validated['refresh'] ?? false);
 
         // Only cache the first page (no cursor); deep pages are cheap anyway.
         $isFirstPage = empty($cursor);
-        $cacheKey    = $isFirstPage ? self::FIRST_PAGE_CACHE_KEY : null;
+        $cacheKey = $isFirstPage ? self::FIRST_PAGE_CACHE_KEY : null;
 
         if ($isFirstPage && $refresh) {
             Cache::forget($cacheKey);
         }
 
         $fetch = function () use ($cursor, $perPage) {
-            $cfg    = config('filesystems.disks.r2');
+            $cfg = config('filesystems.disks.r2');
             $client = $this->r2Client();
-            $disk   = Storage::disk('r2');
+            $disk = Storage::disk('r2');
 
             $params = [
-                'Bucket'  => $cfg['bucket'],
+                'Bucket' => $cfg['bucket'],
                 'MaxKeys' => $perPage,
             ];
-            if (!empty($cursor)) {
+            if (! empty($cursor)) {
                 $params['ContinuationToken'] = $cursor;
             }
 
@@ -101,28 +103,28 @@ class AssetUploadController extends Controller
                     continue;
                 }
 
-                $parts    = explode('/', $path);
-                $folder   = count($parts) > 1
+                $parts = explode('/', $path);
+                $folder = count($parts) > 1
                     ? implode('/', array_slice($parts, 0, -1))
                     : 'root';
                 $filename = basename($path);
 
                 $files[] = [
-                    'path'          => $path,
-                    'filename'      => $filename,
-                    'folder'        => $folder,
-                    'size'          => (int) ($object['Size'] ?? 0),
+                    'path' => $path,
+                    'filename' => $filename,
+                    'folder' => $folder,
+                    'size' => (int) ($object['Size'] ?? 0),
                     'last_modified' => isset($object['LastModified'])
                         ? (int) $object['LastModified']->getTimestamp()
                         : null,
-                    'url'           => $disk->url($path),
+                    'url' => $disk->url($path),
                 ];
             }
 
             return [
-                'files'       => $files,
+                'files' => $files,
                 'next_cursor' => $response['NextContinuationToken'] ?? null,
-                'has_more'    => (bool) ($response['IsTruncated'] ?? false),
+                'has_more' => (bool) ($response['IsTruncated'] ?? false),
             ];
         };
 
@@ -148,8 +150,8 @@ class AssetUploadController extends Controller
         // and this page's byte total are `meta`.
         $meta = [
             'next_cursor' => $result['next_cursor'],
-            'has_more'    => $result['has_more'],
-            'total_size'  => (int) array_sum(array_column($result['files'], 'size')),
+            'has_more' => $result['has_more'],
+            'total_size' => (int) array_sum(array_column($result['files'], 'size')),
         ];
 
         return Envelope::make(
@@ -162,7 +164,7 @@ class AssetUploadController extends Controller
     {
         $request->validate(AssetRules::upload());
 
-        $file   = $request->file('file');
+        $file = $request->file('file');
         $rawFolder = trim((string) $request->input('folder', 'uploads'), '/');
         if (str_contains($rawFolder, '..')) {
             return response()->json(['message' => 'This folder is not allowed.'], 422);
@@ -182,18 +184,18 @@ class AssetUploadController extends Controller
         }
 
         $originalName = pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME);
-        $cleanName    = Str::slug($originalName) ?: 'asset';
-        $filename     = $cleanName . '-' . Str::random(6) . '.' . $extension;
+        $cleanName = Str::slug($originalName) ?: 'asset';
+        $filename = $cleanName.'-'.Str::random(6).'.'.$extension;
 
-        $path = $folder . '/' . $filename;
+        $path = $folder.'/'.$filename;
 
         $url = $assets->store(Actor::fromRequest($request), $file, $folder, $filename);
 
         $stored = [
-            'url'      => $url,
-            'path'     => $path,
+            'url' => $url,
+            'path' => $path,
             'filename' => $filename,
-            'size'     => (int) $file->getSize(),
+            'size' => (int) $file->getSize(),
         ];
 
         return Envelope::make($stored, 201);
@@ -220,4 +222,3 @@ class AssetUploadController extends Controller
         return response()->json(['message' => 'الملف غير موجود'], 404);
     }
 }
-

@@ -3991,31 +3991,6 @@ export interface components {
             facebook_url: string | null;
             twitter_url: string | null;
         };
-        /** LengthAwarePaginator */
-        LengthAwarePaginator: {
-            current_page: number;
-            data: string[];
-            first_page_url: string | null;
-            from: number | null;
-            last_page_url: string | null;
-            last_page: number;
-            /** @description Generated paginator links. */
-            links: {
-                url: string | null;
-                label: string;
-                active: boolean;
-            }[];
-            next_page_url: string | null;
-            /** @description Base path for paginator generated URLs. */
-            path: string | null;
-            /** @description Number of items shown per page. */
-            per_page: number;
-            prev_page_url: string | null;
-            /** @description Number of the last item in the slice. */
-            to: number | null;
-            /** @description Total number of items being paginated. */
-            total: number;
-        };
         /** OfficialCategory */
         OfficialCategory: {
             id: string;
@@ -12512,7 +12487,31 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["LengthAwarePaginator"];
+                    "application/json": {
+                        data: {
+                            id: number;
+                            name: string;
+                            name_ar: string | null;
+                            city: string;
+                            city_ar: string | null;
+                            slug: string;
+                            lat: number;
+                            lng: number;
+                            star_rating: number | null;
+                            now_show_rate: number | null;
+                            currency: string;
+                            thumb_url: string | null;
+                            source_url: string;
+                        }[];
+                        meta: {
+                            pagination: {
+                                current_page: number;
+                                last_page: number;
+                                per_page: number;
+                                total: number;
+                            };
+                        };
+                    };
                 };
             };
             422: components["responses"]["ValidationException"];
@@ -12547,36 +12546,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        id: number;
-                        name: string;
-                        name_ar: string | null;
-                        city: string;
-                        city_ar: string | null;
-                        city_slug: string;
-                        slug: string;
-                        lat: number;
-                        lng: number;
-                        star_rating: number | null;
-                        rating: number | null;
-                        review_count: number;
-                        now_show_rate: number | null;
-                        currency: string;
-                        address: string | null;
-                        address_ar: string | null;
-                        phone: string | null;
-                        email: string | null;
-                        description: string | null;
-                        description_ar: string | null;
-                        images: unknown[] | null;
-                        has_restaurant: boolean;
-                        has_swimming_pool: boolean;
-                        has_spa: boolean;
-                        has_fitness_center: boolean;
-                        has_parking: boolean;
-                        has_airport_shuttle: boolean;
-                        has_bar: boolean;
-                        has_room_service: boolean;
-                        source_url: string;
+                        data: {
+                            id: number;
+                            name: string;
+                            name_ar: string | null;
+                            city: string;
+                            city_ar: string | null;
+                            slug: string;
+                            lat: number;
+                            lng: number;
+                            star_rating: number | null;
+                            now_show_rate: number | null;
+                            currency: string;
+                            thumb_url: string | null;
+                            source_url: string;
+                            city_slug: string;
+                            rating: number | null;
+                            review_count: number;
+                            address: string | null;
+                            address_ar: string | null;
+                            phone: string | null;
+                            email: string | null;
+                            description: string | null;
+                            description_ar: string | null;
+                            images: string[];
+                            has_restaurant: boolean;
+                            has_swimming_pool: boolean;
+                            has_spa: boolean;
+                            has_fitness_center: boolean;
+                            has_parking: boolean;
+                            has_airport_shuttle: boolean;
+                            has_bar: boolean;
+                            has_room_service: boolean;
+                        };
                     };
                 };
             };
@@ -15630,7 +15632,17 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        data: unknown[];
+                        data: {
+                            name: string;
+                            category: string;
+                            lat: number;
+                            lng: number;
+                            district: string | null;
+                            city: string | null;
+                            address: string | null;
+                            /** @enum {string} */
+                            source: "osm" | "google";
+                        }[];
                     };
                 };
             };

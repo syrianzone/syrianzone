@@ -20,6 +20,7 @@ import SpeakerPicker from '@/Domain/promises/SpeakerPicker';
 import { VENUE_LABEL } from '@/Domain/promises/status';
 import type { SpeakerOption } from '@/Domain/promises/types';
 import { apiErrorMessage, apiFieldErrors } from '@/Lib/api';
+import { confirmDialog } from '@/Lib/confirm';
 import { notify } from '@/Lib/notify';
 import { CheckCircle2, Loader2, Plus, Trash2 } from 'lucide-react';
 
@@ -162,8 +163,33 @@ export default function SuggestPromiseDialog({
         setDone(false);
     };
 
+    const isDirty =
+        form.speaker !== null ||
+        form.speakerName.trim() !== '' ||
+        form.speakerTitle.trim() !== '' ||
+        form.title.trim() !== '' ||
+        form.quote.trim() !== '' ||
+        form.statementDate !== '' ||
+        form.deadlineWording.trim() !== '' ||
+        form.note.trim() !== '' ||
+        form.sources.some((s) => s.url.trim() !== '');
+
+    const handleOpenChange = async (next: boolean) => {
+        if (!next && user && !done && !saving && isDirty) {
+            const ok = await confirmDialog({
+                title: 'إغلاق دون إرسال؟',
+                description: 'سيتم تجاهل ما أدخلته.',
+                destructive: true,
+                confirmText: 'تجاهل وإغلاق',
+                cancelText: 'متابعة',
+            });
+            if (!ok) return;
+        }
+        onOpenChange(next);
+    };
+
     return (
-        <Dialog open={open} onOpenChange={onOpenChange}>
+        <Dialog open={open} onOpenChange={(next) => void handleOpenChange(next)}>
             <DialogContent dir="rtl" className="max-h-[90dvh] overflow-y-auto sm:max-w-xl">
                 <DialogHeader className="text-start">
                     <DialogTitle>اقترح وعداً</DialogTitle>
@@ -399,7 +425,7 @@ export default function SuggestPromiseDialog({
                         </div>
 
                         <DialogFooter className="gap-2">
-                            <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={saving}>
+                            <Button type="button" variant="outline" onClick={() => void handleOpenChange(false)} disabled={saving}>
                                 إلغاء
                             </Button>
                             <Button type="submit" disabled={saving} className="gap-2">

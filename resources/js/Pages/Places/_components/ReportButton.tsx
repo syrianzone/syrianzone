@@ -93,7 +93,10 @@ export function ReportButton(props: { placeId: number; muted?: boolean; classNam
         {!user ? (
           <SubmissionSignInPrompt
             message="سجّل الدخول للإبلاغ عن هذا المكان حتى يراجعه فريق الإشراف."
-            redirectPath={appendQueryParams(undefined, { report_place: String(placeId) })}
+            redirectPath={appendQueryParams(undefined, {
+              place: String(placeId),
+              report_place: String(placeId),
+            })}
             onCancel={() => setOpen(false)}
           />
         ) : (

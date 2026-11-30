@@ -278,7 +278,7 @@ describe('deleted by its owner', function () {
 
     it('is not erased when it was restored after the purge loaded it', function () {
         $user = googleUser(['name' => 'Real Name']);
-        $this->actingAs($user)->deleteJson('/api/v1/account')->assertOk();
+        $this->actingAs($user)->deleteJson('/api/v1/account')->assertNoContent();
         $this->travel(AccountDeletion::GRACE_DAYS + 1)->days();
 
         $deletion = app(AccountDeletion::class);

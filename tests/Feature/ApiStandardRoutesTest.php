@@ -194,6 +194,8 @@ test('the previous web release\'s paths answer one more release, marked deprecat
     $this->getJson('/api/v1/stops/nearby')->assertUnprocessable()->assertHeader('Deprecation', 'true');
     $this->getJson('/api/v1/geo/poi?q=ab')->assertUnprocessable();
     $this->getJson('/api/v1/studio/routes')->assertUnauthorized();
+    // Shipped mobile builds refresh the account here: null for a guest.
+    $this->getJson('/api/v1/auth/user')->assertOk()->assertHeader('Deprecation', 'true');
     $this->getJson('/guesswho/room/ZZZZZZ/state?sender_session=x')->assertNotFound()->assertHeader('Deprecation', 'true');
     $this->postJson('/api/v1/admin/routes/1/status', ['status' => 'hidden'])->assertUnauthorized();
     $this->postJson('/api/v1/admin/api-tokens/revoke-all/1')->assertUnauthorized();

@@ -31,7 +31,7 @@ abstract class ApiService {
   @POST("auth/google/token")
   Future<AuthResponse> exchangeGoogleToken(@Body() GoogleTokenRequest request);
 
-  @GET("auth/user")
+  @GET("user")
   Future<UserResponse> getAuthUser();
 
   @POST("auth/logout")
@@ -131,21 +131,21 @@ abstract class ApiService {
     @Query("sort") String? sort,
     @CancelRequest() CancelToken? cancelToken,
   });
-  @POST("studio/routes")
+  @POST("transit/studio/routes")
   Future<void> submitRoute(
     @Body() TransitRouteRequestBody requestBody,
   );
 
-  @GET("studio/routes")
+  @GET("transit/studio/routes")
   Future<UserSubmissionsResponse> getUserSubmissions();
 
-  @PUT("studio/routes/{id}")
+  @PUT("transit/studio/routes/{id}")
   Future<void> updateRoute(
     @Path("id") int id,
     @Body() TransitRouteRequestBody requestBody,
   );
 
-  @DELETE("studio/routes/{id}")
+  @DELETE("transit/studio/routes/{id}")
   Future<void> deleteRoute(
     @Path("id") int id,
   );

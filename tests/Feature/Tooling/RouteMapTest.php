@@ -37,10 +37,20 @@ function routeMapArea(string $uri): string
 /** The middleware worth showing: who may call the route, and how often. */
 function routeMapGuards(RoutingRoute $route): string
 {
-    $shown = array_filter($route->gatherMiddleware(), fn ($m) => is_string($m) && (
-        str_starts_with($m, 'auth') || str_starts_with($m, 'throttle:') || str_contains($m, '_admin')
-        || in_array($m, ['superadmin', 'api_user', 'agent_tokens', 'guest', 'previous_client'], true)
-    ));
+    $shown = [];
+    foreach ($route->gatherMiddleware() as $m) {
+        if (! is_string($m)) {
+            continue;
+        }
+        // An access check written as a class (RequireApiToken on /mcp/admin,
+        // say) is shown by its class name.
+        if (str_starts_with($m, 'App\\Http\\Middleware\\')) {
+            $shown[] = class_basename($m);
+        } elseif (str_starts_with($m, 'auth') || str_starts_with($m, 'throttle:') || str_contains($m, '_admin')
+            || in_array($m, ['superadmin', 'api_user', 'agent_tokens', 'guest', 'previous_client'], true)) {
+            $shown[] = $m;
+        }
+    }
 
     return implode(', ', array_map(fn (string $m) => '`'.$m.'`', array_values(array_unique($shown))));
 }

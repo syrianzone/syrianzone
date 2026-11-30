@@ -60,7 +60,7 @@ class _ApiService implements ApiService {
       Options(method: 'GET', headers: _headers, extra: _extra)
           .compose(
             _dio.options,
-            'auth/user',
+            'user',
             queryParameters: queryParameters,
             data: _data,
           )
@@ -692,7 +692,7 @@ class _ApiService implements ApiService {
       Options(method: 'POST', headers: _headers, extra: _extra)
           .compose(
             _dio.options,
-            'studio/routes',
+            'transit/studio/routes',
             queryParameters: queryParameters,
             data: _data,
           )
@@ -711,7 +711,7 @@ class _ApiService implements ApiService {
       Options(method: 'GET', headers: _headers, extra: _extra)
           .compose(
             _dio.options,
-            'studio/routes',
+            'transit/studio/routes',
             queryParameters: queryParameters,
             data: _data,
           )
@@ -739,7 +739,7 @@ class _ApiService implements ApiService {
       Options(method: 'PUT', headers: _headers, extra: _extra)
           .compose(
             _dio.options,
-            'studio/routes/${id}',
+            'transit/studio/routes/${id}',
             queryParameters: queryParameters,
             data: _data,
           )
@@ -758,7 +758,7 @@ class _ApiService implements ApiService {
       Options(method: 'DELETE', headers: _headers, extra: _extra)
           .compose(
             _dio.options,
-            'studio/routes/${id}',
+            'transit/studio/routes/${id}',
             queryParameters: queryParameters,
             data: _data,
           )

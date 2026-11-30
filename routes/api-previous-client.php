@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\PopulationAtlasController;
 use App\Http\Controllers\Api\V1\GlobalSearchController;
 use App\Http\Controllers\Api\V1\PoiSearchController;
 use App\Http\Controllers\Api\V1\TransitController;
+use App\Http\Controllers\AuthController;
 use App\Http\Controllers\TransitStudioController;
 use Illuminate\Support\Facades\Route;
 
@@ -13,7 +14,8 @@ use Illuminate\Support\Facades\Route;
 |--------------------------------------------------------------------------
 | Phase 3 moved the web client to one canonical /api/v1 path per endpoint.
 | Pages opened before that deploy keep calling these older paths until they
-| reload (ADR-0003), so each answers once more, exactly as before (same
+| reload (ADR-0003), and shipped mobile builds call the Studio and account
+| paths, so each answers once more, exactly as before (same
 | controller, same throttles), marked with `previous_client`, which adds a
 | `Deprecation` header. Unnamed, so they stay out of the spec. Delete this
 | file, its require in routes/api.php and the `previous_client` blocks in
@@ -22,6 +24,10 @@ use Illuminate\Support\Facades\Route;
 
 Route::middleware('previous_client')->group(function () {
     Route::prefix('v1')->group(function () {
+        // Shipped mobile builds refresh the account here (null for a guest).
+        Route::get('/auth/user', [AuthController::class, 'user'])
+            ->middleware(['api_user', 'throttle:60,1']);
+
         Route::middleware('throttle:60,1')->group(function () {
             Route::get('/cities', [TransitController::class, 'getCities']);
             Route::get('/cities/{id}/routes', [TransitController::class, 'getRoutes']);

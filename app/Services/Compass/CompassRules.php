@@ -222,7 +222,9 @@ final class CompassRules
     {
         return function (string $attribute, mixed $value, Closure $fail): void {
             foreach ((array) $value as $key => $answer) {
-                if (! CompassStats::isAnswerKey($key) || ! CompassStats::isAnswerValue($answer)) {
+                // A number, as the quiz sends it: a numeric string would be
+                // stored as written, so its length would be unbounded.
+                if (! CompassStats::isAnswerKey($key) || is_string($answer) || ! CompassStats::isAnswerValue($answer)) {
                     $fail('إجابات الاختبار غير صالحة.');
 
                     return;
@@ -238,7 +240,7 @@ final class CompassRules
             foreach ((array) $value as $axis => $score) {
                 $known = in_array($axis, CompassStats::AXIS_IDS, true);
 
-                if (! $known || ($score !== null && ! CompassStats::isNumberWithin($score, -1.0, 1.0))) {
+                if (! $known || is_string($score) || ($score !== null && ! CompassStats::isNumberWithin($score, -1.0, 1.0))) {
                     $fail('نتائج المحاور غير صالحة.');
 
                     return;
@@ -254,7 +256,7 @@ final class CompassRules
             foreach ((array) $value as $bloc => $weight) {
                 $known = in_array($bloc, CompassStats::BLOC_IDS, true);
 
-                if (! $known || ! CompassStats::isNumberWithin($weight, -CompassStats::ALIGN_LIMIT, CompassStats::ALIGN_LIMIT)) {
+                if (! $known || is_string($weight) || ! CompassStats::isNumberWithin($weight, -CompassStats::ALIGN_LIMIT, CompassStats::ALIGN_LIMIT)) {
                     $fail('نتائج التوجّه الخارجي غير صالحة.');
 
                     return;

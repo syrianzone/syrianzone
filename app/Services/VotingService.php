@@ -81,7 +81,19 @@ class VotingService
         }
 
         try {
-            DB::transaction(function () use ($poll, $voteDay, $voterKey, $ipHash, $userAgent, $tiers) {
+            DB::transaction(function () use ($poll, $voteDay, $voterKey, $ipHash, $userAgent, $tiers, $signedIn) {
+                // The check above is the cheap early answer; this one holds.
+                // Guest ballots in one poll take the poll row's lock, so two
+                // concurrent requests from one address cannot both see 299
+                // and both insert. Guest volume is low enough for that order.
+                if (! $signedIn) {
+                    Poll::whereKey($poll->id)->lockForUpdate()->value('id');
+
+                    if ($this->ballotsFrom($poll, $voteDay, $ipHash) >= self::BALLOTS_PER_ADDRESS_PER_DAY) {
+                        throw PollActionException::addressLimit();
+                    }
+                }
+
                 $ballot = Ballot::create([
                     'poll_id' => $poll->id,
                     'vote_day' => $voteDay,

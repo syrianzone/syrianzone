@@ -254,7 +254,39 @@ test('a signed-in voter is counted by account, whatever device id is sent', func
         ->assertStatus(422)
         ->assertJsonPath('message', 'لقد صوّتت اليوم بالفعل.');
 
-    expect(Ballot::where('poll_id', $poll->id)->pluck('voter_key')->all())->toBe([hash('sha256', 'user:'.$user->id)]);
+    expect(Ballot::where('poll_id', $poll->id)->pluck('voter_key')->all())->toBe([accountVoterKey($user)]);
+});
+
+function accountVoterKey(User $user): string
+{
+    return hash_hmac('sha256', 'poll-voter:user:'.$user->id, (string) config('app.key'));
+}
+
+test('a guest cannot take an account\'s ballot for the day by naming it as the device', function () {
+    [$poll, $ballot] = pollWithBallot(['slug' => 'forged']);
+    // An id long enough that `user:<id>` passes the device id's length rule.
+    $user = User::factory()->create(['id' => 1234567]);
+
+    foreach (['user:'.$user->id, 'poll-voter:user:'.$user->id] as $forged) {
+        $this->postJson('/api/v1/polls/forged/ballots', [...$ballot, 'deviceId' => $forged])->assertOk();
+    }
+
+    $this->actingAs($user)->postJson('/api/v1/polls/forged/ballots', $ballot)->assertOk();
+    expect(Ballot::where('poll_id', $poll->id)->count())->toBe(3);
+});
+
+test('the tier list pages are not found while the core poll is not running, except by a polls editor', function () {
+    $poll = Poll::factory()->create(['slug' => Poll::coreSlug(), 'is_active' => false]);
+
+    $this->get('/tierlist')->assertNotFound();
+    $this->get('/tierlist/leaderboard')->assertNotFound();
+
+    $editor = User::factory()->create(['role' => 'user', 'permissions' => ['polls.edit']]);
+    $this->actingAs($editor)->get('/tierlist')->assertOk();
+    $this->actingAs($editor)->get('/tierlist/leaderboard')->assertOk();
+
+    $poll->update(['is_active' => true]);
+    $this->actingAs(User::factory()->create(['role' => 'user', 'permissions' => []]))->get('/tierlist')->assertOk();
 });
 
 test('a mobile token votes as its account', function () {
@@ -264,7 +296,7 @@ test('a mobile token votes as its account', function () {
     $this->withToken($user->createToken('Phone', ['mobile'])->plainTextToken)
         ->postJson('/api/v1/polls/tokens/ballots', $ballot)->assertOk();
 
-    expect(Ballot::where('poll_id', $poll->id)->value('voter_key'))->toBe(hash('sha256', 'user:'.$user->id));
+    expect(Ballot::where('poll_id', $poll->id)->value('voter_key'))->toBe(accountVoterKey($user));
 });
 
 test('one address is held to a daily number of guest ballots per poll, and an account still gets through', function () {

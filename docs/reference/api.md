@@ -774,7 +774,7 @@ rather than after the 60s TTL.
 | `GET /api/v1/compass/shares/{shareId}` | `api.v1.compass.shares.show` | Public | `30/min` | Fetch a shared compass result by `shareId` |
 | `GET /api/v1/compass/stats` | `api.v1.compass.stats.index` | Public | `public-api` (`60/min`) | Public anonymous aggregate statistics (`routes/api-public-civic.php`) |
 | `GET /api/v1/compass/config` | `api.v1.compass.config` | Public | `public-api` (`60/min`) | Public compass axes, questions, active figures & personas config (`routes/api-public-civic.php`) |
-| `POST /api/v1/compass/stats` | `api.v1.compass.stats.store` | Public | `compass-stats` | Submit opt-in anonymous compass statistics. `answers` takes statement keys only (`<axis>#<n>`, `align#<n>`) with values `-2..2`; `scores` known axes within `-1..1`; `align` known blocs within `±100`; anything else is a `422` (saved runs and shares follow the same rules) |
+| `POST /api/v1/compass/stats` | `api.v1.compass.stats.store` | Public | `compass-stats` | Submit opt-in anonymous compass statistics. `answers` takes statement keys only (`<axis>#<n>`, `align#<n>`) with JSON-number values `-2..2`; `scores` known axes within `-1..1`; `align` known blocs within `±100`; anything else is a `422` (saved runs and shares follow the same rules) |
 | `DELETE /api/v1/compass/stats` | `api.v1.compass.stats.destroy` | Public | `30/min` | Withdraw anonymous stats entry by token |
 
 ---

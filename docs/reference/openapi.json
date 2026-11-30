@@ -3092,7 +3092,7 @@
                                             "string",
                                             "null"
                                         ],
-                                        "pattern": "~^(https?://|(?!//)(?![A-Za-z][A-Za-z0-9+.\\-]*:))~",
+                                        "pattern": "^(https?:\\/\\/|(?!\\/\\/)(?![A-Za-z][A-Za-z0-9+.\\-]*:))",
                                         "maxLength": 2048
                                     },
                                     "category": {
@@ -3232,7 +3232,7 @@
                                             "string",
                                             "null"
                                         ],
-                                        "pattern": "~^(https?://|(?!//)(?![A-Za-z][A-Za-z0-9+.\\-]*:))~",
+                                        "pattern": "^(https?:\\/\\/|(?!\\/\\/)(?![A-Za-z][A-Za-z0-9+.\\-]*:))",
                                         "maxLength": 2048
                                     },
                                     "category": {

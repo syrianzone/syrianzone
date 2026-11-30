@@ -167,9 +167,9 @@ class VotingDataController extends Controller
         $end = $to !== null ? Carbon::parse($to)->startOfDay() : null;
 
         if ($start !== null && $end !== null) {
-            if ($start->diffInDays($end, true) > self::MAX_DATE_SPAN_DAYS) {
+            if ($start->diffInDays($end, true) > self::MAX_DATE_SPAN_DAYS - 1) {
                 throw ValidationException::withMessages([
-                    'to' => 'Date range must not exceed '.self::MAX_DATE_SPAN_DAYS.' days.',
+                    'to' => 'Date range must not exceed '.self::MAX_DATE_SPAN_DAYS.' days (inclusive).',
                 ]);
             }
 
@@ -177,12 +177,12 @@ class VotingDataController extends Controller
         }
 
         if ($start !== null) {
-            return [$start, $start->copy()->addDays(self::MAX_DATE_SPAN_DAYS)];
+            return [$start, $start->copy()->addDays(self::MAX_DATE_SPAN_DAYS - 1)];
         }
 
         $end ??= Carbon::now($poll->safeTimezone())->startOfDay();
 
-        return [$end->copy()->subDays(self::MAX_DATE_SPAN_DAYS), $end];
+        return [$end->copy()->subDays(self::MAX_DATE_SPAN_DAYS - 1), $end];
     }
 
     private function perPage(Request $request): int

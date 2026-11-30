@@ -149,6 +149,28 @@ test('a scan without a full date range is held to the latest window, or to one d
     $this->getJson('/api/v1/polls/test-poll/ballots?from=2026-08-01&to=2026-11-30')->assertStatus(422);
 });
 
+test('a window holds 31 calendar dates, both ends included', function () {
+    $this->travelTo('2026-11-30 12:00:00');
+    $poll = Poll::factory()->create(['slug' => 'edges', 'timezone' => 'UTC']);
+    $candidate = Candidate::factory()->create(['poll_id' => $poll->id]);
+
+    // 31 dates up to 30 November start on 31 October; 30 October is outside.
+    foreach (['2026-10-30', '2026-10-31', '2026-11-30', '2026-12-01'] as $day) {
+        DailyScore::create(['poll_id' => $poll->id, 'candidate_id' => $candidate->id, 'day' => $day, 'votes' => 1, 'score' => 1]);
+    }
+
+    $days = fn (string $query) => collect($this->getJson("/api/v1/polls/edges/scores{$query}")->assertOk()->json('data'))
+        ->map(fn ($row) => substr($row['day'], 0, 10))->all();
+
+    expect($days(''))->toBe(['2026-10-31', '2026-11-30'])
+        ->and($days('?from=2026-10-31'))->toBe(['2026-10-31', '2026-11-30'])
+        ->and($days('?to=2026-11-30'))->toBe(['2026-10-31', '2026-11-30'])
+        ->and($days('?from=2026-10-31&to=2026-11-30'))->toBe(['2026-10-31', '2026-11-30']);
+
+    // 32 dates is one too many.
+    $this->getJson('/api/v1/polls/edges/scores?from=2026-10-30&to=2026-11-30')->assertStatus(422);
+});
+
 test('a poll that is not running is not found on any public read, except by a polls editor', function () {
     $poll = Poll::factory()->create(['slug' => 'closed-poll', 'is_active' => false]);
     Candidate::factory()->create(['poll_id' => $poll->id]);

@@ -59,6 +59,8 @@ it('refuses answers that are not real statements or real choices', function (arr
     'fraction' => [['auth_lib#0' => 0.5]],
     'nested blob' => [['auth_lib#0' => ['x' => str_repeat('a', 1000)]]],
     'text' => [['auth_lib#0' => 'abc']],
+    'a numeric string with a long tail' => [['auth_lib#0' => '2.'.str_repeat('0', 5000)]],
+    'a numeric string' => [['auth_lib#0' => '1']],
 ]);
 
 it('refuses scores and alignment outside the axes, the blocs and their ranges', function (string $field, array $value) {
@@ -74,6 +76,8 @@ it('refuses scores and alignment outside the axes, the blocs and their ranges', 
     'unknown bloc' => ['align', ['mars' => 1]],
     'overflowing bloc' => ['align', ['west' => '1e309']],
     'bloc out of range' => ['align', ['west' => 5000]],
+    'score as a long numeric string' => ['scores', ['auth_lib' => '0.'.str_repeat('1', 5000)]],
+    'bloc as a numeric string' => ['align', ['west' => '1']],
 ]);
 
 it('refuses a spectrum that is not a slug, and does not count one no persona carries', function () {

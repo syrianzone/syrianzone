@@ -88,7 +88,7 @@ final class PollRules
      * shipped portraits). Anything else with a scheme (`javascript:`, `data:`)
      * and protocol-relative addresses are refused.
      */
-    private const IMAGE_URL_PATTERN = '~^(https?://|(?!//)(?![A-Za-z][A-Za-z0-9+.\-]*:))~';
+    private const IMAGE_URL_PATTERN = '/^(https?:\/\/|(?!\/\/)(?![A-Za-z][A-Za-z0-9+.\-]*:))/';
 
     /**
      * A tier-list ballot: the tiers, each a list of `{candidateId, pos}` as the

@@ -98,9 +98,18 @@ class PollController extends Controller
         return Inertia::render('Polls/Leaderboard', $this->leaderboardPayload($poll, $status));
     }
 
+    /** The core poll's pages, like every poll's, are not found while it is not running. */
+    private function ensureReadable(Request $request, Poll $poll): void
+    {
+        if (! $poll->is_active && ! $this->canViewInactive($request)) {
+            abort(404);
+        }
+    }
+
     public function renderTierList(Request $request)
     {
         $poll = $this->polls->coreOrFail();
+        $this->ensureReadable($request, $poll);
         $today = Carbon::now($poll->safeTimezone())->startOfDay();
 
         $groups = $poll->groups()->get();
@@ -150,6 +159,7 @@ class PollController extends Controller
     {
         $validated = $request->validate($this->rules->statusFilters());
         $poll = $this->polls->coreOrFail();
+        $this->ensureReadable($request, $poll);
         $status = PollRules::normalizeStatus($validated['status'] ?? 'active');
 
         return Inertia::render('TierList/Leaderboard', $this->leaderboardPayload($poll, $status));
@@ -263,10 +273,15 @@ class PollController extends Controller
         $user = $request->user();
 
         // One ballot a day per account when signed in; otherwise per device.
+        // The account key is keyed with the app secret: a guest picks its
+        // deviceId freely, so a plain hash of `user:<id>` could be forged to
+        // take an account's ballot for the day.
         $votingService->submit(
             $poll,
             $data['tiers'],
-            hash('sha256', $user !== null ? 'user:'.$user->id : $data['deviceId']),
+            $user !== null
+                ? hash_hmac('sha256', 'poll-voter:user:'.$user->id, (string) config('app.key'))
+                : hash('sha256', $data['deviceId']),
             hash('sha256', $request->ip() ?: 'unknown'),
             $request->header('User-Agent'),
             signedIn: $user !== null,

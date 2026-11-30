@@ -261,3 +261,22 @@ test('only the legacy tree runs the CSRF check; the v1 tree does not', function 
     $legacy = collect($router->getRoutes()->getRoutes())->first(fn ($r) => $r->uri() === 'guesswho/rooms' && in_array('POST', $r->methods(), true));
     expect(in_array(\Illuminate\Foundation\Http\Middleware\PreventRequestForgery::class, $router->gatherRouteMiddleware($legacy), true))->toBeTrue();
 });
+
+test('the v1 state and presence-auth answers match the documented contract', function () {
+    config([
+        'broadcasting.connections.reverb.secret' => 'test-secret',
+        'broadcasting.connections.reverb.key' => 'test-key',
+    ]);
+    $room = guessWhoStarted();
+    $room->player_1_eliminated = [$room->character_ids[2]];
+    $room->save();
+
+    $state = $this->getJson("/api/v1/guesswho/rooms/{$room->room_code}/state?sender_session=qa-A")
+        ->assertOk()->assertJsonPath('myEliminated', [$room->character_ids[2]]);
+    assertMatchesContract($state, 'GET', '/v1/guesswho/rooms/{roomCode}/state');
+
+    $auth = $this->withHeader('X-Guess-Who-Session-ID', 'qa-A')
+        ->postJson('/api/v1/guesswho/broadcasting/auth', ['socket_id' => '1.1', 'channel_name' => "presence-guesswho.{$room->room_code}"])
+        ->assertOk();
+    assertMatchesContract($auth, 'POST', '/v1/guesswho/broadcasting/auth');
+});

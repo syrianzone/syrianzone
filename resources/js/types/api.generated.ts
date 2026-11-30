@@ -11956,8 +11956,8 @@ export interface operations {
                         /** @enum {string|null} */
                         winner: "player_1" | "player_2" | null;
                         myCharacterId: number | null;
-                        myEliminated: unknown[];
-                        opponentRemaining: unknown;
+                        myEliminated: number[];
+                        opponentRemaining: number | null;
                     };
                 };
             };
@@ -12025,7 +12025,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         auth: string;
-                        channel_data: string | Record<string, never>;
+                        channel_data: string;
                     };
                 };
             };

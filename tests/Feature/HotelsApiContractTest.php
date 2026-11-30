@@ -79,6 +79,28 @@ it('shows one hotel in the envelope, with only its non-blank images', function (
     assertMatchesContract($res, 'GET', '/v1/hotels/{id}');
 });
 
+it('pages through every hotel exactly once, twenty to a page', function () {
+    // 3 from beforeEach + 22 more = 25: a full first page and a second of 5.
+    foreach (range(1, 22) as $i) {
+        hotel(['name' => sprintf('Paged %02d', $i)]);
+    }
+
+    $first = $this->getJson('/api/v1/hotels')->assertOk();
+    $second = $this->getJson('/api/v1/hotels?page=2')->assertOk();
+
+    expect($first->json('meta.pagination'))->toBe(['current_page' => 1, 'last_page' => 2, 'per_page' => 20, 'total' => 25])
+        ->and($second->json('meta.pagination'))->toBe(['current_page' => 2, 'last_page' => 2, 'per_page' => 20, 'total' => 25])
+        ->and($first->json('data'))->toHaveCount(20)
+        ->and($second->json('data'))->toHaveCount(5);
+
+    $ids = [...collect($first->json('data'))->pluck('id'), ...collect($second->json('data'))->pluck('id')];
+    expect($ids)->toHaveCount(25)
+        ->and(array_unique($ids))->toHaveCount(25)
+        ->and(collect($second->json('data'))->pluck('name')->all())
+        ->toBe(['Paged 19', 'Paged 20', 'Paged 21', 'Paged 22', 'Sham Palace']);
+    assertMatchesContract($second, 'GET', '/v1/hotels');
+});
+
 it('answers 404 for an unknown hotel', function () {
     $this->getJson('/api/v1/hotels/999999')->assertNotFound();
 });

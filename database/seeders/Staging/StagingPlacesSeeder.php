@@ -5,6 +5,7 @@ namespace Database\Seeders\Staging;
 use App\Models\Place;
 use App\Models\PlacePhoto;
 use App\Models\PlaceSave;
+use App\Services\Places\GuideLeaderboard;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
 
@@ -257,9 +258,7 @@ class StagingPlacesSeeder extends StagingSeed
     // are listed here: PlaceController's map geojson and the guides leaderboard,
     // which is cached per sort. Add a key here if you add a cached place read.
     Cache::forget('places:map');
-    foreach (['submissions', 'saves', 'recent'] as $sort) {
-      Cache::forget("places:guides:{$sort}");
-    }
+    GuideLeaderboard::forget();
 
     $this->command?->getOutput()->writeln(sprintf(
       '  <fg=green>places</> %d photos, %d saves in total (incl. %d excluded-author places), place caches forgotten',

@@ -4,6 +4,7 @@ use App\Models\Place;
 use App\Models\PlacePhoto;
 use App\Models\User;
 use App\Services\GuideLevelService;
+use App\Services\Places\GuideLeaderboard;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
 
@@ -57,6 +58,21 @@ test('guides rank in order for every sort, and an empty board answers an empty l
     }
 
     $this->getJson('/api/v1/guides?sort=nope')->assertStatus(422);
+});
+
+test('forgetting the leaderboard drops the cached board of every sort', function () {
+    $guide = User::factory()->create();
+    Place::factory()->approved()->create(['user_id' => $guide->id, 'saves_count' => 0]);
+    foreach (GuideLeaderboard::SORTS as $sort) {
+        $this->getJson("/api/v1/guides?sort={$sort}")->assertOk()->assertJsonCount(1, 'data');
+    }
+
+    Place::factory()->approved()->create(['user_id' => User::factory()->create()->id]);
+    GuideLeaderboard::forget();
+
+    foreach (GuideLeaderboard::SORTS as $sort) {
+        $this->getJson("/api/v1/guides?sort={$sort}")->assertOk()->assertJsonCount(2, 'data');
+    }
 });
 
 test('guides points follow the formula: place, photos, long description, saves', function () {
@@ -164,7 +180,7 @@ test('guides points are computed inside the guides cache', function () {
 
     $this->getJson('/api/v1/guides')->assertOk()->assertJsonPath('data.0.points', 15);
 
-    // fresh photos are invisible until places:guides:{sort} expires (5-minute staleness accepted)
+    // fresh photos are invisible until the cached board expires (5-minute staleness accepted)
     PlacePhoto::factory()->create(['place_id' => $place->id]);
     $this->getJson('/api/v1/guides')->assertOk()->assertJsonPath('data.0.points', 15);
 

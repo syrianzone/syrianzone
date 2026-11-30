@@ -27,7 +27,7 @@ class GuideLeaderboard
      */
     public function top(string $sort): array
     {
-        $rows = Cache::remember("places:guides:v2:{$sort}", 300, fn () => $this->rank($sort));
+        $rows = Cache::remember(self::cacheKey($sort), 300, fn () => $this->rank($sort));
 
         $ranked = [];
         foreach ($rows as $i => $row) {
@@ -35,6 +35,22 @@ class GuideLeaderboard
         }
 
         return $ranked;
+    }
+
+    /**
+     * Drops every sort's cached board, for a caller that rewrote places in
+     * bulk (the staging seeder) and cannot wait out the five minutes.
+     */
+    public static function forget(): void
+    {
+        foreach (self::SORTS as $sort) {
+            Cache::forget(self::cacheKey($sort));
+        }
+    }
+
+    private static function cacheKey(string $sort): string
+    {
+        return "places:guides:v2:{$sort}";
     }
 
     /**

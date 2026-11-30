@@ -7,7 +7,6 @@ use App\Services\Places\PlaceModerationService;
 use App\Services\Places\PlacePresenter;
 use App\Services\Places\PlaceRules;
 use App\Support\Auth\Actor;
-use App\Support\RejectionReason;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 
@@ -29,7 +28,7 @@ class PlaceAdminController extends Controller
 
     public function index(Request $request, PlacePresenter $presenter, PlaceRules $rules)
     {
-        $validated = $request->validate(['status' => $rules->statusFilter()]);
+        $validated = $request->validate($rules->adminFilters());
         $status = $validated['status'] ?? 'pending';
 
         $page = $presenter
@@ -73,9 +72,9 @@ class PlaceAdminController extends Controller
         return Envelope::make($result);
     }
 
-    public function reject(Request $request, int $id, PlaceModerationService $places)
+    public function reject(Request $request, int $id, PlaceModerationService $places, PlaceRules $rules)
     {
-        $validated = $request->validate(['reason' => RejectionReason::rules()], RejectionReason::messages());
+        $validated = $request->validate($rules->rejection(), $rules->rejectionMessages());
 
         $place = $places->reject(Actor::fromRequest($request), $id, $validated['reason'] ?? null);
         $result = ['id' => $place->id, 'status' => 'rejected'];

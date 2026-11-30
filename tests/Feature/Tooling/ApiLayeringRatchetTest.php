@@ -2,6 +2,16 @@
 
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Route;
+use PhpParser\Node\Arg;
+use PhpParser\Node\Expr;
+use PhpParser\Node\Expr\MethodCall;
+use PhpParser\Node\Expr\PropertyFetch;
+use PhpParser\Node\Expr\StaticCall;
+use PhpParser\Node\Expr\Variable;
+use PhpParser\Node\Identifier;
+use PhpParser\Node\Name;
+use PhpParser\NodeFinder;
+use PhpParser\ParserFactory;
 
 /*
 |--------------------------------------------------------------------------
@@ -74,10 +84,9 @@ it('keeps /api routes out of the web middleware group', function () {
 });
 
 /**
- * The pattern that finds a query or inline validation in controller code:
- * DB::, ->validate(, Validator::make, and any static call on an App\Models
- * class to an Eloquent query method or to one of the models' own scopes
- * (Promise::published(), Place::where(), Official::findOrFail(), ...).
+ * The pattern that finds a query in controller code: DB::, and any static call
+ * on an App\Models class to an Eloquent query method or to one of the models'
+ * own scopes (Promise::published(), Place::where(), Official::findOrFail(), ...).
  */
 function controllerQueryPattern(): string
 {
@@ -102,7 +111,62 @@ function controllerQueryPattern(): string
 
     $methods = array_merge($builder, array_map('preg_quote', array_unique($scopes)));
 
-    return '/DB::|->validate\(|Validator::make|\b(?:'.implode('|', array_map('preg_quote', $models)).')::(?:'.implode('|', $methods).')\(/';
+    return '/DB::|\b(?:'.implode('|', array_map('preg_quote', $models)).')::(?:'.implode('|', $methods).')\(/';
+}
+
+/**
+ * How many validation calls in some PHP code take rules that are not the
+ * module's Rules class: a `->validate(...)` or `Validator::make(input, rules)`
+ * whose rules expression, as a whole, is anything but one call on the Rules
+ * class (`$this->rules->official()`, `$rules->tenure()`, `PlaceRules::store()`).
+ * An inline array counts, and so does a Rules call combined with inline rules
+ * (`$rules->store() + ['extra' => 'required']`). Parsed, not matched, so the
+ * input argument's own commas and brackets cannot confuse it.
+ */
+function inlineValidationCount(string $code): int
+{
+    $parser = (new ParserFactory)->createForHostVersion();
+    $ast = $parser->parse(str_starts_with(ltrim($code), '<?php') ? $code : "<?php\n".$code) ?? [];
+
+    $fromRules = function (Expr $rules): bool {
+        if ($rules instanceof StaticCall) {
+            return $rules->class instanceof Name && str_ends_with($rules->class->getLast(), 'Rules');
+        }
+        if (! $rules instanceof MethodCall) {
+            return false;
+        }
+        $on = $rules->var;
+
+        return ($on instanceof Variable && $on->name === 'rules')
+            || ($on instanceof PropertyFetch && $on->var instanceof Variable
+                && $on->var->name === 'this' && $on->name instanceof Identifier && $on->name->toString() === 'rules');
+    };
+
+    $count = 0;
+    foreach ((new NodeFinder)->find($ast, fn ($node) => $node instanceof MethodCall || $node instanceof StaticCall) as $call) {
+        $name = $call->name instanceof Identifier ? $call->name->toString() : null;
+        $rules = null;
+        if ($call instanceof MethodCall && $name === 'validate') {
+            $rules = $call->args[0] ?? null;
+        } elseif ($call instanceof StaticCall && $name === 'make'
+            && $call->class instanceof Name && $call->class->getLast() === 'Validator') {
+            $rules = $call->args[1] ?? null;
+        } else {
+            continue;
+        }
+
+        if (! $rules instanceof Arg || ! $fromRules($rules->value)) {
+            $count++;
+        }
+    }
+
+    return $count;
+}
+
+/** Queries plus inline validation in some controller code. */
+function controllerQueryCount(string $code): int
+{
+    return preg_match_all(controllerQueryPattern(), $code) + inlineValidationCount($code);
 }
 
 it('counts every common form of controller query', function () {
@@ -120,15 +184,30 @@ it('counts every common form of controller query', function () {
         Str::slug('x');
         PHP;
 
-    expect(preg_match_all(controllerQueryPattern(), $code))->toBe(8);
+    expect(controllerQueryCount($code))->toBe(8);
+});
+
+it('tells validation with the Rules class from inline rules', function () {
+    $code = <<<'PHP'
+        $request->validate($this->rules->official(), $this->rules->messages());
+        $request->validate(PlaceRules::store());
+        Validator::make($input, $rules->tenure());
+        Validator::make($request->only(['name', 'category']), $rules->store());
+        $request->validate($rules->store() + ['extra' => 'required']);
+        $request->validate(['reason' => RejectionReason::rules()]);
+        $request->validate($localRules);
+        PHP;
+
+    // The first four take the Rules class as a whole. The last three add or
+    // write rules in the controller.
+    expect(inlineValidationCount($code))->toBe(3);
 });
 
 it('keeps queries and inline validation out of controllers', function () {
-    $pattern = controllerQueryPattern();
     $current = [];
 
     foreach (File::allFiles(app_path('Http/Controllers')) as $file) {
-        $count = preg_match_all($pattern, $file->getContents());
+        $count = controllerQueryCount($file->getContents());
         if ($count > 0) {
             $current[str_replace(base_path().'/', '', $file->getPathname())] = $count;
         }

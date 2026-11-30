@@ -2,7 +2,6 @@
 
 namespace App\Services\Places;
 
-use App\Http\Controllers\PlaceController;
 use App\Models\Place;
 use App\Services\Sitemap\SitemapUrl;
 use App\Support\Facts;
@@ -246,7 +245,7 @@ final class PlaceHubService
         return Place::query()
             ->where('status', 'approved')
             ->whereIn('id', $ids)
-            ->with(PlaceController::thumbPhotos())
+            ->with(PlaceDirectory::thumbPhotos())
             ->withCount('photos')
             ->orderByDesc('saves_count')
             ->orderByDesc('approved_at')

@@ -44,6 +44,42 @@ class PlaceModerationService
     ) {}
 
     /**
+     * A user's new place, pending review, with its photos in order. The row
+     * and the photo rows are one transaction; a failure also deletes the files
+     * already written, which a rollback cannot.
+     *
+     * @param  array{name: string, category: string, description: string, lat: float|int|string, lng: float|int|string}  $attributes
+     * @param  list<UploadedFile>  $photos
+     */
+    public function submit(int $userId, array $attributes, array $photos): Place
+    {
+        $stored = [];
+        try {
+            return DB::transaction(function () use ($userId, $attributes, $photos, &$stored) {
+                $place = Place::create([
+                    'user_id' => $userId,
+                    'name' => $attributes['name'],
+                    'category' => $attributes['category'],
+                    'description' => $attributes['description'],
+                    'lat' => $attributes['lat'],
+                    'lng' => $attributes['lng'],
+                    'status' => 'pending',
+                ]);
+                foreach ($photos as $sort => $file) {
+                    $stored[] = $this->images->store($file, $place->id, $sort);
+                }
+
+                return $place;
+            });
+        } catch (\Throwable $e) {
+            foreach ($stored as $photo) {
+                $this->images->deleteFiles($photo);
+            }
+            throw $e;
+        }
+    }
+
+    /**
      * @param  array<string, mixed>  $attributes
      *
      * @throws ActionNotAllowed<403> missing

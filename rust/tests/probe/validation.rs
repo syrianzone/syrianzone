@@ -399,3 +399,84 @@ async fn an_uploaded_file(app: Application) -> laravel::Result<()> {
 
   Ok(())
 }
+
+#[laravel::test]
+async fn messages_and_labels_in_arabic(app: Application) -> laravel::Result<()> {
+  let response = app
+    .post("/api/probe/v1/sectors")
+    .json(json!({ "id": 5, "icon": "star", "order_column": -1, "tags": ["a", "b", "toolong"] }))
+    .await;
+  assert_eq!(
+    wire(&response),
+    concat!(
+      r#"422 {"message":"حقل المعرّف يجب أن يكون نصاً. (and 5 more errors)","errors":{"#,
+      r#""id":["حقل المعرّف يجب أن يكون نصاً."],"#,
+      r#""label":["اكتب اسم القطاع"],"#,
+      r#""icon":["حقل الأيقونة غير صالح."],"#,
+      r#""order_column":["حقل الترتيب يجب ألا يقل عن 0."],"#,
+      r#""tags":["حقل الوسوم يجب ألا يحتوي على أكثر من 2 عناصر."],"#,
+      r#""tags.2":["حقل الوسم يجب ألا يتجاوز 5 حرفاً."]"#,
+      r#"}}"#,
+    )
+  );
+
+  app
+    .post("/api/probe/v1/sectors")
+    .json(json!({ "id": "economy", "label": "الاقتصاد", "icon": "coins", "order_column": 3 }))
+    .await
+    .assert_created()
+    .assert_json_path("id", "economy")
+    .assert_json_path("order_column", 3);
+
+  // The unique rule with its own message, and a number where a string belongs in another field.
+  assert_eq!(
+    wire(
+      &app
+        .post("/api/probe/v1/sectors")
+        .json(json!({ "id": "economy", "label": "x", "order_column": "many" }))
+        .await
+    ),
+    concat!(
+      r#"422 {"message":"قيمة المعرّف مستخدمة من قبل. (and 1 more error)","errors":{"#,
+      r#""id":["قيمة المعرّف مستخدمة من قبل."],"#,
+      r#""order_column":["حقل الترتيب يجب أن يكون عدداً صحيحاً."]"#,
+      r#"}}"#,
+    )
+  );
+
+  Ok(())
+}
+
+#[laravel::test]
+async fn a_query_string_validated_strictly(app: Application) {
+  assert_eq!(
+    wire(&app.get("/api/probe/v1/strict-search?q=sham&limit=20&sort=votes&tags[]=a&tags[]=b").await),
+    r#"200 {"q":"sham","limit":20,"sort":"votes","tags":["a","b"]}"#
+  );
+  assert_eq!(
+    wire(&app.get("/api/probe/v1/strict-search").await),
+    r#"200 {"q":null,"limit":10,"sort":null,"tags":[]}"#
+  );
+
+  // Every bad value is a 422, where `Query<T>` alone falls back to the default.
+  assert_eq!(
+    wire(
+      &app
+        .get("/api/probe/v1/strict-search?q=damascus&limit=500&sort=bogus&tags[]=a&tags[]=b&tags[]=long")
+        .await
+    ),
+    concat!(
+      r#"422 {"message":"حقل البحث يجب ألا يتجاوز 5 حرفاً. (and 4 more errors)","errors":{"#,
+      r#""q":["حقل البحث يجب ألا يتجاوز 5 حرفاً."],"#,
+      r#""limit":["The limit field must not be greater than 50."],"#,
+      r#""sort":["The selected sort is invalid."],"#,
+      r#""tags":["The tags field must not have more than 2 items."],"#,
+      r#""tags.2":["The tags.2 field must not be greater than 3 characters."]"#,
+      r#"}}"#,
+    )
+  );
+  assert_eq!(
+    wire(&app.get("/api/probe/v1/strict-search?limit=abc").await),
+    r#"422 {"message":"The limit field must be an integer.","errors":{"limit":["The limit field must be an integer."]}}"#
+  );
+}

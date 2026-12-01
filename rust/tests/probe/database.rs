@@ -394,6 +394,15 @@ async fn transactions_commit_and_roll_back(_app: Application) -> laravel::Result
   assert_eq!(tag.name, "kept");
   assert_eq!(Tag::query().count().await?, 2);
 
+  // `db::query!` takes the transaction as its first argument. A query without it joins the transaction too.
+  let renamed = db::transaction(async |tx| {
+    db::query!(tx, "UPDATE probe_tags SET name = 'renamed' WHERE name = 'kept'")
+      .update()
+      .await
+  })
+  .await?;
+  assert_eq!(renamed, 1);
+
   let failed: laravel::Result<()> = db::transaction(async |_| {
     create!(Tag { name: "rolled back" }).await?;
 
@@ -521,6 +530,17 @@ async fn pagination_bodies(app: Application) -> laravel::Result<()> {
       rows = rows,
     )
   );
+
+  // A page of resources keeps the page keys and maps each row.
+  app
+    .get("/api/probe/v1/posts/resources?page=2")
+    .await
+    .assert_ok()
+    .assert_json_path("current_page", 2)
+    .assert_json_path("total", 5)
+    .assert_json_path("data.0.title", "Post 3")
+    .assert_json_path("data.0.is_overdue", false)
+    .assert_json_path_where("data.0.display_title", |title: String| title.ends_with(" Post 3"));
 
   // Simple: no total, no last page, no links.
   let simple = app.get("/api/probe/v1/posts/simple?page=3").await;

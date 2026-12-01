@@ -1,13 +1,14 @@
 use laravel::http::{Created, UploadedFile};
+use laravel::model::create;
 use laravel::prelude::*;
 use laravel::time::Timestamp;
 use laravel::time::civil::Date;
-use laravel::validation::{Field, Rule, RuleError, Rules, Sometimes, ValidRequest, ValidatesRequest, ValidationRule, invalid};
+use laravel::validation::{Field, Rule, RuleError, Rules, Sometimes, ValidRequest, Validate, ValidatesRequest, ValidationRule, invalid};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
 use super::auth::PostPolicy;
-use super::models::{Author, Post, Status};
+use super::models::{Author, Post, Sector, Status};
 use crate::models::User;
 
 // ***** a custom rule *****
@@ -208,6 +209,110 @@ pub async fn manual(request: Request) -> laravel::Result<Json<Value>> {
 /// `ValidRequest<T>` gives the validated input and the request together.
 pub async fn with_request(input: ValidRequest<Coupon>) -> Json<Value> {
   Json(json!({ "code": input.code, "agent": input.request().header("user-agent") }))
+}
+
+// ***** messages in Arabic *****
+
+/// The framework has English messages only, and no translation file. A rule takes its message with `.message(..)`,
+/// a field takes its display name with `label`, and `invalid` words a value of the wrong type. All three are string
+/// literals. `:attribute`, `:max`, `:min` and the other placeholders work as in PHP.
+pub const SECTOR_ICONS: [&str; 3] = ["coins", "heart", "bus"];
+
+#[laravel::input(fills = Sector)]
+#[validate(anyone)]
+pub struct StoreSector {
+  #[validate(
+    required.message("حقل :attribute مطلوب."),
+    max_length(32).message("حقل :attribute يجب ألا يتجاوز :max حرفاً."),
+    unique("probe_sectors", "id").message("قيمة :attribute مستخدمة من قبل."),
+    label = "المعرّف",
+    invalid = "حقل :attribute يجب أن يكون نصاً."
+  )]
+  pub id: String,
+  // A message of its own, without a placeholder (PHP: 'label.required' => '...').
+  #[validate(required.message("اكتب اسم القطاع"))]
+  pub label: String,
+  // A rule built from a constant list is a rule expression, not a built-in name.
+  #[fill(skip)]
+  #[validate(Rule::one_of(SECTOR_ICONS).message("حقل :attribute غير صالح."), label = "الأيقونة")]
+  pub icon: Option<String>,
+  // `Sometimes`: a request that leaves the field out leaves the column to its database default.
+  #[validate(
+    min_value(0).message("حقل :attribute يجب ألا يقل عن :min."),
+    label = "الترتيب",
+    invalid = "حقل :attribute يجب أن يكون عدداً صحيحاً."
+  )]
+  pub order_column: Sometimes<i32>,
+  #[fill(skip)]
+  #[serde(default)]
+  #[validate(
+    max_items(2).message("حقل :attribute يجب ألا يحتوي على أكثر من :max عناصر."),
+    each(max_length(5).message("حقل :attribute يجب ألا يتجاوز :max حرفاً.")).label("الوسم"),
+    label = "الوسوم"
+  )]
+  pub tags: Vec<String>,
+}
+
+pub async fn store_sector(Valid(input): Valid<StoreSector>) -> laravel::Result<Created<Sector>> {
+  let sector = create!(Sector { ..input }).await?;
+
+  Ok(Created(sector))
+}
+
+// ***** a query string validated strictly *****
+
+/// PHP validated query filters with `$request->validate()` and answered 422 for a bad one. `Query<T>` drops a bad
+/// optional value without a word. This helper runs the struct's rules over the raw query string first, so a bad
+/// value is a 422 with the struct's messages, and then decodes the struct as `Query<T>` does.
+pub async fn strict_query<T>(request: &Request) -> laravel::Result<T>
+where
+  T: serde::de::DeserializeOwned + laravel::http::QueryInput + Send,
+{
+  let pairs: Vec<(String, String)> = serde_urlencoded::from_str(request.uri().query().unwrap_or_default())?;
+  let mut input = serde_json::Map::new();
+  for (key, value) in pairs {
+    // `tags[]=a&tags[]=b` is a list. Any other key is a single value, and the last one wins.
+    match key.strip_suffix("[]") {
+      Some(list) => {
+        let entry = input.entry(list.to_owned()).or_insert_with(|| json!([]));
+        if let Some(items) = entry.as_array_mut() {
+          items.push(Value::String(value));
+        }
+      }
+      None => {
+        input.insert(key, Value::String(value));
+      }
+    }
+  }
+
+  T::declared_rules().validate(&input).await?;
+
+  request.query::<T>().await
+}
+
+#[laravel::query]
+pub struct StrictFilters {
+  #[validate(max_length(5).message("حقل :attribute يجب ألا يتجاوز :max حرفاً."), label = "البحث")]
+  pub q: Option<String>,
+  #[default = 10]
+  #[validate(min_value(1), max_value(50))]
+  pub limit: u32,
+  #[validate(one_of("newest", "votes"))]
+  pub sort: Option<String>,
+  #[default]
+  #[validate(max_items(2), each(max_length(3)))]
+  pub tags: Vec<String>,
+}
+
+pub async fn strict_search(request: Request) -> laravel::Result<Json<Value>> {
+  let filters: StrictFilters = strict_query(&request).await?;
+
+  Ok(Json(json!({
+    "q": filters.q,
+    "limit": filters.limit,
+    "sort": filters.sort,
+    "tags": filters.tags,
+  })))
 }
 
 // ***** an uploaded file *****

@@ -46,6 +46,18 @@ pub async fn index(Query(query): Query<PostsQuery>) -> laravel::Result<Json<Pagi
   Ok(Json(posts))
 }
 
+/// PHP API resources over a page: `map` turns each model into the shape of the wire and keeps the page data.
+pub async fn resources() -> laravel::Result<Json<Paginator<PostResource>>> {
+  let posts = Post::query()
+    .filter(Post::not_trashed())
+    .order_by(Post::id)
+    .paginate(2)
+    .await?
+    .map(PostResource::from);
+
+  Ok(Json(posts))
+}
+
 pub async fn simple() -> laravel::Result<Json<SimplePaginator<Post>>> {
   let posts = Post::query().order_by(Post::id).simple_paginate(2).await?;
 

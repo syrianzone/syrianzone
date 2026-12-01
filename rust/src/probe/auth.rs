@@ -56,6 +56,12 @@ pub async fn dashboard(user: Authenticated<User>) -> Json<Value> {
   Json(json!({ "id": user.id, "email": user.email, "role": user.role }))
 }
 
+/// The same on the API group with a session. A handler that `route!` or `redirect!` names can serve only one URI, and
+/// `dashboard` is the target of the login redirect, so this route has a handler of its own.
+pub async fn api_dashboard(user: Authenticated<User>) -> Json<Value> {
+  Json(json!({ "id": user.id, "email": user.email, "role": user.role }))
+}
+
 /// `Auth<User>` is the optional form: `user()` is `None` for a guest.
 pub async fn whoami(auth: Auth<User>) -> laravel::Result<Json<Value>> {
   let user = auth.user().await?;

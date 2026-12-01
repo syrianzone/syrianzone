@@ -39,7 +39,7 @@ pub fn api(route: &mut Router) {
     .middleware((EncryptCookies::default(), StartSession))
     .group(|route| {
       route.get("/whoami", auth::whoami);
-      route.get("/dashboard", auth::dashboard);
+      route.get("/dashboard", auth::api_dashboard);
     });
 
   // A second version prefix, with a group middleware. PHP: Route::prefix('v1')->middleware(..)->group(..).
@@ -60,6 +60,7 @@ pub fn api(route: &mut Router) {
     // Route model binding.
     route.get("/posts", database::index);
     route.get("/posts/simple", database::simple);
+    route.get("/posts/resources", database::resources);
     route.get("/posts/envelope", database::envelope);
     route.get("/posts/stats", database::stats);
     route.get("/posts/by-slug/{post:slug}", http::show_post_by_slug);
@@ -78,6 +79,8 @@ pub fn api(route: &mut Router) {
     route.post("/coupons", validation::manual);
     route.post("/coupons/echo", validation::with_request);
     route.get("/search", validation::search);
+    route.get("/strict-search", validation::strict_search);
+    route.post("/sectors", validation::store_sector);
     route.put("/profile-open", validation::update_profile);
 
     // Token auth: required.

@@ -1,0 +1,90 @@
+import ComposableArchitecture
+import SwiftUI
+
+// What every widget is drawn with: the card, and the short notes a widget
+// shows inside it instead of its content.
+
+/// One widget on the board, by its type.
+struct BoardWidgetView: View {
+  let store: StoreOf<BoardFeature>
+  let widget: BoardWidget
+
+  var body: some View {
+    if let definition = BoardWidgets.definition(widget.d) {
+      BoardTile(title: definition.name, systemImage: definition.systemImage, alignment: .center) {
+        BoardTileNote(text: definition.description)
+      }
+    } else {
+      // A type this build does not know: it keeps its place in the document.
+      BoardTile(title: "ويدجت غير معروف", systemImage: "questionmark.circle", alignment: .center) {
+        VStack(spacing: 4) {
+          BoardTileNote(text: "هذا الويدجت غير متوفر في هذه النسخة")
+          Text(widget.d)
+            .font(.caption.monospaced())
+            .foregroundStyle(.tertiary)
+            .environment(\.layoutDirection, .leftToRight)
+        }
+      }
+    }
+  }
+}
+
+/// A widget's card: its title, and its content in the room the grid gives it.
+/// Content taller than the card scrolls inside it.
+struct BoardTile<Content: View>: View {
+  let title: String
+  let systemImage: String
+  /// Where content smaller than the card sits.
+  var alignment: Alignment = .top
+  /// False for a widget that manages its own scrolling (a text editor).
+  var scrolls = true
+  @ViewBuilder let content: () -> Content
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 0) {
+      Label(title, systemImage: systemImage)
+        .font(.caption.weight(.semibold))
+        .foregroundStyle(.secondary)
+        .lineLimit(1)
+        .padding(.horizontal, 12)
+        .padding(.top, 8)
+        .padding(.bottom, 4)
+      if scrolls {
+        ViewThatFits(in: .vertical) {
+          content().frame(maxWidth: .infinity, maxHeight: .infinity, alignment: alignment)
+          ScrollView { content().frame(maxWidth: .infinity) }
+        }
+      } else {
+        content().frame(maxWidth: .infinity, maxHeight: .infinity, alignment: alignment)
+      }
+    }
+    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+    .background(Color(.secondarySystemGroupedBackground))
+    .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+  }
+}
+
+/// A line a widget shows in place of its content: nothing here yet, could
+/// not load, needs something first. With a button when there is a way out.
+struct BoardTileNote: View {
+  let text: String
+  var button: String?
+  var systemImage = "arrow.clockwise"
+  var action: () -> Void = {}
+
+  var body: some View {
+    VStack(spacing: 8) {
+      Text(text)
+        .font(.subheadline)
+        .foregroundStyle(.secondary)
+        .multilineTextAlignment(.center)
+      if let button {
+        Button(button, systemImage: systemImage, action: action)
+          .buttonStyle(.bordered)
+          .controlSize(.small)
+          .labelStyle(.titleAndIcon)
+      }
+    }
+    .padding(12)
+  }
+}

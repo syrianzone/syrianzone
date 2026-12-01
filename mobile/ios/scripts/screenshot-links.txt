@@ -33,3 +33,4 @@ about
 privacy
 terms
 stats
+board

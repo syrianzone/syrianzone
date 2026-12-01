@@ -57,7 +57,8 @@ struct RouteLinksTests {
     "about",
     "privacy",
     "terms",
-    "stats"
+    "stats",
+    "board"
   ]
 
   /// Which screen each path opens. A new path adds a row here too.

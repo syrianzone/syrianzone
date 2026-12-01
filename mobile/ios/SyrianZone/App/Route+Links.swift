@@ -143,6 +143,8 @@ extension Route.State {
       }
     case "roznama": self = .roznama(RoznamaFeature.State())
     case "board": self = .board(BoardFeature.State())
+    // Only the hub: a tool without a native screen yet (`/muslim/quran`) stays a web page.
+    case "muslim" where parts.count == 1: self = .muslim(PrayerFeature.State())
     case "phonebook": self = .phonebook(PhonebookFeature.State())
     // Member pages need the whole record, so their links open the list.
     case "house": self = .house(HouseFeature.State())
@@ -182,6 +184,7 @@ extension Route.State {
     case .syOfficial(let state): state.query.isEmpty ? "/syofficial" : "/syofficial?q=\(state.query.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? "")"
     case .officialAccount(let state): "/syofficial?q=\(state.account.nameAr.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? "")"
     case .roznama: "/roznama"
+    case .muslim: "/muslim"
     // The server's canonical link carries the slug; the id alone also resolves.
     case .place(let state): state.detail?.url ?? "/mishwar/\(state.id)"
     case .places(let state):

@@ -21,6 +21,7 @@ govtcvs
 govtcvs/movements
 syofficial
 roznama
+muslim
 mishwar
 syrian-contributors
 atlas

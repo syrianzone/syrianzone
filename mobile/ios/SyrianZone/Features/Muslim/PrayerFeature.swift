@@ -1,0 +1,116 @@
+import ComposableArchitecture
+import SwiftUI
+
+/// مواقيت الصلاة: today's six times for a governorate, the prayer it is now
+/// and a countdown to the next (the web's /muslim/prayer). The hub runs on it too,
+/// for its next-prayer card. The governorate and the method are the Roznama's
+/// own keys, and so is the saved day, so the three screens answer alike.
+@Reducer
+struct PrayerFeature: Sendable {
+  // MARK: - Dependencies
+
+  @Dependency(\.apiClient) private var apiClient
+  @Dependency(\.continuousClock) private var clock
+  @Dependency(\.date.now) private var now
+
+  // MARK: - State
+
+  @ObservableState
+  struct State: Equatable {
+    @Shared(.roznamaGovernorate) var governorate
+    @Shared(.prayerMethod) var method
+    var prayer: PrayerTimes?
+    /// What `prayer` answers: `key(on:)` when it was asked for.
+    var loadedKey: String?
+    var loading = LoadingState.idle
+    /// The clock the screen counts down on: nil until it appears, then moved
+    /// once a second.
+    var now: Date?
+
+    /// Today's timings here, under the key the Roznama saves them with.
+    func key(on now: Date) -> String {
+      "prayer-times/\(governorate.rawValue)/\(method)/\(SyriaCalendar.isoDay(now))"
+    }
+
+    /// Today's timeline on the Damascus clock; empty until the timings are in.
+    var moments: [PrayerMoment] {
+      guard let prayer, let now else { return [] }
+      return PrayerSchedule.moments(prayer.timings.additionalProperties, on: now)
+    }
+  }
+
+  // MARK: - Action
+
+  enum Action {
+    case task
+    case tick
+    case retryTapped
+    case loaded(PrayerTimes, key: String)
+    case failed
+  }
+
+  private enum CancelID {
+    case load, tick
+  }
+
+  // MARK: - Logic
+
+  var body: some ReducerOf<Self> {
+    Reduce<State, Action> { state, action in
+      switch action {
+      case .task:
+        state.now = now
+        // A request still open when the screen last went away was cancelled with it.
+        state.loading.abandonInFlight()
+        // The view awaits this effect, so the clock stops when the screen goes away.
+        let ticking = Effect<Action>.run { [clock] send in
+          while true {
+            try await clock.sleep(for: .seconds(1))
+            await send(.tick)
+          }
+        }
+        .cancellable(id: CancelID.tick, cancelInFlight: true)
+        return state.loadedKey == state.key(on: now) ? ticking : .merge(load(&state), ticking)
+
+      case .tick:
+        state.now = now
+        // Midnight passed in Damascus, or the governorate or the method was
+        // changed on another screen.
+        guard state.loading == .idle, state.loadedKey != state.key(on: now) else { return .none }
+        return load(&state)
+
+      case .retryTapped:
+        return load(&state, force: true)
+
+      case .loaded(let prayer, let key):
+        state.loading = .idle
+        state.prayer = prayer
+        state.loadedKey = key
+        return .none
+
+      case .failed:
+        state.loading = .failed
+        return .none
+      }
+    }
+  }
+
+  private func load(_ state: inout State, force: Bool = false) -> Effect<Action> {
+    let governorate = state.governorate
+    let method = state.method
+    let key = state.key(on: now)
+    if state.loadedKey != key {
+      // Another day's or place's timings must not stand under this one's name.
+      state.prayer = nil
+    }
+    state.loading = .loading
+    return Effect.cached(key, policy: .weekly, force: force) { [apiClient] in
+      try await apiClient.prayerTimes(governorate, method)
+    } loaded: {
+      .loaded($0, key: key)
+    } failed: {
+      .failed
+    }
+    .cancellable(id: CancelID.load, cancelInFlight: true)
+  }
+}

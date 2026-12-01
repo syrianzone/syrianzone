@@ -33,6 +33,7 @@ enum Route {
   case syOfficial(SyOfficialFeature)
   case officialAccount(OfficialAccountFeature)
   case roznama(RoznamaFeature)
+  case muslim(PrayerFeature)
   case places(PlacesFeature)
   case place(PlaceDetailFeature)
   case mishwarMap(MishwarMapFeature)
@@ -79,6 +80,7 @@ extension Route.State {
     case .cvs: "govtcvs"
     case .syOfficial: "syofficial"
     case .roznama: "roznama"
+    case .muslim: "muslim"
     case .places: "mishwar"
     case .abroad: "abroad"
     case .sites: "sites"
@@ -172,6 +174,7 @@ extension Route.State {
       state.prayerLoading.abandonInFlight()
       state.eventsLoading.abandonInFlight()
       route = .roznama(state)
+    case .muslim(var state): state.loading.abandonInFlight(); route = .muslim(state)
     case .compass(var state):
       state.loadingShared = false
       route = .compass(state)

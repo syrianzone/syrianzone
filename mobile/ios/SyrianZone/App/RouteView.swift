@@ -44,6 +44,7 @@ struct RouteView: View {
     case .syOfficial(let store): SyOfficialView(store: store)
     case .officialAccount(let store): OfficialAccountView(store: store)
     case .roznama(let store): RoznamaView(store: store)
+    case .muslim(let store): MuslimView(store: store)
     case .places(let store): PlacesView(store: store)
     case .place(let store): PlaceDetailView(store: store)
     case .mishwarMap(let store): MishwarMapView(store: store)

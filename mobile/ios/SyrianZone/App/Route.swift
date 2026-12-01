@@ -53,6 +53,7 @@ enum Route {
   case priorities(PrioritiesFeature)
   case justice(JusticeFeature)
   case currency(CurrencyFeature)
+  case quran(QuranFeature)
 }
 
 extension Route.State: Equatable {}
@@ -191,7 +192,7 @@ extension Route.State {
     case .contributor(var state): state.loading.abandonInFlight(); route = .contributor(state)
     case .cvMovements(var state): state.loading.abandonInFlight(); route = .cvMovements(state)
     case .atlas(var state): state.loading.abandonInFlight(); route = .atlas(state)
-    case .fakeNews, .priorities, .justice, .currency:
+    case .fakeNews, .priorities, .justice, .currency, .quran:
       // Their only request (refreshed content) is asked again when they appear.
       break
     case .crossing, .houseMember, .officialAccount:

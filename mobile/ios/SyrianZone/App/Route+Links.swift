@@ -122,6 +122,8 @@ extension Route.State {
       self = .justice(JusticeFeature.State())
     case "currency":
       self = .currency(CurrencyFeature.State())
+    case "muslim" where parts.dropFirst().first == "quran":
+      self = .quran(QuranFeature.State())
     case "atlas", "population":
       self = .atlas(AtlasFeature.State())
     case "roznama": self = .roznama(RoznamaFeature.State())
@@ -177,6 +179,7 @@ extension Route.State {
     case .priorities(let state): state.data.shareURL(for: state.current).absoluteString
     case .justice: "/justice"
     case .currency: "/currency"
+    case .quran: "/muslim/quran"
     }
     return path.flatMap(Site.url)
   }

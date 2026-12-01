@@ -1,0 +1,129 @@
+import CoreText
+import SwiftUI
+
+/// The web reader's font, KFGQPC HAFS Uthmanic Script, in the file the
+/// website serves (`Resources/quran-hafs.woff2`, copied unmodified: its
+/// licence, inside the file, allows copying and distributing it free of
+/// charge, not altering it).
+enum QuranFont {
+  /// The font's PostScript name. Reading it registers the font once.
+  /// NOTE: if iOS cannot load the file, text set in this name falls back to
+  /// the system's Arabic font.
+  static let name: String = {
+    if let url = Bundle.main.url(forResource: "quran-hafs", withExtension: "woff2") {
+      _ = CTFontManagerRegisterFontsForURL(url as CFURL, .process, nil)
+    }
+    return "KFGQPCHAFSUthmanicScript-Regula"
+  }()
+
+  /// Follows Dynamic Type, as a title does.
+  static func font(size: CGFloat) -> Font {
+    .custom(name, size: size, relativeTo: .title3)
+  }
+}
+
+/// One page of the mushaf: its surah and juz above, its number below, and
+/// between them the text, which scrolls when it is taller than the screen.
+struct MushafPageView: View {
+  let page: Int
+  /// How many pages a turn moves: two when the reader shows facing pages.
+  let step: Int
+  let open: (Int) -> Void
+  private let mushaf = Mushaf.shared
+
+  var body: some View {
+    let parts = mushaf.parts(onPage: page)
+    VStack(spacing: 0) {
+      HStack {
+        Text(parts.first.map { "سورة \(mushaf.surahs[$0.surah - 1].name)" } ?? "")
+        Spacer()
+        Text("الجزء \(mushaf.juz(ofPage: page))")
+      }
+      .font(.footnote)
+      .foregroundStyle(.secondary)
+      .padding(.horizontal, 16)
+      .padding(.vertical, 8)
+
+      ScrollView {
+        VStack(spacing: 16) {
+          ForEach(parts) { part in
+            if part.hasTitle {
+              SurahTitle(name: mushaf.surahs[part.surah - 1].name)
+            }
+            if part.hasBasmalah {
+              // Every basmalah is the text of al-Fatihah's first ayah.
+              Text(mushaf.surahs[0].ayahs[0].text)
+                .font(QuranFont.font(size: 26))
+                .foregroundStyle(.tint)
+            }
+            if !part.ayahs.isEmpty {
+              Text(text(of: part))
+                .font(QuranFont.font(size: 24))
+                .lineSpacing(8)
+                .multilineTextAlignment(.center)
+            }
+          }
+        }
+        .padding(.horizontal, 16)
+        .padding(.bottom, 16)
+        .frame(maxWidth: 560)
+        .frame(maxWidth: .infinity)
+      }
+
+      HStack {
+        turn("الصفحة السابقة", systemImage: "chevron.backward", by: -step)
+        Spacer()
+        Text("\(page)")
+          .font(.footnote.monospacedDigit())
+          .foregroundStyle(.secondary)
+          .accessibilityLabel("صفحة \(page) من \(Mushaf.pageCount)")
+        Spacer()
+        turn("الصفحة التالية", systemImage: "chevron.forward", by: step)
+      }
+      .padding(.horizontal, 4)
+    }
+  }
+
+  private func turn(_ title: String, systemImage: String, by step: Int) -> some View {
+    let target = Mushaf.page(page, offsetBy: step)
+    return Button(title, systemImage: systemImage) {
+      if let target {
+        open(target)
+      }
+    }
+    .labelStyle(.iconOnly)
+    .frame(minWidth: 44, minHeight: 44)
+    .disabled(target == nil)
+  }
+
+  /// The surah's ayahs on this page as one running text, each closed by its
+  /// number in the mushaf's own digits, as the web's reader keeps them.
+  private func text(of part: Mushaf.Part) -> AttributedString {
+    var text = AttributedString()
+    for number in part.ayahs {
+      let digits = number.formatted(.number.locale(Locale(identifier: "ar-u-nu-arab")))
+      // A no-break space keeps the mark on the line of the ayah's last word.
+      var mark = AttributedString("\u{00A0}\u{FD3F}\(digits)\u{FD3E} ")
+      mark.swiftUI.foregroundColor = .secondary
+      text += AttributedString(mushaf.surahs[part.surah - 1].ayahs[number - 1].text) + mark
+    }
+    return text
+  }
+}
+
+/// The frame a surah's name stands in where the surah starts.
+private struct SurahTitle: View {
+  let name: String
+
+  var body: some View {
+    Text("سورة \(name)")
+      .font(QuranFont.font(size: 26))
+      .frame(maxWidth: .infinity)
+      .padding(.vertical, 8)
+      .background(Color.accentColor.opacity(0.08), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+      .overlay {
+        RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(Color.accentColor.opacity(0.35))
+      }
+      .accessibilityAddTraits(.isHeader)
+  }
+}

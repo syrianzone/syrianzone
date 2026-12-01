@@ -25,3 +25,4 @@ priorities
 justice
 currency
 house
+muslim/quran

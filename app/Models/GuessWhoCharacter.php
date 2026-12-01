@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\MediaStore;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -96,12 +97,13 @@ class GuessWhoCharacter extends Model
         $key = $path;
 
         if (str_starts_with($path, 'http://') || str_starts_with($path, 'https://')) {
-            $r2Url = rtrim((string) config('filesystems.disks.r2.url', ''), '/');
-            if ($r2Url === '' || ! str_starts_with($path, $r2Url.'/')) {
+            // Any host of the media store: a row keeps the URL it was written with.
+            $host = parse_url($path, PHP_URL_HOST);
+            if (! is_string($host) || ! in_array(strtolower($host), MediaStore::hosts(), true)) {
                 return;
             }
             $diskName = 'r2';
-            $key = substr($path, strlen($r2Url) + 1);
+            $key = ltrim((string) parse_url($path, PHP_URL_PATH), '/');
         } elseif (str_starts_with($path, '/storage/')) {
             $diskName = 'public';
             $key = substr($path, strlen('/storage/'));

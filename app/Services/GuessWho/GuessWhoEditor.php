@@ -250,7 +250,9 @@ class GuessWhoEditor
     private function storeImage(UploadedFile $file): string
     {
         $diskName = GuessWhoCharacter::mediaDisk();
-        $name = Str::random(16).'_'.time().'.'.$file->getClientOriginalExtension();
+        // The extension comes from the content, never from the client's file name:
+        // the media store sets the Content-Type from the key.
+        $name = Str::random(16).'_'.time().'.'.$file->extension();
 
         if ($diskName === 'r2') {
             return Storage::disk('r2')->putFileAs('guesswho/characters', $file, $name, 'public');

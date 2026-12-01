@@ -138,8 +138,11 @@ final class CompassEditor
     {
         $this->policy->authorize($actor, CompassPolicy::FIGURES);
 
+        // The extension comes from the content, never from the client's file name:
+        // the media store sets the Content-Type from the key, and an image stored
+        // as `.html` would be served as a page.
         $base = Str::slug(pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME)) ?: 'figure';
-        $filename = $base.'-'.Str::random(8).'.'.strtolower($file->getClientOriginalExtension());
+        $filename = $base.'-'.Str::random(8).'.'.$file->extension();
 
         if ($this->usesR2()) {
             $path = 'compass/figures/'.$filename;

@@ -42,12 +42,22 @@ swiftlint
 
 Both skip `SyrianZone/Generated`, which `scripts/generate.sh` owns.
 
+## Tests
+
+`SyrianZoneTests` holds the unit tests ([Swift Testing](https://developer.apple.com/documentation/testing), hosted by the app, `@testable import SyrianZone`). Run them from Xcode with ⌘U, or:
+
+```bash
+xcodebuild test -project SyrianZone.xcodeproj -scheme SyrianZone -destination 'platform=iOS Simulator,name=iPhone 18 Pro' -skipMacroValidation
+```
+
+Logic with rules of its own (a link table, a rules engine, a parser) gets a test here. Keep such logic in files that import only Foundation, so it can also be compiled and tested off a Mac.
+
 ## CI
 
 `.github/workflows/ios.yml` runs on every PR that touches `mobile/ios` or the API spec:
 
 - **lint** (Linux): SwiftFormat and SwiftLint, the versions pinned in the workflow.
-- **build** (macOS, Xcode 27): `scripts/generate.sh --check`, a Debug simulator build that fails on a warning in the app's own sources, then `scripts/screenshots.sh`.
+- **build** (macOS, Xcode 27): `scripts/generate.sh --check`, a Debug simulator build that fails on a warning in the app's own sources, the unit tests, then `scripts/screenshots.sh`.
 
 `scripts/screenshots.sh` opens every link in `scripts/screenshot-links.txt` on a new iPhone 18 Pro and a new iPhone Duo simulator and saves a PNG per screen. It fails when the app dies on a link, so it is also a smoke test. The PNGs are the run's `ios-screenshots` artifact. A new screen adds its link to `scripts/screenshot-links.txt`.
 

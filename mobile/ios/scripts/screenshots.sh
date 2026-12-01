@@ -22,27 +22,10 @@ trap '[ -z "$udid" ] || xcrun simctl delete "$udid" || true' EXIT
 failed=0
 
 for name in "$@"; do
-  type=$(xcrun simctl list devicetypes --json | jq -r --arg name "$name" '.devicetypes[] | select(.name == $name) | .identifier')
-  if [ -z "$type" ]; then
-    echo "error: this Xcode has no simulator named '$name'. Its iPhones:" >&2
-    xcrun simctl list devicetypes | grep iPhone >&2
-    exit 1
-  fi
-  # the newest iOS runtime that runs this device: Xcode also ships runtimes
-  # built for one device only
-  runtime=$(xcrun simctl list runtimes --json | jq -r --arg type "$type" '
-    [.runtimes[] | select(.isAvailable and .platform == "iOS")
-      | select(.supportedDeviceTypes == null or any(.supportedDeviceTypes[]; .identifier == $type))]
-    | sort_by(.version | split(".") | map(tonumber)) | last | .identifier // empty')
-  if [ -z "$runtime" ]; then
-    echo "error: no installed iOS runtime runs '$name'. Installed:" >&2
-    xcrun simctl list runtimes >&2
-    exit 1
-  fi
   dir="$out/${name// /-}"
   mkdir -p "$dir"
 
-  udid=$(xcrun simctl create "screenshots $name" "$type" "$runtime")
+  udid=$(scripts/simulator.sh "$name")
   xcrun simctl boot "$udid"
   xcrun simctl bootstatus "$udid" -b >/dev/null
   xcrun simctl ui "$udid" appearance light

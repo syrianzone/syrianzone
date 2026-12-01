@@ -13,12 +13,19 @@ struct HomeFeature: Sendable {
     case settings(SettingsFeature)
   }
 
+  // MARK: - Dependencies
+
+  @Dependency(\.announcementClient) private var announcementClient
+
   // MARK: - State
 
   @ObservableState
   struct State: Equatable {
     var path = StackState<Route.State>()
     @Presents var destination: Destination.State?
+    /// The website's popup as last fetched; nil before the first answer.
+    var announcement: SiteAnnouncement?
+    @Shared(.dismissedNotices) var dismissedNotices
 
     @Shared(.siteNavigation) var navigation
     @Shared(.favoriteSectionIDs) var favoriteIDs
@@ -34,6 +41,15 @@ struct HomeFeature: Sendable {
       return (favoriteIDs ?? catalog.defaultFavoriteIDs).compactMap(catalog.section)
     }
 
+    /// The announcement, while it is on and this version isn't closed.
+    var shownAnnouncement: SiteAnnouncement? {
+      guard
+        let announcement,
+        AnnouncementRule.isShown(enabled: announcement.enabled, version: announcement.version, dismissed: dismissedNotices)
+      else { return nil }
+      return announcement
+    }
+
     /// Recently opened sections that aren't already pinned.
     var recentSections: [AppSection] {
       let catalog = catalog
@@ -47,6 +63,8 @@ struct HomeFeature: Sendable {
   enum Action {
     case path(StackActionOf<Route>)
     case destination(PresentationAction<Destination.Action>)
+    case task
+    case announcementLoaded(SiteAnnouncement)
     case editFavoritesTapped
     case settingsTapped
     case removeFavorite(String)
@@ -55,9 +73,27 @@ struct HomeFeature: Sendable {
 
   // MARK: - Logic
 
+  private enum CancelID { case announcement }
+
   var body: some ReducerOf<Self> {
     Reduce<State, Action> { state, action in
       switch action {
+      case .task:
+        // Daily, like the navigation that comes in the same answer. The saved
+        // copy shows at once, so the notice is there offline too.
+        return .run { [announcementClient] send in
+          for try await announcement in CachedLoad.values("announcement", policy: .daily, fetch: announcementClient.current) {
+            await send(.announcementLoaded(announcement))
+          }
+        } catch: { _, _ in
+          // Without an answer Home shows no announcement: nothing to report.
+        }
+        .cancellable(id: CancelID.announcement, cancelInFlight: true)
+
+      case .announcementLoaded(let announcement):
+        state.announcement = announcement
+        return .none
+
       case .path(.push(_, let route)):
         state.$recents.recordSection(of: route)
         return .none
@@ -104,6 +140,13 @@ struct HomeView: View {
   var body: some View {
     NavigationStack(path: $store.scope(state: \.path, action: \.path)) {
       List {
+        if let announcement = store.shownAnnouncement {
+          Section {
+            AnnouncementNotice(announcement: announcement)
+              .listRowInsets(EdgeInsets())
+              .listRowBackground(Color.clear)
+          }
+        }
         favoritesSection
         if !store.recentSections.isEmpty {
           Section("آخر ما زرت") {
@@ -122,6 +165,7 @@ struct HomeView: View {
         }
       }
       .readableWidth()
+      .task { await store.send(.task).finish() }
       .navigationTitle("المساحة السورية")
       .toolbar {
         ToolbarItem(placement: .primaryAction) {

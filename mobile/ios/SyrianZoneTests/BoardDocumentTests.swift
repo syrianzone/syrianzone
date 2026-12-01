@@ -410,7 +410,7 @@ struct BoardDocumentTests {
 
   // MARK: - What a widget asks for
 
-  static func query(_ widget: String, position: (latitude: Double, longitude: Double)? = nil) throws -> BoardQuery? {
+  static func query(_ widget: String, position: BoardPosition? = nil) throws -> BoardQuery? {
     let widget = try #require(BoardWidget(json: json(widget)))
     return BoardQuery(widget, day: "2026-12-01", governorate: .aleppo, method: 5, position: position)
   }
@@ -442,7 +442,7 @@ struct BoardDocumentTests {
     // Nearby places wait for a position, and cap the radius as the API does.
     let nearby = #"{ "i": "w", "d": "places-nearby", "w": 6, "h": 3, "c": { "radius_km": 80 } }"#
     #expect(try Self.query(nearby) == nil)
-    #expect(try Self.query(nearby, position: (33.51384, 36.27649)) == .nearby(latitude: 33.514, longitude: 36.276, radiusKm: 25))
+    #expect(try Self.query(nearby, position: BoardPosition(latitude: 33.51384, longitude: 36.27649)) == .nearby(latitude: 33.514, longitude: 36.276, radiusKm: 25))
 
     for local in ["clock", "notes", "todo", "pomodoro", "quran", "added-on-another-device"] {
       #expect(try Self.query(#"{ "i": "w", "d": "\#(local)", "w": 4, "h": 2, "c": {} }"#) == nil)

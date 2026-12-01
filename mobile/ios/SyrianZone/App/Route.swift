@@ -205,9 +205,7 @@ extension Route.State {
     case .houseMember, .officialAccount, .document:
       // Shown from data the list already had, or shipped with the app: nothing to load.
       break
-    case .board:
-      // The document is on the device: nothing in flight.
-      break
+    case .board(var state): state.abandonInFlight(); route = .board(state)
     }
     return route
   }

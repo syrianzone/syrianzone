@@ -46,7 +46,7 @@ struct BoardEditor: View {
         Text("ستُحذف كل الويدجت فيها")
       }
       .confirmationDialog(
-        "حذف «\(removing.map(Self.title) ?? "")» من اللوحة؟",
+        "حذف «\(removing.map { Self.title($0) } ?? "")» من اللوحة؟",
         isPresented: Binding(get: { removing != nil }, set: {
           if !$0 {
             removing = nil

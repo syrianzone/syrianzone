@@ -235,6 +235,12 @@ enum BoardLayout {
 
 // MARK: - Data
 
+/// Where the person is, for the nearby places widget.
+struct BoardPosition: Equatable, Sendable {
+  var latitude: Double
+  var longitude: Double
+}
+
 /// What a widget asks the server for, from its settings. Widgets with the same
 /// question share one answer.
 enum BoardQuery: Hashable, Sendable {
@@ -259,7 +265,7 @@ enum BoardQuery: Hashable, Sendable {
     day: String,
     governorate: SyrianGovernorate,
     method: Int,
-    position: (latitude: Double, longitude: Double)?
+    position: BoardPosition?
   ) {
     let pinned = widget.c["governorate"]?.string
     switch widget.d {

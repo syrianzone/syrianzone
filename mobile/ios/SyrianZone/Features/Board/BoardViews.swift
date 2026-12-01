@@ -8,18 +8,21 @@ import SwiftUI
 struct BoardWidgetView: View {
   let store: StoreOf<BoardFeature>
   let widget: BoardWidget
+  /// The minute, for the widgets whose answer is a day's.
+  let now: Date
 
   var body: some View {
+    let query = store.state.query(for: widget, day: SyriaCalendar.isoDay(now))
     switch widget.d {
     case "clock": BoardClockWidget(config: widget.c)
     case "notes": BoardNotesWidget(store: store, widget: widget)
     case "todo": BoardTodoWidget(store: store, widget: widget)
     case "pomodoro": BoardPomodoroWidget(config: widget.c)
+    case "quran": BoardQuranWidget()
+    case "places-nearby": BoardNearbyWidget(store: store, query: query, now: now)
     default:
-      if let definition = BoardWidgets.definition(widget.d) {
-        BoardTile(title: definition.name, systemImage: definition.systemImage, alignment: .center) {
-          BoardTileNote(text: definition.description)
-        }
+      if let query {
+        BoardDataWidget(store: store, query: query, now: now)
       } else {
         // A type this build does not know: it keeps its place in the document.
         BoardTile(title: "ويدجت غير معروف", systemImage: "questionmark.circle", alignment: .center) {

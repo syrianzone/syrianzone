@@ -98,7 +98,7 @@ struct BoardTodoWidget: View {
             .font(.subheadline)
             .focused($isAdding)
             .submitLabel(.done)
-            .onSubmit(add)
+            .onSubmit { add() }
             .disabled(isFull)
           Text("متبقّي \(items.filter { !$0.done }.count)")
             .font(.caption)
@@ -197,7 +197,7 @@ struct BoardPomodoroWidget: View {
             }
             .buttonStyle(.borderedProminent)
             .disabled(endsAt == nil && left == 0)
-            Button("إعادة ضبط", systemImage: "arrow.counterclockwise", action: reset)
+            Button("إعادة ضبط", systemImage: "arrow.counterclockwise") { reset() }
               .buttonStyle(.bordered)
           }
           .labelStyle(.iconOnly)

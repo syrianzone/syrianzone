@@ -79,10 +79,12 @@ struct HomeFeature: Sendable {
     Reduce<State, Action> { state, action in
       switch action {
       case .task:
-        // Daily, like the navigation that comes in the same answer. The saved
-        // copy shows at once, so the notice is there offline too.
+        // Asked again once the saved copy is ten minutes old: an admin who
+        // turns the popup off or corrects its link must reach the app about
+        // as fast as the website, which takes five. The saved copy still
+        // shows at once, so the notice is there offline too.
         return .run { [announcementClient] send in
-          for try await announcement in CachedLoad.values("announcement", policy: .daily, fetch: announcementClient.current) {
+          for try await announcement in CachedLoad.values("announcement", policy: .live, fetch: announcementClient.current) {
             await send(.announcementLoaded(announcement))
           }
         } catch: { _, _ in

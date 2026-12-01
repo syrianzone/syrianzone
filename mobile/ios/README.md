@@ -61,7 +61,7 @@ Logic with rules of its own (a rules engine, a parser, a schedule) gets a test h
 
 `scripts/screenshots.sh` opens every link in `scripts/screenshot-links.txt` on an iPhone 18 Pro and an iPhone Duo simulator and saves a PNG per screen. It fails when the app dies on a link, or when a link shows the same picture as the screen before it, so it is also a smoke test. In CI the PNGs are the artifacts `ios-screenshots-iphone-18-pro` and `ios-screenshots-iphone-duo`. The iPhone Duo has two displays, so each of its screens has two PNGs.
 
-The script starts the app once per link with the launch argument `-link syrianzone://<link>`, which only a Debug build reads (`AppView`). The build stops itself when that link has no native screen, so a wrong link fails the run. `xcrun simctl openurl` would stop at the system's "Open in the app?" question. A new screen adds its link to `scripts/screenshot-links.txt`.
+The script starts the app once per link with the launch argument `-link syrianzone://<link>`, which only a Debug build reads (`AppView`). The build stops itself when that link does not open its screen, so a wrong link fails the run. `xcrun simctl openurl` would stop at the system's "Open in the app?" question. A new screen adds its link to `scripts/screenshot-links.txt`.
 
 The simulators are named `ci iPhone 18 Pro` and `ci iPhone Duo`. `scripts/simulator.sh` creates each one the first time and reuses it after that, because a first boot takes minutes.
 

@@ -42,6 +42,21 @@ swiftlint
 
 Both skip `SyrianZone/Generated`, which `scripts/generate.sh` owns.
 
+## CI
+
+`.github/workflows/ios.yml` runs on every PR that touches `mobile/ios` or the API spec:
+
+- **lint** (Linux): SwiftFormat and SwiftLint, the versions pinned in the workflow.
+- **build** (macOS, Xcode 27): `scripts/generate.sh --check`, a Debug simulator build that fails on a warning in the app's own sources, then `scripts/screenshots.sh`.
+
+`scripts/screenshots.sh` opens every link in `scripts/screenshot-links.txt` on a new iPhone 18 Pro and a new iPhone Duo simulator and saves a PNG per screen. It fails when the app dies on a link, so it is also a smoke test. The PNGs are the run's `ios-screenshots` artifact. A new screen adds its link to `scripts/screenshot-links.txt`.
+
+To run it on a Mac after a simulator build:
+
+```bash
+scripts/screenshots.sh path/to/SyrianZone.app screenshots 'iPhone 18 Pro' 'iPhone Duo'
+```
+
 ## Layout
 
 ```

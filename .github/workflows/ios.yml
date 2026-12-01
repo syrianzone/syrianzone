@@ -1,0 +1,86 @@
+name: ios
+
+# The native iOS app (mobile/ios). Lint runs on Linux. The build runs on macOS,
+# then opens every screen on an iPhone 18 Pro and an iPhone Duo. The run fails
+# if a screen kills the app. The screenshots are an artifact a PR can show.
+on:
+  pull_request:
+    paths:
+      - 'mobile/ios/**'
+      - 'docs/reference/openapi.json'
+      - '.github/workflows/ios.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: swiftformat
+        run: >-
+          docker run --rm -v "$PWD":/w:ro -w /w/mobile/ios
+          ghcr.io/nicklockwood/swiftformat:0.64.7 --lint --config .swiftformat .
+
+      - name: swiftlint
+        run: >-
+          docker run --rm --entrypoint swiftlint -v "$PWD":/w:ro -w /w/mobile/ios
+          ghcr.io/realm/swiftlint:0.65.1 lint --no-cache --quiet --strict --config .swiftlint.yml
+
+  build:
+    runs-on: xcode-27
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: bash
+        working-directory: mobile/ios
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+
+      - name: install xcodegen
+        run: command -v xcodegen || brew install xcodegen
+
+      # the data exports in generate.sh import the website's own modules
+      - name: install frontend dependencies
+        working-directory: .
+        run: bun install --frozen-lockfile
+
+      - name: generated files match the spec and the web data
+        run: scripts/generate.sh --check
+
+      - name: generate the Xcode project
+        run: xcodegen generate --quiet
+
+      - name: build for the simulator
+        run: |
+          xcodebuild -quiet -project SyrianZone.xcodeproj -scheme SyrianZone -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath build \
+            -skipMacroValidation -skipPackagePluginValidation \
+            ARCHS=arm64 CODE_SIGNING_ALLOWED=NO build 2>&1 | tee build.log
+          # the app's own sources build clean; packages may warn
+          if grep -E '/mobile/ios/SyrianZone/.*: warning:' build.log; then
+            echo 'error: the app sources must build without warnings' >&2
+            exit 1
+          fi
+
+      - name: open every screen on both phones
+        run: >-
+          scripts/screenshots.sh build/Build/Products/Debug-iphonesimulator/SyrianZone.app
+          screenshots 'iPhone 18 Pro' 'iPhone Duo'
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: ${{ !cancelled() }}
+        with:
+          name: ios-screenshots
+          path: mobile/ios/screenshots
+          if-no-files-found: ignore
+          retention-days: 14

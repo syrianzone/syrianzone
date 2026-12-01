@@ -171,10 +171,13 @@ struct SolitaireView: View {
             table
             footer
           }
+          // As wide as seven cards at their largest.
+          .frame(maxWidth: 720)
         }
       }
       .padding(.horizontal, 8)
       .padding(.vertical, 12)
+      .frame(maxWidth: .infinity)
     }
     .navigationTitle("سوليتير")
     .navigationBarTitleDisplayMode(.inline)

@@ -1,0 +1,142 @@
+@testable import SyrianZone
+import Foundation
+import Testing
+
+/// The website's crossing rules. It has no tests of its own for them, so the
+/// cases are the ones the React Native port pinned, on a clock the test sets.
+struct CrossingsDataTests {
+  private func crossing(
+    slug: String = "nassib",
+    country: String? = "الأردن",
+    phone: String? = "963989860283",
+    direction: String? = "south",
+    operationType: String? = "مسافرين وتجاري",
+    windows: [WorkWindow] = [WorkWindow(start: "09:00", end: "17:00")],
+    openingSoon: Bool = false,
+    override: Crossing.OverridePayload? = nil
+  ) -> Crossing {
+    Crossing(
+      slug: slug,
+      nameAr: "منفذ نصيب الحدودي",
+      country: country,
+      _type: "crossing",
+      status: "open",
+      phone: phone,
+      sortOrder: 17,
+      direction: direction,
+      operationType: operationType,
+      windows: windows,
+      mapsUrl: "https://maps.google.com/?q=32.5,36.2",
+      openingSoon: openingSoon,
+      override: override
+    )
+  }
+
+  private func instant(_ iso: String) throws -> Date {
+    try #require(ISO8601DateFormatter().date(from: iso))
+  }
+
+  @Test
+  func anOrdinaryWindowIncludesItsFirstMinuteAndExcludesItsLast() {
+    let window = WorkWindow(start: "09:00", end: "17:00")
+    #expect([539, 540, 1019, 1020].map { window.isOpen(atMinute: $0) } == [false, true, true, false])
+  }
+
+  @Test
+  func overnightEqualAndRoundTheClockWindows() {
+    let overnight = WorkWindow(start: "09:00", end: "05:00")
+    #expect([0, 299, 300, 539, 540, 1439].map { overnight.isOpen(atMinute: $0) } == [true, true, false, false, true, true])
+    #expect(WorkWindow(start: "09:00", end: "09:00").isOpen(atMinute: 0))
+    #expect(WorkWindow(h24: true).isOpen(atMinute: 600))
+    #expect(!WorkWindow(end: "08:00").isOpen(atMinute: 60))
+  }
+
+  @Test
+  func openingSoonComesFirstThenAnOverrideThenTheWindows() {
+    #expect(crossing().status(atMinute: 600) == .open)
+    #expect(crossing().status(atMinute: 1020) == .closed)
+    #expect(crossing(windows: []).status(atMinute: 600) == .closed)
+    #expect(crossing(override: .init(status: "closed", message: "مغلق مؤقتاً")).status(atMinute: 600) == .closed)
+    #expect(crossing(windows: [], override: .init(status: "open")).status(atMinute: 600) == .open)
+    #expect(crossing(override: .init(message: "تنبيه")).status(atMinute: 600) == .open)
+    #expect(crossing(openingSoon: true, override: .init(status: "open")).status(atMinute: 600) == .opening)
+  }
+
+  @Test
+  func theDamascusClockIgnoresTheDeviceZoneAndTheDateLine() throws {
+    let lateInLondon = try instant("2026-11-14T22:30:45Z")
+    #expect(SyriaCalendar.minute(lateInLondon) == 90)
+    #expect(SyriaCalendar.zoneLabel(lateInLondon) == "GMT+3")
+    // Before 2022 Syria still moved its clocks, and the zone remembers.
+    let winterOf2020 = try instant("2020-01-15T12:00:00Z")
+    #expect(SyriaCalendar.zoneLabel(winterOf2020) == "GMT+2")
+  }
+
+  @Test
+  func hoursReadAsTheWebsiteWritesThem() {
+    #expect(WorkWindow(start: "09:00", end: "17:00").hours == "9:00 ص - 5:00 م")
+    #expect(WorkWindow(start: "06:00", end: "00:00").hours == "6:00 ص - 12:00 ص")
+    #expect(WorkWindow(start: "12:05", end: "20:30").hours == "12:05 م - 8:30 م")
+    #expect(WorkWindow(h24: true).hours == "على مدار الساعة")
+  }
+
+  @Test
+  func aRowSumsUpItsHours() {
+    #expect(crossing().hoursSummary == "9:00 ص - 5:00 م")
+    #expect(crossing(windows: [WorkWindow(h24: true), WorkWindow(start: "09:00", end: "21:00")]).hoursSummary == "2 فترات عمل")
+    #expect(crossing(windows: []).hoursSummary == nil)
+    #expect(crossing(openingSoon: true).hoursSummary == nil)
+  }
+
+  @Test
+  func thePhoneIsAWhatsAppLine() {
+    #expect(crossing().phoneLabel == "+963 989 860 283")
+    #expect(crossing().whatsAppURL?.absoluteString == "https://wa.me/963989860283")
+    #expect(crossing(phone: "+963 989 860 283").whatsAppURL?.absoluteString == "https://wa.me/963989860283")
+    #expect(crossing(phone: nil).phoneLabel == nil)
+    #expect(crossing(phone: " ").whatsAppURL == nil)
+  }
+
+  @Test
+  func theSharedMessageStatesTheStatusAtThatMinute() throws {
+    // 14:00 UTC is 17:00 in Damascus: the window has just closed.
+    let minute = try SyriaCalendar.minute(instant("2026-11-14T14:00:00Z"))
+    #expect(crossing().shareMessage(atMinute: minute) == """
+    🛂 منفذ نصيب الحدودي
+    🔴 مغلق الآن
+    🚦 مسافرين وتجاري
+    🕘 ساعات العمل: 9:00 ص - 5:00 م
+    🌍 الدولة المقابلة: الأردن
+    📞 واتساب: +963 989 860 283
+    📍 الموقع: https://maps.google.com/?q=32.5,36.2
+
+    🔗 التفاصيل: https://syrian.zone/crossings/nassib
+    عبر المساحة السورية 🇸🇾
+    """)
+  }
+
+  @Test
+  func theSharedMessageNamesEachWindowAndSkipsWhatIsMissing() {
+    let twoWindows = [WorkWindow(start: "09:00", end: "05:00", label: "مسافرين"), WorkWindow(start: "09:00", end: "21:00", label: "تجاري")]
+    let text = crossing(country: nil, phone: nil, operationType: nil, windows: twoWindows).shareMessage(atMinute: 600)
+    #expect(text.contains("🟢 مفتوح الآن\n🕘 مسافرين: 9:00 ص - 5:00 ص\n🕘 تجاري: 9:00 ص - 9:00 م\n📍"))
+    #expect(!text.contains("🚦") && !text.contains("🌍") && !text.contains("📞"))
+  }
+
+  @Test
+  func aCrossingAboutToOpenSharesNoHours() {
+    let text = crossing(openingSoon: true).shareMessage(atMinute: 600)
+    #expect(text.contains("🟡 قيد الافتتاح\n🌍"))
+    #expect(!text.contains("🕘") && !text.contains("🚦"))
+  }
+
+  @Test
+  func theListGroupsClockwiseFromTurkeyWithThePortsLast() {
+    let list = ["sea", "south", nil, "north", "east", "west", "north", "up"].enumerated().map { index, direction in
+      crossing(slug: "c\(index)", direction: direction)
+    }
+    let groups = list.byDirection
+    #expect(groups.map(\.title) == ["المنافذ الشمالية", "المنافذ الغربية", "المنافذ الشرقية", "المنافذ الجنوبية", "المرافئ البحرية", "منافذ أخرى"])
+    #expect(groups.map { $0.crossings.map(\.slug) } == [["c3", "c6"], ["c5"], ["c4"], ["c1"], ["c0"], ["c2", "c7"]])
+  }
+}

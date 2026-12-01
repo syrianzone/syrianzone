@@ -16,7 +16,6 @@ struct APIClient: Sendable {
   var promises: @Sendable () async throws -> PromisesIndex
   var promise: @Sendable (_ number: Int) async throws -> PromiseDetail
   var phonebook: @Sendable () async throws -> Phonebook
-  var crossings: @Sendable () async throws -> [Crossing]
   var govApps: @Sendable () async throws -> [GovApp]
   var govApp: @Sendable (_ id: String) async throws -> GovAppDetail
   var wildlife: @Sendable () async throws -> WildlifeIndex
@@ -100,9 +99,6 @@ extension APIClient: DependencyKey {
       },
       phonebook: {
         try await client.v1_phonebook_index().ok.body.json.data
-      },
-      crossings: {
-        try await client.v1_crossings_index().ok.body.json.data
       },
       govApps: {
         try await client.v1_govapps_index().ok.body.json.data

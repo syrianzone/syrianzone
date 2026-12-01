@@ -124,10 +124,17 @@ extension Route.State {
       self = .currency(CurrencyFeature.State())
     case "atlas", "population":
       self = .atlas(AtlasFeature.State())
+    case "crossings":
+      // `/crossings?c=17` is the website's link to a crossing on its map.
+      if let slug = parts.dropFirst().first {
+        self = .crossing(CrossingDetailFeature.State(slug: slug))
+      } else {
+        let number = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?.first { $0.name == "c" }?.value.flatMap(Int.init)
+        self = .crossings(CrossingsFeature.State(linkedNumber: number))
+      }
     case "roznama": self = .roznama(RoznamaFeature.State())
     case "phonebook": self = .phonebook(PhonebookFeature.State())
-    // Crossing and member pages need the whole record, so their links open the list.
-    case "crossings": self = .crossings(CrossingsFeature.State())
+    // Member pages need the whole record, so their links open the list.
     case "house": self = .house(HouseFeature.State())
     default: return nil
     }
@@ -140,7 +147,7 @@ extension Route.State {
     case .promise(let state): "/promises/\(state.number)"
     case .phonebook: "/phonebook"
     case .crossings: "/crossings"
-    case .crossing(let state): "/crossings/\(state.crossing.slug)"
+    case .crossing(let state): "/crossings/\(state.slug)"
     case .govApps: "/govapps"
     case .govApp(let state): "/govapps/\(state.id)"
     case .wildlife: "/wild"

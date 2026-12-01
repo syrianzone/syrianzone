@@ -1,27 +1,41 @@
 import ComposableArchitecture
+import MapKit
 import SwiftUI
 
-/// المنافذ الحدودية — land crossings, airports and seaports, and whether they're open.
+/// المنافذ الحدودية: land crossings and seaports, and whether they're open.
 @Reducer
 struct CrossingsFeature: Sendable {
   // MARK: - Dependencies
 
-  @Dependency(\.apiClient) private var apiClient
+  @Dependency(\.crossingsClient) private var client
 
   // MARK: - State
 
   @ObservableState
   struct State: Equatable {
     var crossings: [Crossing] = []
-    var loading: LoadingState = .idle
+    var source: CrossingsSource?
+    var loading = LoadingState.idle
     var query = ""
+    var showsMap: Bool
+    /// The slug of the pin whose card the map shows.
+    var selection: String?
+    /// `/crossings?c=17`, the website's link to a crossing on its map: the
+    /// number, kept until the list arrives.
+    var linkedNumber: Int?
+
+    init(linkedNumber: Int? = nil) {
+      self.linkedNumber = linkedNumber
+      showsMap = linkedNumber != nil
+    }
 
     var filtered: [Crossing] {
-      crossings
-        .filter { $0.nameAr.matches(query) || ($0.country ?? "").matches(query) || ($0.governorate ?? "").matches(query) }
-        .sorted { $0.sortOrder < $1.sortOrder }
+      crossings.filter { $0.nameAr.matches(query) || ($0.country ?? "").matches(query) || ($0.governorate ?? "").matches(query) }
     }
   }
+
+  /// Shared with the crossing question in Siri, which reads the same saved list.
+  static let cacheKey = "crossings"
 
   // MARK: - Action
 
@@ -29,7 +43,7 @@ struct CrossingsFeature: Sendable {
     case binding(BindingAction<State>)
     case task
     case retryTapped
-    case loaded([Crossing])
+    case loaded(CrossingsIndex)
     case failed
   }
 
@@ -39,6 +53,11 @@ struct CrossingsFeature: Sendable {
     BindingReducer()
     Reduce<State, Action> { state, action in
       switch action {
+      case .binding(\.query):
+        // The search may have taken its pin off the map.
+        state.selection = nil
+        return .none
+
       case .binding:
         return .none
 
@@ -49,9 +68,16 @@ struct CrossingsFeature: Sendable {
       case .retryTapped:
         return load(&state, force: true)
 
-      case .loaded(let crossings):
+      case .loaded(let index):
         state.loading = .idle
-        state.crossings = crossings
+        state.crossings = index.data
+        state.source = CrossingsSource(source: index.meta.source, sourceUrl: index.meta.sourceUrl, asOf: index.meta.asOf)
+        // NOTE: the API does not carry the website's `n`. Its rows are seeded
+        // with `sort_order` equal to it, so that is what the link is read as.
+        if let number = state.linkedNumber {
+          state.selection = index.data.first { $0.sortOrder == number }?.slug
+          state.linkedNumber = nil
+        }
         return .none
 
       case .failed:
@@ -63,8 +89,8 @@ struct CrossingsFeature: Sendable {
 
   private func load(_ state: inout State, force: Bool = false) -> Effect<Action> {
     state.loading = .loading
-    return .cached("crossings", policy: .live, force: force) { [apiClient] in
-      try await apiClient.crossings()
+    return .cached(Self.cacheKey, policy: .live, force: force) { [client] in
+      try await client.index()
     } loaded: {
       .loaded($0)
     } failed: {
@@ -73,162 +99,190 @@ struct CrossingsFeature: Sendable {
   }
 }
 
+// MARK: - View
+
 struct CrossingsView: View {
   @Bindable var store: StoreOf<CrossingsFeature>
 
   var body: some View {
-    LoadingContainer(state: store.loading, isEmpty: store.crossings.isEmpty) {
+    LoadingContainer(state: store.loading, isEmpty: store.crossings.isEmpty, emptyTitle: "لا توجد منافذ") {
       store.send(.retryTapped)
     } content: {
-      List(store.filtered, id: \.slug) { crossing in
-        RouteLink(state: Route.State.crossing(CrossingDetailFeature.State(crossing: crossing))) {
-          VStack(alignment: .leading, spacing: 4) {
-            Text(crossing.nameAr).font(.body.weight(.medium))
-            Text([crossing.typeLabel, crossing.country, crossing.governorate].compactMap(\.self).joined(separator: " · "))
-              .font(.subheadline)
-              .foregroundStyle(.secondary)
-            CrossingStatusPill(crossing: crossing)
-          }
-          .padding(.vertical, 2)
+      // A state changes on the minute: one timeline redraws rows, counts and pins.
+      TimelineView(.everyMinute) { context in
+        let minute = SyriaCalendar.minute(context.date)
+        if store.showsMap {
+          CrossingsMap(crossings: store.filtered, source: store.source, minute: minute, selection: $store.selection)
+        } else {
+          list(minute: minute)
         }
       }
-      .searchable(text: $store.query, prompt: "ابحث عن منفذ أو دولة")
-      .refreshable { await store.send(.retryTapped).finish() }
+      .overlay {
+        if store.filtered.isEmpty {
+          ContentUnavailableView.search(text: store.query)
+        }
+      }
+      .searchable(text: $store.query, prompt: "ابحث باسم المنفذ أو الدولة")
     }
     .navigationTitle("المنافذ الحدودية")
-    .freshness("crossings")
+    .freshness(CrossingsFeature.cacheKey)
+    .toolbar {
+      Button(store.showsMap ? "القائمة" : "الخريطة", systemImage: store.showsMap ? "list.bullet" : "map") {
+        store.showsMap = !store.showsMap
+      }
+    }
     .task { await store.send(.task).finish() }
   }
-}
 
-/// A crossing's details. Everything comes with the list, so there's nothing to load.
-@Reducer
-struct CrossingDetailFeature: Sendable {
-  @ObservableState
-  struct State: Equatable {
-    let crossing: Crossing
-  }
-
-  enum Action {}
-
-  var body: some ReducerOf<Self> {
-    EmptyReducer()
-  }
-}
-
-struct CrossingDetailView: View {
-  let store: StoreOf<CrossingDetailFeature>
-
-  var body: some View {
-    let crossing = store.crossing
+  private func list(minute: Int) -> some View {
     List {
       Section {
-        VStack(alignment: .leading, spacing: 8) {
-          CrossingStatusPill(crossing: crossing)
-          Text(crossing.nameAr).font(.title3.bold())
-          if let message = crossing.override?.message.nonEmpty {
-            Text(message).foregroundStyle(.orange)
+        CrossingsHeader(statuses: store.crossings.map { $0.status(atMinute: minute) })
+      }
+      ForEach(store.filtered.byDirection, id: \.title) { group in
+        Section("\(group.title) (\(group.crossings.count))") {
+          ForEach(group.crossings, id: \.slug) { crossing in
+            RouteLink(state: Route.State.crossing(CrossingDetailFeature.State(crossing: crossing, source: store.source))) {
+              CrossingRow(crossing: crossing, status: crossing.status(atMinute: minute))
+            }
           }
         }
       }
-      Section {
-        InfoRow("النوع", crossing.typeLabel)
-        InfoRow("الدولة", crossing.country)
-        InfoRow("المحافظة", crossing.governorate)
-        InfoRow("ساعات العمل", crossing.hoursAr)
-        InfoRow("نوع الحركة", crossing.operationType)
-      }
-      if let notes = crossing.notesAr.nonEmpty {
-        Section("ملاحظات") { Text(notes) }
-      }
-      Section {
-        if let phone = crossing.phone.nonEmpty, let url = URL(string: "tel:+\(phone)") {
-          Link(destination: url) { Label("اتصال", systemImage: "phone.fill") }
-        }
-        if let url = crossing.mapsUrl.flatMap(URL.init(string:)) {
-          Link(destination: url) { Label("فتح في الخرائط", systemImage: "map.fill") }
-        }
-      }
+      CrossingsSourceNote(source: store.source)
     }
-    .navigationTitle(crossing.nameAr)
-    .navigationBarTitleDisplayMode(.inline)
+    .refreshable { await store.send(.retryTapped).finish() }
   }
 }
 
-/// Whether a crossing is open right now, re-read every minute while shown.
-struct CrossingStatusPill: View {
-  let crossing: Crossing
+/// The Damascus clock and how many crossings are in each state, as the
+/// website's header shows them.
+private struct CrossingsHeader: View {
+  let statuses: [CrossingStatus]
 
   var body: some View {
-    TimelineView(.everyMinute) { context in
-      let status = crossing.liveStatus(at: context.date)
-      Pill(text: status.label, color: status.color)
+    let open = statuses.count(where: { $0 == .open })
+    let closed = statuses.count(where: { $0 == .closed })
+    let opening = statuses.count - open - closed
+    VStack(alignment: .leading, spacing: 12) {
+      TimelineView(.periodic(from: .now, by: 1)) { context in
+        HStack(alignment: .firstTextBaseline) {
+          Text("توقيت سوريا (\(SyriaCalendar.zoneLabel(context.date)))")
+            .font(.subheadline)
+            .foregroundStyle(.secondary)
+          Spacer()
+          Text(SyriaCalendar.clock(context.date))
+            .font(.title3.weight(.bold))
+            .monospacedDigit()
+        }
+      }
+      HStack(spacing: 8) {
+        Pill(text: "مفتوح \(open)", color: .green)
+        Pill(text: "مغلق \(closed)", color: .red)
+        if opening > 0 {
+          Pill(text: "قيد الافتتاح \(opening)", color: .orange)
+        }
+      }
+    }
+    .padding(.vertical, 4)
+    .accessibilityElement(children: .combine)
+  }
+}
+
+private struct CrossingRow: View {
+  let crossing: Crossing
+  let status: CrossingStatus
+
+  var body: some View {
+    HStack(spacing: 12) {
+      VStack(alignment: .leading, spacing: 4) {
+        Text(crossing.nameAr).font(.body.weight(.medium)).lineLimit(2)
+        Text([crossing.country ?? crossing.typeLabel, crossing.hoursSummary].compactMap(\.self).joined(separator: " · "))
+          .font(.subheadline)
+          .foregroundStyle(.secondary)
+      }
+      Spacer(minLength: 0)
+      // The name wraps before the state does.
+      Pill(text: status.label, color: status.color).fixedSize()
+    }
+    .padding(.vertical, 2)
+    .accessibilityElement(children: .combine)
+  }
+}
+
+/// Every crossing as a pin in its state's colour. Choosing one shows its
+/// card, which opens its page.
+private struct CrossingsMap: View {
+  let crossings: [Crossing]
+  let source: CrossingsSource?
+  let minute: Int
+  @Binding var selection: String?
+  @State private var position: MapCameraPosition = .automatic
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+  var body: some View {
+    Map(position: $position, selection: $selection) {
+      ForEach(crossings, id: \.slug) { crossing in
+        if let coordinate = crossing.coordinate {
+          Marker(crossing.nameAr, systemImage: crossing.isPort ? "ferry.fill" : "road.lanes", coordinate: coordinate)
+            .tint(crossing.status(atMinute: minute).color)
+            .tag(crossing.slug)
+        }
+      }
+    }
+    .mapStyle(.standard(pointsOfInterest: .excludingAll))
+    .safeAreaInset(edge: .bottom) {
+      if let crossing = crossings.first(where: { $0.slug == selection }) {
+        RouteLink(state: Route.State.crossing(CrossingDetailFeature.State(crossing: crossing, source: source))) {
+          HStack(spacing: 12) {
+            CrossingRow(crossing: crossing, status: crossing.status(atMinute: minute))
+            Image(systemName: "chevron.forward").foregroundStyle(.tertiary)
+          }
+          .padding(12)
+          .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        }
+        .buttonStyle(.plain)
+        .padding(12)
+        .transition(.move(edge: .bottom).combined(with: .opacity))
+      }
+    }
+    .animation(reduceMotion ? nil : .snappy, value: selection)
+    .sensoryFeedback(.selection, trigger: selection)
+  }
+}
+
+/// The website's note under the list: how a state is worked out, whose data
+/// it is and its date.
+struct CrossingsSourceNote: View {
+  let source: CrossingsSource?
+
+  var body: some View {
+    let asOf = source?.asOf.flatMap(SyriaCalendar.parseISODay).map { " البيانات محدّثة حتى \(SyriaCalendar.label($0))." }
+    Section {
+      if let name = source?.source.nonEmpty, let url = source?.sourceUrl.flatMap(URL.init(string:)) {
+        Link(destination: url) {
+          Label("المصدر: \(name)", systemImage: "link")
+        }
+        .font(.footnote)
+      }
+    } footer: {
+      Text("الحالة إرشادية، تُحسب بمقارنة توقيت سوريا بساعات العمل." + (asOf ?? ""))
+    }
+  }
+}
+
+extension CrossingStatus {
+  var color: Color {
+    switch self {
+    case .open: .green
+    case .closed: .red
+    case .opening: .orange
     }
   }
 }
 
 extension Crossing {
-  enum LiveStatus: Equatable {
-    case open, closed, opening
-
-    var label: String {
-      switch self {
-      case .open: "مفتوح الآن"
-      case .closed: "مغلق الآن"
-      case .opening: "قيد الافتتاح"
-      }
-    }
-
-    var color: Color {
-      switch self {
-      case .open: .green
-      case .opening: .orange
-      case .closed: .red
-      }
-    }
-  }
-
-  /// The web's `statusOf`: the stored `status` is not "open now" (ordinary
-  /// crossings are stored open whatever their hours), so the state comes from
-  /// `openingSoon`, then an override, then the working windows in Damascus time.
-  func liveStatus(at now: Date) -> LiveStatus {
-    if openingSoon {
-      return .opening
-    }
-    if let forced = override?.status, forced == "open" || forced == "closed" {
-      return forced == "open" ? .open : .closed
-    }
-    let parts = SyriaCalendar.gregorian.dateComponents([.hour, .minute], from: now)
-    let minute = (parts.hour ?? 0) * 60 + (parts.minute ?? 0)
-    return windows.contains { Self.isOpen($0, at: minute) } ? .open : .closed
-  }
-
-  private static func isOpen(_ window: WindowsPayloadPayload, at minute: Int) -> Bool {
-    if window.h24 == true {
-      return true
-    }
-    guard let start = minutes(window.start), let end = minutes(window.end) else { return false }
-    if start == end {
-      return true
-    }
-    if start < end {
-      return minute >= start && minute < end
-    }
-    // A window past midnight, e.g. 09:00 – 05:00.
-    return minute >= start || minute < end
-  }
-
-  private static func minutes(_ time: String?) -> Int? {
-    let parts = (time ?? "").split(separator: ":").compactMap { Int($0) }
-    return parts.count >= 2 ? parts[0] * 60 + parts[1] : nil
-  }
-
-  var typeLabel: String {
-    switch _type {
-    case "crossing": "منفذ بري"
-    case "airport": "مطار"
-    case "seaport", "port": "مرفأ"
-    default: _type
-    }
+  var coordinate: CLLocationCoordinate2D? {
+    guard let lat, let lng else { return nil }
+    return CLLocationCoordinate2D(latitude: lat, longitude: lng)
   }
 }

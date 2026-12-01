@@ -50,7 +50,7 @@ Both skip `SyrianZone/Generated`, which `scripts/generate.sh` owns.
 xcodebuild test -project SyrianZone.xcodeproj -scheme SyrianZone -destination 'platform=iOS Simulator,name=iPhone 18 Pro' -skipMacroValidation
 ```
 
-Logic with rules of its own (a link table, a rules engine, a parser) gets a test here. Keep such logic in files that import only Foundation, so it can also be compiled and tested off a Mac.
+Logic with rules of its own (a rules engine, a parser, a schedule) gets a test here. Keep new logic of that kind in files that import only Foundation, so it can also be compiled and tested off a Mac. The link table is the exception: it builds feature states, so its test needs the app.
 
 ## CI
 

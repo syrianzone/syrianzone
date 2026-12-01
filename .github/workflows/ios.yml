@@ -84,9 +84,10 @@ jobs:
       # and runs the tests
       - name: build and run the unit tests
         run: |
+          udid=$(scripts/simulator.sh "$DEVICE")
           status=0
           xcodebuild -quiet -project SyrianZone.xcodeproj -scheme SyrianZone \
-            -destination "id=$(scripts/simulator.sh "$DEVICE")" \
+            -destination "id=$udid" \
             -derivedDataPath build -resultBundlePath build/tests.xcresult \
             -skipMacroValidation -skipPackagePluginValidation \
             CODE_SIGNING_ALLOWED=NO test 2>&1 | tee build.log || status=$?

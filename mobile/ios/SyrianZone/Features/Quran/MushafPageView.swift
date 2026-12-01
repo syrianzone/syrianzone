@@ -17,9 +17,13 @@ enum QuranFont {
     return "KFGQPCHAFSUthmanicScript-Regula"
   }()
 
-  /// Follows Dynamic Type, as a title does.
-  static func font(size: CGFloat) -> Font {
-    .custom(name, size: size, relativeTo: .title3)
+  /// The text sizes the reader offers, in percent of the default.
+  static let sizes = 80...200
+
+  /// The text's font at a size in percent. It follows Dynamic Type, as a
+  /// title does.
+  static func font(_ percent: Int, of size: CGFloat = 24) -> Font {
+    .custom(name, size: size * CGFloat(percent) / 100, relativeTo: .title3)
   }
 }
 
@@ -49,18 +53,18 @@ struct MushafPageView: View {
         VStack(spacing: 16) {
           ForEach(parts) { part in
             if part.hasTitle {
-              SurahTitle(name: mushaf.surahs[part.surah - 1].name)
+              SurahTitle(name: mushaf.surahs[part.surah - 1].name, font: QuranFont.font(store.textSize, of: 26))
             }
             if part.hasBasmalah {
               // Every basmalah is the text of al-Fatihah's first ayah.
               Text(mushaf.surahs[0].ayahs[0].text)
-                .font(QuranFont.font(size: 26))
+                .font(QuranFont.font(store.textSize, of: 26))
                 .foregroundStyle(.tint)
             }
             if !part.ayahs.isEmpty {
               Text(text(of: part))
-                .font(QuranFont.font(size: 24))
-                .lineSpacing(8)
+                .font(QuranFont.font(store.textSize))
+                .lineSpacing(8 * CGFloat(store.textSize) / 100)
                 .multilineTextAlignment(.center)
             }
           }
@@ -134,10 +138,11 @@ struct MushafPageView: View {
 /// The frame a surah's name stands in where the surah starts.
 private struct SurahTitle: View {
   let name: String
+  let font: Font
 
   var body: some View {
     Text("سورة \(name)")
-      .font(QuranFont.font(size: 26))
+      .font(font)
       .frame(maxWidth: .infinity)
       .padding(.vertical, 8)
       .background(Color.accentColor.opacity(0.08), in: RoundedRectangle(cornerRadius: 12, style: .continuous))

@@ -124,11 +124,11 @@ extension Route.State {
       self = .currency(CurrencyFeature.State())
     case "muslim" where parts.dropFirst().first == "quran":
       // The website keeps the reader's place in a store, not in its link.
-      // `?page=42`, `?ayah=2:255` and `?show=juz` are the app's own.
+      // `?page=42`, `?ayah=2:255`, `?show=juz` and `?focus` are the app's own.
       let items = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems
       let place = items?.first { $0.name == "ayah" || $0.name == "page" }?.value.flatMap(Mushaf.shared.place(for:))
       let index = items?.first { $0.name == "show" }?.value.flatMap(QuranIndexTab.init(rawValue:))
-      self = .quran(QuranFeature.State(place: place, index: index))
+      self = .quran(QuranFeature.State(place: place, index: index, isFocused: items?.contains { $0.name == "focus" } == true))
     case "atlas", "population":
       self = .atlas(AtlasFeature.State())
     case "roznama": self = .roznama(RoznamaFeature.State())

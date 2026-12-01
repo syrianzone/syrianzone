@@ -54,7 +54,8 @@ struct RouteLinksTests {
     "muslim/quran?page=42",
     "muslim/quran?ayah=2:255",
     "muslim/quran?ayah=2:999",
-    "muslim/quran?show=juz"
+    "muslim/quran?show=juz",
+    "muslim/quran?page=604&focus"
   ]
 
   /// Which screen each path opens. A new path adds a row here too.
@@ -109,7 +110,8 @@ struct RouteLinksTests {
       ("muslim/quran?ayah=2:255", .quran(QuranFeature.State(place: Mushaf.Place(page: 42, ayah: AyahID(surah: 2, ayah: 255))))),
       // No such ayah: the reader opens where it was last.
       ("muslim/quran?ayah=2:999", .quran(QuranFeature.State())),
-      ("muslim/quran?show=juz", .quran(QuranFeature.State(index: .juz)))
+      ("muslim/quran?show=juz", .quran(QuranFeature.State(index: .juz))),
+      ("muslim/quran?page=604&focus", .quran(QuranFeature.State(place: Mushaf.Place(page: 604), isFocused: true)))
     ]
     #expect(expected.map(\.0).sorted() == Self.paths.sorted())
     for (path, state) in expected {

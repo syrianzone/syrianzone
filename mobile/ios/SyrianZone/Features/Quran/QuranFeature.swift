@@ -6,6 +6,12 @@ extension SharedKey where Self == AppStorageKey<Int>.Default {
   static var quranPage: Self {
     Self[.appStorage("quranPage"), default: 1]
   }
+
+  /// The reader's text size, in percent of its default. Dynamic Type scales
+  /// the result again.
+  static var quranTextSize: Self {
+    Self[.appStorage("quranTextSize"), default: 100]
+  }
 }
 
 /// القرآن الكريم: the web's reader (/muslim/quran). One page of the Madina
@@ -22,20 +28,24 @@ struct QuranFeature: Sendable {
   @ObservableState
   struct State: Equatable {
     @Shared(.quranPage) var lastPage
+    @Shared(.quranTextSize) var textSize
     @Shared(.quranBookmarks) var bookmarks
     @Shared(.account) var account
     var page = 1
     /// The ayah marked on its page: the one tapped, or the one a jump or a
     /// link asked for. Turning the page forgets it.
     var selection: AyahID?
+    /// Focus mode: the bars are hidden and the page has the screen.
+    var isFocused = false
     var showsIndex = false
     var indexTab = QuranIndexTab.surahs
     var query = ""
 
     /// Opens where the reader was last, or at the place a link names.
-    init(place: Mushaf.Place? = nil, index: QuranIndexTab? = nil) {
+    init(place: Mushaf.Place? = nil, index: QuranIndexTab? = nil, isFocused: Bool = false) {
       page = min(max(place?.page ?? lastPage, 1), Mushaf.pageCount)
       selection = place?.ayah
+      self.isFocused = isFocused
       showsIndex = index != nil
       indexTab = index ?? .surahs
     }
@@ -56,6 +66,9 @@ struct QuranFeature: Sendable {
     /// Saves the ayah, or removes its bookmark.
     case bookmarkTapped(AyahID)
     case indexTapped
+    case focusTapped
+    /// A step larger or smaller, in percent.
+    case textSizeTapped(Int)
     /// A row of the index, or what the search field's text leads to.
     case placeChosen(Mushaf.Place)
   }
@@ -137,6 +150,14 @@ struct QuranFeature: Sendable {
         state.showsIndex = true
         return .none
 
+      case .focusTapped:
+        state.isFocused.toggle()
+        return .none
+
+      case .textSizeTapped(let step):
+        state.$textSize.withLock { $0 = min(max($0 + step, QuranFont.sizes.lowerBound), QuranFont.sizes.upperBound) }
+        return .none
+
       case .placeChosen(let place):
         state.page = place.page
         state.selection = place.ayah
@@ -209,8 +230,34 @@ struct QuranView: View {
     .navigationTitle("القرآن الكريم")
     .navigationBarTitleDisplayMode(.inline)
     .toolbar {
-      ToolbarItem(placement: .primaryAction) {
+      ToolbarItemGroup(placement: .primaryAction) {
         Button("الفهرس", systemImage: "list.bullet") { store.send(.indexTapped) }
+        Menu("خيارات القراءة", systemImage: "textformat.size") {
+          Section("حجم النص \(store.textSize)٪") {
+            Button("تكبير النص", systemImage: "textformat.size.larger") { store.send(.textSizeTapped(10)) }
+              .disabled(store.textSize >= QuranFont.sizes.upperBound)
+            Button("تصغير النص", systemImage: "textformat.size.smaller") { store.send(.textSizeTapped(-10)) }
+              .disabled(store.textSize <= QuranFont.sizes.lowerBound)
+          }
+          // Several steps in a row: the menu stays open between them.
+          .menuActionDismissBehavior(.disabled)
+          Button("وضع التركيز", systemImage: "arrow.up.left.and.arrow.down.right") { store.send(.focusTapped) }
+        }
+      }
+    }
+    .toolbarVisibility(store.isFocused ? .hidden : .visible, for: .navigationBar, .tabBar)
+    // The way back, in the gap between the page's surah and its juz.
+    .overlay(alignment: .top) {
+      if store.isFocused {
+        Button {
+          store.send(.focusTapped)
+        } label: {
+          Image(systemName: "arrow.down.right.and.arrow.up.left")
+            .font(.footnote)
+            .frame(width: 44, height: 44)
+            .background(.regularMaterial, in: Circle().inset(by: 6))
+        }
+        .accessibilityLabel("إلغاء وضع التركيز")
       }
     }
     .sheet(isPresented: $store.showsIndex) {

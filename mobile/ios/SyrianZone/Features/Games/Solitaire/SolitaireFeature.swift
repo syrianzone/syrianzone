@@ -134,6 +134,19 @@ struct SolitaireFeature: Sendable {
 // MARK: - View
 
 struct SolitaireView: View {
+  /// The website's rules, with its last line said for a touch screen. The
+  /// game in progress is kept too, which the website does not do.
+  static let rules = [
+    "الهدف: رتّب الأوراق على الأساسات الأربعة من الآس حتى الملك، كل لون على حدة.",
+    "يُوزَّع السبعة أعمدة بأوراق متتالية 1 إلى 7، وآخر ورقة في كل عمود مكشوفة والباقي مقلوب.",
+    "اضغط المخزون لسحب ورقة واحدة إلى البساط، وعند نفاد المخزون يُعاد البساط إليه.",
+    "في الأعمدة تُبنى الأوراق تنازليًا 13 إلى 1 بالألوان المتناوبة، والملك وحده يبدأ عمودًا فارغًا.",
+    "يمكنك تحريك سلسلة كاملة مرتّبة مكشوفة، وتُقلب الورقة المقلوبة التي تنكشف تحتها.",
+    "في الأساسات تُبنى الأوراق تصاعديًا 1 إلى 13 في اللون نفسه.",
+    "تفوز عندما تكتمل الأساسات الأربعة، وتُحفظ الجولة الجارية وأفضل وقتك على جهازك.",
+    "التحكّم: المس ورقة لتحديدها ثم المس وجهتها، أو اسحبها إليها. لمسة ثانية على الورقة المحددة ترفعها إلى الأساس إن أمكن."
+  ]
+
   let store: StoreOf<SolitaireFeature>
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -165,10 +178,12 @@ struct SolitaireView: View {
     }
     .navigationTitle("سوليتير")
     .navigationBarTitleDisplayMode(.inline)
-    .toolbar {
-      ToolbarItem(placement: .primaryAction) {
-        NewGameButton(asks: store.game.map { !$0.isWon && !$0.isStuck && $0.moves > 0 } ?? false) { send(.newGameTapped) }
-      }
+    .gameToolbar(
+      title: "سوليتير",
+      rules: Self.rules,
+      asksBeforeNewGame: store.game.map { !$0.isWon && !$0.isStuck && $0.moves > 0 } ?? false
+    ) {
+      send(.newGameTapped)
     }
     .sensoryFeedback(trigger: store.game?.isWon) { _, isWon in
       isWon == true ? .success : nil

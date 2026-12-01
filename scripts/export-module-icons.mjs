@@ -76,8 +76,10 @@ function resolveClasses(markup, theme) {
     });
 }
 
-function compileSvg(viewBox, body, theme, primaryHex) {
-    const resolvedBody = resolveClasses(body, theme).replaceAll('hsl(var(--primary))', primaryHex);
+function compileSvg(viewBox, body, theme, primaryHex, nodeHex) {
+    const resolvedBody = resolveClasses(body, theme)
+        .replaceAll('hsl(var(--primary))', primaryHex)
+        .replaceAll('hsl(var(--sz-node))', nodeHex);
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}" width="32" height="32" fill="none">${resolvedBody}</svg>\n`;
 
     if (svg.includes('class=')) {
@@ -100,6 +102,9 @@ function main() {
 
     const lightPrimary = tokensFile?.light?.primary ?? '#3443A3';
     const darkPrimary = tokensFile?.dark?.primary ?? '#939FFF';
+    // The saffron accent («العقدة») of the section icons.
+    const lightNode = tokensFile?.light?.node ?? '#AF7808';
+    const darkNode = tokensFile?.dark?.node ?? '#F2B53A';
     const rawIcons = iconsFile?.icons ?? {};
 
     mkdirSync(OUT_DIR, { recursive: true });
@@ -122,8 +127,8 @@ function main() {
             continue;
         }
 
-        const lightSvg = compileSvg(entry.viewBox, entry.body, 'light', lightPrimary);
-        const darkSvg = compileSvg(entry.viewBox, entry.body, 'dark', darkPrimary);
+        const lightSvg = compileSvg(entry.viewBox, entry.body, 'light', lightPrimary, lightNode);
+        const darkSvg = compileSvg(entry.viewBox, entry.body, 'dark', darkPrimary, darkNode);
 
         const lightFilename = `${key}.svg`;
         const darkFilename = `${key}-dark.svg`;

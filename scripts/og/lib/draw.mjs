@@ -47,6 +47,7 @@ export function icon(key, t, { x, y, size }) {
   if (!entry) throw new Error(`unknown card icon: ${key}`)
   const body = entry[t.name]
     .replaceAll('hsl(var(--primary))', t.primary)
+    .replaceAll('hsl(var(--sz-node))', t.node)
     .replaceAll('currentColor', t.primary)
   return `<svg x="${x}" y="${y}" width="${size}" height="${size}" viewBox="${entry.viewBox}">${body}</svg>`
 }

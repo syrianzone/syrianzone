@@ -80,11 +80,11 @@ test('GET /api/v1/navigation populates absolute iconUrl and iconUrlDark for ever
         }
     }
 
-    // Alias resolution: atlas -> population
+    // atlas has its own drawing (it used to alias population)
     $atlas = $items->firstWhere('id', 'atlas');
     expect($atlas)->not->toBeNull()
-        ->and($atlas['iconUrl'])->toContain('/assets/icons/modules/population.svg?v=')
-        ->and($atlas['iconUrlDark'])->toContain('/assets/icons/modules/population-dark.svg?v=');
+        ->and($atlas['iconUrl'])->toContain('/assets/icons/modules/atlas.svg?v=')
+        ->and($atlas['iconUrlDark'])->toContain('/assets/icons/modules/atlas-dark.svg?v=');
 
     // Relative custom icons normalized to absolute URLs
     $president = $items->firstWhere('id', 'president');

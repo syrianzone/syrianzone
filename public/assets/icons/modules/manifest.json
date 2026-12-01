@@ -1,94 +1,97 @@
 {
-  "version": "a295d710",
+  "version": "e4179d13",
   "aliases": {
-    "atlas": "population",
     "places": "mishwar",
     "polls": "tierlist"
   },
   "icons": {
     "abroad": {
-      "light": "a4bcb8a2",
-      "dark": "d37103d8"
+      "light": "557522f3",
+      "dark": "f723c529"
     },
     "answers": {
-      "light": "f18cb55b",
-      "dark": "5bd30ad2"
+      "light": "c7848b5a",
+      "dark": "2c9e24e4"
     },
     "assets": {
       "light": "e32a1b70",
       "dark": "8213adae"
     },
+    "atlas": {
+      "light": "f96904cc",
+      "dark": "805ece4b"
+    },
     "board": {
-      "light": "2783d23f",
-      "dark": "fd8adc15"
+      "light": "1c75e47a",
+      "dark": "852f2a44"
     },
     "codex": {
-      "light": "d559171b",
-      "dark": "29f88bd0"
+      "light": "96757b8a",
+      "dark": "ee946f23"
     },
     "compass": {
-      "light": "eed96684",
-      "dark": "6b98b7ea"
+      "light": "4de012e0",
+      "dark": "bbfde3a2"
     },
     "contributors": {
-      "light": "d0d7e357",
-      "dark": "4100199b"
+      "light": "f75922a2",
+      "dark": "1b8a883b"
     },
     "crossings": {
-      "light": "57cababf",
-      "dark": "88656d8d"
+      "light": "15ef96be",
+      "dark": "c1244073"
     },
     "currency": {
-      "light": "a13e97b6",
-      "dark": "200be648"
+      "light": "d1fdd881",
+      "dark": "a5bece0a"
     },
     "fakenews": {
-      "light": "939f854c",
-      "dark": "9f1f71db"
+      "light": "06a36d14",
+      "dark": "beb5de3c"
     },
     "game_2048": {
       "light": "dbd88c58",
       "dark": "082f87c7"
     },
     "games": {
-      "light": "827d5063",
-      "dark": "371bec29"
+      "light": "f3bb8af4",
+      "dark": "79c70e00"
     },
     "govapps": {
-      "light": "1c8053f8",
-      "dark": "b58d52ff"
+      "light": "2f9faafd",
+      "dark": "973c0520"
     },
     "governorates": {
-      "light": "e25241df",
-      "dark": "b7a139d4"
+      "light": "f80004f9",
+      "dark": "f2ccf6fa"
     },
     "govtcvs": {
-      "light": "42d1c41c",
-      "dark": "76b792fb"
+      "light": "61b76a0b",
+      "dark": "e8fe32a1"
     },
     "guesswho": {
       "light": "b0ae634b",
       "dark": "aa3d7a9d"
     },
     "house": {
-      "light": "9d449c1c",
-      "dark": "f1be174d"
+      "light": "ff490348",
+      "dark": "b1e8fcd2"
     },
     "justice": {
-      "light": "a7643483",
-      "dark": "da67cc37"
+      "light": "4879a218",
+      "dark": "7f721bde"
     },
     "ministries": {
-      "light": "a7c5825c",
-      "dark": "66586bd0"
+      "light": "98b05cbc",
+      "dark": "a28146f6"
     },
     "mishwar": {
-      "light": "39af0875",
-      "dark": "a3ef1293"
+      "light": "51d61c21",
+      "dark": "9fc0604a"
     },
     "muslim": {
-      "light": "c5fa7303",
-      "dark": "a5324ad1"
+      "light": "8d5f38c7",
+      "dark": "f643dd49"
     },
     "news": {
       "light": "4c094cef",
@@ -99,20 +102,20 @@
       "dark": "9954ac71"
     },
     "phonebook": {
-      "light": "60e53735",
-      "dark": "45ddaf64"
+      "light": "8b5b4943",
+      "dark": "b5b18f29"
     },
     "population": {
       "light": "cb395bc6",
       "dark": "052fe725"
     },
     "priorities": {
-      "light": "00f61f24",
-      "dark": "30bf8061"
+      "light": "7a05ac59",
+      "dark": "d3f908f5"
     },
     "promises": {
-      "light": "0df9cd38",
-      "dark": "0865876d"
+      "light": "e6e0a726",
+      "dark": "d0902b27"
     },
     "quran": {
       "light": "a19da5a7",
@@ -127,40 +130,40 @@
       "dark": "7f695f2e"
     },
     "roznama": {
-      "light": "f3668969",
-      "dark": "31678cba"
+      "light": "942c6ffe",
+      "dark": "6da7e870"
     },
     "site": {
       "light": "f2b3c144",
       "dark": "92b96be8"
     },
     "sites": {
-      "light": "a6733d6a",
-      "dark": "b9d78616"
+      "light": "840b40e3",
+      "dark": "b357470f"
     },
     "solitaire": {
       "light": "969aa9b0",
       "dark": "7a4f5a93"
     },
     "syid": {
-      "light": "1d6f5de9",
-      "dark": "8a10d3d2"
+      "light": "d4826093",
+      "dark": "eac1ed39"
     },
     "syofficial": {
-      "light": "63ee833a",
-      "dark": "45edf72d"
+      "light": "d7490456",
+      "dark": "c732957d"
     },
     "tarneeb": {
       "light": "076bf794",
       "dark": "195145c7"
     },
     "tierlist": {
-      "light": "7435608e",
-      "dark": "edd28bb8"
+      "light": "6864118e",
+      "dark": "b82c44a4"
     },
     "transit": {
-      "light": "8a423e97",
-      "dark": "425fef56"
+      "light": "90bbfb10",
+      "dark": "a111d13d"
     },
     "trix": {
       "light": "8663b207",
@@ -171,8 +174,8 @@
       "dark": "629a7e98"
     },
     "wild": {
-      "light": "591af245",
-      "dark": "c53f87a8"
+      "light": "a221bd5b",
+      "dark": "cda9b562"
     }
   }
 }

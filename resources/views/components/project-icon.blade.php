@@ -47,7 +47,12 @@
             return $out;
         }, $body);
 
-        return str_replace('hsl(var(--primary))', 'rgb(var(--primary-500, 37 99 235))', (string) $resolved);
+        // The saffron accent follows the site theme's --sz-node in the app; the panel draws the light one.
+        return str_replace(
+            ['hsl(var(--primary))', 'hsl(var(--sz-node))'],
+            ['rgb(var(--primary-500, 37 99 235))', '#AF7808'],
+            (string) $resolved,
+        );
     };
 
     $icon = $name !== null ? $resolve((string) $name) : null;

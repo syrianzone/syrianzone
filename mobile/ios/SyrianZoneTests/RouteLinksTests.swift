@@ -8,6 +8,7 @@ import Testing
 struct RouteLinksTests {
   static let paths = [
     "promises",
+    "promises?view=charts",
     "promises/9",
     "phonebook",
     "crossings",
@@ -63,6 +64,7 @@ struct RouteLinksTests {
   func eachPathOpensItsScreen() throws {
     let expected: [(String, Route.State)] = [
       ("promises", .promises(PromisesFeature.State())),
+      ("promises?view=charts", .promises(PromisesFeature.State(showsCharts: true))),
       ("promises/9", .promise(PromiseDetailFeature.State(number: 9))),
       ("phonebook", .phonebook(PhonebookFeature.State())),
       ("crossings", .crossings(CrossingsFeature.State())),

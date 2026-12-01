@@ -6,15 +6,17 @@ struct PromiseOption: Equatable, Identifiable, Sendable {
   var label: String
 }
 
-/// What the list's search, filters and sorts read from a promise. The
-/// generated list item conforms in `PromisesClient.swift`.
+/// What the list's search, filters, sorts and charts read from a promise.
+/// The generated list item conforms in `PromisesClient.swift`.
 protocol PromiseRecord {
   var number: Int? { get }
   var title: String { get }
   var state: String { get }
   var daysLeft: Int? { get }
+  var daysSince: Int { get }
   var statementDate: String { get }
   var deadlineDate: String? { get }
+  var resolvedAt: String? { get }
   var tags: [String] { get }
   var sectorOption: PromiseOption? { get }
   var institutionOption: PromiseOption? { get }

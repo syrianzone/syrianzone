@@ -1,14 +1,16 @@
 @testable import SyrianZone
 import Testing
 
-/// A promise as the list logic sees it.
+/// A promise as the list logic sees it, for the filter and chart tests.
 struct PromiseCard: PromiseRecord {
   var number: Int?
   var title = "تحسين الكهرباء"
   var state = "overdue"
   var daysLeft: Int? = -1
+  var daysSince = 1
   var statementDate = "2025-01-01"
   var deadlineDate: String? = "2026-11-01"
+  var resolvedAt: String?
   var tags = ["ماء وطاقة"]
   var sectorOption: PromiseOption? = PromiseOption(id: "energy", label: "الكهرباء والطاقة")
   var institutionOption: PromiseOption?

@@ -17,6 +17,12 @@ struct PromisesFeature: Sendable {
     var index: PromisesIndex?
     var loading: LoadingState = .idle
     var filter = PromiseFilter()
+    /// The promises drawn as charts instead of listed.
+    var showsCharts: Bool
+
+    init(showsCharts: Bool = false) {
+      self.showsCharts = showsCharts
+    }
 
     /// The promises every filter but the state keeps.
     var base: [PromiseSummary] {
@@ -106,17 +112,11 @@ struct PromisesView: View {
       }
 
       Section {
-        if visible.isEmpty {
-          ContentUnavailableView {
-            Label("لا توجد وعود تطابق هذه التصفية", systemImage: "magnifyingglass")
-          } actions: {
-            Button("إعادة ضبط التصفية") { store.send(.resetTapped) }
-              .buttonStyle(.bordered)
-          }
+        Picker("طريقة العرض", selection: $store.showsCharts) {
+          Text("قائمة").tag(false)
+          Text("رسوم بيانية").tag(true)
         }
-        ForEach(visible, id: \.id) { promise in
-          PromiseRow(promise: promise)
-        }
+        .pickerStyle(.segmented)
       } header: {
         HStack {
           Text(count)
@@ -125,6 +125,25 @@ struct PromisesView: View {
             Button("إعادة ضبط التصفية") { store.send(.resetTapped) }
               .font(.footnote)
               .textCase(nil)
+          }
+        }
+      }
+
+      if visible.isEmpty {
+        Section {
+          ContentUnavailableView {
+            Label("لا توجد وعود تطابق هذه التصفية", systemImage: "magnifyingglass")
+          } actions: {
+            Button("إعادة ضبط التصفية") { store.send(.resetTapped) }
+              .buttonStyle(.bordered)
+          }
+        }
+      } else if store.showsCharts {
+        PromiseChartsView(promises: visible)
+      } else {
+        Section {
+          ForEach(visible, id: \.id) { promise in
+            PromiseRow(promise: promise)
           }
         }
       }

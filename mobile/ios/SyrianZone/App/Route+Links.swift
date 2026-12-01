@@ -22,7 +22,9 @@ extension Route.State {
       if let number = parts.dropFirst().first.flatMap(Int.init) {
         self = .promise(PromiseDetailFeature.State(number: number))
       } else {
-        self = .promises(PromisesFeature.State())
+        // `?view=charts` is the app's own: the website keeps that choice in the browser.
+        let view = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?.first { $0.name == "view" }?.value
+        self = .promises(PromisesFeature.State(showsCharts: view == "charts"))
       }
     case "govapps":
       if let id = parts.dropFirst().first {

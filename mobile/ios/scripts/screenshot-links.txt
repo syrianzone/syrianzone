@@ -1,6 +1,7 @@
 # One app link per line: the part after syrianzone://. scripts/screenshots.sh
 # opens each on every simulator. A new screen adds its link here.
 promises
+promises?view=charts
 promises/9
 phonebook
 crossings

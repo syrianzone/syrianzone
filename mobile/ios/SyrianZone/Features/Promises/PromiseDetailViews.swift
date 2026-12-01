@@ -178,16 +178,33 @@ struct PromiseTargetView: View {
   }
 }
 
-/// "Will it be kept?": how the public has answered so far.
+/// "Will it be kept?": a one-tap public poll and its tally. Voting closes
+/// once an editor sets a verdict.
 struct PromiseVotesView: View {
   let votes: PromiseTally
   let open: Bool
+  /// This device's answer, if it gave one.
+  let mine: Bool?
+  let isVoting: Bool
+  let error: String?
+  let cast: (Bool) -> Void
 
   var body: some View {
-    if !open {
+    if open {
+      HStack(spacing: 12) {
+        answer("سيتحقق", symbol: "hand.thumbsup", believes: true)
+        answer("لن يتحقق", symbol: "hand.thumbsdown", believes: false)
+      }
+      .controlSize(.large)
+      .disabled(isVoting)
+      .sensoryFeedback(.success, trigger: mine)
+    } else {
       Text(votes.total > 0 ? "أُغلق التصويت بعد حسم الوعد، وهذه نتيجته النهائية:" : "أُغلق التصويت بعد حسم الوعد، ولم يصوّت أحد قبل ذلك.")
         .font(.footnote)
         .foregroundStyle(.secondary)
+    }
+    if let error {
+      Text(error).font(.caption).foregroundStyle(.red)
     }
     if votes.total > 0 {
       VStack(spacing: 6) {
@@ -202,6 +219,24 @@ struct PromiseVotesView: View {
       }
       .accessibilityElement(children: .ignore)
       .accessibilityLabel("سيتحقق: \(votes.yes)، لن يتحقق: \(votes.no)")
+    } else if open {
+      Text("كن أول من يصوّت.").font(.footnote).foregroundStyle(.secondary)
+    }
+  }
+
+  /// The chosen answer is the filled button.
+  @ViewBuilder
+  private func answer(_ title: String, symbol: String, believes: Bool) -> some View {
+    let button = Button {
+      cast(believes)
+    } label: {
+      Label(title, systemImage: symbol).frame(maxWidth: .infinity)
+    }
+    .accessibilityAddTraits(mine == believes ? .isSelected : [])
+    if mine == believes {
+      button.buttonStyle(.borderedProminent)
+    } else {
+      button.buttonStyle(.bordered)
     }
   }
 }

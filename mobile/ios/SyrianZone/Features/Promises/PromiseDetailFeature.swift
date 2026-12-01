@@ -1,12 +1,15 @@
 import ComposableArchitecture
 import SwiftUI
 
-/// One promise: the statement, its sources and the timeline of updates.
+/// One promise: the statement, its sources, the timeline of updates, and
+/// the public's answer to "will it be kept?".
 @Reducer
 struct PromiseDetailFeature: Sendable {
   // MARK: - Dependencies
 
   @Dependency(\.apiClient) private var apiClient
+  @Dependency(\.promisesClient) private var promisesClient
+  @Dependency(\.uuid) private var uuid
 
   // MARK: - State
 
@@ -17,10 +20,20 @@ struct PromiseDetailFeature: Sendable {
     var title: String
     var promise: PromiseDetail?
     var loading: LoadingState = .idle
+    var isVoting = false
+    var voteError: String?
+
+    @Shared(.deviceID) var deviceID
+    @Shared(.promiseBallots) var ballots
 
     init(number: Int, title: String = "") {
       self.number = number
       self.title = title
+    }
+
+    /// The page's tally, or this device's own when the page predates its vote.
+    var votes: PromiseTally? {
+      promise.map { PromiseBallot.newest(ballots[number], server: PromiseTally(yes: $0.votes.yes, no: $0.votes.no)) }
     }
   }
 
@@ -31,6 +44,10 @@ struct PromiseDetailFeature: Sendable {
     case retryTapped
     case loaded(PromiseDetail)
     case failed
+    case voteTapped(Bool)
+    /// `tally` is nil from a debug build, which the server never counted.
+    case voted(believes: Bool, tally: PromiseTally?)
+    case voteFailed(String)
   }
 
   // MARK: - Logic
@@ -53,6 +70,38 @@ struct PromiseDetailFeature: Sendable {
 
       case .failed:
         state.loading = .failed
+        return .none
+
+      case .voteTapped(let believes):
+        // One answer per device. Tapping the other one changes it.
+        guard state.promise?.votingOpen == true, !state.isVoting, state.ballots[state.number]?.believes != believes else { return .none }
+        if state.deviceID.isEmpty {
+          let id = uuid().uuidString.lowercased()
+          state.$deviceID.withLock { $0 = id }
+        }
+        state.isVoting = true
+        state.voteError = nil
+        return .run { [promisesClient, number = state.number, deviceID = state.deviceID] send in
+          let tally = try await promisesClient.vote(number, believes, deviceID)
+          await send(.voted(believes: believes, tally: tally))
+        } catch: { error, send in
+          await send(.voteFailed((error as? ServerMessageError)?.message ?? "تعذّر تسجيل رأيك. تحقّق من اتصالك ثم أعد المحاولة."))
+        }
+
+      case .voted(let believes, let tally):
+        state.isVoting = false
+        guard let promise = state.promise else { return .none }
+        let number = state.number
+        let server = PromiseTally(yes: promise.votes.yes, no: promise.votes.no)
+        let previous = state.ballots[number]
+        let votes = tally ?? PromiseBallot.newest(previous, server: server).moving(to: believes, from: previous?.believes)
+        let ballot = PromiseBallot(believes: believes, votes: votes, replacing: server, after: previous)
+        state.$ballots.withLock { $0[number] = ballot }
+        return .none
+
+      case .voteFailed(let message):
+        state.isVoting = false
+        state.voteError = message
         return .none
       }
     }
@@ -142,10 +191,17 @@ struct PromiseDetailView: View {
   /// What has happened since: the votes, the change log and the sources.
   @ViewBuilder
   private func record(_ promise: PromiseDetail) -> some View {
-    let votes = PromiseTally(yes: promise.votes.yes, no: promise.votes.no)
-    if votes.total > 0 || !promise.votingOpen {
+    if let votes = store.votes {
       Section("هل تعتقد أن هذا الوعد سيتحقق؟") {
-        PromiseVotesView(votes: votes, open: promise.votingOpen)
+        PromiseVotesView(
+          votes: votes,
+          open: promise.votingOpen,
+          mine: store.ballots[store.number]?.believes,
+          isVoting: store.isVoting,
+          error: store.voteError
+        ) { believes in
+          store.send(.voteTapped(believes))
+        }
       }
     }
 
@@ -176,5 +232,14 @@ struct PromiseDetailView: View {
   private func note(for related: PromiseDetail.RelatedPromisesPayloadPayload) -> String {
     let date = related.deadlineDate.map { "الموعد \(PromiseText.date($0))" } ?? PromiseText.date(related.statementDate)
     return "\(related.speakerName) · \(date)"
+  }
+}
+
+extension SharedKey where Self == FileStorageKey<[Int: PromiseBallot]>.Default {
+  /// This device's answers to "will it be kept?", by promise number. The
+  /// server keeps a hash of the device id and returns only totals, so the
+  /// answer itself is remembered here.
+  static var promiseBallots: Self {
+    Self[.fileStorage(.documentsDirectory.appending(path: "promise-ballots.json")), default: [:]]
   }
 }

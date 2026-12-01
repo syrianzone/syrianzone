@@ -10,9 +10,11 @@ export const meta = {
 }
 
 // args, written by the coordinator from `queue.py units <wave> [<set>]`:
-//   { label, wave, units: [{id, kind, draft, review, files: [{source, target, loc}], spec?}],
+//   { label, wave, set?, units: [{id, kind, draft, review, spec?, files?}],
 //     compile: bool, maxRounds: number, slots: {fable, opus, sonnet} }
-// `wave` is what modgen.py declares up to. A unit with `spec` has no PHP source: the spec says what to write.
+// `wave` is what modgen.py declares up to. `set` names a file under sets/ that limits each unit to its files in the set.
+// Each agent prints the file list of its unit with queue.py, so the list comes from the manifest, not from a prompt.
+// A unit with `spec` has no PHP source: the spec says what to write, and `files` lists its targets.
 
 const ROOT = '/home/worker/build/syrianzone-laravel-rust'
 const REG = '/home/worker/build/laravel-rust-fetch/cargo-home/registry/src/index.crates.io-1949cf8c6b5b557f'
@@ -73,7 +75,9 @@ const READING = {
   foundation: { guide: ['the files named in the unit spec'], cookbook: 'the sections named in the unit spec' },
 }
 
-const fileList = unit => unit.files.map(f => '  ' + (f.source === '-' ? '(no PHP source)' : ROOT + '/' + f.source + ' (' + f.loc + ' lines)') + '  ->  ' + ROOT + '/' + f.target).join('\n')
+const fileList = unit => unit.spec
+  ? unit.files.map(f => '  ' + ROOT + '/' + f).join('\n')
+  : 'Print the files of the unit (PHP source, its lines, the Rust target, the state of the target) with this command, and use exactly that list:\n  python3 ' + GUIDE + '/queue.py unit ' + unit.id + (A.set ? ' ' + A.set : '')
 
 const COMMON = `
 CONTEXT
@@ -122,7 +126,7 @@ high: should compile with only mechanical fixes. medium: the logic is right, typ
 function implementPrompt(unit) {
   const body = unit.spec
     ? `This unit has no PHP source. It is a shared file of the port. Its specification:\n${unit.spec}\nFiles to write:\n${fileList(unit)}`
-    : `Port each PHP source file to its Rust target (model and factory go in one target file, in that order):\n${fileList(unit)}`
+    : `Port each PHP source file of the unit to its Rust target (a model and its factory go in one target file, in that order).\n${fileList(unit)}`
   return `You are the implementer of one unit of a mechanical port from Laravel PHP to Laravel Rust 0.1.3.
 ${COMMON}
 ${reading(unit)}

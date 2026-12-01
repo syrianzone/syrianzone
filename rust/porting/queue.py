@@ -3,7 +3,8 @@
 
 usage:
   queue.py closure <set> <target>...   write sets/<set>.txt: the targets that the entry targets need, themselves included
-  queue.py units <wave> [<set>]        print the JSON list of units of one wave that still need work
+  queue.py units <wave> [<set>]        print the JSON list of units of one wave that still need work: id, kind, draft, review
+  queue.py unit <id> [<set>]           print the files of one unit: source, lines, target, state
   queue.py tests [<unit>...]           print the JSON list of test units that still need work
   queue.py status [<set>]              per wave: targets, drafted, reviewed
 
@@ -85,12 +86,20 @@ def units(wave, name):
     draft = [target for target in targets if not drafted(target)]
     review = [target for target in targets if not reviewed(target)]
     if draft or review:
-      out.append({
-        "id": unit, "kind": unit.split("-")[1], "wave": wave, "draft": bool(draft), "review": bool(review),
-        "files": [{"source": row["source"], "target": row["target"], "loc": int(row["loc"])} for row in files],
-        "pending": draft or review,
-      })
+      out.append({"id": unit, "kind": unit.split("-")[1], "draft": bool(draft), "review": bool(review),
+                  "files": len(targets), "loc": sum(int(row["loc"]) for row in files)})
   print(json.dumps(out, ensure_ascii=False))
+
+
+def unit(name, set_name):
+  keep = members(set_name)
+  files = [row for row in rows_of("manifest.tsv") if row["unit"] == name and (keep is None or row["target"] in keep)]
+  if not files:
+    sys.exit(f"no such unit: {name}")
+  print(f"unit {name}, wave {files[0]['wave']}. Paths are relative to {ROOT}")
+  for row in files:
+    state = "reviewed" if reviewed(row["target"]) else "drafted" if drafted(row["target"]) else "to write"
+    print(f"{row['source']} ({row['loc']} lines)  ->  {row['target']}  [{state}]")
 
 
 def tests(only):
@@ -103,10 +112,7 @@ def tests(only):
     targets = sorted({row["target"] for row in files})
     draft = [target for target in targets if text_of(target) is None]
     if draft:
-      out.append({
-        "id": unit, "kind": "tests", "draft": True, "review": True,
-        "files": [{"source": row["source"], "target": row["target"], "loc": int(row["loc"])} for row in files], "pending": draft,
-      })
+      out.append({"id": unit, "kind": "tests", "draft": True, "review": True, "files": len(targets), "loc": sum(int(row["loc"]) for row in files)})
   print(json.dumps(out, ensure_ascii=False))
 
 
@@ -131,6 +137,8 @@ if __name__ == "__main__":
     closure(args[1], args[2:])
   elif len(args) in (2, 3) and args[0] == "units":
     units(int(args[1]), args[2] if len(args) == 3 else None)
+  elif len(args) in (2, 3) and args[0] == "unit":
+    unit(args[1], args[2] if len(args) == 3 else None)
   elif args and args[0] == "tests":
     tests(set(args[1:]))
   elif len(args) in (1, 2) and args[0] == "status":

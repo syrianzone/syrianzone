@@ -1082,17 +1082,17 @@ route.get("/stamped", http::ping_v1).middleware((stamp_region, StampVersion("1.0
 route.get("/unstamped", http::ping_v1).without_middleware::<stamp_group>();
 ```
 
-Rules, all observed:
+Rules, observed unless marked:
 
 - `#[middleware]` turns the function into a type of the same name. Without parameters the route takes the name
   (`.middleware(stamp_group)`). With parameters the route calls it (`require_header("x-probe-key", "secret")`).
 - The argument order is: extracted arguments, then `request: Request, next: Next` (spelled so), then parameters.
-  Parameter types are `Clone`.
+  Parameter types are `Clone` (docs).
 - A tuple registers several, in order: `.middleware((stamp_region, StampVersion("1.0")))`.
 - `without_middleware::<stamp_group>()` on a route takes a group's middleware off it.
 - Global middleware (`middleware.append(..)` in `src/app.rs`) runs before routing: it sees no route, no session and
   no user, and it runs for unmatched requests too. `request.resembles("api/probe/*")` tests the path.
-- Order: global, then the `web` or `api` group, then route groups from outer to inner, then the route.
+- Order (docs): global, then the `web` or `api` group, then route groups from outer to inner, then the route.
 - A middleware that fails returns `laravel::Result<Response>` and uses `abort!`. One that cannot fail returns
   `Response`.
 
@@ -1141,7 +1141,7 @@ PHP `throttle:2,1`. Observed with `Throttle::per_minute(2).bucket("probe-limited
 - A guest is counted by IP address. Another IP has its own counter. A user is counted by id when the user is known
   before the throttle runs, so write the guard first: `.middleware((Authenticate::via::<G>(), Throttle::per_minute(60)))`
   (the order rule is from the docs, UNVERIFIED here).
-- Without `.bucket(..)` every route with the same limit shares one counter for a client.
+- Without `.bucket(..)` every route with the same limit shares one counter for a client (docs, UNVERIFIED here).
 
 ```rust
 #[laravel::test]

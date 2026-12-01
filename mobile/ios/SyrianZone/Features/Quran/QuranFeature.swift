@@ -35,6 +35,9 @@ struct QuranFeature: Sendable {
     /// The ayah marked on its page: the one tapped, or the one a jump or a
     /// link asked for. Turning the page forgets it.
     var selection: AyahID?
+    /// Counts the jumps: at each one the page brings the marked ayah on
+    /// screen, which a tap on an ayah must not do.
+    var jumps = 0
     /// Focus mode: the bars are hidden and the page has the screen.
     var isFocused = false
     var showsIndex = false
@@ -161,6 +164,7 @@ struct QuranFeature: Sendable {
       case .placeChosen(let place):
         state.page = place.page
         state.selection = place.ayah
+        state.jumps += 1
         state.$lastPage.withLock { $0 = place.page }
         state.showsIndex = false
         state.query = ""

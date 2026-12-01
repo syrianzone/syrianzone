@@ -1,0 +1,94 @@
+name: rust
+
+# The Laravel Rust port in rust/. The PHP gate in tests.yml still runs on the same pull request.
+on:
+  pull_request:
+    paths:
+      - 'rust/**'
+      - '.github/workflows/rust.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rust-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: 0
+  # rust/.cargo/config.toml points build-dir at a shared local cache. rust-cache needs it in the workspace.
+  CARGO_BUILD_BUILD_DIR: '{workspace-root}/target'
+
+jobs:
+  test:
+    name: check and test
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: rust
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+
+      - uses: Swatinem/rust-cache@2201cc584a476d1b508be977bbe4b7d1c7a52e9c # v2.9.3
+        with:
+          workspaces: rust
+          cache-on-failure: true
+
+      # JSON diagnostics keep every note and suggestion. The script prints the counts and the first errors.
+      - name: check
+        run: |
+          status=0
+          cargo check --all-targets --message-format=json > "$RUNNER_TEMP/check.json" || status=$?
+          python3 scripts/ci/diagnostics.py "$RUNNER_TEMP/check.json" "$RUNNER_TEMP/check.txt" | tee -a "$GITHUB_STEP_SUMMARY"
+          exit "$status"
+
+      - name: upload check diagnostics
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: rust-check
+          path: |
+            ${{ runner.temp }}/check.json
+            ${{ runner.temp }}/check.txt
+          retention-days: 3
+
+      - name: test
+        run: |
+          set -o pipefail
+          cargo test --no-fail-fast 2>&1 | tee "$RUNNER_TEMP/test.log"
+
+      - name: upload test log
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: rust-test
+          path: ${{ runner.temp }}/test.log
+          retention-days: 3
+
+  lint:
+    name: format and lint
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: rust
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+        with:
+          components: rustfmt, clippy
+
+      - name: check formatting
+        run: cargo fmt --check
+
+      - uses: Swatinem/rust-cache@2201cc584a476d1b508be977bbe4b7d1c7a52e9c # v2.9.3
+        with:
+          workspaces: rust
+          cache-on-failure: true
+
+      - name: lint
+        run: cargo clippy --all-targets -- -D warnings

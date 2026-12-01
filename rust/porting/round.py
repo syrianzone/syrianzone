@@ -7,9 +7,10 @@ Steps: declare the modules up to the wave (modgen.py), format, commit everything
 wait for the `rust` workflow run of that commit, download its diagnostics, and split them into work
 files. Prints one JSON object on stdout:
 
-  {"sha", "run", "check": pass|fail, "test": pass|fail|skipped, "lint": pass|fail,
+  {"sha", "run", "check": pass|fail, "test": pass|fail|skipped, "test_mysql": pass|fail|skipped, "lint": pass|fail,
    "errors": N, "units": [{"unit", "errors", "file"}],
-   "tests_failed": M, "test_files": [{"test_file", "failed", "file"}], "lint_log": path|null}
+   "tests_failed": M, "test_files": [{"test_file", "database", "failed", "file"}],
+   "lint_errors": K, "lint_units": [{"unit", "errors", "file"}]}
 
 The work files are under /tmp/sz-port/round. The queue comes from the compiler and the test runner,
 never from memory. Run it again after every fix.
@@ -109,6 +110,18 @@ def split_test_log(log_path):
   return by_file
 
 
+def split_diagnostics(json_path, out_dir):
+  """Run errors.py on cargo JSON output. Return (total, [{"unit", "errors", "file"}])."""
+  total, units = 0, []
+  for line in run("python3", str(PORTING / "errors.py"), str(json_path), str(out_dir)).stdout.splitlines():
+    count, unit, *_ = line.split("\t")
+    if unit == "total":
+      total = int(count)
+    else:
+      units.append({"unit": unit, "errors": int(count), "file": str(out_dir / f"{unit}.txt")})
+  return total, units
+
+
 def main():
   wave, message = sys.argv[1], sys.argv[2]
   shutil.rmtree(OUT, ignore_errors=True)
@@ -126,38 +139,39 @@ def main():
 
   run_id = wait_for_run(sha)
   jobs = gh_json("run", "view", str(run_id), "--json", "jobs")["jobs"]
-  report = {"sha": sha, "run": run_id, "errors": 0, "units": [], "tests_failed": 0, "test_files": [], "lint_log": None}
+  report = {"sha": sha, "run": run_id, "errors": 0, "units": [], "tests_failed": 0, "test_files": [], "lint_errors": 0, "lint_units": []}
   check_failed = step_failed(jobs, "check and test", "check")
   test_failed = step_failed(jobs, "check and test", "test")
+  mysql_failed = step_failed(jobs, "check and test", "test on mysql")
   report["check"] = "fail" if check_failed else "pass"
   report["test"] = "skipped" if check_failed else "fail" if test_failed else "pass"
+  report["test_mysql"] = "skipped" if check_failed else "fail" if mysql_failed else "pass"
   report["lint"] = "pass" if job_state(jobs, "format and lint") == "success" else "fail"
-  if job_state(jobs, "check and test") != "success" and not check_failed and not test_failed:
+  if job_state(jobs, "check and test") != "success" and not (check_failed or test_failed or mysql_failed):
     report["check"] = "error: the job failed outside the check and test steps, read the run log"
 
   if check_failed:
     run("gh", "run", "download", str(run_id), "--repo", REPO, "-n", "rust-check", "-D", str(OUT / "check"))
-    summary = run("python3", str(PORTING / "errors.py"), str(OUT / "check" / "check.json"), str(OUT / "errors")).stdout
-    for line in summary.splitlines():
-      count, unit, *_ = line.split("\t")
-      if unit == "total":
-        report["errors"] = int(count)
-      else:
-        report["units"].append({"unit": unit, "errors": int(count), "file": str(OUT / "errors" / f"{unit}.txt")})
-  elif test_failed:
+    report["errors"], report["units"] = split_diagnostics(OUT / "check" / "check.json", OUT / "errors")
+  elif test_failed or mysql_failed:
     run("gh", "run", "download", str(run_id), "--repo", REPO, "-n", "rust-test", "-D", str(OUT / "test"))
     (OUT / "tests").mkdir()
-    for test_file, blocks in sorted(split_test_log(OUT / "test" / "test.log").items(), key=lambda item: -len(item[1])):
-      path = OUT / "tests" / (test_file.replace("/", "__") + ".txt")
-      path.write_text("\n\n".join(blocks), encoding="utf-8")
-      report["test_files"].append({"test_file": test_file, "failed": len(blocks), "file": str(path)})
-      report["tests_failed"] += len(blocks)
+    for database, log_name in (("sqlite", "test.log"), ("mysql", "test-mysql.log")):
+      log_path = OUT / "test" / log_name
+      if not log_path.exists():
+        continue
+      for test_file, blocks in sorted(split_test_log(log_path).items(), key=lambda item: -len(item[1])):
+        path = OUT / "tests" / f"{database}__{test_file.replace('/', '__')}.txt"
+        path.write_text("\n\n".join(blocks), encoding="utf-8")
+        report["test_files"].append({"test_file": test_file, "database": database, "failed": len(blocks), "file": str(path)})
+        report["tests_failed"] += len(blocks)
   if report["lint"] == "fail":
-    log = run("gh", "run", "view", str(run_id), "--repo", REPO, "--log-failed", check=False).stdout
-    lint_lines = [line.split("\t", 2)[-1] for line in log.splitlines() if line.startswith("format and lint")]
-    (OUT / "lint.log").write_text("\n".join(lint_lines), encoding="utf-8")
-    report["lint_log"] = str(OUT / "lint.log")
+    # No artifact means the job failed before clippy ran: cargo fmt --check, or a compile error that `check` reports too.
+    found = run("gh", "run", "download", str(run_id), "--repo", REPO, "-n", "rust-clippy", "-D", str(OUT / "clippy"), check=False)
+    if found.returncode == 0:
+      report["lint_errors"], report["lint_units"] = split_diagnostics(OUT / "clippy" / "clippy.json", OUT / "lint")
 
+  (OUT / "report.json").write_text(json.dumps(report, indent=1), encoding="utf-8")
   print(json.dumps(report, indent=1))
 
 

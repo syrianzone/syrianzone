@@ -132,6 +132,10 @@ struct AccountSession: Sendable {
 
   /// A signed-in call answered 401: forgets the token and returns the error
   /// to throw.
+  ///
+  /// NOTE: this does not know which sign-in the refused call belonged to. If
+  /// the person signed out and in again while that call was on its way, it
+  /// forgets the new token and they sign in once more.
   func refused() -> AccountError {
     store.clear()
     return .signedOut

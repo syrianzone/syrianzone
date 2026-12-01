@@ -152,11 +152,15 @@ private struct TypefacesSection: View {
       }
       .padding(.vertical, 4)
       .id("fonts")
-      LabeledContent("رمز الخصم (25%)") {
+      HStack {
+        Text("رمز الخصم (25%)")
+        Spacer()
         SyIdCopyButton(value: "syrianzone") { copied in
-          Label("syrianzone", systemImage: copied ? "checkmark" : "doc.on.doc")
-            .font(.body.monospaced())
-            .frame(minHeight: 44)
+          HStack(spacing: 8) {
+            Text("syrianzone").font(.body.monospaced())
+            Image(systemName: copied ? "checkmark" : "doc.on.doc").accessibilityHidden(true)
+          }
+          .frame(minHeight: 44)
         }
         .buttonStyle(.borderless)
         .accessibilityLabel("نسخ رمز الخصم")
@@ -172,6 +176,7 @@ private struct TypefacesSection: View {
           .foregroundStyle(.secondary)
       }
       .padding(.vertical, 4)
+      .id("free-font")
       Picker("صيغة ملف الخط", selection: $format) {
         ForEach(["TTF", "WOFF", "WOFF2"], id: \.self) { format in
           Text(format).tag(format)
@@ -196,7 +201,7 @@ private struct FlagSummarySection: View {
   var body: some View {
     let size = "\(Int(flag.specs.gridWidth)) × \(Int(flag.specs.gridHeight))"
     Section {
-      SyIdFlagDiagram(flag: flag).id("flag")
+      SyIdFlagDiagram(flag: flag).id("proportions")
       NavigationLink(state: Route.State.syId(SyIdFeature.State(page: .flag))) {
         Text("صفحة العلم الكاملة (نسخ 🇸🇾 والتحميل بدقة 4K)")
       }

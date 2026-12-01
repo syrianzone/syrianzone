@@ -32,6 +32,7 @@ struct SyIdStampsSection: View {
         }
       }
       .id("icons")
+      .listRowSeparator(.hidden)
       .sensoryFeedback(.selection, trigger: themeID)
 
       if let theme = data.themes.first(where: { $0.id == themeID }) {

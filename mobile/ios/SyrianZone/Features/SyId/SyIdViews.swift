@@ -111,7 +111,7 @@ struct SyIdPaletteRow: View {
 /// shop, a source.
 struct SyIdLinkRow: View {
   let title: String
-  /// File names and sizes, read left to right.
+  /// A file's name, or its dimensions and size.
   var detail: String?
   var systemImage = "arrow.down.circle"
   let url: URL?
@@ -125,9 +125,11 @@ struct SyIdLinkRow: View {
               .foregroundStyle(Color.primary)
               .multilineTextAlignment(.leading)
             if let detail {
+              // `Color.secondary`: the style `.secondary` would be a shade of the link's tint.
+              // Only the digits are monospaced: an Arabic word in a monospaced face is stretched.
               Text(detail)
-                .font(.caption.monospaced())
-                .foregroundStyle(.secondary)
+                .font(.caption.monospacedDigit())
+                .foregroundStyle(Color.secondary)
                 .environment(\.layoutDirection, .leftToRight)
             }
           }

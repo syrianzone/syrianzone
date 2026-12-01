@@ -337,20 +337,26 @@ struct BoardFeature: Sendable {
 
 struct BoardView: View {
   let store: StoreOf<BoardFeature>
-  @State private var isEditing = false
   /// The website's 76 pixel row, growing with the text size.
   @ScaledMetric(relativeTo: .body) private var rowHeight: CGFloat = 76
 
   #if DEBUG
-  /// scripts/screenshots.sh photographs one screenful a link, and the board
-  /// is several long: `board?show=66` opens it scrolled 66% of the way down.
-  private static let screenshotAnchor = UserDefaults.standard.string(forKey: "link")
-    .flatMap { URLComponents(string: $0) }?
-    .queryItems?
-    .first { $0.name == "show" }?
-    .value
-    .flatMap { Double($0) }
-    .map { UnitPoint(x: 0.5, y: $0 / 100) }
+  /// scripts/screenshots.sh photographs one screenful a link, and reaches
+  /// nothing behind a tap. So its link can ask more of the board:
+  /// `board?show=66` opens it scrolled 66% of the way down, `board?edit=1`
+  /// with the editor open, `board?edit=w_clock` on that widget's settings.
+  static func screenshotOption(_ name: String) -> String? {
+    UserDefaults.standard.string(forKey: "link")
+      .flatMap { URLComponents(string: $0) }?
+      .queryItems?
+      .first { $0.name == name }?
+      .value
+  }
+
+  private static let screenshotAnchor = screenshotOption("show").flatMap { Double($0) }.map { UnitPoint(x: 0.5, y: $0 / 100) }
+  @State private var isEditing = BoardView.screenshotOption("edit") != nil
+  #else
+  @State private var isEditing = false
   #endif
 
   var body: some View {

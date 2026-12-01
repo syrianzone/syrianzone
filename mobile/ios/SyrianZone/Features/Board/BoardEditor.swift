@@ -8,7 +8,11 @@ import SwiftUI
 struct BoardEditor: View {
   let store: StoreOf<BoardFeature>
   @Environment(\.dismiss) private var dismiss
+  #if DEBUG
+  @State private var configuring = BoardView.screenshotOption("edit").flatMap { $0.hasPrefix("w_") ? $0 : nil }
+  #else
   @State private var configuring: String?
+  #endif
   @State private var removing: BoardWidget?
   @State private var isRenaming = false
   @State private var nameDraft = ""

@@ -30,3 +30,4 @@ house
 about
 privacy
 terms
+stats

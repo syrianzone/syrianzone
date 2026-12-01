@@ -67,6 +67,9 @@ extension Route.State {
       // `/compass/s/{id}` is a shared result.
       if parts.count >= 3, parts[1] == "s" {
         self = .compass(CompassFeature.State(sharedID: parts[2]))
+      } else if parts.dropFirst().first == "stats" {
+        // The statistics page has no native screen yet: its links open the website.
+        return nil
       } else {
         self = .compass(CompassFeature.State())
       }
@@ -139,6 +142,7 @@ extension Route.State {
     case "about": self = .document(DocumentFeature.State(page: .about))
     case "privacy": self = .document(DocumentFeature.State(page: .privacy))
     case "terms": self = .document(DocumentFeature.State(page: .terms))
+    case "stats": self = .document(DocumentFeature.State(page: .stats))
     default: return nil
     }
   }

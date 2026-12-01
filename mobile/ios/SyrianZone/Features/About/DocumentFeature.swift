@@ -1,8 +1,8 @@
 import ComposableArchitecture
 import SwiftUI
 
-/// One of the website's text pages (About, Privacy, Terms). The text ships
-/// with the app, so there's nothing to load.
+/// One of the website's text pages (About, Privacy, Terms) or its hub of
+/// statistics links. The text ships with the app, so there's nothing to load.
 @Reducer
 struct DocumentFeature: Sendable {
   @ObservableState

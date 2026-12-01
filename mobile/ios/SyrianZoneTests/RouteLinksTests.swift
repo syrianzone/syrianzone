@@ -54,7 +54,8 @@ struct RouteLinksTests {
     "house",
     "about",
     "privacy",
-    "terms"
+    "terms",
+    "stats"
   ]
 
   /// Which screen each path opens. A new path adds a row here too.
@@ -108,7 +109,8 @@ struct RouteLinksTests {
       ("house", .house(HouseFeature.State())),
       ("about", .document(DocumentFeature.State(page: .about))),
       ("privacy", .document(DocumentFeature.State(page: .privacy))),
-      ("terms", .document(DocumentFeature.State(page: .terms)))
+      ("terms", .document(DocumentFeature.State(page: .terms))),
+      ("stats", .document(DocumentFeature.State(page: .stats)))
     ]
     #expect(expected.map(\.0).sorted() == Self.paths.sorted())
     for (path, state) in expected {
@@ -134,6 +136,14 @@ struct RouteLinksTests {
   @Test
   func unknownPathHasNoNativeScreen() throws {
     let url = try #require(URL(string: "syrianzone://no-such-section"))
+    #expect(Route.State(url: url) == nil)
+  }
+
+  /// Until the app has the screen, the link must reach the website's page,
+  /// not the quiz that owns the rest of `/compass`.
+  @Test
+  func compassStatisticsHaveNoNativeScreenYet() throws {
+    let url = try #require(URL(string: "syrianzone://compass/stats"))
     #expect(Route.State(url: url) == nil)
   }
 

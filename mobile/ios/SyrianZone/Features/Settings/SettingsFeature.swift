@@ -242,6 +242,7 @@ struct SettingsView: View {
           pageRow("عن المساحة السورية", systemImage: "info.circle", route: .document(DocumentFeature.State(page: .about)))
           pageRow("سياسة الخصوصية", systemImage: "hand.raised", route: .document(DocumentFeature.State(page: .privacy)))
           pageRow("الشروط والأحكام", systemImage: "doc.text", route: .document(DocumentFeature.State(page: .terms)))
+          pageRow("إحصائيات المنصة", systemImage: "chart.bar", route: .document(DocumentFeature.State(page: .stats)))
         }
       }
       .task { await store.send(.task).finish() }

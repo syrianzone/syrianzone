@@ -1,9 +1,9 @@
 import Foundation
 
-/// A page of text the website writes as a React component (About, Privacy,
-/// Terms), kept as data so one view draws all three. One `Section` is one
-/// card of the website's page, in the same order, so a change there is the
-/// same change here.
+/// A page the website writes as a React component (About, Privacy, Terms,
+/// Stats), kept as data so one view draws them all. One `Section` is one card
+/// of the website's page, in the same order, so a change there is the same
+/// change here.
 ///
 /// Text is inline Markdown: `**bold**`, `[label](https://…)` and `` `code` ``.
 /// Every URL is absolute: a `https://syrian.zone/…` link opens the native
@@ -40,12 +40,14 @@ enum SitePage: String, CaseIterable, Sendable {
   case about
   case privacy
   case terms
+  case stats
 
   var document: SiteDocument {
     switch self {
     case .about: .about
     case .privacy: .privacy
     case .terms: .terms
+    case .stats: .stats
     }
   }
 }

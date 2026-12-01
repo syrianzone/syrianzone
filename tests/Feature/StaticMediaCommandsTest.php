@@ -2,6 +2,7 @@
 
 use App\Console\Commands\UploadStaticMedia;
 use Illuminate\Filesystem\FilesystemAdapter;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
@@ -194,6 +195,26 @@ test('a rejected manifest write fails the run', function () {
     $this->artisan('media:upload-static')
         ->expectsOutputToContain('Could not write static/manifest.json')
         ->assertFailed();
+});
+
+test('a run that starts while another run holds the lock fails and uploads nothing', function () {
+    Storage::fake('r2');
+    staticMediaFile('images/ramadan/day-1.webp', 'one');
+    Cache::lock('media:upload-static', 600)->get();
+
+    $this->artisan('media:upload-static')
+        ->expectsOutputToContain('Another media:upload-static run is in progress')
+        ->assertFailed();
+
+    expect(Storage::disk('r2')->allFiles())->toBe([]);
+});
+
+test('--dry-run does not need the lock', function () {
+    Storage::fake('r2');
+    staticMediaFile('images/ramadan/day-1.webp', 'one');
+    Cache::lock('media:upload-static', 600)->get();
+
+    $this->artisan('media:upload-static --dry-run')->assertSuccessful();
 });
 
 test('--dry-run lists the files, uploads nothing and writes no manifest', function () {

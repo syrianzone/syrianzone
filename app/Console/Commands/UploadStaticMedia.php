@@ -4,6 +4,7 @@ namespace App\Console\Commands;
 
 use Illuminate\Console\Command;
 use Illuminate\Filesystem\FilesystemAdapter;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
 
@@ -78,6 +79,28 @@ class UploadStaticMedia extends Command
             return self::FAILURE;
         }
         $disk = $configured ? Storage::disk('r2') : null;
+        if ($dryRun) {
+            return $this->upload($modules, $disk, true);
+        }
+
+        // One real run at a time: two runs that both list the bucket before either
+        // writes the manifest would each leave the uploads of the other out of it.
+        // A run that dies keeps the lock until it expires.
+        $result = Cache::lock('media:upload-static', 600)->get(fn (): int => $this->upload($modules, $disk, false));
+        if ($result === false) {
+            $this->error('Another media:upload-static run is in progress. Run it again when that one ends.');
+
+            return self::FAILURE;
+        }
+
+        return $result;
+    }
+
+    /**
+     * @param  array<string, string>  $modules  module => its folder under `public/`
+     */
+    private function upload(array $modules, ?FilesystemAdapter $disk, bool $dryRun): int
+    {
         [$sizes, $hashes] = $disk ? $this->remoteFiles($disk) : [[], []];
 
         $uploaded = 0;

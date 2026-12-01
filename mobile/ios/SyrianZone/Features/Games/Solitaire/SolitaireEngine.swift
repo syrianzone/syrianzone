@@ -7,7 +7,7 @@ import Foundation
 // It only needs Foundation, so it compiles and tests off a Mac.
 
 enum Solitaire {
-  enum Source: Codable, Equatable, Sendable {
+  enum Source: Equatable, Sendable {
     case waste
     case foundation(Int)
     case tableau(column: Int, cardIndex: Int)
@@ -21,9 +21,18 @@ enum Solitaire {
       case .tableau(let column, _): .tableau(column)
       }
     }
+
+    /// Whether lifting this card also lifts `other`: a tableau card takes the
+    /// cards on top of it along.
+    func lifts(_ other: Source) -> Bool {
+      if case .tableau(let column, let cardIndex) = self, case .tableau(column, let otherIndex) = other {
+        return otherIndex >= cardIndex
+      }
+      return self == other
+    }
   }
 
-  enum Destination: Codable, Equatable, Sendable {
+  enum Destination: Equatable, Sendable {
     case foundation(Int)
     case tableau(Int)
 
@@ -36,7 +45,7 @@ enum Solitaire {
     }
   }
 
-  struct Move: Codable, Equatable, Sendable {
+  struct Move: Equatable, Sendable {
     let from: Source
     let to: Destination
   }
@@ -103,12 +112,20 @@ extension Solitaire.Deal {
     return first.suit == moving.suit && moving.rank == pile.count + 1
   }
 
+  /// The card a move onto a pile would land on.
+  func top(of pile: Solitaire.Destination) -> PlayingCard? {
+    switch pile {
+    case .foundation(let index): foundations[index].last
+    case .tableau(let column): tableau[column].last
+    }
+  }
+
   func canMove(_ from: Solitaire.Source, to: Solitaire.Destination) -> Bool {
     guard let run = liftable(from), let head = run.first else { return false }
     switch to {
     // A run moves as a whole, so only a single card reaches a foundation.
     case .foundation(let index): return run.count == 1 && Self.foundationAccepts(foundations[index], head)
-    case .tableau(let column): return Self.tableauAccepts(tableau[column].last, head)
+    case .tableau: return Self.tableauAccepts(top(of: to), head)
     }
   }
 
@@ -225,6 +242,11 @@ extension Solitaire {
   /// keeps in its state, with the taps that change it. It is also what is
   /// saved, so a game comes back with its undo history.
   struct Game: Codable, Equatable, Sendable {
+    /// The pick and the hint are of the moment: they are not saved.
+    private enum CodingKeys: String, CodingKey {
+      case deal, history, moves, elapsed
+    }
+
     var deal: Deal
     /// The deals before this one, oldest first, at most 100.
     var history: [Deal] = []

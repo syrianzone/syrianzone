@@ -1,0 +1,259 @@
+import ComposableArchitecture
+import SwiftUI
+
+extension SharedKey where Self == FileStorageKey<Solitaire.Game?>.Default {
+  /// The solitaire game in progress, with its undo history.
+  static var solitaireGame: Self {
+    Self[.fileStorage(.documentsDirectory.appending(path: "games-solitaire.json")), default: nil]
+  }
+}
+
+/// سوليتير (the web's /games/solitare): Klondike, one card drawn at a time.
+/// The rules are `Solitaire`. This runs the clock and keeps the game in
+/// progress and the best time on the device.
+@Reducer
+struct SolitaireFeature: Sendable {
+  /// The game's slug in `resources/data/games.json`, in the website's
+  /// spelling: its key in the records.
+  static let slug = "solitare"
+
+  // MARK: - Dependencies
+
+  @Dependency(\.continuousClock) private var clock
+  @Dependency(\.withRandomNumberGenerator) private var withRandomNumberGenerator
+
+  // MARK: - State
+
+  @ObservableState
+  struct State: Equatable {
+    /// Nil until the screen appears: then the saved game, or a new deal.
+    var game: Solitaire.Game?
+    /// Whether the win on screen set the best time.
+    var isNewBest = false
+
+    @Shared(.solitaireGame) var saved
+    @Shared(.gameScores) var scores
+
+    /// The shortest win in seconds, 0 before the first one.
+    var best: Int {
+      scores.record(SolitaireFeature.slug)
+    }
+  }
+
+  // MARK: - Action
+
+  enum Action {
+    case task
+    case tick
+    case stockTapped
+    case cardTapped(Solitaire.Source)
+    case pileTapped(Solitaire.Destination)
+    case dropped(Solitaire.Source, Solitaire.Destination)
+    case undoTapped
+    case hintTapped
+    case finishTapped
+    case newGameTapped
+  }
+
+  private enum CancelID { case clock }
+
+  // MARK: - Logic
+
+  var body: some ReducerOf<Self> {
+    Reduce<State, Action> { state, action in
+      switch action {
+      case .task:
+        if state.game == nil {
+          // A save that is not one whole deck is damaged: deal again.
+          state.game = state.saved.flatMap { $0.isWhole ? $0 : nil } ?? newGame()
+        }
+        // The clock runs while the screen shows: leaving the screen ends this.
+        return .run { [clock] send in
+          while true {
+            try await clock.sleep(for: .seconds(1))
+            await send(.tick)
+          }
+        }
+        .cancellable(id: CancelID.clock, cancelInFlight: true)
+
+      case .tick:
+        // In memory only: the clock is saved with the next move.
+        state.game?.tick()
+
+      case .stockTapped:
+        play(&state) { $0.drawStock() }
+
+      case .cardTapped(let source):
+        play(&state) { $0.tap(source) }
+
+      case .pileTapped(let pile):
+        play(&state) { $0.tap(empty: pile) }
+
+      case .dropped(let source, let pile):
+        play(&state) { $0.move(source, to: pile) }
+
+      case .undoTapped:
+        play(&state) { $0.undo() }
+
+      case .hintTapped:
+        play(&state) { $0.showHint() }
+
+      case .finishTapped:
+        play(&state) { $0.finish() }
+
+      case .newGameTapped:
+        let game = newGame()
+        state.game = game
+        state.$saved.withLock { $0 = game }
+        state.isNewBest = false
+      }
+      return .none
+    }
+  }
+
+  private func newGame() -> Solitaire.Game {
+    withRandomNumberGenerator { Solitaire.Game(using: &$0) }
+  }
+
+  /// Changes the game and saves it, and records the time of a win.
+  private func play(_ state: inout State, _ change: (inout Solitaire.Game) -> Void) {
+    guard var game = state.game else { return }
+    let wasWon = game.isWon
+    change(&game)
+    guard game != state.game else { return }
+    state.game = game
+    state.$saved.withLock { $0 = game }
+    if !game.isWon {
+      state.isNewBest = false
+    } else if !wasWon {
+      state.isNewBest = state.$scores.withLock { $0.record(Self.slug, game.elapsed, .lower) }.improved
+    }
+  }
+}
+
+// MARK: - View
+
+struct SolitaireView: View {
+  let store: StoreOf<SolitaireFeature>
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+  var body: some View {
+    GeometryReader { proxy in
+      Group {
+        // A wide, short window (an unfolded iPhone Duo) puts the numbers and
+        // the buttons beside the table, so the cards keep the whole height.
+        if proxy.size.width > proxy.size.height {
+          HStack(alignment: .top, spacing: 16) {
+            table
+            VStack(spacing: 12) {
+              stats
+              Spacer(minLength: 0)
+              footer
+            }
+            .frame(width: min(280, proxy.size.width * 0.3))
+          }
+        } else {
+          VStack(spacing: 12) {
+            stats
+            table
+            footer
+          }
+        }
+      }
+      .padding(.horizontal, 8)
+      .padding(.vertical, 12)
+    }
+    .navigationTitle("سوليتير")
+    .navigationBarTitleDisplayMode(.inline)
+    .toolbar {
+      ToolbarItem(placement: .primaryAction) {
+        NewGameButton(asks: store.game.map { !$0.isWon && !$0.isStuck && $0.moves > 0 } ?? false) { send(.newGameTapped) }
+      }
+    }
+    .sensoryFeedback(trigger: store.game?.isWon) { _, isWon in
+      isWon == true ? .success : nil
+    }
+    .task { await store.send(.task).finish() }
+  }
+
+  private var stats: some View {
+    HStack(spacing: 8) {
+      GameStat(label: "الوقت", value: Self.clock(store.game?.elapsed ?? 0))
+      GameStat(label: "الحركات", value: "\(store.game?.moves ?? 0)")
+      GameStat(label: "أفضل وقت", value: store.best > 0 ? Self.clock(store.best) : "لا يوجد", highlighted: true)
+    }
+  }
+
+  @ViewBuilder
+  private var table: some View {
+    if let game = store.game {
+      SolitaireBoard(game: game) { send($0) }
+    } else {
+      Color.clear
+    }
+  }
+
+  /// Under the table: the buttons while the game is on, the result once it
+  /// is won.
+  @ViewBuilder
+  private var footer: some View {
+    if let game = store.game, game.isWon {
+      VStack(spacing: 8) {
+        Text("أكملت اللعبة!").font(.headline).foregroundStyle(.tint)
+        Text(summary(game))
+          .font(.subheadline)
+          .foregroundStyle(.secondary)
+          .multilineTextAlignment(.center)
+        Button("لعبة جديدة") { send(.newGameTapped) }
+          .buttonStyle(.borderedProminent)
+      }
+      .frame(maxWidth: .infinity)
+      .padding(12)
+      .background(Color.accentColor.opacity(0.1), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+    } else if let game = store.game {
+      VStack(spacing: 8) {
+        if game.isStuck {
+          Label("لا توجد حركات ممكنة. ابدأ لعبة جديدة.", systemImage: "exclamationmark.triangle")
+            .font(.footnote.weight(.semibold))
+            .foregroundStyle(.red)
+        }
+        // Side by side when there is room, stacked in a narrow column.
+        ViewThatFits(in: .horizontal) {
+          HStack(spacing: 8) { buttons(game) }
+          VStack(spacing: 8) { buttons(game) }
+        }
+        .buttonStyle(.bordered)
+        .labelStyle(.titleAndIcon)
+      }
+    }
+  }
+
+  @ViewBuilder
+  private func buttons(_ game: Solitaire.Game) -> some View {
+    Button("تراجع", systemImage: "arrow.uturn.backward") { send(.undoTapped) }
+      .disabled(game.history.isEmpty)
+    Button("تلميح", systemImage: "lightbulb") { send(.hintTapped) }
+    if game.canFinish {
+      Button("اصعد ما يمكن صعوده") { send(.finishTapped) }
+    }
+  }
+
+  private func summary(_ game: Solitaire.Game) -> String {
+    var parts = ["الوقت \(Self.clock(game.elapsed))", "\(game.moves) حركة"]
+    if store.isNewBest {
+      parts.append("أفضل وقت جديد!")
+    } else if store.best > 0 {
+      parts.append("أفضل وقت \(Self.clock(store.best))")
+    }
+    return parts.joined(separator: " · ")
+  }
+
+  /// 75 seconds as "1:15".
+  private static func clock(_ seconds: Int) -> String {
+    "\(seconds / 60):" + String(format: "%02d", seconds % 60)
+  }
+
+  private func send(_ action: SolitaireFeature.Action) {
+    store.send(action, animation: reduceMotion ? nil : .snappy(duration: 0.2))
+  }
+}

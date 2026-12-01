@@ -341,6 +341,18 @@ struct BoardView: View {
   /// The website's 76 pixel row, growing with the text size.
   @ScaledMetric(relativeTo: .body) private var rowHeight: CGFloat = 76
 
+  #if DEBUG
+  /// scripts/screenshots.sh photographs one screenful a link, and the board
+  /// is several long: `board?show=66` opens it scrolled 66% of the way down.
+  private static let screenshotAnchor = UserDefaults.standard.string(forKey: "link")
+    .flatMap { URLComponents(string: $0) }?
+    .queryItems?
+    .first { $0.name == "show" }?
+    .value
+    .flatMap { Double($0) }
+    .map { UnitPoint(x: 0.5, y: $0 / 100) }
+  #endif
+
   var body: some View {
     let document = store.document
     // Once a minute is enough for the day and the next prayer; the clock and
@@ -417,6 +429,9 @@ struct BoardView: View {
         .padding(.horizontal, 16)
         .padding(.vertical, 12)
       }
+      #if DEBUG
+      .defaultScrollAnchor(Self.screenshotAnchor)
+      #endif
     }
     .refreshable { await store.send(.refresh).finish() }
     .background(Color(.systemGroupedBackground))

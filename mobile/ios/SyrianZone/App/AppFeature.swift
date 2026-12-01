@@ -403,6 +403,9 @@ struct AppView: View {
     // `simctl openurl` asks the person before it opens the app.
     .task {
       if let link = UserDefaults.standard.string(forKey: "link").flatMap(URL.init(string:)) {
+        // A link with no native screen stops the app, so the script's run
+        // fails instead of taking a picture of Home or of the website.
+        precondition(Route.State(url: link) != nil, "-link \(link) has no native screen")
         store.send(.deepLink(link))
       }
     }

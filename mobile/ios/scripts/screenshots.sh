@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
 # Opens every link in scripts/screenshot-links.txt on a simulator of each named
-# device and saves one PNG per screen. Exits 1 if the app dies on a link, or if
-# a link shows the same picture as the one before it (it did not open). So a
-# run is also a smoke test of every screen. The devices run at the same time.
+# device and saves one PNG per screen. Exits 1 if the app dies on a link, and a
+# Debug build stops itself when a link has no native screen. Exits 1 too if a
+# link shows the same picture as the screen before it (the app did not take
+# the link). So a run is also a smoke test of every screen. The devices run at
+# the same time.
 #
 #   scripts/screenshots.sh <SyrianZone.app> <out-dir> 'iPhone 18 Pro' 'iPhone Duo'
 #   LINKS='crossings promises/9' scripts/screenshots.sh ...   only these links
@@ -118,6 +120,10 @@ capture() (
     previous=$file
   done <<<"$links"
 
+  if [ -n "$opened" ] && ! alive; then
+    echo "error: the app died after syrianzone://$opened ($name)" >&2
+    died=1
+  fi
   xcrun simctl shutdown "$udid"
   exit "$died"
 )

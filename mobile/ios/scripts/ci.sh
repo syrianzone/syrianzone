@@ -26,6 +26,8 @@ done
 
 mkdir -p build
 log=build/build.log
+# for a caller that cannot see this command's exit status (a job on another machine)
+trap 'echo $? >build/exit-status' EXIT
 xcodegen generate --quiet
 
 # A new simulator takes minutes to boot, and xcodebuild gives a test host ten
@@ -48,7 +50,8 @@ if [ "$status" -eq 0 ]; then
   "${xcode[@]}" -resultBundlePath build/tests.xcresult test-without-building 2>&1 | tee -a "$log" || status=$?
   # the summary names the failed tests, which -quiet does not always print
   xcrun xcresulttool get test-results summary --path build/tests.xcresult --compact \
-    | jq '{result, totalTestCount, passedTests, failedTests, skippedTests, testFailures}' || true
+    | jq '{result, totalTestCount, passedTests, failedTests, skippedTests, testFailures}' \
+    | tee build/tests.json || true
 fi
 [ "$status" -eq 0 ] || exit "$status"
 

@@ -3,7 +3,7 @@ use laravel::model::create;
 use laravel::prelude::*;
 use laravel::time::Timestamp;
 use laravel::time::civil::Date;
-use laravel::validation::{Field, Rule, RuleError, Rules, Sometimes, ValidRequest, Validate, ValidatesRequest, ValidationRule, invalid};
+use laravel::validation::{Field, Rule, RuleError, Rules, Sometimes, ValidRequest, ValidatesRequest, ValidationRule, invalid};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 

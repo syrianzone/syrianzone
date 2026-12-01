@@ -477,6 +477,6 @@ async fn a_query_string_validated_strictly(app: Application) {
   );
   assert_eq!(
     wire(&app.get("/api/probe/v1/strict-search?limit=abc").await),
-    r#"422 {"message":"The limit field must be an integer.","errors":{"limit":["The limit field must be an integer."]}}"#
+    r#"422 {"message":"The limit field must be a number.","errors":{"limit":["The limit field must be a number."]}}"#
   );
 }

@@ -351,6 +351,7 @@ struct BoardDocumentTests {
   func theGridHasTheWebsitesThreeWidths() {
     #expect(BoardLayout.columns(forWidth: 370) == 2)
     #expect(BoardLayout.columns(forWidth: 560) == 6)
+    #expect(BoardLayout.columns(forWidth: 648) == 12)
     #expect(BoardLayout.columns(forWidth: 680) == 12)
   }
 

@@ -207,9 +207,10 @@ enum BoardLayout {
   }
 
   /// The website's three grids (2, 6 and 12 columns), chosen by the width the
-  /// grid really has: a phone gets 2, a wide window 12.
+  /// grid really has: a phone gets 2, a wide window 12. A wide window caps
+  /// its reading width at 680 points, of which the grid has 648.
   static func columns(forWidth width: Double) -> Int {
-    width < 500 ? 2 : width < 660 ? 6 : BoardLimits.columns
+    width < 500 ? 2 : width < 600 ? 6 : BoardLimits.columns
   }
 
   /// CSS `grid-auto-flow: dense`: each widget, in order, takes the first free

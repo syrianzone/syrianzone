@@ -83,88 +83,98 @@ struct PromiseDetailView: View {
     }
     .navigationTitle("وعد رقم \(store.number)")
     .navigationBarTitleDisplayMode(.inline)
+    .freshness("promises/\(store.number)")
     .task { await store.send(.task).finish() }
   }
 
   private func content(_ promise: PromiseDetail) -> some View {
     List {
-      Section {
-        VStack(alignment: .leading, spacing: 10) {
-          Pill(text: PromiseState.label(promise.state), color: PromiseState.color(promise.state))
-          Text(promise.title).font(.title3.bold())
-          if let summary = promise.summary.nonEmpty {
-            Text(summary).foregroundStyle(.secondary)
-          }
+      statement(promise)
+      record(promise)
+    }
+    .refreshable { await store.send(.retryTapped).finish() }
+  }
+
+  /// What was promised, by whom and by when.
+  @ViewBuilder
+  private func statement(_ promise: PromiseDetail) -> some View {
+    Section {
+      PromiseHeader(promise: promise)
+      InfoRow("القطاع", promise.sector?.label)
+      InfoRow("المحافظة", promise.isNational ? "على مستوى البلاد" : promise.governorateNames.joined(separator: "، "))
+      InfoRow("الجهة المسؤولة", promise.institution?.name)
+    }
+
+    Section {
+      PromiseCounterView(promise: promise)
+    }
+
+    if let next = promise.restatedBy, let number = next.number {
+      Section("أُعيد إطلاق هذا الوعد بموعد جديد") {
+        PromiseLinkRow(number: number, title: next.title)
+      }
+    }
+    if let earlier = promise.restates, let number = earlier.number {
+      Section("هذا الوعد إعادة لوعد سابق بموعد مختلف") {
+        PromiseLinkRow(number: number, title: earlier.title, state: earlier.state)
+      }
+    }
+
+    Section(promise.coSpeakers.isEmpty ? "صاحب الوعد" : "أصحاب الوعد") {
+      PromiseSpeakers(promise: promise)
+    }
+
+    Section("نص الوعد") {
+      PromiseQuote(promise: promise)
+    }
+
+    Section("الموعد") {
+      PromiseDeadline(promise: promise)
+    }
+
+    if let target = promise.target {
+      Section("الهدف المعلن") {
+        PromiseTargetView(target: target)
+      }
+    }
+  }
+
+  /// What has happened since: the votes, the change log and the sources.
+  @ViewBuilder
+  private func record(_ promise: PromiseDetail) -> some View {
+    let votes = PromiseTally(yes: promise.votes.yes, no: promise.votes.no)
+    if votes.total > 0 || !promise.votingOpen {
+      Section("هل تعتقد أن هذا الوعد سيتحقق؟") {
+        PromiseVotesView(votes: votes, open: promise.votingOpen)
+      }
+    }
+
+    Section("سجل الوعد") {
+      PromiseTimeline(promise: promise)
+    }
+
+    if !promise.sources.isEmpty {
+      Section("المصادر (\(promise.sources.count))") {
+        ForEach(promise.sources, id: \.id) { source in
+          PromiseSourceRow(source: source)
         }
-        .padding(.vertical, 4)
       }
+    }
 
-      Section("المتحدث") {
-        ItemRow(
-          title: promise.speaker.name,
-          subtitle: promise.speaker.title,
-          imageURL: promise.speaker.image.flatMap(URL.init(string:)),
-          systemImage: "person.fill"
-        )
-        InfoRow("الجهة", promise.institution?.name)
-        InfoRow("القطاع", promise.sector?.label)
-      }
-
-      if !promise.quote.isEmpty {
-        Section("نص الوعد") {
-          Text("«\(promise.quote)»").italic()
-        }
-      }
-
-      Section("المواعيد") {
-        InfoRow("تاريخ التصريح", promise.statementDate)
-        InfoRow("الموعد المحدد", promise.deadlineDate)
-        InfoRow("صيغة الموعد", promise.deadlineWording)
-      }
-
-      if !promise.updates.isEmpty {
-        Section("التحديثات") {
-          ForEach(promise.updates, id: \.id) { update in
-            VStack(alignment: .leading, spacing: 4) {
-              HStack {
-                Text(update.happenedOn).font(.caption).foregroundStyle(.secondary)
-                if let status = update.statusTo {
-                  Pill(text: PromiseState.label(status), color: PromiseState.color(status))
-                }
-              }
-              if let body = update.body.nonEmpty {
-                Text(body)
-              }
-            }
-          }
-        }
-      }
-
-      if !promise.sources.isEmpty {
-        Section("المصادر") {
-          ForEach(promise.sources, id: \.id) { source in
-            if let url = URL(string: source.url) {
-              Link(destination: url) {
-                Label(source.outlet ?? source.url, systemImage: "link")
-              }
-            }
-          }
-        }
-      }
-
-      let related = promise.relatedPromises.filter { $0.number != nil }
-      if !related.isEmpty {
-        Section("وعود ذات صلة") {
-          ForEach(related, id: \.number) { item in
-            NavigationLink(state: Route.State.promise(PromiseDetailFeature.State(number: item.number!, title: item.title))) {
-              VStack(alignment: .leading, spacing: 4) {
-                Text(item.title)
-                Pill(text: PromiseState.label(item.state), color: PromiseState.color(item.state))
-              }
-            }
+    if !promise.relatedPromises.isEmpty {
+      Section("وعود مرتبطة بهذا الملف (\(promise.relatedPromises.count))") {
+        ForEach(promise.relatedPromises, id: \.number) { related in
+          if let number = related.number {
+            PromiseLinkRow(number: number, title: related.title, state: related.state, note: note(for: related))
           }
         }
       }
     }
+  }
+
+  /// Who made the related promise, and its deadline or else when it was made.
+  private func note(for related: PromiseDetail.RelatedPromisesPayloadPayload) -> String {
+    let date = related.deadlineDate.map { "الموعد \(PromiseText.date($0))" } ?? PromiseText.date(related.statementDate)
+    return "\(related.speakerName) · \(date)"
   }
 }

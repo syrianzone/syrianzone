@@ -125,7 +125,7 @@ private struct PromiseRow: View {
         .font(.subheadline)
         .foregroundStyle(.secondary)
       HStack {
-        Pill(text: PromiseState.label(promise.state), color: PromiseState.color(promise.state))
+        PromiseStatePill(state: promise.state, keptLate: promise.keptLate)
         if let deadline = promise.deadlineDate {
           Text("الموعد: \(deadline)").font(.caption).foregroundStyle(.secondary)
         }
@@ -166,23 +166,8 @@ private struct PromiseStatsView: View {
   }
 }
 
-/// How the tracker names and colours a promise's public state.
-enum PromiseState {
+extension PromiseState {
   static let filterable = ["in_progress", "pending", "overdue", "fulfilled", "partially_fulfilled", "postponed", "broken"]
-
-  static func label(_ state: String) -> String {
-    switch state {
-    case "fulfilled": "تحقق"
-    case "partially_fulfilled": "تحقق جزئياً"
-    case "broken": "لم يتحقق"
-    case "overdue": "متأخر"
-    case "in_progress": "قيد التنفيذ"
-    case "pending": "بانتظار التنفيذ"
-    case "postponed": "مؤجل"
-    case "retracted": "مسحوب"
-    default: state
-    }
-  }
 
   static func color(_ state: String) -> Color {
     switch state {
@@ -190,8 +175,18 @@ enum PromiseState {
     case "partially_fulfilled": .teal
     case "broken": .red
     case "overdue": .orange
-    case "postponed": .purple
+    case "postponed", "retracted": .purple
     default: .blue
     }
+  }
+}
+
+/// The state as a badge. A promise kept after its deadline says so.
+struct PromiseStatePill: View {
+  let state: String
+  var keptLate = false
+
+  var body: some View {
+    Pill(text: PromiseState.label(state) + (keptLate ? " (متأخراً)" : ""), color: PromiseState.color(state))
   }
 }

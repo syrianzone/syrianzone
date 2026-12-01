@@ -109,6 +109,7 @@ struct PromisesView: View {
     return List {
       Section {
         PromiseScoreboard(stats: index.stats, filter: $store.filter)
+        PromiseSuggestLink()
       }
 
       Section {

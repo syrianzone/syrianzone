@@ -150,6 +150,12 @@ struct RouteLinksTests {
   }
 
   @Test
+  func theSuggestFormStaysOnTheWebsite() throws {
+    let url = try #require(URL(string: "https://syrian.zone/promises/suggest"))
+    #expect(Route.State(url: url) == nil)
+  }
+
+  @Test
   func otherHostsAreNotAppLinks() throws {
     let url = try #require(URL(string: "https://example.com/promises"))
     #expect(Route.State(url: url) == nil)

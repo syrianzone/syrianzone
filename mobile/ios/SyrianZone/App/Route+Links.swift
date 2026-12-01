@@ -21,6 +21,9 @@ extension Route.State {
     case "promises":
       if let number = parts.dropFirst().first.flatMap(Int.init) {
         self = .promise(PromiseDetailFeature.State(number: number))
+      } else if parts.count > 1 {
+        // `/promises/suggest`: a form the app sends people to the website for.
+        return nil
       } else {
         // `?view=charts` is the app's own: the website keeps that choice in the browser.
         let view = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?.first { $0.name == "view" }?.value

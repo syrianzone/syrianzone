@@ -82,6 +82,27 @@ struct PromiseScoreboard: View {
   }
 }
 
+/// Suggesting a promise is done on the website: the app cannot send the form
+/// as the website does (see the port report), so it opens the page instead.
+struct PromiseSuggestLink: View {
+  var body: some View {
+    if let url = Site.url("/promises/suggest") {
+      Link(destination: url) {
+        Label {
+          VStack(alignment: .leading, spacing: 4) {
+            Text("اقترح وعداً")
+            Text("يُفتح النموذج على الموقع ويتطلب تسجيل الدخول. لا يُنشر شيء قبل مراجعة المحررين.")
+              .font(.caption)
+              .foregroundStyle(.secondary)
+          }
+        } icon: {
+          Image(systemName: "plus.circle")
+        }
+      }
+    }
+  }
+}
+
 /// The order, and one choice each of state, sector, speaker and institution.
 struct PromiseFiltersMenu: View {
   @Binding var filter: PromiseFilter

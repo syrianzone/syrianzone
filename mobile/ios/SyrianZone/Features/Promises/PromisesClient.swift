@@ -2,6 +2,15 @@ import ComposableArchitecture
 import Foundation
 import OpenAPIRuntime
 
+typealias PromiseReportKind = Operations.V1_promises_reports_store.Input.Body.JsonPayload.KindPayload
+
+/// The server refused a report: its reason, and its errors by the field they
+/// are about (`body`, `source_url`).
+struct PromiseReportRefusal: Error, Equatable {
+  var message: String
+  var fields: [String: String] = [:]
+}
+
 /// The tracker's calls beyond its two reads (`APIClient.promises` and `promise`).
 @DependencyClient
 struct PromisesClient: Sendable {
@@ -11,6 +20,10 @@ struct PromisesClient: Sendable {
   /// A debug build sends nothing and returns nil, so testing never writes to
   /// production's counters.
   var vote: @Sendable (_ number: Int, _ believes: Bool, _ deviceID: String) async throws -> PromiseTally?
+  /// Sends an update (`progress`) or a correction (`error`) about a promise
+  /// to the review queue, as the signed-in account, and returns the server's
+  /// thanks. Throws `PromiseReportRefusal` when the server refuses it.
+  var report: @Sendable (_ number: Int, _ kind: PromiseReportKind, _ text: String, _ sourceURL: String?) async throws -> String
 }
 
 extension DependencyValues {
@@ -36,6 +49,27 @@ extension PromisesClient: DependencyKey {
       case .unprocessableContent(let response): throw try ServerMessageError(response.body.json.message)
       case .tooManyRequests(let response): throw try ServerMessageError(response.body.json.message)
       case .undocumented(let status, _): throw ServerMessageError("حدث خطأ في الخادم (\(status)).")
+      }
+    },
+    report: { number, kind, text, sourceURL in
+      let account = AccountSession.shared
+      try await account.renewIfNeeded()
+      let output = try await account.client.v1_promises_reports_store(
+        path: .init(number: number),
+        body: .json(.init(kind: kind, body: text, sourceUrl: sourceURL))
+      )
+      switch output {
+      case .created(let created):
+        return try created.body.json.meta?.message ?? "شكراً لك"
+      case .unauthorized:
+        throw account.refused()
+      case .unprocessableContent(let response):
+        let refusal = try response.body.json
+        throw PromiseReportRefusal(message: refusal.message, fields: refusal.errors.additionalProperties.compactMapValues(\.first))
+      case .forbidden(let response): throw try PromiseReportRefusal(message: response.body.json.message)
+      case .notFound(let response): throw try PromiseReportRefusal(message: response.body.json.message)
+      case .tooManyRequests(let response): throw try PromiseReportRefusal(message: response.body.json.message)
+      case .undocumented(let status, _): throw PromiseReportRefusal(message: "حدث خطأ في الخادم (\(status)).")
       }
     }
   )

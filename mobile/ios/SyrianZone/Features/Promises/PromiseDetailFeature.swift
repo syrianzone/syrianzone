@@ -1,8 +1,8 @@
 import ComposableArchitecture
 import SwiftUI
 
-/// One promise: the statement, its sources, the timeline of updates, and
-/// the public's answer to "will it be kept?".
+/// One promise: the statement, its sources, the timeline of updates, the
+/// public's answer to "will it be kept?", and a way to tell the editors more.
 @Reducer
 struct PromiseDetailFeature: Sendable {
   // MARK: - Dependencies
@@ -22,9 +22,13 @@ struct PromiseDetailFeature: Sendable {
     var loading: LoadingState = .idle
     var isVoting = false
     var voteError: String?
+    @Presents var report: PromiseReportFeature.State?
+    /// The server's thanks for a report, shown where it was sent from.
+    var reportThanks: String?
 
     @Shared(.deviceID) var deviceID
     @Shared(.promiseBallots) var ballots
+    @Shared(.account) var account
 
     init(number: Int, title: String = "") {
       self.number = number
@@ -48,6 +52,8 @@ struct PromiseDetailFeature: Sendable {
     /// `tally` is nil from a debug build, which the server never counted.
     case voted(believes: Bool, tally: PromiseTally?)
     case voteFailed(String)
+    case reportTapped(PromiseReportKind)
+    case report(PresentationAction<PromiseReportFeature.Action>)
   }
 
   // MARK: - Logic
@@ -103,8 +109,22 @@ struct PromiseDetailFeature: Sendable {
         state.isVoting = false
         state.voteError = message
         return .none
+
+      case .reportTapped(let kind):
+        guard state.account != nil else { return .none }
+        state.reportThanks = nil
+        state.report = PromiseReportFeature.State(number: state.number, kind: kind)
+        return .none
+
+      case .report(.presented(.sent(let thanks))):
+        state.reportThanks = thanks
+        return .none
+
+      case .report:
+        return .none
       }
     }
+    .ifLet(\.$report, action: \.report) { PromiseReportFeature() }
   }
 
   private func load(_ state: inout State, force: Bool = false) -> Effect<Action> {
@@ -120,7 +140,7 @@ struct PromiseDetailFeature: Sendable {
 }
 
 struct PromiseDetailView: View {
-  let store: StoreOf<PromiseDetailFeature>
+  @Bindable var store: StoreOf<PromiseDetailFeature>
 
   var body: some View {
     LoadingContainer(state: store.loading, isEmpty: store.promise == nil) {
@@ -134,12 +154,16 @@ struct PromiseDetailView: View {
     .navigationBarTitleDisplayMode(.inline)
     .freshness("promises/\(store.number)")
     .task { await store.send(.task).finish() }
+    .sheet(item: $store.scope(state: \.report, action: \.report)) { store in
+      PromiseReportSheet(store: store)
+    }
   }
 
   private func content(_ promise: PromiseDetail) -> some View {
     List {
       statement(promise)
       record(promise)
+      reports
     }
     .refreshable { await store.send(.retryTapped).finish() }
   }
@@ -226,6 +250,32 @@ struct PromiseDetailView: View {
         }
       }
     }
+  }
+
+  /// Sending an update or a correction needs an account. Signed out, each
+  /// entry says so instead of being a button that leads nowhere.
+  private var reports: some View {
+    Section {
+      ForEach(PromiseReportKind.allCases, id: \.self) { kind in
+        if store.account != nil {
+          Button(kind.title, systemImage: kind.symbol) { store.send(.reportTapped(kind)) }
+        } else {
+          LabeledContent {
+            Text("يتطلب تسجيل الدخول")
+          } label: {
+            Label(kind.title, systemImage: kind.symbol)
+          }
+          .foregroundStyle(.secondary)
+        }
+      }
+    } footer: {
+      if let thanks = store.reportThanks {
+        Text(thanks).foregroundStyle(.green)
+      } else if store.account == nil {
+        Text("سجّل الدخول لإرسال تحديث أو بلاغ عن هذا الوعد حتى يراجعه المحررون.")
+      }
+    }
+    .sensoryFeedback(.success, trigger: store.reportThanks)
   }
 
   /// Who made the related promise, and its deadline or else when it was made.

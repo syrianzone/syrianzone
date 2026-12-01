@@ -14,7 +14,9 @@ struct PromiseReportRefusal: Error, Equatable {
 /// The tracker's calls beyond its two reads (`APIClient.promises` and `promise`).
 @DependencyClient
 struct PromisesClient: Sendable {
-  /// Answers "will it be kept?" for this device and returns the new tally.
+  /// Answers "will it be kept?" and returns the new tally. The vote is the
+  /// account's when one is signed in, as on the website, and this device's
+  /// otherwise.
   /// A second answer replaces the first. Throws `ServerMessageError` with the
   /// server's reason when it refuses (voting closed, too many votes).
   /// A debug build sends nothing and returns nil, so testing never writes to
@@ -37,7 +39,12 @@ extension PromisesClient: DependencyKey {
   static let liveValue = PromisesClient(
     vote: { number, believes, deviceID in
       guard sendsVotes else { return nil }
-      let output = try await Client.site.v1_promises_vote(
+      // Through the account's client: a signed-in vote carries the token, so
+      // the server counts the account and the website's vote is the same
+      // vote. Signed out it carries none and the server counts the device.
+      let account = AccountSession.shared
+      try? await account.renewIfNeeded()
+      let output = try await account.client.v1_promises_vote(
         path: .init(number: number),
         body: .json(.init(believes: believes, deviceId: deviceID))
       )

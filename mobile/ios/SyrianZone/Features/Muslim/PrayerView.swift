@@ -203,6 +203,7 @@ private struct PrayerRow: View {
       .accessibilityHidden(!moment.isPrayer)
     }
     .listRowBackground(isActive ? Color.accentColor.opacity(0.15) : nil)
+    .accessibilityElement(children: .combine)
   }
 }
 

@@ -125,6 +125,8 @@ struct CrossingsView: View {
       .searchable(text: $store.query, prompt: "ابحث باسم المنفذ أو الدولة")
     }
     .navigationTitle("المنافذ الحدودية")
+    // A large title would lie over the top of the map.
+    .navigationBarTitleDisplayMode(store.showsMap ? .inline : .automatic)
     .freshness(CrossingsFeature.cacheKey)
     .toolbar {
       Button(store.showsMap ? "القائمة" : "الخريطة", systemImage: store.showsMap ? "list.bullet" : "map") {

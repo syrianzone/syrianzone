@@ -79,11 +79,15 @@ async fn a_model_serializes_in_field_order(app: Application) -> laravel::Result<
       source: "press".to_owned(),
       pinned: false
     }),
+    labels: db::Json(vec!["urgent".to_owned(), "north".to_owned()]),
     published_on: "2026-01-31".parse::<Date>()?,
     starts_at: "2026-02-01T09:30:00".parse::<DateTime>()?,
     internal_note: "hidden",
   })
   .await?;
+  // A JSON list reads back as the list. `.0` or a deref gives the `Vec`.
+  assert_eq!(post.labels.as_ref().map(|labels| labels.0.len()), Some(2));
+  assert_eq!(Post::query().filter(Post::labels.json_contains("north")).count().await?, 1);
 
   // Timestamps keep whole seconds (DB_TIME_PRECISION=0) and print as RFC 3339 in UTC, without fractions. PHP prints
   // `2026-12-01T10:20:30.000000Z`. A `Decimal` prints as a JSON string, and SQLite drops its trailing zeros.
@@ -91,7 +95,7 @@ async fn a_model_serializes_in_field_order(app: Application) -> laravel::Result<
     concat!(
       r#"{{"id":{id},"author_id":{author},"reviewed_by":null,"title":"A promise","slug":"a-promise","body":null,"#,
       r#""votes":0,"rating":null,"views":0,"price":"12.5","is_featured":false,"#,
-      r#""meta":{{"source":"press","pinned":false}},"extra":null,"status":"draft","#,
+      r#""meta":{{"source":"press","pinned":false}},"extra":null,"labels":["urgent","north"],"status":"draft","#,
       r#""published_on":"2026-01-31","starts_at":"2026-02-01T09:30:00","reviewed_at":null,"#,
       r#""created_at":"2026-12-01T10:20:30Z","updated_at":"2026-12-01T10:20:30Z","deleted_at":null"#
     ),
@@ -674,6 +678,30 @@ async fn a_string_key(app: Application) -> laravel::Result<()> {
     .assert_json_path("label", "الاقتصاد");
   assert!(response.text().contains("\"label\":\"الاقتصاد\""), "{}", response.text());
   app.get("/api/probe/sectors/missing").await.assert_not_found();
+
+  Ok(())
+}
+
+#[laravel::test]
+async fn hooks_and_model_events(_app: Application) -> laravel::Result<()> {
+  // The `creating` hook changes the draft before the insert.
+  let tag = create!(Tag { name: "  Health " }).await?;
+  assert_eq!(tag.name, "health");
+
+  // The `Created<Tag>` listener ran after the insert.
+  assert_eq!(laravel::cache::get::<String>("probe:tags:last").await?, Some("health".to_owned()));
+
+  // A write that is not on a model skips hooks and events.
+  db::table("probe_tags").insert(values! { name: "  RAW " }).await?;
+  assert_eq!(Tag::query().filter(Tag::name.eq("  RAW ")).count().await?, 1);
+  assert_eq!(laravel::cache::get::<String>("probe:tags:last").await?, Some("health".to_owned()));
+
+  // The `deleting` hook refuses with a status.
+  let protected = create!(Tag { name: "protected" }).await?;
+  let refused = protected.delete().await.unwrap_err();
+  assert_eq!(refused.status(), StatusCode::CONFLICT);
+  assert_eq!(Tag::query().filter(Tag::name.eq("protected")).count().await?, 1);
+  tag.delete().await?;
 
   Ok(())
 }

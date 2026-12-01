@@ -1,5 +1,5 @@
 use laravel::db::{self, Condition};
-use laravel::model::{BelongsTo, BelongsToMany, Faker, HasMany, IntoCreate, create, factory, join_row, model};
+use laravel::model::{BelongsTo, BelongsToMany, Draft, Faker, HasMany, Hooks, IntoCreate, create, factory, join_row, model};
 use laravel::numeric::Decimal;
 use laravel::prelude::*;
 use laravel::str::Uuid;
@@ -60,6 +60,8 @@ pub struct Post {
   pub is_featured: bool,
   pub meta: Option<Meta>,
   pub extra: Option<serde_json::Value>,
+  // A JSON list or map without a struct of its own (PHP: `'labels' => 'array'`). `db::Json(vec![..])` builds it.
+  pub labels: Option<db::Json<Vec<String>>>,
   #[default]
   pub status: Status,
   pub published_on: Option<Date>,
@@ -122,14 +124,30 @@ pub struct Sector {
   pub updated_at: Option<Timestamp>,
 }
 
-/// A model without timestamps.
-#[model(table = "probe_tags")]
+/// A model without timestamps, and with hooks (PHP: an observer, or `static::creating(..)` in `booted`).
+#[model(table = "probe_tags", hooks)]
 pub struct Tag {
   pub id: i64,
   pub name: String,
 
   #[belongs_to_many]
   pub posts: BelongsToMany<Post, PostTag>,
+}
+
+impl Hooks for Tag {
+  /// Runs before the insert. No model exists yet, so the hook reads and writes the draft's columns.
+  async fn creating(tag: &mut Draft<Self>) -> laravel::Result<()> {
+    if let Some(name) = tag.get(Tag::name).map(|name| name.trim().to_lowercase()) {
+      tag.set(Tag::name, name);
+    }
+
+    Ok(())
+  }
+
+  /// Runs before the delete. An error stops it.
+  async fn deleting(&self) -> laravel::Result<()> {
+    laravel::abort_if(self.name == "protected", 409)
+  }
 }
 
 /// The pivot columns of `probe_post_tag`. Both sides of the relation name it as their second type parameter.

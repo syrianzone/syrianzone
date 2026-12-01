@@ -142,6 +142,24 @@ async fn responses_carry_a_status_and_headers(app: Application) {
 }
 
 #[laravel::test]
+async fn a_view_with_another_content_type(app: Application) {
+  let response = app.get("/probe/sitemap.xml").await;
+
+  response
+    .assert_ok()
+    .assert_header("content-type", "application/xml; charset=utf-8")
+    .assert_view_is("probe.sitemap")
+    .assert_view_has("urls.0.lastmod", "2026-12-01")
+    // The `&` of the URL is escaped, which XML needs too.
+    .assert_see_html("<url><loc>https://syrian.zone/places?city=homs&amp;page=2</loc><lastmod>2026-12-01</lastmod></url>");
+  assert!(
+    response.text().starts_with("<?xml version=\"1.0\" encoding=\"UTF-8\"?>"),
+    "{}",
+    response.text()
+  );
+}
+
+#[laravel::test]
 async fn redirects(app: Application) {
   app.get("/probe/redirect/path").await.assert_found().assert_redirect_to("/probe/target");
   app.get("/probe/redirect/route").await.assert_found().assert_redirect_to("/probe/target");

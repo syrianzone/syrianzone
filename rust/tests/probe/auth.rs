@@ -137,6 +137,11 @@ async fn bearer_tokens_in_the_sanctum_format(app: Application) -> laravel::Resul
   let (token, bearer) = issue_token(&user, "phone", None).await?;
   assert!(bearer.starts_with(&format!("{}|", token.id)));
   assert_eq!(token.token.len(), 64);
+  let stored = PersonalAccessToken::find_or_fail(token.id).await?;
+  assert_eq!(stored.abilities.map(|abilities| abilities.0), Some(vec!["*".to_owned()]));
+  app
+    .assert_database_has("personal_access_tokens", json!({ "id": token.id, "abilities": "[\"*\"]" }))
+    .await;
 
   // No token, a malformed token, a wrong secret, a token of nobody: all 401 with the same body.
   let unauthenticated = r#"401 {"message":"Unauthenticated."}"#;

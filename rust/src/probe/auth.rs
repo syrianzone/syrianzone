@@ -1,5 +1,6 @@
 use laravel::auth::{Access, Auth, Authenticate, RequestGuard, policy};
 use laravel::container::singleton;
+use laravel::db;
 use laravel::hash::Password;
 use laravel::http::{Next, middleware};
 use laravel::model::{create, model, update};
@@ -138,7 +139,8 @@ pub struct PersonalAccessToken {
   pub name: String,
   #[serde(skip)]
   pub token: String,
-  pub abilities: Option<String>,
+  // Sanctum keeps the JSON list in a TEXT column.
+  pub abilities: Option<db::Json<Vec<String>>>,
   pub last_used_at: Option<Timestamp>,
   pub expires_at: Option<Timestamp>,
   pub created_at: Option<Timestamp>,
@@ -158,6 +160,7 @@ pub async fn issue_token(user: &User, name: &str, expires_at: Option<Timestamp>)
     tokenable_id: user.id,
     name,
     token: hash_token(&plain),
+    abilities: db::Json(vec!["*".to_owned()]),
     expires_at,
   })
   .await?;

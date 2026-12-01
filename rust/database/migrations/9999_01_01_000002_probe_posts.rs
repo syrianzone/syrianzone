@@ -29,6 +29,7 @@ pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
       // $table->json('meta')->nullable()
       table.json("meta").nullable();
       table.json("extra").nullable();
+      table.json("labels").nullable();
       // $table->enum('status', [...])->default('draft')
       table.enumeration("status", ["draft", "published", "archived"]).default("draft");
       // $table->date('published_on')->nullable()

@@ -3,7 +3,7 @@ use laravel::container::singleton;
 use laravel::event::{Event, listener};
 use laravel::http::NoContent;
 use laravel::http::client;
-use laravel::model::update;
+use laravel::model::{Created, update};
 use laravel::prelude::*;
 use laravel::queue::{Queueable, job};
 use laravel::{cache, storage};
@@ -11,7 +11,7 @@ use serde::Deserialize;
 use serde_json::{Value, json};
 
 use super::config::ProbeSettings;
-use super::models::Post;
+use super::models::{Post, Tag};
 
 // ***** a container service *****
 
@@ -113,6 +113,14 @@ pub async fn count_publication(event: Event<PostPublished>) -> laravel::Result<(
 
   // Fields are numbers, strings and booleans. `%` logs any other type through `Display`, `?` through `Debug`.
   tracing::info!(post.id = event.post_id, title = %event.title, "A probe post was published");
+
+  Ok(())
+}
+
+/// Every single-model write dispatches `Created<M>`, `Updated<M>` or `Deleted<M>` (PHP: an observer's `created`).
+#[listener]
+pub async fn count_created_tag(event: Event<Created<Tag>>) -> laravel::Result<()> {
+  cache::put("probe:tags:last", &event.model.name, 1.hour()).await?;
 
   Ok(())
 }

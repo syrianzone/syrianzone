@@ -107,6 +107,7 @@ pub fn api(route: &mut Router) {
 /// Mounted in `src/routes/web.rs` under `/probe`.
 pub fn web(route: &mut Router) {
   route.get("/target", http::target);
+  route.get("/sitemap.xml", http::sitemap);
   route.get("/redirect/path", http::redirect_path);
   route.get("/redirect/route", http::redirect_route);
   route.get("/redirect/param", http::redirect_route_with_param);

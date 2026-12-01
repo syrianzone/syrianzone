@@ -1,6 +1,7 @@
 use laravel::config::Section;
 use laravel::http::{Created, HeaderMap, NoContent};
 use laravel::prelude::*;
+use laravel::view::View;
 use serde::Deserialize;
 use serde_json::{Value, json};
 
@@ -161,6 +162,14 @@ pub async fn no_content() -> NoContent {
 
 pub async fn text() -> &'static str {
   "plain text"
+}
+
+/// A MiniJinja view with another content type (PHP: `response()->view('sitemap', ..)->header('Content-Type', ..)`).
+/// The template is `resources/views/probe/sitemap.html`. Every value it prints is escaped.
+pub async fn sitemap() -> View {
+  let urls = vec![json!({ "loc": "https://syrian.zone/places?city=homs&page=2", "lastmod": "2026-12-01" })];
+
+  view("probe.sitemap", data! { urls }).with_header("content-type", "application/xml; charset=utf-8")
 }
 
 // ***** redirects *****

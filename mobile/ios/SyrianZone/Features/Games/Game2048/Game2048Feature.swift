@@ -122,7 +122,7 @@ struct Game2048View: View {
         // beside the board, so the board keeps the whole height.
         if proxy.size.width > proxy.size.height {
           HStack(spacing: 16) {
-            board
+            board.frame(maxWidth: 560)
             VStack(spacing: 12) {
               stats
               Spacer(minLength: 0)
@@ -136,6 +136,7 @@ struct Game2048View: View {
             board
             controls
           }
+          .frame(maxWidth: 560)
         }
       }
       .padding(16)
@@ -172,7 +173,6 @@ struct Game2048View: View {
   private var board: some View {
     if let run = store.run {
       Game2048Board(run: run, isRecord: store.isRecord) { send($0) }
-        .frame(maxWidth: 560)
     } else {
       Color.clear.aspectRatio(1, contentMode: .fit)
     }

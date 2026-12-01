@@ -52565,21 +52565,31 @@ internal enum Operations {
                             }
                             /// - Remark: Generated from `#/paths/v1/transit/studio/routes/POST/requestBody/json/geojson/FeaturesPayload/properties`.
                             internal var properties: Operations.V1_transit_studio_routes_store.Input.Body.JsonPayload.GeojsonPayload.FeaturesPayloadPayload.PropertiesPayload?
+                            /// - Remark: Generated from `#/paths/v1/transit/studio/routes/POST/requestBody/json/geojson/FeaturesPayload/type`.
+                            internal enum _TypePayload: String, Codable, Hashable, Sendable, CaseIterable {
+                                case feature = "Feature"
+                            }
+                            /// - Remark: Generated from `#/paths/v1/transit/studio/routes/POST/requestBody/json/geojson/FeaturesPayload/type`.
+                            internal var _type: Operations.V1_transit_studio_routes_store.Input.Body.JsonPayload.GeojsonPayload.FeaturesPayloadPayload._TypePayload
                             /// Creates a new `FeaturesPayloadPayload`.
                             ///
                             /// - Parameters:
                             ///   - geometry:
                             ///   - properties:
+                            ///   - _type:
                             internal init(
                                 geometry: Operations.V1_transit_studio_routes_store.Input.Body.JsonPayload.GeojsonPayload.FeaturesPayloadPayload.GeometryPayload,
-                                properties: Operations.V1_transit_studio_routes_store.Input.Body.JsonPayload.GeojsonPayload.FeaturesPayloadPayload.PropertiesPayload? = nil
+                                properties: Operations.V1_transit_studio_routes_store.Input.Body.JsonPayload.GeojsonPayload.FeaturesPayloadPayload.PropertiesPayload? = nil,
+                                _type: Operations.V1_transit_studio_routes_store.Input.Body.JsonPayload.GeojsonPayload.FeaturesPayloadPayload._TypePayload
                             ) {
                                 self.geometry = geometry
                                 self.properties = properties
+                                self._type = _type
                             }
                             internal enum CodingKeys: String, CodingKey {
                                 case geometry
                                 case properties
+                                case _type = "type"
                             }
                         }
                         /// - Remark: Generated from `#/paths/v1/transit/studio/routes/POST/requestBody/json/geojson/features`.
@@ -53414,21 +53424,31 @@ internal enum Operations {
                             }
                             /// - Remark: Generated from `#/paths/v1/transit/studio/routes/{id}/PUT/requestBody/json/geojson/FeaturesPayload/properties`.
                             internal var properties: Operations.V1_transit_studio_routes_update.Input.Body.JsonPayload.GeojsonPayload.FeaturesPayloadPayload.PropertiesPayload?
+                            /// - Remark: Generated from `#/paths/v1/transit/studio/routes/{id}/PUT/requestBody/json/geojson/FeaturesPayload/type`.
+                            internal enum _TypePayload: String, Codable, Hashable, Sendable, CaseIterable {
+                                case feature = "Feature"
+                            }
+                            /// - Remark: Generated from `#/paths/v1/transit/studio/routes/{id}/PUT/requestBody/json/geojson/FeaturesPayload/type`.
+                            internal var _type: Operations.V1_transit_studio_routes_update.Input.Body.JsonPayload.GeojsonPayload.FeaturesPayloadPayload._TypePayload
                             /// Creates a new `FeaturesPayloadPayload`.
                             ///
                             /// - Parameters:
                             ///   - geometry:
                             ///   - properties:
+                            ///   - _type:
                             internal init(
                                 geometry: Operations.V1_transit_studio_routes_update.Input.Body.JsonPayload.GeojsonPayload.FeaturesPayloadPayload.GeometryPayload? = nil,
-                                properties: Operations.V1_transit_studio_routes_update.Input.Body.JsonPayload.GeojsonPayload.FeaturesPayloadPayload.PropertiesPayload? = nil
+                                properties: Operations.V1_transit_studio_routes_update.Input.Body.JsonPayload.GeojsonPayload.FeaturesPayloadPayload.PropertiesPayload? = nil,
+                                _type: Operations.V1_transit_studio_routes_update.Input.Body.JsonPayload.GeojsonPayload.FeaturesPayloadPayload._TypePayload
                             ) {
                                 self.geometry = geometry
                                 self.properties = properties
+                                self._type = _type
                             }
                             internal enum CodingKeys: String, CodingKey {
                                 case geometry
                                 case properties
+                                case _type = "type"
                             }
                         }
                         /// - Remark: Generated from `#/paths/v1/transit/studio/routes/{id}/PUT/requestBody/json/geojson/features`.
@@ -53440,7 +53460,7 @@ internal enum Operations {
                             case featureCollection = "FeatureCollection"
                         }
                         /// - Remark: Generated from `#/paths/v1/transit/studio/routes/{id}/PUT/requestBody/json/geojson/type`.
-                        internal var _type: Operations.V1_transit_studio_routes_update.Input.Body.JsonPayload.GeojsonPayload._TypePayload?
+                        internal var _type: Operations.V1_transit_studio_routes_update.Input.Body.JsonPayload.GeojsonPayload._TypePayload
                         /// Creates a new `GeojsonPayload`.
                         ///
                         /// - Parameters:
@@ -53448,7 +53468,7 @@ internal enum Operations {
                         ///   - _type:
                         internal init(
                             features: Operations.V1_transit_studio_routes_update.Input.Body.JsonPayload.GeojsonPayload.FeaturesPayload? = nil,
-                            _type: Operations.V1_transit_studio_routes_update.Input.Body.JsonPayload.GeojsonPayload._TypePayload? = nil
+                            _type: Operations.V1_transit_studio_routes_update.Input.Body.JsonPayload.GeojsonPayload._TypePayload
                         ) {
                             self.features = features
                             self._type = _type

@@ -9,6 +9,15 @@ def request($path; $method):
 # A JSON object whose keys the server reads but the spec does not list.
 def open_object: {type: ["object", "null"], additionalProperties: {}};
 
+# A GeoJSON request body that must say what it is: a FeatureCollection of
+# Features. The patch near the end of this file says why.
+def typed_geojson:
+  .properties.type = {type: "string", enum: ["FeatureCollection"]}
+  | .required = ((.required // []) + ["type"] | unique)
+  | .properties.features.items
+      |= (.properties.type = {type: "string", enum: ["Feature"]}
+        | .required = ((.required // []) + ["type"] | unique));
+
 # The generator rejects `null` inside an integer enum (a nullable query
 # parameter such as prayer-times `method`). The parameter stays optional,
 # which is how the app leaves it out.
@@ -57,13 +66,14 @@ walk(if type == "object" and (.enum | type) == "array"
 | request("/v1/user/settings"; "patch").properties.settings.properties.prayerLog
     = {type: ["object", "null"], additionalProperties: {type: ["object", "null"], additionalProperties: {type: "boolean"}}}
 
-# The server stores a studio route's geojson as sent and has no rule for its
-# `type`, but a draft read back must have one. Let the request carry it, and
-# read a draft that another client stored without it.
-| request("/v1/transit/studio/routes"; "post").properties.geojson
-    |= (.properties.type = {type: "string", enum: ["FeatureCollection"]} | .required += ["type"])
-| request("/v1/transit/studio/routes/{id}"; "put").properties.geojson
-    |= (.properties.type = {type: "string", enum: ["FeatureCollection"]})
+# The server stores a studio route's geojson as sent and has no rule for a
+# `type`. The website's editor reads a draft only as a FeatureCollection of
+# Features (normalizeFeatureCollection in Components/map/geo.ts) and drops
+# the rest, so a draft saved without the two types opens empty there. A
+# request must carry both. A draft that another client stored without the
+# collection's type is still read.
+| request("/v1/transit/studio/routes"; "post").properties.geojson |= typed_geojson
+| request("/v1/transit/studio/routes/{id}"; "put").properties.geojson |= typed_geojson
 | .components.schemas.RouteDraft.properties.geojson.required -= ["type"]
 
 # PHP builds the photos array only from parts named `photos[]`. The config's

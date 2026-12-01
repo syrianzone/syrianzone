@@ -127,6 +127,9 @@ private fun LazyListScope.remoteResults(
 ) {
     fun web(path: String) = siteUrl(path)?.let(external::openWeb)
 
+    // The router reads `+` as a space, so spaces are encoded as %20.
+    fun encode(value: String) = URLEncoder.encode(value, "UTF-8").replace("+", "%20")
+
     group(R.string.search_phonebook, results.phonebook, { "p-" + it.id }) {
         ResultRow(Icons.Default.Call, it.nameAr, it.number) { external.dial(it.number) }
     }
@@ -143,12 +146,11 @@ private fun LazyListScope.remoteResults(
     }
     group(R.string.search_officials, results.officials, { "o-" + it.id }) {
         ResultRow(Icons.Default.Verified, it.nameAr, null) {
-            // The router reads `+` as a space, so spaces are encoded as %20.
-            web("/syofficial?q=" + URLEncoder.encode(it.nameAr, "UTF-8").replace("+", "%20"))
+            web("/syofficial?q=" + encode(it.nameAr))
         }
     }
     group(R.string.search_transit, results.routes, { "r-" + it.id }) {
-        ResultRow(Icons.Default.DirectionsBus, it.nameAr, null) { web("/transit/city/${it.cityId}") }
+        ResultRow(Icons.Default.DirectionsBus, it.nameAr, null) { web("/transit/city/${encode(it.cityId)}?route=${encode(it.id)}") }
     }
 }
 

@@ -51,8 +51,9 @@ fi
 # the API is public, so the generated client factory and auth helpers go.
 src=api/build/openapi/src/main/kotlin/zone/syrian/api
 rm -rf "$src/auth" "$src/infrastructure/ApiClient.kt" "$src/infrastructure/ResponseExt.kt"
-mkdir -p api/src/main/kotlin/zone/syrian/api
-rsync -a --delete "$src/" api/src/main/kotlin/zone/syrian/api/
+rm -rf api/src/main/kotlin/zone/syrian/api
+mkdir -p api/src/main/kotlin/zone/syrian
+cp -R "$src" api/src/main/kotlin/zone/syrian/api
 
 echo "→ Exporting the Roznama data the web bundles"
 bun scripts/export-roznama-data.ts >/dev/null

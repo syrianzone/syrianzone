@@ -26,6 +26,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -59,6 +60,7 @@ fun CrossingsScreen(
     viewModel: CrossingsViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val refreshing by viewModel.isRefreshing.collectAsStateWithLifecycle()
     val now by rememberMinuteClock()
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
     Scaffold(
@@ -66,43 +68,49 @@ fun CrossingsScreen(
         topBar = { BackTopAppBar(stringResource(R.string.crossings_title), onBack, scrollBehavior = scrollBehavior) },
     ) { padding ->
         LoadableContent(state.crossings, onRetry = viewModel::retry, modifier = Modifier.padding(padding)) {
-            Column(Modifier.padding(top = padding.calculateTopPadding())) {
-                FilterField(
-                    viewModel.query,
-                    viewModel::onQueryChange,
-                    stringResource(R.string.crossings_search),
-                    Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-                )
-                LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    items(state.types) { type ->
-                        FilterChip(
-                            selected = state.type == type,
-                            onClick = { viewModel.selectType(type) },
-                            label = {
-                                Text(
-                                    state.crossings.valueOrNull
-                                        ?.first { it.type == type }
-                                        ?.typeLabel ?: type,
-                                )
-                            },
-                        )
+            PullToRefreshBox(
+                isRefreshing = refreshing,
+                onRefresh = viewModel::refresh,
+                modifier = Modifier.padding(top = padding.calculateTopPadding()),
+            ) {
+                Column {
+                    FilterField(
+                        viewModel.query,
+                        viewModel::onQueryChange,
+                        stringResource(R.string.crossings_search),
+                        Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                    )
+                    LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        items(state.types) { type ->
+                            FilterChip(
+                                selected = state.type == type,
+                                onClick = { viewModel.selectType(type) },
+                                label = {
+                                    Text(
+                                        state.crossings.valueOrNull
+                                            ?.first { it.type == type }
+                                            ?.typeLabel ?: type,
+                                    )
+                                },
+                            )
+                        }
                     }
-                }
-                if (state.filtered.isEmpty()) {
-                    MessagePane(Icons.Outlined.SearchOff, stringResource(R.string.no_results))
-                }
-                LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = padding.calculateBottomPadding() + 16.dp)) {
-                    items(state.filtered, key = { it.slug }) { crossing ->
-                        ListItem(
-                            modifier = Modifier.clickable { onNavigate(CrossingDetail(crossing.slug)) },
-                            headlineContent = { Text(crossing.nameAr) },
-                            supportingContent = {
-                                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                                    Text(listOfNotNull(crossing.typeLabel, crossing.country, crossing.governorate).joinToString(" · "))
-                                    CrossingStatusPill(crossing, now)
-                                }
-                            },
-                        )
+                    if (state.filtered.isEmpty()) {
+                        MessagePane(Icons.Outlined.SearchOff, stringResource(R.string.no_results))
+                    }
+                    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = padding.calculateBottomPadding() + 16.dp)) {
+                        items(state.filtered, key = { it.slug }) { crossing ->
+                            ListItem(
+                                modifier = Modifier.clickable { onNavigate(CrossingDetail(crossing.slug)) },
+                                headlineContent = { Text(crossing.nameAr) },
+                                supportingContent = {
+                                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                        Text(listOfNotNull(crossing.typeLabel, crossing.country, crossing.governorate).joinToString(" · "))
+                                        CrossingStatusPill(crossing, now)
+                                    }
+                                },
+                            )
+                        }
                     }
                 }
             }

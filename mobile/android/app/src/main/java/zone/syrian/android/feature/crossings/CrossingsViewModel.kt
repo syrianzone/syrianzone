@@ -49,6 +49,10 @@ class CrossingsViewModel
         private val repository: CrossingsRepository,
     ) : ViewModel() {
         private val crossings = MutableStateFlow<Loadable<List<Crossing>>>(Loadable.Loading)
+        private val refreshing = MutableStateFlow(false)
+
+        /** A pull to refresh is in progress. */
+        val isRefreshing: StateFlow<Boolean> = refreshing.asStateFlow()
         var query by mutableStateOf("")
             private set
         private val type = MutableStateFlow<String?>(null)
@@ -67,6 +71,16 @@ class CrossingsViewModel
 
         fun selectType(value: String?) {
             type.value = if (type.value == value) null else value
+        }
+
+        /** Pull to refresh: fetch the list again, keeping it on screen if that fails. */
+        fun refresh() {
+            refreshing.value = true
+            viewModelScope.launch {
+                val result = loadable { repository.crossings(refresh = true) }
+                if (result is Loadable.Loaded || crossings.value !is Loadable.Loaded) crossings.value = result
+                refreshing.value = false
+            }
         }
 
         fun retry() {

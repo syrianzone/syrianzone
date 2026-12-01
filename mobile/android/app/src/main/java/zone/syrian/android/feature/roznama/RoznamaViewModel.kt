@@ -8,6 +8,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -24,6 +25,8 @@ import java.time.LocalDate
 import javax.inject.Inject
 
 data class RemoteRoznama(
+    /** The governorate this data is for; a label for another one must not sit over it. */
+    val governorate: Governorate? = null,
     val prayer: Loadable<PrayerTimes> = Loadable.Loading,
     /** Weather is a nicety: when it fails the card just doesn't show. */
     val weather: Weather? = null,
@@ -69,27 +72,32 @@ class RoznamaViewModel
                 preferences.hidePassedHolidays,
                 remote,
             ) { gov, method, hide, remote ->
-                RoznamaUiState(gov, method ?: data.prayer.defaultMethod, hide, remote)
+                val current = if (remote.governorate == gov) remote else RemoteRoznama(allGovernorateEvents = remote.allGovernorateEvents)
+                RoznamaUiState(gov, method ?: data.prayer.defaultMethod, hide, current)
             }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), RoznamaUiState(method = data.prayer.defaultMethod))
 
         init {
-            reload()
+            // The governorate and method are shared: they may change in another
+            // Roznama screen (one tab and one pushed copy) as well as this one,
+            // so the data follows the stored setting rather than this screen's taps.
+            viewModelScope.launch {
+                preferences.governorate.collect { governorate ->
+                    remote.update { RemoteRoznama(governorate = governorate, allGovernorateEvents = it.allGovernorateEvents) }
+                    reload()
+                }
+            }
+            viewModelScope.launch {
+                preferences.prayerMethod.drop(1).collect {
+                    // The old method's timings must not stay on screen under the new method's name.
+                    remote.update { it.copy(prayer = Loadable.Loading) }
+                    loadPrayer()
+                }
+            }
         }
 
-        fun selectGovernorate(governorate: Governorate) =
-            viewModelScope.launch {
-                preferences.setGovernorate(governorate)
-                remote.update { RemoteRoznama(allGovernorateEvents = it.allGovernorateEvents) }
-                reload()
-            }
+        fun selectGovernorate(governorate: Governorate) = viewModelScope.launch { preferences.setGovernorate(governorate) }
 
-        fun selectMethod(method: Int) =
-            viewModelScope.launch {
-                preferences.setPrayerMethod(method)
-                // The old method's timings must not stay on screen under the new method's name.
-                remote.update { it.copy(prayer = Loadable.Loading) }
-                loadPrayer()
-            }
+        fun selectMethod(method: Int) = viewModelScope.launch { preferences.setPrayerMethod(method) }
 
         fun setHidePassedHolidays(hide: Boolean) = viewModelScope.launch { preferences.setHidePassedHolidays(hide) }
 
@@ -102,7 +110,7 @@ class RoznamaViewModel
         fun checkDay(today: LocalDate) {
             val day = remote.value.day ?: return
             if (day != today) {
-                remote.update { RemoteRoznama(allGovernorateEvents = it.allGovernorateEvents) }
+                remote.update { RemoteRoznama(governorate = it.governorate, allGovernorateEvents = it.allGovernorateEvents) }
                 reload()
             }
         }

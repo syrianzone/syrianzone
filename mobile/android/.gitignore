@@ -1,0 +1,16 @@
+# Gradle and Android Studio
+.gradle/
+.kotlin/
+build/
+local.properties
+captures/
+.externalNativeBuild/
+.cxx/
+*.iml
+.idea/
+.DS_Store
+
+# Signing material never belongs in git.
+*.jks
+*.keystore
+keystore.properties

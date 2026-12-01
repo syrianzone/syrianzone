@@ -1,0 +1,666 @@
+{
+  "data": {
+    "categories": [
+      {
+        "id": "three_digit_emergency",
+        "label_ar": "أرقام الطوارئ والشكاوى الموحّدة",
+        "label_en": "Unified Emergency & Hotline Shortcodes",
+        "icon": null,
+        "order_column": 1
+      },
+      {
+        "id": "ministry_of_emergency_disaster_management",
+        "label_ar": "وزارة الطوارئ وإدارة الكوارث (الدفاع المدني)",
+        "label_en": "Ministry of Emergency & Disaster Management",
+        "icon": null,
+        "order_column": 2
+      },
+      {
+        "id": "ministry_of_interior",
+        "label_ar": "وزارة الداخلية والأمن الداخلي",
+        "label_en": "Ministry of Interior & Internal Security",
+        "icon": null,
+        "order_column": 3
+      },
+      {
+        "id": "ministry_of_health",
+        "label_ar": "وزارة الصحة والإسعاف",
+        "label_en": "Ministry of Health & Ambulance",
+        "icon": null,
+        "order_column": 4
+      },
+      {
+        "id": "ministry_of_energy",
+        "label_ar": "وزارة الطاقة (طوارئ الكهرباء والمياه)",
+        "label_en": "Ministry of Energy (Electricity & Water)",
+        "icon": null,
+        "order_column": 5
+      },
+      {
+        "id": "damascus_governorate",
+        "label_ar": "محافظة دمشق",
+        "label_en": "Damascus Governorate",
+        "icon": null,
+        "order_column": 6
+      },
+      {
+        "id": "rural_damascus_governorate",
+        "label_ar": "محافظة ريف دمشق",
+        "label_en": "Rural Damascus Governorate",
+        "icon": null,
+        "order_column": 7
+      },
+      {
+        "id": "aleppo_governorate",
+        "label_ar": "محافظة حلب",
+        "label_en": "Aleppo Governorate",
+        "icon": null,
+        "order_column": 8
+      },
+      {
+        "id": "homs_governorate",
+        "label_ar": "محافظة حمص",
+        "label_en": "Homs Governorate",
+        "icon": null,
+        "order_column": 9
+      },
+      {
+        "id": "latakia_governorate",
+        "label_ar": "محافظة اللاذقية",
+        "label_en": "Latakia Governorate",
+        "icon": null,
+        "order_column": 10
+      },
+      {
+        "id": "tartus_governorate",
+        "label_ar": "محافظة طرطوس",
+        "label_en": "Tartus Governorate",
+        "icon": null,
+        "order_column": 11
+      },
+      {
+        "id": "deir_ez_zor_governorate",
+        "label_ar": "محافظة دير الزور",
+        "label_en": "Deir ez-Zor Governorate",
+        "icon": null,
+        "order_column": 12
+      },
+      {
+        "id": "daraa_governorate",
+        "label_ar": "محافظة درعا",
+        "label_en": "Daraa Governorate",
+        "icon": null,
+        "order_column": 13
+      },
+      {
+        "id": "ministry_of_economy_industry",
+        "label_ar": "وزارة الاقتصاد والصناعة والتموين",
+        "label_en": "Ministry of Economy, Industry & Supply",
+        "icon": null,
+        "order_column": 14
+      },
+      {
+        "id": "ministry_of_transport",
+        "label_ar": "وزارة النقل",
+        "label_en": "Ministry of Transport",
+        "icon": null,
+        "order_column": 15
+      },
+      {
+        "id": "civil_aviation_authority",
+        "label_ar": "الهيئة العامة للطيران المدني والخطوط السورية",
+        "label_en": "Civil Aviation Authority & Syrian Airlines",
+        "icon": null,
+        "order_column": 16
+      },
+      {
+        "id": "national_commission_for_missing_persons",
+        "label_ar": "الهيئة الوطنية للمفقودين",
+        "label_en": "National Commission for Missing Persons",
+        "icon": null,
+        "order_column": 17
+      },
+      {
+        "id": "ministry_of_telecom_technology",
+        "label_ar": "وزارة الاتصالات وتقانة المعلومات",
+        "label_en": "Ministry of Telecom & Technology",
+        "icon": null,
+        "order_column": 18
+      },
+      {
+        "id": "ministry_of_social_affairs_labor",
+        "label_ar": "وزارة الشؤون الاجتماعية والعمل",
+        "label_en": "Ministry of Social Affairs & Labor",
+        "icon": null,
+        "order_column": 19
+      },
+      {
+        "id": "central_bank_of_syria",
+        "label_ar": "مصرف سورية المركزي",
+        "label_en": "Central Bank of Syria",
+        "icon": null,
+        "order_column": 20
+      },
+      {
+        "id": "ministry_of_finance",
+        "label_ar": "وزارة المالية",
+        "label_en": "Ministry of Finance",
+        "icon": null,
+        "order_column": 21
+      },
+      {
+        "id": "central_organization_for_financial_control",
+        "label_ar": "الجهاز المركزي للرقابة المالية",
+        "label_en": "Central Organization for Financial Control",
+        "icon": null,
+        "order_column": 22
+      },
+      {
+        "id": "ministry_of_education",
+        "label_ar": "وزارة التربية والتعليم",
+        "label_en": "Ministry of Education",
+        "icon": null,
+        "order_column": 23
+      },
+      {
+        "id": "ministry_of_higher_education",
+        "label_ar": "وزارة التعليم العالي والبحث العلمي",
+        "label_en": "Ministry of Higher Education",
+        "icon": null,
+        "order_column": 24
+      },
+      {
+        "id": "ministry_of_agriculture",
+        "label_ar": "وزارة الزراعة",
+        "label_en": "Ministry of Agriculture",
+        "icon": null,
+        "order_column": 25
+      },
+      {
+        "id": "ministry_of_tourism",
+        "label_ar": "وزارة السياحة",
+        "label_en": "Ministry of Tourism",
+        "icon": null,
+        "order_column": 26
+      },
+      {
+        "id": "ministry_of_awqaf",
+        "label_ar": "وزارة الأوقاف",
+        "label_en": "Ministry of Awqaf",
+        "icon": null,
+        "order_column": 27
+      },
+      {
+        "id": "borders_customs_authority",
+        "label_ar": "الهيئة العامة للمنافذ والجمارك",
+        "label_en": "Borders & Customs Authority",
+        "icon": null,
+        "order_column": 28
+      },
+      {
+        "id": "ministry_of_foreign_affairs",
+        "label_ar": "وزارة الخارجية والمغتربين",
+        "label_en": "Ministry of Foreign Affairs & Expatriates",
+        "icon": null,
+        "order_column": 29
+      },
+      {
+        "id": "ministry_of_information",
+        "label_ar": "وزارة الإعلام",
+        "label_en": "Ministry of Information",
+        "icon": null,
+        "order_column": 30
+      }
+    ],
+    "entries": [
+      {
+        "id": "gov_alp_hot",
+        "category_id": "aleppo_governorate",
+        "category_ar": "محافظة حلب",
+        "category_en": "Aleppo Governorate",
+        "name_ar": "الخط الساخن للطوارئ في محافظة حلب",
+        "name_en": "Aleppo Governorate Emergency Hotline",
+        "number": "021110",
+        "is_whatsapp": false,
+        "source_url": "https://t.me/AleppoGov1/9695"
+      },
+      {
+        "id": "83",
+        "category_id": "borders_customs_authority",
+        "category_ar": "الهيئة العامة للمنافذ والجمارك",
+        "category_en": "Borders & Customs Authority",
+        "name_ar": "المنطقة الحرة في مطار دمشق الدولي (هاتف أرضي)",
+        "name_en": "Damascus International Airport Free Zone (Phone)",
+        "number": "0115400572",
+        "is_whatsapp": false,
+        "source_url": "https://t.me/SyrGABC/1737"
+      },
+      {
+        "id": "cbs_9985",
+        "category_id": "central_bank_of_syria",
+        "category_ar": "مصرف سورية المركزي",
+        "category_en": "Central Bank of Syria",
+        "name_ar": "مصرف سورية المركزي (الرقم المختصر للتواصل والشكاوى)",
+        "name_en": "Central Bank of Syria Inquiries & Complaints",
+        "number": "0119985",
+        "is_whatsapp": false,
+        "source_url": "https://cb.gov.sy/contact"
+      },
+      {
+        "id": "93",
+        "category_id": "central_organization_for_financial_control",
+        "category_ar": "الجهاز المركزي للرقابة المالية",
+        "category_en": "Central Organization for Financial Control",
+        "name_ar": "الجهاز المركزي للرقابة المالية (مكتب الشكاوى واستقبال البلاغات عبر واتساب)",
+        "name_en": "Central Organization for Financial Control - Complaints (WhatsApp)",
+        "number": "0982397000",
+        "is_whatsapp": true,
+        "source_url": "https://t.me/HomsGov1/1186"
+      },
+      {
+        "id": "caa_hq",
+        "category_id": "civil_aviation_authority",
+        "category_ar": "الهيئة العامة للطيران المدني والخطوط السورية",
+        "category_en": "Civil Aviation Authority & Syrian Airlines",
+        "name_ar": "الهيئة العامة للطيران المدني السوري (الاستعلامات والتواصل)",
+        "name_en": "Syrian Civil Aviation Authority Inquiries",
+        "number": "0115400700",
+        "is_whatsapp": false,
+        "source_url": "https://gaca.gov.sy/ar/contact-us"
+      },
+      {
+        "id": "gov_dam_comp",
+        "category_id": "damascus_governorate",
+        "category_ar": "محافظة دمشق",
+        "category_en": "Damascus Governorate",
+        "name_ar": "مكتب شكاوى المواطنين في محافظة دمشق",
+        "name_en": "Citizen Complaints Office - Damascus Governorate",
+        "number": "0987566669",
+        "is_whatsapp": false,
+        "source_url": "https://t.me/DamascusGov1/8937"
+      },
+      {
+        "id": "gov_dar_fuel",
+        "category_id": "daraa_governorate",
+        "category_ar": "محافظة درعا",
+        "category_en": "Daraa Governorate",
+        "name_ar": "فرع محروقات درعا (شكاوى المحروقات والغاز)",
+        "name_en": "Daraa Fuels Branch Complaints",
+        "number": "0941177187",
+        "is_whatsapp": false,
+        "source_url": "https://t.me/DaraaGov1/5453"
+      },
+      {
+        "id": "gov_dez_trans",
+        "category_id": "deir_ez_zor_governorate",
+        "category_ar": "محافظة دير الزور",
+        "category_en": "Deir ez-Zor Governorate",
+        "name_ar": "مديرية نقل الركاب في دير الزور (شكاوى السرافيس والنقل الداخلي)",
+        "name_en": "Deir ez-Zor Passenger Transport Complaints",
+        "number": "0992680519",
+        "is_whatsapp": false,
+        "source_url": "https://t.me/DeirezZorGov1/4488"
+      },
+      {
+        "id": "88",
+        "category_id": "homs_governorate",
+        "category_ar": "محافظة حمص",
+        "category_en": "Homs Governorate",
+        "name_ar": "الخدمات الفنية في محافظة حمص (طوارئ الطرق والمياه)",
+        "name_en": "Homs Technical Services (Road & Water Emergency)",
+        "number": "164",
+        "is_whatsapp": false,
+        "source_url": "https://t.me/HomsGov1/5459"
+      },
+      {
+        "id": "gov_lat_3060",
+        "category_id": "latakia_governorate",
+        "category_ar": "محافظة اللاذقية",
+        "category_en": "Latakia Governorate",
+        "name_ar": "الرقم الموحّد لخدمات المواطنين والشكاوى في محافظة اللاذقية",
+        "name_en": "Latakia Governorate Unified Citizen Services & Complaints",
+        "number": "3060",
+        "is_whatsapp": false,
+        "source_url": "https://latakia.gov.sy/contact"
+      },
+      {
+        "id": "moa_short1",
+        "category_id": "ministry_of_agriculture",
+        "category_ar": "وزارة الزراعة",
+        "category_en": "Ministry of Agriculture",
+        "name_ar": "وزارة الزراعة (الرقم المختصر للتواصل والشكاوى)",
+        "name_en": "Ministry of Agriculture Shortcode",
+        "number": "0119285",
+        "is_whatsapp": false,
+        "source_url": "https://moaar.gov.sy/contact-us"
+      },
+      {
+        "id": "awq_dam",
+        "category_id": "ministry_of_awqaf",
+        "category_ar": "وزارة الأوقاف",
+        "category_en": "Ministry of Awqaf",
+        "name_ar": "مديرية أوقاف دمشق (مكتب الشكاوى)",
+        "name_en": "Damascus Awqaf Directorate Complaints",
+        "number": "0989901522",
+        "is_whatsapp": false,
+        "source_url": "https://t.me/DamascusGov1/8280"
+      },
+      {
+        "id": "mei_hq",
+        "category_id": "ministry_of_economy_industry",
+        "category_ar": "وزارة الاقتصاد والصناعة والتموين",
+        "category_en": "Ministry of Economy, Industry & Supply",
+        "name_ar": "مركز الاتصال الموحّد لوزارة الصناعة والتجارة الداخلية (الخط الساخن)",
+        "name_en": "Ministry of Industry & Internal Trade Unified Hotline",
+        "number": "0930044665",
+        "is_whatsapp": false,
+        "source_url": "https://mei.gov.sy"
+      },
+      {
+        "id": "58",
+        "category_id": "ministry_of_education",
+        "category_ar": "وزارة التربية والتعليم",
+        "category_en": "Ministry of Education",
+        "name_ar": "وزارة التربية والتعليم (الإبلاغ عن الغش وتسريب الأسئلة)",
+        "name_en": "Ministry of Education Exam Integrity Hotline",
+        "number": "0984191111",
+        "is_whatsapp": false,
+        "source_url": "https://t.me/TrbyaGov/1804"
+      },
+      {
+        "id": "30",
+        "category_id": "ministry_of_emergency_disaster_management",
+        "category_ar": "وزارة الطوارئ وإدارة الكوارث (الدفاع المدني)",
+        "category_en": "Ministry of Emergency & Disaster Management",
+        "name_ar": "الدفاع المدني السوري في دمشق وريفها (طوارئ وواتساب)",
+        "name_en": "Syrian Civil Defense - Damascus & Rural Damascus",
+        "number": "0969909061",
+        "is_whatsapp": true,
+        "source_url": "https://t.me/SyMOEADM/5878"
+      },
+      {
+        "id": "ene_dam_117",
+        "category_id": "ministry_of_energy",
+        "category_ar": "وزارة الطاقة (طوارئ الكهرباء والمياه)",
+        "category_en": "Ministry of Energy (Electricity & Water)",
+        "name_ar": "طوارئ كهرباء دمشق وشكاواها (الرقم المختصر)",
+        "name_en": "Damascus Electricity Emergency Shortcode",
+        "number": "117",
+        "is_whatsapp": false,
+        "source_url": "https://t.me/DamascusGov1/8276"
+      },
+      {
+        "id": "51",
+        "category_id": "ministry_of_finance",
+        "category_ar": "وزارة المالية",
+        "category_en": "Ministry of Finance",
+        "name_ar": "وزارة المالية (شكاوى خدمات الوزارة والجهات التابعة عبر واتساب)",
+        "name_en": "Ministry of Finance Citizen Complaints (WhatsApp)",
+        "number": "0990150150",
+        "is_whatsapp": true,
+        "source_url": "https://t.me/SyrMOfF/8960"
+      },
+      {
+        "id": "49",
+        "category_id": "ministry_of_foreign_affairs",
+        "category_ar": "وزارة الخارجية والمغتربين",
+        "category_en": "Ministry of Foreign Affairs & Expatriates",
+        "name_ar": "السفارة السورية في فنزويلا (طوارئ الجالية، الخط 1)",
+        "name_en": "Syrian Embassy in Venezuela (Emergency Line 1)",
+        "number": "00584128348596",
+        "is_whatsapp": false,
+        "source_url": "https://t.me/syrianmofaex1/3053"
+      },
+      {
+        "id": "moh_hq_1",
+        "category_id": "ministry_of_health",
+        "category_ar": "وزارة الصحة والإسعاف",
+        "category_en": "Ministry of Health & Ambulance",
+        "name_ar": "وزارة الصحة (مقسم التواصل المركزي، الخط 1)",
+        "name_en": "Ministry of Health Central Switchboard (Line 1)",
+        "number": "0113339600",
+        "is_whatsapp": false,
+        "source_url": "https://moh.gov.sy"
+      },
+      {
+        "id": "mohe_land1",
+        "category_id": "ministry_of_higher_education",
+        "category_ar": "وزارة التعليم العالي والبحث العلمي",
+        "category_en": "Ministry of Higher Education",
+        "name_ar": "وزارة التعليم العالي والبحث العلمي (المقسم الأرضي)",
+        "name_en": "Ministry of Higher Education Switchboard",
+        "number": "0112129860",
+        "is_whatsapp": false,
+        "source_url": "https://mohe.gov.sy"
+      },
+      {
+        "id": "1",
+        "category_id": "ministry_of_information",
+        "category_ar": "وزارة الإعلام",
+        "category_en": "Ministry of Information",
+        "name_ar": "وزارة الإعلام (الاستفسارات العامة)",
+        "name_en": "Ministry of Information (General Inquiries)",
+        "number": "0989741222",
+        "is_whatsapp": false,
+        "source_url": "https://t.me/SyMOIGov/68429"
+      },
+      {
+        "id": "15",
+        "category_id": "ministry_of_interior",
+        "category_ar": "وزارة الداخلية والأمن الداخلي",
+        "category_en": "Ministry of Interior & Internal Security",
+        "name_ar": "إدارة مكافحة المخدرات (بلاغات واتساب)",
+        "name_en": "Anti-Narcotics Directorate (WhatsApp Reports)",
+        "number": "0964477104",
+        "is_whatsapp": true,
+        "source_url": "https://t.me/syrianmoi/30833"
+      },
+      {
+        "id": "59",
+        "category_id": "ministry_of_social_affairs_labor",
+        "category_ar": "وزارة الشؤون الاجتماعية والعمل",
+        "category_en": "Ministry of Social Affairs & Labor",
+        "name_ar": "مديرية الشؤون الاجتماعية والعمل في دير الزور (الشكاوى والاستجابة)",
+        "name_en": "Social Affairs & Labor Directorate - Deir ez-Zor",
+        "number": "0987220409",
+        "is_whatsapp": false,
+        "source_url": "https://t.me/SyMOSAAL/8250"
+      },
+      {
+        "id": "mtt_sytpra_free",
+        "category_id": "ministry_of_telecom_technology",
+        "category_ar": "وزارة الاتصالات وتقانة المعلومات",
+        "category_en": "Ministry of Telecom & Technology",
+        "name_ar": "الهيئة الناظمة للاتصالات والبريد (الرقم المجاني للشكاوى)",
+        "name_en": "SYTPRA Telecom & Post Regulator (Toll-Free Complaints)",
+        "number": "0900906666",
+        "is_whatsapp": false,
+        "source_url": "https://sytpra.gov.sy/pages/%D8%A7%D8%AA%D8%B5%D9%84-%D8%A8%D9%86%D8%A7"
+      },
+      {
+        "id": "44",
+        "category_id": "ministry_of_tourism",
+        "category_ar": "وزارة السياحة",
+        "category_en": "Ministry of Tourism",
+        "name_ar": "شكاوى المنشآت السياحية والفندقية والمطاعم «لبيك» (هاتف أرضي)",
+        "name_en": "Tourism Quality Complaints 'Labaik' (Landline)",
+        "number": "011137",
+        "is_whatsapp": false,
+        "source_url": "https://t.me/SySMOfT/1139"
+      },
+      {
+        "id": "mot_short",
+        "category_id": "ministry_of_transport",
+        "category_ar": "وزارة النقل",
+        "category_en": "Ministry of Transport",
+        "name_ar": "طوارئ وزارة النقل (الرقم المختصر)",
+        "name_en": "Ministry of Transport Emergency Shortcode",
+        "number": "011173",
+        "is_whatsapp": false,
+        "source_url": "https://mot.gov.sy/contact"
+      },
+      {
+        "id": "ncmp_main",
+        "category_id": "national_commission_for_missing_persons",
+        "category_ar": "الهيئة الوطنية للمفقودين",
+        "category_en": "National Commission for Missing Persons",
+        "name_ar": "الهيئة الوطنية للمفقودين (رقم التواصل الرسمي)",
+        "name_en": "National Commission for Missing Persons (Official Contact)",
+        "number": "0943009385",
+        "is_whatsapp": false,
+        "source_url": "https://ncmp.gov.sy/contactUs"
+      },
+      {
+        "id": "gov_rif_clean",
+        "category_id": "rural_damascus_governorate",
+        "category_ar": "محافظة ريف دمشق",
+        "category_en": "Rural Damascus Governorate",
+        "name_ar": "شكاوى النظافة في محافظة ريف دمشق (واتساب)",
+        "name_en": "Cleanliness Complaints - Rural Damascus (WhatsApp)",
+        "number": "0980268198",
+        "is_whatsapp": true,
+        "source_url": "https://t.me/RDamascusGov1/2454"
+      },
+      {
+        "id": "gov_tar_comp",
+        "category_id": "tartus_governorate",
+        "category_ar": "محافظة طرطوس",
+        "category_en": "Tartus Governorate",
+        "name_ar": "مكتب شكاوى المواطنين في محافظة طرطوس",
+        "name_en": "Citizen Complaints Office - Tartus Governorate",
+        "number": "0936004888",
+        "is_whatsapp": false,
+        "source_url": "https://t.me/TartusGov1/8094"
+      },
+      {
+        "id": "77",
+        "category_id": "three_digit_emergency",
+        "category_ar": "أرقام الطوارئ والشكاوى الموحّدة",
+        "category_en": "Unified Emergency & Hotline Shortcodes",
+        "name_ar": "الإسعاف السريع والطوارئ الصحية",
+        "name_en": "Ambulance & Medical Emergency",
+        "number": "110",
+        "is_whatsapp": false,
+        "source_url": "https://t.me/SyrMOfH/15042"
+      },
+      {
+        "id": "gov_alp_room",
+        "category_id": "aleppo_governorate",
+        "category_ar": "محافظة حلب",
+        "category_en": "Aleppo Governorate",
+        "name_ar": "غرفة طوارئ محافظة حلب (هاتف أرضي)",
+        "name_en": "Aleppo Governorate Emergency Room (Landline)",
+        "number": "0212238173",
+        "is_whatsapp": false,
+        "source_url": "https://t.me/AleppoGov1/8825"
+      },
+      {
+        "id": "caa_dam_1",
+        "category_id": "civil_aviation_authority",
+        "category_ar": "الهيئة العامة للطيران المدني والخطوط السورية",
+        "category_en": "Civil Aviation Authority & Syrian Airlines",
+        "name_ar": "مطار دمشق الدولي (استعلامات الرحلات، الخط الرئيسي)",
+        "name_en": "Damascus International Airport Flight Inquiries (Main)",
+        "number": "0115400222",
+        "is_whatsapp": false,
+        "source_url": "https://gaca.gov.sy/ar/airports/dam"
+      },
+      {
+        "id": "gov_dam_maint",
+        "category_id": "damascus_governorate",
+        "category_ar": "محافظة دمشق",
+        "category_en": "Damascus Governorate",
+        "name_ar": "مديرية الصيانة في محافظة دمشق (الشكاوى، واتساب)",
+        "name_en": "Maintenance Directorate Complaints - Damascus (WhatsApp)",
+        "number": "0989116827",
+        "is_whatsapp": true,
+        "source_url": "https://t.me/DamascusGov1/3377"
+      },
+      {
+        "id": "gov_dar_sanamayn",
+        "category_id": "daraa_governorate",
+        "category_ar": "محافظة درعا",
+        "category_en": "Daraa Governorate",
+        "name_ar": "مديرية منطقة الصنمين في درعا (الإبلاغ عن الفساد)",
+        "name_en": "Al-Sanamayn District Anti-Corruption Hotline - Daraa",
+        "number": "0932923173",
+        "is_whatsapp": false,
+        "source_url": "https://t.me/DaraaGov1/9072"
+      },
+      {
+        "id": "gov_dez_grain",
+        "category_id": "deir_ez_zor_governorate",
+        "category_ar": "محافظة دير الزور",
+        "category_en": "Deir ez-Zor Governorate",
+        "name_ar": "مؤسسة الحبوب في دير الزور (استفسارات التسويق عبر واتساب)",
+        "name_en": "Grain Establishment - Deir ez-Zor (WhatsApp)",
+        "number": "0995703334",
+        "is_whatsapp": true,
+        "source_url": "https://t.me/DeirezZorGov1/12045"
+      },
+      {
+        "id": "92",
+        "category_id": "homs_governorate",
+        "category_ar": "محافظة حمص",
+        "category_en": "Homs Governorate",
+        "name_ar": "مجلس مدينة حمص (بلاغات الطوارئ عبر واتساب)",
+        "name_en": "Homs City Council Emergency Reports (WhatsApp)",
+        "number": "0958533070",
+        "is_whatsapp": true,
+        "source_url": "https://t.me/HomsGov1/5459"
+      },
+      {
+        "id": "gov_lat_mun",
+        "category_id": "latakia_governorate",
+        "category_ar": "محافظة اللاذقية",
+        "category_en": "Latakia Governorate",
+        "name_ar": "بلدية اللاذقية (الشكاوى عبر واتساب)",
+        "name_en": "Latakia Municipality Complaints (WhatsApp)",
+        "number": "0969078260",
+        "is_whatsapp": true,
+        "source_url": "https://t.me/LatakiaGov1/8271"
+      },
+      {
+        "id": "moa_land",
+        "category_id": "ministry_of_agriculture",
+        "category_ar": "وزارة الزراعة",
+        "category_en": "Ministry of Agriculture",
+        "name_ar": "وزارة الزراعة (المقسم الأرضي في دمشق)",
+        "name_en": "Ministry of Agriculture Landline - Damascus",
+        "number": "0112244729",
+        "is_whatsapp": false,
+        "source_url": "https://moaar.gov.sy/contact-us"
+      },
+      {
+        "id": "60",
+        "category_id": "ministry_of_economy_industry",
+        "category_ar": "وزارة الاقتصاد والصناعة والتموين",
+        "category_en": "Ministry of Economy, Industry & Supply",
+        "name_ar": "شكاوى التموين وحماية المستهلك في دمشق (واتساب)",
+        "name_en": "Consumer Protection Complaints - Damascus (WhatsApp)",
+        "number": "0991663355",
+        "is_whatsapp": true,
+        "source_url": "https://t.me/SyMOEAI/2577"
+      },
+      {
+        "id": "35",
+        "category_id": "ministry_of_emergency_disaster_management",
+        "category_ar": "وزارة الطوارئ وإدارة الكوارث (الدفاع المدني)",
+        "category_en": "Ministry of Emergency & Disaster Management",
+        "name_ar": "الدفاع المدني السوري في حلب وريفها (طوارئ وواتساب)",
+        "name_en": "Syrian Civil Defense - Aleppo",
+        "number": "0969909062",
+        "is_whatsapp": true,
+        "source_url": "https://t.me/SyMOEADM/5872"
+      }
+    ]
+  },
+  "meta": {
+    "categories_count": 30,
+    "entries_count": 248,
+    "filters": {
+      "category_id": null,
+      "q": null
+    }
+  }
+}

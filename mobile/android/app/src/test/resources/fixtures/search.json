@@ -1,0 +1,177 @@
+{
+  "data": {
+    "routes": [
+      {
+        "id": "route-damascus-100537bf-0207-44c6-8566-6e6fa91ca8d0",
+        "cityId": "damascus",
+        "nameAr": "دمشق ضاحية قدسيا",
+        "nameEn": null
+      },
+      {
+        "id": "route-damascus-fd1ed0aa-42b8-49b9-8957-e0795d69f163",
+        "cityId": "damascus",
+        "nameAr": "دمشق دوما (بلدية)",
+        "nameEn": "Damascus - Duma"
+      },
+      {
+        "id": "route-rif-dimashq-35f67fce-7891-485a-8053-2be01790c7c6",
+        "cityId": "rif-dimashq",
+        "nameAr": "حمورية _ دمشق",
+        "nameEn": null
+      },
+      {
+        "id": "route-rif-dimashq-56cc9c44-8b8b-4c27-a307-9e2d3cae333c",
+        "cityId": "rif-dimashq",
+        "nameAr": "الضمير - دمشق",
+        "nameEn": "Al Dumayr - Damascus"
+      },
+      {
+        "id": "route-rif-dimashq-a77d9435-41e8-455b-afe2-c0c8b8eeceaa",
+        "cityId": "rif-dimashq",
+        "nameAr": "الرحيبة - دمشق",
+        "nameEn": null
+      }
+    ],
+    "places": [
+      {
+        "id": 100,
+        "name": "نصب السيف الدمشقي",
+        "category": "cultural"
+      },
+      {
+        "id": 174,
+        "name": "نصب التلغراف - المرجة",
+        "category": "cultural"
+      },
+      {
+        "id": 180,
+        "name": "المتحف الوطني.",
+        "category": "cultural"
+      },
+      {
+        "id": 190,
+        "name": "قصر ناظم ياشا (المهاجرين)",
+        "category": "cultural"
+      },
+      {
+        "id": 191,
+        "name": "مكتب عنبر",
+        "category": "cultural"
+      }
+    ],
+    "phonebook": [
+      {
+        "id": "ene_dam_117",
+        "nameAr": "طوارئ كهرباء دمشق وشكاواها (الرقم المختصر)",
+        "nameEn": "Damascus Electricity Emergency Shortcode",
+        "number": "117"
+      },
+      {
+        "id": "awq_dam",
+        "nameAr": "مديرية أوقاف دمشق (مكتب الشكاوى)",
+        "nameEn": "Damascus Awqaf Directorate Complaints",
+        "number": "0989901522"
+      },
+      {
+        "id": "gov_dam_comp",
+        "nameAr": "مكتب شكاوى المواطنين في محافظة دمشق",
+        "nameEn": "Citizen Complaints Office - Damascus Governorate",
+        "number": "0987566669"
+      },
+      {
+        "id": "30",
+        "nameAr": "الدفاع المدني السوري في دمشق وريفها (طوارئ وواتساب)",
+        "nameEn": "Syrian Civil Defense - Damascus & Rural Damascus",
+        "number": "0969909061"
+      },
+      {
+        "id": "gov_rif_clean",
+        "nameAr": "شكاوى النظافة في محافظة ريف دمشق (واتساب)",
+        "nameEn": "Cleanliness Complaints - Rural Damascus (WhatsApp)",
+        "number": "0980268198"
+      }
+    ],
+    "officials": [
+      {
+        "id": "gov-damascus",
+        "nameAr": "محافظة دمشق",
+        "nameEn": "Damascus Governorate",
+        "categoryId": "governorates"
+      },
+      {
+        "id": "govr-maher-edlebi",
+        "nameAr": "ماهر مروان إدلبي",
+        "nameEn": "Maher Marwan Edlebi",
+        "categoryId": "governors"
+      },
+      {
+        "id": "gov-rural-damascus",
+        "nameAr": "محافظة ريف دمشق",
+        "nameEn": "Rural Damascus Governorate",
+        "categoryId": "governorates"
+      },
+      {
+        "id": "pf-amer-alsheikh",
+        "nameAr": "عامر الشيخ (أبو عبيدة)",
+        "nameEn": "Amer Al-Sheikh (Abu Ubaida)",
+        "categoryId": "governors"
+      },
+      {
+        "id": "other-damascus-airport",
+        "nameAr": "مطار دمشق الدولي",
+        "nameEn": "Damascus International Airport",
+        "categoryId": "authorities_agencies"
+      }
+    ],
+    "govapps": [
+      {
+        "id": "dam",
+        "nameAr": "تطبيق محلولة - محافظة دمشق",
+        "nameEn": "تطبيق محلولة - محافظة دمشق"
+      },
+      {
+        "id": "dse",
+        "nameAr": "تطبيق سوق دمشق للأوراق المالية",
+        "nameEn": "تطبيق سوق دمشق للأوراق المالية"
+      }
+    ],
+    "govtcvs": [
+      {
+        "id": "01a1f36e-b8f4-7255-ae93-b0488bfe6c80",
+        "slug": "ahmad-al-dalati",
+        "nameAr": "أحمد الدالاتي",
+        "honorificAr": "العميد",
+        "roleTitleAr": "قائد الأمن الداخلي في محافظة ريف دمشق",
+        "institutionNameAr": "وزارة الداخلية",
+        "officeStatus": "in_office"
+      },
+      {
+        "id": "01a1f36e-a6ba-7187-bfe5-e6ba065afc13",
+        "slug": "khaled-fawaz-zarour",
+        "nameAr": "خالد زعرور",
+        "honorificAr": "الدكتور",
+        "roleTitleAr": "وزير الإعلام",
+        "institutionNameAr": "وزارة الإعلام",
+        "officeStatus": "in_office"
+      },
+      {
+        "id": "01a1f36e-b323-72d5-b3e0-8719c382909d",
+        "slug": "amer-al-sheikh",
+        "nameAr": "عامر الشيخ",
+        "honorificAr": "الأستاذ",
+        "roleTitleAr": "محافظ ريف دمشق",
+        "institutionNameAr": "محافظة ريف دمشق",
+        "officeStatus": "in_office"
+      },
+      {
+        "id": "01a1f36e-b212-7190-b24d-f4155f5cd571",
+        "slug": "maher-marwan",
+        "nameAr": "ماهر مروان",
+        "honorificAr": "الأستاذ",
+        "roleTitleAr": "محافظ دمشق",
+        "institutionNameAr": "محافظة دمشق",
+        "officeStatus": "in_office"
+      }
+    ]
+  }
+}

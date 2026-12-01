@@ -1,0 +1,22 @@
+{
+  "data": {
+    "governorate": "damascus",
+    "latitude": 33.5138,
+    "longitude": 36.2765,
+    "method": 3,
+    "timings": {
+      "Fajr": "05:53",
+      "Sunrise": "07:21",
+      "Dhuhr": "12:24",
+      "Asr": "15:09",
+      "Maghrib": "17:27",
+      "Isha": "18:50"
+    },
+    "hijri": {
+      "day": "21",
+      "month": "جُمادى الآخرة",
+      "year": "1448"
+    },
+    "timezone": "Asia/Damascus"
+  }
+}

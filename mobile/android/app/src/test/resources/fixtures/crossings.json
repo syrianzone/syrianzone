@@ -1,0 +1,545 @@
+{
+  "data": [
+    {
+      "id": 1,
+      "slug": "bab-al-hawa",
+      "name_ar": "منفذ باب الهوى الحدودي",
+      "name_en": null,
+      "country": "تركيا",
+      "governorate": "إدلب",
+      "type": "crossing",
+      "status": "open",
+      "hours_ar": "على مدار الساعة",
+      "notes_ar": "مسافرين وتجاري",
+      "phone": "963989860267",
+      "lat": 36.2301042,
+      "lng": 36.6940153,
+      "sort_order": 1,
+      "direction": "north",
+      "operation_type": "مسافرين وتجاري",
+      "windows": [
+        {
+          "h24": true
+        }
+      ],
+      "maps_url": "https://maps.google.com/?q=36.2301042,36.69401527",
+      "opening_soon": false,
+      "override": null
+    },
+    {
+      "id": 2,
+      "slug": "al-salama",
+      "name_ar": "منفذ السلامة الحدودي",
+      "name_en": null,
+      "country": "تركيا",
+      "governorate": "حلب",
+      "type": "crossing",
+      "status": "open",
+      "hours_ar": "مسافرين: 09:00 - 05:00 | تجاري: 09:00 - 21:00",
+      "notes_ar": "مسافرين وتجاري",
+      "phone": "963989860268",
+      "lat": 36.6334443,
+      "lng": 37.0849799,
+      "sort_order": 2,
+      "direction": "north",
+      "operation_type": "مسافرين وتجاري",
+      "windows": [
+        {
+          "start": "09:00",
+          "end": "05:00",
+          "label": "مسافرين"
+        },
+        {
+          "start": "09:00",
+          "end": "21:00",
+          "label": "تجاري"
+        }
+      ],
+      "maps_url": "https://maps.google.com/?q=36.63344432,37.08497987",
+      "opening_soon": false,
+      "override": null
+    },
+    {
+      "id": 3,
+      "slug": "al-rai",
+      "name_ar": "منفذ الراعي الحدودي",
+      "name_en": null,
+      "country": "تركيا",
+      "governorate": "حلب",
+      "type": "crossing",
+      "status": "open",
+      "hours_ar": "08:00 - 20:00",
+      "notes_ar": "مسافرين وتجاري",
+      "phone": "963989860269",
+      "lat": 36.6324863,
+      "lng": 37.4702944,
+      "sort_order": 3,
+      "direction": "north",
+      "operation_type": "مسافرين وتجاري",
+      "windows": [
+        {
+          "start": "08:00",
+          "end": "20:00"
+        }
+      ],
+      "maps_url": "https://maps.google.com/?q=36.63248625,37.47029444",
+      "opening_soon": false,
+      "override": null
+    },
+    {
+      "id": 4,
+      "slug": "jarablus",
+      "name_ar": "منفذ جرابلس الحدودي",
+      "name_en": null,
+      "country": "تركيا",
+      "governorate": "حلب",
+      "type": "crossing",
+      "status": "open",
+      "hours_ar": "08:30 - 20:00",
+      "notes_ar": "مسافرين وتجاري",
+      "phone": "963989860270",
+      "lat": 36.8299828,
+      "lng": 37.9996539,
+      "sort_order": 4,
+      "direction": "north",
+      "operation_type": "مسافرين وتجاري",
+      "windows": [
+        {
+          "start": "08:30",
+          "end": "20:00"
+        }
+      ],
+      "maps_url": "https://maps.google.com/?q=36.8299828,37.99965388",
+      "opening_soon": false,
+      "override": null
+    },
+    {
+      "id": 5,
+      "slug": "kasab",
+      "name_ar": "منفذ كسب الحدودي",
+      "name_en": null,
+      "country": "تركيا",
+      "governorate": "اللاذقية",
+      "type": "crossing",
+      "status": "open",
+      "hours_ar": "08:00 - 17:00",
+      "notes_ar": "مسافرين، وشحن إغاثي إنساني فقط",
+      "phone": "963989860271",
+      "lat": 35.9045578,
+      "lng": 36.0094711,
+      "sort_order": 5,
+      "direction": "north",
+      "operation_type": "مسافرين، وشحن إغاثي إنساني فقط",
+      "windows": [
+        {
+          "start": "08:00",
+          "end": "17:00"
+        }
+      ],
+      "maps_url": "https://maps.google.com/?q=35.90455784,36.00947114",
+      "opening_soon": false,
+      "override": null
+    },
+    {
+      "id": 6,
+      "slug": "tal-abyad",
+      "name_ar": "منفذ تل أبيض الحدودي",
+      "name_en": null,
+      "country": "تركيا",
+      "governorate": "الرقة",
+      "type": "crossing",
+      "status": "open",
+      "hours_ar": "08:30 - 17:00",
+      "notes_ar": "مسافرين وتجاري",
+      "phone": "963989860272",
+      "lat": 36.7039951,
+      "lng": 38.9582449,
+      "sort_order": 6,
+      "direction": "north",
+      "operation_type": "مسافرين وتجاري",
+      "windows": [
+        {
+          "start": "08:30",
+          "end": "17:00"
+        }
+      ],
+      "maps_url": "https://maps.google.com/?q=36.70399512,38.95824492",
+      "opening_soon": false,
+      "override": null
+    },
+    {
+      "id": 7,
+      "slug": "qamishli",
+      "name_ar": "منفذ القامشلي الحدودي",
+      "name_en": null,
+      "country": "تركيا",
+      "governorate": "الحسكة",
+      "type": "crossing",
+      "status": "opening_soon",
+      "hours_ar": null,
+      "notes_ar": null,
+      "phone": "963989860273",
+      "lat": 37.0617847,
+      "lng": 41.2187514,
+      "sort_order": 7,
+      "direction": "north",
+      "operation_type": null,
+      "windows": [],
+      "maps_url": "https://maps.google.com/?q=37.06178471,41.21875143",
+      "opening_soon": true,
+      "override": null
+    },
+    {
+      "id": 8,
+      "slug": "jdaydet-yabous",
+      "name_ar": "منفذ جديدة يابوس الحدودي",
+      "name_en": null,
+      "country": "لبنان",
+      "governorate": "ريف دمشق",
+      "type": "crossing",
+      "status": "open",
+      "hours_ar": "على مدار الساعة",
+      "notes_ar": "مسافرين وتجاري",
+      "phone": "963989860274",
+      "lat": 33.6585071,
+      "lng": 35.9776944,
+      "sort_order": 8,
+      "direction": "west",
+      "operation_type": "مسافرين وتجاري",
+      "windows": [
+        {
+          "h24": true
+        }
+      ],
+      "maps_url": "https://maps.google.com/?q=33.65850713,35.97769437",
+      "opening_soon": false,
+      "override": null
+    },
+    {
+      "id": 9,
+      "slug": "dabbousieh",
+      "name_ar": "منفذ الدبوسية الحدودي",
+      "name_en": null,
+      "country": "لبنان",
+      "governorate": "حمص",
+      "type": "crossing",
+      "status": "opening_soon",
+      "hours_ar": null,
+      "notes_ar": null,
+      "phone": "963989860275",
+      "lat": 34.6408211,
+      "lng": 36.1188523,
+      "sort_order": 9,
+      "direction": "west",
+      "operation_type": null,
+      "windows": [],
+      "maps_url": "https://maps.google.com/?q=34.64082113,36.11885228",
+      "opening_soon": true,
+      "override": null
+    },
+    {
+      "id": 10,
+      "slug": "arida",
+      "name_ar": "منفذ العريضة الحدودي",
+      "name_en": null,
+      "country": "لبنان",
+      "governorate": "طرطوس",
+      "type": "crossing",
+      "status": "open",
+      "hours_ar": "06:00 - 19:00",
+      "notes_ar": "عودة السوريين من لبنان فقط",
+      "phone": "963989860276",
+      "lat": 34.6355848,
+      "lng": 35.9758425,
+      "sort_order": 10,
+      "direction": "west",
+      "operation_type": "عودة السوريين من لبنان فقط",
+      "windows": [
+        {
+          "start": "06:00",
+          "end": "19:00"
+        }
+      ],
+      "maps_url": "https://maps.google.com/?q=34.63558479,35.97584249",
+      "opening_soon": false,
+      "override": null
+    },
+    {
+      "id": 11,
+      "slug": "jousieh",
+      "name_ar": "منفذ جوسية الحدودي",
+      "name_en": null,
+      "country": "لبنان",
+      "governorate": "حمص",
+      "type": "crossing",
+      "status": "open",
+      "hours_ar": "06:00 - 00:00",
+      "notes_ar": "مسافرين فقط",
+      "phone": "963989860277",
+      "lat": 34.4229841,
+      "lng": 36.5440828,
+      "sort_order": 11,
+      "direction": "west",
+      "operation_type": "مسافرين فقط",
+      "windows": [
+        {
+          "start": "06:00",
+          "end": "00:00"
+        }
+      ],
+      "maps_url": "https://maps.google.com/?q=34.42298411,36.54408282",
+      "opening_soon": false,
+      "override": null
+    },
+    {
+      "id": 12,
+      "slug": "jisr-qamar",
+      "name_ar": "منفذ جسر قمار الحدودي",
+      "name_en": null,
+      "country": "لبنان",
+      "governorate": "حمص",
+      "type": "crossing",
+      "status": "open",
+      "hours_ar": "06:00 - 18:00",
+      "notes_ar": "مسافرين فقط",
+      "phone": "963989860278",
+      "lat": 34.6636142,
+      "lng": 36.3499991,
+      "sort_order": 12,
+      "direction": "west",
+      "operation_type": "مسافرين فقط",
+      "windows": [
+        {
+          "start": "06:00",
+          "end": "18:00"
+        }
+      ],
+      "maps_url": "https://maps.google.com/?q=34.6636142,36.34999908",
+      "opening_soon": false,
+      "override": null
+    },
+    {
+      "id": 13,
+      "slug": "al-tanf",
+      "name_ar": "منفذ التنف الحدودي",
+      "name_en": null,
+      "country": "العراق",
+      "governorate": "ريف دمشق",
+      "type": "crossing",
+      "status": "open",
+      "hours_ar": "على مدار الساعة",
+      "notes_ar": "تجاري",
+      "phone": "963989860280",
+      "lat": 33.4354312,
+      "lng": 38.8356493,
+      "sort_order": 13,
+      "direction": "east",
+      "operation_type": "تجاري",
+      "windows": [
+        {
+          "h24": true
+        }
+      ],
+      "maps_url": "https://maps.google.com/?q=33.4354312,38.8356493",
+      "opening_soon": false,
+      "override": null
+    },
+    {
+      "id": 14,
+      "slug": "al-bukamal",
+      "name_ar": "منفذ البوكمال الحدودي",
+      "name_en": null,
+      "country": "العراق",
+      "governorate": "دير الزور",
+      "type": "crossing",
+      "status": "open",
+      "hours_ar": "08:00 - 20:00",
+      "notes_ar": "مسافرين وتجاري",
+      "phone": "963989860279",
+      "lat": 34.3982826,
+      "lng": 40.9760765,
+      "sort_order": 14,
+      "direction": "east",
+      "operation_type": "مسافرين وتجاري",
+      "windows": [
+        {
+          "start": "08:00",
+          "end": "20:00"
+        }
+      ],
+      "maps_url": "https://maps.google.com/?q=34.39828257,40.97607651",
+      "opening_soon": false,
+      "override": null
+    },
+    {
+      "id": 15,
+      "slug": "al-yarubiyah",
+      "name_ar": "منفذ اليعربية الحدودي",
+      "name_en": null,
+      "country": "العراق",
+      "governorate": "الحسكة",
+      "type": "crossing",
+      "status": "open",
+      "hours_ar": "08:30 - 20:30",
+      "notes_ar": "مسافرين وتجاري",
+      "phone": "963989860281",
+      "lat": 36.8068659,
+      "lng": 42.073341,
+      "sort_order": 15,
+      "direction": "east",
+      "operation_type": "مسافرين وتجاري",
+      "windows": [
+        {
+          "start": "08:30",
+          "end": "20:30"
+        }
+      ],
+      "maps_url": "https://maps.google.com/?q=36.80686585,42.07334095",
+      "opening_soon": false,
+      "override": null
+    },
+    {
+      "id": 16,
+      "slug": "semalka",
+      "name_ar": "منفذ سيمالكا الحدودي",
+      "name_en": null,
+      "country": "العراق",
+      "governorate": "الحسكة",
+      "type": "crossing",
+      "status": "open",
+      "hours_ar": "مسافرين: 08:30 - 17:00 | تجاري: 08:30 - 20:30",
+      "notes_ar": "مسافرين وتجاري",
+      "phone": "963989860282",
+      "lat": 37.089735,
+      "lng": 42.3483672,
+      "sort_order": 16,
+      "direction": "east",
+      "operation_type": "مسافرين وتجاري",
+      "windows": [
+        {
+          "start": "08:30",
+          "end": "17:00",
+          "label": "مسافرين"
+        },
+        {
+          "start": "08:30",
+          "end": "20:30",
+          "label": "تجاري"
+        }
+      ],
+      "maps_url": "https://maps.google.com/?q=37.08973504,42.34836715",
+      "opening_soon": false,
+      "override": null
+    },
+    {
+      "id": 17,
+      "slug": "nassib",
+      "name_ar": "منفذ نصيب الحدودي",
+      "name_en": null,
+      "country": "الأردن",
+      "governorate": "درعا",
+      "type": "crossing",
+      "status": "open",
+      "hours_ar": "على مدار الساعة",
+      "notes_ar": "مسافرين وتجاري",
+      "phone": "963989860283",
+      "lat": 32.5397593,
+      "lng": 36.2025302,
+      "sort_order": 17,
+      "direction": "south",
+      "operation_type": "مسافرين وتجاري",
+      "windows": [
+        {
+          "h24": true
+        }
+      ],
+      "maps_url": "https://maps.google.com/?q=32.53975928,36.20253024",
+      "opening_soon": false,
+      "override": null
+    },
+    {
+      "id": 18,
+      "slug": "latakia-port",
+      "name_ar": "مرفأ اللاذقية",
+      "name_en": null,
+      "country": null,
+      "governorate": "اللاذقية",
+      "type": "port",
+      "status": "open",
+      "hours_ar": "على مدار الساعة",
+      "notes_ar": "مسافرين وتجاري",
+      "phone": "963989860284",
+      "lat": 35.5331067,
+      "lng": 35.775148,
+      "sort_order": 18,
+      "direction": "sea",
+      "operation_type": "مسافرين وتجاري",
+      "windows": [
+        {
+          "h24": true
+        }
+      ],
+      "maps_url": "https://maps.google.com/?q=35.53310674,35.77514796",
+      "opening_soon": false,
+      "override": null
+    },
+    {
+      "id": 19,
+      "slug": "tartus-port",
+      "name_ar": "مرفأ طرطوس",
+      "name_en": null,
+      "country": null,
+      "governorate": "طرطوس",
+      "type": "port",
+      "status": "open",
+      "hours_ar": "على مدار الساعة",
+      "notes_ar": "مسافرين وتجاري",
+      "phone": "963989860285",
+      "lat": 34.907707,
+      "lng": 35.8743002,
+      "sort_order": 19,
+      "direction": "sea",
+      "operation_type": "مسافرين وتجاري",
+      "windows": [
+        {
+          "h24": true
+        }
+      ],
+      "maps_url": "https://maps.google.com/?q=34.90770703,35.87430023",
+      "opening_soon": false,
+      "override": null
+    },
+    {
+      "id": 20,
+      "slug": "banias-port",
+      "name_ar": "مرفأ بانياس",
+      "name_en": null,
+      "country": null,
+      "governorate": "طرطوس",
+      "type": "port",
+      "status": "open",
+      "hours_ar": "على مدار الساعة",
+      "notes_ar": "مسافرين وتجاري",
+      "phone": "963989860286",
+      "lat": 35.1842823,
+      "lng": 35.9431294,
+      "sort_order": 20,
+      "direction": "sea",
+      "operation_type": "مسافرين وتجاري",
+      "windows": [
+        {
+          "h24": true
+        }
+      ],
+      "maps_url": "https://maps.google.com/?q=35.1842823,35.94312937",
+      "opening_soon": false,
+      "override": null
+    }
+  ],
+  "meta": {
+    "total": 20,
+    "source": "الهيئة العامة للمنافذ البرية والبحرية",
+    "source_url": "https://www.gabc.gov.sy",
+    "as_of": "2026-08-29"
+  }
+}

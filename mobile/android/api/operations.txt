@@ -1,0 +1,12 @@
+# The API operations (operationId in docs/reference/openapi.json) the app uses.
+# Only these become Kotlin. Adding a feature: add its operationIds here, then
+# run scripts/generate.sh.
+v1.bootstrap.show
+v1.search.global
+v1.phonebook.index
+v1.crossings.index
+v1.places.index
+v1.places.show
+v1.prayer-times.show
+v1.weather.show
+v1.events.today

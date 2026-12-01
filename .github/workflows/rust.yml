@@ -11,9 +11,11 @@ on:
 permissions:
   contents: read
 
+# NOTE: do not cancel a run in progress. The port has no local compiler, so an agent waits for the run of its own
+# push, and a second push must not take that answer away. A newer push still replaces a run that is only queued.
 concurrency:
   group: rust-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 env:
   CARGO_TERM_COLOR: always

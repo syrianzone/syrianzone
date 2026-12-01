@@ -13,14 +13,20 @@ extension SharedKey where Self == AppStorageKey<Int>.Default {
 /// window. The text ships with the app, so it reads offline.
 @Reducer
 struct QuranFeature: Sendable {
+  // MARK: - Dependencies
+
+  @Dependency(\.quranClient) private var quranClient
+
   // MARK: - State
 
   @ObservableState
   struct State: Equatable {
     @Shared(.quranPage) var lastPage
+    @Shared(.quranBookmarks) var bookmarks
+    @Shared(.account) var account
     var page = 1
-    /// The ayah marked on its page: the one a jump or a link asked for.
-    /// Turning the page forgets it.
+    /// The ayah marked on its page: the one tapped, or the one a jump or a
+    /// link asked for. Turning the page forgets it.
     var selection: AyahID?
     var showsIndex = false
     var indexTab = QuranIndexTab.surahs
@@ -39,8 +45,16 @@ struct QuranFeature: Sendable {
 
   enum Action: BindableAction {
     case binding(BindingAction<State>)
+    case task
+    /// The account's bookmarks, and the removals it has now made too.
+    case bookmarksSynced(account: [QuranBookmark], confirmed: [AyahID])
+    /// The server refused the session: signed out, as in `AccountFeature`.
+    case sessionEnded
     /// The pager came to rest on a page, or a button asked for one.
     case pageChanged(Int)
+    case ayahTapped(AyahID)
+    /// Saves the ayah, or removes its bookmark.
+    case bookmarkTapped(AyahID)
     case indexTapped
     /// A row of the index, or what the search field's text leads to.
     case placeChosen(Mushaf.Place)
@@ -48,12 +62,69 @@ struct QuranFeature: Sendable {
 
   // MARK: - Logic
 
+  private enum CancelID { case sync }
+
   var body: some ReducerOf<Self> {
     BindingReducer()
     Reduce<State, Action> { state, action in
       switch action {
       case .binding:
         return .none
+
+      case .task:
+        // Signed in: the account takes what this device saved and removed,
+        // and gives what it has. Nothing here waits for it.
+        guard state.account != nil else { return .none }
+        return .run { [quranClient, bookmarks = state.bookmarks] send in
+          let account = try await quranClient.bookmarks()
+          var confirmed: [AyahID] = []
+          for id in bookmarks.pendingRemovals where await (try? quranClient.remove(id)) != nil {
+            confirmed.append(id)
+          }
+          for bookmark in bookmarks.missing(from: account) {
+            try? await quranClient.save(bookmark)
+          }
+          await send(.bookmarksSynced(account: account, confirmed: confirmed))
+        } catch: { error, send in
+          // The device's copy stands. The next visit tries again.
+          if error as? AccountError == .signedOut {
+            await send(.sessionEnded)
+          }
+        }
+        .cancellable(id: CancelID.sync, cancelInFlight: true)
+
+      case .bookmarksSynced(let account, let confirmed):
+        state.$bookmarks.withLock { $0.merge(account: account, confirmed: confirmed) }
+        return .none
+
+      case .sessionEnded:
+        state.$account.withLock { $0 = nil }
+        return .none
+
+      case .ayahTapped(let id):
+        state.selection = state.selection == id ? nil : id
+        return .none
+
+      case .bookmarkTapped(let id):
+        guard let page = Mushaf.shared.ayah(id)?.page else { return .none }
+        // The page's juz, as the website stores it.
+        let bookmark = QuranBookmark(surah: id.surah, ayah: id.ayah, page: page, juz: Mushaf.shared.juz(ofPage: page))
+        let signedIn = state.account != nil
+        state.$bookmarks.withLock { $0.toggle(bookmark, signedIn: signedIn) }
+        guard signedIn else { return .none }
+        return .run { [quranClient, saved = state.bookmarks.contains(id)] send in
+          if saved {
+            try await quranClient.save(bookmark)
+          } else {
+            try await quranClient.remove(id)
+            await send(.bookmarksSynced(account: [], confirmed: [id]))
+          }
+        } catch: { error, send in
+          // Kept on the device. The next sync tells the account.
+          if error as? AccountError == .signedOut {
+            await send(.sessionEnded)
+          }
+        }
 
       case .pageChanged(let page):
         state.page = page
@@ -103,7 +174,7 @@ struct QuranView: View {
           ForEach(Array(stride(from: 1, through: Mushaf.pageCount, by: step)), id: \.self) { start in
             HStack(spacing: 0) {
               ForEach(start..<min(start + step, Mushaf.pageCount + 1), id: \.self) { page in
-                MushafPageView(page: page, step: step, selection: store.selection) { store.send(.pageChanged($0)) }
+                MushafPageView(store: store, page: page, step: step)
               }
             }
             .containerRelativeFrame(.horizontal)
@@ -145,5 +216,25 @@ struct QuranView: View {
     .sheet(isPresented: $store.showsIndex) {
       QuranIndexView(store: store)
     }
+    .safeAreaInset(edge: .bottom, spacing: 0) {
+      if let id = store.selection {
+        let saved = store.bookmarks.contains(id)
+        HStack {
+          Text("سورة \(Mushaf.shared.surahs[id.surah - 1].name)، الآية \(id.ayah)")
+            .font(.subheadline.weight(.medium))
+            .lineLimit(1)
+          Spacer()
+          Button(saved ? "إزالة العلامة" : "إضافة علامة", systemImage: saved ? "bookmark.fill" : "bookmark") {
+            store.send(.bookmarkTapped(id))
+          }
+          .buttonStyle(.bordered)
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 8)
+        .background(.bar)
+      }
+    }
+    .sensoryFeedback(.selection, trigger: store.bookmarks.saved.count)
+    .task { await store.send(.task).finish() }
   }
 }

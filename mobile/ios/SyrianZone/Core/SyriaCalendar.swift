@@ -105,7 +105,7 @@ enum SyriaCalendar {
 struct PrayerMoment: Equatable, Identifiable {
   let key: String
   let name: String
-  /// `05:53`, Damascus time, as the API sent it.
+  /// `05:53` on the place's own clock, as the API sent it.
   let time: String
   let date: Date
   var id: String {
@@ -129,29 +129,28 @@ enum PrayerSchedule {
     "Isha": "العشاء"
   ]
 
-  /// The day's timings (`HH:mm`, Damascus time) as instants on `day`.
-  static func moments(_ timings: [String: String], on day: Date) -> [PrayerMoment] {
-    let parts = SyriaCalendar.gregorian.dateComponents([.year, .month, .day], from: day)
+  /// The day's timings (`HH:mm` on the clock of the place they are for) as
+  /// instants on `day`. `calendar` carries that place's zone: Damascus, unless
+  /// the timings are for a point elsewhere.
+  static func moments(_ timings: [String: String], on day: Date, calendar: Calendar = SyriaCalendar.gregorian) -> [PrayerMoment] {
+    var parts = calendar.dateComponents([.year, .month, .day], from: day)
     return keys.compactMap { key in
       let clock = (timings[key] ?? "").prefix(5).split(separator: ":").compactMap { Int($0) }
-      guard
-        clock.count == 2,
-        let year = parts.year,
-        let month = parts.month,
-        let dayOfMonth = parts.day,
-        let date = SyriaCalendar.date(year: year, month: month, day: dayOfMonth, hour: clock[0], minute: clock[1])
-      else { return nil }
+      guard clock.count == 2 else { return nil }
+      parts.hour = clock[0]
+      parts.minute = clock[1]
+      guard let date = calendar.date(from: parts) else { return nil }
       return PrayerMoment(key: key, name: names[key] ?? key, time: String(format: "%02d:%02d", clock[0], clock[1]), date: date)
     }
   }
 
   /// The next moment after `now`; after Isha, tomorrow's Fajr (today's time
   /// plus a day, as the web does until tomorrow's timings load).
-  static func next(in moments: [PrayerMoment], after now: Date) -> PrayerMoment? {
+  static func next(in moments: [PrayerMoment], after now: Date, calendar: Calendar = SyriaCalendar.gregorian) -> PrayerMoment? {
     if let upcoming = moments.first(where: { $0.date > now }) {
       return upcoming
     }
-    guard let fajr = moments.first, let tomorrow = SyriaCalendar.gregorian.date(byAdding: .day, value: 1, to: fajr.date) else {
+    guard let fajr = moments.first, let tomorrow = calendar.date(byAdding: .day, value: 1, to: fajr.date) else {
       return nil
     }
     return PrayerMoment(key: fajr.key, name: fajr.name, time: fajr.time, date: tomorrow)
@@ -159,11 +158,11 @@ enum PrayerSchedule {
 
   /// The moment that began most recently: one starting exactly at `now` has
   /// begun, and before Fajr it is last night's Isha.
-  static func active(in moments: [PrayerMoment], at now: Date) -> PrayerMoment? {
+  static func active(in moments: [PrayerMoment], at now: Date, calendar: Calendar = SyriaCalendar.gregorian) -> PrayerMoment? {
     if let begun = moments.last(where: { $0.date <= now }) {
       return begun
     }
-    guard let isha = moments.last, let yesterday = SyriaCalendar.gregorian.date(byAdding: .day, value: -1, to: isha.date) else {
+    guard let isha = moments.last, let yesterday = calendar.date(byAdding: .day, value: -1, to: isha.date) else {
       return nil
     }
     return PrayerMoment(key: isha.key, name: isha.name, time: isha.time, date: yesterday)

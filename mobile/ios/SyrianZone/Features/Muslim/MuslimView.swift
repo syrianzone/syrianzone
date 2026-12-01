@@ -68,7 +68,7 @@ private struct NextPrayerLabel: View {
   let store: StoreOf<PrayerFeature>
 
   var body: some View {
-    let next = store.now.flatMap { PrayerSchedule.next(in: store.moments.filter(\.isPrayer), after: $0) }
+    let next = store.nextPrayer
     HStack(spacing: 12) {
       Image(systemName: "moon.stars.fill")
         .font(.title2)

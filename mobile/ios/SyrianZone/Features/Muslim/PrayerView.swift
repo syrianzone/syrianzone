@@ -13,16 +13,27 @@ struct PrayerView: View {
       PrayerTimesSection(store: store)
       Section {
         Picker(selection: Binding(
-          get: { store.governorate },
-          set: { store.send(.governorateSelected($0)) }
+          get: { store.point == nil ? store.governorate : nil },
+          set: { store.send($0.map(PrayerFeature.Action.governorateSelected) ?? .locateTapped) }
         )) {
+          Text("موقع الجهاز (GPS)").tag(SyrianGovernorate?.none)
           ForEach(SyrianGovernorate.allCases) { governorate in
-            Text(governorate.nameAr).tag(governorate)
+            Text(governorate.nameAr).tag(Optional(governorate))
           }
         } label: {
-          Label("المحافظة", systemImage: "location")
+          Label("الموقع", systemImage: "location")
         }
         .tint(.primary)
+        if store.locating {
+          HStack(spacing: 12) {
+            ProgressView()
+            Text("جارٍ تحديد موقعك").foregroundStyle(.secondary)
+          }
+        }
+        if let error = store.locationError {
+          Label(error, systemImage: "exclamationmark.triangle")
+            .foregroundStyle(.orange)
+        }
         Picker(selection: Binding(
           get: { store.method },
           set: { store.send(.methodSelected($0)) }
@@ -37,7 +48,7 @@ struct PrayerView: View {
       } header: {
         Text("إعدادات المواقيت")
       } footer: {
-        Text("تُستخدم أيضاً في الروزنامة. الطريقة رأي فقهي: قارن مع مسجدك، وبدّلها إن خالفته.")
+        Text("المحافظة والطريقة تُستخدمان أيضاً في الروزنامة. الطريقة رأي فقهي: قارن مع مسجدك، وبدّلها إن خالفته. موقع الجهاز يُطلب عند اختياره فقط، ويُرسل مقرَّباً إلى نحو 11 كم لحساب المواقيت، ولا يُحفظ.")
       }
       Section {
         NavigationLink(state: Route.State.ramadan(RamadanFeature.State(city: store.governorate))) {
@@ -66,7 +77,7 @@ private struct PrayerTodaySection: View {
   var body: some View {
     Section {
       VStack(alignment: .leading, spacing: 4) {
-        Text(store.governorate.nameAr).font(.title3.bold())
+        Text(store.point == nil ? store.governorate.nameAr : "موقع الجهاز").font(.title3.bold())
         if let now = store.now {
           Text(SyriaCalendar.label(now, weekday: true))
             .font(.subheadline)
@@ -77,7 +88,7 @@ private struct PrayerTodaySection: View {
       }
       .padding(.vertical, 4)
       .accessibilityElement(children: .combine)
-      if let now = store.now, let next = PrayerSchedule.next(in: store.moments, after: now) {
+      if let now = store.now, let next = store.next {
         HStack(spacing: 12) {
           Image(systemName: next.systemImage)
             .font(.title2)
@@ -101,7 +112,7 @@ private struct PrayerTodaySection: View {
         .accessibilityElement(children: .combine)
       }
     } footer: {
-      Text("بتوقيت دمشق")
+      Text(store.point == nil ? "بتوقيت دمشق" : "بتوقيت موقعك")
     }
   }
 }
@@ -113,10 +124,9 @@ private struct PrayerTimesSection: View {
 
   var body: some View {
     let moments = store.moments
-    let now = store.now ?? .distantPast
-    let active = PrayerSchedule.active(in: moments, at: now)
-    let next = PrayerSchedule.next(in: moments, after: now)
-    let done = store.log[SyriaCalendar.isoDay(now)] ?? [:]
+    let active = store.active
+    let next = store.next
+    let done = store.now.flatMap { store.log[SyriaCalendar.isoDay($0)] } ?? [:]
     let prayers = moments.filter(\.isPrayer)
     Section {
       if !moments.isEmpty {

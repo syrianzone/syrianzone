@@ -1,11 +1,13 @@
 import ComposableArchitecture
+import CoreLocation
 import SwiftUI
 
 /// مواقيت الصلاة: today's six times for a governorate, the prayer it is now,
 /// a countdown to the next and the day's log of the five prayed (the web's
 /// /muslim/prayer). The hub runs on it too, for its next-prayer card. The
 /// governorate and the method are the Roznama's own keys, and so is the saved
-/// day, so the three screens answer alike.
+/// day, so the three screens answer alike. The times can also be asked for
+/// where the person stands: only on a tap, and the position isn't kept.
 @Reducer
 struct PrayerFeature: Sendable {
   // MARK: - Dependencies
@@ -13,6 +15,8 @@ struct PrayerFeature: Sendable {
   @Dependency(\.apiClient) private var apiClient
   @Dependency(\.continuousClock) private var clock
   @Dependency(\.date.now) private var now
+  @Dependency(\.location) private var location
+  @Dependency(\.prayerClient) private var prayerClient
 
   // MARK: - State
 
@@ -24,6 +28,11 @@ struct PrayerFeature: Sendable {
     /// The governorate a `/muslim/prayer/{city}` link opened: shown instead
     /// of the stored one, as on the web, until the person picks another.
     var city: SyrianGovernorate?
+    /// Where the person stands, once they ask for the times there. Held for
+    /// this screen only, never stored.
+    var point: Point?
+    var locating = false
+    var locationError: String?
     var prayer: PrayerTimes?
     /// What `prayer` answers: `key(on:)` when it was asked for.
     var loadedKey: String?
@@ -40,16 +49,52 @@ struct PrayerFeature: Sendable {
       city ?? storedGovernorate
     }
 
-    /// Today's timings here, under the key the Roznama saves them with.
+    /// Today's timings here. A governorate's are under the key the Roznama
+    /// saves them with.
     func key(on now: Date) -> String {
-      "prayer-times/\(governorate.rawValue)/\(method)/\(SyriaCalendar.isoDay(now))"
+      let place = point.map { "\($0.latitude),\($0.longitude)" } ?? governorate.rawValue
+      return "prayer-times/\(place)/\(method)/\(SyriaCalendar.isoDay(now))"
     }
 
-    /// Today's timeline on the Damascus clock; empty until the timings are in.
+    /// The clock the timings are read on: Damascus for a governorate, and for
+    /// a point the zone the answer names, else the device's (the web's rule).
+    var calendar: Calendar {
+      guard point != nil else { return SyriaCalendar.gregorian }
+      var calendar = Calendar(identifier: .gregorian)
+      calendar.timeZone = prayer?.timezone.flatMap(TimeZone.init(identifier:)) ?? .current
+      return calendar
+    }
+
+    /// Today's timeline; empty until the timings are in.
     var moments: [PrayerMoment] {
       guard let prayer, let now else { return [] }
-      return PrayerSchedule.moments(prayer.timings.additionalProperties, on: now)
+      return PrayerSchedule.moments(prayer.timings.additionalProperties, on: now, calendar: calendar)
     }
+
+    /// What the countdown runs to, sunrise included.
+    var next: PrayerMoment? {
+      now.flatMap { PrayerSchedule.next(in: moments, after: $0, calendar: calendar) }
+    }
+
+    /// The next of the five prayers, for a screen that lists only those.
+    var nextPrayer: PrayerMoment? {
+      now.flatMap { PrayerSchedule.next(in: moments.filter(\.isPrayer), after: $0, calendar: calendar) }
+    }
+
+    var active: PrayerMoment? {
+      now.flatMap { PrayerSchedule.active(in: moments, at: $0, calendar: calendar) }
+    }
+
+    /// Forgets requests the screen's move to another stack cancelled.
+    mutating func abandonInFlight() {
+      loading.abandonInFlight()
+      locating = false
+    }
+  }
+
+  struct Point: Equatable, Sendable {
+    let latitude: Double
+    let longitude: Double
   }
 
   // MARK: - Action
@@ -59,6 +104,9 @@ struct PrayerFeature: Sendable {
     case tick
     case retryTapped
     case governorateSelected(SyrianGovernorate)
+    case locateTapped
+    case located(latitude: Double, longitude: Double)
+    case locationFailed(String)
     case methodSelected(Int)
     case prayerToggled(String)
     case loaded(PrayerTimes, key: String)
@@ -99,8 +147,33 @@ struct PrayerFeature: Sendable {
 
       case .governorateSelected(let governorate):
         state.city = nil
+        state.point = nil
+        state.locationError = nil
         state.$storedGovernorate.withLock { $0 = governorate }
         return loadIfStale(&state)
+
+      case .locateTapped:
+        guard !state.locating else { return .none }
+        state.locating = true
+        state.locationError = nil
+        return .run { [location] send in
+          let coordinate = try await location.current()
+          await send(.located(latitude: coordinate.latitude, longitude: coordinate.longitude))
+        } catch: { error, send in
+          await send(.locationFailed((error as? LocalizedError)?.errorDescription ?? LocationError.unavailable.errorDescription ?? ""))
+        }
+
+      case .located(let latitude, let longitude):
+        state.locating = false
+        // A tenth of a degree (about 11 km) is all the server reads, so no
+        // more than that leaves the device.
+        state.point = Point(latitude: (latitude * 10).rounded() / 10, longitude: (longitude * 10).rounded() / 10)
+        return loadIfStale(&state)
+
+      case .locationFailed(let message):
+        state.locating = false
+        state.locationError = message
+        return .none
 
       case .methodSelected(let method):
         state.$method.withLock { $0 = method }
@@ -130,6 +203,7 @@ struct PrayerFeature: Sendable {
 
   private func load(_ state: inout State, force: Bool = false) -> Effect<Action> {
     let governorate = state.governorate
+    let point = state.point
     let method = state.method
     let key = state.key(on: now)
     if state.loadedKey != key {
@@ -137,8 +211,11 @@ struct PrayerFeature: Sendable {
       state.prayer = nil
     }
     state.loading = .loading
-    return Effect.cached(key, policy: .weekly, force: force) { [apiClient] in
-      try await apiClient.prayerTimes(governorate, method)
+    return Effect.cached(key, policy: .weekly, force: force) { [apiClient, prayerClient] in
+      if let point {
+        return try await prayerClient.timings(point.latitude, point.longitude, method)
+      }
+      return try await apiClient.prayerTimes(governorate, method)
     } loaded: {
       .loaded($0, key: key)
     } failed: {

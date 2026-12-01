@@ -177,8 +177,8 @@ extension Route.State {
       state.prayerLoading.abandonInFlight()
       state.eventsLoading.abandonInFlight()
       route = .roznama(state)
-    case .muslim(var state): state.loading.abandonInFlight(); route = .muslim(state)
-    case .prayer(var state): state.loading.abandonInFlight(); route = .prayer(state)
+    case .muslim(var state): state.abandonInFlight(); route = .muslim(state)
+    case .prayer(var state): state.abandonInFlight(); route = .prayer(state)
     case .compass(var state):
       state.loadingShared = false
       route = .compass(state)

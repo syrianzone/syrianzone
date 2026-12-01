@@ -130,6 +130,23 @@ struct PrayerScheduleTests {
   }
 
   @Test
+  func aPointElsewhereKeepsItsOwnClockAcrossADaylightSavingChange() throws {
+    var calendar = Calendar(identifier: .gregorian)
+    calendar.timeZone = try #require(TimeZone(identifier: "America/New_York"))
+    // 13:00 in Damascus is 05:00 in New York: Fajr there has just begun.
+    let morning = Self.utc(day: 12, hour: 10)
+    let moments = PrayerSchedule.moments(Self.timings, on: morning, calendar: calendar)
+    #expect(PrayerSchedule.active(in: moments, at: morning, calendar: calendar)?.key == "Fajr")
+    #expect(PrayerSchedule.next(in: moments, after: morning, calendar: calendar)?.key == "Sunrise")
+    // New York leaves daylight saving on 1 November 2026: after Isha on 31
+    // October (19:50 EDT), Fajr is 05:00 EST, a 25-hour day later.
+    let formatter = ISO8601DateFormatter()
+    let evening = try #require(formatter.date(from: "2026-10-31T23:50:00Z"))
+    let late = PrayerSchedule.moments(Self.timings, on: evening, calendar: calendar)
+    #expect(PrayerSchedule.next(in: late, after: evening, calendar: calendar)?.date == formatter.date(from: "2026-11-01T10:00:00Z"))
+  }
+
+  @Test
   func theCountdownIsNeverNegative() {
     let now = Self.at(13, 0)
     #expect(PrayerSchedule.countdown(from: now, to: now.addingTimeInterval(-5)) == "00:00:00")

@@ -50,30 +50,36 @@ struct MushafPageView: View {
       // As tall as the button focus mode puts in its gap.
       .frame(minHeight: 44)
 
-      ScrollView {
-        VStack(spacing: 16) {
-          ForEach(parts) { part in
-            if part.hasTitle {
-              SurahTitle(name: mushaf.surahs[part.surah - 1].name, font: QuranFont.font(store.textSize, of: 26))
-            }
-            if part.hasBasmalah {
-              // Every basmalah is the text of al-Fatihah's first ayah.
-              Text(mushaf.surahs[0].ayahs[0].text)
-                .font(QuranFont.font(store.textSize, of: 26))
-                .foregroundStyle(.tint)
-            }
-            if !part.ayahs.isEmpty {
-              Text(text(of: part))
-                .font(QuranFont.font(store.textSize))
-                .lineSpacing(8 * CGFloat(store.textSize) / 100)
-                .multilineTextAlignment(.center)
+      ScrollViewReader { proxy in
+        ScrollView {
+          VStack(spacing: 16) {
+            ForEach(parts) { part in
+              if part.hasTitle {
+                SurahTitle(name: mushaf.surahs[part.surah - 1].name, font: QuranFont.font(store.textSize, of: 26))
+              }
+              if part.hasBasmalah {
+                // Every basmalah is the text of al-Fatihah's first ayah.
+                Text(mushaf.surahs[0].ayahs[0].text)
+                  .font(QuranFont.font(store.textSize, of: 26))
+                  .foregroundStyle(.tint)
+              }
+              if !part.ayahs.isEmpty {
+                Text(text(of: part))
+                  .font(QuranFont.font(store.textSize))
+                  .lineSpacing(8 * CGFloat(store.textSize) / 100)
+                  .multilineTextAlignment(.center)
+                  .id(AyahID(surah: part.surah, ayah: part.ayahs.lowerBound))
+              }
             }
           }
+          .padding(.horizontal, 16)
+          .padding(.bottom, 16)
+          .frame(maxWidth: 560)
+          .frame(maxWidth: .infinity)
+          // Once the text is laid out, and again when its size changes.
+          .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { _ in reveal(in: parts, proxy) }
         }
-        .padding(.horizontal, 16)
-        .padding(.bottom, 16)
-        .frame(maxWidth: 560)
-        .frame(maxWidth: .infinity)
+        .onChange(of: store.jumps) { reveal(in: parts, proxy) }
       }
       // An ayah is a link in the running text: a tap on it lands here, not
       // on the app's own link handling.
@@ -108,6 +114,20 @@ struct MushafPageView: View {
     .labelStyle(.iconOnly)
     .frame(minWidth: 44, minHeight: 44)
     .disabled(target == nil)
+  }
+
+  /// Brings the marked ayah on screen. A surah's text is one view, so the
+  /// ayah's place in it is taken from the letters before it: near enough
+  /// to land on screen, not exact.
+  private func reveal(in parts: [Mushaf.Part], _ proxy: ScrollViewProxy) {
+    guard
+      let id = store.selection,
+      let part = parts.first(where: { $0.surah == id.surah && $0.ayahs.contains(id.ayah) })
+    else { return }
+    let lengths = part.ayahs.map { mushaf.surahs[id.surah - 1].ayahs[$0 - 1].text.count }
+    let before = lengths.prefix(id.ayah - part.ayahs.lowerBound).reduce(0, +)
+    let place = UnitPoint(x: 0.5, y: CGFloat(before) / CGFloat(max(lengths.reduce(0, +), 1)))
+    proxy.scrollTo(AyahID(surah: part.surah, ayah: part.ayahs.lowerBound), anchor: place)
   }
 
   private static let scheme = "ayah:"

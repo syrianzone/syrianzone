@@ -98,7 +98,7 @@ Start with [`AGENTS.md`](../AGENTS.md) for non-negotiable rules and `bash script
 ### Platform & Ecosystem
 | Document | Description |
 |---|---|
-| [platform/android-twa.md](platform/android-twa.md) | Bubblewrap TWA packaging of the PWA for Google Play |
+| [platform/android-twa.md](platform/android-twa.md) | Bubblewrap TWA packaging of the PWA for Google Play (retired; wrapper kept in `_legacy/android/`) |
 | [ecosystem.md](ecosystem.md) | Satellite subdomain projects outside this repository |
 
 ### Archive (Historical)

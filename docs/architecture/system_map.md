@@ -90,7 +90,8 @@ syrianzone/
 ├── scripts/                     # gate.sh (the CI gate), a11y_axe_audit.py, build-map-glyphs.mjs, optimize_geojson_floats.py…
 ├── tests/                       # Pest (Feature + Unit suites) and Vitest (*.test.ts, incl. layering + layoutStructure + a11yStructure)
 ├── Dockerfile                   # Multi-stage: bun build → serversideup php:8.4-fpm-nginx + s6
-└── android/                     # Bubblewrap TWA wrapper for the PWA (see platform/android-twa.md)
+├── mobile/                      # Native apps: android/ (Kotlin) and ios/ (SwiftUI + TCA)
+└── _legacy/                     # Retired mobile apps kept for reference only (not built by CI)
 ```
 
 ---

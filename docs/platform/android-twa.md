@@ -1,5 +1,7 @@
 # Android TWA (Trusted Web Activity) Setup for Syrian Zone
 
+> **Retired.** The Bubblewrap TWA wrapper now lives in `_legacy/android/` for reference only and is not built by CI. The live Android app is the native one in `mobile/android/`.
+
 This directory guides the packaging of the **Syrian Zone** website into a native Android app bundle (`.aab` / `.apk`) using **Google Bubblewrap** (Trusted Web Activity).
 
 Since Syrian Zone is a Laravel + Inertia.js (React) monolith, TWA is the most efficient and robust way to build an Android app. It uses the existing PWA capabilities (Service Worker, Manifest) to deliver an app-like experience with zero duplicate codebase.

@@ -48,12 +48,12 @@ Homestead.yaml
 # OS specific
 .DS_Store
 
-# Android & Bubblewrap (TWA)
-android/.bubblewrap/
-android/*.keystore
-android/*.jks
-android/*.apk
-android/*.aab
+# Legacy Android Bubblewrap (TWA) wrapper, retired
+_legacy/android/.bubblewrap/
+_legacy/android/*.keystore
+_legacy/android/*.jks
+_legacy/android/*.apk
+_legacy/android/*.aab
 
 # Temp source image folders
 syrianzonepp/

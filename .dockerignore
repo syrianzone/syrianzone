@@ -8,6 +8,10 @@ node_modules/
 vendor/
 frontend/
 
+# Mobile apps are built separately; the web image never reads them
+mobile/
+_legacy/
+
 # Ignore local database backups and environment files
 *.sql
 database_dump.sql

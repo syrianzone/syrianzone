@@ -68,6 +68,9 @@ scripts/tierlist-card/out/
 *.keystore
 key.properties
 
+# Built apps go on GitHub Releases or R2, never in Git
+*.apk
+
 # Local tool output
 graphify-out/
 __pycache__/

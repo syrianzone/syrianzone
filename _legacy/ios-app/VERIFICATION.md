@@ -126,7 +126,7 @@ The mini, Air, and A16 checks used the Release build after Arabic alignment fixe
 
 Xcode's Duo boot-status command reported a migration bookkeeping warning even though the app ran. The simulator runner reports that warning and verifies the actual app process instead of treating a boot-status message as proof of startup.
 
-[Duo light screenshot](screenshots/duo-light.png) and [Duo dark screenshot](screenshots/duo-dark.png) show the final Release app. Detailed simulator records and mutation output remain in local verification artifacts.
+The Duo light and dark screenshots of the final Release app left Git in #170. Commit `b78995b3` is the last one that has them, in `_legacy/ios-app/screenshots/`. Detailed simulator records and mutation output remain in local verification artifacts.
 
 ## Host benchmarks
 

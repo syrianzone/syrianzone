@@ -9,6 +9,7 @@ struct RouteLinksTests {
   static let paths = [
     "promises",
     "promises?view=charts",
+    "promises?governorate=aleppo&state=overdue",
     "promises/9",
     "phonebook",
     "crossings",
@@ -65,6 +66,10 @@ struct RouteLinksTests {
     let expected: [(String, Route.State)] = [
       ("promises", .promises(PromisesFeature.State())),
       ("promises?view=charts", .promises(PromisesFeature.State(showsCharts: true))),
+      (
+        "promises?governorate=aleppo&state=overdue",
+        .promises(PromisesFeature.State(filter: PromiseFilter(state: .overdue, governorate: "aleppo")))
+      ),
       ("promises/9", .promise(PromiseDetailFeature.State(number: 9))),
       ("phonebook", .phonebook(PhonebookFeature.State())),
       ("crossings", .crossings(CrossingsFeature.State())),

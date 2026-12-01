@@ -16,11 +16,13 @@ struct PromisesFeature: Sendable {
   struct State: Equatable {
     var index: PromisesIndex?
     var loading: LoadingState = .idle
-    var filter = PromiseFilter()
+    var filter: PromiseFilter
     /// The promises drawn as charts instead of listed.
     var showsCharts: Bool
 
-    init(showsCharts: Bool = false) {
+    /// A website link opens the list with the filters and the order it carries.
+    init(filter: PromiseFilter = PromiseFilter(), showsCharts: Bool = false) {
+      self.filter = filter
       self.showsCharts = showsCharts
     }
 

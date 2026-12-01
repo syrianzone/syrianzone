@@ -1,6 +1,7 @@
 import Foundation
 
-/// A choice in a filter: a sector, an institution or a speaker.
+/// A choice in a filter: a sector, a governorate, a speaker, an institution
+/// or a tag.
 struct PromiseOption: Equatable, Identifiable, Sendable {
   var id: String
   var label: String
@@ -17,6 +18,9 @@ protocol PromiseRecord {
   var statementDate: String { get }
   var deadlineDate: String? { get }
   var resolvedAt: String? { get }
+  /// About the whole country. Otherwise `governorates` says where.
+  var isNational: Bool { get }
+  var governorates: [String] { get }
   var tags: [String] { get }
   var sectorOption: PromiseOption? { get }
   var institutionOption: PromiseOption? { get }
@@ -24,10 +28,13 @@ protocol PromiseRecord {
   var speakerOptions: [PromiseOption] { get }
 }
 
-/// The website's state filters (`Pages/Promises/_lib/filters.ts`). All but
-/// `dueSoon` are also the scoreboard's groups: every promise is in exactly one.
+/// The website's state filters (`Pages/Promises/_lib/filters.ts`), under the
+/// names its links carry. All but `dueSoon` are also the scoreboard's groups:
+/// every promise is in exactly one.
 enum PromiseStateFilter: String, CaseIterable, Identifiable, Sendable {
-  case overdue, dueSoon, open, fulfilled, partial, broken, other
+  case overdue
+  case dueSoon = "due_soon"
+  case open, fulfilled, partial, broken, other
 
   var id: Self {
     self
@@ -95,26 +102,48 @@ enum PromiseSort: String, CaseIterable, Identifiable, Sendable {
 
 /// What the list shows: the search text, one choice per filter, and the order.
 struct PromiseFilter: Equatable, Sendable {
+  /// The governorate choice for promises about the whole country.
+  static let national = "national"
+
   var search = ""
   var state: PromiseStateFilter?
   var sector: String?
+  var governorate: String?
   var speaker: String?
   var institution: String?
+  var tag: String?
   var sort = PromiseSort.urgency
+
+  /// Every filter but the state, under the website's name for it.
+  private var choices: [(String, String?)] {
+    [("sector", sector), ("governorate", governorate), ("speaker", speaker), ("institution", institution), ("tag", tag)]
+  }
 
   /// Whether a filter (not the search) narrows the list.
   var hasFilters: Bool {
-    state != nil || sector != nil || speaker != nil || institution != nil
+    state != nil || choices.contains { $0.1 != nil }
   }
 
   /// The promises every filter but the state keeps: the set the state
   /// counts are taken over.
   func base<Promise: PromiseRecord>(_ promises: [Promise]) -> [Promise] {
     promises.filter { promise in
-      (sector == nil || promise.sectorOption?.id == sector)
-        && (institution == nil || promise.institutionOption?.id == institution)
-        && (speaker == nil || promise.speakerOptions.contains { $0.id == speaker })
-        && promise.searchText.matches(search)
+      if let sector, promise.sectorOption?.id != sector {
+        return false
+      }
+      if let governorate, !(governorate == Self.national ? promise.isNational : promise.governorates.contains(governorate)) {
+        return false
+      }
+      if let speaker, !promise.speakerOptions.contains(where: { $0.id == speaker }) {
+        return false
+      }
+      if let institution, promise.institutionOption?.id != institution {
+        return false
+      }
+      if let tag, !promise.tags.contains(tag) {
+        return false
+      }
+      return promise.searchText.matches(search)
     }
   }
 
@@ -137,7 +166,7 @@ struct PromiseFilter: Equatable, Sendable {
   /// The scoreboard number the list shows exactly: one state and nothing
   /// else. Nil for the whole list and for any other combination.
   var scoreboardState: PromiseStateFilter? {
-    sector == nil && speaker == nil && institution == nil && search.normalizedArabic.isEmpty ? state : nil
+    choices.allSatisfy { $0.1 == nil } && search.normalizedArabic.isEmpty ? state : nil
   }
 
   /// The scoreboard's totals do not follow the filters, so picking a number
@@ -146,6 +175,52 @@ struct PromiseFilter: Equatable, Sendable {
   /// list.
   func picking(scoreboard state: PromiseStateFilter) -> PromiseFilter {
     PromiseFilter(state: state == scoreboardState ? nil : state, sort: sort)
+  }
+
+  /// The list's address on the website. As there, it carries the filters and
+  /// the order and never the search text, so a filtered list can be shared.
+  var path: String {
+    let pairs = [("state", state?.rawValue)] + choices + [("sort", sort == .urgency ? nil : sort.rawValue)]
+    let items = pairs.compactMap { pair in pair.1.map { URLQueryItem(name: pair.0, value: $0) } }
+    var components = URLComponents()
+    components.path = "/promises"
+    components.queryItems = items.isEmpty ? nil : items
+    // Left as it is, a `+` in a tag would be read back as a space.
+    components.percentEncodedQuery = components.percentEncodedQuery?.replacingOccurrences(of: "+", with: "%2B")
+    return components.string ?? "/promises"
+  }
+}
+
+extension PromiseFilter {
+  /// The filters and the order a website link carries
+  /// (`/promises?governorate=aleppo&state=overdue`), read as the website's
+  /// `readPromiseFilters` reads them. A state or an order it does not know
+  /// is left out.
+  ///
+  /// NOTE: the website lets a filter hold several values and shows a promise
+  /// that matches any of them. A filter here holds one, so of several values
+  /// the first is kept and the list is narrower than the website's.
+  init(link: URL) {
+    self.init()
+    // The website writes the query form-encoded, so `+` is a space.
+    let query = URLComponents(url: link, resolvingAgainstBaseURL: false)?.percentEncodedQuery?
+      .replacingOccurrences(of: "+", with: "%20")
+    let items = query.flatMap { URLComponents(string: "?\($0)") }?.queryItems ?? []
+    // `sector`, and the two forms a list of values takes: `sector[]`, `sector[0]`.
+    func values(_ name: String) -> [String] {
+      items.filter { item in
+        item.name == name
+          || (item.name.hasPrefix("\(name)[") && item.name.hasSuffix("]") && item.name.dropFirst(name.count + 1).dropLast().allSatisfy(\.isNumber))
+      }
+      .compactMap(\.value)
+    }
+    state = values("state").compactMap(PromiseStateFilter.init(rawValue:)).first
+    sector = values("sector").first
+    governorate = values("governorate").first
+    speaker = values("speaker").first
+    institution = values("institution").first
+    tag = values("tag").first
+    sort = values("sort").compactMap(PromiseSort.init(rawValue:)).first ?? .urgency
   }
 }
 

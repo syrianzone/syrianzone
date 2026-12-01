@@ -95,7 +95,7 @@ struct PromiseSuggestSection: View {
   }
 }
 
-/// The order, and one choice each of state, sector, speaker and institution.
+/// The order, and one choice in each of the website's filters.
 struct PromiseFiltersMenu: View {
   @Binding var filter: PromiseFilter
   let options: PromisesIndex.FiltersPayload
@@ -111,9 +111,12 @@ struct PromiseFiltersMenu: View {
           ForEach(PromiseStateFilter.allCases) { Text($0.label).tag(Optional($0)) }
         }
       }
+      let national = PromiseOption(id: PromiseFilter.national, label: "على مستوى البلاد")
       picker("القطاع", options.sectors.map { PromiseOption(id: $0.id, label: $0.label) }, $filter.sector)
+      picker("المحافظة", [national] + options.governorates.map { PromiseOption(id: $0.id, label: $0.label) }, $filter.governorate)
       picker("صاحب الوعد", options.speakers.map { PromiseOption(id: $0.id, label: $0.name) }, $filter.speaker)
       picker("الجهة المسؤولة", options.institutions.map { PromiseOption(id: $0.id, label: $0.name) }, $filter.institution)
+      picker("الوسم", options.tags.map { PromiseOption(id: $0, label: "#\($0)") }, $filter.tag)
     } label: {
       Label("تصفية", systemImage: filter.hasFilters ? "line.3.horizontal.decrease.circle.fill" : "line.3.horizontal.decrease.circle")
     }

@@ -57,9 +57,9 @@ Logic with rules of its own (a link table, a rules engine, a parser) gets a test
 `.github/workflows/ios.yml` runs on every PR that touches `mobile/ios` or the API spec:
 
 - **lint** (Linux): SwiftFormat and SwiftLint, the versions pinned in the workflow.
-- **build** (macOS, Xcode 27): `scripts/generate.sh --check`, a Debug simulator build that fails on a warning in the app's own sources, the unit tests, then `scripts/screenshots.sh`.
+- **iPhone 18 Pro** and **iPhone Duo** (macOS, Xcode 27), one job per phone: `scripts/generate.sh --check`, a Debug simulator build that fails on a warning in the app's own sources, the unit tests, then `scripts/screenshots.sh` on that phone.
 
-`scripts/screenshots.sh` opens every link in `scripts/screenshot-links.txt` on an iPhone 18 Pro and an iPhone Duo simulator and saves a PNG per screen. It fails when the app dies on a link, so it is also a smoke test. The PNGs are the run's `ios-screenshots` artifact. A new screen adds its link to `scripts/screenshot-links.txt`.
+`scripts/screenshots.sh` opens every link in `scripts/screenshot-links.txt` on an iPhone 18 Pro and an iPhone Duo simulator and saves a PNG per screen. It fails when the app dies on a link, so it is also a smoke test. In CI the PNGs are the artifacts `ios-screenshots-iphone-18-pro` and `ios-screenshots-iphone-duo`. A new screen adds its link to `scripts/screenshot-links.txt`.
 
 The simulators are named `ci iPhone 18 Pro` and `ci iPhone Duo`. `scripts/simulator.sh` creates each one the first time and reuses it after that, because a first boot takes minutes.
 

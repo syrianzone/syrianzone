@@ -44,6 +44,8 @@ struct RouteLinksTests {
     "muslim",
     "muslim/prayer",
     "muslim/prayer/aleppo",
+    "muslim/ramadan",
+    "muslim/ramadan/homs",
     "mishwar",
     "mishwar/12-some-place",
     "mishwar/damascus",
@@ -108,6 +110,8 @@ struct RouteLinksTests {
       ("muslim", .muslim(PrayerFeature.State())),
       ("muslim/prayer", .prayer(PrayerFeature.State())),
       ("muslim/prayer/aleppo", .prayer(PrayerFeature.State(city: .aleppo))),
+      ("muslim/ramadan", .ramadan(RamadanFeature.State())),
+      ("muslim/ramadan/homs", .ramadan(RamadanFeature.State(city: .homs))),
       ("mishwar", .places(PlacesFeature.State())),
       ("mishwar/12-some-place", .place(PlaceDetailFeature.State(id: 12))),
       ("mishwar/damascus", .places(PlacesFeature.State(governorate: .damascus))),
@@ -149,12 +153,14 @@ struct RouteLinksTests {
   }
 
   @Test
-  func aPrayerLinkWithACityOpensThatGovernorate() throws {
+  func aMuslimLinkWithACityOpensThatGovernorate() throws {
     let url = try #require(URL(string: "syrianzone://muslim/prayer/deir-ez-zor"))
     #expect(Route.State(url: url) == .prayer(PrayerFeature.State(city: .deirEzZor)))
     #expect(Route.State(url: url)?.webURL?.path() == "/muslim/prayer/deir-ez-zor")
     let unknown = try #require(URL(string: "syrianzone://muslim/prayer/atlantis"))
     #expect(Route.State(url: unknown) == nil)
+    let imsakiya = try #require(URL(string: "syrianzone://muslim/ramadan/rural-damascus"))
+    #expect(Route.State(url: imsakiya) == .ramadan(RamadanFeature.State(city: .ruralDamascus)))
   }
 
   @Test

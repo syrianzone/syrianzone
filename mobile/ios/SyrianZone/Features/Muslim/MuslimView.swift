@@ -29,6 +29,10 @@ struct MuslimView: View {
         if store.loading == .failed {
           Button("تعذّر تحميل المواقيت. إعادة المحاولة") { store.send(.retryTapped) }
         }
+        Button { open(Site.url("/muslim/ramadan")) } label: {
+          RamadanLabel(store: store)
+        }
+        .foregroundStyle(.primary)
       }
       Section {
         LazyVGrid(columns: columns, spacing: 16) {
@@ -87,6 +91,30 @@ private struct NextPrayerLabel: View {
       } else if store.loading == .loading {
         ProgressView()
       }
+      Image(systemName: "chevron.forward")
+        .font(.footnote.weight(.semibold))
+        .foregroundStyle(.tertiary)
+        .accessibilityHidden(true)
+    }
+    .padding(.vertical, 4)
+    .accessibilityElement(children: .combine)
+  }
+}
+
+/// The hub's Ramadan line, named after the table the day calls for.
+private struct RamadanLabel: View {
+  let store: StoreOf<PrayerFeature>
+
+  var body: some View {
+    HStack(spacing: 12) {
+      VStack(alignment: .leading, spacing: 2) {
+        Text(Imsakiya.current(on: store.now.map(SyriaCalendar.isoDay) ?? "")?.title ?? "إمساكية رمضان")
+          .font(.headline)
+        Text("مواعيد الإمساك والفجر والإفطار لجميع المحافظات السورية")
+          .font(.subheadline)
+          .foregroundStyle(.secondary)
+      }
+      Spacer()
       Image(systemName: "chevron.forward")
         .font(.footnote.weight(.semibold))
         .foregroundStyle(.tertiary)

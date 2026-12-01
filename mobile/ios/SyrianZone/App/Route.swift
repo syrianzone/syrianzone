@@ -35,6 +35,7 @@ enum Route {
   case roznama(RoznamaFeature)
   case muslim(PrayerFeature)
   case prayer(PrayerFeature)
+  case ramadan(RamadanFeature)
   case places(PlacesFeature)
   case place(PlaceDetailFeature)
   case mishwarMap(MishwarMapFeature)
@@ -116,7 +117,7 @@ extension Route.State {
     case .site: "sites"
     case .contributor: "contributors"
     case .cvMovements: "govtcvs"
-    case .prayer: "muslim"
+    case .prayer, .ramadan: "muslim"
     default: nil
     }
   }
@@ -212,6 +213,9 @@ extension Route.State {
       // Shown from data the list already had, or shipped with the app: nothing to load.
       break
     case .board(var state): state.abandonInFlight(); route = .board(state)
+    case .ramadan:
+      // Its tables ship with the app.
+      break
     }
     return route
   }

@@ -193,6 +193,9 @@ struct PrayerView: View {
         Text("تُستخدم أيضاً في الروزنامة. الطريقة رأي فقهي: قارن مع مسجدك، وبدّلها إن خالفته.")
       }
       Section {
+        NavigationLink(state: Route.State.ramadan(RamadanFeature.State(city: store.governorate))) {
+          Label("إمساكية رمضان في \(store.governorate.nameAr)", systemImage: "moon.stars")
+        }
         NavigationLink(state: Route.State.governorate(
           GovernorateDetailFeature.State(id: store.governorate.rawValue, name: store.governorate.nameAr)
         )) {

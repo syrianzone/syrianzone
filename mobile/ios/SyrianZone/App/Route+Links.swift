@@ -146,14 +146,18 @@ extension Route.State {
     // Only the hub: a tool without a native screen yet (`/muslim/quran`) stays a web page.
     case "muslim" where parts.count == 1: self = .muslim(PrayerFeature.State())
     case "muslim":
-      // `/muslim/prayer/{city}` is a governorate's times. A tool without a
-      // native screen yet (`/muslim/quran`) stays a web page.
+      // `/muslim/prayer/{city}` and `/muslim/ramadan/{city}` are a
+      // governorate's pages. A tool without a native screen yet
+      // (`/muslim/quran`) stays a web page.
       switch parts.dropFirst().first {
       case nil: self = .muslim(PrayerFeature.State())
-      case "prayer" where parts.count == 2: self = .prayer(PrayerFeature.State())
-      case "prayer":
-        guard let city = SyrianGovernorate(rawValue: parts[2]) else { return nil }
-        self = .prayer(PrayerFeature.State(city: city))
+      case "prayer", "ramadan":
+        var city: SyrianGovernorate?
+        if parts.count > 2 {
+          guard let named = SyrianGovernorate(rawValue: parts[2]) else { return nil }
+          city = named
+        }
+        self = parts[1] == "prayer" ? .prayer(PrayerFeature.State(city: city)) : .ramadan(RamadanFeature.State(city: city))
       default: return nil
       }
     case "phonebook": self = .phonebook(PhonebookFeature.State())
@@ -197,6 +201,7 @@ extension Route.State {
     case .roznama: "/roznama"
     case .muslim: "/muslim"
     case .prayer(let state): "/muslim/prayer/\(state.governorate.rawValue)"
+    case .ramadan(let state): "/muslim/ramadan/\(state.governorate.rawValue)"
     // The server's canonical link carries the slug; the id alone also resolves.
     case .place(let state): state.detail?.url ?? "/mishwar/\(state.id)"
     case .places(let state):

@@ -28,6 +28,7 @@ mishwar
 syrian-contributors
 atlas
 fakenews
+games
 games/2048
 games/solitare
 priorities

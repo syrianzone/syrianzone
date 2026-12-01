@@ -59,6 +59,7 @@ enum Route {
   case document(DocumentFeature)
   case board(BoardFeature)
   case syId(SyIdFeature)
+  case games(GamesFeature)
   case game2048(Game2048Feature)
   case solitaire(SolitaireFeature)
 }
@@ -97,6 +98,7 @@ extension Route.State {
     case .currency: "currency"
     case .board: "board"
     case .syId(let state): state.page == .identity ? "syid" : nil
+    case .games: "games"
     default: nil
     }
   }
@@ -222,7 +224,7 @@ extension Route.State {
     case .ramadan:
       // Its tables ship with the app.
       break
-    case .game2048, .solitaire:
+    case .games, .game2048, .solitaire:
       // Played on the device: nothing is requested. Solitaire's clock starts
       // again when its screen appears.
       break

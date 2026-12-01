@@ -71,7 +71,8 @@ struct AppSection: Equatable, Identifiable, Sendable {
     "justice": { .justice(JusticeFeature.State()) },
     "currency": { .currency(CurrencyFeature.State()) },
     "board": { .board(BoardFeature.State()) },
-    "syid": { .syId(SyIdFeature.State()) }
+    "syid": { .syId(SyIdFeature.State()) },
+    "games": { .games(GamesFeature.State()) }
   ]
 
   /// The fallback for sections the website has no icon for (or whose icon

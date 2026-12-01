@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Responses\Envelope;
 use App\Services\Places\PlaceDirectory;
+use App\Services\Places\PlaceRules;
 use App\Services\Places\PlacePresenter;
 use App\Services\Places\PlaceSaves;
 use Illuminate\Http\Request;
@@ -38,8 +39,10 @@ class PlaceEngagementController extends Controller
     return Envelope::make($result);
   }
 
-  public function mySaves(Request $request, PlacePresenter $presenter, PlaceDirectory $directory)
+  public function mySaves(Request $request, PlacePresenter $presenter, PlaceDirectory $directory, PlaceRules $rules)
   {
+    $request->validate($rules->savesPage());
+
     $places = $directory->savedBy($request->user()->id)
       ->through(fn ($p) => $presenter->publicListItem($p));
 

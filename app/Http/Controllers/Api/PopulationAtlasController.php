@@ -3,11 +3,13 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Responses\CachedJson;
 use App\Http\Responses\Envelope;
 use App\Models\Population\PopulationDemographic;
 use App\Services\Population\PopulationAtlas;
 use App\Support\Facts;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Inertia\Inertia;
 
@@ -18,21 +20,29 @@ class PopulationAtlasController extends Controller
     /**
      * The atlas's master data: demographic figures by source, and rainfall.
      */
-    public function getData(PopulationAtlas $atlas): JsonResponse
+    public function getData(Request $request, PopulationAtlas $atlas): JsonResponse
     {
         $data = $atlas->master();
 
-        return Envelope::make($data);
+        $response = Envelope::make($data);
+        // Published datasets that change with an import, the same for every
+        // caller: cached for an hour, and a 304 when nothing changed.
+        CachedJson::share($request, $response, 3600);
+
+        return $response;
     }
 
     /**
      * The environmental report: weather and climate readings per city.
      */
-    public function getEnvironmentalDetails(PopulationAtlas $atlas): JsonResponse
+    public function getEnvironmentalDetails(Request $request, PopulationAtlas $atlas): JsonResponse
     {
         $report = $atlas->environment();
 
-        return Envelope::make($report);
+        $response = Envelope::make($report);
+        CachedJson::share($request, $response, 3600);
+
+        return $response;
     }
 
     public function renderIndex()

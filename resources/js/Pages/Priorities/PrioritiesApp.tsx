@@ -39,6 +39,10 @@ import {
   INITIAL_TOPICS,
   COMPARISONS,
   DEPENDENCIES,
+  BUDGET_LIMIT,
+  MAX_SUBFILES_CHECKED,
+  COMPLEXITY,
+  complexityLevel,
   Topic,
   SubFile
 } from './data';
@@ -53,18 +57,9 @@ const TOPIC_ICONS: Record<string, React.ComponentType<any>> = {
   digital: Globe,
 };
 
-const getShortTopicName = (id: string, fallback: string) => {
-  if (id === 'economy') return 'الاقتصاد';
-  if (id === 'justice') return 'العدالة';
-  if (id === 'housing') return 'السكن';
-  if (id === 'security') return 'الأمن';
-  if (id === 'politics') return 'السياسة';
-  if (id === 'digital') return 'الرقمنة';
-  return fallback;
-};
+const getShortTopicName = (id: string, fallback: string) =>
+  INITIAL_TOPICS.find((topic) => topic.id === id)?.shortName ?? fallback;
 
-const BUDGET_LIMIT = 100;
-const MAX_SUBFILES_CHECKED = 5;
 
 export default function PrioritiesApp() {
   const [topics, setTopics] = useState<Topic[]>(INITIAL_TOPICS.map(t => ({ ...t })));
@@ -183,15 +178,15 @@ export default function PrioritiesApp() {
   const interdependencyInfo = useMemo(() => {
     if (selectedSubFiles.size === 0) {
       return {
-        complexity: 10,
-        label: 'بسيط جداً',
+        complexity: COMPLEXITY.base,
+        label: COMPLEXITY.empty.label,
         labelClass: 'text-muted-foreground',
-        explanation: 'كلما حددت أولويات نوعية، زاد مؤشر تشابك القرارات على الأرض والاعتماد التبادلي للمؤسسات.',
+        explanation: COMPLEXITY.empty.explanation,
         alerts: []
       };
     }
 
-    let complexity = 10 + (selectedSubFiles.size * 18);
+    let complexity = COMPLEXITY.base + (selectedSubFiles.size * COMPLEXITY.per_sub_file);
     const alerts: Array<{
       subId: string;
       subName: string;
@@ -217,7 +212,7 @@ export default function PrioritiesApp() {
 
       const dep = DEPENDENCIES[subId];
       if (dep) {
-        complexity += 15;
+        complexity += COMPLEXITY.per_dependency;
         const unsatisfied = dep.requires.filter(reqId => !selectedSubFiles.has(reqId));
         const unsatisfiedNames: string[] = [];
 
@@ -251,19 +246,14 @@ export default function PrioritiesApp() {
     });
 
     complexity = Math.min(complexity, 100);
-    let label = 'سهل ومبسط';
-    let labelClass = 'text-emerald-600 dark:text-emerald-400 font-extrabold';
-    let explanation = 'خطتك بسيطة ومركزة على ملفات محدودة ومستقلة، لكنها قد تهمل مواجهة بعض الجذور المعقدة للمشكلات السيادية.';
-
-    if (complexity >= 35 && complexity < 70) {
-      label = 'توازن ديناميكي متوسط';
-      labelClass = 'text-amber-600 dark:text-amber-400 font-extrabold';
-      explanation = 'خطتك ممتازة وتبين فهماً متطوراً لترابط الملفات. توجد بعض العقبات البيروقراطية أو الأمنية التي تتطلب توازناً إضافياً.';
-    } else if (complexity >= 70) {
-      label = 'شديد التعقيد والتشابك';
-      labelClass = 'text-rose-600 dark:text-rose-400 font-extrabold';
-      explanation = 'تخطيطك طموح جداً ويحاول حل قضايا سيادية وقانونية واقتصادية متزامنة. ستحتاج الإدارة القادمة لأقوى أجهزة الرقابة والرقمنة لتفادي انهيار المؤسسات.';
-    }
+    const level = complexityLevel(complexity);
+    const label = level.label;
+    const explanation = level.explanation;
+    const labelClass = complexity >= 70
+      ? 'text-rose-600 dark:text-rose-400 font-extrabold'
+      : complexity >= 35
+        ? 'text-amber-600 dark:text-amber-400 font-extrabold'
+        : 'text-emerald-600 dark:text-emerald-400 font-extrabold';
 
     return {
       complexity,
@@ -280,53 +270,17 @@ export default function PrioritiesApp() {
     const sorted = topics.toSorted((a, b) => b.points - a.points);
     const highest = sorted[0];
 
-    const details: Record<string, { emoji: string; tag: string; tagClass: string; title: string; desc: string }> = {
-      justice: {
-        emoji: '⚖️',
-        tag: 'تيار الحقوق والمظالم والتعافي',
-        tagClass: 'text-purple-700 bg-purple-50 dark:text-purple-300 dark:bg-purple-950/40 border-purple-200 dark:border-purple-800/40',
-        title: 'حامي دولة القانون والمصالحة المجتمعية',
-        desc: 'أنت تعتقد جازماً أن محاسبة مرتكبي الجرائم وكشف مصير المفقودين وجبر خواطر العائلات هي القاعدة الصلبة والوحيدة لبدء البناء والإعمار دون انتكاسات دموية قادمة.'
-      },
-      economy: {
-        emoji: '💼',
-        tag: 'التيار التنموي ومكافحة العوز',
-        tagClass: 'text-amber-700 bg-amber-50 dark:text-amber-300 dark:bg-amber-950/40 border-amber-200 dark:border-amber-800/40',
-        title: 'مُحرك عجلة الحياة والاقتصاد الحر',
-        desc: 'رؤيتك ترتكز على حقيقة أن الجوع والبطالة هما مهد الجريمة والفساد والانهيار. ترغب أولاً في توفير سبل العيش الكريم للشباب وتحفيز الاستثمار والشركات لإنعاش سوريا.'
-      },
-      housing: {
-        emoji: '🏗️',
-        tag: 'تيار البناء والإنقاذ الخدمي',
-        tagClass: 'text-rose-700 bg-rose-50 dark:text-rose-300 dark:bg-rose-950/40 border-rose-200 dark:border-rose-800/40',
-        title: 'باني مرافق سوريا المستقبل ومأوى المهجرين',
-        desc: 'لا عودة للمهجرين واللاجئين في رأيك بلا ترميم فوري، وتجريف للركام، وتنظيم للعشوائيات، وفض للنزاعات العقارية. البناء الخدمي والمنزلي هو المنطلق الحقيقي لبداية الدولة.'
-      },
-      security: {
-        emoji: '🛡️',
-        tag: 'تيار الأمن القومي والسيادة المستدامة',
-        tagClass: 'text-red-700 bg-red-50 dark:text-red-300 dark:bg-red-950/40 border-red-200 dark:border-red-800/40',
-        title: 'مهندس الأمن وسلطة وهيبة القانون',
-        desc: 'السلاح المنفلت والمخدرات وحقول الألغام هي في نظرك الخطر الأكبر على الوجود والسيادة السورية. تريد مكافحة فوضى التسلح لتمهيد الطريق للمدارس والمصانع والدبلوماسية لتتحرك.'
-      },
-      politics: {
-        emoji: '🏛️',
-        tag: 'تيار الإصلاح الديمقراطي والمواطنة',
-        tagClass: 'text-teal-700 bg-teal-50 dark:text-teal-300 dark:bg-teal-950/40 border-teal-200 dark:border-teal-800/40',
-        title: 'مخطط الحوكمة الرشيدة والمؤسسات والسيادة',
-        desc: 'أصل البلاء في سوريا بالنسبة لك هو البناء السياسي الاستبدادي. تركز بقوة على تشريع الأحزاب الشفافة وحسم ملف التجنيس الحساس ومنع التزوير في السجلات لبناء مجتمع حر ومتساوٍ.'
-      },
-      digital: {
-        emoji: '🌐',
-        tag: 'التيار التقني والتحول الرقمي',
-        tagClass: 'text-blue-700 bg-blue-50 dark:text-blue-300 dark:bg-blue-950/40 border-blue-200 dark:border-blue-800/40',
-        title: 'مهندس الأنظمة الذكية وسرعة الخدمة',
-        desc: 'البيروقراطية الورقية والفساد العقاري هما سبب ضياع الدولة في نظرك. تركز على رقمنة السجل المدني، وتأمين السيرفرات السيادية، والخدمات المصرفية الرقمية لتسريع عجلة التعافي الحديث.'
-      }
+    // The persona's words are data (resources/data/priorities.json); its colours are the page's.
+    const tagClasses: Record<string, string> = {
+      justice: 'text-purple-700 bg-purple-50 dark:text-purple-300 dark:bg-purple-950/40 border-purple-200 dark:border-purple-800/40',
+      economy: 'text-amber-700 bg-amber-50 dark:text-amber-300 dark:bg-amber-950/40 border-amber-200 dark:border-amber-800/40',
+      housing: 'text-rose-700 bg-rose-50 dark:text-rose-300 dark:bg-rose-950/40 border-rose-200 dark:border-rose-800/40',
+      security: 'text-red-700 bg-red-50 dark:text-red-300 dark:bg-red-950/40 border-red-200 dark:border-red-800/40',
+      politics: 'text-teal-700 bg-teal-50 dark:text-teal-300 dark:bg-teal-950/40 border-teal-200 dark:border-teal-800/40',
+      digital: 'text-blue-700 bg-blue-50 dark:text-blue-300 dark:bg-blue-950/40 border-blue-200 dark:border-blue-800/40',
     };
 
-    const result = details[highest.id] || details.economy;
-    return { ...result, id: highest.id };
+    return { ...highest.persona, tagClass: tagClasses[highest.id] ?? tagClasses.economy, id: highest.id };
   }, [totalAllocated, topics]);
 
   const activeThemeConfig = getThemeById(activeTheme) || getThemeById('dark') || THEME_REGISTRY[2];

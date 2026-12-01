@@ -35,3 +35,16 @@ test('can show contributor', function () {
         ->assertJsonPath('data.id', $contributor->id)
         ->assertJsonPath('data.contributions', []);
 });
+
+test('contributors are cached with an ETag and pages are validated', function () {
+    Contributor::factory()->count(3)->create();
+
+    $etag = $this->getJson('/api/v1/contributors')
+        ->assertOk()
+        ->assertHeader('ETag')
+        ->headers->get('ETag');
+    $this->getJson('/api/v1/contributors', ['If-None-Match' => $etag])->assertStatus(304);
+
+    $this->getJson('/api/v1/contributors?page=2')->assertOk()->assertJsonPath('meta.pagination.current_page', 2);
+    $this->getJson('/api/v1/contributors?page=0')->assertStatus(422);
+});

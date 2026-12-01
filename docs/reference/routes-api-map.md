@@ -165,6 +165,12 @@ Request and response shapes live in [api.md](api.md) and the generated [openapi.
 | GET | `/api/v1/house/members/{member_number}` | `api.v1.house.members.show` | HouseApiController@show | `throttle:public-api` |
 | GET | `/api/v1/house/members` | `api.v1.house.members.index` | HouseApiController@index | `throttle:public-api` |
 
+## API: /api/v1/justice
+
+| Method | Path | Name | Handler | Guards |
+|---|---|---|---|---|
+| GET | `/api/v1/justice` | `api.v1.justice.index` | CivicContentApiController@justice | `throttle:public-api` |
+
 ## API: /api/v1/metrics
 
 | Method | Path | Name | Handler | Guards |
@@ -237,6 +243,12 @@ Request and response shapes live in [api.md](api.md) and the generated [openapi.
 | Method | Path | Name | Handler | Guards |
 |---|---|---|---|---|
 | GET | `/api/v1/prayer-times` | `api.v1.prayer-times.show` | PrayerController@show | `throttle:60,1` |
+
+## API: /api/v1/priorities
+
+| Method | Path | Name | Handler | Guards |
+|---|---|---|---|---|
+| GET | `/api/v1/priorities` | `api.v1.priorities.index` | CivicContentApiController@priorities | `throttle:public-api` |
 
 ## API: /api/v1/promises
 

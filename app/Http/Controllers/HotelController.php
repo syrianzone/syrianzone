@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Responses\CachedJson;
 use App\Http\Responses\Envelope;
 use App\Services\Hotels\HotelDirectory;
 use App\Services\Hotels\HotelRules;
@@ -30,11 +31,18 @@ class HotelController extends Controller
     {
         $validated = $request->validate(HotelRules::filters());
 
-        return Envelope::paginated($directory->search($validated));
+        $response = Envelope::paginated($directory->search($validated));
+        // Hotels change only on the two-daily sync: the same for every caller.
+        CachedJson::share($request, $response);
+
+        return $response;
     }
 
-    public function show(int $id, HotelDirectory $directory)
+    public function show(Request $request, int $id, HotelDirectory $directory)
     {
-        return Envelope::make($directory->detail($directory->findOrFail($id)));
+        $response = Envelope::make($directory->detail($directory->findOrFail($id)));
+        CachedJson::share($request, $response);
+
+        return $response;
     }
 }

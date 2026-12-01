@@ -6863,6 +6863,494 @@
                 ]
             }
         },
+        "/v1/priorities": {
+            "get": {
+                "operationId": "v1.priorities.index",
+                "summary": "The reconstruction-priorities simulator: the files to spread `budget`\npoints over, their sub-files (at most `max_sub_files` chosen), the\nreference profiles a result is compared with, and the sub-files that\ndepend on others. Nothing is submitted: a result is shared as the page's\n`?state=` link",
+                "tags": [
+                    "CivicContentApi"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "budget": {
+                                                    "type": "integer"
+                                                },
+                                                "max_sub_files": {
+                                                    "type": "integer"
+                                                },
+                                                "topics": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "string"
+                                                            },
+                                                            "name": {
+                                                                "type": "string"
+                                                            },
+                                                            "short_name": {
+                                                                "type": "string"
+                                                            },
+                                                            "emoji": {
+                                                                "type": "string"
+                                                            },
+                                                            "desc": {
+                                                                "type": "string"
+                                                            },
+                                                            "sub_files": {
+                                                                "type": "array",
+                                                                "items": {
+                                                                    "type": "object",
+                                                                    "properties": {
+                                                                        "id": {
+                                                                            "type": "string"
+                                                                        },
+                                                                        "name": {
+                                                                            "type": "string"
+                                                                        },
+                                                                        "desc": {
+                                                                            "type": "string"
+                                                                        }
+                                                                    },
+                                                                    "required": [
+                                                                        "id",
+                                                                        "name",
+                                                                        "desc"
+                                                                    ]
+                                                                }
+                                                            },
+                                                            "persona": {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "emoji": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "tag": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "title": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "desc": {
+                                                                        "type": "string"
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "emoji",
+                                                                    "tag",
+                                                                    "title",
+                                                                    "desc"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "name",
+                                                            "short_name",
+                                                            "emoji",
+                                                            "desc",
+                                                            "sub_files",
+                                                            "persona"
+                                                        ]
+                                                    }
+                                                },
+                                                "comparisons": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "string"
+                                                            },
+                                                            "title": {
+                                                                "type": "string"
+                                                            },
+                                                            "points": {
+                                                                "type": "object",
+                                                                "additionalProperties": {
+                                                                    "type": "integer"
+                                                                }
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "title",
+                                                            "points"
+                                                        ]
+                                                    }
+                                                },
+                                                "dependencies": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "sub_file": {
+                                                                "type": "string"
+                                                            },
+                                                            "requires": {
+                                                                "type": "array",
+                                                                "items": {
+                                                                    "type": "string"
+                                                                }
+                                                            },
+                                                            "warning": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "sub_file",
+                                                            "requires",
+                                                            "warning"
+                                                        ]
+                                                    }
+                                                },
+                                                "complexity": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "base": {
+                                                            "type": "integer"
+                                                        },
+                                                        "per_sub_file": {
+                                                            "type": "integer"
+                                                        },
+                                                        "per_dependency": {
+                                                            "type": "integer"
+                                                        },
+                                                        "levels": {
+                                                            "type": "array",
+                                                            "items": {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "min": {
+                                                                        "type": "integer"
+                                                                    },
+                                                                    "label": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "explanation": {
+                                                                        "type": "string"
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "min",
+                                                                    "label",
+                                                                    "explanation"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "empty": {
+                                                            "type": "object",
+                                                            "properties": {
+                                                                "label": {
+                                                                    "type": "string"
+                                                                },
+                                                                "explanation": {
+                                                                    "type": "string"
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "label",
+                                                                "explanation"
+                                                            ]
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "base",
+                                                        "per_sub_file",
+                                                        "per_dependency",
+                                                        "levels",
+                                                        "empty"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "budget",
+                                                "max_sub_files",
+                                                "topics",
+                                                "comparisons",
+                                                "dependencies",
+                                                "complexity"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        },
+                                        "code": {
+                                            "type": "string",
+                                            "description": "The kind of error, by status. Switch on this, not on `message`.",
+                                            "enum": [
+                                                "too_many_requests"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "message",
+                                        "code"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/justice": {
+            "get": {
+                "operationId": "v1.justice.index",
+                "summary": "Transitional justice: the detainees the Ministry of Interior announced,\ncounted by rank, the named individuals, and the former regime's chain of\ncommand with each member marked when they are on that list",
+                "tags": [
+                    "CivicContentApi"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "meta": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "source": {
+                                                            "type": "string"
+                                                        },
+                                                        "source_handle": {
+                                                            "type": "string"
+                                                        },
+                                                        "source_url": {
+                                                            "type": "string"
+                                                        },
+                                                        "as_of": {
+                                                            "type": "string"
+                                                        },
+                                                        "total_detainees": {
+                                                            "type": "integer"
+                                                        },
+                                                        "ranked_total": {
+                                                            "type": "integer"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "source",
+                                                        "source_handle",
+                                                        "source_url",
+                                                        "as_of",
+                                                        "total_detainees",
+                                                        "ranked_total"
+                                                    ]
+                                                },
+                                                "ranks": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "name_ar": {
+                                                                "type": "string"
+                                                            },
+                                                            "count": {
+                                                                "type": "integer"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "name_ar",
+                                                            "count"
+                                                        ]
+                                                    }
+                                                },
+                                                "individuals": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "name": {
+                                                                "type": "string"
+                                                            },
+                                                            "role": {
+                                                                "type": "string"
+                                                            },
+                                                            "photo_url": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "name",
+                                                            "role",
+                                                            "photo_url"
+                                                        ]
+                                                    }
+                                                },
+                                                "hierarchy": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "source": {
+                                                            "type": "string"
+                                                        },
+                                                        "source_url": {
+                                                            "type": "string"
+                                                        },
+                                                        "root": {
+                                                            "type": "object",
+                                                            "properties": {
+                                                                "name": {
+                                                                    "type": "string"
+                                                                },
+                                                                "role": {
+                                                                    "type": [
+                                                                        "string",
+                                                                        "null"
+                                                                    ]
+                                                                },
+                                                                "photo_url": {
+                                                                    "type": [
+                                                                        "string",
+                                                                        "null"
+                                                                    ]
+                                                                },
+                                                                "detained": {
+                                                                    "type": "boolean"
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "name",
+                                                                "role",
+                                                                "photo_url",
+                                                                "detained"
+                                                            ]
+                                                        },
+                                                        "groups": {
+                                                            "type": "array",
+                                                            "items": {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "title": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "members": {
+                                                                        "type": "array",
+                                                                        "items": {
+                                                                            "type": "object",
+                                                                            "properties": {
+                                                                                "name": {
+                                                                                    "type": "string"
+                                                                                },
+                                                                                "role": {
+                                                                                    "type": [
+                                                                                        "string",
+                                                                                        "null"
+                                                                                    ]
+                                                                                },
+                                                                                "photo_url": {
+                                                                                    "type": [
+                                                                                        "string",
+                                                                                        "null"
+                                                                                    ]
+                                                                                },
+                                                                                "detained": {
+                                                                                    "type": "boolean"
+                                                                                }
+                                                                            },
+                                                                            "required": [
+                                                                                "name",
+                                                                                "role",
+                                                                                "photo_url",
+                                                                                "detained"
+                                                                            ]
+                                                                        }
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "title",
+                                                                    "members"
+                                                                ]
+                                                            }
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "source",
+                                                        "source_url",
+                                                        "root",
+                                                        "groups"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "meta",
+                                                "ranks",
+                                                "individuals",
+                                                "hierarchy"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        },
+                                        "code": {
+                                            "type": "string",
+                                            "description": "The kind of error, by status. Switch on this, not on `message`.",
+                                            "enum": [
+                                                "too_many_requests"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "message",
+                                        "code"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/v1/admin/compass/figures": {
             "get": {
                 "operationId": "v1.admin.compass.figures.index",
@@ -10192,6 +10680,16 @@
                 "tags": [
                     "Contributor"
                 ],
+                "parameters": [
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
+                    }
+                ],
                 "responses": {
                     "200": {
                         "description": "",
@@ -10316,6 +10814,9 @@
                                 }
                             }
                         }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
                     }
                 }
             }
@@ -40604,6 +41105,30 @@
                         }
                     },
                     {
+                        "name": "governorate",
+                        "in": "query",
+                        "description": "A governorate id (`damascus`, `rural-damascus`, \u2026), as the hubs use.",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "damascus",
+                                "aleppo",
+                                "homs",
+                                "hama",
+                                "latakia",
+                                "tartus",
+                                "deir-ez-zor",
+                                "idlib",
+                                "daraa",
+                                "quneitra",
+                                "sweida",
+                                "rural-damascus",
+                                "hasakah",
+                                "raqqa"
+                            ]
+                        }
+                    },
+                    {
                         "name": "page",
                         "in": "query",
                         "schema": {
@@ -44032,6 +44557,14 @@
                             "type": "integer",
                             "minimum": 1
                         }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
                     }
                 ],
                 "responses": {
@@ -45322,6 +45855,16 @@
                 "tags": [
                     "PlaceEngagement"
                 ],
+                "parameters": [
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
+                    }
+                ],
                 "responses": {
                     "200": {
                         "description": "",
@@ -45445,6 +45988,9 @@
                                 }
                             }
                         }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
                     },
                     "401": {
                         "$ref": "#/components/responses/AuthenticationException"

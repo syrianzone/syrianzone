@@ -57,14 +57,27 @@ Logic with rules of its own (a link table, a rules engine, a parser) gets a test
 `.github/workflows/ios.yml` runs on every PR that touches `mobile/ios` or the API spec:
 
 - **lint** (Linux): SwiftFormat and SwiftLint, the versions pinned in the workflow.
-- **build** (macOS, Xcode 27): `scripts/generate.sh --check`, a Debug simulator build that fails on a warning in the app's own sources, the unit tests, then `scripts/screenshots.sh`.
+- **iPhone 18 Pro** and **iPhone Duo** (macOS, Xcode 27), one job per phone: `scripts/generate.sh --check`, a Debug simulator build that fails on a warning in the app's own sources, the unit tests, then `scripts/screenshots.sh` on that phone.
 
-`scripts/screenshots.sh` opens every link in `scripts/screenshot-links.txt` on a new iPhone 18 Pro and a new iPhone Duo simulator and saves a PNG per screen. It fails when the app dies on a link, so it is also a smoke test. The PNGs are the run's `ios-screenshots` artifact. A new screen adds its link to `scripts/screenshot-links.txt`.
+`scripts/screenshots.sh` opens every link in `scripts/screenshot-links.txt` on an iPhone 18 Pro and an iPhone Duo simulator and saves a PNG per screen. It fails when the app dies on a link, or when a link shows the same picture as the screen before it, so it is also a smoke test. In CI the PNGs are the artifacts `ios-screenshots-iphone-18-pro` and `ios-screenshots-iphone-duo`. The iPhone Duo has two displays, so each of its screens has two PNGs.
 
-To run it on a Mac after a simulator build:
+The script starts the app once per link with the launch argument `-link syrianzone://<link>`, which only a Debug build reads (`AppView`). `xcrun simctl openurl` would stop at the system's "Open in the app?" question. A new screen adds its link to `scripts/screenshot-links.txt`.
+
+The simulators are named `ci iPhone 18 Pro` and `ci iPhone Duo`. `scripts/simulator.sh` creates each one the first time and reuses it after that, because a first boot takes minutes.
+
+To run the job on a branch that has no PR, and open only some screens:
+
+```bash
+gh workflow run ios.yml --ref my-branch -f links='crossings promises/9'
+```
+
+An empty `links` opens every screen. `links=none` skips the screenshots.
+
+To run the screenshots on a Mac after a simulator build:
 
 ```bash
 scripts/screenshots.sh path/to/SyrianZone.app screenshots 'iPhone 18 Pro' 'iPhone Duo'
+LINKS='crossings promises/9' scripts/screenshots.sh path/to/SyrianZone.app screenshots 'iPhone 18 Pro'
 ```
 
 ## Layout
@@ -100,6 +113,8 @@ The sections use the website's own icons. `scripts/generate.sh` copies `public/a
 ## API models are generated
 
 Request and response types come from the backend's spec, `docs/reference/openapi.json`, via Apple's [swift-openapi-generator](https://github.com/apple/swift-openapi-generator). Only the operations listed in `openapi-generator-config.yaml` are generated. `Core/APIClient.swift` gives the generated payloads short names (`Crossing`, `PromiseDetail`, …) and exposes one closure per endpoint as a TCA dependency.
+
+The generator reads a patched copy of the spec. `scripts/openapi-patch.jq` holds each patch and the reason for it: places where the generator, or the spec itself, cannot say what the server does. Remove a patch when the backend's spec says the same thing.
 
 `scripts/generate.sh --check` fails when `SyrianZone/Generated` no longer matches the spec.
 

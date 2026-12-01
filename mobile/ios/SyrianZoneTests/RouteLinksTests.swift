@@ -2,9 +2,9 @@
 import Foundation
 import Testing
 
-/// Golden table of the website paths the app opens natively. When a path
-/// stops resolving, its links fall back to the web sheet and nothing else
-/// fails, so this is the only place that notices.
+/// Golden table of the website paths the app opens natively, and the screen
+/// each one opens. When a path stops resolving, its links fall back to the
+/// web sheet and nothing else fails, so this is the only place that notices.
 struct RouteLinksTests {
   static let paths = [
     "promises",
@@ -52,10 +52,59 @@ struct RouteLinksTests {
     "house"
   ]
 
-  @Test(arguments: paths)
-  func appLinkOpensANativeScreen(path: String) throws {
-    let url = try #require(URL(string: "syrianzone://\(path)"))
-    #expect(Route.State(url: url) != nil)
+  /// Which screen each path opens. A new path adds a row here too.
+  @Test
+  func eachPathOpensItsScreen() throws {
+    let expected: [(String, Route.State)] = [
+      ("promises", .promises(PromisesFeature.State())),
+      ("promises/9", .promise(PromiseDetailFeature.State(number: 9))),
+      ("phonebook", .phonebook(PhonebookFeature.State())),
+      ("crossings", .crossings(CrossingsFeature.State())),
+      ("govapps", .govApps(GovAppsFeature.State())),
+      ("govapps/sham-cash", .govApp(GovAppDetailFeature.State(id: "sham-cash"))),
+      ("ministries", .ministries(MinistriesFeature.State())),
+      ("ministries/health", .ministry(MinistryDetailFeature.State(slug: "health"))),
+      ("governorates", .governorates(GovernoratesFeature.State())),
+      ("governorates/damascus", .governorate(GovernorateDetailFeature.State(id: "damascus"))),
+      ("wild", .wildlife(WildlifeFeature.State())),
+      ("wild/syrian-brown-bear", .species(SpeciesDetailFeature.State(slug: "syrian-brown-bear"))),
+      ("abroad", .abroad(AbroadFeature.State())),
+      ("abroad/germany", .abroadCountry(AbroadCountryFeature.State(slug: "germany"))),
+      ("sites", .sites(SitesFeature.State())),
+      ("sites/syrian-zone", .site(SiteDetailFeature.State(slug: "syrian-zone"))),
+      ("transit", .transit(TransitFeature.State())),
+      ("transit/city/damascus", .transitCity(TransitCityFeature.State(cityID: "damascus", nameAr: ""))),
+      ("tierlist", .tierList(TierListFeature.State())),
+      ("tierlist/leaderboard", .tierLeaderboard(LeaderboardFeature.State())),
+      ("polls/best-ministers", .tierList(TierListFeature.State())),
+      ("polls/best-ministers/leaderboard", .tierLeaderboard(LeaderboardFeature.State())),
+      ("compass", .compass(CompassFeature.State())),
+      ("compass/s/abc123", .compass(CompassFeature.State(sharedID: "abc123"))),
+      ("govtcvs", .cvs(CVsFeature.State())),
+      ("govtcvs/movements", .cvMovements(CVMovementsFeature.State())),
+      ("govtcvs/some-official", .cv(CVDetailFeature.State(slug: "some-official"))),
+      ("syofficial", .syOfficial(SyOfficialFeature.State())),
+      ("syofficial?q=%D9%88%D8%B2%D8%A7%D8%B1%D8%A9", .syOfficial(SyOfficialFeature.State(query: "وزارة"))),
+      ("roznama", .roznama(RoznamaFeature.State())),
+      ("mishwar", .places(PlacesFeature.State())),
+      ("mishwar/12-some-place", .place(PlaceDetailFeature.State(id: 12))),
+      ("mishwar/damascus", .places(PlacesFeature.State(governorate: .damascus))),
+      ("mishwar/damascus/food", .places(PlacesFeature.State(category: .food, governorate: .damascus))),
+      ("syrian-contributors", .contributors(ContributorsFeature.State())),
+      ("atlas", .atlas(AtlasFeature.State())),
+      ("population", .atlas(AtlasFeature.State())),
+      ("fakenews", .fakeNews(FakeNewsFeature.State())),
+      ("games/fakenews", .fakeNews(FakeNewsFeature.State())),
+      ("priorities", .priorities(PrioritiesFeature.State())),
+      ("justice", .justice(JusticeFeature.State())),
+      ("currency", .currency(CurrencyFeature.State())),
+      ("house", .house(HouseFeature.State()))
+    ]
+    #expect(expected.map(\.0).sorted() == Self.paths.sorted())
+    for (path, state) in expected {
+      let url = try #require(URL(string: "syrianzone://\(path)"))
+      #expect(Route.State(url: url) == state, "\(path)")
+    }
   }
 
   @Test(arguments: paths)

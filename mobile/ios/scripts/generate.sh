@@ -35,18 +35,15 @@ if ! command -v bun >/dev/null; then
 fi
 
 echo "→ Generating API types from docs/reference/openapi.json"
-# The generator rejects `null` inside an integer enum (a nullable query
-# parameter such as prayer-times `method`), so it reads a copy without it; the
-# parameter stays optional, which is how the app leaves it out.
+# The generator reads a patched copy of the spec. scripts/openapi-patch.jq
+# holds each patch and the reason for it.
 spec=$(mktemp -t openapi).json
 trap 'rm -f "$spec"' EXIT
 if ! command -v jq >/dev/null; then
   echo "error: jq not found. Install it with: brew install jq" >&2
   exit 1
 fi
-jq 'walk(if type == "object" and (.enum | type) == "array"
-      and ((.type == "integer") or ((.type | type) == "array" and (.type | index("integer"))))
-    then .enum |= map(select(. != null)) else . end)' ../../docs/reference/openapi.json >"$spec"
+jq -f scripts/openapi-patch.jq ../../docs/reference/openapi.json >"$spec"
 # The generator logs its whole configuration; only show it when something fails.
 if ! log=$(swift run --quiet --package-path Tools swift-openapi-generator generate \
   --config openapi-generator-config.yaml \

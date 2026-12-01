@@ -1,16 +1,22 @@
 name: ios
 
-# The native iOS app (mobile/ios). Lint runs on Linux. The build and the unit
-# tests run on macOS, which then opens every screen on an iPhone 18 Pro and an
-# iPhone Duo. The run fails if a screen kills the app. The screenshots are an
-# artifact a PR can show.
+# The native iOS app (mobile/ios). Lint runs on Linux. On macOS, one job per
+# phone builds the app, runs the unit tests and opens every screen on that
+# phone. A job fails if a screen kills the app. The screenshots are artifacts
+# a PR can show.
 on:
   pull_request:
     paths:
       - 'mobile/ios/**'
       - 'docs/reference/openapi.json'
       - '.github/workflows/ios.yml'
+  # a branch without a PR: gh workflow run ios.yml --ref <branch> -f links='crossings promises/9'
   workflow_dispatch:
+    inputs:
+      links:
+        description: App links to open, space separated. Empty opens every link in screenshot-links.txt. "none" skips the screenshots.
+        required: false
+        default: ''
 
 permissions:
   contents: read
@@ -35,9 +41,22 @@ jobs:
           docker run --rm --entrypoint swiftlint -v "$PWD":/w:ro -w /w/mobile/ios
           ghcr.io/realm/swiftlint:0.65.1 lint --no-cache --quiet --strict --config .swiftlint.yml
 
+  # One job per phone: a new simulator takes about 8 minutes to boot, and two
+  # on one runner leave no memory for the build.
   build:
+    name: ${{ matrix.device }}
     runs-on: xcode-27
-    timeout-minutes: 90
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - device: iPhone 18 Pro
+            artifact: ios-screenshots-iphone-18-pro
+          - device: iPhone Duo
+            artifact: ios-screenshots-iphone-duo
+    env:
+      DEVICE: ${{ matrix.device }}
     defaults:
       run:
         shell: bash
@@ -61,32 +80,40 @@ jobs:
       - name: generate the Xcode project
         run: xcodegen generate --quiet
 
-      # one xcodebuild: it builds the app the next step opens, and runs the tests
+      # one xcodebuild: it builds the app the next step opens, boots the phone
+      # and runs the tests
       - name: build and run the unit tests
         run: |
-          udid=$(scripts/simulator.sh 'iPhone 18 Pro')
-          trap 'xcrun simctl delete "$udid"' EXIT
+          status=0
           xcodebuild -quiet -project SyrianZone.xcodeproj -scheme SyrianZone \
-            -destination "id=$udid" -derivedDataPath build -resultBundlePath build/tests.xcresult \
+            -destination "id=$(scripts/simulator.sh "$DEVICE")" \
+            -derivedDataPath build -resultBundlePath build/tests.xcresult \
             -skipMacroValidation -skipPackagePluginValidation \
-            CODE_SIGNING_ALLOWED=NO test 2>&1 | tee build.log
+            CODE_SIGNING_ALLOWED=NO test 2>&1 | tee build.log || status=$?
+          # no result bundle exists when the build itself failed
           xcrun xcresulttool get test-results summary --path build/tests.xcresult --compact \
-            | jq '{result, totalTestCount, passedTests, failedTests, skippedTests}'
+            | jq '{result, totalTestCount, passedTests, failedTests, skippedTests, testFailures}' || true
+          [ "$status" -eq 0 ] || exit "$status"
           # the app's own sources build clean; packages may warn
           if grep -E '/mobile/ios/SyrianZone(Tests)?/.*: warning:' build.log; then
-            echo 'error: the app sources must build without warnings' >&2
+            echo 'The app sources must build without warnings.' >&2
             exit 1
           fi
 
-      - name: open every screen on both phones
+      - name: open every screen
+        if: ${{ inputs.links != 'none' }}
+        # a simulator that never boots must not hold the runner
+        timeout-minutes: 20
+        env:
+          LINKS: ${{ inputs.links }}
         run: >-
           scripts/screenshots.sh build/Build/Products/Debug-iphonesimulator/SyrianZone.app
-          screenshots 'iPhone 18 Pro' 'iPhone Duo'
+          screenshots "$DEVICE"
 
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         if: ${{ !cancelled() }}
         with:
-          name: ios-screenshots
+          name: ${{ matrix.artifact }}
           path: mobile/ios/screenshots
           if-no-files-found: ignore
           retention-days: 14

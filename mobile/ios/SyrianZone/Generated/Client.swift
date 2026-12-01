@@ -6291,7 +6291,7 @@ internal struct Client: APIProtocol {
                             "name"
                         ],
                         requiredAtLeastOncePartNames: [
-                            "photos"
+                            "photos[]"
                         ],
                         atMostOncePartNames: [],
                         zeroOrMoreTimesPartNames: [],
@@ -6376,7 +6376,7 @@ internal struct Client: APIProtocol {
                                     contentType: "application/octet-stream"
                                 )
                                 return .init(
-                                    name: "photos",
+                                    name: "photos[]",
                                     filename: wrapped.filename,
                                     headerFields: headerFields,
                                     body: body
@@ -10520,7 +10520,7 @@ internal struct Client: APIProtocol {
                         cacheControl: try converter.getOptionalHeaderFieldAsURI(
                             in: response.headerFields,
                             name: "Cache-Control",
-                            as: Operations.V1_promises_options.Output.Ok.Headers.CacheControlPayload.self
+                            as: Swift.String.self
                         ),
                         eTag: try converter.getOptionalHeaderFieldAsURI(
                             in: response.headerFields,
@@ -10557,7 +10557,7 @@ internal struct Client: APIProtocol {
                         cacheControl: try converter.getOptionalHeaderFieldAsURI(
                             in: response.headerFields,
                             name: "Cache-Control",
-                            as: Operations.V1_promises_options.Output.NotModified.Headers.CacheControlPayload.self
+                            as: Swift.String.self
                         ),
                         eTag: try converter.getOptionalHeaderFieldAsURI(
                             in: response.headerFields,

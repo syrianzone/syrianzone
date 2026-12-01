@@ -5,6 +5,9 @@ generate:
   - client
 accessModifier: internal
 namingStrategy: idiomatic
+# scripts/openapi-patch.jq renames this multipart part for PHP. Keep its Swift name.
+nameOverrides:
+  'photos[]': photos
 filter:
   operations:
     - v1.promises.index

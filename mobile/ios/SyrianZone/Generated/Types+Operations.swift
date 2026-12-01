@@ -5183,7 +5183,25 @@ internal enum Operations {
                                 /// - Remark: Generated from `#/paths/v1/board/PUT/requestBody/json/document/DashboardsPayload/WidgetsPayload/h`.
                                 internal var h: Swift.Int
                                 /// - Remark: Generated from `#/paths/v1/board/PUT/requestBody/json/document/DashboardsPayload/WidgetsPayload/c`.
-                                internal var c: [Swift.String]
+                                internal struct CPayload: Codable, Hashable, Sendable {
+                                    /// A container of undocumented properties.
+                                    internal var additionalProperties: [String: OpenAPIRuntime.OpenAPIValueContainer]
+                                    /// Creates a new `CPayload`.
+                                    ///
+                                    /// - Parameters:
+                                    ///   - additionalProperties: A container of undocumented properties.
+                                    internal init(additionalProperties: [String: OpenAPIRuntime.OpenAPIValueContainer] = .init()) {
+                                        self.additionalProperties = additionalProperties
+                                    }
+                                    internal init(from decoder: any Swift.Decoder) throws {
+                                        additionalProperties = try decoder.decodeAdditionalProperties(knownKeys: [])
+                                    }
+                                    internal func encode(to encoder: any Swift.Encoder) throws {
+                                        try encoder.encodeAdditionalProperties(additionalProperties)
+                                    }
+                                }
+                                /// - Remark: Generated from `#/paths/v1/board/PUT/requestBody/json/document/DashboardsPayload/WidgetsPayload/c`.
+                                internal var c: Operations.V1_board_update.Input.Body.JsonPayload.DocumentPayload.DashboardsPayloadPayload.WidgetsPayloadPayload.CPayload
                                 /// Creates a new `WidgetsPayloadPayload`.
                                 ///
                                 /// - Parameters:
@@ -5197,7 +5215,7 @@ internal enum Operations {
                                     d: Swift.String,
                                     w: Swift.Int,
                                     h: Swift.Int,
-                                    c: [Swift.String]
+                                    c: Operations.V1_board_update.Input.Body.JsonPayload.DocumentPayload.DashboardsPayloadPayload.WidgetsPayloadPayload.CPayload
                                 ) {
                                     self.i = i
                                     self.d = d
@@ -14045,7 +14063,25 @@ internal enum Operations {
                     /// - Remark: Generated from `#/paths/v1/suggestions/{module}/POST/requestBody/json/source_url`.
                     internal var sourceUrl: Swift.String?
                     /// - Remark: Generated from `#/paths/v1/suggestions/{module}/POST/requestBody/json/payload`.
-                    internal var payload: [Swift.String]?
+                    internal struct PayloadPayload: Codable, Hashable, Sendable {
+                        /// A container of undocumented properties.
+                        internal var additionalProperties: [String: OpenAPIRuntime.OpenAPIValueContainer]
+                        /// Creates a new `PayloadPayload`.
+                        ///
+                        /// - Parameters:
+                        ///   - additionalProperties: A container of undocumented properties.
+                        internal init(additionalProperties: [String: OpenAPIRuntime.OpenAPIValueContainer] = .init()) {
+                            self.additionalProperties = additionalProperties
+                        }
+                        internal init(from decoder: any Swift.Decoder) throws {
+                            additionalProperties = try decoder.decodeAdditionalProperties(knownKeys: [])
+                        }
+                        internal func encode(to encoder: any Swift.Encoder) throws {
+                            try encoder.encodeAdditionalProperties(additionalProperties)
+                        }
+                    }
+                    /// - Remark: Generated from `#/paths/v1/suggestions/{module}/POST/requestBody/json/payload`.
+                    internal var payload: Operations.V1_suggestions_store.Input.Body.JsonPayload.PayloadPayload?
                     /// Creates a new `JsonPayload`.
                     ///
                     /// - Parameters:
@@ -14061,7 +14097,7 @@ internal enum Operations {
                         title: Swift.String? = nil,
                         details: Swift.String,
                         sourceUrl: Swift.String? = nil,
-                        payload: [Swift.String]? = nil
+                        payload: Operations.V1_suggestions_store.Input.Body.JsonPayload.PayloadPayload? = nil
                     ) {
                         self.kind = kind
                         self.targetId = targetId
@@ -32133,10 +32169,10 @@ internal enum Operations {
                         }
                     }
                     case lng(OpenAPIRuntime.MultipartPart<Operations.V1_places_store.Input.Body.MultipartFormPayload.LngPayload>)
-                    /// - Remark: Generated from `#/paths/v1/places/POST/requestBody/multipartForm/photos`.
-                    internal struct PhotosPayload: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/places/POST/requestBody/multipartForm/photos[]`.
+                    internal struct photosPayload: Sendable, Hashable {
                         internal var body: OpenAPIRuntime.HTTPBody
-                        /// Creates a new `PhotosPayload`.
+                        /// Creates a new `photosPayload`.
                         ///
                         /// - Parameters:
                         ///   - body:
@@ -32144,7 +32180,7 @@ internal enum Operations {
                             self.body = body
                         }
                     }
-                    case photos(OpenAPIRuntime.MultipartPart<Operations.V1_places_store.Input.Body.MultipartFormPayload.PhotosPayload>)
+                    case photos(OpenAPIRuntime.MultipartPart<Operations.V1_places_store.Input.Body.MultipartFormPayload.photosPayload>)
                     case undocumented(OpenAPIRuntime.MultipartRawPart)
                 }
                 /// - Remark: Generated from `#/paths/v1/places/POST/requestBody/content/multipart\/form-data`.
@@ -45995,11 +46031,7 @@ internal enum Operations {
                 /// - Remark: Generated from `#/paths/v1/promises/options/GET/responses/200/headers`.
                 internal struct Headers: Sendable, Hashable {
                     /// - Remark: Generated from `#/paths/v1/promises/options/GET/responses/200/headers/Cache-Control`.
-                    internal enum CacheControlPayload: String, Codable, Hashable, Sendable, CaseIterable {
-                        case public_comma_MaxAge_equals_300 = "public, max-age=300"
-                    }
-                    /// - Remark: Generated from `#/paths/v1/promises/options/GET/responses/200/headers/Cache-Control`.
-                    internal var cacheControl: Operations.V1_promises_options.Output.Ok.Headers.CacheControlPayload?
+                    internal var cacheControl: Swift.String?
                     /// - Remark: Generated from `#/paths/v1/promises/options/GET/responses/200/headers/ETag`.
                     internal var eTag: Swift.String?
                     /// Creates a new `Headers`.
@@ -46008,7 +46040,7 @@ internal enum Operations {
                     ///   - cacheControl:
                     ///   - eTag:
                     internal init(
-                        cacheControl: Operations.V1_promises_options.Output.Ok.Headers.CacheControlPayload? = nil,
+                        cacheControl: Swift.String? = nil,
                         eTag: Swift.String? = nil
                     ) {
                         self.cacheControl = cacheControl
@@ -46305,11 +46337,7 @@ internal enum Operations {
                 /// - Remark: Generated from `#/paths/v1/promises/options/GET/responses/304/headers`.
                 internal struct Headers: Sendable, Hashable {
                     /// - Remark: Generated from `#/paths/v1/promises/options/GET/responses/304/headers/Cache-Control`.
-                    internal enum CacheControlPayload: String, Codable, Hashable, Sendable, CaseIterable {
-                        case public_comma_MaxAge_equals_300 = "public, max-age=300"
-                    }
-                    /// - Remark: Generated from `#/paths/v1/promises/options/GET/responses/304/headers/Cache-Control`.
-                    internal var cacheControl: Operations.V1_promises_options.Output.NotModified.Headers.CacheControlPayload?
+                    internal var cacheControl: Swift.String?
                     /// - Remark: Generated from `#/paths/v1/promises/options/GET/responses/304/headers/ETag`.
                     internal var eTag: Swift.String?
                     /// Creates a new `Headers`.
@@ -46318,7 +46346,7 @@ internal enum Operations {
                     ///   - cacheControl:
                     ///   - eTag:
                     internal init(
-                        cacheControl: Operations.V1_promises_options.Output.NotModified.Headers.CacheControlPayload? = nil,
+                        cacheControl: Swift.String? = nil,
                         eTag: Swift.String? = nil
                     ) {
                         self.cacheControl = cacheControl
@@ -52646,7 +52674,25 @@ internal enum Operations {
                             /// - Remark: Generated from `#/paths/v1/transit/studio/routes/POST/requestBody/json/geojson/FeaturesPayload/geometry`.
                             internal var geometry: Operations.V1_transit_studio_routes_store.Input.Body.JsonPayload.GeojsonPayload.FeaturesPayloadPayload.GeometryPayload
                             /// - Remark: Generated from `#/paths/v1/transit/studio/routes/POST/requestBody/json/geojson/FeaturesPayload/properties`.
-                            internal var properties: [Swift.String]?
+                            internal struct PropertiesPayload: Codable, Hashable, Sendable {
+                                /// A container of undocumented properties.
+                                internal var additionalProperties: [String: OpenAPIRuntime.OpenAPIValueContainer]
+                                /// Creates a new `PropertiesPayload`.
+                                ///
+                                /// - Parameters:
+                                ///   - additionalProperties: A container of undocumented properties.
+                                internal init(additionalProperties: [String: OpenAPIRuntime.OpenAPIValueContainer] = .init()) {
+                                    self.additionalProperties = additionalProperties
+                                }
+                                internal init(from decoder: any Swift.Decoder) throws {
+                                    additionalProperties = try decoder.decodeAdditionalProperties(knownKeys: [])
+                                }
+                                internal func encode(to encoder: any Swift.Encoder) throws {
+                                    try encoder.encodeAdditionalProperties(additionalProperties)
+                                }
+                            }
+                            /// - Remark: Generated from `#/paths/v1/transit/studio/routes/POST/requestBody/json/geojson/FeaturesPayload/properties`.
+                            internal var properties: Operations.V1_transit_studio_routes_store.Input.Body.JsonPayload.GeojsonPayload.FeaturesPayloadPayload.PropertiesPayload?
                             /// Creates a new `FeaturesPayloadPayload`.
                             ///
                             /// - Parameters:
@@ -52654,7 +52700,7 @@ internal enum Operations {
                             ///   - properties:
                             internal init(
                                 geometry: Operations.V1_transit_studio_routes_store.Input.Body.JsonPayload.GeojsonPayload.FeaturesPayloadPayload.GeometryPayload,
-                                properties: [Swift.String]? = nil
+                                properties: Operations.V1_transit_studio_routes_store.Input.Body.JsonPayload.GeojsonPayload.FeaturesPayloadPayload.PropertiesPayload? = nil
                             ) {
                                 self.geometry = geometry
                                 self.properties = properties
@@ -52745,8 +52791,18 @@ internal enum Operations {
                 internal enum Body: Sendable, Hashable {
                     /// - Remark: Generated from `#/paths/v1/transit/studio/routes/POST/responses/201/content/json`.
                     internal struct JsonPayload: Codable, Hashable, Sendable {
+                        /// - Remark: Generated from `#/paths/v1/transit/studio/routes/POST/responses/201/content/json/data`.
+                        internal var data: Components.Schemas.RouteDraft?
                         /// Creates a new `JsonPayload`.
-                        internal init() {}
+                        ///
+                        /// - Parameters:
+                        ///   - data:
+                        internal init(data: Components.Schemas.RouteDraft? = nil) {
+                            self.data = data
+                        }
+                        internal enum CodingKeys: String, CodingKey {
+                            case data
+                        }
                     }
                     /// - Remark: Generated from `#/paths/v1/transit/studio/routes/POST/responses/201/content/application\/json`.
                     case json(Operations.V1_transit_studio_routes_store.Output.Created.Body.JsonPayload)
@@ -53459,7 +53515,25 @@ internal enum Operations {
                             /// - Remark: Generated from `#/paths/v1/transit/studio/routes/{id}/PUT/requestBody/json/geojson/FeaturesPayload/geometry`.
                             internal var geometry: Operations.V1_transit_studio_routes_update.Input.Body.JsonPayload.GeojsonPayload.FeaturesPayloadPayload.GeometryPayload?
                             /// - Remark: Generated from `#/paths/v1/transit/studio/routes/{id}/PUT/requestBody/json/geojson/FeaturesPayload/properties`.
-                            internal var properties: [Swift.String]?
+                            internal struct PropertiesPayload: Codable, Hashable, Sendable {
+                                /// A container of undocumented properties.
+                                internal var additionalProperties: [String: OpenAPIRuntime.OpenAPIValueContainer]
+                                /// Creates a new `PropertiesPayload`.
+                                ///
+                                /// - Parameters:
+                                ///   - additionalProperties: A container of undocumented properties.
+                                internal init(additionalProperties: [String: OpenAPIRuntime.OpenAPIValueContainer] = .init()) {
+                                    self.additionalProperties = additionalProperties
+                                }
+                                internal init(from decoder: any Swift.Decoder) throws {
+                                    additionalProperties = try decoder.decodeAdditionalProperties(knownKeys: [])
+                                }
+                                internal func encode(to encoder: any Swift.Encoder) throws {
+                                    try encoder.encodeAdditionalProperties(additionalProperties)
+                                }
+                            }
+                            /// - Remark: Generated from `#/paths/v1/transit/studio/routes/{id}/PUT/requestBody/json/geojson/FeaturesPayload/properties`.
+                            internal var properties: Operations.V1_transit_studio_routes_update.Input.Body.JsonPayload.GeojsonPayload.FeaturesPayloadPayload.PropertiesPayload?
                             /// Creates a new `FeaturesPayloadPayload`.
                             ///
                             /// - Parameters:
@@ -53467,7 +53541,7 @@ internal enum Operations {
                             ///   - properties:
                             internal init(
                                 geometry: Operations.V1_transit_studio_routes_update.Input.Body.JsonPayload.GeojsonPayload.FeaturesPayloadPayload.GeometryPayload? = nil,
-                                properties: [Swift.String]? = nil
+                                properties: Operations.V1_transit_studio_routes_update.Input.Body.JsonPayload.GeojsonPayload.FeaturesPayloadPayload.PropertiesPayload? = nil
                             ) {
                                 self.geometry = geometry
                                 self.properties = properties
@@ -55116,7 +55190,43 @@ internal enum Operations {
                         /// - Remark: Generated from `#/paths/v1/user/settings/PATCH/requestBody/json/settings/muslimLon`.
                         internal var muslimLon: Swift.Double?
                         /// - Remark: Generated from `#/paths/v1/user/settings/PATCH/requestBody/json/settings/prayerLog`.
-                        internal var prayerLog: [[Swift.Bool]?]?
+                        internal struct PrayerLogPayload: Codable, Hashable, Sendable {
+                            /// - Remark: Generated from `#/paths/v1/user/settings/PATCH/requestBody/json/settings/prayerLog/additionalProperties`.
+                            internal struct AdditionalPropertiesPayload: Codable, Hashable, Sendable {
+                                /// A container of undocumented properties.
+                                internal var additionalProperties: [String: Swift.Bool]
+                                /// Creates a new `AdditionalPropertiesPayload`.
+                                ///
+                                /// - Parameters:
+                                ///   - additionalProperties: A container of undocumented properties.
+                                internal init(additionalProperties: [String: Swift.Bool] = .init()) {
+                                    self.additionalProperties = additionalProperties
+                                }
+                                internal init(from decoder: any Swift.Decoder) throws {
+                                    additionalProperties = try decoder.decodeAdditionalProperties(knownKeys: [])
+                                }
+                                internal func encode(to encoder: any Swift.Encoder) throws {
+                                    try encoder.encodeAdditionalProperties(additionalProperties)
+                                }
+                            }
+                            /// A container of undocumented properties.
+                            internal var additionalProperties: [String: Operations.V1_user_settings_update.Input.Body.JsonPayload.SettingsPayload.PrayerLogPayload.AdditionalPropertiesPayload?]
+                            /// Creates a new `PrayerLogPayload`.
+                            ///
+                            /// - Parameters:
+                            ///   - additionalProperties: A container of undocumented properties.
+                            internal init(additionalProperties: [String: Operations.V1_user_settings_update.Input.Body.JsonPayload.SettingsPayload.PrayerLogPayload.AdditionalPropertiesPayload?] = .init()) {
+                                self.additionalProperties = additionalProperties
+                            }
+                            internal init(from decoder: any Swift.Decoder) throws {
+                                additionalProperties = try decoder.decodeAdditionalProperties(knownKeys: [])
+                            }
+                            internal func encode(to encoder: any Swift.Encoder) throws {
+                                try encoder.encodeAdditionalProperties(additionalProperties)
+                            }
+                        }
+                        /// - Remark: Generated from `#/paths/v1/user/settings/PATCH/requestBody/json/settings/prayerLog`.
+                        internal var prayerLog: Operations.V1_user_settings_update.Input.Body.JsonPayload.SettingsPayload.PrayerLogPayload?
                         /// - Remark: Generated from `#/paths/v1/user/settings/PATCH/requestBody/json/settings/quranLastPage`.
                         internal var quranLastPage: Swift.Int?
                         /// - Remark: Generated from `#/paths/v1/user/settings/PATCH/requestBody/json/settings/quranLastJuz`.
@@ -55216,7 +55326,7 @@ internal enum Operations {
                             muslimUseCustomCoords: Swift.Bool? = nil,
                             muslimLat: Swift.Double? = nil,
                             muslimLon: Swift.Double? = nil,
-                            prayerLog: [[Swift.Bool]?]? = nil,
+                            prayerLog: Operations.V1_user_settings_update.Input.Body.JsonPayload.SettingsPayload.PrayerLogPayload? = nil,
                             quranLastPage: Swift.Int? = nil,
                             quranLastJuz: Swift.Int? = nil,
                             quranPageAt: Swift.Int? = nil,

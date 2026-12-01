@@ -109,6 +109,19 @@ pub struct Comment {
   pub post: BelongsTo<Post>,
 }
 
+/// A model with a string key (PHP `$keyType = 'string'`, `$incrementing = false`). `create!` must be given the key.
+#[model(table = "probe_sectors")]
+pub struct Sector {
+  pub id: String,
+  pub label: String,
+  #[default]
+  pub order_column: i32,
+  #[default]
+  pub is_active: bool,
+  pub created_at: Option<Timestamp>,
+  pub updated_at: Option<Timestamp>,
+}
+
 /// A model without timestamps.
 #[model(table = "probe_tags")]
 pub struct Tag {

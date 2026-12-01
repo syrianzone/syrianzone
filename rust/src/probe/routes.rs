@@ -1,6 +1,8 @@
 use laravel::auth::Authenticate;
+use laravel::cookie::EncryptCookies;
 use laravel::http::middleware::Throttle;
 use laravel::prelude::*;
+use laravel::session::StartSession;
 
 use super::auth::{self, TokenGuard};
 use super::middleware::{StampVersion, require_header, stamp_group, stamp_region};
@@ -27,6 +29,18 @@ pub fn api(route: &mut Router) {
   route.get("/weather", services::weather);
   route.post("/export", services::export);
   route.post("/posts/{post}/announce", services::announce);
+  route.post("/upload", validation::upload);
+  route.get("/sectors/{sector}", http::show_sector);
+
+  // PHP `statefulApi()`: API routes that also read the browser session. The api group has no session, so the group
+  // adds the two middleware that make one. `Auth<User>` then answers `None` for a guest and not a 500.
+  route
+    .prefix("/stateful")
+    .middleware((EncryptCookies::default(), StartSession))
+    .group(|route| {
+      route.get("/whoami", auth::whoami);
+      route.get("/dashboard", auth::dashboard);
+    });
 
   // A second version prefix, with a group middleware. PHP: Route::prefix('v1')->middleware(..)->group(..).
   route.prefix("/v1").middleware(stamp_group).group(|route| {

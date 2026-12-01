@@ -1,5 +1,7 @@
 use app::probe::models::Tag;
+use laravel::http::client::Attachment;
 use laravel::model::create;
+use laravel::storage;
 use laravel::testing::prelude::*;
 use serde_json::Value;
 
@@ -357,6 +359,43 @@ async fn unique_ignores_the_route_model(app: Application) -> laravel::Result<()>
     .await
     .assert_unprocessable()
     .assert_invalid(&["title"]);
+
+  Ok(())
+}
+
+#[laravel::test]
+async fn an_uploaded_file(app: Application) -> laravel::Result<()> {
+  let disk = storage::fake("public")?;
+
+  let response = app
+    .post("/api/probe/upload")
+    .attach("avatar", Attachment::fake_image("rima.png", 64, 48))
+    .form([("caption", "Profile")])
+    .await;
+  response
+    .assert_ok()
+    .assert_json_path("client_name", "rima.png")
+    .assert_json_path("content_type", "image/png")
+    .assert_json_path("extension", "png")
+    .assert_json_path("caption", "Profile");
+  let path = response.json()["path"].as_str().expect("a path").to_owned();
+  assert!(path.starts_with("avatars/") && path.ends_with(".png"), "{path}");
+  disk.assert_exists(&path).await;
+
+  // The rules read the file's contents, not its name.
+  assert_eq!(
+    wire(
+      &app
+        .post("/api/probe/upload")
+        .attach("avatar", Attachment::from_data("not an image", "fake.png"))
+        .await
+    ),
+    r#"422 {"message":"The avatar field must be an image.","errors":{"avatar":["The avatar field must be an image."]}}"#
+  );
+  assert_eq!(
+    wire(&app.post("/api/probe/upload").form([("caption", "No file")]).await),
+    r#"422 {"message":"The avatar field is required.","errors":{"avatar":["The avatar field is required."]}}"#
+  );
 
   Ok(())
 }

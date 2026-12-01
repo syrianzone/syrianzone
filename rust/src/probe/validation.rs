@@ -1,4 +1,4 @@
-use laravel::http::Created;
+use laravel::http::{Created, UploadedFile};
 use laravel::prelude::*;
 use laravel::time::Timestamp;
 use laravel::time::civil::Date;
@@ -208,6 +208,32 @@ pub async fn manual(request: Request) -> laravel::Result<Json<Value>> {
 /// `ValidRequest<T>` gives the validated input and the request together.
 pub async fn with_request(input: ValidRequest<Coupon>) -> Json<Value> {
   Json(json!({ "code": input.code, "agent": input.request().header("user-agent") }))
+}
+
+// ***** an uploaded file *****
+
+/// PHP: `'avatar' => 'required|image|max:2048'`. The request is `multipart/form-data`.
+#[laravel::input]
+#[validate(anyone)]
+pub struct UploadAvatar {
+  #[validate(required, image, max_kilobytes(2048))]
+  pub avatar: UploadedFile,
+  #[validate(max_length(100))]
+  pub caption: Option<String>,
+}
+
+pub async fn upload(Valid(form): Valid<UploadAvatar>) -> laravel::Result<Json<Value>> {
+  // `store` gives the file a random name. `store_as` takes the name.
+  let path = form.avatar.store("avatars").disk("public").await?;
+
+  Ok(Json(json!({
+    "path": path,
+    "size": form.avatar.size(),
+    "client_name": form.avatar.client_name(),
+    "content_type": form.avatar.content_type(),
+    "extension": form.avatar.extension(),
+    "caption": form.caption,
+  })))
 }
 
 // ***** the query string *****

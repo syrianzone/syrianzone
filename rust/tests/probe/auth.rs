@@ -205,3 +205,32 @@ async fn optional_token_auth_on_an_api_route(app: Application) -> laravel::Resul
 
   Ok(())
 }
+
+#[laravel::test]
+async fn an_api_group_with_a_session(app: Application) -> laravel::Result<()> {
+  let user = create!(User::factory() { password: "secret-password" }).await?;
+
+  // With `EncryptCookies` and `StartSession` on the group, a guest is a guest, not a 500.
+  assert_eq!(
+    wire(&app.get("/api/probe/stateful/whoami").await),
+    r#"200 {"guest":true,"id":null,"check":false}"#
+  );
+  assert_eq!(
+    wire(&app.get("/api/probe/stateful/dashboard").await),
+    r#"401 {"message":"Unauthenticated."}"#
+  );
+
+  // The session of a web login reaches the API route through its cookie.
+  let login = app
+    .post("/probe/login")
+    .form([("email", user.email.as_str()), ("password", "secret-password")])
+    .await;
+  login.assert_authenticated_as(&user);
+  assert_eq!(
+    wire(&app.get("/api/probe/stateful/whoami").with_cookies_from(&login).await),
+    format!(r#"200 {{"guest":false,"id":{},"check":true}}"#, user.id)
+  );
+  app.get("/api/probe/stateful/dashboard").with_cookies_from(&login).await.assert_ok();
+
+  Ok(())
+}

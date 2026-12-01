@@ -229,7 +229,9 @@ fn a_config_section_has_defaults(app: Application) {
 
 #[laravel::test(app = aleppo)]
 async fn a_config_section_reads_the_environment(app: Application) {
-  let settings = laravel::config().section::<ProbeSettings>();
+  // `laravel::config()` returns an owned handle, so bind it before borrowing a section from it.
+  let config = laravel::config();
+  let settings = config.section::<ProbeSettings>();
 
   assert_eq!(settings.region, "aleppo");
   assert_eq!(settings.limit, 5);

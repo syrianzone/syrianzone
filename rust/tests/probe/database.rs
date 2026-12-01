@@ -1,6 +1,6 @@
 use app::models::User;
 use app::probe::database::probe_tags;
-use app::probe::models::{Author, Comment, Meta, Post, PostResource, PostTag, Status, Tag};
+use app::probe::models::{Author, Comment, Meta, Post, PostResource, PostTag, Sector, Status, Tag};
 use laravel::db::{self, col, values};
 use laravel::model::{create, joined, update};
 use laravel::numeric::Decimal;
@@ -628,6 +628,32 @@ async fn handlers_that_write(app: Application) -> laravel::Result<()> {
     .await
     .assert_ok()
     .assert_json_path("deleted_at", json!(null));
+
+  Ok(())
+}
+
+#[laravel::test]
+async fn a_string_key(app: Application) -> laravel::Result<()> {
+  let sector = create!(Sector {
+    id: "economy",
+    label: "الاقتصاد"
+  })
+  .await?;
+  assert!(sector.is_active);
+  assert_eq!(sector.order_column, 0);
+
+  assert_eq!(Sector::find("economy").await?.map(|sector| sector.label), Some("الاقتصاد".to_owned()));
+  assert!(Sector::find("missing").await?.is_none());
+  assert_eq!(Sector::find_many(["economy".to_owned(), "health".to_owned()]).await?.len(), 1);
+
+  // Route model binding by a string key, with Arabic text on the wire as it is.
+  let response = app.get("/api/probe/sectors/economy").await;
+  response
+    .assert_ok()
+    .assert_json_path("id", "economy")
+    .assert_json_path("label", "الاقتصاد");
+  assert!(response.text().contains("\"label\":\"الاقتصاد\""), "{}", response.text());
+  app.get("/api/probe/sectors/missing").await.assert_not_found();
 
   Ok(())
 }

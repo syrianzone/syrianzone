@@ -6,7 +6,7 @@ use serde_json::{Value, json};
 
 use super::config::ProbeSettings;
 use super::errors::{DomainError, ResponseError, StatusError};
-use super::models::Post;
+use super::models::{Post, Sector};
 use super::services::Greeter;
 
 // ***** routes, groups, prefixes *****
@@ -75,6 +75,11 @@ pub async fn show_post(post: Post) -> Json<Post> {
 /// `{post:slug}` finds it by another column. The handler is the same.
 pub async fn show_post_by_slug(post: Post) -> Json<Post> {
   Json(post)
+}
+
+/// A model with a string key binds the same way.
+pub async fn show_sector(sector: Sector) -> Json<Sector> {
+  Json(sector)
 }
 
 /// A model and another parameter together. The struct names only the parameters that are not models.

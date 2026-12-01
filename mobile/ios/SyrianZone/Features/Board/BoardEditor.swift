@@ -242,7 +242,10 @@ struct BoardWidgetSettings: View {
       Toggle(field.label, isOn: Binding(get: { value.bool ?? false }, set: { change(.bool($0)) }))
     case .number(let range):
       let number = min(max(value.int ?? range.lowerBound, range.lowerBound), range.upperBound)
-      Stepper("\(field.label): \(number)", value: Binding(get: { number }, set: { change(.int($0)) }), in: range)
+      // Label and value apart: in one string the number came out before the label.
+      Stepper(value: Binding(get: { number }, set: { change(.int($0)) }), in: range) {
+        LabeledContent(field.label, value: "\(number)")
+      }
     case .select(let options):
       Picker(field.label, selection: Binding(get: { value.text ?? "" }, set: { change(.string($0)) })) {
         ForEach(options) { option in

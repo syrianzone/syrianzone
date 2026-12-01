@@ -191,6 +191,8 @@ struct BoardPomodoroWidget: View {
             Text(String(format: "%02d:%02d", Int(seconds.rounded(.up)) / 60, Int(seconds.rounded(.up)) % 60))
               .font(.system(.title, design: .rounded).weight(.semibold))
               .monospacedDigit()
+              .lineLimit(1)
+              .minimumScaleFactor(0.6)
             Spacer(minLength: 0)
             Button(endsAt == nil ? "ابدأ" : "إيقاف مؤقت", systemImage: endsAt == nil ? "play.fill" : "pause.fill") {
               toggle(total)
@@ -201,13 +203,17 @@ struct BoardPomodoroWidget: View {
               .buttonStyle(.bordered)
           }
           .labelStyle(.iconOnly)
-          ProgressView(value: total > 0 ? min(1, (total - seconds) / total) : 0)
-            .accessibilityHidden(true)
-        }
-        if left == 0 {
-          Text(isRest ? "انتهت الراحة" : "انتهى وقت العمل، حان وقت الراحة")
-            .font(.caption)
-            .foregroundStyle(.secondary)
+          if left == 0 {
+            // In the bar's place: a card two rows high has no room for both.
+            Text(isRest ? "انتهت الراحة" : "انتهى وقت العمل، حان وقت الراحة")
+              .font(.caption)
+              .foregroundStyle(.secondary)
+              .lineLimit(1)
+              .minimumScaleFactor(0.7)
+          } else {
+            ProgressView(value: total > 0 ? min(1, (total - seconds) / total) : 0)
+              .accessibilityHidden(true)
+          }
         }
       }
       .padding(.horizontal, 12)

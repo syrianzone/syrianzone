@@ -1,4 +1,6 @@
 import ComposableArchitecture
+import Nuke
+import NukeUI
 import SwiftUI
 
 // The widgets that are short lists: events, guides, nearby places, transit
@@ -237,27 +239,54 @@ struct BoardRecipeView: View {
   let recipe: BoardRecipe
 
   var body: some View {
+    let url = recipe.imageUrl.flatMap(URL.init(string:))
     BoardLink(address: recipe.url) {
-      HStack(alignment: .top, spacing: 12) {
-        RemoteImage(url: recipe.imageUrl.flatMap(URL.init(string:)), size: 72, cornerRadius: 12, systemImage: "fork.knife")
-        VStack(alignment: .leading, spacing: 4) {
-          Text(recipe.name).font(.headline).lineLimit(2).multilineTextAlignment(.leading)
-          let facts = [recipe.city.nonEmpty, recipe.timeNeeded.first?.value, recipe.difficulty.nonEmpty].compactMap(\.self)
-          if !facts.isEmpty {
-            Text(facts.joined(separator: " · ")).font(.caption).foregroundStyle(.secondary)
-          }
-          if !recipe.tags.isEmpty {
-            Text(recipe.tags.prefix(3).joined(separator: " · ")).font(.caption).foregroundStyle(.secondary).lineLimit(1)
-          }
-          Text("food.syrian.zone")
-            .font(.caption2)
-            .foregroundStyle(.tertiary)
-            .environment(\.layoutDirection, .leftToRight)
+      // A tall card shows the photo across its width, a short one beside the text.
+      ViewThatFits(in: .vertical) {
+        VStack(alignment: .leading, spacing: 8) {
+          Color(.tertiarySystemFill)
+            .frame(minHeight: 96, maxHeight: .infinity)
+            .overlay {
+              LazyImage(request: url.map {
+                ImageRequest(url: $0, processors: [.resize(size: CGSize(width: 680, height: 340), contentMode: .aspectFill, crop: true)])
+              }) { state in
+                if let image = state.image {
+                  image.resizable().scaledToFill()
+                } else {
+                  Image(systemName: "fork.knife").foregroundStyle(.secondary)
+                }
+              }
+            }
+            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .accessibilityHidden(true)
+          facts
         }
-        Spacer(minLength: 0)
+        HStack(alignment: .top, spacing: 12) {
+          RemoteImage(url: url, size: 72, cornerRadius: 12, systemImage: "fork.knife")
+          facts
+          Spacer(minLength: 0)
+        }
       }
       .padding(12)
+      .contentShape(.rect)
       .accessibilityElement(children: .combine)
+    }
+  }
+
+  private var facts: some View {
+    VStack(alignment: .leading, spacing: 4) {
+      Text(recipe.name).font(.headline).lineLimit(2).multilineTextAlignment(.leading)
+      let facts = [recipe.city.nonEmpty, recipe.timeNeeded.first?.value, recipe.difficulty.nonEmpty].compactMap(\.self)
+      if !facts.isEmpty {
+        Text(facts.joined(separator: " · ")).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+      }
+      if !recipe.tags.isEmpty {
+        Text(recipe.tags.prefix(3).joined(separator: " · ")).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+      }
+      Text("food.syrian.zone")
+        .font(.caption2)
+        .foregroundStyle(.tertiary)
+        .environment(\.layoutDirection, .leftToRight)
     }
   }
 }

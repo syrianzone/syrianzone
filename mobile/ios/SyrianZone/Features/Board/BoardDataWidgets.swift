@@ -90,7 +90,7 @@ struct BoardDataWidget: View {
         }
       }
     case .recipe:
-      BoardDataTile(store: store, query: query, title: "وصفة اليوم", systemImage: "fork.knife", failure: "تعذر تحميل وصفة اليوم") { data in
+      BoardDataTile(store: store, query: query, title: "وصفة اليوم", systemImage: "fork.knife", scrolls: false, failure: "تعذر تحميل وصفة اليوم") { data in
         if case .recipe(let recipe) = data {
           BoardRecipeView(recipe: recipe)
         }
@@ -207,6 +207,8 @@ private struct BoardWeatherView: View {
           Text("\(day.max)° / \(day.min)°")
             .font(.caption2.weight(.medium))
             .monospacedDigit()
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
             .environment(\.layoutDirection, .leftToRight)
         }
         .frame(maxWidth: .infinity)

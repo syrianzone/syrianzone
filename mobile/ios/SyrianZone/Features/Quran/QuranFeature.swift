@@ -19,27 +19,59 @@ struct QuranFeature: Sendable {
   struct State: Equatable {
     @Shared(.quranPage) var lastPage
     var page = 1
+    /// The ayah marked on its page: the one a jump or a link asked for.
+    /// Turning the page forgets it.
+    var selection: AyahID?
+    var showsIndex = false
+    var indexTab = QuranIndexTab.surahs
+    var query = ""
 
-    init() {
-      page = min(max(lastPage, 1), Mushaf.pageCount)
+    /// Opens where the reader was last, or at the place a link names.
+    init(place: Mushaf.Place? = nil, index: QuranIndexTab? = nil) {
+      page = min(max(place?.page ?? lastPage, 1), Mushaf.pageCount)
+      selection = place?.ayah
+      showsIndex = index != nil
+      indexTab = index ?? .surahs
     }
   }
 
   // MARK: - Action
 
-  enum Action {
+  enum Action: BindableAction {
+    case binding(BindingAction<State>)
     /// The pager came to rest on a page, or a button asked for one.
     case pageChanged(Int)
+    case indexTapped
+    /// A row of the index, or what the search field's text leads to.
+    case placeChosen(Mushaf.Place)
   }
 
   // MARK: - Logic
 
   var body: some ReducerOf<Self> {
+    BindingReducer()
     Reduce<State, Action> { state, action in
       switch action {
+      case .binding:
+        return .none
+
       case .pageChanged(let page):
         state.page = page
+        state.selection = nil
         state.$lastPage.withLock { $0 = page }
+        return .none
+
+      case .indexTapped:
+        state.query = ""
+        state.showsIndex = true
+        return .none
+
+      case .placeChosen(let place):
+        state.page = place.page
+        state.selection = place.ayah
+        state.$lastPage.withLock { $0 = place.page }
+        state.showsIndex = false
+        state.query = ""
         return .none
       }
     }
@@ -49,7 +81,7 @@ struct QuranFeature: Sendable {
 // MARK: - View
 
 struct QuranView: View {
-  let store: StoreOf<QuranFeature>
+  @Bindable var store: StoreOf<QuranFeature>
   @State private var width: CGFloat = 0
   /// The page the pager rests on, as the scroll view reports it.
   @State private var shown: Int?
@@ -71,7 +103,7 @@ struct QuranView: View {
           ForEach(Array(stride(from: 1, through: Mushaf.pageCount, by: step)), id: \.self) { start in
             HStack(spacing: 0) {
               ForEach(start..<min(start + step, Mushaf.pageCount + 1), id: \.self) { page in
-                MushafPageView(page: page, step: step) { store.send(.pageChanged($0)) }
+                MushafPageView(page: page, step: step, selection: store.selection) { store.send(.pageChanged($0)) }
               }
             }
             .containerRelativeFrame(.horizontal)
@@ -86,8 +118,8 @@ struct QuranView: View {
       .scrollIndicators(.hidden)
       // Only a swipe turns the page here: folding the phone moves the
       // content too, and must not.
-      .onScrollPhaseChange { _, phase in
-        if phase == .idle, let shown, shown != first {
+      .onScrollPhaseChange { old, phase in
+        if phase == .idle, old != .animating, let shown, shown != first {
           store.send(.pageChanged(shown))
         }
       }
@@ -105,5 +137,13 @@ struct QuranView: View {
     .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
     .navigationTitle("القرآن الكريم")
     .navigationBarTitleDisplayMode(.inline)
+    .toolbar {
+      ToolbarItem(placement: .primaryAction) {
+        Button("الفهرس", systemImage: "list.bullet") { store.send(.indexTapped) }
+      }
+    }
+    .sheet(isPresented: $store.showsIndex) {
+      QuranIndexView(store: store)
+    }
   }
 }

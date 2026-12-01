@@ -305,13 +305,18 @@ async fn relations_and_counts(_app: Application) -> laravel::Result<()> {
   assert_eq!(json["tags"][0]["join"]["pinned"], json!(true));
   assert_eq!(json["tags"][0]["join"]["note"], json!("lead"));
 
-  // An unloaded relation is left out, and reading it would panic.
+  // `create!` left `author` and `reviewer` loaded on `post`, because it was given the models.
+  assert!(post.author.is_loaded());
+  assert!(!post.tags.is_loaded());
+
+  // A model that a query returns has no relation loaded: the relation is left out of the JSON, and reading it
+  // would panic.
+  let mut post = Post::find_or_fail(post.id).await?;
   let bare = serde_json::to_value(&post)?;
   assert!(bare.get("author").is_none());
   assert!(!post.author.is_loaded());
 
   // Loading into a model that is already in hand.
-  let mut post = post;
   post.load(Post::tags).await?;
   assert_eq!(post.tags.len(), 2);
 
@@ -357,7 +362,7 @@ async fn raw_sql_and_the_table_builder(_app: Application) -> laravel::Result<()>
   assert_eq!(total, Some(2));
 
   // a list parameter and a statement that changes rows
-  let ids = vec![first.id, second.id];
+  let ids = [first.id, second.id];
   let changed = db::query!("UPDATE probe_posts SET votes = votes + 10 WHERE id IN ({...ids})")
     .update()
     .await?;

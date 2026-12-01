@@ -17,7 +17,11 @@ pub fn configure() -> ApplicationBuilder {
       ("CACHE_STORE", "memory"),
       // NOTE: the Pest suite runs on SQLite, so this suite does too. Production runs MySQL.
       ("DB_CONNECTION", "sqlite"),
-      ("DATABASE_URL", "sqlite://storage/app/testing.sqlite?mode=rwc"),
+      // NOTE: in memory, not a file. With a file, `refresh_database` hands numbered copies of it from one test to the
+      // next, and on SQLite the next test sometimes found the copy still locked by the previous one: "the SQLite
+      // database is locked by another connection's write" while booting, in 4 or 5 tests of each CI run. An in-memory
+      // database belongs to one test, which migrates it when it boots.
+      ("DATABASE_URL", "sqlite::memory:"),
       ("DB_TIME_PRECISION", "0"),
       ("FEATURE_STORE", "memory"),
       ("INERTIA_SSR", "false"),

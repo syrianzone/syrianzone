@@ -4,7 +4,7 @@ use laravel::prelude::*;
 
 use super::auth::{self, TokenGuard};
 use super::middleware::{StampVersion, require_header, stamp_group, stamp_region};
-use super::{database, http, inertia, validation};
+use super::{database, http, inertia, services, validation};
 
 /// Mounted in `src/routes/api.rs` under `/probe`, so every URI here starts with `/api/probe`.
 pub fn api(route: &mut Router) {
@@ -20,6 +20,13 @@ pub fn api(route: &mut Router) {
   route.get("/teapot", http::teapot);
   route.post("/created", http::created);
   route.delete("/no-content", http::no_content);
+
+  // Services.
+  route.get("/cache/count", services::cached_count);
+  route.delete("/cache/count", services::forget_count);
+  route.get("/weather", services::weather);
+  route.post("/export", services::export);
+  route.post("/posts/{post}/announce", services::announce);
 
   // A second version prefix, with a group middleware. PHP: Route::prefix('v1')->middleware(..)->group(..).
   route.prefix("/v1").middleware(stamp_group).group(|route| {

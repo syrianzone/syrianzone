@@ -118,11 +118,10 @@ struct MushafPageView: View {
     var text = AttributedString()
     for number in part.ayahs {
       let id = AyahID(surah: part.surah, ayah: number)
-      let digits = number.formatted(.number.locale(Locale(identifier: "ar-u-nu-arab")))
       var ayah = AttributedString(mushaf.surahs[part.surah - 1].ayahs[number - 1].text)
       ayah.swiftUI.foregroundColor = .primary
       // A no-break space keeps the mark on the line of the ayah's last word.
-      var mark = AttributedString("\u{00A0}\u{FD3F}\(digits)\u{FD3E}")
+      var mark = AttributedString("\u{00A0}" + Mushaf.mark(number))
       mark.swiftUI.foregroundColor = store.bookmarks.contains(id) ? Color.accentColor : .secondary
       ayah += mark
       ayah.link = URL(string: "\(Self.scheme)\(id.surah):\(id.ayah)")

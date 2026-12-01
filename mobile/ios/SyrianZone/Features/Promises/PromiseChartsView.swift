@@ -22,51 +22,73 @@ struct PromiseChartsView: View {
   }
 }
 
-/// A ring split by group with the total in its hole, beside each group's
-/// count and share. The list of groups is also the legend of the bars below.
+/// A ring split by group with the total in its hole, and each group's count
+/// and share. The list of groups is also the legend of the bars below.
 private struct StateChart: View {
   let counts: [PromiseStateFilter: Int]
   let total: Int
+  @Environment(\.dynamicTypeSize) private var typeSize
 
   var body: some View {
-    HStack(spacing: 16) {
-      Chart {
-        ForEach(PromiseCharts.groups) { group in
-          SectorMark(angle: .value("الوعود", counts[group, default: 0]), innerRadius: .ratio(0.7), angularInset: 1.5)
-            .cornerRadius(4)
-            .foregroundStyle(group.color)
+    Group {
+      // Under the ring at the accessibility text sizes: beside it there is
+      // no room for a whole label.
+      if typeSize.isAccessibilitySize {
+        VStack(spacing: 16) {
+          ring
+          legend
         }
-      }
-      .chartLegend(.hidden)
-      .frame(width: 116, height: 116)
-      .overlay {
-        VStack(spacing: 0) {
-          Text("\(total)").font(.system(size: 28, weight: .black, design: .rounded).monospacedDigit())
-          Text("وعداً معروضاً").font(.caption2).foregroundStyle(.secondary)
-        }
-      }
-      .accessibilityElement(children: .ignore)
-      .accessibilityLabel("حالة الوعود المعروضة")
-      .accessibilityValue(PromiseCharts.describe(counts))
-
-      VStack(spacing: 8) {
-        ForEach(PromiseCharts.groups) { group in
-          HStack(spacing: 8) {
-            RoundedRectangle(cornerRadius: 4, style: .continuous).fill(group.color).frame(width: 12, height: 12)
-            Text(group.groupLabel).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.8)
-            Spacer(minLength: 4)
-            Text("\(counts[group, default: 0])").bold()
-            Text("\(PromiseText.percent(counts[group, default: 0], of: total))%")
-              .font(.caption.monospacedDigit())
-              .foregroundStyle(.secondary)
-              .frame(minWidth: 34, alignment: .trailing)
-          }
-          .font(.subheadline.monospacedDigit())
-          .accessibilityElement(children: .combine)
+      } else {
+        HStack(spacing: 16) {
+          ring
+          legend
         }
       }
     }
     .padding(.vertical, 4)
+  }
+
+  private var ring: some View {
+    Chart {
+      ForEach(PromiseCharts.groups) { group in
+        SectorMark(angle: .value("الوعود", counts[group, default: 0]), innerRadius: .ratio(0.7), angularInset: 1.5)
+          .cornerRadius(4)
+          .foregroundStyle(group.color)
+      }
+    }
+    .chartLegend(.hidden)
+    .frame(width: 116, height: 116)
+    .overlay {
+      VStack(spacing: 0) {
+        Text("\(total)").font(.system(size: 28, weight: .black, design: .rounded).monospacedDigit())
+        // The hole has a fixed size, and the caption would grow out of it.
+        if !typeSize.isAccessibilitySize {
+          Text("وعداً معروضاً").font(.caption2).foregroundStyle(.secondary)
+        }
+      }
+    }
+    .accessibilityElement(children: .ignore)
+    .accessibilityLabel("حالة الوعود المعروضة")
+    .accessibilityValue(PromiseCharts.describe(counts))
+  }
+
+  private var legend: some View {
+    VStack(spacing: 8) {
+      ForEach(PromiseCharts.groups) { group in
+        HStack(spacing: 8) {
+          RoundedRectangle(cornerRadius: 4, style: .continuous).fill(group.color).frame(width: 12, height: 12)
+          Text(group.groupLabel).foregroundStyle(.secondary)
+          Spacer(minLength: 4)
+          Text("\(counts[group, default: 0])").bold()
+          Text("\(PromiseText.percent(counts[group, default: 0], of: total))%")
+            .font(.caption.monospacedDigit())
+            .foregroundStyle(.secondary)
+            .frame(minWidth: 34, alignment: .trailing)
+        }
+        .font(.subheadline.monospacedDigit())
+        .accessibilityElement(children: .combine)
+      }
+    }
   }
 }
 
@@ -121,24 +143,25 @@ private struct BreakdownChart: View {
   /// Rows shown before "show all".
   let limit: Int
   @State private var expanded = false
+  @Environment(\.dynamicTypeSize) private var typeSize
 
   var body: some View {
     let largest = rows.first?.total ?? 1
     ForEach(expanded ? rows : Array(rows.prefix(limit))) { row in
-      HStack(spacing: 8) {
-        Text(row.label).font(.footnote).lineLimit(2).frame(width: 116, alignment: .leading)
-        Chart {
-          ForEach(PromiseCharts.groups) { group in
-            BarMark(x: .value("الوعود", row.counts[group, default: 0]))
-              .foregroundStyle(group.color)
+      Group {
+        // The name goes above its bar at the accessibility text sizes:
+        // beside the bar it was cut.
+        if typeSize.isAccessibilitySize {
+          VStack(alignment: .leading, spacing: 4) {
+            Text(row.label).font(.footnote)
+            bar(row, largest: largest)
+          }
+        } else {
+          HStack(spacing: 8) {
+            Text(row.label).font(.footnote).lineLimit(2).frame(width: 116, alignment: .leading)
+            bar(row, largest: largest)
           }
         }
-        .chartXScale(domain: 0...largest)
-        .chartXAxis(.hidden)
-        .chartYAxis(.hidden)
-        .chartLegend(.hidden)
-        .frame(height: 14)
-        Text("\(row.total)").font(.footnote.bold().monospacedDigit()).frame(minWidth: 24, alignment: .trailing)
       }
       .accessibilityElement(children: .ignore)
       .accessibilityLabel("\(row.label): \(row.total)")
@@ -147,6 +170,24 @@ private struct BreakdownChart: View {
     if rows.count > limit {
       Button(expanded ? "عرض أقل" : "عرض الكل (\(rows.count))") { expanded.toggle() }
         .font(.footnote)
+    }
+  }
+
+  /// The bar, then the row's total.
+  private func bar(_ row: PromiseCharts.Row, largest: Int) -> some View {
+    HStack(spacing: 8) {
+      Chart {
+        ForEach(PromiseCharts.groups) { group in
+          BarMark(x: .value("الوعود", row.counts[group, default: 0]))
+            .foregroundStyle(group.color)
+        }
+      }
+      .chartXScale(domain: 0...largest)
+      .chartXAxis(.hidden)
+      .chartYAxis(.hidden)
+      .chartLegend(.hidden)
+      .frame(height: 14)
+      Text("\(row.total)").font(.footnote.bold().monospacedDigit()).frame(minWidth: 24, alignment: .trailing)
     }
   }
 }

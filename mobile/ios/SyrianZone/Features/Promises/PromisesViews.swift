@@ -41,9 +41,12 @@ struct PromiseRow: View {
 struct PromiseScoreboard: View {
   let stats: PromiseStats
   @Binding var filter: PromiseFilter
+  @Environment(\.dynamicTypeSize) private var typeSize
 
   var body: some View {
-    LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8, alignment: .top), count: 3), spacing: 8) {
+    // Two to a row at the accessibility text sizes: three cut the labels.
+    let columns = Array(repeating: GridItem(.flexible(), spacing: 8, alignment: .top), count: typeSize.isAccessibilitySize ? 2 : 3)
+    LazyVGrid(columns: columns, spacing: 8) {
       tile(stats.fulfilled, .fulfilled, note: stats.keptLate > 0 ? "منها بعد الموعد: \(stats.keptLate)" : nil)
       tile(stats.partiallyFulfilled, .partial)
       tile(stats.broken, .broken)
@@ -61,11 +64,12 @@ struct PromiseScoreboard: View {
     } label: {
       VStack(spacing: 4) {
         Text("\(value)").font(.title3.bold().monospacedDigit()).foregroundStyle(state.color)
-        Text(state.groupLabel).font(.caption2).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.8)
+        Text(state.groupLabel).font(.caption2).foregroundStyle(.secondary)
         if let note {
-          Text(note).font(.caption2).foregroundStyle(.tertiary).lineLimit(1).minimumScaleFactor(0.7)
+          Text(note).font(.caption2).foregroundStyle(.tertiary)
         }
       }
+      .multilineTextAlignment(.center)
       .frame(maxWidth: .infinity, minHeight: 44)
       .padding(.vertical, 4)
       .background(selected ? Color.accentColor.opacity(0.12) : .clear, in: RoundedRectangle(cornerRadius: 12, style: .continuous))

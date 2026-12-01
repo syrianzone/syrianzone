@@ -9,12 +9,19 @@ extension SharedKey where Self == FileStorageKey<BoardDocument?>.Default {
   static var boardDocument: Self {
     Self[.fileStorage(.documentsDirectory.appending(path: "board.json")), default: nil]
   }
+
+  /// The device's board as it was when the account's newer one replaced it,
+  /// kept until the person takes it back or lets it go.
+  static var boardPrevious: Self {
+    Self[.fileStorage(.documentsDirectory.appending(path: "board-previous.json")), default: nil]
+  }
 }
 
 /// لوح: the person's own board (the web's /board): widgets on a grid, kept
 /// on the device in the document format the website reads and writes. The
 /// widgets that show something from the server ask through here, one request
-/// a question, each through the offline cache.
+/// a question, each through the offline cache. Signed in, the document also
+/// lives in the account, as the website keeps it: the newer copy wins.
 @Reducer
 struct BoardFeature: Sendable {
   // MARK: - Dependencies
@@ -24,12 +31,20 @@ struct BoardFeature: Sendable {
   @Dependency(\.location) private var location
   @Dependency(\.date.now) private var now
   @Dependency(\.uuid) private var uuid
+  @Dependency(\.continuousClock) private var clock
 
   // MARK: - State
 
   @ObservableState
   struct State: Equatable {
     @Shared(.boardDocument) var stored
+    @Shared(.boardPrevious) var previous
+    @Shared(.account) var account
+    /// The account whose board has met the device's on this visit. Edits go
+    /// to the account only after that, so nothing is sent blind.
+    var syncedAccount: Int?
+    /// Why the last save to the account failed. The board is still on the device.
+    var unsaved: String?
     /// The app's own governorate and prayer method (the Roznama's), which a
     /// prayer widget follows until its settings pin others.
     @Shared(.roznamaGovernorate) var governorate
@@ -58,6 +73,7 @@ struct BoardFeature: Sendable {
         slots[query]?.loading.abandonInFlight()
       }
       locating.abandonInFlight()
+      syncedAccount = nil
     }
   }
 
@@ -69,6 +85,16 @@ struct BoardFeature: Sendable {
   // MARK: - Action
 
   enum Action {
+    /// The screen appeared, or the person signed in or out.
+    case task
+    case accountBoardLoaded(BoardDocument?, account: Int)
+    case saved
+    case saveFailed(String)
+    /// The server no longer accepts this device's session.
+    case sessionEnded
+    case retrySaveTapped
+    case restoreTapped
+    case keepTapped
     /// A widget with this question is on screen.
     case widgetAppeared(BoardQuery)
     case retryTapped(BoardQuery)
@@ -93,6 +119,8 @@ struct BoardFeature: Sendable {
 
   private enum CancelID: Hashable {
     case load(BoardQuery)
+    case read
+    case save
   }
 
   // MARK: - Logic
@@ -100,6 +128,68 @@ struct BoardFeature: Sendable {
   var body: some ReducerOf<Self> {
     Reduce<State, Action> { state, action in
       switch action {
+      case .task:
+        guard let account = state.account?.id else {
+          state.syncedAccount = nil
+          state.unsaved = nil
+          return .merge(.cancel(id: CancelID.read), .cancel(id: CancelID.save))
+        }
+        guard state.syncedAccount != account else { return .none }
+        return .run { [boardClient] send in
+          try await send(.accountBoardLoaded(boardClient.accountBoard(), account: account))
+        } catch: { error, send in
+          // Offline, or a board this build cannot read: the board stays on
+          // the device, and nothing is sent that could replace the account's.
+          if Self.endsSession(error) {
+            await send(.sessionEnded)
+          }
+        }
+        .cancellable(id: CancelID.read, cancelInFlight: true)
+
+      case .accountBoardLoaded(let board, let account):
+        guard state.account?.id == account else { return .none }
+        state.syncedAccount = account
+        switch BoardSync(local: state.stored, account: board) {
+        case .nothing:
+          return .none
+        case .upload:
+          return save(state, after: .zero)
+        case .adopt(let document, let replaced):
+          state.$stored.withLock { $0 = document }
+          if let replaced {
+            state.$previous.withLock { $0 = replaced }
+          }
+          return .none
+        }
+
+      case .saved:
+        state.unsaved = nil
+        return .none
+
+      case .saveFailed(let reason):
+        state.unsaved = reason
+        return .none
+
+      case .sessionEnded:
+        // Signed out here too, as the account screen does: a retry would
+        // only be refused again.
+        state.$account.withLock { $0 = nil }
+        state.syncedAccount = nil
+        state.unsaved = nil
+        return .merge(.cancel(id: CancelID.read), .cancel(id: CancelID.save))
+
+      case .retrySaveTapped:
+        return save(state, after: .zero)
+
+      case .restoreTapped:
+        guard let previous = state.previous else { return .none }
+        state.$previous.withLock { $0 = nil }
+        return edit(&state) { $0 = previous }
+
+      case .keepTapped:
+        state.$previous.withLock { $0 = nil }
+        return .none
+
       case .widgetAppeared(let query):
         guard state.slots[query]?.loading != .loading else { return .none }
         return load(query, &state)
@@ -148,39 +238,61 @@ struct BoardFeature: Sendable {
         return .none
 
       case .dashboardSelected(let id):
-        edit(&state) { $0.selectDashboard(id) }
+        return edit(&state) { $0.selectDashboard(id) }
 
       case .dashboardAdded:
         let id = newID("d")
-        edit(&state) { $0.addDashboard(named: "لوحة جديدة", id: id) }
+        return edit(&state) { $0.addDashboard(named: "لوحة جديدة", id: id) }
 
       case .dashboardRenamed(let name):
         let id = state.document.activeId
-        edit(&state) { $0.renameDashboard(id, to: name) }
+        return edit(&state) { $0.renameDashboard(id, to: name) }
 
       case .dashboardRemoved:
         let id = state.document.activeId
-        edit(&state) { $0.removeDashboard(id) }
+        return edit(&state) { $0.removeDashboard(id) }
 
       case .widgetAdded(let type):
         guard let definition = BoardWidgets.definition(type) else { return .none }
         let id = newID("w")
-        edit(&state) { $0.addWidget(definition, id: id) }
+        return edit(&state) { $0.addWidget(definition, id: id) }
 
       case .widgetRemoved(let id):
-        edit(&state) { $0.removeWidget(id) }
+        return edit(&state) { $0.removeWidget(id) }
 
       case .widgetMoved(let id, let target):
-        edit(&state) { $0.moveWidget(id, to: target) }
+        return edit(&state) { $0.moveWidget(id, to: target) }
 
       case .widgetResized(let id, let size):
-        edit(&state) { $0.resizeWidget(id, to: size) }
+        return edit(&state) { $0.resizeWidget(id, to: size) }
 
       case .widgetConfigured(let id, let patch):
-        edit(&state) { $0.configureWidget(id, patch) }
+        return edit(&state) { $0.configureWidget(id, patch) }
       }
-      return .none
     }
+  }
+
+  /// One request with the latest document, and only after the account's copy
+  /// has met the device's.
+  private func save(_ state: State, after delay: Duration) -> Effect<Action> {
+    guard let document = state.stored, let account = state.account?.id, state.syncedAccount == account else { return .none }
+    return .run { [boardClient, clock] send in
+      try await clock.sleep(for: delay)
+      try await boardClient.saveAccountBoard(document)
+      await send(.saved)
+    } catch: { error, send in
+      if Self.endsSession(error) {
+        await send(.sessionEnded)
+      } else {
+        await send(.saveFailed((error as? AccountError)?.errorDescription ?? "تعذّر حفظ لوحتك على الخادم، محفوظة على هذا الجهاز"))
+      }
+    }
+    .cancellable(id: CancelID.save, cancelInFlight: true)
+  }
+
+  private static func endsSession(_ error: any Error) -> Bool {
+    let error = error as? AccountError
+    return error == .signedOut || error == .banned
   }
 
   /// The saved answer at once, then the server's when the saved one is old.
@@ -200,18 +312,19 @@ struct BoardFeature: Sendable {
 
   /// One edit: stamped and stored, unless it changed nothing or would grow
   /// the document past what an account stores (a board the website could
-  /// not save is not one the app should make).
-  private func edit(_ state: inout State, _ change: (inout BoardDocument) -> Void) {
+  /// not save is not one the app should make). It reaches the account once
+  /// the person pauses, as on the website.
+  private func edit(_ state: inout State, _ change: (inout BoardDocument) -> Void) -> Effect<Action> {
     let before = state.document
     var document = before
     change(&document)
-    guard document != before else { return }
+    guard document != before else { return .none }
     document.updatedAt = BoardDocument.stamp(now)
     state.isFull = !document.fitsAccount && document.requestBody.count > before.requestBody.count
-    if !state.isFull {
-      let edited = document
-      state.$stored.withLock { $0 = edited }
-    }
+    guard !state.isFull else { return .none }
+    let edited = document
+    state.$stored.withLock { $0 = edited }
+    return save(state, after: .milliseconds(1500))
   }
 
   /// `w_3f9a1c2e`, in the shape of the website's ids.
@@ -235,6 +348,36 @@ struct BoardView: View {
     TimelineView(.everyMinute) { context in
       ScrollView {
         VStack(alignment: .leading, spacing: 12) {
+          if store.previous != nil {
+            VStack(alignment: .leading, spacing: 8) {
+              Text("تم استبدال هذه اللوحة بنسخة أحدث من جهاز آخر").font(.subheadline)
+              HStack(spacing: 12) {
+                Button("استعادة النسخة السابقة") { store.send(.restoreTapped) }
+                  .buttonStyle(.bordered)
+                Button("تجاهل") { store.send(.keepTapped) }
+              }
+              .controlSize(.small)
+            }
+            .padding(12)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(.orange.opacity(0.12), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+          }
+          if let unsaved = store.unsaved {
+            // Not an alarm: the device already has the board.
+            Button { store.send(.retrySaveTapped) } label: {
+              Label {
+                VStack(alignment: .leading, spacing: 2) {
+                  Text("غير محفوظ في الحساب، اضغط لإعادة المحاولة")
+                  Text(unsaved).font(.caption)
+                }
+                .multilineTextAlignment(.leading)
+              } icon: {
+                Image(systemName: "icloud.slash")
+              }
+              .font(.footnote)
+            }
+            .foregroundStyle(.secondary)
+          }
           if store.isFull {
             Label("بلغت اللوحة أكبر حجم يحفظه الحساب. احذف نصاً أو ويدجت لتضيف غيره.", systemImage: "exclamationmark.triangle.fill")
               .font(.footnote)
@@ -287,36 +430,6 @@ struct BoardView: View {
     .sheet(isPresented: $isEditing) {
       BoardEditor(store: store)
     }
-  }
-}
-
-/// The website's grid: 2, 6 or 12 columns by the width at hand, rows of one
-/// height, widgets placed in list order (`BoardLayout`). SwiftUI mirrors a
-/// layout in a right-to-left environment, so the first widget lands on the
-/// right, as on the website.
-struct BoardGrid: Layout {
-  let sizes: [BoardSize]
-  let rowHeight: CGFloat
-  var gap: CGFloat = 12
-
-  func sizeThatFits(proposal: ProposedViewSize, subviews _: Subviews, cache _: inout ()) -> CGSize {
-    let width = proposal.width ?? 0
-    let rows = frames(width).map { $0.row + $0.rows }.max() ?? 0
-    return CGSize(width: width, height: max(0, CGFloat(rows) * (rowHeight + gap) - gap))
-  }
-
-  func placeSubviews(in bounds: CGRect, proposal _: ProposedViewSize, subviews: Subviews, cache _: inout ()) {
-    let columns = CGFloat(BoardLayout.columns(forWidth: bounds.width))
-    let cell = (bounds.width - gap * (columns - 1)) / columns
-    for (subview, frame) in zip(subviews, frames(bounds.width)) {
-      subview.place(
-        at: CGPoint(x: bounds.minX + CGFloat(frame.column) * (cell + gap), y: bounds.minY + CGFloat(frame.row) * (rowHeight + gap)),
-        proposal: ProposedViewSize(width: CGFloat(frame.span) * (cell + gap) - gap, height: CGFloat(frame.rows) * (rowHeight + gap) - gap)
-      )
-    }
-  }
-
-  private func frames(_ width: CGFloat) -> [BoardLayout.Frame] {
-    BoardLayout.pack(sizes, columns: BoardLayout.columns(forWidth: width))
+    .task(id: store.account?.id) { store.send(.task) }
   }
 }

@@ -17,6 +17,9 @@ struct BoardClient: Sendable {
   var recipe: @Sendable () async throws -> BoardRecipe
   var guides: @Sendable (_ sort: String) async throws -> [Guide]
   var nearby: @Sendable (_ latitude: Double, _ longitude: Double, _ radiusKm: Int) async throws -> [NearbyPlace]
+  /// The board in the signed-in account; nil when it has none yet.
+  var accountBoard: @Sendable () async throws -> BoardDocument?
+  var saveAccountBoard: @Sendable (_ document: BoardDocument) async throws -> Void
 }
 
 extension DependencyValues {
@@ -44,6 +47,32 @@ extension BoardClient: DependencyKey {
     },
     nearby: { latitude, longitude, radiusKm in
       try await Client.site.v1_places_nearby(query: .init(lat: latitude, lng: longitude, radiusKm: Double(radiusKm))).ok.body.json.data
+    },
+    // Both go through JSON into and out of the app's own document model, so
+    // a widget's settings travel whole, the keys this build does not know
+    // included (`BoardAccountTests`). The generated types name the
+    // document's own fields, so a field the API spec lacks is not carried.
+    accountBoard: {
+      let account = AccountSession.shared
+      try await account.renewIfNeeded()
+      switch try await account.client.v1_board_show() {
+      case .ok(let ok):
+        // A document this build cannot read (a newer format) throws here,
+        // and is then left alone: never adopted, never replaced.
+        return try ok.body.json.data.document.map { try $0.converted(to: BoardDocument.self) }
+      case .unauthorized: throw account.refused()
+      default: throw AccountError.failed("تعذّر تحميل اللوحة.")
+      }
+    },
+    saveAccountBoard: { document in
+      let account = AccountSession.shared
+      try await account.renewIfNeeded()
+      switch try await account.client.v1_board_update(body: .json(.init(document: document.converted()))) {
+      case .ok: return
+      case .unauthorized: throw account.refused()
+      case .unprocessableContent(let refusal): throw try AccountError.failed(refusal.body.json.message)
+      default: throw AccountError.failed("تعذّر حفظ لوحتك على الخادم، محفوظة على هذا الجهاز")
+      }
     }
   )
 }

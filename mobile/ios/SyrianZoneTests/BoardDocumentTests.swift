@@ -411,7 +411,7 @@ struct BoardDocumentTests {
   // MARK: - What a widget asks for
 
   static func query(_ widget: String, position: BoardPosition? = nil) throws -> BoardQuery? {
-    let widget = try #require(BoardWidget(json: json(widget)))
+    let widget = try #require(try BoardWidget(json: json(widget)))
     return BoardQuery(widget, day: "2026-12-01", governorate: .aleppo, method: 5, position: position)
   }
 
@@ -456,7 +456,7 @@ struct BoardDocumentTests {
     let config = try Self.document().dashboards[0].widgets[1].c
     #expect(BoardTodoItem.items(in: config).map(\.text) == ["نداء"])
 
-    var widget = try #require(BoardWidget(json: Self.json(#"{ "i": "w", "d": "todo", "w": 4, "h": 4, "c": { "items": [{ "id": "t1", "text": "خبز", "done": false, "due": "2026-12-02" }, "stray"] } }"#)))
+    var widget = try #require(try BoardWidget(json: Self.json(#"{ "i": "w", "d": "todo", "w": 4, "h": 4, "c": { "items": [{ "id": "t1", "text": "خبز", "done": false, "due": "2026-12-02" }, "stray"] } }"#)))
     widget.c.merge(BoardTodoItem.toggling("t1", in: widget.c)) { _, new in new }
     #expect(try widget.c["items"] == (Self.json(#"[{ "id": "t1", "text": "خبز", "done": true, "due": "2026-12-02" }, "stray"]"#)))
 

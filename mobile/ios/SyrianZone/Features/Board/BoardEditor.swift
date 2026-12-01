@@ -90,7 +90,19 @@ struct BoardEditor: View {
     } header: {
       Text("اللوحة")
     } footer: {
-      Text("حتى \(BoardLimits.dashboards) لوحات، في كل منها حتى \(BoardLimits.widgets) ويدجت.")
+      Text("حتى \(BoardLimits.dashboards) لوحات، في كل منها حتى \(BoardLimits.widgets) ويدجت. \(storageNote)")
+    }
+  }
+
+  /// Where the boards live, and what signing in adds. Sign-in is only named
+  /// in a build that has it.
+  private var storageNote: String {
+    if store.account != nil {
+      "لوحاتك محفوظة في حسابك، وتظهر على الموقع وعلى أجهزتك الأخرى."
+    } else if GoogleOAuth.configured != nil {
+      "لوحاتك محفوظة على هذا الجهاز. سجّل الدخول من الإعدادات لتظهر على الموقع وعلى أجهزتك الأخرى."
+    } else {
+      "لوحاتك محفوظة على هذا الجهاز."
     }
   }
 
@@ -220,15 +232,15 @@ struct BoardWidgetSettings: View {
   @ViewBuilder
   private func control(_ field: BoardField, _ widget: BoardWidget) -> some View {
     let value = widget.c[field.key] ?? field.fallback
-    let set: (BoardJSON) -> Void = { store.send(.widgetConfigured(widget.i, [field.key: $0])) }
+    let change: (BoardJSON) -> Void = { store.send(.widgetConfigured(widget.i, [field.key: $0])) }
     switch field.kind {
     case .toggle:
-      Toggle(field.label, isOn: Binding(get: { value.bool ?? false }, set: { set(.bool($0)) }))
+      Toggle(field.label, isOn: Binding(get: { value.bool ?? false }, set: { change(.bool($0)) }))
     case .number(let range):
       let number = min(max(value.int ?? range.lowerBound, range.lowerBound), range.upperBound)
-      Stepper("\(field.label): \(number)", value: Binding(get: { number }, set: { set(.int($0)) }), in: range)
+      Stepper("\(field.label): \(number)", value: Binding(get: { number }, set: { change(.int($0)) }), in: range)
     case .select(let options):
-      Picker(field.label, selection: Binding(get: { value.text ?? "" }, set: { set(.string($0)) })) {
+      Picker(field.label, selection: Binding(get: { value.text ?? "" }, set: { change(.string($0)) })) {
         ForEach(options) { option in
           Text(option.label).tag(option.value)
         }

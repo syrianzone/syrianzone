@@ -98,3 +98,34 @@ struct BoardTileNote: View {
     .padding(12)
   }
 }
+
+/// The website's grid: 2, 6 or 12 columns by the width at hand, rows of one
+/// height, widgets placed in list order (`BoardLayout`). SwiftUI mirrors a
+/// layout in a right-to-left environment, so the first widget lands on the
+/// right, as on the website.
+struct BoardGrid: Layout {
+  let sizes: [BoardSize]
+  let rowHeight: CGFloat
+  var gap: CGFloat = 12
+
+  func sizeThatFits(proposal: ProposedViewSize, subviews _: Subviews, cache _: inout ()) -> CGSize {
+    let width = proposal.width ?? 0
+    let rows = frames(width).map { $0.row + $0.rows }.max() ?? 0
+    return CGSize(width: width, height: max(0, CGFloat(rows) * (rowHeight + gap) - gap))
+  }
+
+  func placeSubviews(in bounds: CGRect, proposal _: ProposedViewSize, subviews: Subviews, cache _: inout ()) {
+    let columns = CGFloat(BoardLayout.columns(forWidth: bounds.width))
+    let cell = (bounds.width - gap * (columns - 1)) / columns
+    for (subview, frame) in zip(subviews, frames(bounds.width)) {
+      subview.place(
+        at: CGPoint(x: bounds.minX + CGFloat(frame.column) * (cell + gap), y: bounds.minY + CGFloat(frame.row) * (rowHeight + gap)),
+        proposal: ProposedViewSize(width: CGFloat(frame.span) * (cell + gap) - gap, height: CGFloat(frame.rows) * (rowHeight + gap) - gap)
+      )
+    }
+  }
+
+  private func frames(_ width: CGFloat) -> [BoardLayout.Frame] {
+    BoardLayout.pack(sizes, columns: BoardLayout.columns(forWidth: width))
+  }
+}

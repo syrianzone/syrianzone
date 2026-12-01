@@ -22,6 +22,7 @@ govtcvs/movements
 syofficial
 roznama
 muslim
+muslim/prayer
 mishwar
 syrian-contributors
 atlas

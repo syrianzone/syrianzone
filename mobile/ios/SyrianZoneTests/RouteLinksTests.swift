@@ -42,6 +42,8 @@ struct RouteLinksTests {
     "syofficial?q=%D9%88%D8%B2%D8%A7%D8%B1%D8%A9",
     "roznama",
     "muslim",
+    "muslim/prayer",
+    "muslim/prayer/aleppo",
     "mishwar",
     "mishwar/12-some-place",
     "mishwar/damascus",
@@ -104,6 +106,8 @@ struct RouteLinksTests {
       ("syofficial?q=%D9%88%D8%B2%D8%A7%D8%B1%D8%A9", .syOfficial(SyOfficialFeature.State(query: "وزارة"))),
       ("roznama", .roznama(RoznamaFeature.State())),
       ("muslim", .muslim(PrayerFeature.State())),
+      ("muslim/prayer", .prayer(PrayerFeature.State())),
+      ("muslim/prayer/aleppo", .prayer(PrayerFeature.State(city: .aleppo))),
       ("mishwar", .places(PlacesFeature.State())),
       ("mishwar/12-some-place", .place(PlaceDetailFeature.State(id: 12))),
       ("mishwar/damascus", .places(PlacesFeature.State(governorate: .damascus))),
@@ -142,6 +146,15 @@ struct RouteLinksTests {
     let url = try #require(URL(string: "syrianzone://\(path)"))
     let shared = try #require(Route.State(url: url)?.webURL)
     #expect(Route.State(url: shared) != nil)
+  }
+
+  @Test
+  func aPrayerLinkWithACityOpensThatGovernorate() throws {
+    let url = try #require(URL(string: "syrianzone://muslim/prayer/deir-ez-zor"))
+    #expect(Route.State(url: url) == .prayer(PrayerFeature.State(city: .deirEzZor)))
+    #expect(Route.State(url: url)?.webURL?.path() == "/muslim/prayer/deir-ez-zor")
+    let unknown = try #require(URL(string: "syrianzone://muslim/prayer/atlantis"))
+    #expect(Route.State(url: unknown) == nil)
   }
 
   @Test

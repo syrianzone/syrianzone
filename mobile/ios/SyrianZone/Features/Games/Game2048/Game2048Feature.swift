@@ -63,8 +63,15 @@ struct Game2048Feature: Sendable {
         return .none
 
       case .moved(let direction):
-        guard var run = state.run, withRandomNumberGenerator({ run.play(direction, using: &$0) }) else { return .none }
-        commit(run, &state)
+        guard let current = state.run else { return .none }
+        // The generator's closure is sendable, so the move is played on a
+        // copy inside it. Nil is a move that changes nothing.
+        let played: Game2048.Run? = withRandomNumberGenerator { generator in
+          var run = current
+          return run.play(direction, using: &generator) ? run : nil
+        }
+        guard let played else { return .none }
+        commit(played, &state)
         return .none
 
       case .undoTapped:

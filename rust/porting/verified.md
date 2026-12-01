@@ -22,75 +22,75 @@ The file is long. Read one section at a time: the number before each title is it
 ```text
    96  0. Traps, read first
   138  1. Wiring
-  184  2. Routes and groups
-  295  3. Route parameters and model binding
-  414  4. Handler arguments
-  551  5. Responses and redirects
-  670  6. Abort, errors and their bodies
-  672    6.1 Abort forms
-  711    6.2 The framework's own error bodies on API routes
-  731    6.3 The body of a 5xx
-  766    6.4 A 405 is HTML until a responder makes it JSON
-  894    6.5 Error types
-  989    6.6 Errors on web routes
- 1021  7. Middleware
- 1128  8. Rate limit
- 1177  9. Session
- 1231  10. Validation
- 1248    10.1 An input struct with the common rules
- 1473    10.2 The 422 body
- 1638    10.3 Who may submit: the four forms
- 1802    10.4 Validating in the handler
- 1877    10.5 PATCH: `Sometimes`, and `unique` that ignores the route's model
- 1941    10.6 Messages in Arabic
- 2053    10.7 The query string
- 2234    10.8 An uploaded file
- 2307    10.9 A custom rule
- 2328  11. Database
- 2330    11.1 Migrations
- 2523    11.2 Models
- 2709    11.3 Create, casts, and the JSON of a model
- 2897    11.4 Update, increment, delete, soft delete by hand
- 2956    11.5 Typed queries
- 3108    11.6 Relations, counts, the pivot
- 3220    11.7 Raw SQL and the table builder
- 3329    11.8 Transactions
- 3369    11.9 Factories and a seeder
- 3520    11.10 Pagination
- 3733    11.11 Handlers that write
- 3908    11.12 A string key
- 3950    11.13 Hooks and model events
- 4000  12. Auth
- 4018    12.1 Session login and logout
- 4191    12.2 A route that needs a user, a guest, optional auth
- 4248    12.3 Policies
- 4357    12.4 API tokens in the Laravel Sanctum format
- 4510    12.5 Optional token auth, and the 500 on a stateless route
- 4617    12.6 An API group with a session (PHP `statefulApi()`)
- 4676    12.7 In tests
- 4684  13. Inertia
- 4694    13.1 A page with props and shared props
- 4818    13.2 Deferred and optional props
- 4847    13.3 An Inertia visit, and a page without a handler
- 4880    13.4 Forms: redirect back with errors, with flash data
- 4997  14. Services
- 5016    14.1 A config section and a container service
- 5121    14.2 The cache
- 5183    14.3 The HTTP client
- 5261    14.4 File storage
- 5310    14.5 An event and a listener
- 5390    14.6 A queued job
- 5452    14.7 A console command and the schedule
- 5564    14.8 Logging
- 5569  15. Tests
- 5571    15.1 Layout
- 5641    15.2 The forms of a test
- 5658    15.3 Requests and assertions that the probes use
- 5706    15.4 The database, the clock, console commands
- 5803    15.5 Fakes
- 5814  16. Does not exist or does not work in 0.1.3
- 5846  17. Wire differences from Laravel PHP
- 5881  18. Not verified
+  196  2. Routes and groups
+  307  3. Route parameters and model binding
+  426  4. Handler arguments
+  563  5. Responses and redirects
+  682  6. Abort, errors and their bodies
+  684    6.1 Abort forms
+  723    6.2 The framework's own error bodies on API routes
+  743    6.3 The body of a 5xx
+  778    6.4 A 405 is HTML until a responder makes it JSON
+  906    6.5 Error types
+ 1001    6.6 Errors on web routes
+ 1033  7. Middleware
+ 1140  8. Rate limit
+ 1189  9. Session
+ 1243  10. Validation
+ 1260    10.1 An input struct with the common rules
+ 1485    10.2 The 422 body
+ 1650    10.3 Who may submit: the four forms
+ 1814    10.4 Validating in the handler
+ 1889    10.5 PATCH: `Sometimes`, and `unique` that ignores the route's model
+ 1953    10.6 Messages in Arabic
+ 2065    10.7 The query string
+ 2246    10.8 An uploaded file
+ 2319    10.9 A custom rule
+ 2340  11. Database
+ 2342    11.1 Migrations
+ 2535    11.2 Models
+ 2721    11.3 Create, casts, and the JSON of a model
+ 2909    11.4 Update, increment, delete, soft delete by hand
+ 2968    11.5 Typed queries
+ 3120    11.6 Relations, counts, the pivot
+ 3232    11.7 Raw SQL and the table builder
+ 3341    11.8 Transactions
+ 3381    11.9 Factories and a seeder
+ 3532    11.10 Pagination
+ 3745    11.11 Handlers that write
+ 3920    11.12 A string key
+ 3962    11.13 Hooks and model events
+ 4012  12. Auth
+ 4030    12.1 Session login and logout
+ 4203    12.2 A route that needs a user, a guest, optional auth
+ 4261    12.3 Policies
+ 4370    12.4 API tokens in the Laravel Sanctum format
+ 4523    12.5 Optional token auth, and the 500 on a stateless route
+ 4630    12.6 An API group with a session (PHP `statefulApi()`)
+ 4689    12.7 In tests
+ 4697  13. Inertia
+ 4707    13.1 A page with props and shared props
+ 4831    13.2 Deferred and optional props
+ 4860    13.3 An Inertia visit, and a page without a handler
+ 4893    13.4 Forms: redirect back with errors, with flash data
+ 5010  14. Services
+ 5029    14.1 A config section and a container service
+ 5134    14.2 The cache
+ 5196    14.3 The HTTP client
+ 5274    14.4 File storage
+ 5323    14.5 An event and a listener
+ 5403    14.6 A queued job
+ 5465    14.7 A console command and the schedule
+ 5577    14.8 Logging
+ 5582  15. Tests
+ 5584    15.1 Layout
+ 5657    15.2 The forms of a test
+ 5674    15.3 Requests and assertions that the probes use
+ 5722    15.4 The database, the clock, console commands
+ 5819    15.5 Fakes
+ 5830  16. Does not exist or does not work in 0.1.3
+ 5862  17. Wire differences from Laravel PHP
+ 5897  18. Not verified
 ```
 
 ## 0. Traps, read first
@@ -180,6 +180,18 @@ route.prefix("/probe").group(crate::probe::routes::web);
 
 `Cargo.toml` additions of the probes: `hex = "0.4"` and `sha2 = "0.11"` (API tokens), `serde_urlencoded = "0.7"`
 (strict query). All three were in `Cargo.lock` already as dependencies of the framework.
+
+What the port takes over from the probes:
+
+- `src/models/user.rs` has the field `role` with `#[default]`, and the migration `9999_01_01_000005` adds the column
+  when it is not there. The migration `9999_01_01_000006` makes `personal_access_tokens` when it is not there. Both do
+  nothing once the ported migrations made the column and the table.
+- `show_login` in `src/probe/auth.rs` carries `#[laravel::auth::page(login)]`. The real login page takes the mark, and
+  the probe loses it (12.2).
+- `TokenGuard` and `issue_token` (12.4), `resolve_api_user` (12.5), `strict_query` (10.7) and the responder of
+  `errors::configure` (6.4) can move into the app as they are.
+- To remove the probes: `src/probe/`, `tests/probe/`, `database/migrations/9999_*`, `resources/views/probe/`, the line
+  `pub mod probe;`, the two route lines above, and the two probe lines of `src/app.rs`.
 
 ## 2. Routes and groups
 
@@ -4237,7 +4249,8 @@ async fn acting_as_a_user_and_optional_auth(app: Application) -> laravel::Result
 
 Facts:
 
-- A browser guest gets a 302 to the handler marked `#[laravel::auth::page(login)]`. Only one handler has the mark.
+- A browser guest gets a 302 to the handler marked `#[laravel::auth::page(login)]`. The probe's `show_login` has the
+  mark now. The real login page takes it, and the probe loses it: what two marks do is UNVERIFIED.
   The docs say an application without a marked login page answers 401: UNVERIFIED.
 - A guest who asks for JSON gets `401 {"message":"Unauthenticated."}`.
 - `Authenticated<User>` is the required user. It derefs to the model (`user.id`), or destructure it:
@@ -5573,6 +5586,9 @@ compiles and runs. `%` logs through `Display`, `?` through `Debug`. The output w
 One test binary for all topics: `tests/probe/main.rs` declares the modules, and Cargo finds it without a `[[test]]`
 entry. `#[laravel::test]` works in a nested module. The library is `app` (`[lib] name = "app"` in `Cargo.toml`), so a
 test imports `app::probe::..` and `app::models::User`.
+
+One CI round with a warm cache: the check step 3 to 12 seconds, the test step 10 to 18 seconds (the 68 probe tests run
+in about one second, the rest is the compiler), the lint step 3 to 5 seconds, the whole run 45 to 80 seconds.
 
 ```rust
 //! One test binary for every probe topic: `tests/probe/main.rs` declares a module for each topic, and the shared

@@ -30,3 +30,4 @@ muslim/quran?page=106
 muslim/quran?ayah=2:255
 muslim/quran?show=surahs
 muslim/quran?show=juz
+muslim/quran?show=bookmarks

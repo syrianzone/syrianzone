@@ -1,3 +1,4 @@
+import ComposableArchitecture
 import CoreText
 import SwiftUI
 
@@ -25,11 +26,10 @@ enum QuranFont {
 /// One page of the mushaf: its surah and juz above, its number below, and
 /// between them the text, which scrolls when it is taller than the screen.
 struct MushafPageView: View {
+  let store: StoreOf<QuranFeature>
   let page: Int
   /// How many pages a turn moves: two when the reader shows facing pages.
   let step: Int
-  let selection: AyahID?
-  let open: (Int) -> Void
   private let mushaf = Mushaf.shared
 
   var body: some View {
@@ -70,6 +70,14 @@ struct MushafPageView: View {
         .frame(maxWidth: 560)
         .frame(maxWidth: .infinity)
       }
+      // An ayah is a link in the running text: a tap on it lands here, not
+      // on the app's own link handling.
+      .environment(\.openURL, OpenURLAction { url in
+        if let id = mushaf.place(for: String(url.absoluteString.dropFirst(Self.scheme.count)))?.ayah {
+          store.send(.ayahTapped(id))
+        }
+        return .handled
+      })
 
       HStack {
         turn("الصفحة السابقة", systemImage: "chevron.backward", by: -step)
@@ -89,7 +97,7 @@ struct MushafPageView: View {
     let target = Mushaf.page(page, offsetBy: step)
     return Button(title, systemImage: systemImage) {
       if let target {
-        open(target)
+        store.send(.pageChanged(target))
       }
     }
     .labelStyle(.iconOnly)
@@ -97,20 +105,27 @@ struct MushafPageView: View {
     .disabled(target == nil)
   }
 
+  private static let scheme = "ayah:"
+
   /// The surah's ayahs on this page as one running text, each closed by its
-  /// number in the mushaf's own digits, as the web's reader keeps them.
+  /// number in the mushaf's own digits, as the web's reader keeps them. A
+  /// saved ayah's number is in the accent colour.
   private func text(of part: Mushaf.Part) -> AttributedString {
     var text = AttributedString()
     for number in part.ayahs {
+      let id = AyahID(surah: part.surah, ayah: number)
       let digits = number.formatted(.number.locale(Locale(identifier: "ar-u-nu-arab")))
-      // A no-break space keeps the mark on the line of the ayah's last word.
-      var mark = AttributedString("\u{00A0}\u{FD3F}\(digits)\u{FD3E} ")
-      mark.swiftUI.foregroundColor = .secondary
       var ayah = AttributedString(mushaf.surahs[part.surah - 1].ayahs[number - 1].text)
-      if selection == AyahID(surah: part.surah, ayah: number) {
+      ayah.swiftUI.foregroundColor = .primary
+      // A no-break space keeps the mark on the line of the ayah's last word.
+      var mark = AttributedString("\u{00A0}\u{FD3F}\(digits)\u{FD3E}")
+      mark.swiftUI.foregroundColor = store.bookmarks.contains(id) ? Color.accentColor : .secondary
+      ayah += mark
+      ayah.link = URL(string: "\(Self.scheme)\(id.surah):\(id.ayah)")
+      if store.selection == id {
         ayah.swiftUI.backgroundColor = Color.accentColor.opacity(0.18)
       }
-      text += ayah + mark
+      text += ayah + AttributedString(" ")
     }
     return text
   }

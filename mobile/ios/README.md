@@ -98,8 +98,9 @@ Request and response types come from the backend's spec, `docs/reference/openapi
 1. Add the endpoint's `operationId` (from `openapi.json`) to `openapi-generator-config.yaml`.
 2. Run `scripts/generate.sh`.
 3. Add a closure to `APIClient`, and a typealias for its payload.
+   A feature with several endpoints keeps a client of its own in its folder instead: a `@DependencyClient` built on `Client.site` (public), or on `AccountSession.shared` for signed-in calls (call `renewIfNeeded()` first and throw `refused()` on a 401).
 4. Create `Features/<Name>/<Name>Feature.swift` with the reducer (Dependencies, State, Action, Logic) and its view.
-5. Add a case to `Route` and to `RouteView`, and a line in `AppSection.nativeRoutes` (`Core/Sections.swift`).
+5. Add a case to `Route` and to `RouteView`, its links to `App/Route+Links.swift`, and a line in `AppSection.nativeRoutes` (`Core/Sections.swift`).
 6. If the screen is a list whose rows open details, open them with `RouteLink(state:)` instead of `NavigationLink(state:)`, and add the screen to `Route.State.showsDetailsBeside`. Give its details a `parentSectionID`.
 
 ## Offline and data use

@@ -16,7 +16,11 @@ struct SyrianZoneApp: App {
 
   var body: some Scene {
     WindowGroup {
-      WindowRoot()
+      // The unit tests are hosted by the app. Without this they would start
+      // the whole app in the test process and call the production API.
+      if !isTesting {
+        WindowRoot()
+      }
     }
   }
 }

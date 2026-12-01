@@ -398,6 +398,22 @@ struct AppView: View {
       return .handled
     })
     .onOpenURL { store.send(.deepLink($0)) }
+    #if DEBUG
+    // scripts/screenshots.sh opens a screen at launch with `-link <app link>`:
+    // `simctl openurl` asks the person before it opens the app.
+    .task {
+      guard let text = UserDefaults.standard.string(forKey: "link") else { return }
+      // The script can't tell from a picture which screen opened: Home and
+      // the website are pictures too. So the app stops, and the run fails,
+      // unless the link's screen is now the one on Home. On a wide window
+      // the screen is in its section's tab, which this does not check.
+      guard let link = URL(string: text), let route = Route.State(url: link) else {
+        preconditionFailure("-link \(text) has no native screen")
+      }
+      store.send(.deepLink(link))
+      precondition(store.usesSidebar || store.home.path.last == route, "-link \(text) did not open its screen")
+    }
+    #endif
     .modifier(SpotlightSync { store.send(.deepLink($0)) })
     .task { await store.send(.task).finish() }
     // Outermost, so the web sheet and every other sheet follow them too.

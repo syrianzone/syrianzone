@@ -35,3 +35,6 @@ build/
 
 # Generated from project.yml by XcodeGen
 Config/Info.plist
+
+# Screenshots written by scripts/screenshots.sh
+screenshots/

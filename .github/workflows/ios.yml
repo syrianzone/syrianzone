@@ -1,0 +1,93 @@
+name: ios
+
+# The native iOS app (mobile/ios). Lint runs on Linux. On macOS, one job per
+# phone builds the app, runs the unit tests and opens every screen on that
+# phone. A job fails if a screen kills the app. The screenshots are artifacts
+# a PR can show.
+on:
+  pull_request:
+    paths:
+      - 'mobile/ios/**'
+      - 'docs/reference/openapi.json'
+      - '.github/workflows/ios.yml'
+  # a branch without a PR: gh workflow run ios.yml --ref <branch> -f links='crossings promises/9'
+  workflow_dispatch:
+    inputs:
+      links:
+        description: App links to open, space separated. Empty opens every link in screenshot-links.txt. "none" skips the screenshots.
+        required: false
+        default: ''
+      phones:
+        description: One phone is enough to compile and to look at a screen. The macOS runners are few.
+        type: choice
+        options: [iPhone 18 Pro, iPhone Duo, both]
+        default: iPhone 18 Pro
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: swiftformat
+        run: >-
+          docker run --rm -v "$PWD":/w:ro -w /w/mobile/ios
+          ghcr.io/nicklockwood/swiftformat:0.64.7 --lint --config .swiftformat .
+
+      - name: swiftlint
+        run: >-
+          docker run --rm --entrypoint swiftlint -v "$PWD":/w:ro -w /w/mobile/ios
+          ghcr.io/realm/swiftlint:0.65.1 lint --no-cache --quiet --strict --config .swiftlint.yml
+
+  # One job per phone: a new simulator takes about 8 minutes to boot, and two
+  # on one runner leave no memory for the build. A PR runs both phones.
+  build:
+    name: ${{ matrix.device }}
+    runs-on: xcode-27
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        device: ${{ fromJSON((github.event_name == 'pull_request' || inputs.phones == 'both') && '["iPhone 18 Pro", "iPhone Duo"]' || format('["{0}"]', inputs.phones)) }}
+    env:
+      DEVICE: ${{ matrix.device }}
+    defaults:
+      run:
+        shell: bash
+        working-directory: mobile/ios
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+
+      - name: install xcodegen
+        run: command -v xcodegen || brew install xcodegen
+
+      # the data exports in generate.sh import the website's own modules
+      - name: install frontend dependencies
+        working-directory: .
+        run: bun install --frozen-lockfile
+
+      - name: generated files match the spec and the web data
+        run: scripts/generate.sh --check
+
+      # the same command a developer's Mac runs: build, unit tests, screenshots
+      - name: build, test and open every screen
+        env:
+          LINKS: ${{ inputs.links }}
+        run: scripts/ci.sh --links "$LINKS" "$DEVICE"
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: ${{ !cancelled() }}
+        with:
+          name: ios-screenshots-${{ matrix.device == 'iPhone Duo' && 'iphone-duo' || 'iphone-18-pro' }}
+          path: mobile/ios/screenshots
+          if-no-files-found: ignore
+          retention-days: 14

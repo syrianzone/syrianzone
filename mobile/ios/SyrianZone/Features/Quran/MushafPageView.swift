@@ -47,7 +47,8 @@ struct MushafPageView: View {
       .font(.footnote)
       .foregroundStyle(.secondary)
       .padding(.horizontal, 16)
-      .padding(.vertical, 8)
+      // As tall as the button focus mode puts in its gap.
+      .frame(minHeight: 44)
 
       ScrollView {
         VStack(spacing: 16) {

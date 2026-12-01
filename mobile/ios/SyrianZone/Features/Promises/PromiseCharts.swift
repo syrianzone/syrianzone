@@ -104,7 +104,7 @@ enum PromiseCharts {
     }
     let made = promises.compactMap { month($0.statementDate) }
     // A verdict date left on a promise that is open again is not a verdict.
-    let settled = promises.compactMap { PromiseText.isOpen($0.state) ? nil : month($0.resolvedAt) }
+    let settled = promises.compactMap { PromiseState.isOpen($0.state) ? nil : month($0.resolvedAt) }
     let months = made + settled + (today.map { [$0.year * 12 + $0.month - 1] } ?? [])
     guard !made.isEmpty, let first = months.min(), let last = months.max() else { return [] }
     return (first...last).map { month in

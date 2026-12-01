@@ -1,7 +1,10 @@
 import Foundation
 
-/// A promise's public state. Its colour is in `PromisesViews.swift`.
+/// A promise's public state: the editors' status, or the derived `overdue`.
+/// Its colour is in `PromisesViews.swift`.
 enum PromiseState {
+  /// The label of resources/data/promises.json. A state the app does not
+  /// know shows as the server sent it.
   static func label(_ state: String) -> String {
     switch state {
     case "pending": "قيد الانتظار"
@@ -15,15 +18,17 @@ enum PromiseState {
     default: state
     }
   }
+
+  /// Still awaiting a verdict. An overdue promise is late, not ruled on.
+  static func isOpen(_ state: String) -> Bool {
+    ["pending", "in_progress", "overdue"].contains(state)
+  }
 }
 
 /// The tracker's wording, as the website writes it
 /// (`resources/js/Domain/promises/format.ts` and `status.ts`).
 enum PromiseText {
   // MARK: - Labels
-
-  // The labels of resources/data/promises.json. A key the app does not know
-  // shows as the server sent it.
 
   /// Where a statement was made or reported. A promise's venue and a
   /// source's type share their keys and labels.
@@ -42,11 +47,6 @@ enum PromiseText {
     case "other": "أخرى"
     default: key
     }
-  }
-
-  /// Still awaiting a verdict. `overdue` is derived: late, but not ruled on.
-  static func isOpen(_ state: String) -> Bool {
-    ["pending", "in_progress", "overdue"].contains(state)
   }
 
   static func updateType(_ key: String) -> String {

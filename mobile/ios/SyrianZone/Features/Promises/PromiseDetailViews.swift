@@ -32,7 +32,7 @@ struct PromiseCounterView: View {
       if let numeral = counter.numeral {
         Text(numeral)
           .font(.system(size: 56, weight: .black, design: .rounded).monospacedDigit())
-          .foregroundStyle(PromiseText.isOpen(promise.state) ? PromiseState.color(promise.state) : Color.secondary)
+          .foregroundStyle(PromiseState.isOpen(promise.state) ? PromiseState.color(promise.state) : Color.secondary)
           .environment(\.layoutDirection, .leftToRight)
       }
       Text(counter.calendarCaption(deadlineDate: promise.deadlineDate, statementDate: promise.statementDate) ?? counter.caption)

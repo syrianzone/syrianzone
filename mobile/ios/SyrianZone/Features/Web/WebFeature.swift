@@ -91,21 +91,46 @@ struct WebSheet: View {
 /// button; on a wide screen a web-only section shows it in its sidebar tab.
 struct WebPageContent: View {
   let url: URL
+  /// Told each page the person reaches by following links.
+  var pageChanged: (@MainActor (URL) -> Void)?
 
   /// SwiftUI's `WebView` ships with the iOS 26 SDK (Xcode 26, Swift 6.2);
   /// older toolchains and systems use the UIKit web view.
   var body: some View {
     #if compiler(>=6.2)
     if #available(iOS 26.0, *) {
-      WebKit.WebView(url: url)
+      ModernWebView(url: url, pageChanged: pageChanged)
     } else {
-      LegacyWebView(url: url)
+      LegacyWebView(url: url, pageChanged: pageChanged)
     }
     #else
-    LegacyWebView(url: url)
+    LegacyWebView(url: url, pageChanged: pageChanged)
     #endif
   }
 }
+
+#if compiler(>=6.2)
+@available(iOS 26.0, *)
+private struct ModernWebView: View {
+  let url: URL
+  let pageChanged: (@MainActor (URL) -> Void)?
+  @State private var page = WebPage()
+
+  var body: some View {
+    WebKit.WebView(page)
+      .task {
+        // Once: coming back to the tab keeps the page the person reached.
+        guard page.url == nil else { return }
+        _ = page.load(URLRequest(url: url))
+      }
+      .onChange(of: page.url) { _, url in
+        if let url {
+          pageChanged?(url)
+        }
+      }
+  }
+}
+#endif
 
 private struct SafariView: UIViewControllerRepresentable {
   let url: URL
@@ -117,17 +142,43 @@ private struct SafariView: UIViewControllerRepresentable {
     return controller
   }
 
-  func updateUIViewController(_ controller: SFSafariViewController, context: Context) {}
+  /// The accent can change while the sheet is open (from another window).
+  func updateUIViewController(_ controller: SFSafariViewController, context: Context) {
+    controller.preferredControlTintColor = UIColor(tint)
+  }
 }
 
 private struct LegacyWebView: UIViewRepresentable {
   let url: URL
+  let pageChanged: (@MainActor (URL) -> Void)?
+
+  func makeCoordinator() -> Coordinator {
+    Coordinator()
+  }
 
   func makeUIView(context: Context) -> WKWebView {
     let webView = WKWebView()
+    let coordinator = context.coordinator
+    coordinator.pageChanged = pageChanged
+    // WebKit changes `url` on the main thread.
+    coordinator.observation = webView.observe(\.url, options: [.new]) { webView, _ in
+      MainActor.assumeIsolated {
+        if let url = webView.url {
+          coordinator.pageChanged?(url)
+        }
+      }
+    }
     webView.load(URLRequest(url: url))
     return webView
   }
 
-  func updateUIView(_ webView: WKWebView, context: Context) {}
+  func updateUIView(_ webView: WKWebView, context: Context) {
+    context.coordinator.pageChanged = pageChanged
+  }
+
+  @MainActor
+  final class Coordinator {
+    var observation: NSKeyValueObservation?
+    var pageChanged: (@MainActor (URL) -> Void)?
+  }
 }

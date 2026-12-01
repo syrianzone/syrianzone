@@ -96,8 +96,8 @@ struct AppFeature: Sendable {
     mutating func moveToSidebar(detailID: UUID) {
       // Search keeps its stack; its first screen goes beside the results.
       if let first = search.path.first {
-        search.detail = RouteDetail.State(id: detailID, route: first)
-        search.path = StackState(search.path.dropFirst())
+        search.detail = RouteDetail.State(id: detailID, route: first.abandoningInFlightWork())
+        search.path = StackState(search.path.dropFirst().map { $0.abandoningInFlightWork() })
       }
       guard selectedTab == .sections else { return }
       guard
@@ -109,15 +109,17 @@ struct AppFeature: Sendable {
         selectedTab = .home
         return
       }
-      var rest = Array(sections.path.dropFirst())
+      // Moving cancels their requests: whatever was loading starts again.
+      let root = first.abandoningInFlightWork()
+      var rest = sections.path.dropFirst().map { $0.abandoningInFlightWork() }
       var detail: RouteDetail.State?
-      if first.showsDetailsBeside, !rest.isEmpty {
+      if root.showsDetailsBeside, !rest.isEmpty {
         detail = RouteDetail.State(id: detailID, route: rest.removeFirst())
       }
       sectionTabs[id: id] = SectionTab.State(
         id: id,
         title: section.title,
-        root: first,
+        root: root,
         webURL: section.webURL,
         detail: detail,
         path: StackState(rest)
@@ -131,15 +133,16 @@ struct AppFeature: Sendable {
     mutating func moveToTabBar() {
       // Search's chosen result goes back onto its stack.
       if let detail = search.detail {
-        search.path = StackState([detail.route] + Array(search.path))
+        search.path = StackState(([detail.route] + Array(search.path)).map { $0.abandoningInFlightWork() })
         search.detail = nil
       }
       guard case .section(let id) = selectedTab, let tab = sectionTabs[id: id] else { return }
       sectionTabs.remove(id: id)
       selectedTab = .sections
       if tab.root != nil {
-        sections.path = StackState(tab.stack)
-      } else if let url = tab.webURL {
+        sections.path = StackState(tab.stack.map { $0.abandoningInFlightWork() })
+      } else if let url = tab.webPageURL ?? tab.webURL {
+        // The page the person reached, not the section's first page.
         sections.path = StackState()
         web = WebFeature.State(url: url, title: tab.title, style: .webView)
       }

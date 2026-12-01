@@ -197,6 +197,52 @@ extension Route.State {
     }
   }
 
+  /// The screen as it should arrive in another stack (the window changed
+  /// width). Moving it cancels its requests, so whatever was still loading is
+  /// reset and starts again when the screen appears. Every case is listed:
+  /// a new screen with requests of its own must reset them here.
+  func abandoningInFlightWork() -> Self {
+    var route = self
+    switch route {
+    case .promises(var state): state.loading.abandonInFlight(); route = .promises(state)
+    case .promise(var state): state.loading.abandonInFlight(); route = .promise(state)
+    case .phonebook(var state): state.loading.abandonInFlight(); route = .phonebook(state)
+    case .crossings(var state): state.loading.abandonInFlight(); route = .crossings(state)
+    case .govApps(var state): state.loading.abandonInFlight(); route = .govApps(state)
+    case .govApp(var state): state.loading.abandonInFlight(); route = .govApp(state)
+    case .wildlife(var state): state.loading.abandonInFlight(); route = .wildlife(state)
+    case .species(var state): state.loading.abandonInFlight(); route = .species(state)
+    case .ministries(var state): state.loading.abandonInFlight(); route = .ministries(state)
+    case .ministry(var state): state.loading.abandonInFlight(); route = .ministry(state)
+    case .governorates(var state): state.loading.abandonInFlight(); route = .governorates(state)
+    case .governorate(var state): state.loading.abandonInFlight(); route = .governorate(state)
+    case .house(var state): state.loading.abandonInFlight(); route = .house(state)
+    case .transit(var state): state.loading.abandonInFlight(); route = .transit(state)
+    case .transitCity(var state): state.loading.abandonInFlight(); route = .transitCity(state)
+    case .tierList(var state): state.loading.abandonInFlight(); route = .tierList(state)
+    case .tierLeaderboard(var state): state.loading.abandonInFlight(); route = .tierLeaderboard(state)
+    case .cvs(var state): state.loading.abandonInFlight(); route = .cvs(state)
+    case .cv(var state): state.loading.abandonInFlight(); route = .cv(state)
+    case .syOfficial(var state): state.loading.abandonInFlight(); route = .syOfficial(state)
+    case .place(var state): state.loading.abandonInFlight(); route = .place(state)
+    case .places(var state):
+      state.loading.abandonInFlight()
+      state.loadingMore = false
+      route = .places(state)
+    case .roznama(var state):
+      state.prayerLoading.abandonInFlight()
+      state.eventsLoading.abandonInFlight()
+      route = .roznama(state)
+    case .compass(var state):
+      state.loadingShared = false
+      route = .compass(state)
+    case .crossing, .houseMember, .officialAccount:
+      // Shown from data the list already had: nothing to load.
+      break
+    }
+    return route
+  }
+
   /// Which item a detail screen shows (`promise:9`), the same before and
   /// after it loads: how a list marks the row whose screen is beside it.
   var identity: String? {

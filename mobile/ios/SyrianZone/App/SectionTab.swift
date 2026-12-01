@@ -20,6 +20,9 @@ struct SectionTab: Sendable {
     /// The native screen; nil for a section the app shows as a website page.
     var root: Route.State?
     var webURL: URL?
+    /// The website page the person has reached, following links from
+    /// `webURL`: where the web sheet opens if the window narrows.
+    var webPageURL: URL?
     /// For a list (`Route.State.showsDetailsBeside`): the row chosen, shown
     /// beside it.
     var detail: RouteDetail.State?
@@ -61,6 +64,8 @@ struct SectionTab: Sendable {
     case listRowTapped(Route.State)
     case path(StackActionOf<Route>)
     case root(Route.Action)
+    /// The website section's page moved to another page.
+    case webPageChanged(URL)
   }
 
   // MARK: - Logic
@@ -72,6 +77,10 @@ struct SectionTab: Sendable {
         // A new screen replaces the last one, and what it pushed.
         state.detail = RouteDetail.State(id: uuid(), route: route)
         state.path = StackState()
+        return .none
+
+      case .webPageChanged(let url):
+        state.webPageURL = url
         return .none
 
       case .detail, .path, .root:
@@ -102,7 +111,7 @@ struct SectionTabView: View {
       }
     } else if let url = store.webURL {
       NavigationStack {
-        WebPageContent(url: url)
+        WebPageContent(url: url) { store.send(.webPageChanged($0)) }
           .navigationTitle(store.title)
           .toolbarTitleDisplayMode(.inline)
           .toolbar {

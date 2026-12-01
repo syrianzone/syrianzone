@@ -252,7 +252,9 @@ struct SolitaireView: View {
   private func buttons(_ game: Solitaire.Game) -> some View {
     Button("تراجع", systemImage: "arrow.uturn.backward") { send(.undoTapped) }
       .disabled(game.history.isEmpty)
+    // With no move to point at, the stock is what is left to try.
     Button("تلميح", systemImage: "lightbulb") { send(.hintTapped) }
+      .disabled(game.deal.availableMoves.isEmpty)
     if game.canFinish {
       Button("اصعد ما يمكن صعوده") { send(.finishTapped) }
     }

@@ -203,7 +203,8 @@ struct QuranView: View {
         }
         .scrollTargetLayout()
       }
-      .scrollTargetBehavior(.paging)
+      // One page a swipe, wherever the system puts its bars.
+      .scrollTargetBehavior(.viewAligned(limitBehavior: .always))
       // The page under the middle of the screen, so a swipe names its page
       // halfway through and not on its last frame.
       .scrollPosition(id: $shown, anchor: .center)
@@ -223,6 +224,9 @@ struct QuranView: View {
       // The first layout, and every width after it: pages are as wide as
       // the window, so the offset of a page moves with it.
       .onChange(of: width) { proxy.scrollTo(first) }
+      // A scroll view draws under the system's bars. On a phone with a bar
+      // at its side, that would be the next page's text.
+      .clipped()
     }
     // The pages cap their own width: the screen's margins would shift them.
     .contentMargins(.horizontal, 0, for: .scrollContent)

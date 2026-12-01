@@ -1,8 +1,9 @@
 name: ios
 
-# The native iOS app (mobile/ios). Lint runs on Linux. The build runs on macOS,
-# then opens every screen on an iPhone 18 Pro and an iPhone Duo. The run fails
-# if a screen kills the app. The screenshots are an artifact a PR can show.
+# The native iOS app (mobile/ios). Lint runs on Linux. The build and the unit
+# tests run on macOS, which then opens every screen on an iPhone 18 Pro and an
+# iPhone Duo. The run fails if a screen kills the app. The screenshots are an
+# artifact a PR can show.
 on:
   pull_request:
     paths:
@@ -60,14 +61,19 @@ jobs:
       - name: generate the Xcode project
         run: xcodegen generate --quiet
 
-      - name: build for the simulator
+      # one xcodebuild: it builds the app the next step opens, and runs the tests
+      - name: build and run the unit tests
         run: |
-          xcodebuild -quiet -project SyrianZone.xcodeproj -scheme SyrianZone -configuration Debug \
-            -destination 'generic/platform=iOS Simulator' -derivedDataPath build \
+          udid=$(scripts/simulator.sh 'iPhone 18 Pro')
+          trap 'xcrun simctl delete "$udid"' EXIT
+          xcodebuild -quiet -project SyrianZone.xcodeproj -scheme SyrianZone \
+            -destination "id=$udid" -derivedDataPath build -resultBundlePath build/tests.xcresult \
             -skipMacroValidation -skipPackagePluginValidation \
-            ARCHS=arm64 CODE_SIGNING_ALLOWED=NO build 2>&1 | tee build.log
+            CODE_SIGNING_ALLOWED=NO test 2>&1 | tee build.log
+          xcrun xcresulttool get test-results summary --path build/tests.xcresult --compact \
+            | jq '{result, totalTestCount, passedTests, failedTests, skippedTests}'
           # the app's own sources build clean; packages may warn
-          if grep -E '/mobile/ios/SyrianZone/.*: warning:' build.log; then
+          if grep -E '/mobile/ios/SyrianZone(Tests)?/.*: warning:' build.log; then
             echo 'error: the app sources must build without warnings' >&2
             exit 1
           fi

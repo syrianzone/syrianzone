@@ -103,6 +103,8 @@ struct AccountFeature: Sendable {
         return sync(&state)
 
       case .userLoaded(let user):
+        // Only refreshes an account still signed in.
+        guard state.user != nil else { return .none }
         state.$user.withLock { $0 = user }
         return .none
 

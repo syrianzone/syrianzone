@@ -88,6 +88,35 @@ extension AccountClient: DependencyKey {
       store.save(StoredToken(token: token, expiresAt: expiresAt.flatMap(LenientDateTranscoder.parse)))
     }
 
+    // Renews the token when it's within a week of expiring. One renewal
+    // at a time; sign-out waits for it, so it always revokes the token the
+    // server considers current. A renewal answer for an ended session is
+    // dropped, so it can't bring a signed-out account back.
+    @Sendable func renewIfNeeded() async throws {
+      guard let stored = store.load() else { return }
+      // A week's margin: the app may not open for days, on a slow line.
+      if let expiresAt = stored.expiresAt, expiresAt.timeIntervalSinceNow > 7 * 24 * 60 * 60 {
+        return
+      }
+      let session = store.generation
+      let renewal = store.renewal {
+        switch try await client.v1_auth_token_refresh() {
+        case .ok(let ok):
+          let data = try ok.body.json.data
+          guard store.generation == session else { throw AccountError.signedOut }
+          adopt(token: data.token, expiresAt: data.expiresAt)
+        case .unauthorized, .forbidden:
+          if store.generation == session {
+            store.clear()
+          }
+          throw AccountError.signedOut
+        case .tooManyRequests, .undocumented:
+          break
+        }
+      }
+      try await renewal.value
+    }
+
     return AccountClient(
       isSignedIn: { store.load() != nil },
       signIn: { idToken in
@@ -115,25 +144,13 @@ extension AccountClient: DependencyKey {
           throw AccountError.failed("تعذّر تسجيل الدخول. حاول مرة أخرى.")
         }
       },
-      refreshIfNeeded: {
-        guard let stored = store.load() else { return }
-        // A week's margin: the app may not open for days, on a slow line.
-        if let expiresAt = stored.expiresAt, expiresAt.timeIntervalSinceNow > 7 * 24 * 60 * 60 {
-          return
-        }
-        switch try await client.v1_auth_token_refresh() {
-        case .ok(let ok):
-          let data = try ok.body.json.data
-          adopt(token: data.token, expiresAt: data.expiresAt)
-        case .unauthorized, .forbidden:
-          store.clear()
-          throw AccountError.signedOut
-        case .tooManyRequests, .undocumented:
-          break
-        }
-      },
+      refreshIfNeeded: renewIfNeeded,
       currentUser: {
-        switch try await client.v1_user_show() {
+        let session = store.generation
+        let output = try await client.v1_user_show()
+        // Signed out while this was on its way: not an account to show.
+        guard store.generation == session else { throw AccountError.signedOut }
+        switch output {
         case .ok(let ok):
           let user = try ok.body.json.data
           return AccountUser(id: user.id, name: user.name, email: user.email, avatarURL: user.avatarUrl.flatMap(URL.init(string:)))
@@ -147,6 +164,10 @@ extension AccountClient: DependencyKey {
         }
       },
       signOut: { allDevices in
+        // Let a renewal in flight finish first, so the logout carries the
+        // token the server holds, then end the session: an account answer
+        // still on its way sees a new generation and is dropped.
+        _ = try? await store.pendingRenewal?.value
         if allDevices {
           _ = try? await client.v1_auth_logoutDevices()
         } else {
@@ -155,6 +176,7 @@ extension AccountClient: DependencyKey {
         store.clear()
       },
       savedPlaces: {
+        try await renewIfNeeded()
         var places: [AccountSavedPlace] = []
         var page = 1
         var lastPage = 1
@@ -175,6 +197,7 @@ extension AccountClient: DependencyKey {
         return places
       },
       setPlaceSaved: { id, saved in
+        try await renewIfNeeded()
         if saved {
           _ = try await client.v1_places_save_store(path: .init(id: id)).ok
         } else {
@@ -192,9 +215,37 @@ private struct StoredToken: Codable, Sendable {
   var expiresAt: Date?
 }
 
-/// The app's token for the API, in the Keychain.
-private struct TokenStore: Sendable {
+/// The app's token for the API, in the Keychain, and which signed-in
+/// session it belongs to: clearing it starts a new generation, so a request
+/// begun before a sign-out can tell its answer is stale.
+private final class TokenStore: @unchecked Sendable {
   private let key = "api-token"
+  private let lock = NSLock()
+  private var currentGeneration = 0
+  private var renewalTask: Task<Void, Error>?
+
+  var generation: Int {
+    lock.withLock { currentGeneration }
+  }
+
+  var pendingRenewal: Task<Void, Error>? {
+    lock.withLock { renewalTask }
+  }
+
+  /// The renewal in flight, or a new one running `operation`.
+  func renewal(_ operation: @escaping @Sendable () async throws -> Void) -> Task<Void, Error> {
+    lock.withLock {
+      if let renewalTask {
+        return renewalTask
+      }
+      let task = Task {
+        defer { self.lock.withLock { self.renewalTask = nil } }
+        try await operation()
+      }
+      renewalTask = task
+      return task
+    }
+  }
 
   func load() -> StoredToken? {
     Keychain.read(key).flatMap { try? JSONDecoder().decode(StoredToken.self, from: $0) }
@@ -202,12 +253,15 @@ private struct TokenStore: Sendable {
 
   func save(_ token: StoredToken) {
     if let data = try? JSONEncoder().encode(token) {
-      Keychain.write(data, for: key)
+      lock.withLock { _ = Keychain.write(data, for: key) }
     }
   }
 
   func clear() {
-    Keychain.delete(key)
+    lock.withLock {
+      currentGeneration += 1
+      Keychain.delete(key)
+    }
   }
 }
 

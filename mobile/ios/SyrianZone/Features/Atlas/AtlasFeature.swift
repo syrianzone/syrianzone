@@ -29,9 +29,11 @@ struct AtlasFeature: Sendable {
       return groups.map(AtlasSource.init).sorted { ($0.date ?? "", $0.id) > ($1.date ?? "", $1.id) }
     }
 
+    /// The chosen dataset; by default the newest that covers every
+    /// governorate (city counts are not governorate figures).
     var source: AtlasSource? {
       let sources = sources
-      return sources.first { $0.id == populationSource } ?? sources.first { $0.values.count >= 10 } ?? sources.first
+      return sources.first { $0.id == populationSource } ?? sources.first(where: \.isGovernorateLevel) ?? sources.first
     }
 
     /// One value per governorate for the chosen layer, largest first.
@@ -42,7 +44,12 @@ struct AtlasFeature: Sendable {
         var byGovernorate: [String: AtlasValue] = [:]
         for (name, value) in source.values {
           guard let facts = GovernorateFacts.matching(name), byGovernorate[facts.id] == nil else { continue }
-          byGovernorate[facts.id] = AtlasValue(facts: facts, value: Double(value), detail: nil)
+          byGovernorate[facts.id] = AtlasValue(
+            facts: facts,
+            value: Double(value),
+            detail: nil,
+            isCity: !source.isGovernorateLevel
+          )
         }
         return byGovernorate.values.sorted { $0.value > $1.value }
 
@@ -200,6 +207,12 @@ struct AtlasSource: Equatable, Identifiable {
     values = group.cities.additionalProperties
   }
 
+  /// Every governorate has a figure: a governorate dataset. Otherwise the
+  /// figures are cities' (no Rural Damascus, Aleppo city ≠ governorate).
+  var isGovernorateLevel: Bool {
+    Set(values.keys.compactMap { GovernorateFacts.matching($0)?.id }).count >= GovernorateFacts.all.count
+  }
+
   var label: String {
     let year = date.map { String($0.prefix(4)) }
     return [note.map { Self.arabicNotes[$0] ?? $0 }, year].compactMap(\.self).joined(separator: " · ")
@@ -222,6 +235,13 @@ struct AtlasValue: Equatable, Identifiable {
   let facts: GovernorateFacts
   let value: Double
   let detail: String?
+  /// The figure is for the governorate's main city, not the governorate.
+  var isCity = false
+
+  /// The row's name: the governorate, or its city for city datasets.
+  var name: String {
+    isCity ? "مدينة \(facts.nameAr)" : facts.nameAr
+  }
 
   var id: String {
     facts.id
@@ -281,7 +301,7 @@ struct AtlasView: View {
             VStack(spacing: 7) {
               ForEach(values) { item in
                 HStack(spacing: 10) {
-                  Text(item.facts.nameAr)
+                  Text(item.name)
                     .font(.caption)
                     .frame(width: 72, alignment: .leading)
                   GeometryReader { proxy in
@@ -304,23 +324,17 @@ struct AtlasView: View {
 
         Section {
           ForEach(values) { item in
-            RouteLink(state: .governorate(GovernorateDetailFeature.State(id: item.facts.id, name: item.facts.nameAr))) {
-              HStack {
-                VStack(alignment: .leading, spacing: 2) {
-                  Text(item.facts.nameAr).font(.body.weight(.medium))
-                  if let detail = item.detail {
-                    Text(detail).font(.caption).foregroundStyle(.secondary)
-                  }
-                }
-                Spacer()
-                Text(AtlasFormat.value(item.value, layer: layer))
-                  .font(.callout.monospacedDigit().weight(.semibold))
-                  .foregroundStyle(layer.color)
+            // A city's figure is not its governorate's: no link to the governorate page.
+            if item.isCity {
+              AtlasRow(item: item, layer: layer)
+            } else {
+              RouteLink(state: .governorate(GovernorateDetailFeature.State(id: item.facts.id, name: item.facts.nameAr))) {
+                AtlasRow(item: item, layer: layer)
               }
             }
           }
         } header: {
-          Text(layer.label)
+          Text(values.first?.isCity == true ? "\(layer.label) · المدن الرئيسية" : layer.label)
         } footer: {
           AtlasFooter(layer: layer, source: store.source)
         }
@@ -341,6 +355,26 @@ struct AtlasView: View {
     .navigationTitle("أطلس سوريا")
     .freshness(AtlasFeature.atlasKey)
     .task { await store.send(.task).finish() }
+  }
+}
+
+private struct AtlasRow: View {
+  let item: AtlasValue
+  let layer: AtlasFeature.Layer
+
+  var body: some View {
+    HStack {
+      VStack(alignment: .leading, spacing: 2) {
+        Text(item.name).font(.body.weight(.medium))
+        if let detail = item.detail {
+          Text(detail).font(.caption).foregroundStyle(.secondary)
+        }
+      }
+      Spacer()
+      Text(AtlasFormat.value(item.value, layer: layer))
+        .font(.callout.monospacedDigit().weight(.semibold))
+        .foregroundStyle(layer.color)
+    }
   }
 }
 

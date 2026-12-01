@@ -40,7 +40,10 @@ struct ContributorsFeature: Sendable {
   }
 
   private enum CancelID {
+    /// The first page (a refresh); never cancelled by scrolling.
     case load
+    /// The next page.
+    case more
   }
 
   // MARK: - Logic
@@ -64,7 +67,7 @@ struct ContributorsFeature: Sendable {
           guard !(error is CancellationError) else { return }
           await send(.failed)
         }
-        .cancellable(id: CancelID.load, cancelInFlight: true)
+        .cancellable(id: CancelID.more, cancelInFlight: true)
 
       case .loaded(let response):
         let pagination = response.meta.pagination
@@ -96,7 +99,11 @@ struct ContributorsFeature: Sendable {
   private func reload(_ state: inout State, force: Bool) -> Effect<Action> {
     state.loading = .loading
     state.loadingMore = false
-    return Effect.cached(Self.cacheKey, policy: .daily, force: force) { [apiClient] in
+    return .merge(.cancel(id: CancelID.more), refresh(force: force))
+  }
+
+  private func refresh(force: Bool) -> Effect<Action> {
+    Effect.cached(Self.cacheKey, policy: .daily, force: force) { [apiClient] in
       try await apiClient.contributors(1)
     } loaded: {
       .loaded($0)

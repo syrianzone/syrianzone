@@ -54,7 +54,10 @@ struct PlacesFeature: Sendable {
   }
 
   private enum CancelID {
+    /// The first page (a refresh); never cancelled by scrolling.
     case load
+    /// The next page.
+    case more
   }
 
   // MARK: - Logic
@@ -98,7 +101,7 @@ struct PlacesFeature: Sendable {
         guard state.hasMore, !state.loadingMore, state.loading != .loading else { return .none }
         state.loadingMore = true
         state.query.page += 1
-        return fetch(state.query, debounce: false, cacheKey: nil, force: false)
+        return fetch(state.query, debounce: false, cacheKey: nil, force: false, id: .more)
 
       case .loaded(let page):
         let pagination = page.meta.pagination
@@ -134,11 +137,12 @@ struct PlacesFeature: Sendable {
     state.loadingMore = false
     // A search isn't kept: what's worth having offline is the browsing.
     let key = state.query.search.isEmpty ? state.cacheKey : nil
-    return fetch(state.query, debounce: debounce, cacheKey: key, force: force)
+    return .merge(.cancel(id: CancelID.more), fetch(state.query, debounce: debounce, cacheKey: key, force: force, id: .load))
   }
 
-  /// One request at a time: a new filter cancels the page in flight.
-  private func fetch(_ query: PlacesQuery, debounce: Bool, cacheKey: String?, force: Bool) -> Effect<Action> {
+  /// A new filter cancels the first page in flight; the next page has its
+  /// own id, so scrolling never cancels a refresh.
+  private func fetch(_ query: PlacesQuery, debounce: Bool, cacheKey: String?, force: Bool, id: CancelID) -> Effect<Action> {
     .run { [apiClient, clock] send in
       if debounce {
         try await clock.sleep(for: .milliseconds(400))
@@ -155,7 +159,7 @@ struct PlacesFeature: Sendable {
       guard !(error is CancellationError) else { return }
       await send(.failed)
     }
-    .cancellable(id: CancelID.load, cancelInFlight: true)
+    .cancellable(id: id, cancelInFlight: true)
   }
 }
 

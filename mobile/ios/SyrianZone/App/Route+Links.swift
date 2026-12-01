@@ -146,6 +146,8 @@ extension Route.State {
       // file. `#fonts` opens the page on that part.
       guard parts.count <= 2, let page = SyIdFeature.Page(rawValue: parts.dropFirst().first ?? "") else { return nil }
       self = .syId(SyIdFeature.State(page: page, anchor: url.fragment.map(SyIdFeature.anchor(for:))))
+    case "muslim" where parts.dropFirst().first == "quran":
+      self = .quran(QuranFeature.State())
     case "atlas", "population":
       self = .atlas(AtlasFeature.State())
     case "crossings":
@@ -237,6 +239,7 @@ extension Route.State {
     case .games: "/games"
     case .game2048: "/games/2048"
     case .solitaire: "/games/solitare"
+    case .quran: "/muslim/quran"
     }
     return path.flatMap(Site.url)
   }

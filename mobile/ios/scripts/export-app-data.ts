@@ -5,6 +5,7 @@
 //   syid-stamps.json        its governorate stamps as paths, and their colour themes
 //   imsakiya.json           the Ramadan imsakiya rows per governorate
 //   quran.json              the Quran text (Hafs), ayah by ayah, with pages and juz starts
+//   quran-hafs.woff2        the font the web's reader sets it in, unmodified
 //   transit-palette.json    the route colours a city's map draws (`colorIndex`)
 //   governorates.json       the governorates: names, pcodes, centres, aliases
 //   fakenews.json           هل تميّزها؟: the claims, categories, rank tiers and tips
@@ -18,7 +19,7 @@
 // with-frame/*.svg, resources/data/imsakiya/*.json,
 // public/quran-data/mushaf-unified.json (the text the web's reader draws, with
 // its page numbers) and its manifest (public/quran-data/hafs-16/manifest.json,
-// the juz starts).
+// the juz starts), and public/fonts/quran-hafs.woff2.
 
 import { readdir } from 'node:fs/promises';
 import vocabulary from '../../../resources/data/abroad-vocabulary.json';
@@ -210,4 +211,6 @@ const surahs = SURAH_NAMES_AR.slice(1).map((name, index) => {
 // page is the one the web's reader counts the juz from (`juzNumberForPage`).
 const juz = manifest.juz.map(([surah, row, page]) => ({ surah: surah + 1, ayah: row - 1, page }));
 await write('quran.json', { juz, surahs });
+// The font's licence (in the file) allows copying it, not altering it.
+await Bun.write(new URL('quran-hafs.woff2', resources), Bun.file(new URL('../../../public/fonts/quran-hafs.woff2', import.meta.url)));
 console.log(`quran.json: ${surahs.reduce((n, s) => n + s.ayahs.length, 0)} ayahs`);

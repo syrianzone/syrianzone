@@ -51,3 +51,4 @@ syid/flag
 syid#icons
 syid/logo#symbolism-heading
 syid/flag#flag-colors-heading
+muslim/quran

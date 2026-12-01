@@ -73,7 +73,8 @@ struct RouteLinksTests {
     "syid/logo",
     "syid/logo#symbolism-heading",
     "syid/flag",
-    "syid/flag#flag-colors-heading"
+    "syid/flag#flag-colors-heading",
+    "muslim/quran"
   ]
 
   /// Which screen each path opens. A new path adds a row here too.
@@ -149,7 +150,8 @@ struct RouteLinksTests {
       ("syid/logo", .syId(SyIdFeature.State(page: .logo))),
       ("syid/logo#symbolism-heading", .syId(SyIdFeature.State(page: .logo, anchor: "symbolism"))),
       ("syid/flag", .syId(SyIdFeature.State(page: .flag))),
-      ("syid/flag#flag-colors-heading", .syId(SyIdFeature.State(page: .flag, anchor: "colors")))
+      ("syid/flag#flag-colors-heading", .syId(SyIdFeature.State(page: .flag, anchor: "colors"))),
+      ("muslim/quran", .quran(QuranFeature.State()))
     ]
     #expect(expected.map(\.0).sorted() == Self.paths.sorted())
     for (path, state) in expected {

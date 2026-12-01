@@ -9,6 +9,7 @@ struct PromiseDetailFeature: Sendable {
 
   @Dependency(\.apiClient) private var apiClient
   @Dependency(\.promisesClient) private var promisesClient
+  @Dependency(\.date.now) private var now
   @Dependency(\.uuid) private var uuid
 
   // MARK: - State
@@ -28,6 +29,7 @@ struct PromiseDetailFeature: Sendable {
 
     @Shared(.deviceID) var deviceID
     @Shared(.promiseBallots) var ballots
+    @Shared(.freshness) var freshness
     @Shared(.account) var account
 
     init(number: Int, title: String = "") {
@@ -35,9 +37,17 @@ struct PromiseDetailFeature: Sendable {
       self.title = title
     }
 
+    /// The saved copy of this page, and how old the copy on screen is.
+    var cacheKey: String {
+      "promises/\(number)"
+    }
+
     /// The page's tally, or this device's own when the page predates its vote.
     var votes: PromiseTally? {
-      promise.map { PromiseBallot.newest(ballots[number], server: PromiseTally(yes: $0.votes.yes, no: $0.votes.no)) }
+      promise.map { promise in
+        let server = PromiseTally(yes: promise.votes.yes, no: promise.votes.no)
+        return PromiseBallot.newest(ballots[number], server: server, savedAt: freshness[cacheKey]?.savedAt)
+      }
     }
   }
 
@@ -96,12 +106,10 @@ struct PromiseDetailFeature: Sendable {
 
       case .voted(let believes, let tally):
         state.isVoting = false
-        guard let promise = state.promise else { return .none }
+        guard let shown = state.votes else { return .none }
         let number = state.number
-        let server = PromiseTally(yes: promise.votes.yes, no: promise.votes.no)
-        let previous = state.ballots[number]
-        let votes = tally ?? PromiseBallot.newest(previous, server: server).moving(to: believes, from: previous?.believes)
-        let ballot = PromiseBallot(believes: believes, votes: votes, replacing: server, after: previous)
+        let votes = tally ?? shown.moving(to: believes, from: state.ballots[number]?.believes)
+        let ballot = PromiseBallot(believes: believes, votes: votes, votedAt: now)
         state.$ballots.withLock { $0[number] = ballot }
         return .none
 
@@ -129,7 +137,7 @@ struct PromiseDetailFeature: Sendable {
 
   private func load(_ state: inout State, force: Bool = false) -> Effect<Action> {
     state.loading = .loading
-    return .cached("promises/\(state.number)", policy: .hourly, force: force) { [apiClient, number = state.number] in
+    return .cached(state.cacheKey, policy: .hourly, force: force) { [apiClient, number = state.number] in
       try await apiClient.promise(number)
     } loaded: {
       .loaded($0)
@@ -152,7 +160,7 @@ struct PromiseDetailView: View {
     }
     .navigationTitle("وعد رقم \(store.number)")
     .navigationBarTitleDisplayMode(.inline)
-    .freshness("promises/\(store.number)")
+    .freshness(store.cacheKey)
     .task { await store.send(.task).finish() }
     .sheet(item: $store.scope(state: \.report, action: \.report)) { store in
       PromiseReportSheet(store: store)

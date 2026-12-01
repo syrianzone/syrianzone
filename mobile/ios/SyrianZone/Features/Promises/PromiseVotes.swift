@@ -33,30 +33,27 @@ struct PromiseTally: Codable, Equatable, Sendable {
   }
 }
 
-/// This device's answer on one promise, with the tally that answer returned.
+/// This device's answer on one promise, with the tally that answer returned
+/// and when.
 ///
-/// The page keeps its saved copy for an hour, and that copy predates the
-/// vote. Shown as it is, it would put the person's answer beside a count
-/// that leaves it out. So the ballot remembers which server tallies it
-/// replaced and overrides only those. A tally it has not seen came from the
-/// server after the vote and wins, even when the total is unchanged (another
-/// voter changed their answer). This is the website's `newestVotes` and
-/// `rememberVotes` (`Pages/Promises/_lib/useVote.ts`).
+/// The page keeps its saved copy for an hour, and a copy saved before the
+/// vote leaves the vote out. Shown as it is, it would put the person's answer
+/// beside a count without it. So the ballot's tally stands in for a page
+/// saved before the vote, and a page saved after it wins.
+///
+/// NOTE: a refresh that left before the vote and lands after it is taken for
+/// a page saved after the vote. It shows the count without the vote until
+/// the next refresh.
 struct PromiseBallot: Codable, Equatable, Sendable {
   var believes: Bool
   var votes: PromiseTally
-  var replaced: [PromiseTally]
+  /// Nil on a ballot kept by a build that did not record the time. Its
+  /// answer still counts as given. Its tally is not shown.
+  var votedAt: Date?
 
-  /// Records the tally a vote returned and the server tally it makes stale.
-  init(believes: Bool, votes: PromiseTally, replacing server: PromiseTally, after previous: PromiseBallot?) {
-    self.believes = believes
-    self.votes = votes
-    // A fresh page may rightly carry the tally this vote returned.
-    replaced = ((previous?.replaced ?? []) + [server]).filter { $0 != votes }
-  }
-
-  /// The tally to show: the ballot's own when `server` is one it replaced.
-  static func newest(_ ballot: PromiseBallot?, server: PromiseTally) -> PromiseTally {
-    ballot.flatMap { $0.replaced.contains(server) ? $0.votes : nil } ?? server
+  /// The tally to show: the ballot's own when the page was saved before the vote.
+  static func newest(_ ballot: PromiseBallot?, server: PromiseTally, savedAt: Date?) -> PromiseTally {
+    guard let ballot, let votedAt = ballot.votedAt, let savedAt, savedAt < votedAt else { return server }
+    return ballot.votes
   }
 }

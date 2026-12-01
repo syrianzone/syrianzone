@@ -19,6 +19,9 @@ internal protocol APIProtocol: Sendable {
     /// - Remark: HTTP `GET /v1/abroad/resources`.
     /// - Remark: Generated from `#/paths//v1/abroad/resources/get(v1.abroad.resources.index)`.
     func v1_abroad_resources_index(_ input: Operations.V1_abroad_resources_index.Input) async throws -> Operations.V1_abroad_resources_index.Output
+    /// - Remark: HTTP `GET /v1/answers`.
+    /// - Remark: Generated from `#/paths//v1/answers/get(v1.answers.index)`.
+    func v1_answers_index(_ input: Operations.V1_answers_index.Input) async throws -> Operations.V1_answers_index.Output
     /// Stateless Google OAuth token exchange for Flutter / mobile clients
     ///
     /// Accepts either a Google `id_token` or a Google `access_token`. Either way
@@ -56,6 +59,12 @@ internal protocol APIProtocol: Sendable {
     /// - Remark: HTTP `GET /v1/user`.
     /// - Remark: Generated from `#/paths//v1/user/get(v1.user.show)`.
     func v1_user_show(_ input: Operations.V1_user_show.Input) async throws -> Operations.V1_user_show.Output
+    /// - Remark: HTTP `GET /v1/board`.
+    /// - Remark: Generated from `#/paths//v1/board/get(v1.board.show)`.
+    func v1_board_show(_ input: Operations.V1_board_show.Input) async throws -> Operations.V1_board_show.Output
+    /// - Remark: HTTP `PUT /v1/board`.
+    /// - Remark: Generated from `#/paths//v1/board/put(v1.board.update)`.
+    func v1_board_update(_ input: Operations.V1_board_update.Input) async throws -> Operations.V1_board_update.Output
     /// - Remark: HTTP `GET /v1/bootstrap`.
     /// - Remark: Generated from `#/paths//v1/bootstrap/get(v1.bootstrap.show)`.
     func v1_bootstrap_show(_ input: Operations.V1_bootstrap_show.Input) async throws -> Operations.V1_bootstrap_show.Output
@@ -75,6 +84,12 @@ internal protocol APIProtocol: Sendable {
     /// - Remark: HTTP `GET /v1/justice`.
     /// - Remark: Generated from `#/paths//v1/justice/get(v1.justice.index)`.
     func v1_justice_index(_ input: Operations.V1_justice_index.Input) async throws -> Operations.V1_justice_index.Output
+    /// The anonymous runs in aggregate, with the persona names the client
+    /// labels them with
+    ///
+    /// - Remark: HTTP `GET /v1/compass/stats`.
+    /// - Remark: Generated from `#/paths//v1/compass/stats/get(v1.compass.stats.index)`.
+    func v1_compass_stats_index(_ input: Operations.V1_compass_stats_index.Input) async throws -> Operations.V1_compass_stats_index.Output
     /// Anonymous stats submission: store a run detached from any account.
     ///  Both logged-in and logged-out users may call this; consent is explicit
     ///
@@ -87,6 +102,18 @@ internal protocol APIProtocol: Sendable {
     /// - Remark: HTTP `GET /v1/compass/config`.
     /// - Remark: Generated from `#/paths//v1/compass/config/get(v1.compass.config)`.
     func v1_compass_config(_ input: Operations.V1_compass_config.Input) async throws -> Operations.V1_compass_config.Output
+    /// - Remark: HTTP `GET /v1/compass/results`.
+    /// - Remark: Generated from `#/paths//v1/compass/results/get(v1.compass.results.index)`.
+    func v1_compass_results_index(_ input: Operations.V1_compass_results_index.Input) async throws -> Operations.V1_compass_results_index.Output
+    /// - Remark: HTTP `POST /v1/compass/results`.
+    /// - Remark: Generated from `#/paths//v1/compass/results/post(v1.compass.results.store)`.
+    func v1_compass_results_store(_ input: Operations.V1_compass_results_store.Input) async throws -> Operations.V1_compass_results_store.Output
+    /// - Remark: HTTP `DELETE /v1/compass/results`.
+    /// - Remark: Generated from `#/paths//v1/compass/results/delete(v1.compass.results.destroy-all)`.
+    func v1_compass_results_destroyAll(_ input: Operations.V1_compass_results_destroyAll.Input) async throws -> Operations.V1_compass_results_destroyAll.Output
+    /// - Remark: HTTP `DELETE /v1/compass/results/{id}`.
+    /// - Remark: Generated from `#/paths//v1/compass/results/{id}/delete(v1.compass.results.destroy)`.
+    func v1_compass_results_destroy(_ input: Operations.V1_compass_results_destroy.Input) async throws -> Operations.V1_compass_results_destroy.Output
     /// Create (or return) an account-independent share key for a result.
     ///  Identical version + answers always hash to the same key, so different
     ///  users with the same result get the exact same share link
@@ -114,6 +141,23 @@ internal protocol APIProtocol: Sendable {
     /// - Remark: HTTP `GET /v1/crossings`.
     /// - Remark: Generated from `#/paths//v1/crossings/get(v1.crossings.index)`.
     func v1_crossings_index(_ input: Operations.V1_crossings_index.Input) async throws -> Operations.V1_crossings_index.Output
+    /// One active crossing by its slug
+    ///
+    /// - Remark: HTTP `GET /v1/crossings/{slug}`.
+    /// - Remark: Generated from `#/paths//v1/crossings/{slug}/get(v1.crossings.show)`.
+    func v1_crossings_show(_ input: Operations.V1_crossings_show.Input) async throws -> Operations.V1_crossings_show.Output
+    /// - Remark: HTTP `PATCH /v1/account`.
+    /// - Remark: Generated from `#/paths//v1/account/patch(v1.account.update)`.
+    func v1_account_update(_ input: Operations.V1_account_update.Input) async throws -> Operations.V1_account_update.Output
+    /// - Remark: HTTP `DELETE /v1/account`.
+    /// - Remark: Generated from `#/paths//v1/account/delete(v1.account.destroy)`.
+    func v1_account_destroy(_ input: Operations.V1_account_destroy.Input) async throws -> Operations.V1_account_destroy.Output
+    /// - Remark: HTTP `POST /v1/account/avatar`.
+    /// - Remark: Generated from `#/paths//v1/account/avatar/post(v1.account.avatar.store)`.
+    func v1_account_avatar_store(_ input: Operations.V1_account_avatar_store.Input) async throws -> Operations.V1_account_avatar_store.Output
+    /// - Remark: HTTP `POST /v1/suggestions/{module}`.
+    /// - Remark: Generated from `#/paths//v1/suggestions/{module}/post(v1.suggestions.store)`.
+    func v1_suggestions_store(_ input: Operations.V1_suggestions_store.Input) async throws -> Operations.V1_suggestions_store.Output
     /// - Remark: HTTP `GET /v1/events/today`.
     /// - Remark: Generated from `#/paths//v1/events/today/get(v1.events.today)`.
     func v1_events_today(_ input: Operations.V1_events_today.Input) async throws -> Operations.V1_events_today.Output
@@ -132,6 +176,9 @@ internal protocol APIProtocol: Sendable {
     /// - Remark: HTTP `POST /v1/fakenews/result`.
     /// - Remark: Generated from `#/paths//v1/fakenews/result/post(v1.fakenews.result)`.
     func v1_fakenews_result(_ input: Operations.V1_fakenews_result.Input) async throws -> Operations.V1_fakenews_result.Output
+    /// - Remark: HTTP `GET /v1/feed`.
+    /// - Remark: Generated from `#/paths//v1/feed/get(v1.feed.show)`.
+    func v1_feed_show(_ input: Operations.V1_feed_show.Input) async throws -> Operations.V1_feed_show.Output
     /// The site-wide search box: a few matches per module, keyed by module. A
     /// query under two characters answers every module empty
     ///
@@ -175,6 +222,11 @@ internal protocol APIProtocol: Sendable {
     /// - Remark: HTTP `GET /v1/house/members`.
     /// - Remark: Generated from `#/paths//v1/house/members/get(v1.house.members.index)`.
     func v1_house_members_index(_ input: Operations.V1_house_members_index.Input) async throws -> Operations.V1_house_members_index.Output
+    /// One member by their assembly member number
+    ///
+    /// - Remark: HTTP `GET /v1/house/members/{memberNumber}`.
+    /// - Remark: Generated from `#/paths//v1/house/members/{memberNumber}/get(v1.house.members.show)`.
+    func v1_house_members_show(_ input: Operations.V1_house_members_show.Input) async throws -> Operations.V1_house_members_show.Output
     /// - Remark: HTTP `GET /v1/ministries`.
     /// - Remark: Generated from `#/paths//v1/ministries/get(v1.ministries.index)`.
     func v1_ministries_index(_ input: Operations.V1_ministries_index.Input) async throws -> Operations.V1_ministries_index.Output
@@ -195,18 +247,55 @@ internal protocol APIProtocol: Sendable {
     /// - Remark: HTTP `GET /v1/places/nearby`.
     /// - Remark: Generated from `#/paths//v1/places/nearby/get(v1.places.nearby)`.
     func v1_places_nearby(_ input: Operations.V1_places_nearby.Input) async throws -> Operations.V1_places_nearby.Output
+    /// Named positions for a typed place name (Google Places text search,
+    /// proxied). An empty list when nothing matches or the lookup is not
+    /// available
+    ///
+    /// - Remark: HTTP `GET /v1/places/geocode`.
+    /// - Remark: Generated from `#/paths//v1/places/geocode/get(v1.places.geocode)`.
+    func v1_places_geocode(_ input: Operations.V1_places_geocode.Input) async throws -> Operations.V1_places_geocode.Output
     /// - Remark: HTTP `GET /v1/places`.
     /// - Remark: Generated from `#/paths//v1/places/get(v1.places.index)`.
     func v1_places_index(_ input: Operations.V1_places_index.Input) async throws -> Operations.V1_places_index.Output
+    /// - Remark: HTTP `POST /v1/places`.
+    /// - Remark: Generated from `#/paths//v1/places/post(v1.places.store)`.
+    func v1_places_store(_ input: Operations.V1_places_store.Input) async throws -> Operations.V1_places_store.Output
     /// - Remark: HTTP `GET /v1/places/{id}`.
     /// - Remark: Generated from `#/paths//v1/places/{id}/get(v1.places.show)`.
     func v1_places_show(_ input: Operations.V1_places_show.Input) async throws -> Operations.V1_places_show.Output
+    /// - Remark: HTTP `GET /v1/my/places`.
+    /// - Remark: Generated from `#/paths//v1/my/places/get(v1.my.places.index)`.
+    func v1_my_places_index(_ input: Operations.V1_my_places_index.Input) async throws -> Operations.V1_my_places_index.Output
+    /// - Remark: HTTP `PATCH /v1/my/places/{id}/location`.
+    /// - Remark: Generated from `#/paths//v1/my/places/{id}/location/patch(v1.my.places.location.update)`.
+    func v1_my_places_location_update(_ input: Operations.V1_my_places_location_update.Input) async throws -> Operations.V1_my_places_location_update.Output
+    /// - Remark: HTTP `PATCH /v1/my/places/{id}`.
+    /// - Remark: Generated from `#/paths//v1/my/places/{id}/patch(v1.my.places.update)`.
+    func v1_my_places_update(_ input: Operations.V1_my_places_update.Input) async throws -> Operations.V1_my_places_update.Output
+    /// - Remark: HTTP `DELETE /v1/my/places/{id}`.
+    /// - Remark: Generated from `#/paths//v1/my/places/{id}/delete(v1.my.places.destroy)`.
+    func v1_my_places_destroy(_ input: Operations.V1_my_places_destroy.Input) async throws -> Operations.V1_my_places_destroy.Output
+    /// - Remark: HTTP `POST /v1/my/places/{id}/photos`.
+    /// - Remark: Generated from `#/paths//v1/my/places/{id}/photos/post(v1.my.places.photos.store)`.
+    func v1_my_places_photos_store(_ input: Operations.V1_my_places_photos_store.Input) async throws -> Operations.V1_my_places_photos_store.Output
+    /// - Remark: HTTP `POST /v1/my/places/{id}/resubmit`.
+    /// - Remark: Generated from `#/paths//v1/my/places/{id}/resubmit/post(v1.my.places.resubmit)`.
+    func v1_my_places_resubmit(_ input: Operations.V1_my_places_resubmit.Input) async throws -> Operations.V1_my_places_resubmit.Output
+    /// - Remark: HTTP `DELETE /v1/my/place-photos/{id}`.
+    /// - Remark: Generated from `#/paths//v1/my/place-photos/{id}/delete(v1.my.place-photos.destroy)`.
+    func v1_my_placePhotos_destroy(_ input: Operations.V1_my_placePhotos_destroy.Input) async throws -> Operations.V1_my_placePhotos_destroy.Output
+    /// - Remark: HTTP `POST /v1/my/place-photos/{id}/rotate`.
+    /// - Remark: Generated from `#/paths//v1/my/place-photos/{id}/rotate/post(v1.my.place-photos.rotate)`.
+    func v1_my_placePhotos_rotate(_ input: Operations.V1_my_placePhotos_rotate.Input) async throws -> Operations.V1_my_placePhotos_rotate.Output
     /// - Remark: HTTP `GET /v1/places/photos`.
     /// - Remark: Generated from `#/paths//v1/places/photos/get(v1.places.photos)`.
     func v1_places_photos(_ input: Operations.V1_places_photos.Input) async throws -> Operations.V1_places_photos.Output
     /// - Remark: HTTP `GET /v1/guides`.
     /// - Remark: Generated from `#/paths//v1/guides/get(v1.guides.index)`.
     func v1_guides_index(_ input: Operations.V1_guides_index.Input) async throws -> Operations.V1_guides_index.Output
+    /// - Remark: HTTP `POST /v1/places/{id}/edit-suggestions`.
+    /// - Remark: Generated from `#/paths//v1/places/{id}/edit-suggestions/post(v1.places.edit-suggestions.store)`.
+    func v1_places_editSuggestions_store(_ input: Operations.V1_places_editSuggestions_store.Input) async throws -> Operations.V1_places_editSuggestions_store.Output
     /// - Remark: HTTP `GET /v1/my/saves`.
     /// - Remark: Generated from `#/paths//v1/my/saves/get(v1.my.saves.index)`.
     func v1_my_saves_index(_ input: Operations.V1_my_saves_index.Input) async throws -> Operations.V1_my_saves_index.Output
@@ -216,6 +305,12 @@ internal protocol APIProtocol: Sendable {
     /// - Remark: HTTP `DELETE /v1/places/{id}/save`.
     /// - Remark: Generated from `#/paths//v1/places/{id}/save/delete(v1.places.save.destroy)`.
     func v1_places_save_destroy(_ input: Operations.V1_places_save_destroy.Input) async throws -> Operations.V1_places_save_destroy.Output
+    /// - Remark: HTTP `POST /v1/places/{id}/report`.
+    /// - Remark: Generated from `#/paths//v1/places/{id}/report/post(v1.places.report.store)`.
+    func v1_places_report_store(_ input: Operations.V1_places_report_store.Input) async throws -> Operations.V1_places_report_store.Output
+    /// - Remark: HTTP `GET /v1/transit/pois`.
+    /// - Remark: Generated from `#/paths//v1/transit/pois/get(v1.transit.pois.index)`.
+    func v1_transit_pois_index(_ input: Operations.V1_transit_pois_index.Input) async throws -> Operations.V1_transit_pois_index.Output
     /// - Remark: HTTP `GET /v1/polls/{idOrSlug}`.
     /// - Remark: Generated from `#/paths//v1/polls/{idOrSlug}/get(v1.polls.show)`.
     func v1_polls_show(_ input: Operations.V1_polls_show.Input) async throws -> Operations.V1_polls_show.Output
@@ -238,12 +333,53 @@ internal protocol APIProtocol: Sendable {
     /// - Remark: HTTP `GET /v1/prayer-times`.
     /// - Remark: Generated from `#/paths//v1/prayer-times/get(v1.prayer-times.show)`.
     func v1_prayerTimes_show(_ input: Operations.V1_prayerTimes_show.Input) async throws -> Operations.V1_prayerTimes_show.Output
+    /// Search the people a promise can be attributed to
+    ///
+    /// Matches approved speakers, candidates, official entities and members of
+    /// the People's Assembly by name, and returns each person once. Pass the
+    /// chosen `ref` as `speaker_ref` when suggesting a promise.
+    ///
+    /// - Remark: HTTP `GET /v1/promises/speakers`.
+    /// - Remark: Generated from `#/paths//v1/promises/speakers/get(v1.promises.speakers)`.
+    func v1_promises_speakers(_ input: Operations.V1_promises_speakers.Input) async throws -> Operations.V1_promises_speakers.Output
     /// - Remark: HTTP `GET /v1/promises`.
     /// - Remark: Generated from `#/paths//v1/promises/get(v1.promises.index)`.
     func v1_promises_index(_ input: Operations.V1_promises_index.Input) async throws -> Operations.V1_promises_index.Output
+    /// - Remark: HTTP `POST /v1/promises`.
+    /// - Remark: Generated from `#/paths//v1/promises/post(v1.promises.store)`.
+    func v1_promises_store(_ input: Operations.V1_promises_store.Input) async throws -> Operations.V1_promises_store.Output
+    /// - Remark: HTTP `POST /v1/promises/{number}/reports`.
+    /// - Remark: Generated from `#/paths//v1/promises/{number}/reports/post(v1.promises.reports.store)`.
+    func v1_promises_reports_store(_ input: Operations.V1_promises_reports_store.Input) async throws -> Operations.V1_promises_reports_store.Output
+    /// - Remark: HTTP `POST /v1/promises/{number}/vote`.
+    /// - Remark: Generated from `#/paths//v1/promises/{number}/vote/post(v1.promises.vote)`.
+    func v1_promises_vote(_ input: Operations.V1_promises_vote.Input) async throws -> Operations.V1_promises_vote.Output
+    /// - Remark: HTTP `GET /v1/promises/options`.
+    /// - Remark: Generated from `#/paths//v1/promises/options/get(v1.promises.options)`.
+    func v1_promises_options(_ input: Operations.V1_promises_options.Input) async throws -> Operations.V1_promises_options.Output
     /// - Remark: HTTP `GET /v1/promises/{number}`.
     /// - Remark: Generated from `#/paths//v1/promises/{number}/get(v1.promises.show)`.
     func v1_promises_show(_ input: Operations.V1_promises_show.Input) async throws -> Operations.V1_promises_show.Output
+    /// - Remark: HTTP `GET /v1/quran-bookmarks`.
+    /// - Remark: Generated from `#/paths//v1/quran-bookmarks/get(v1.quran-bookmarks.index)`.
+    func v1_quranBookmarks_index(_ input: Operations.V1_quranBookmarks_index.Input) async throws -> Operations.V1_quranBookmarks_index.Output
+    /// - Remark: HTTP `POST /v1/quran-bookmarks`.
+    /// - Remark: Generated from `#/paths//v1/quran-bookmarks/post(v1.quran-bookmarks.store)`.
+    func v1_quranBookmarks_store(_ input: Operations.V1_quranBookmarks_store.Input) async throws -> Operations.V1_quranBookmarks_store.Output
+    /// - Remark: HTTP `DELETE /v1/quran-bookmarks/{surah}/{ayah}`.
+    /// - Remark: Generated from `#/paths//v1/quran-bookmarks/{surah}/{ayah}/delete(v1.quran-bookmarks.destroy)`.
+    func v1_quranBookmarks_destroy(_ input: Operations.V1_quranBookmarks_destroy.Input) async throws -> Operations.V1_quranBookmarks_destroy.Output
+    /// - Remark: HTTP `POST /v1/user/radio-usage`.
+    /// - Remark: Generated from `#/paths//v1/user/radio-usage/post(v1.user.radio-usage.store)`.
+    func v1_user_radioUsage_store(_ input: Operations.V1_user_radioUsage_store.Input) async throws -> Operations.V1_user_radioUsage_store.Output
+    /// Zero the user's totals. The client clears its own counters alongside
+    ///
+    /// - Remark: HTTP `DELETE /v1/user/radio-usage`.
+    /// - Remark: Generated from `#/paths//v1/user/radio-usage/delete(v1.user.radio-usage.destroy)`.
+    func v1_user_radioUsage_destroy(_ input: Operations.V1_user_radioUsage_destroy.Input) async throws -> Operations.V1_user_radioUsage_destroy.Output
+    /// - Remark: HTTP `GET /v1/recipes/today`.
+    /// - Remark: Generated from `#/paths//v1/recipes/today/get(v1.recipes.today)`.
+    func v1_recipes_today(_ input: Operations.V1_recipes_today.Input) async throws -> Operations.V1_recipes_today.Output
     /// - Remark: HTTP `GET /v1/syofficial`.
     /// - Remark: Generated from `#/paths//v1/syofficial/get(v1.syofficial.index)`.
     func v1_syofficial_index(_ input: Operations.V1_syofficial_index.Input) async throws -> Operations.V1_syofficial_index.Output
@@ -266,6 +402,47 @@ internal protocol APIProtocol: Sendable {
     /// - Remark: HTTP `GET /v1/transit/cities/{id}/map-data`.
     /// - Remark: Generated from `#/paths//v1/transit/cities/{id}/map-data/get(v1.transit.cities.map-data)`.
     func v1_transit_cities_mapData(_ input: Operations.V1_transit_cities_mapData.Input) async throws -> Operations.V1_transit_cities_mapData.Output
+    /// - Remark: HTTP `GET /v1/transit/stops/nearby`.
+    /// - Remark: Generated from `#/paths//v1/transit/stops/nearby/get(v1.transit.stops.nearby)`.
+    func v1_transit_stops_nearby(_ input: Operations.V1_transit_stops_nearby.Input) async throws -> Operations.V1_transit_stops_nearby.Output
+    /// - Remark: HTTP `GET /v1/transit/search`.
+    /// - Remark: Generated from `#/paths//v1/transit/search/get(v1.transit.search)`.
+    func v1_transit_search(_ input: Operations.V1_transit_search.Input) async throws -> Operations.V1_transit_search.Output
+    /// List the authenticated user's own route drafts (newest first)
+    ///
+    /// - Remark: HTTP `GET /v1/transit/studio/routes`.
+    /// - Remark: Generated from `#/paths//v1/transit/studio/routes/get(v1.transit.studio.routes.index)`.
+    func v1_transit_studio_routes_index(_ input: Operations.V1_transit_studio_routes_index.Input) async throws -> Operations.V1_transit_studio_routes_index.Output
+    /// - Remark: HTTP `POST /v1/transit/studio/routes`.
+    /// - Remark: Generated from `#/paths//v1/transit/studio/routes/post(v1.transit.studio.routes.store)`.
+    func v1_transit_studio_routes_store(_ input: Operations.V1_transit_studio_routes_store.Input) async throws -> Operations.V1_transit_studio_routes_store.Output
+    /// - Remark: HTTP `GET /v1/transit/studio/routes/{id}`.
+    /// - Remark: Generated from `#/paths//v1/transit/studio/routes/{id}/get(v1.transit.studio.routes.show)`.
+    func v1_transit_studio_routes_show(_ input: Operations.V1_transit_studio_routes_show.Input) async throws -> Operations.V1_transit_studio_routes_show.Output
+    /// - Remark: HTTP `PUT /v1/transit/studio/routes/{id}`.
+    /// - Remark: Generated from `#/paths//v1/transit/studio/routes/{id}/put(v1.transit.studio.routes.update)`.
+    func v1_transit_studio_routes_update(_ input: Operations.V1_transit_studio_routes_update.Input) async throws -> Operations.V1_transit_studio_routes_update.Output
+    /// Withdraw (delete) an own pending draft. Admins may withdraw any draft.
+    /// Only pending drafts can be withdrawn — approved/rejected rows are history
+    ///
+    /// - Remark: HTTP `DELETE /v1/transit/studio/routes/{id}`.
+    /// - Remark: Generated from `#/paths//v1/transit/studio/routes/{id}/delete(v1.transit.studio.routes.destroy)`.
+    func v1_transit_studio_routes_destroy(_ input: Operations.V1_transit_studio_routes_destroy.Input) async throws -> Operations.V1_transit_studio_routes_destroy.Output
+    /// - Remark: HTTP `GET /v1/transit/studio/routes/{routeId}/from-route`.
+    /// - Remark: Generated from `#/paths//v1/transit/studio/routes/{routeId}/from-route/get(v1.transit.studio.routes.from-route)`.
+    func v1_transit_studio_routes_fromRoute(_ input: Operations.V1_transit_studio_routes_fromRoute.Input) async throws -> Operations.V1_transit_studio_routes_fromRoute.Output
+    /// - Remark: HTTP `PATCH /v1/user/settings`.
+    /// - Remark: Generated from `#/paths//v1/user/settings/patch(v1.user.settings.update)`.
+    func v1_user_settings_update(_ input: Operations.V1_user_settings_update.Input) async throws -> Operations.V1_user_settings_update.Output
+    /// - Remark: HTTP `GET /v1/polls`.
+    /// - Remark: Generated from `#/paths//v1/polls/get(v1.polls.index)`.
+    func v1_polls_index(_ input: Operations.V1_polls_index.Input) async throws -> Operations.V1_polls_index.Output
+    /// - Remark: HTTP `GET /v1/polls/{idOrSlug}/candidates`.
+    /// - Remark: Generated from `#/paths//v1/polls/{idOrSlug}/candidates/get(v1.polls.candidates.index)`.
+    func v1_polls_candidates_index(_ input: Operations.V1_polls_candidates_index.Input) async throws -> Operations.V1_polls_candidates_index.Output
+    /// - Remark: HTTP `GET /v1/polls/{idOrSlug}/scores`.
+    /// - Remark: Generated from `#/paths//v1/polls/{idOrSlug}/scores/get(v1.polls.scores.index)`.
+    func v1_polls_scores_index(_ input: Operations.V1_polls_scores_index.Input) async throws -> Operations.V1_polls_scores_index.Output
     /// - Remark: HTTP `GET /v1/weather`.
     /// - Remark: Generated from `#/paths//v1/weather/get(v1.weather.show)`.
     func v1_weather_show(_ input: Operations.V1_weather_show.Input) async throws -> Operations.V1_weather_show.Output
@@ -309,6 +486,17 @@ extension APIProtocol {
         headers: Operations.V1_abroad_resources_index.Input.Headers = .init()
     ) async throws -> Operations.V1_abroad_resources_index.Output {
         try await v1_abroad_resources_index(Operations.V1_abroad_resources_index.Input(
+            query: query,
+            headers: headers
+        ))
+    }
+    /// - Remark: HTTP `GET /v1/answers`.
+    /// - Remark: Generated from `#/paths//v1/answers/get(v1.answers.index)`.
+    internal func v1_answers_index(
+        query: Operations.V1_answers_index.Input.Query = .init(),
+        headers: Operations.V1_answers_index.Input.Headers = .init()
+    ) async throws -> Operations.V1_answers_index.Output {
+        try await v1_answers_index(Operations.V1_answers_index.Input(
             query: query,
             headers: headers
         ))
@@ -366,6 +554,22 @@ extension APIProtocol {
     internal func v1_user_show(headers: Operations.V1_user_show.Input.Headers = .init()) async throws -> Operations.V1_user_show.Output {
         try await v1_user_show(Operations.V1_user_show.Input(headers: headers))
     }
+    /// - Remark: HTTP `GET /v1/board`.
+    /// - Remark: Generated from `#/paths//v1/board/get(v1.board.show)`.
+    internal func v1_board_show(headers: Operations.V1_board_show.Input.Headers = .init()) async throws -> Operations.V1_board_show.Output {
+        try await v1_board_show(Operations.V1_board_show.Input(headers: headers))
+    }
+    /// - Remark: HTTP `PUT /v1/board`.
+    /// - Remark: Generated from `#/paths//v1/board/put(v1.board.update)`.
+    internal func v1_board_update(
+        headers: Operations.V1_board_update.Input.Headers = .init(),
+        body: Operations.V1_board_update.Input.Body
+    ) async throws -> Operations.V1_board_update.Output {
+        try await v1_board_update(Operations.V1_board_update.Input(
+            headers: headers,
+            body: body
+        ))
+    }
     /// - Remark: HTTP `GET /v1/bootstrap`.
     /// - Remark: Generated from `#/paths//v1/bootstrap/get(v1.bootstrap.show)`.
     internal func v1_bootstrap_show(headers: Operations.V1_bootstrap_show.Input.Headers = .init()) async throws -> Operations.V1_bootstrap_show.Output {
@@ -390,6 +594,14 @@ extension APIProtocol {
     /// - Remark: Generated from `#/paths//v1/justice/get(v1.justice.index)`.
     internal func v1_justice_index(headers: Operations.V1_justice_index.Input.Headers = .init()) async throws -> Operations.V1_justice_index.Output {
         try await v1_justice_index(Operations.V1_justice_index.Input(headers: headers))
+    }
+    /// The anonymous runs in aggregate, with the persona names the client
+    /// labels them with
+    ///
+    /// - Remark: HTTP `GET /v1/compass/stats`.
+    /// - Remark: Generated from `#/paths//v1/compass/stats/get(v1.compass.stats.index)`.
+    internal func v1_compass_stats_index(headers: Operations.V1_compass_stats_index.Input.Headers = .init()) async throws -> Operations.V1_compass_stats_index.Output {
+        try await v1_compass_stats_index(Operations.V1_compass_stats_index.Input(headers: headers))
     }
     /// Anonymous stats submission: store a run detached from any account.
     ///  Both logged-in and logged-out users may call this; consent is explicit
@@ -420,6 +632,38 @@ extension APIProtocol {
     /// - Remark: Generated from `#/paths//v1/compass/config/get(v1.compass.config)`.
     internal func v1_compass_config(headers: Operations.V1_compass_config.Input.Headers = .init()) async throws -> Operations.V1_compass_config.Output {
         try await v1_compass_config(Operations.V1_compass_config.Input(headers: headers))
+    }
+    /// - Remark: HTTP `GET /v1/compass/results`.
+    /// - Remark: Generated from `#/paths//v1/compass/results/get(v1.compass.results.index)`.
+    internal func v1_compass_results_index(headers: Operations.V1_compass_results_index.Input.Headers = .init()) async throws -> Operations.V1_compass_results_index.Output {
+        try await v1_compass_results_index(Operations.V1_compass_results_index.Input(headers: headers))
+    }
+    /// - Remark: HTTP `POST /v1/compass/results`.
+    /// - Remark: Generated from `#/paths//v1/compass/results/post(v1.compass.results.store)`.
+    internal func v1_compass_results_store(
+        headers: Operations.V1_compass_results_store.Input.Headers = .init(),
+        body: Operations.V1_compass_results_store.Input.Body
+    ) async throws -> Operations.V1_compass_results_store.Output {
+        try await v1_compass_results_store(Operations.V1_compass_results_store.Input(
+            headers: headers,
+            body: body
+        ))
+    }
+    /// - Remark: HTTP `DELETE /v1/compass/results`.
+    /// - Remark: Generated from `#/paths//v1/compass/results/delete(v1.compass.results.destroy-all)`.
+    internal func v1_compass_results_destroyAll(headers: Operations.V1_compass_results_destroyAll.Input.Headers = .init()) async throws -> Operations.V1_compass_results_destroyAll.Output {
+        try await v1_compass_results_destroyAll(Operations.V1_compass_results_destroyAll.Input(headers: headers))
+    }
+    /// - Remark: HTTP `DELETE /v1/compass/results/{id}`.
+    /// - Remark: Generated from `#/paths//v1/compass/results/{id}/delete(v1.compass.results.destroy)`.
+    internal func v1_compass_results_destroy(
+        path: Operations.V1_compass_results_destroy.Input.Path,
+        headers: Operations.V1_compass_results_destroy.Input.Headers = .init()
+    ) async throws -> Operations.V1_compass_results_destroy.Output {
+        try await v1_compass_results_destroy(Operations.V1_compass_results_destroy.Input(
+            path: path,
+            headers: headers
+        ))
     }
     /// Create (or return) an account-independent share key for a result.
     ///  Identical version + answers always hash to the same key, so different
@@ -488,6 +732,59 @@ extension APIProtocol {
             headers: headers
         ))
     }
+    /// One active crossing by its slug
+    ///
+    /// - Remark: HTTP `GET /v1/crossings/{slug}`.
+    /// - Remark: Generated from `#/paths//v1/crossings/{slug}/get(v1.crossings.show)`.
+    internal func v1_crossings_show(
+        path: Operations.V1_crossings_show.Input.Path,
+        headers: Operations.V1_crossings_show.Input.Headers = .init()
+    ) async throws -> Operations.V1_crossings_show.Output {
+        try await v1_crossings_show(Operations.V1_crossings_show.Input(
+            path: path,
+            headers: headers
+        ))
+    }
+    /// - Remark: HTTP `PATCH /v1/account`.
+    /// - Remark: Generated from `#/paths//v1/account/patch(v1.account.update)`.
+    internal func v1_account_update(
+        headers: Operations.V1_account_update.Input.Headers = .init(),
+        body: Operations.V1_account_update.Input.Body
+    ) async throws -> Operations.V1_account_update.Output {
+        try await v1_account_update(Operations.V1_account_update.Input(
+            headers: headers,
+            body: body
+        ))
+    }
+    /// - Remark: HTTP `DELETE /v1/account`.
+    /// - Remark: Generated from `#/paths//v1/account/delete(v1.account.destroy)`.
+    internal func v1_account_destroy(headers: Operations.V1_account_destroy.Input.Headers = .init()) async throws -> Operations.V1_account_destroy.Output {
+        try await v1_account_destroy(Operations.V1_account_destroy.Input(headers: headers))
+    }
+    /// - Remark: HTTP `POST /v1/account/avatar`.
+    /// - Remark: Generated from `#/paths//v1/account/avatar/post(v1.account.avatar.store)`.
+    internal func v1_account_avatar_store(
+        headers: Operations.V1_account_avatar_store.Input.Headers = .init(),
+        body: Operations.V1_account_avatar_store.Input.Body
+    ) async throws -> Operations.V1_account_avatar_store.Output {
+        try await v1_account_avatar_store(Operations.V1_account_avatar_store.Input(
+            headers: headers,
+            body: body
+        ))
+    }
+    /// - Remark: HTTP `POST /v1/suggestions/{module}`.
+    /// - Remark: Generated from `#/paths//v1/suggestions/{module}/post(v1.suggestions.store)`.
+    internal func v1_suggestions_store(
+        path: Operations.V1_suggestions_store.Input.Path,
+        headers: Operations.V1_suggestions_store.Input.Headers = .init(),
+        body: Operations.V1_suggestions_store.Input.Body
+    ) async throws -> Operations.V1_suggestions_store.Output {
+        try await v1_suggestions_store(Operations.V1_suggestions_store.Input(
+            path: path,
+            headers: headers,
+            body: body
+        ))
+    }
     /// - Remark: HTTP `GET /v1/events/today`.
     /// - Remark: Generated from `#/paths//v1/events/today/get(v1.events.today)`.
     internal func v1_events_today(
@@ -530,6 +827,17 @@ extension APIProtocol {
         try await v1_fakenews_result(Operations.V1_fakenews_result.Input(
             headers: headers,
             body: body
+        ))
+    }
+    /// - Remark: HTTP `GET /v1/feed`.
+    /// - Remark: Generated from `#/paths//v1/feed/get(v1.feed.show)`.
+    internal func v1_feed_show(
+        query: Operations.V1_feed_show.Input.Query,
+        headers: Operations.V1_feed_show.Input.Headers = .init()
+    ) async throws -> Operations.V1_feed_show.Output {
+        try await v1_feed_show(Operations.V1_feed_show.Input(
+            query: query,
+            headers: headers
         ))
     }
     /// The site-wide search box: a few matches per module, keyed by module. A
@@ -639,6 +947,19 @@ extension APIProtocol {
             headers: headers
         ))
     }
+    /// One member by their assembly member number
+    ///
+    /// - Remark: HTTP `GET /v1/house/members/{memberNumber}`.
+    /// - Remark: Generated from `#/paths//v1/house/members/{memberNumber}/get(v1.house.members.show)`.
+    internal func v1_house_members_show(
+        path: Operations.V1_house_members_show.Input.Path,
+        headers: Operations.V1_house_members_show.Input.Headers = .init()
+    ) async throws -> Operations.V1_house_members_show.Output {
+        try await v1_house_members_show(Operations.V1_house_members_show.Input(
+            path: path,
+            headers: headers
+        ))
+    }
     /// - Remark: HTTP `GET /v1/ministries`.
     /// - Remark: Generated from `#/paths//v1/ministries/get(v1.ministries.index)`.
     internal func v1_ministries_index(
@@ -693,6 +1014,21 @@ extension APIProtocol {
             headers: headers
         ))
     }
+    /// Named positions for a typed place name (Google Places text search,
+    /// proxied). An empty list when nothing matches or the lookup is not
+    /// available
+    ///
+    /// - Remark: HTTP `GET /v1/places/geocode`.
+    /// - Remark: Generated from `#/paths//v1/places/geocode/get(v1.places.geocode)`.
+    internal func v1_places_geocode(
+        query: Operations.V1_places_geocode.Input.Query,
+        headers: Operations.V1_places_geocode.Input.Headers = .init()
+    ) async throws -> Operations.V1_places_geocode.Output {
+        try await v1_places_geocode(Operations.V1_places_geocode.Input(
+            query: query,
+            headers: headers
+        ))
+    }
     /// - Remark: HTTP `GET /v1/places`.
     /// - Remark: Generated from `#/paths//v1/places/get(v1.places.index)`.
     internal func v1_places_index(
@@ -704,6 +1040,17 @@ extension APIProtocol {
             headers: headers
         ))
     }
+    /// - Remark: HTTP `POST /v1/places`.
+    /// - Remark: Generated from `#/paths//v1/places/post(v1.places.store)`.
+    internal func v1_places_store(
+        headers: Operations.V1_places_store.Input.Headers = .init(),
+        body: Operations.V1_places_store.Input.Body
+    ) async throws -> Operations.V1_places_store.Output {
+        try await v1_places_store(Operations.V1_places_store.Input(
+            headers: headers,
+            body: body
+        ))
+    }
     /// - Remark: HTTP `GET /v1/places/{id}`.
     /// - Remark: Generated from `#/paths//v1/places/{id}/get(v1.places.show)`.
     internal func v1_places_show(
@@ -711,6 +1058,94 @@ extension APIProtocol {
         headers: Operations.V1_places_show.Input.Headers = .init()
     ) async throws -> Operations.V1_places_show.Output {
         try await v1_places_show(Operations.V1_places_show.Input(
+            path: path,
+            headers: headers
+        ))
+    }
+    /// - Remark: HTTP `GET /v1/my/places`.
+    /// - Remark: Generated from `#/paths//v1/my/places/get(v1.my.places.index)`.
+    internal func v1_my_places_index(headers: Operations.V1_my_places_index.Input.Headers = .init()) async throws -> Operations.V1_my_places_index.Output {
+        try await v1_my_places_index(Operations.V1_my_places_index.Input(headers: headers))
+    }
+    /// - Remark: HTTP `PATCH /v1/my/places/{id}/location`.
+    /// - Remark: Generated from `#/paths//v1/my/places/{id}/location/patch(v1.my.places.location.update)`.
+    internal func v1_my_places_location_update(
+        path: Operations.V1_my_places_location_update.Input.Path,
+        headers: Operations.V1_my_places_location_update.Input.Headers = .init(),
+        body: Operations.V1_my_places_location_update.Input.Body
+    ) async throws -> Operations.V1_my_places_location_update.Output {
+        try await v1_my_places_location_update(Operations.V1_my_places_location_update.Input(
+            path: path,
+            headers: headers,
+            body: body
+        ))
+    }
+    /// - Remark: HTTP `PATCH /v1/my/places/{id}`.
+    /// - Remark: Generated from `#/paths//v1/my/places/{id}/patch(v1.my.places.update)`.
+    internal func v1_my_places_update(
+        path: Operations.V1_my_places_update.Input.Path,
+        headers: Operations.V1_my_places_update.Input.Headers = .init(),
+        body: Operations.V1_my_places_update.Input.Body? = nil
+    ) async throws -> Operations.V1_my_places_update.Output {
+        try await v1_my_places_update(Operations.V1_my_places_update.Input(
+            path: path,
+            headers: headers,
+            body: body
+        ))
+    }
+    /// - Remark: HTTP `DELETE /v1/my/places/{id}`.
+    /// - Remark: Generated from `#/paths//v1/my/places/{id}/delete(v1.my.places.destroy)`.
+    internal func v1_my_places_destroy(
+        path: Operations.V1_my_places_destroy.Input.Path,
+        headers: Operations.V1_my_places_destroy.Input.Headers = .init()
+    ) async throws -> Operations.V1_my_places_destroy.Output {
+        try await v1_my_places_destroy(Operations.V1_my_places_destroy.Input(
+            path: path,
+            headers: headers
+        ))
+    }
+    /// - Remark: HTTP `POST /v1/my/places/{id}/photos`.
+    /// - Remark: Generated from `#/paths//v1/my/places/{id}/photos/post(v1.my.places.photos.store)`.
+    internal func v1_my_places_photos_store(
+        path: Operations.V1_my_places_photos_store.Input.Path,
+        headers: Operations.V1_my_places_photos_store.Input.Headers = .init(),
+        body: Operations.V1_my_places_photos_store.Input.Body
+    ) async throws -> Operations.V1_my_places_photos_store.Output {
+        try await v1_my_places_photos_store(Operations.V1_my_places_photos_store.Input(
+            path: path,
+            headers: headers,
+            body: body
+        ))
+    }
+    /// - Remark: HTTP `POST /v1/my/places/{id}/resubmit`.
+    /// - Remark: Generated from `#/paths//v1/my/places/{id}/resubmit/post(v1.my.places.resubmit)`.
+    internal func v1_my_places_resubmit(
+        path: Operations.V1_my_places_resubmit.Input.Path,
+        headers: Operations.V1_my_places_resubmit.Input.Headers = .init()
+    ) async throws -> Operations.V1_my_places_resubmit.Output {
+        try await v1_my_places_resubmit(Operations.V1_my_places_resubmit.Input(
+            path: path,
+            headers: headers
+        ))
+    }
+    /// - Remark: HTTP `DELETE /v1/my/place-photos/{id}`.
+    /// - Remark: Generated from `#/paths//v1/my/place-photos/{id}/delete(v1.my.place-photos.destroy)`.
+    internal func v1_my_placePhotos_destroy(
+        path: Operations.V1_my_placePhotos_destroy.Input.Path,
+        headers: Operations.V1_my_placePhotos_destroy.Input.Headers = .init()
+    ) async throws -> Operations.V1_my_placePhotos_destroy.Output {
+        try await v1_my_placePhotos_destroy(Operations.V1_my_placePhotos_destroy.Input(
+            path: path,
+            headers: headers
+        ))
+    }
+    /// - Remark: HTTP `POST /v1/my/place-photos/{id}/rotate`.
+    /// - Remark: Generated from `#/paths//v1/my/place-photos/{id}/rotate/post(v1.my.place-photos.rotate)`.
+    internal func v1_my_placePhotos_rotate(
+        path: Operations.V1_my_placePhotos_rotate.Input.Path,
+        headers: Operations.V1_my_placePhotos_rotate.Input.Headers = .init()
+    ) async throws -> Operations.V1_my_placePhotos_rotate.Output {
+        try await v1_my_placePhotos_rotate(Operations.V1_my_placePhotos_rotate.Input(
             path: path,
             headers: headers
         ))
@@ -735,6 +1170,19 @@ extension APIProtocol {
         try await v1_guides_index(Operations.V1_guides_index.Input(
             query: query,
             headers: headers
+        ))
+    }
+    /// - Remark: HTTP `POST /v1/places/{id}/edit-suggestions`.
+    /// - Remark: Generated from `#/paths//v1/places/{id}/edit-suggestions/post(v1.places.edit-suggestions.store)`.
+    internal func v1_places_editSuggestions_store(
+        path: Operations.V1_places_editSuggestions_store.Input.Path,
+        headers: Operations.V1_places_editSuggestions_store.Input.Headers = .init(),
+        body: Operations.V1_places_editSuggestions_store.Input.Body? = nil
+    ) async throws -> Operations.V1_places_editSuggestions_store.Output {
+        try await v1_places_editSuggestions_store(Operations.V1_places_editSuggestions_store.Input(
+            path: path,
+            headers: headers,
+            body: body
         ))
     }
     /// - Remark: HTTP `GET /v1/my/saves`.
@@ -767,6 +1215,30 @@ extension APIProtocol {
     ) async throws -> Operations.V1_places_save_destroy.Output {
         try await v1_places_save_destroy(Operations.V1_places_save_destroy.Input(
             path: path,
+            headers: headers
+        ))
+    }
+    /// - Remark: HTTP `POST /v1/places/{id}/report`.
+    /// - Remark: Generated from `#/paths//v1/places/{id}/report/post(v1.places.report.store)`.
+    internal func v1_places_report_store(
+        path: Operations.V1_places_report_store.Input.Path,
+        headers: Operations.V1_places_report_store.Input.Headers = .init(),
+        body: Operations.V1_places_report_store.Input.Body
+    ) async throws -> Operations.V1_places_report_store.Output {
+        try await v1_places_report_store(Operations.V1_places_report_store.Input(
+            path: path,
+            headers: headers,
+            body: body
+        ))
+    }
+    /// - Remark: HTTP `GET /v1/transit/pois`.
+    /// - Remark: Generated from `#/paths//v1/transit/pois/get(v1.transit.pois.index)`.
+    internal func v1_transit_pois_index(
+        query: Operations.V1_transit_pois_index.Input.Query,
+        headers: Operations.V1_transit_pois_index.Input.Headers = .init()
+    ) async throws -> Operations.V1_transit_pois_index.Output {
+        try await v1_transit_pois_index(Operations.V1_transit_pois_index.Input(
+            query: query,
             headers: headers
         ))
     }
@@ -834,10 +1306,63 @@ extension APIProtocol {
             headers: headers
         ))
     }
+    /// Search the people a promise can be attributed to
+    ///
+    /// Matches approved speakers, candidates, official entities and members of
+    /// the People's Assembly by name, and returns each person once. Pass the
+    /// chosen `ref` as `speaker_ref` when suggesting a promise.
+    ///
+    /// - Remark: HTTP `GET /v1/promises/speakers`.
+    /// - Remark: Generated from `#/paths//v1/promises/speakers/get(v1.promises.speakers)`.
+    internal func v1_promises_speakers(headers: Operations.V1_promises_speakers.Input.Headers = .init()) async throws -> Operations.V1_promises_speakers.Output {
+        try await v1_promises_speakers(Operations.V1_promises_speakers.Input(headers: headers))
+    }
     /// - Remark: HTTP `GET /v1/promises`.
     /// - Remark: Generated from `#/paths//v1/promises/get(v1.promises.index)`.
     internal func v1_promises_index(headers: Operations.V1_promises_index.Input.Headers = .init()) async throws -> Operations.V1_promises_index.Output {
         try await v1_promises_index(Operations.V1_promises_index.Input(headers: headers))
+    }
+    /// - Remark: HTTP `POST /v1/promises`.
+    /// - Remark: Generated from `#/paths//v1/promises/post(v1.promises.store)`.
+    internal func v1_promises_store(
+        headers: Operations.V1_promises_store.Input.Headers = .init(),
+        body: Operations.V1_promises_store.Input.Body
+    ) async throws -> Operations.V1_promises_store.Output {
+        try await v1_promises_store(Operations.V1_promises_store.Input(
+            headers: headers,
+            body: body
+        ))
+    }
+    /// - Remark: HTTP `POST /v1/promises/{number}/reports`.
+    /// - Remark: Generated from `#/paths//v1/promises/{number}/reports/post(v1.promises.reports.store)`.
+    internal func v1_promises_reports_store(
+        path: Operations.V1_promises_reports_store.Input.Path,
+        headers: Operations.V1_promises_reports_store.Input.Headers = .init(),
+        body: Operations.V1_promises_reports_store.Input.Body
+    ) async throws -> Operations.V1_promises_reports_store.Output {
+        try await v1_promises_reports_store(Operations.V1_promises_reports_store.Input(
+            path: path,
+            headers: headers,
+            body: body
+        ))
+    }
+    /// - Remark: HTTP `POST /v1/promises/{number}/vote`.
+    /// - Remark: Generated from `#/paths//v1/promises/{number}/vote/post(v1.promises.vote)`.
+    internal func v1_promises_vote(
+        path: Operations.V1_promises_vote.Input.Path,
+        headers: Operations.V1_promises_vote.Input.Headers = .init(),
+        body: Operations.V1_promises_vote.Input.Body
+    ) async throws -> Operations.V1_promises_vote.Output {
+        try await v1_promises_vote(Operations.V1_promises_vote.Input(
+            path: path,
+            headers: headers,
+            body: body
+        ))
+    }
+    /// - Remark: HTTP `GET /v1/promises/options`.
+    /// - Remark: Generated from `#/paths//v1/promises/options/get(v1.promises.options)`.
+    internal func v1_promises_options(headers: Operations.V1_promises_options.Input.Headers = .init()) async throws -> Operations.V1_promises_options.Output {
+        try await v1_promises_options(Operations.V1_promises_options.Input(headers: headers))
     }
     /// - Remark: HTTP `GET /v1/promises/{number}`.
     /// - Remark: Generated from `#/paths//v1/promises/{number}/get(v1.promises.show)`.
@@ -849,6 +1374,56 @@ extension APIProtocol {
             path: path,
             headers: headers
         ))
+    }
+    /// - Remark: HTTP `GET /v1/quran-bookmarks`.
+    /// - Remark: Generated from `#/paths//v1/quran-bookmarks/get(v1.quran-bookmarks.index)`.
+    internal func v1_quranBookmarks_index(headers: Operations.V1_quranBookmarks_index.Input.Headers = .init()) async throws -> Operations.V1_quranBookmarks_index.Output {
+        try await v1_quranBookmarks_index(Operations.V1_quranBookmarks_index.Input(headers: headers))
+    }
+    /// - Remark: HTTP `POST /v1/quran-bookmarks`.
+    /// - Remark: Generated from `#/paths//v1/quran-bookmarks/post(v1.quran-bookmarks.store)`.
+    internal func v1_quranBookmarks_store(
+        headers: Operations.V1_quranBookmarks_store.Input.Headers = .init(),
+        body: Operations.V1_quranBookmarks_store.Input.Body
+    ) async throws -> Operations.V1_quranBookmarks_store.Output {
+        try await v1_quranBookmarks_store(Operations.V1_quranBookmarks_store.Input(
+            headers: headers,
+            body: body
+        ))
+    }
+    /// - Remark: HTTP `DELETE /v1/quran-bookmarks/{surah}/{ayah}`.
+    /// - Remark: Generated from `#/paths//v1/quran-bookmarks/{surah}/{ayah}/delete(v1.quran-bookmarks.destroy)`.
+    internal func v1_quranBookmarks_destroy(
+        path: Operations.V1_quranBookmarks_destroy.Input.Path,
+        headers: Operations.V1_quranBookmarks_destroy.Input.Headers = .init()
+    ) async throws -> Operations.V1_quranBookmarks_destroy.Output {
+        try await v1_quranBookmarks_destroy(Operations.V1_quranBookmarks_destroy.Input(
+            path: path,
+            headers: headers
+        ))
+    }
+    /// - Remark: HTTP `POST /v1/user/radio-usage`.
+    /// - Remark: Generated from `#/paths//v1/user/radio-usage/post(v1.user.radio-usage.store)`.
+    internal func v1_user_radioUsage_store(
+        headers: Operations.V1_user_radioUsage_store.Input.Headers = .init(),
+        body: Operations.V1_user_radioUsage_store.Input.Body
+    ) async throws -> Operations.V1_user_radioUsage_store.Output {
+        try await v1_user_radioUsage_store(Operations.V1_user_radioUsage_store.Input(
+            headers: headers,
+            body: body
+        ))
+    }
+    /// Zero the user's totals. The client clears its own counters alongside
+    ///
+    /// - Remark: HTTP `DELETE /v1/user/radio-usage`.
+    /// - Remark: Generated from `#/paths//v1/user/radio-usage/delete(v1.user.radio-usage.destroy)`.
+    internal func v1_user_radioUsage_destroy(headers: Operations.V1_user_radioUsage_destroy.Input.Headers = .init()) async throws -> Operations.V1_user_radioUsage_destroy.Output {
+        try await v1_user_radioUsage_destroy(Operations.V1_user_radioUsage_destroy.Input(headers: headers))
+    }
+    /// - Remark: HTTP `GET /v1/recipes/today`.
+    /// - Remark: Generated from `#/paths//v1/recipes/today/get(v1.recipes.today)`.
+    internal func v1_recipes_today(headers: Operations.V1_recipes_today.Input.Headers = .init()) async throws -> Operations.V1_recipes_today.Output {
+        try await v1_recipes_today(Operations.V1_recipes_today.Input(headers: headers))
     }
     /// - Remark: HTTP `GET /v1/syofficial`.
     /// - Remark: Generated from `#/paths//v1/syofficial/get(v1.syofficial.index)`.
@@ -911,6 +1486,143 @@ extension APIProtocol {
     ) async throws -> Operations.V1_transit_cities_mapData.Output {
         try await v1_transit_cities_mapData(Operations.V1_transit_cities_mapData.Input(
             path: path,
+            headers: headers
+        ))
+    }
+    /// - Remark: HTTP `GET /v1/transit/stops/nearby`.
+    /// - Remark: Generated from `#/paths//v1/transit/stops/nearby/get(v1.transit.stops.nearby)`.
+    internal func v1_transit_stops_nearby(
+        query: Operations.V1_transit_stops_nearby.Input.Query,
+        headers: Operations.V1_transit_stops_nearby.Input.Headers = .init()
+    ) async throws -> Operations.V1_transit_stops_nearby.Output {
+        try await v1_transit_stops_nearby(Operations.V1_transit_stops_nearby.Input(
+            query: query,
+            headers: headers
+        ))
+    }
+    /// - Remark: HTTP `GET /v1/transit/search`.
+    /// - Remark: Generated from `#/paths//v1/transit/search/get(v1.transit.search)`.
+    internal func v1_transit_search(
+        query: Operations.V1_transit_search.Input.Query = .init(),
+        headers: Operations.V1_transit_search.Input.Headers = .init()
+    ) async throws -> Operations.V1_transit_search.Output {
+        try await v1_transit_search(Operations.V1_transit_search.Input(
+            query: query,
+            headers: headers
+        ))
+    }
+    /// List the authenticated user's own route drafts (newest first)
+    ///
+    /// - Remark: HTTP `GET /v1/transit/studio/routes`.
+    /// - Remark: Generated from `#/paths//v1/transit/studio/routes/get(v1.transit.studio.routes.index)`.
+    internal func v1_transit_studio_routes_index(
+        query: Operations.V1_transit_studio_routes_index.Input.Query = .init(),
+        headers: Operations.V1_transit_studio_routes_index.Input.Headers = .init()
+    ) async throws -> Operations.V1_transit_studio_routes_index.Output {
+        try await v1_transit_studio_routes_index(Operations.V1_transit_studio_routes_index.Input(
+            query: query,
+            headers: headers
+        ))
+    }
+    /// - Remark: HTTP `POST /v1/transit/studio/routes`.
+    /// - Remark: Generated from `#/paths//v1/transit/studio/routes/post(v1.transit.studio.routes.store)`.
+    internal func v1_transit_studio_routes_store(
+        headers: Operations.V1_transit_studio_routes_store.Input.Headers = .init(),
+        body: Operations.V1_transit_studio_routes_store.Input.Body
+    ) async throws -> Operations.V1_transit_studio_routes_store.Output {
+        try await v1_transit_studio_routes_store(Operations.V1_transit_studio_routes_store.Input(
+            headers: headers,
+            body: body
+        ))
+    }
+    /// - Remark: HTTP `GET /v1/transit/studio/routes/{id}`.
+    /// - Remark: Generated from `#/paths//v1/transit/studio/routes/{id}/get(v1.transit.studio.routes.show)`.
+    internal func v1_transit_studio_routes_show(
+        path: Operations.V1_transit_studio_routes_show.Input.Path,
+        headers: Operations.V1_transit_studio_routes_show.Input.Headers = .init()
+    ) async throws -> Operations.V1_transit_studio_routes_show.Output {
+        try await v1_transit_studio_routes_show(Operations.V1_transit_studio_routes_show.Input(
+            path: path,
+            headers: headers
+        ))
+    }
+    /// - Remark: HTTP `PUT /v1/transit/studio/routes/{id}`.
+    /// - Remark: Generated from `#/paths//v1/transit/studio/routes/{id}/put(v1.transit.studio.routes.update)`.
+    internal func v1_transit_studio_routes_update(
+        path: Operations.V1_transit_studio_routes_update.Input.Path,
+        headers: Operations.V1_transit_studio_routes_update.Input.Headers = .init(),
+        body: Operations.V1_transit_studio_routes_update.Input.Body? = nil
+    ) async throws -> Operations.V1_transit_studio_routes_update.Output {
+        try await v1_transit_studio_routes_update(Operations.V1_transit_studio_routes_update.Input(
+            path: path,
+            headers: headers,
+            body: body
+        ))
+    }
+    /// Withdraw (delete) an own pending draft. Admins may withdraw any draft.
+    /// Only pending drafts can be withdrawn — approved/rejected rows are history
+    ///
+    /// - Remark: HTTP `DELETE /v1/transit/studio/routes/{id}`.
+    /// - Remark: Generated from `#/paths//v1/transit/studio/routes/{id}/delete(v1.transit.studio.routes.destroy)`.
+    internal func v1_transit_studio_routes_destroy(
+        path: Operations.V1_transit_studio_routes_destroy.Input.Path,
+        headers: Operations.V1_transit_studio_routes_destroy.Input.Headers = .init()
+    ) async throws -> Operations.V1_transit_studio_routes_destroy.Output {
+        try await v1_transit_studio_routes_destroy(Operations.V1_transit_studio_routes_destroy.Input(
+            path: path,
+            headers: headers
+        ))
+    }
+    /// - Remark: HTTP `GET /v1/transit/studio/routes/{routeId}/from-route`.
+    /// - Remark: Generated from `#/paths//v1/transit/studio/routes/{routeId}/from-route/get(v1.transit.studio.routes.from-route)`.
+    internal func v1_transit_studio_routes_fromRoute(
+        path: Operations.V1_transit_studio_routes_fromRoute.Input.Path,
+        headers: Operations.V1_transit_studio_routes_fromRoute.Input.Headers = .init()
+    ) async throws -> Operations.V1_transit_studio_routes_fromRoute.Output {
+        try await v1_transit_studio_routes_fromRoute(Operations.V1_transit_studio_routes_fromRoute.Input(
+            path: path,
+            headers: headers
+        ))
+    }
+    /// - Remark: HTTP `PATCH /v1/user/settings`.
+    /// - Remark: Generated from `#/paths//v1/user/settings/patch(v1.user.settings.update)`.
+    internal func v1_user_settings_update(
+        headers: Operations.V1_user_settings_update.Input.Headers = .init(),
+        body: Operations.V1_user_settings_update.Input.Body
+    ) async throws -> Operations.V1_user_settings_update.Output {
+        try await v1_user_settings_update(Operations.V1_user_settings_update.Input(
+            headers: headers,
+            body: body
+        ))
+    }
+    /// - Remark: HTTP `GET /v1/polls`.
+    /// - Remark: Generated from `#/paths//v1/polls/get(v1.polls.index)`.
+    internal func v1_polls_index(headers: Operations.V1_polls_index.Input.Headers = .init()) async throws -> Operations.V1_polls_index.Output {
+        try await v1_polls_index(Operations.V1_polls_index.Input(headers: headers))
+    }
+    /// - Remark: HTTP `GET /v1/polls/{idOrSlug}/candidates`.
+    /// - Remark: Generated from `#/paths//v1/polls/{idOrSlug}/candidates/get(v1.polls.candidates.index)`.
+    internal func v1_polls_candidates_index(
+        path: Operations.V1_polls_candidates_index.Input.Path,
+        query: Operations.V1_polls_candidates_index.Input.Query = .init(),
+        headers: Operations.V1_polls_candidates_index.Input.Headers = .init()
+    ) async throws -> Operations.V1_polls_candidates_index.Output {
+        try await v1_polls_candidates_index(Operations.V1_polls_candidates_index.Input(
+            path: path,
+            query: query,
+            headers: headers
+        ))
+    }
+    /// - Remark: HTTP `GET /v1/polls/{idOrSlug}/scores`.
+    /// - Remark: Generated from `#/paths//v1/polls/{idOrSlug}/scores/get(v1.polls.scores.index)`.
+    internal func v1_polls_scores_index(
+        path: Operations.V1_polls_scores_index.Input.Path,
+        query: Operations.V1_polls_scores_index.Input.Query = .init(),
+        headers: Operations.V1_polls_scores_index.Input.Headers = .init()
+    ) async throws -> Operations.V1_polls_scores_index.Output {
+        try await v1_polls_scores_index(Operations.V1_polls_scores_index.Input(
+            path: path,
+            query: query,
             headers: headers
         ))
     }

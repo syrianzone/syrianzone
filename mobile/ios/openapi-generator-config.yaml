@@ -70,3 +70,64 @@ filter:
     - v1.fakenews.stats
     - v1.fakenews.answer
     - v1.fakenews.result
+    # Account
+    - v1.account.update
+    - v1.account.avatar.store
+    - v1.account.destroy
+    - v1.user.settings.update
+    # Board and its widgets
+    - v1.board.show
+    - v1.board.update
+    - v1.answers.index
+    - v1.feed.show
+    - v1.recipes.today
+    # Compass results on the account, and the public statistics
+    - v1.compass.results.index
+    - v1.compass.results.store
+    - v1.compass.results.destroy
+    - v1.compass.results.destroy-all
+    - v1.compass.stats.index
+    # Pages a link opens directly
+    - v1.crossings.show
+    - v1.house.members.show
+    # Mishwar contributions
+    - v1.places.store
+    - v1.places.geocode
+    - v1.places.report.store
+    - v1.places.edit-suggestions.store
+    - v1.my.places.index
+    - v1.my.places.update
+    - v1.my.places.location.update
+    - v1.my.places.photos.store
+    - v1.my.places.resubmit
+    - v1.my.places.destroy
+    - v1.my.place-photos.destroy
+    - v1.my.place-photos.rotate
+    # Polls beyond the ministers' one
+    - v1.polls.index
+    - v1.polls.candidates.index
+    - v1.polls.scores.index
+    # Promises: votes, filters, suggestions and reports
+    - v1.promises.options
+    - v1.promises.speakers
+    - v1.promises.vote
+    - v1.promises.store
+    - v1.promises.reports.store
+    # The Muslim corner's account data
+    - v1.quran-bookmarks.index
+    - v1.quran-bookmarks.store
+    - v1.quran-bookmarks.destroy
+    - v1.user.radio-usage.store
+    - v1.user.radio-usage.destroy
+    # Suggestions to the directories
+    - v1.suggestions.store
+    # Transit search, nearby stops and the studio
+    - v1.transit.search
+    - v1.transit.stops.nearby
+    - v1.transit.pois.index
+    - v1.transit.studio.routes.index
+    - v1.transit.studio.routes.store
+    - v1.transit.studio.routes.show
+    - v1.transit.studio.routes.update
+    - v1.transit.studio.routes.destroy
+    - v1.transit.studio.routes.from-route

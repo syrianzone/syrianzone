@@ -54,6 +54,7 @@ enum Route {
   case justice(JusticeFeature)
   case currency(CurrencyFeature)
   case game2048(Game2048Feature)
+  case solitaire(SolitaireFeature)
 }
 
 extension Route.State: Equatable {}
@@ -111,7 +112,7 @@ extension Route.State {
     case .site: "sites"
     case .contributor: "contributors"
     case .cvMovements: "govtcvs"
-    case .game2048: "games"
+    case .game2048, .solitaire: "games"
     default: nil
     }
   }
@@ -199,8 +200,9 @@ extension Route.State {
     case .crossing, .houseMember, .officialAccount:
       // Shown from data the list already had: nothing to load.
       break
-    case .game2048:
-      // Played on the device: nothing is requested.
+    case .game2048, .solitaire:
+      // Played on the device: nothing is requested. Solitaire's clock starts
+      // again when its screen appears.
       break
     }
     return route

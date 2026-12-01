@@ -22,6 +22,7 @@ syrian-contributors
 atlas
 fakenews
 games/2048
+games/solitare
 priorities
 justice
 currency

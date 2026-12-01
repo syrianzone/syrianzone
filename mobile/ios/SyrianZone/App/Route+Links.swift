@@ -116,6 +116,8 @@ extension Route.State {
       // A game the app does not have yet opens on the website.
       switch parts.dropFirst().first {
       case "2048": self = .game2048(Game2048Feature.State())
+      // `solitare` is the website's spelling. It redirects the other one.
+      case "solitare", "solitaire": self = .solitaire(SolitaireFeature.State())
       case "fakenews": self = .fakeNews(FakeNewsFeature.State())
       default: return nil
       }
@@ -185,6 +187,7 @@ extension Route.State {
     case .justice: "/justice"
     case .currency: "/currency"
     case .game2048: "/games/2048"
+    case .solitaire: "/games/solitare"
     }
     return path.flatMap(Site.url)
   }

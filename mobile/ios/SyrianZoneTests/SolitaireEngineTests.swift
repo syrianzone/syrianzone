@@ -45,6 +45,19 @@ struct SolitaireEngineTests {
     #expect(deal.liftable(.foundation(4)) == nil)
   }
 
+  @Test
+  func liftingATableauCardTakesTheCardsOnTopOfItAlong() {
+    let five = Solitaire.Source.tableau(column: 2, cardIndex: 5)
+    #expect(five.lifts(five))
+    #expect(five.lifts(.tableau(column: 2, cardIndex: 6)))
+    #expect(!five.lifts(.tableau(column: 2, cardIndex: 4)))
+    #expect(!five.lifts(.tableau(column: 3, cardIndex: 6)))
+    #expect(!five.lifts(.waste))
+    #expect(Solitaire.Source.waste.lifts(.waste))
+    #expect(Solitaire.Source.foundation(1).lifts(.foundation(1)))
+    #expect(!Solitaire.Source.foundation(1).lifts(.foundation(2)))
+  }
+
   // MARK: - Tableau moves
 
   @Test
@@ -273,7 +286,10 @@ struct SolitaireEngineTests {
     game.tick()
     let data = try JSONEncoder().encode(game)
     let restored = try JSONDecoder().decode(Solitaire.Game.self, from: data)
-    #expect(restored == game)
+    #expect(game.selection != nil)
+    #expect(restored.selection == nil)
+    #expect(restored.hint == nil)
+    #expect((restored.deal, restored.history, restored.moves, restored.elapsed) == (game.deal, game.history, 1, 1))
     #expect(restored.isWhole)
 
     var damaged = game

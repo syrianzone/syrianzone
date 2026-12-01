@@ -65,6 +65,7 @@ struct RouteView: View {
     case .justice(let store): JusticeView(store: store)
     case .currency(let store): CurrencyView(store: store)
     case .game2048(let store): Game2048View(store: store)
+    case .solitaire(let store): SolitaireView(store: store)
     }
   }
 }

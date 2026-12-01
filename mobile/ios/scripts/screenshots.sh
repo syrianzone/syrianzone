@@ -17,10 +17,6 @@ bundle=zone.syrian.ios
 # seconds a screen gets to load before its picture is taken
 wait_seconds=${WAIT_SECONDS:-7}
 
-runtime=$(xcrun simctl list runtimes --json | jq -r '
-  [.runtimes[] | select(.isAvailable and .platform == "iOS")]
-  | sort_by(.version | split(".") | map(tonumber)) | last | .identifier')
-
 udid=""
 trap '[ -z "$udid" ] || xcrun simctl delete "$udid" || true' EXIT
 failed=0
@@ -30,6 +26,17 @@ for name in "$@"; do
   if [ -z "$type" ]; then
     echo "error: this Xcode has no simulator named '$name'. Its iPhones:" >&2
     xcrun simctl list devicetypes | grep iPhone >&2
+    exit 1
+  fi
+  # the newest iOS runtime that runs this device: Xcode also ships runtimes
+  # built for one device only
+  runtime=$(xcrun simctl list runtimes --json | jq -r --arg type "$type" '
+    [.runtimes[] | select(.isAvailable and .platform == "iOS")
+      | select(.supportedDeviceTypes == null or any(.supportedDeviceTypes[]; .identifier == $type))]
+    | sort_by(.version | split(".") | map(tonumber)) | last | .identifier // empty')
+  if [ -z "$runtime" ]; then
+    echo "error: no installed iOS runtime runs '$name'. Installed:" >&2
+    xcrun simctl list runtimes >&2
     exit 1
   fi
   dir="$out/${name// /-}"

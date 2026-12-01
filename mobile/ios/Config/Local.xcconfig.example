@@ -1,3 +1,12 @@
 // Copy to Local.xcconfig (git-ignored) to build on a device.
 // Your team ID is in Xcode → Settings → Accounts, or developer.apple.com → Membership.
 DEVELOPMENT_TEAM = YOUR_TEAM_ID
+
+// Google sign-in (optional). An iOS OAuth client for bundle ID zone.syrian.ios,
+// from Google Cloud Console → APIs & Services → Credentials. The reversed ID is
+// the client ID with its parts reversed: 1234-abc.apps.googleusercontent.com
+// becomes com.googleusercontent.apps.1234-abc. Leave both empty to build
+// without sign-in: the app then hides it. The backend must also accept the
+// client ID (GOOGLE_ALLOWED_CLIENT_IDS) or it refuses the sign-in.
+GOOGLE_IOS_CLIENT_ID =
+GOOGLE_REVERSED_CLIENT_ID =

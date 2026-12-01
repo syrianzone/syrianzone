@@ -6,8 +6,8 @@ import Foundation
 /// `active_tenure`, or the full record with `current_tenure`); the server sends
 /// the full record. `CVOfficial` reads whichever arrived, so the list keeps
 /// working if the server switches to the lighter summary.
-struct CVDirectory: Equatable, Sendable {
-  struct Option: Equatable, Hashable, Identifiable, Sendable {
+struct CVDirectory: Codable, Equatable, Sendable {
+  struct Option: Codable, Equatable, Hashable, Identifiable, Sendable {
     let key: String
     let label: String
     var id: String {
@@ -55,7 +55,7 @@ struct CVDirectory: Equatable, Sendable {
 }
 
 /// One official as the list shows them.
-struct CVOfficial: Equatable, Identifiable, Sendable {
+struct CVOfficial: Codable, Equatable, Identifiable, Sendable {
   let id: String
   let slug: String
   let name: String

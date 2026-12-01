@@ -59,7 +59,15 @@ struct AppSection: Equatable, Identifiable, Sendable {
     "govtcvs": { .cvs(CVsFeature.State()) },
     "syofficial": { .syOfficial(SyOfficialFeature.State()) },
     "roznama": { .roznama(RoznamaFeature.State()) },
-    "mishwar": { .places(PlacesFeature.State()) }
+    "mishwar": { .places(PlacesFeature.State()) },
+    "abroad": { .abroad(AbroadFeature.State()) },
+    "sites": { .sites(SitesFeature.State()) },
+    "contributors": { .contributors(ContributorsFeature.State()) },
+    "atlas": { .atlas(AtlasFeature.State()) },
+    "fakenews": { .fakeNews(FakeNewsFeature.State()) },
+    "priorities": { .priorities(PrioritiesFeature.State()) },
+    "justice": { .justice(JusticeFeature.State()) },
+    "currency": { .currency(CurrencyFeature.State()) }
   ]
 
   /// The fallback for sections the website has no icon for (or whose icon

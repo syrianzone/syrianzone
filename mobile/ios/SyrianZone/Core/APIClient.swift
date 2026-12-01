@@ -50,6 +50,33 @@ struct APIClient: Sendable {
   var weather: @Sendable (_ governorate: SyrianGovernorate) async throws -> Weather
   /// Today's and upcoming events in a governorate, or in all of them for nil.
   var events: @Sendable (_ governorate: SyrianGovernorate?) async throws -> TodayEvents
+  var abroadCountries: @Sendable () async throws -> [AbroadCountry]
+  var abroadCountry: @Sendable (_ slug: String) async throws -> AbroadCountryDetail
+  /// Resources that apply in every host country (`country=global`).
+  var abroadGlobalResources: @Sendable () async throws -> [AbroadResource]
+  var sites: @Sendable () async throws -> [SiteEntry]
+  var site: @Sendable (_ slug: String) async throws -> SiteEntry
+  var contributors: @Sendable (_ page: Int) async throws -> ContributorsPage
+  var contributor: @Sendable (_ id: Int) async throws -> ContributorDetail
+  var movements: @Sendable () async throws -> [Movement]
+  var transitMap: @Sendable (_ cityID: String) async throws -> TransitMapData
+  var hotel: @Sendable (_ id: Int) async throws -> HotelDetail
+  var hotelPins: @Sendable () async throws -> [HotelPin]
+  var placePins: @Sendable () async throws -> [PlacePin]
+  var nearbyPlaces: @Sendable (_ latitude: Double, _ longitude: Double) async throws -> [NearbyPlace]
+  var placePhotos: @Sendable (_ page: Int) async throws -> PlacePhotosPage
+  var guides: @Sendable () async throws -> [Guide]
+  var atlas: @Sendable () async throws -> Atlas
+  var atlasEnvironment: @Sendable () async throws -> AtlasEnvironment
+  var priorities: @Sendable () async throws -> Priorities
+  var justice: @Sendable () async throws -> Justice
+  /// How everyone answered each claim of هل تميّزها؟, and the scores.
+  var fakeNewsStats: @Sendable () async throws -> FakeNewsStats
+  /// Counts one answer in the public statistics. Debug builds don't send it,
+  /// so testing never writes to production's counters.
+  var recordFakeNewsAnswer: @Sendable (_ claimID: String, _ answer: Bool) async throws -> Void
+  /// Counts one finished round (debug builds don't send it either).
+  var recordFakeNewsResult: @Sendable (_ score: Int) async throws -> Void
 }
 
 extension DependencyValues {
@@ -207,6 +234,7 @@ extension APIClient: DependencyKey {
           category: query.category,
           q: Optional(query.search).nonEmpty,
           sort: query.sort,
+          governorate: query.governorate.flatMap { .init(rawValue: $0.rawValue) },
           page: query.page
         )).ok.body.json
       },
@@ -227,6 +255,82 @@ extension APIClient: DependencyKey {
           throw MissingDataError()
         }
         return try await client.v1_events_today(query: .init(governorate: scope)).ok.body.json.data
+      },
+      abroadCountries: {
+        try await client.v1_abroad_countries_index().ok.body.json.data
+      },
+      abroadCountry: { slug in
+        try await client.v1_abroad_countries_show(path: .init(slug: slug)).ok.body.json.data.orThrow()
+      },
+      abroadGlobalResources: {
+        // The same record as a country page's resources, under another name.
+        try await client.v1_abroad_resources_index(query: .init(country: "global")).ok.body.json.data.converted()
+      },
+      sites: {
+        try await client.v1_sites_index().ok.body.json.data
+      },
+      site: { slug in
+        try await client.v1_sites_show(path: .init(slug: slug)).ok.body.json.data.converted()
+      },
+      contributors: { page in
+        try await client.v1_contributors_index(query: .init(page: page)).ok.body.json
+      },
+      contributor: { id in
+        try await client.v1_contributors_show(path: .init(contributor: String(id))).ok.body.json.data
+      },
+      movements: {
+        try await client.v1_govtcvs_movements().ok.body.json.data.compactMap(Movement.init)
+      },
+      transitMap: { cityID in
+        try await client.v1_transit_cities_mapData(path: .init(id: cityID)).ok.body.json.data
+      },
+      hotel: { id in
+        try await client.v1_hotels_show(path: .init(id: id)).ok.body.json.data
+      },
+      hotelPins: {
+        try await client.v1_hotels_map().ok.body.json.features
+      },
+      placePins: {
+        try await client.v1_places_map().ok.body.json.features
+      },
+      nearbyPlaces: { latitude, longitude in
+        try await client.v1_places_nearby(query: .init(lat: latitude, lng: longitude)).ok.body.json.data
+      },
+      placePhotos: { page in
+        try await client.v1_places_photos(query: .init(page: page)).ok.body.json
+      },
+      guides: {
+        try await client.v1_guides_index().ok.body.json.data
+      },
+      atlas: {
+        try await client.v1_atlas_index().ok.body.json.data
+      },
+      atlasEnvironment: {
+        try await client.v1_atlas_environment().ok.body.json.data
+      },
+      priorities: {
+        try await client.v1_priorities_index().ok.body.json.data
+      },
+      justice: {
+        try await client.v1_justice_index().ok.body.json.data
+      },
+      fakeNewsStats: {
+        try await client.v1_fakenews_stats().ok.body.json.data
+      },
+      recordFakeNewsAnswer: { claimID, answer in
+        #if DEBUG
+        _ = (claimID, answer)
+        #else
+        guard let id = Operations.V1_fakenews_answer.Input.Body.JsonPayload.ClaimIdPayload(rawValue: claimID) else { return }
+        _ = try await client.v1_fakenews_answer(body: .json(.init(claimId: id, answer: answer))).ok
+        #endif
+      },
+      recordFakeNewsResult: { score in
+        #if DEBUG
+        _ = score
+        #else
+        _ = try await client.v1_fakenews_result(body: .json(.init(score: score))).ok
+        #endif
       }
     )
   }()
@@ -240,120 +344,4 @@ extension APIClient: DependencyKey {
     configuration.timeoutIntervalForResource = 60
     return URLSession(configuration: configuration)
   }()
-}
-
-// MARK: - Models
-
-// Short names for the generated payloads. The shapes are owned by the spec;
-// presentation helpers live in extensions next to the features that use them.
-
-typealias PromisesIndex = Operations.V1_promises_index.Output.Ok.Body.JsonPayload.DataPayload
-typealias PromiseSummary = PromisesIndex.PromisesPayloadPayload
-typealias PromiseStats = PromisesIndex.StatsPayload
-typealias PromiseDetail = Operations.V1_promises_show.Output.Ok.Body.JsonPayload.DataPayload
-typealias Phonebook = Operations.V1_phonebook_index.Output.Ok.Body.JsonPayload.DataPayload
-typealias PhonebookCategory = Phonebook.CategoriesPayloadPayload
-typealias PhonebookEntry = Phonebook.EntriesPayloadPayload
-typealias Crossing = Operations.V1_crossings_index.Output.Ok.Body.JsonPayload.DataPayloadPayload
-typealias GovApp = Operations.V1_govapps_index.Output.Ok.Body.JsonPayload.DataPayloadPayload
-typealias GovAppDetail = Operations.V1_govapps_show.Output.Ok.Body.JsonPayload.DataPayload
-typealias WildlifeIndex = Operations.V1_wildlife_index.Output.Ok.Body.JsonPayload.DataPayload
-typealias Species = WildlifeIndex.SpeciesPayloadPayload
-typealias SpeciesDetail = Operations.V1_wildlife_show.Output.Ok.Body.JsonPayload.DataPayload
-typealias MinistriesIndex = Operations.V1_ministries_index.Output.Ok.Body.JsonPayload.DataPayload
-typealias Ministry = MinistriesIndex.AllMinistriesPayloadPayload
-typealias MinistryDetail = Operations.V1_ministries_show.Output.Ok.Body.JsonPayload.DataPayload
-typealias GovernoratesIndex = Operations.V1_governorates_index.Output.Ok.Body.JsonPayload.DataPayload
-typealias GovernorateSummary = GovernoratesIndex.GovernoratesPayloadPayload
-typealias GovernorateDetail = Operations.V1_governorates_show.Output.Ok.Body.JsonPayload.DataPayload
-typealias HouseMember = Operations.V1_house_members_index.Output.Ok.Body.JsonPayload.DataPayloadPayload
-typealias TransitCity = Operations.V1_transit_cities_index.Output.Ok.Body.JsonPayload.DataPayloadPayload
-typealias TransitRoute = Operations.V1_transit_cities_routes_index.Output.Ok.Body.JsonPayload.DataPayloadPayload
-typealias SiteNavigation = Operations.V1_bootstrap_show.Output.Ok.Body.JsonPayload.DataPayload.NavigationPayload
-typealias SiteNavigationItem = SiteNavigation.ItemsPayloadPayload
-typealias SearchResults = Operations.V1_search_global.Output.Ok.Body.JsonPayload.DataPayload
-typealias PollCandidate = Components.Schemas.Candidate
-typealias PollGroup = Components.Schemas.CandidateGroup
-typealias Leaderboard = Operations.V1_polls_leaderboard.Output.Ok.Body.JsonPayload.DataPayload
-typealias LeaderboardEntry = Leaderboard.RankingsPayload.AdditionalPropertiesPayloadPayload
-typealias CompassConfig = Operations.V1_compass_config.Output.Ok.Body.JsonPayload.DataPayload
-typealias CVDetail = Operations.V1_govtcvs_show.Output.Ok.Body.JsonPayload.DataPayload
-typealias OfficialAccounts = Operations.V1_syofficial_index.Output.Ok.Body.JsonPayload.DataPayload
-typealias OfficialAccount = OfficialAccounts.EntitiesPayloadPayload
-typealias PlacesPage = Operations.V1_places_index.Output.Ok.Body.JsonPayload
-typealias PlaceSummary = PlacesPage.DataPayloadPayload
-typealias PlaceDetail = Operations.V1_places_show.Output.Ok.Body.JsonPayload.DataPayload
-typealias PlaceCategory = Operations.V1_places_index.Input.Query.CategoryPayload
-typealias PlaceSort = Operations.V1_places_index.Input.Query.SortPayload
-typealias PrayerTimes = Operations.V1_prayerTimes_show.Output.Ok.Body.JsonPayload.DataPayload
-typealias Weather = Operations.V1_weather_show.Output.Ok.Body.JsonPayload.DataPayload
-typealias TodayEvents = Operations.V1_events_today.Output.Ok.Body.JsonPayload.DataPayload
-typealias TodayEvent = TodayEvents.EventsPayloadPayload
-
-/// One page of the places list, filtered and sorted the way the web does.
-struct PlacesQuery: Equatable, Sendable {
-  var category: PlaceCategory?
-  var search = ""
-  var sort: PlaceSort = .newest
-  var page = 1
-}
-
-/// A poll with the categories and candidates people rank.
-struct PollBoard: Equatable, Sendable {
-  var poll: Components.Schemas.Poll
-  var groups: [PollGroup]
-  var candidates: [PollCandidate]
-}
-
-enum LeaderboardStatus: String, CaseIterable, Identifiable, Sendable {
-  case active, former, all
-  var id: String {
-    rawValue
-  }
-}
-
-/// A day's ranking: candidate ids per tier, best first within each tier.
-struct Ballot: Equatable, Sendable {
-  var tiers: [TierKey: [String]]
-  var deviceID: String
-}
-
-/// A finished compass run, sent only when the person opts in to the statistics.
-struct CompassRunSubmission: Equatable, Sendable {
-  var version: QuizVersion
-  var answers: AnswerMap
-  var scores: [String: Double?]
-  var align: [String: Double]
-  var topFigure: String?
-  var topScore: Double?
-  var spectrum: String?
-  var consistency: Double
-  var answered: Int
-}
-
-struct SharedCompassRun: Equatable, Sendable {
-  var version: QuizVersion
-  var answers: AnswerMap
-}
-
-/// A refusal the server explained (already voted today, too many votes…).
-struct ServerMessageError: LocalizedError, Equatable {
-  let message: String
-  init(_ message: String) {
-    self.message = message
-  }
-
-  var errorDescription: String? {
-    message
-  }
-}
-
-/// Some `show` endpoints document `data` as nullable; a 200 without it is a bad response.
-struct MissingDataError: Error {}
-
-extension Optional {
-  fileprivate func orThrow() throws -> Wrapped {
-    guard let self else { throw MissingDataError() }
-    return self
-  }
 }

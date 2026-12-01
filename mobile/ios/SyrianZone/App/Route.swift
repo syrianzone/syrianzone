@@ -34,6 +34,24 @@ enum Route {
   case roznama(RoznamaFeature)
   case places(PlacesFeature)
   case place(PlaceDetailFeature)
+  case mishwarMap(MishwarMapFeature)
+  case nearbyPlaces(NearbyPlacesFeature)
+  case placePhotos(PlacePhotosFeature)
+  case guides(GuidesFeature)
+  case hotels(HotelsFeature)
+  case hotel(HotelDetailFeature)
+  case abroad(AbroadFeature)
+  case abroadCountry(AbroadCountryFeature)
+  case sites(SitesFeature)
+  case site(SiteDetailFeature)
+  case contributors(ContributorsFeature)
+  case contributor(ContributorDetailFeature)
+  case cvMovements(CVMovementsFeature)
+  case atlas(AtlasFeature)
+  case fakeNews(FakeNewsFeature)
+  case priorities(PrioritiesFeature)
+  case justice(JusticeFeature)
+  case currency(CurrencyFeature)
 }
 
 extension Route.State: Equatable {}
@@ -108,8 +126,9 @@ extension Route.State {
         self = .compass(CompassFeature.State())
       }
     case "govtcvs":
-      // `/govtcvs/movements` has no native screen yet; it opens the list.
-      if let slug = parts.dropFirst().first, slug != "movements" {
+      if parts.dropFirst().first == "movements" {
+        self = .cvMovements(CVMovementsFeature.State())
+      } else if let slug = parts.dropFirst().first {
         self = .cv(CVDetailFeature.State(slug: slug))
       } else {
         self = .cvs(CVsFeature.State())
@@ -122,17 +141,44 @@ extension Route.State {
         .replacingOccurrences(of: "+", with: " ") ?? ""
       self = .syOfficial(SyOfficialFeature.State(query: query))
     case "mishwar":
-      // `/mishwar/{id}-{slug}` is a place and `/mishwar` the list. Hubs
-      // (`/mishwar/{governorate}[/{category}]`) filter by governorate, which
-      // the places API can't, so they stay on the website.
+      // `/mishwar/{id}-{slug}` is a place and `/mishwar` the list; a hub
+      // (`/mishwar/{governorate}[/{category}]`) is the list filtered.
       let next = parts.dropFirst().first
       if let id = next.flatMap({ Int($0.prefix { $0.isNumber }) }) {
         self = .place(PlaceDetailFeature.State(id: id))
-      } else if next == nil {
-        self = .places(PlacesFeature.State())
+      } else if let next {
+        guard let governorate = SyrianGovernorate(rawValue: next) else { return nil }
+        let category = parts.dropFirst(2).first.flatMap(PlaceCategory.init(rawValue:))
+        self = .places(PlacesFeature.State(category: category, governorate: governorate))
       } else {
-        return nil
+        self = .places(PlacesFeature.State())
       }
+    case "abroad":
+      if let slug = parts.dropFirst().first {
+        self = .abroadCountry(AbroadCountryFeature.State(slug: slug))
+      } else {
+        self = .abroad(AbroadFeature.State())
+      }
+    case "sites":
+      if let slug = parts.dropFirst().first {
+        self = .site(SiteDetailFeature.State(slug: slug))
+      } else {
+        self = .sites(SitesFeature.State())
+      }
+    case "syrian-contributors":
+      self = .contributors(ContributorsFeature.State())
+    case "games" where parts.dropFirst().first == "fakenews", "fakenews":
+      self = .fakeNews(FakeNewsFeature.State())
+    case "priorities":
+      // `?state=` is a plan someone shared from the web or the app.
+      let state = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?.first { $0.name == "state" }?.value
+      self = .priorities(PrioritiesFeature.State(sharedState: state))
+    case "justice":
+      self = .justice(JusticeFeature.State())
+    case "currency":
+      self = .currency(CurrencyFeature.State())
+    case "atlas", "population":
+      self = .atlas(AtlasFeature.State())
     case "roznama": self = .roznama(RoznamaFeature.State())
     case "phonebook": self = .phonebook(PhonebookFeature.State())
     // Crossing and member pages need the whole record, so their links open the list.
@@ -160,6 +206,14 @@ extension Route.State {
     case .syOfficial: "syofficial"
     case .roznama: "roznama"
     case .places: "mishwar"
+    case .abroad: "abroad"
+    case .sites: "sites"
+    case .contributors: "contributors"
+    case .atlas: "atlas"
+    case .fakeNews: "fakenews"
+    case .priorities: "priorities"
+    case .justice: "justice"
+    case .currency: "currency"
     default: nil
     }
   }
@@ -179,7 +233,11 @@ extension Route.State {
     case .tierLeaderboard: "tierlist"
     case .cv: "govtcvs"
     case .officialAccount: "syofficial"
-    case .place: "mishwar"
+    case .place, .mishwarMap, .nearbyPlaces, .placePhotos, .guides, .hotels, .hotel: "mishwar"
+    case .abroadCountry: "abroad"
+    case .site: "sites"
+    case .contributor: "contributors"
+    case .cvMovements: "govtcvs"
     default: nil
     }
   }
@@ -190,7 +248,8 @@ extension Route.State {
   var showsDetailsBeside: Bool {
     switch self {
     case .promises, .crossings, .govApps, .wildlife, .ministries, .governorates,
-         .house, .transit, .cvs, .syOfficial, .places:
+         .house, .transit, .cvs, .syOfficial, .places, .abroad, .sites, .contributors,
+         .cvMovements, .hotels, .placePhotos, .nearbyPlaces:
       true
     default:
       false
@@ -236,6 +295,33 @@ extension Route.State {
     case .compass(var state):
       state.loadingShared = false
       route = .compass(state)
+    case .mishwarMap(var state): state.loading.abandonInFlight(); route = .mishwarMap(state)
+    case .nearbyPlaces(var state):
+      if state.status == .locating || state.status == .loading {
+        state.status = .idle
+      }
+      route = .nearbyPlaces(state)
+    case .placePhotos(var state):
+      state.loading.abandonInFlight()
+      state.loadingMore = false
+      route = .placePhotos(state)
+    case .guides(var state): state.loading.abandonInFlight(); route = .guides(state)
+    case .hotels(var state): state.loading.abandonInFlight(); route = .hotels(state)
+    case .hotel(var state): state.loading.abandonInFlight(); route = .hotel(state)
+    case .abroad(var state): state.loading.abandonInFlight(); route = .abroad(state)
+    case .abroadCountry(var state): state.loading.abandonInFlight(); route = .abroadCountry(state)
+    case .sites(var state): state.loading.abandonInFlight(); route = .sites(state)
+    case .site(var state): state.loading.abandonInFlight(); route = .site(state)
+    case .contributors(var state):
+      state.loading.abandonInFlight()
+      state.loadingMore = false
+      route = .contributors(state)
+    case .contributor(var state): state.loading.abandonInFlight(); route = .contributor(state)
+    case .cvMovements(var state): state.loading.abandonInFlight(); route = .cvMovements(state)
+    case .atlas(var state): state.loading.abandonInFlight(); route = .atlas(state)
+    case .fakeNews, .priorities, .justice, .currency:
+      // Their only request (refreshed content) is asked again when they appear.
+      break
     case .crossing, .houseMember, .officialAccount:
       // Shown from data the list already had: nothing to load.
       break
@@ -274,6 +360,12 @@ extension Route.State {
       SavedItem(kind: .officialAccount(state.account), title: state.account.nameAr, subtitle: "الحسابات الرسمية")
     case .place(let state):
       SavedItem(kind: .place(id: state.id), title: state.name.isEmpty ? "مكان رقم \(state.id)" : state.name, subtitle: "مشوار")
+    case .hotel(let state):
+      SavedItem(kind: .hotel(id: state.id), title: state.name.isEmpty ? "فندق رقم \(state.id)" : state.name, subtitle: "فنادق مشوار")
+    case .abroadCountry(let state):
+      SavedItem(kind: .abroadCountry(slug: state.slug), title: state.name.isEmpty ? state.slug : state.name, subtitle: "السوريون في الخارج")
+    case .site(let state):
+      SavedItem(kind: .site(slug: state.slug), title: state.name.isEmpty ? state.slug : state.name, subtitle: "دليل المواقع")
     default:
       nil
     }
@@ -307,80 +399,23 @@ extension Route.State {
     case .syOfficial(let state): state.query.isEmpty ? "/syofficial" : "/syofficial?q=\(state.query.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? "")"
     case .officialAccount(let state): "/syofficial?q=\(state.account.nameAr.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? "")"
     case .roznama: "/roznama"
-    case .places: "/mishwar"
     // The server's canonical link carries the slug; the id alone also resolves.
     case .place(let state): state.detail?.url ?? "/mishwar/\(state.id)"
+    case .places(let state):
+      state.query.governorate.map { "/mishwar/\($0.rawValue)" + (state.query.category.map { "/\($0.rawValue)" } ?? "") } ?? "/mishwar"
+    case .mishwarMap, .nearbyPlaces, .placePhotos, .guides, .hotels, .hotel: "/mishwar"
+    case .abroad: "/abroad"
+    case .abroadCountry(let state): state.isGlobal ? "/abroad" : "/abroad/\(state.slug)"
+    case .sites: "/sites"
+    case .site: "/sites"
+    case .contributors, .contributor: "/syrian-contributors"
+    case .cvMovements: "/govtcvs/movements"
+    case .atlas: "/atlas"
+    case .fakeNews: "/games/fakenews"
+    case .priorities(let state): state.data.shareURL(for: state.current).absoluteString
+    case .justice: "/justice"
+    case .currency: "/currency"
     }
     return path.flatMap(Site.url)
-  }
-}
-
-// MARK: - View
-
-struct RouteView: View {
-  let store: StoreOf<Route>
-
-  var body: some View {
-    screen
-      .readableWidth()
-      .toolbar {
-        ToolbarItemGroup(placement: .primaryAction) {
-          RouteActions(store: store)
-        }
-      }
-  }
-
-  @ViewBuilder
-  private var screen: some View {
-    switch store.case {
-    case .promises(let store): PromisesView(store: store)
-    case .promise(let store): PromiseDetailView(store: store)
-    case .phonebook(let store): PhonebookView(store: store)
-    case .crossings(let store): CrossingsView(store: store)
-    case .crossing(let store): CrossingDetailView(store: store)
-    case .govApps(let store): GovAppsView(store: store)
-    case .govApp(let store): GovAppDetailView(store: store)
-    case .wildlife(let store): WildlifeView(store: store)
-    case .species(let store): SpeciesDetailView(store: store)
-    case .ministries(let store): MinistriesView(store: store)
-    case .ministry(let store): MinistryDetailView(store: store)
-    case .governorates(let store): GovernoratesView(store: store)
-    case .governorate(let store): GovernorateDetailView(store: store)
-    case .house(let store): HouseView(store: store)
-    case .houseMember(let store): HouseMemberView(store: store)
-    case .transit(let store): TransitView(store: store)
-    case .transitCity(let store): TransitCityView(store: store)
-    case .tierList(let store): TierListView(store: store)
-    case .tierLeaderboard(let store): LeaderboardView(store: store)
-    case .compass(let store): CompassView(store: store)
-    case .cvs(let store): CVsView(store: store)
-    case .cv(let store): CVDetailView(store: store)
-    case .syOfficial(let store): SyOfficialView(store: store)
-    case .officialAccount(let store): OfficialAccountView(store: store)
-    case .roznama(let store): RoznamaView(store: store)
-    case .places(let store): PlacesView(store: store)
-    case .place(let store): PlaceDetailView(store: store)
-    }
-  }
-}
-
-/// Every screen's toolbar: pin the section or save the item, and share the
-/// website link, the same everywhere.
-private struct RouteActions: View {
-  let store: StoreOf<Route>
-
-  var body: some View {
-    let route = store.state
-    if let sectionID = route.sectionID {
-      FavoriteSectionButton(sectionID: sectionID)
-    }
-    if let item = route.savedItem {
-      SaveItemButton(item: item, latest: { [store] in store.state.savedItem })
-    }
-    if let url = route.webURL {
-      ShareLink(item: url) {
-        Label("مشاركة", systemImage: "square.and.arrow.up")
-      }
-    }
   }
 }

@@ -379,6 +379,8 @@ struct AppView: View {
     }
     .tabViewStyle(.sidebarAdaptable)
     .tabViewCustomization($customization)
+    // Offline, every screen says it's showing what the device saved.
+    .safeAreaInset(edge: .top, spacing: 0) { OfflineBar() }
     .sheet(item: $store.scope(state: \.web, action: \.web)) { store in
       WebSheet(store: store)
     }

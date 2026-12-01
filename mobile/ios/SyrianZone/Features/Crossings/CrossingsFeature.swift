@@ -47,7 +47,7 @@ struct CrossingsFeature: Sendable {
         return load(&state)
 
       case .retryTapped:
-        return load(&state)
+        return load(&state, force: true)
 
       case .loaded(let crossings):
         state.loading = .idle
@@ -61,12 +61,14 @@ struct CrossingsFeature: Sendable {
     }
   }
 
-  private func load(_ state: inout State) -> Effect<Action> {
+  private func load(_ state: inout State, force: Bool = false) -> Effect<Action> {
     state.loading = .loading
-    return .run { [apiClient] send in
-      try await send(.loaded(apiClient.crossings()))
-    } catch: { _, send in
-      await send(.failed)
+    return .cached("crossings", policy: .live, force: force) { [apiClient] in
+      try await apiClient.crossings()
+    } loaded: {
+      .loaded($0)
+    } failed: {
+      .failed
     }
   }
 }
@@ -94,6 +96,7 @@ struct CrossingsView: View {
       .refreshable { await store.send(.retryTapped).finish() }
     }
     .navigationTitle("المنافذ الحدودية")
+    .freshness("crossings")
     .task { await store.send(.task).finish() }
   }
 }

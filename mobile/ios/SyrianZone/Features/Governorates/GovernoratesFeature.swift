@@ -59,7 +59,7 @@ struct GovernoratesFeature: Sendable {
         return load(&state)
 
       case .retryTapped:
-        return load(&state)
+        return load(&state, force: true)
 
       case .loaded(let governorates):
         state.loading = .idle
@@ -73,12 +73,14 @@ struct GovernoratesFeature: Sendable {
     }
   }
 
-  private func load(_ state: inout State) -> Effect<Action> {
+  private func load(_ state: inout State, force: Bool = false) -> Effect<Action> {
     state.loading = .loading
-    return .run { [apiClient] send in
-      try await send(.loaded(apiClient.governorates().governorates))
-    } catch: { _, send in
-      await send(.failed)
+    return .cached("governorates", policy: .daily, force: force) { [apiClient] in
+      try await apiClient.governorates().governorates
+    } loaded: {
+      .loaded($0)
+    } failed: {
+      .failed
     }
   }
 }
@@ -122,6 +124,7 @@ struct GovernoratesView: View {
       .refreshable { await store.send(.retryTapped).finish() }
     }
     .navigationTitle("محافظات سوريا")
+    .freshness("governorates")
     .task { await store.send(.task).finish() }
   }
 

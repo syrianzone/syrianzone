@@ -100,7 +100,7 @@ struct CVsFeature: Sendable {
         return load(&state)
 
       case .retryTapped:
-        return load(&state)
+        return load(&state, force: true)
 
       case .loaded(let directory):
         state.loading = .idle
@@ -122,12 +122,14 @@ struct CVsFeature: Sendable {
     }
   }
 
-  private func load(_ state: inout State) -> Effect<Action> {
+  private func load(_ state: inout State, force: Bool = false) -> Effect<Action> {
     state.loading = .loading
-    return .run { [apiClient] send in
-      try await send(.loaded(apiClient.officials()))
-    } catch: { _, send in
-      await send(.failed)
+    return .cached("govtcvs", policy: .daily, force: force) { [apiClient] in
+      try await apiClient.officials()
+    } loaded: {
+      .loaded($0)
+    } failed: {
+      .failed
     }
   }
 }
@@ -145,6 +147,14 @@ struct CVsView: View {
             Scoreboard(directory: directory, status: $store.status, completeness: $store.completeness)
           } footer: {
             Text("المسؤولون المعيّنون منذ 8 كانون الأول 2024، مع مصادر موثّقة لكل منصب.")
+          }
+
+          if store.query.isEmpty, !store.hasFilters {
+            Section {
+              RouteLink(state: .cvMovements(CVMovementsFeature.State())) {
+                Label("تحركات المسؤولين: التعيينات والانتقالات والمغادرات", systemImage: "arrow.left.arrow.right.circle")
+              }
+            }
           }
 
           if store.hasFilters {
@@ -178,6 +188,7 @@ struct CVsView: View {
     .searchable(text: $store.query, placement: .navigationBarDrawer(displayMode: .always), prompt: "ابحث بالاسم أو المنصب أو الجهة")
     .refreshable { await store.send(.retryTapped).finish() }
     .navigationTitle("السير الذاتية للمسؤولين")
+    .freshness("govtcvs")
     .task { await store.send(.task).finish() }
   }
 }

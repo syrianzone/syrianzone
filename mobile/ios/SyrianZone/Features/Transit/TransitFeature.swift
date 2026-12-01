@@ -52,7 +52,7 @@ struct TransitFeature: Sendable {
         return load(&state)
 
       case .retryTapped:
-        return load(&state)
+        return load(&state, force: true)
 
       case .loaded(let cities):
         state.loading = .idle
@@ -66,12 +66,14 @@ struct TransitFeature: Sendable {
     }
   }
 
-  private func load(_ state: inout State) -> Effect<Action> {
+  private func load(_ state: inout State, force: Bool = false) -> Effect<Action> {
     state.loading = .loading
-    return .run { [apiClient] send in
-      try await send(.loaded(apiClient.transitCities()))
-    } catch: { _, send in
-      await send(.failed)
+    return .cached("transit/cities", policy: .daily, force: force) { [apiClient] in
+      try await apiClient.transitCities()
+    } loaded: {
+      .loaded($0)
+    } failed: {
+      .failed
     }
   }
 }
@@ -97,6 +99,7 @@ struct TransitView: View {
       .refreshable { await store.send(.retryTapped).finish() }
     }
     .navigationTitle("ترانزيت")
+    .freshness("transit/cities")
     .task { await store.send(.task).finish() }
   }
 }

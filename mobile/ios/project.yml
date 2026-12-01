@@ -59,6 +59,11 @@ targets:
         CFBundleURLTypes:
           - CFBundleURLName: zone.syrian.ios
             CFBundleURLSchemes: [syrianzone]
+        # From Config/*.xcconfig; empty hides sign-in (see Local.xcconfig.example).
+        GoogleClientID: $(GOOGLE_IOS_CLIENT_ID)
+        GoogleReversedClientID: $(GOOGLE_REVERSED_CLIENT_ID)
+        NSLocationWhenInUseUsageDescription: "لعرض أماكن مشوار القريبة منك. يُستخدم موقعك لهذا البحث فقط ولا يُحفظ."
+
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: zone.syrian.ios

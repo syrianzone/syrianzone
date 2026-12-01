@@ -2,8 +2,9 @@ import ComposableArchitecture
 import SwiftUI
 
 /// مشوار — places people found worth the trip (the web's /mishwar): a paged
-/// list the server filters by category and search and sorts by newest or
-/// most saved, twenty places a page.
+/// list the server filters by governorate, category and search and sorts by
+/// newest or most saved, twenty places a page. A governorate hub
+/// (`/mishwar/hama[/food]`) is this list with its governorate chosen.
 @Reducer
 struct PlacesFeature: Sendable {
   // MARK: - Dependencies
@@ -24,8 +25,13 @@ struct PlacesFeature: Sendable {
     var loading: LoadingState = .idle
     var loadingMore = false
 
-    init(category: PlaceCategory? = nil) {
-      query = PlacesQuery(category: category)
+    init(category: PlaceCategory? = nil, governorate: SyrianGovernorate? = nil) {
+      query = PlacesQuery(category: category, governorate: governorate)
+    }
+
+    /// The first page of each filter is kept for offline use.
+    var cacheKey: String {
+      "places?governorate=\(query.governorate?.rawValue ?? "")&category=\(query.category?.rawValue ?? "")&sort=\(query.sort.rawValue)"
     }
 
     var hasMore: Bool {
@@ -40,6 +46,7 @@ struct PlacesFeature: Sendable {
     case task
     case retryTapped
     case categorySelected(PlaceCategory?)
+    case governorateSelected(SyrianGovernorate?)
     case sortSelected(PlaceSort)
     case reachedEnd
     case loaded(PlacesPage)
@@ -70,11 +77,16 @@ struct PlacesFeature: Sendable {
         return reload(&state, debounce: false)
 
       case .retryTapped:
-        return reload(&state, debounce: false)
+        return reload(&state, debounce: false, force: true)
 
       case .categorySelected(let category):
         guard category != state.query.category else { return .none }
         state.query.category = category
+        return reload(&state, debounce: false)
+
+      case .governorateSelected(let governorate):
+        guard governorate != state.query.governorate else { return .none }
+        state.query.governorate = governorate
         return reload(&state, debounce: false)
 
       case .sortSelected(let sort):
@@ -86,7 +98,7 @@ struct PlacesFeature: Sendable {
         guard state.hasMore, !state.loadingMore, state.loading != .loading else { return .none }
         state.loadingMore = true
         state.query.page += 1
-        return fetch(state.query, debounce: false)
+        return fetch(state.query, debounce: false, cacheKey: nil, force: false)
 
       case .loaded(let page):
         let pagination = page.meta.pagination
@@ -116,20 +128,29 @@ struct PlacesFeature: Sendable {
     }
   }
 
-  private func reload(_ state: inout State, debounce: Bool) -> Effect<Action> {
+  private func reload(_ state: inout State, debounce: Bool, force: Bool = false) -> Effect<Action> {
     state.query.page = 1
     state.loading = .loading
     state.loadingMore = false
-    return fetch(state.query, debounce: debounce)
+    // A search isn't kept: what's worth having offline is the browsing.
+    let key = state.query.search.isEmpty ? state.cacheKey : nil
+    return fetch(state.query, debounce: debounce, cacheKey: key, force: force)
   }
 
   /// One request at a time: a new filter cancels the page in flight.
-  private func fetch(_ query: PlacesQuery, debounce: Bool) -> Effect<Action> {
+  private func fetch(_ query: PlacesQuery, debounce: Bool, cacheKey: String?, force: Bool) -> Effect<Action> {
     .run { [apiClient, clock] send in
       if debounce {
         try await clock.sleep(for: .milliseconds(400))
       }
-      try await send(.loaded(apiClient.places(query)))
+      let fetch: @Sendable () async throws -> PlacesPage = { try await apiClient.places(query) }
+      if let cacheKey {
+        for try await page in CachedLoad.values(cacheKey, policy: .hourly, force: force, fetch: fetch) {
+          await send(.loaded(page))
+        }
+      } else {
+        try await send(.loaded(fetch()))
+      }
     } catch: { error, send in
       guard !(error is CancellationError) else { return }
       await send(.failed)
@@ -188,6 +209,12 @@ struct PlacesView: View {
       store.send(.retryTapped)
     } content: {
       List {
+        if store.query.governorate == nil, store.query.search.isEmpty {
+          Section {
+            MishwarShortcuts()
+          }
+          .chipRowSection()
+        }
         Section {
           // A link can open the list on a category further along the row.
           ScrollViewReader { proxy in
@@ -212,7 +239,7 @@ struct PlacesView: View {
             }
           }
         }
-        .listRowInsets(EdgeInsets(top: 4, leading: 12, bottom: 4, trailing: 12))
+        .chipRowSection()
 
         if store.loading == .failed {
           Button("تعذّر التحميل. إعادة المحاولة") { store.send(.retryTapped) }
@@ -233,6 +260,21 @@ struct PlacesView: View {
           HStack {
             Text("\(store.total) مكاناً")
             Spacer()
+            Menu {
+              Picker("المحافظة", selection: Binding(
+                get: { store.query.governorate },
+                set: { store.send(.governorateSelected($0)) }
+              )) {
+                Text("كل المحافظات").tag(SyrianGovernorate?.none)
+                ForEach(SyrianGovernorate.allCases) { governorate in
+                  Text(governorate.nameAr).tag(Optional(governorate))
+                }
+              }
+            } label: {
+              Label(store.query.governorate?.nameAr ?? "المحافظة", systemImage: "map")
+                .font(.footnote)
+            }
+            .textCase(nil)
             Menu {
               Picker("الترتيب", selection: Binding(
                 get: { store.query.sort },
@@ -264,8 +306,41 @@ struct PlacesView: View {
     }
     .searchable(text: $store.searchText, placement: .navigationBarDrawer(displayMode: .always), prompt: "ابحث عن مكان")
     .refreshable { await store.send(.retryTapped).finish() }
-    .navigationTitle("مشوار")
+    .navigationTitle(store.query.governorate.map { "مشوار \($0.nameAr)" } ?? "مشوار")
+    .freshness(store.query.search.isEmpty ? store.cacheKey : nil)
     .task { await store.send(.task).finish() }
+  }
+}
+
+/// The rest of Mishwar: the map (with hotels), what's near, the photo wall
+/// and the guides who added the places.
+private struct MishwarShortcuts: View {
+  var body: some View {
+    ScrollView(.horizontal, showsIndicators: false) {
+      HStack(spacing: 10) {
+        shortcut("الخريطة", "map.fill", .blue, .mishwarMap(MishwarMapFeature.State()))
+        shortcut("بالقرب مني", "location.fill", .green, .nearbyPlaces(NearbyPlacesFeature.State()))
+        shortcut("الصور", "photo.on.rectangle.angled", .purple, .placePhotos(PlacePhotosFeature.State()))
+        shortcut("الفنادق", "bed.double.fill", .indigo, .hotels(HotelsFeature.State()))
+        shortcut("الأدلّاء", "trophy.fill", .orange, .guides(GuidesFeature.State()))
+      }
+      .padding(.vertical, 2)
+    }
+  }
+
+  private func shortcut(_ title: String, _ symbol: String, _ color: Color, _ route: Route.State) -> some View {
+    RouteLink(state: route) {
+      VStack(spacing: 6) {
+        Image(systemName: symbol)
+          .font(.title3)
+          .foregroundStyle(.white)
+          .frame(width: 48, height: 48)
+          .background(color.gradient, in: RoundedRectangle(cornerRadius: 14))
+        Text(title).font(.caption.weight(.medium)).foregroundStyle(.primary)
+      }
+      .frame(minWidth: 64)
+    }
+    .buttonStyle(.plain)
   }
 }
 

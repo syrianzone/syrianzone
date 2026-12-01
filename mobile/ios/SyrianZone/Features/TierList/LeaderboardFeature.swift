@@ -72,7 +72,7 @@ struct LeaderboardFeature: Sendable {
         return load(&state)
 
       case .retryTapped:
-        return load(&state)
+        return load(&state, force: true)
 
       case .statusChanged(let status):
         guard status != state.status else { return .none }
@@ -98,12 +98,14 @@ struct LeaderboardFeature: Sendable {
     }
   }
 
-  private func load(_ state: inout State) -> Effect<Action> {
+  private func load(_ state: inout State, force: Bool = false) -> Effect<Action> {
     state.loading = .loading
-    return .run { [apiClient, status = state.status] send in
-      try await send(.loaded(apiClient.leaderboard(TierList.pollSlug, status)))
-    } catch: { _, send in
-      await send(.failed)
+    return .cached("polls/\(TierList.pollSlug)/leaderboard/\(state.status.rawValue)", policy: .live, force: force) { [apiClient, status = state.status] in
+      try await apiClient.leaderboard(TierList.pollSlug, status)
+    } loaded: {
+      .loaded($0)
+    } failed: {
+      .failed
     }
     .cancellable(id: "leaderboard", cancelInFlight: true)
   }

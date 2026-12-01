@@ -154,5 +154,66 @@ extension Components {
                 self.body = body
             }
         }
+        internal struct AuthenticationException: Sendable, Hashable {
+            /// - Remark: Generated from `#/components/responses/AuthenticationException/content`.
+            internal enum Body: Sendable, Hashable {
+                /// - Remark: Generated from `#/components/responses/AuthenticationException/content/json`.
+                internal struct JsonPayload: Codable, Hashable, Sendable {
+                    /// Error overview.
+                    ///
+                    /// - Remark: Generated from `#/components/responses/AuthenticationException/content/json/message`.
+                    internal var message: Swift.String
+                    /// The kind of error, by status. Switch on this, not on `message`.
+                    ///
+                    /// - Remark: Generated from `#/components/responses/AuthenticationException/content/json/code`.
+                    internal enum CodePayload: String, Codable, Hashable, Sendable, CaseIterable {
+                        case unauthenticated = "unauthenticated"
+                    }
+                    /// The kind of error, by status. Switch on this, not on `message`.
+                    ///
+                    /// - Remark: Generated from `#/components/responses/AuthenticationException/content/json/code`.
+                    internal var code: Components.Responses.AuthenticationException.Body.JsonPayload.CodePayload
+                    /// Creates a new `JsonPayload`.
+                    ///
+                    /// - Parameters:
+                    ///   - message: Error overview.
+                    ///   - code: The kind of error, by status. Switch on this, not on `message`.
+                    internal init(
+                        message: Swift.String,
+                        code: Components.Responses.AuthenticationException.Body.JsonPayload.CodePayload
+                    ) {
+                        self.message = message
+                        self.code = code
+                    }
+                    internal enum CodingKeys: String, CodingKey {
+                        case message
+                        case code
+                    }
+                }
+                /// - Remark: Generated from `#/components/responses/AuthenticationException/content/application\/json`.
+                case json(Components.Responses.AuthenticationException.Body.JsonPayload)
+                /// The associated value of the enum case if `self` is `.json`.
+                ///
+                /// - Throws: An error if `self` is not `.json`.
+                /// - SeeAlso: `.json`.
+                internal var json: Components.Responses.AuthenticationException.Body.JsonPayload {
+                    get throws {
+                        switch self {
+                        case let .json(body):
+                            return body
+                        }
+                    }
+                }
+            }
+            /// Received HTTP response body
+            internal var body: Components.Responses.AuthenticationException.Body
+            /// Creates a new `AuthenticationException`.
+            ///
+            /// - Parameters:
+            ///   - body: Received HTTP response body
+            internal init(body: Components.Responses.AuthenticationException.Body) {
+                self.body = body
+            }
+        }
     }
 }

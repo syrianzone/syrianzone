@@ -2,9 +2,10 @@
 # Regenerates everything derived in ios/:
 #   1. SyrianZone/Generated — Swift types + client from the backend's OpenAPI
 #      spec (docs/reference/openapi.json), filtered by openapi-generator-config.yaml.
-#   2. SyrianZone/Resources/compass.json and roznama.json — data the web bundles
-#      (the compass quiz; the Roznama holidays, Ramadan dates and prayer
-#      methods), exported with Bun.
+#   2. SyrianZone/Resources/*.json — data the web bundles (the compass quiz;
+#      the Roznama holidays, Ramadan dates and prayer methods; the imsakiya;
+#      the Quran text; the currency, visual identity and abroad labels),
+#      exported with Bun.
 #   3. SyrianZone/Assets.xcassets/SectionIcons — the website's section icons
 #      (public/assets/icons/modules), so the app draws the same ones.
 #   4. SyrianZone.xcodeproj — from project.yml via XcodeGen.
@@ -58,12 +59,13 @@ fi
 echo "→ Exporting the compass and Roznama data the web bundles"
 bun scripts/export-compass-data.ts >/dev/null
 bun scripts/export-roznama-data.ts >/dev/null
+bun scripts/export-app-data.ts >/dev/null
 
 echo "→ Copying the website's section icons"
 scripts/export-section-icons.sh
 
 if $check; then
-  generated=(SyrianZone/Generated SyrianZone/Resources/compass.json SyrianZone/Resources/roznama.json SyrianZone/Assets.xcassets/SectionIcons)
+  generated=(SyrianZone/Generated SyrianZone/Resources SyrianZone/Assets.xcassets/SectionIcons)
   if ! git diff --quiet --exit-code -- "${generated[@]}" \
     || [ -n "$(git ls-files --others --exclude-standard -- "${generated[@]}")" ]; then
     echo "error: generated files are out of date with the OpenAPI spec or the bundled web data." >&2

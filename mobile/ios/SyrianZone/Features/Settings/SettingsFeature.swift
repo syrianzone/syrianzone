@@ -8,6 +8,7 @@ struct SettingsFeature: Sendable {
   // MARK: - Dependencies
 
   @Dependency(\.dismiss) private var dismiss
+  @Dependency(\.responseCache) private var responseCache
 
   // MARK: - State
 
@@ -15,6 +16,9 @@ struct SettingsFeature: Sendable {
   struct State: Equatable {
     @Shared(.appAppearance) var appearance
     @Shared(.appAccent) var accent
+    var account = AccountFeature.State()
+    /// Bytes the screens keep for offline use; nil until measured.
+    var savedBytes: Int?
   }
 
   // MARK: - Action
@@ -22,14 +26,30 @@ struct SettingsFeature: Sendable {
   enum Action {
     case appearanceChanged(AppAppearance)
     case accentChanged(AppAccent)
+    case account(AccountFeature.Action)
+    case task
+    case clearSavedDataTapped
     case doneTapped
   }
 
   // MARK: - Logic
 
   var body: some ReducerOf<Self> {
+    Scope(state: \.account, action: \.account) { AccountFeature() }
     Reduce<State, Action> { state, action in
       switch action {
+      case .account:
+        return .none
+
+      case .task:
+        state.savedBytes = responseCache.size()
+        return .none
+
+      case .clearSavedDataTapped:
+        responseCache.removeAll()
+        state.savedBytes = responseCache.size()
+        return .none
+
       case .appearanceChanged(let appearance):
         state.$appearance.withLock { $0 = appearance }
         return .none
@@ -165,11 +185,16 @@ extension SharedKey where Self == AppStorageKey<AppAccent>.Default {
 // MARK: - View
 
 struct SettingsView: View {
-  let store: StoreOf<SettingsFeature>
+  @Bindable var store: StoreOf<SettingsFeature>
 
   var body: some View {
     NavigationStack {
       Form {
+        // Builds without a Google client (no Local.xcconfig) have no sign-in.
+        if GoogleOAuth.configured != nil {
+          AccountSection(store: store.scope(state: \.account, action: \.account))
+        }
+
         Section("المظهر") {
           Picker("المظهر", selection: Binding(
             get: { store.appearance },
@@ -181,6 +206,16 @@ struct SettingsView: View {
           }
           .pickerStyle(.segmented)
           .labelsHidden()
+        }
+
+        Section {
+          LabeledContent("الحجم", value: (store.savedBytes ?? 0).formatted(.byteCount(style: .file).locale(Locale(identifier: "ar-u-nu-latn"))))
+          Button("مسح البيانات المحفوظة", role: .destructive) { store.send(.clearSavedDataTapped) }
+            .disabled((store.savedBytes ?? 0) == 0)
+        } header: {
+          Text("للاستخدام دون اتصال")
+        } footer: {
+          Text("آخر نسخة من كل صفحة فتحتها، تظهر فوراً وتعمل دون اتصال. تُحدَّث في الخلفية حين يتوفر الاتصال.")
         }
 
         Section("لون التمييز") {
@@ -201,6 +236,7 @@ struct SettingsView: View {
           .labelsHidden()
         }
       }
+      .task { await store.send(.task).finish() }
       .navigationTitle("الإعدادات")
       .toolbarTitleDisplayMode(.inline)
       .toolbar {

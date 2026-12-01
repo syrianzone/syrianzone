@@ -183,6 +183,7 @@ struct SearchView: View {
       } actions: {
         Button("إعادة المحاولة") { store.send(.retryTapped) }
           .buttonStyle(.borderedProminent)
+          .labelStyle(.titleAndIcon)
       }
     } else if store.hasNoResults {
       ContentUnavailableView.search(text: store.trimmedQuery)

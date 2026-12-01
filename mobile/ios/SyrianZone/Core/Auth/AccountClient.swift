@@ -1,0 +1,232 @@
+import ComposableArchitecture
+import Foundation
+import HTTPTypes
+import OpenAPIRuntime
+import OpenAPIURLSession
+import UIKit
+
+// MARK: - Model
+
+/// Who is signed in, as the account screen shows them. Kept on disk so the
+/// account shows offline; the token itself lives in the Keychain.
+struct AccountUser: Codable, Equatable, Sendable {
+  var id: Int
+  var name: String
+  var email: String
+  var avatarURL: URL?
+}
+
+extension SharedKey where Self == FileStorageKey<AccountUser?>.Default {
+  /// The signed-in account, nil when signed out.
+  static var account: Self {
+    Self[.fileStorage(.applicationSupportDirectory.appending(path: "account.json")), default: nil]
+  }
+}
+
+enum AccountError: LocalizedError, Equatable {
+  case cancelled
+  case signedOut
+  case banned
+  case failed(String)
+
+  var errorDescription: String? {
+    switch self {
+    case .cancelled: nil
+    case .signedOut: "انتهت جلستك. سجّل الدخول من جديد."
+    case .banned: "هذا الحساب موقوف."
+    case .failed(let message): message
+    }
+  }
+}
+
+/// A place saved on the account (Mishwar).
+struct AccountSavedPlace: Equatable, Sendable {
+  let id: Int
+  let name: String
+}
+
+// MARK: - Client
+
+/// The signed-in side of the API: exchanging Google's ID token for the
+/// app's token, refreshing it before it expires, the account, and Mishwar
+/// saves. Requests here carry the token; public requests (`APIClient`) never
+/// do, so they stay cacheable for everyone.
+@DependencyClient
+struct AccountClient: Sendable {
+  var isSignedIn: @Sendable () -> Bool = { false }
+  /// Exchanges Google's ID token; returns the account and stores the token.
+  var signIn: @Sendable (_ googleIDToken: String) async throws -> AccountUser
+  /// Refreshes the token when it's close to expiring; a refused one signs out.
+  var refreshIfNeeded: @Sendable () async throws -> Void
+  var currentUser: @Sendable () async throws -> AccountUser
+  /// Revokes this device's token (or every device's) and forgets it here
+  /// whatever the server answered.
+  var signOut: @Sendable (_ allDevices: Bool) async -> Void
+  var savedPlaces: @Sendable () async throws -> [AccountSavedPlace]
+  /// Saves or unsaves a place on the account.
+  var setPlaceSaved: @Sendable (_ id: Int, _ saved: Bool) async throws -> Void
+}
+
+extension DependencyValues {
+  var accountClient: AccountClient {
+    get { self[AccountClient.self] }
+    set { self[AccountClient.self] = newValue }
+  }
+}
+
+extension AccountClient: DependencyKey {
+  static let liveValue: AccountClient = {
+    let store = TokenStore()
+    let client = Client(
+      serverURL: URL(string: "https://syrian.zone/api")!,
+      configuration: Configuration(dateTranscoder: LenientDateTranscoder()),
+      transport: URLSessionTransport(configuration: .init(session: URLSession(configuration: .ephemeral))),
+      middlewares: [BearerMiddleware(store: store)]
+    )
+
+    @Sendable func adopt(token: String, expiresAt: String?) {
+      store.save(StoredToken(token: token, expiresAt: expiresAt.flatMap(LenientDateTranscoder.parse)))
+    }
+
+    return AccountClient(
+      isSignedIn: { store.load() != nil },
+      signIn: { idToken in
+        let output = try await client.v1_auth_google_token(body: .json(.init(idToken: idToken, deviceName: UIDevice.current.name)))
+        switch output {
+        case .ok(let ok):
+          let data = try ok.body.json.data
+          adopt(token: data.token, expiresAt: data.expiresAt)
+          return AccountUser(
+            id: data.user.id,
+            name: data.user.name,
+            email: data.user.email,
+            avatarURL: data.user.avatarUrl.flatMap(URL.init(string:))
+          )
+        case .forbidden:
+          throw AccountError.banned
+        case .unauthorized:
+          // The API checks the token's audience against the client IDs it accepts.
+          throw AccountError.failed("لم يقبل الخادم تسجيل الدخول من هذا التطبيق بعد.")
+        case .tooManyRequests:
+          throw AccountError.failed("محاولات كثيرة. حاول بعد دقيقة.")
+        case .serviceUnavailable:
+          throw AccountError.failed("تسجيل الدخول غير متاح الآن.")
+        case .unprocessableContent, .undocumented:
+          throw AccountError.failed("تعذّر تسجيل الدخول. حاول مرة أخرى.")
+        }
+      },
+      refreshIfNeeded: {
+        guard let stored = store.load() else { return }
+        // A week's margin: the app may not open for days, on a slow line.
+        if let expiresAt = stored.expiresAt, expiresAt.timeIntervalSinceNow > 7 * 24 * 60 * 60 {
+          return
+        }
+        switch try await client.v1_auth_token_refresh() {
+        case .ok(let ok):
+          let data = try ok.body.json.data
+          adopt(token: data.token, expiresAt: data.expiresAt)
+        case .unauthorized, .forbidden:
+          store.clear()
+          throw AccountError.signedOut
+        case .tooManyRequests, .undocumented:
+          break
+        }
+      },
+      currentUser: {
+        switch try await client.v1_user_show() {
+        case .ok(let ok):
+          let user = try ok.body.json.data
+          return AccountUser(id: user.id, name: user.name, email: user.email, avatarURL: user.avatarUrl.flatMap(URL.init(string:)))
+        case .unauthorized:
+          store.clear()
+          throw AccountError.signedOut
+        case .forbidden:
+          throw AccountError.banned
+        case .tooManyRequests, .undocumented:
+          throw AccountError.failed("تعذّر تحميل الحساب.")
+        }
+      },
+      signOut: { allDevices in
+        if allDevices {
+          _ = try? await client.v1_auth_logoutDevices()
+        } else {
+          _ = try? await client.v1_auth_logout()
+        }
+        store.clear()
+      },
+      savedPlaces: {
+        var places: [AccountSavedPlace] = []
+        var page = 1
+        var lastPage = 1
+        repeat {
+          let output = try await client.v1_my_saves_index(query: .init(page: page))
+          guard case .ok(let ok) = output else {
+            if case .unauthorized = output {
+              store.clear()
+              throw AccountError.signedOut
+            }
+            throw AccountError.failed("تعذّر تحميل المحفوظات.")
+          }
+          let body = try ok.body.json
+          places += body.data.map { AccountSavedPlace(id: $0.id, name: $0.name) }
+          lastPage = body.meta.pagination.lastPage
+          page += 1
+        } while page <= lastPage && page <= 20
+        return places
+      },
+      setPlaceSaved: { id, saved in
+        if saved {
+          _ = try await client.v1_places_save_store(path: .init(id: id)).ok
+        } else {
+          _ = try await client.v1_places_save_destroy(path: .init(id: id)).ok
+        }
+      }
+    )
+  }()
+}
+
+// MARK: - Token
+
+private struct StoredToken: Codable, Sendable {
+  var token: String
+  var expiresAt: Date?
+}
+
+/// The app's token for the API, in the Keychain.
+private struct TokenStore: Sendable {
+  private let key = "api-token"
+
+  func load() -> StoredToken? {
+    Keychain.read(key).flatMap { try? JSONDecoder().decode(StoredToken.self, from: $0) }
+  }
+
+  func save(_ token: StoredToken) {
+    if let data = try? JSONEncoder().encode(token) {
+      Keychain.write(data, for: key)
+    }
+  }
+
+  func clear() {
+    Keychain.delete(key)
+  }
+}
+
+/// Adds `Authorization: Bearer …` to the account client's requests.
+private struct BearerMiddleware: ClientMiddleware {
+  let store: TokenStore
+
+  func intercept(
+    _ request: HTTPRequest,
+    body: HTTPBody?,
+    baseURL: URL,
+    operationID _: String,
+    next: @Sendable (HTTPRequest, HTTPBody?, URL) async throws -> (HTTPResponse, HTTPBody?)
+  )
+    async throws -> (HTTPResponse, HTTPBody?) {
+    var request = request
+    if let token = store.load()?.token {
+      request.headerFields[.authorization] = "Bearer \(token)"
+    }
+    return try await next(request, body, baseURL)
+  }
+}

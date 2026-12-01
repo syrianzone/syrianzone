@@ -68,7 +68,7 @@ struct SyOfficialFeature: Sendable {
         return load(&state)
 
       case .retryTapped:
-        return load(&state)
+        return load(&state, force: true)
 
       case .loaded(let accounts):
         state.loading = .idle
@@ -82,12 +82,14 @@ struct SyOfficialFeature: Sendable {
     }
   }
 
-  private func load(_ state: inout State) -> Effect<Action> {
+  private func load(_ state: inout State, force: Bool = false) -> Effect<Action> {
     state.loading = .loading
-    return .run { [apiClient] send in
-      try await send(.loaded(apiClient.officialAccounts()))
-    } catch: { _, send in
-      await send(.failed)
+    return .cached("syofficial", policy: .daily, force: force) { [apiClient] in
+      try await apiClient.officialAccounts()
+    } loaded: {
+      .loaded($0)
+    } failed: {
+      .failed
     }
   }
 }
@@ -113,7 +115,7 @@ struct SyOfficialView: View {
             .padding(.vertical, 4)
           }
         }
-        .listRowInsets(EdgeInsets(top: 4, leading: 12, bottom: 4, trailing: 12))
+        .chipRowSection()
 
         ForEach(store.sections, id: \.category.id) { section in
           Section("\(section.category.labelAr) (\(section.entities.count))") {
@@ -142,6 +144,7 @@ struct SyOfficialView: View {
     .searchable(text: $store.query, placement: .navigationBarDrawer(displayMode: .always), prompt: "ابحث عن جهة أو مسؤول")
     .refreshable { await store.send(.retryTapped).finish() }
     .navigationTitle("الحسابات الرسمية")
+    .freshness("syofficial")
     .task { await store.send(.task).finish() }
   }
 }

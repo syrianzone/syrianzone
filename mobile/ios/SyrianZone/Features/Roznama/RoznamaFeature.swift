@@ -75,7 +75,7 @@ struct RoznamaFeature: Sendable {
         return .merge(loadPrayer(&state), loadWeather(state), loadEvents(&state))
 
       case .refresh:
-        return .merge(loadPrayer(&state), loadWeather(state), loadEvents(&state))
+        return .merge(loadPrayer(&state, force: true), loadWeather(state, force: true), loadEvents(&state, force: true))
 
       case .governorateSelected(let governorate):
         guard governorate != state.governorate else { return .none }
@@ -131,32 +131,45 @@ struct RoznamaFeature: Sendable {
     }
   }
 
-  private func loadPrayer(_ state: inout State) -> Effect<Action> {
+  /// Today's timings, kept per day: a saved copy never stands in for
+  /// another day's, and today's is not asked for twice.
+  private func loadPrayer(_ state: inout State, force: Bool = false) -> Effect<Action> {
     state.prayerLoading = .loading
-    return .run { [apiClient, governorate = state.governorate, method = state.prayerMethod] send in
-      try await send(.prayerLoaded(apiClient.prayerTimes(governorate, method)))
-    } catch: { error, send in
-      guard !(error is CancellationError) else { return }
-      await send(.prayerFailed)
+    let governorate = state.governorate
+    let method = state.prayerMethod
+    let key = "prayer-times/\(governorate.rawValue)/\(method)/\(SyriaCalendar.isoDay(now))"
+    return Effect.cached(key, policy: .weekly, force: force) { [apiClient] in
+      try await apiClient.prayerTimes(governorate, method)
+    } loaded: {
+      .prayerLoaded($0)
+    } failed: {
+      .prayerFailed
     }
     .cancellable(id: CancelID.prayer, cancelInFlight: true)
   }
 
-  private func loadWeather(_ state: State) -> Effect<Action> {
-    .run { [apiClient, governorate = state.governorate] send in
-      await send(.weatherLoaded(try? apiClient.weather(governorate)))
+  private func loadWeather(_ state: State, force: Bool = false) -> Effect<Action> {
+    let governorate = state.governorate
+    return Effect.cached("weather/\(governorate.rawValue)", policy: .hourly, force: force) { [apiClient] in
+      try await apiClient.weather(governorate)
+    } loaded: {
+      .weatherLoaded($0)
+    } failed: {
+      .weatherLoaded(nil)
     }
     .cancellable(id: CancelID.weather, cancelInFlight: true)
   }
 
-  private func loadEvents(_ state: inout State) -> Effect<Action> {
+  private func loadEvents(_ state: inout State, force: Bool = false) -> Effect<Action> {
     state.eventsLoading = .loading
     let scope = state.allGovernorateEvents ? nil : state.governorate
-    return .run { [apiClient] send in
-      try await send(.eventsLoaded(apiClient.events(scope)))
-    } catch: { error, send in
-      guard !(error is CancellationError) else { return }
-      await send(.eventsFailed)
+    let key = "events/\(scope?.rawValue ?? "all")/\(SyriaCalendar.isoDay(now))"
+    return Effect.cached(key, policy: .hourly, force: force) { [apiClient] in
+      try await apiClient.events(scope)
+    } loaded: {
+      .eventsLoaded($0)
+    } failed: {
+      .eventsFailed
     }
     .cancellable(id: CancelID.events, cancelInFlight: true)
   }

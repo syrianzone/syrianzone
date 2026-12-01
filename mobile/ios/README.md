@@ -16,6 +16,21 @@ open mobile/ios/SyrianZone.xcodeproj
 
 To run on a device, copy `Config/Local.xcconfig.example` to `Config/Local.xcconfig` and set your `DEVELOPMENT_TEAM`. Don't set the team in Xcode's UI: the next `xcodegen generate` would drop it.
 
+## Sign-in (optional)
+
+Sign-in with Google is hidden unless the build has a Google OAuth **iOS** client. To enable it, set both values in `Config/Local.xcconfig` (see `Config/Local.xcconfig.example`):
+
+```
+GOOGLE_IOS_CLIENT_ID = 1234-abc.apps.googleusercontent.com
+GOOGLE_REVERSED_CLIENT_ID = com.googleusercontent.apps.1234-abc
+```
+
+- The client is created in Google Cloud Console (APIs & Services → Credentials → OAuth client ID → iOS) for bundle ID `zone.syrian.ios`.
+- The backend must accept it too: add the client ID to `GOOGLE_ALLOWED_CLIENT_IDS`, or `/v1/auth/google/token` refuses the token.
+- The app doesn't use Google's SDK. `Core/Auth/GoogleOAuth.swift` runs the OAuth flow for installed apps (authorization code with PKCE) in `ASWebAuthenticationSession`, so the reversed client ID needn't be registered as a URL type.
+- `Core/Auth/AccountClient.swift` exchanges Google's ID token at `/v1/auth/google/token`, keeps the app's token in the Keychain, and refreshes it within a week of expiry. Only its own requests carry the token, so the public API's responses stay cacheable.
+- Mishwar saves sync both ways on sign-in and from Settings; nothing is deleted on either side.
+
 ## Format and lint
 
 From `mobile/ios` (`brew install swiftformat swiftlint`):
@@ -71,6 +86,19 @@ Request and response types come from the backend's spec, `docs/reference/openapi
 4. Create `Features/<Name>/<Name>Feature.swift` with the reducer (Dependencies, State, Action, Logic) and its view.
 5. Add a case to `Route` and to `RouteView`, and a line in `AppSection.nativeRoutes` (`Core/Sections.swift`).
 6. If the screen is a list whose rows open details, open them with `RouteLink(state:)` instead of `NavigationLink(state:)`, and add the screen to `Route.State.showsDetailsBeside`. Give its details a `parentSectionID`.
+
+## Offline and data use
+
+Syria's connections are slow and paid by the megabyte, so the app asks for as little as it can:
+
+- **Saved answers.** `Core/Offline/ResponseCache.swift` keeps the last successful answer of every screen in Application Support. A screen shows it at once and, when it's older than its policy allows (`CachePolicy`: live 10 min, hourly, daily, weekly), refreshes it in the background. Pull to refresh always asks. Features load through `Effect.cached(key, policy:, force:, fetch:loaded:failed:)`.
+- **Clear indicators.** A bar under the navigation bar says when the device is offline (`OfflineBar`). A screen whose refresh failed says it shows a saved copy and how old it is (`.freshness(key)`).
+- **HTTP caching.** Requests still go through a 128 MB disk `URLCache`, so ETags turn repeat requests into 304s. Contributors, hotels and the atlas now send ETags too.
+- **Bundled data.** Pages whose content ships with the site are bundled by `scripts/export-app-data.ts` and need no request at all: the Quran text, the imsakiya, the currency facts, the visual identity, the fake-news claims, the priorities and justice content (refreshed weekly from `/v1/priorities` and `/v1/justice`), the governorates table and the transit palette.
+- **Per-day data.** Prayer times and events are kept per day, so a saved copy never stands in for another day's.
+- **Settings → للاستخدام دون اتصال** shows how much is saved and clears it.
+
+Debug builds never send fake-news answers or results, so testing can't change the public statistics.
 
 ## Navigation
 

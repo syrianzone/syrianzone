@@ -3,9 +3,78 @@
 import Foundation
 /// A type that performs HTTP operations defined by the OpenAPI document.
 internal protocol APIProtocol: Sendable {
+    /// The host countries the directory covers, with their resource counts
+    ///
+    /// - Remark: HTTP `GET /v1/abroad/countries`.
+    /// - Remark: Generated from `#/paths//v1/abroad/countries/get(v1.abroad.countries.index)`.
+    func v1_abroad_countries_index(_ input: Operations.V1_abroad_countries_index.Input) async throws -> Operations.V1_abroad_countries_index.Output
+    /// One host country and the resources listed for it
+    ///
+    /// - Remark: HTTP `GET /v1/abroad/countries/{slug}`.
+    /// - Remark: Generated from `#/paths//v1/abroad/countries/{slug}/get(v1.abroad.countries.show)`.
+    func v1_abroad_countries_show(_ input: Operations.V1_abroad_countries_show.Input) async throws -> Operations.V1_abroad_countries_show.Output
+    /// Resources, filtered by the query. `country=global` lists the resources
+    /// that apply in every country
+    ///
+    /// - Remark: HTTP `GET /v1/abroad/resources`.
+    /// - Remark: Generated from `#/paths//v1/abroad/resources/get(v1.abroad.resources.index)`.
+    func v1_abroad_resources_index(_ input: Operations.V1_abroad_resources_index.Input) async throws -> Operations.V1_abroad_resources_index.Output
+    /// Stateless Google OAuth token exchange for Flutter / mobile clients
+    ///
+    /// Accepts either a Google `id_token` or a Google `access_token`. Either way
+    /// the token's audience must be one of our own client ids
+    /// (`services.google.allowed_client_ids`), checked against Google's
+    /// tokeninfo endpoint; anything that cannot be verified is refused. The
+    /// user is resolved against the same `users` table as the web app.
+    ///
+    /// - Remark: HTTP `POST /v1/auth/google/token`.
+    /// - Remark: Generated from `#/paths//v1/auth/google/token/post(v1.auth.google.token)`.
+    func v1_auth_google_token(_ input: Operations.V1_auth_google_token.Input) async throws -> Operations.V1_auth_google_token.Output
+    /// Revoke the active Sanctum PersonalAccessToken (for mobile / Bearer auth)
+    /// or log out the stateful web session
+    ///
+    /// - Remark: HTTP `POST /v1/auth/logout`.
+    /// - Remark: Generated from `#/paths//v1/auth/logout/post(v1.auth.logout)`.
+    func v1_auth_logout(_ input: Operations.V1_auth_logout.Input) async throws -> Operations.V1_auth_logout.Output
+    /// Revoke every mobile token the user holds, on all their devices.
+    /// `meta.revoked_count` says how many there were
+    ///
+    /// - Remark: HTTP `POST /v1/auth/logout-devices`.
+    /// - Remark: Generated from `#/paths//v1/auth/logout-devices/post(v1.auth.logout-devices)`.
+    func v1_auth_logoutDevices(_ input: Operations.V1_auth_logoutDevices.Input) async throws -> Operations.V1_auth_logoutDevices.Output
+    /// Exchange the caller's live mobile token for a fresh one with a new
+    /// expiry. The old token stops working as soon as this returns; the client
+    /// stores the new one. Only mobile tokens can be refreshed: a browser
+    /// session has nothing to rotate, and agent tokens never reach this route
+    ///
+    /// - Remark: HTTP `POST /v1/auth/token/refresh`.
+    /// - Remark: Generated from `#/paths//v1/auth/token/refresh/post(v1.auth.token.refresh)`.
+    func v1_auth_token_refresh(_ input: Operations.V1_auth_token_refresh.Input) async throws -> Operations.V1_auth_token_refresh.Output
+    /// The signed-in user: `GET /api/v1/user`. A guest never reaches this (the
+    /// route answers 401 first)
+    ///
+    /// - Remark: HTTP `GET /v1/user`.
+    /// - Remark: Generated from `#/paths//v1/user/get(v1.user.show)`.
+    func v1_user_show(_ input: Operations.V1_user_show.Input) async throws -> Operations.V1_user_show.Output
     /// - Remark: HTTP `GET /v1/bootstrap`.
     /// - Remark: Generated from `#/paths//v1/bootstrap/get(v1.bootstrap.show)`.
     func v1_bootstrap_show(_ input: Operations.V1_bootstrap_show.Input) async throws -> Operations.V1_bootstrap_show.Output
+    /// The reconstruction-priorities simulator: the files to spread `budget`
+    /// points over, their sub-files (at most `max_sub_files` chosen), the
+    /// reference profiles a result is compared with, and the sub-files that
+    /// depend on others. Nothing is submitted: a result is shared as the page's
+    /// `?state=` link
+    ///
+    /// - Remark: HTTP `GET /v1/priorities`.
+    /// - Remark: Generated from `#/paths//v1/priorities/get(v1.priorities.index)`.
+    func v1_priorities_index(_ input: Operations.V1_priorities_index.Input) async throws -> Operations.V1_priorities_index.Output
+    /// Transitional justice: the detainees the Ministry of Interior announced,
+    /// counted by rank, the named individuals, and the former regime's chain of
+    /// command with each member marked when they are on that list
+    ///
+    /// - Remark: HTTP `GET /v1/justice`.
+    /// - Remark: Generated from `#/paths//v1/justice/get(v1.justice.index)`.
+    func v1_justice_index(_ input: Operations.V1_justice_index.Input) async throws -> Operations.V1_justice_index.Output
     /// Anonymous stats submission: store a run detached from any account.
     ///  Both logged-in and logged-out users may call this; consent is explicit
     ///
@@ -30,6 +99,16 @@ internal protocol APIProtocol: Sendable {
     /// - Remark: HTTP `GET /v1/compass/shares/{shareId}`.
     /// - Remark: Generated from `#/paths//v1/compass/shares/{shareId}/get(v1.compass.shares.show)`.
     func v1_compass_shares_show(_ input: Operations.V1_compass_shares_show.Input) async throws -> Operations.V1_compass_shares_show.Output
+    /// The contributors, most contributions first, 20 to a page
+    ///
+    /// - Remark: HTTP `GET /v1/contributors`.
+    /// - Remark: Generated from `#/paths//v1/contributors/get(v1.contributors.index)`.
+    func v1_contributors_index(_ input: Operations.V1_contributors_index.Input) async throws -> Operations.V1_contributors_index.Output
+    /// One contributor with their contributions
+    ///
+    /// - Remark: HTTP `GET /v1/contributors/{contributor}`.
+    /// - Remark: Generated from `#/paths//v1/contributors/{contributor}/get(v1.contributors.show)`.
+    func v1_contributors_show(_ input: Operations.V1_contributors_show.Input) async throws -> Operations.V1_contributors_show.Output
     /// Active border crossings and ports, filtered by the query
     ///
     /// - Remark: HTTP `GET /v1/crossings`.
@@ -38,6 +117,21 @@ internal protocol APIProtocol: Sendable {
     /// - Remark: HTTP `GET /v1/events/today`.
     /// - Remark: Generated from `#/paths//v1/events/today/get(v1.events.today)`.
     func v1_events_today(_ input: Operations.V1_events_today.Input) async throws -> Operations.V1_events_today.Output
+    /// The game's anonymous counters
+    ///
+    /// - Remark: HTTP `GET /v1/fakenews/stats`.
+    /// - Remark: Generated from `#/paths//v1/fakenews/stats/get(v1.fakenews.stats)`.
+    func v1_fakenews_stats(_ input: Operations.V1_fakenews_stats.Input) async throws -> Operations.V1_fakenews_stats.Output
+    /// Count one answer to a claim; answers with the refreshed counters
+    ///
+    /// - Remark: HTTP `POST /v1/fakenews/answer`.
+    /// - Remark: Generated from `#/paths//v1/fakenews/answer/post(v1.fakenews.answer)`.
+    func v1_fakenews_answer(_ input: Operations.V1_fakenews_answer.Input) async throws -> Operations.V1_fakenews_answer.Output
+    /// Count one finished round; answers with the refreshed counters
+    ///
+    /// - Remark: HTTP `POST /v1/fakenews/result`.
+    /// - Remark: Generated from `#/paths//v1/fakenews/result/post(v1.fakenews.result)`.
+    func v1_fakenews_result(_ input: Operations.V1_fakenews_result.Input) async throws -> Operations.V1_fakenews_result.Output
     /// The site-wide search box: a few matches per module, keyed by module. A
     /// query under two characters answers every module empty
     ///
@@ -59,9 +153,23 @@ internal protocol APIProtocol: Sendable {
     /// - Remark: HTTP `GET /v1/govtcvs`.
     /// - Remark: Generated from `#/paths//v1/govtcvs/get(v1.govtcvs.index)`.
     func v1_govtcvs_index(_ input: Operations.V1_govtcvs_index.Input) async throws -> Operations.V1_govtcvs_index.Output
+    /// - Remark: HTTP `GET /v1/govtcvs/movements`.
+    /// - Remark: Generated from `#/paths//v1/govtcvs/movements/get(v1.govtcvs.movements)`.
+    func v1_govtcvs_movements(_ input: Operations.V1_govtcvs_movements.Input) async throws -> Operations.V1_govtcvs_movements.Output
     /// - Remark: HTTP `GET /v1/govtcvs/{slug}`.
     /// - Remark: Generated from `#/paths//v1/govtcvs/{slug}/get(v1.govtcvs.show)`.
     func v1_govtcvs_show(_ input: Operations.V1_govtcvs_show.Input) async throws -> Operations.V1_govtcvs_show.Output
+    /// Every hotel as map pins: a GeoJSON FeatureCollection
+    ///
+    /// The body is the GeoJSON document itself (`{type, features}`, RFC 7946),
+    /// not the `{data}` envelope: map libraries read it as it is.
+    ///
+    /// - Remark: HTTP `GET /v1/hotels/map`.
+    /// - Remark: Generated from `#/paths//v1/hotels/map/get(v1.hotels.map)`.
+    func v1_hotels_map(_ input: Operations.V1_hotels_map.Input) async throws -> Operations.V1_hotels_map.Output
+    /// - Remark: HTTP `GET /v1/hotels/{id}`.
+    /// - Remark: Generated from `#/paths//v1/hotels/{id}/get(v1.hotels.show)`.
+    func v1_hotels_show(_ input: Operations.V1_hotels_show.Input) async throws -> Operations.V1_hotels_show.Output
     /// Members of the People's Assembly (2026), filtered by the query
     ///
     /// - Remark: HTTP `GET /v1/house/members`.
@@ -76,12 +184,38 @@ internal protocol APIProtocol: Sendable {
     /// - Remark: HTTP `GET /v1/phonebook`.
     /// - Remark: Generated from `#/paths//v1/phonebook/get(v1.phonebook.index)`.
     func v1_phonebook_index(_ input: Operations.V1_phonebook_index.Input) async throws -> Operations.V1_phonebook_index.Output
+    /// Every approved place as map pins: a GeoJSON FeatureCollection
+    ///
+    /// The body is the GeoJSON document itself (`{type, features}`, RFC 7946),
+    /// not the `{data}` envelope: map libraries read it as it is.
+    ///
+    /// - Remark: HTTP `GET /v1/places/map`.
+    /// - Remark: Generated from `#/paths//v1/places/map/get(v1.places.map)`.
+    func v1_places_map(_ input: Operations.V1_places_map.Input) async throws -> Operations.V1_places_map.Output
+    /// - Remark: HTTP `GET /v1/places/nearby`.
+    /// - Remark: Generated from `#/paths//v1/places/nearby/get(v1.places.nearby)`.
+    func v1_places_nearby(_ input: Operations.V1_places_nearby.Input) async throws -> Operations.V1_places_nearby.Output
     /// - Remark: HTTP `GET /v1/places`.
     /// - Remark: Generated from `#/paths//v1/places/get(v1.places.index)`.
     func v1_places_index(_ input: Operations.V1_places_index.Input) async throws -> Operations.V1_places_index.Output
     /// - Remark: HTTP `GET /v1/places/{id}`.
     /// - Remark: Generated from `#/paths//v1/places/{id}/get(v1.places.show)`.
     func v1_places_show(_ input: Operations.V1_places_show.Input) async throws -> Operations.V1_places_show.Output
+    /// - Remark: HTTP `GET /v1/places/photos`.
+    /// - Remark: Generated from `#/paths//v1/places/photos/get(v1.places.photos)`.
+    func v1_places_photos(_ input: Operations.V1_places_photos.Input) async throws -> Operations.V1_places_photos.Output
+    /// - Remark: HTTP `GET /v1/guides`.
+    /// - Remark: Generated from `#/paths//v1/guides/get(v1.guides.index)`.
+    func v1_guides_index(_ input: Operations.V1_guides_index.Input) async throws -> Operations.V1_guides_index.Output
+    /// - Remark: HTTP `GET /v1/my/saves`.
+    /// - Remark: Generated from `#/paths//v1/my/saves/get(v1.my.saves.index)`.
+    func v1_my_saves_index(_ input: Operations.V1_my_saves_index.Input) async throws -> Operations.V1_my_saves_index.Output
+    /// - Remark: HTTP `POST /v1/places/{id}/save`.
+    /// - Remark: Generated from `#/paths//v1/places/{id}/save/post(v1.places.save.store)`.
+    func v1_places_save_store(_ input: Operations.V1_places_save_store.Input) async throws -> Operations.V1_places_save_store.Output
+    /// - Remark: HTTP `DELETE /v1/places/{id}/save`.
+    /// - Remark: Generated from `#/paths//v1/places/{id}/save/delete(v1.places.save.destroy)`.
+    func v1_places_save_destroy(_ input: Operations.V1_places_save_destroy.Input) async throws -> Operations.V1_places_save_destroy.Output
     /// - Remark: HTTP `GET /v1/polls/{idOrSlug}`.
     /// - Remark: Generated from `#/paths//v1/polls/{idOrSlug}/get(v1.polls.show)`.
     func v1_polls_show(_ input: Operations.V1_polls_show.Input) async throws -> Operations.V1_polls_show.Output
@@ -91,6 +225,16 @@ internal protocol APIProtocol: Sendable {
     /// - Remark: HTTP `POST /v1/polls/{idOrSlug}/ballots`.
     /// - Remark: Generated from `#/paths//v1/polls/{idOrSlug}/ballots/post(v1.polls.ballots.store)`.
     func v1_polls_ballots_store(_ input: Operations.V1_polls_ballots_store.Input) async throws -> Operations.V1_polls_ballots_store.Output
+    /// The atlas's master data: demographic figures by source, and rainfall
+    ///
+    /// - Remark: HTTP `GET /v1/atlas`.
+    /// - Remark: Generated from `#/paths//v1/atlas/get(v1.atlas.index)`.
+    func v1_atlas_index(_ input: Operations.V1_atlas_index.Input) async throws -> Operations.V1_atlas_index.Output
+    /// The environmental report: weather and climate readings per city
+    ///
+    /// - Remark: HTTP `GET /v1/atlas/environment`.
+    /// - Remark: Generated from `#/paths//v1/atlas/environment/get(v1.atlas.environment)`.
+    func v1_atlas_environment(_ input: Operations.V1_atlas_environment.Input) async throws -> Operations.V1_atlas_environment.Output
     /// - Remark: HTTP `GET /v1/prayer-times`.
     /// - Remark: Generated from `#/paths//v1/prayer-times/get(v1.prayer-times.show)`.
     func v1_prayerTimes_show(_ input: Operations.V1_prayerTimes_show.Input) async throws -> Operations.V1_prayerTimes_show.Output
@@ -103,12 +247,25 @@ internal protocol APIProtocol: Sendable {
     /// - Remark: HTTP `GET /v1/syofficial`.
     /// - Remark: Generated from `#/paths//v1/syofficial/get(v1.syofficial.index)`.
     func v1_syofficial_index(_ input: Operations.V1_syofficial_index.Input) async throws -> Operations.V1_syofficial_index.Output
+    /// Active Syrian sites, filtered by the query
+    ///
+    /// - Remark: HTTP `GET /v1/sites`.
+    /// - Remark: Generated from `#/paths//v1/sites/get(v1.sites.index)`.
+    func v1_sites_index(_ input: Operations.V1_sites_index.Input) async throws -> Operations.V1_sites_index.Output
+    /// One active site by its slug
+    ///
+    /// - Remark: HTTP `GET /v1/sites/{slug}`.
+    /// - Remark: Generated from `#/paths//v1/sites/{slug}/get(v1.sites.show)`.
+    func v1_sites_show(_ input: Operations.V1_sites_show.Input) async throws -> Operations.V1_sites_show.Output
     /// - Remark: HTTP `GET /v1/transit/cities`.
     /// - Remark: Generated from `#/paths//v1/transit/cities/get(v1.transit.cities.index)`.
     func v1_transit_cities_index(_ input: Operations.V1_transit_cities_index.Input) async throws -> Operations.V1_transit_cities_index.Output
     /// - Remark: HTTP `GET /v1/transit/cities/{id}/routes`.
     /// - Remark: Generated from `#/paths//v1/transit/cities/{id}/routes/get(v1.transit.cities.routes.index)`.
     func v1_transit_cities_routes_index(_ input: Operations.V1_transit_cities_routes_index.Input) async throws -> Operations.V1_transit_cities_routes_index.Output
+    /// - Remark: HTTP `GET /v1/transit/cities/{id}/map-data`.
+    /// - Remark: Generated from `#/paths//v1/transit/cities/{id}/map-data/get(v1.transit.cities.map-data)`.
+    func v1_transit_cities_mapData(_ input: Operations.V1_transit_cities_mapData.Input) async throws -> Operations.V1_transit_cities_mapData.Output
     /// - Remark: HTTP `GET /v1/weather`.
     /// - Remark: Generated from `#/paths//v1/weather/get(v1.weather.show)`.
     func v1_weather_show(_ input: Operations.V1_weather_show.Input) async throws -> Operations.V1_weather_show.Output
@@ -122,10 +279,117 @@ internal protocol APIProtocol: Sendable {
 
 /// Convenience overloads for operation inputs.
 extension APIProtocol {
+    /// The host countries the directory covers, with their resource counts
+    ///
+    /// - Remark: HTTP `GET /v1/abroad/countries`.
+    /// - Remark: Generated from `#/paths//v1/abroad/countries/get(v1.abroad.countries.index)`.
+    internal func v1_abroad_countries_index(headers: Operations.V1_abroad_countries_index.Input.Headers = .init()) async throws -> Operations.V1_abroad_countries_index.Output {
+        try await v1_abroad_countries_index(Operations.V1_abroad_countries_index.Input(headers: headers))
+    }
+    /// One host country and the resources listed for it
+    ///
+    /// - Remark: HTTP `GET /v1/abroad/countries/{slug}`.
+    /// - Remark: Generated from `#/paths//v1/abroad/countries/{slug}/get(v1.abroad.countries.show)`.
+    internal func v1_abroad_countries_show(
+        path: Operations.V1_abroad_countries_show.Input.Path,
+        headers: Operations.V1_abroad_countries_show.Input.Headers = .init()
+    ) async throws -> Operations.V1_abroad_countries_show.Output {
+        try await v1_abroad_countries_show(Operations.V1_abroad_countries_show.Input(
+            path: path,
+            headers: headers
+        ))
+    }
+    /// Resources, filtered by the query. `country=global` lists the resources
+    /// that apply in every country
+    ///
+    /// - Remark: HTTP `GET /v1/abroad/resources`.
+    /// - Remark: Generated from `#/paths//v1/abroad/resources/get(v1.abroad.resources.index)`.
+    internal func v1_abroad_resources_index(
+        query: Operations.V1_abroad_resources_index.Input.Query = .init(),
+        headers: Operations.V1_abroad_resources_index.Input.Headers = .init()
+    ) async throws -> Operations.V1_abroad_resources_index.Output {
+        try await v1_abroad_resources_index(Operations.V1_abroad_resources_index.Input(
+            query: query,
+            headers: headers
+        ))
+    }
+    /// Stateless Google OAuth token exchange for Flutter / mobile clients
+    ///
+    /// Accepts either a Google `id_token` or a Google `access_token`. Either way
+    /// the token's audience must be one of our own client ids
+    /// (`services.google.allowed_client_ids`), checked against Google's
+    /// tokeninfo endpoint; anything that cannot be verified is refused. The
+    /// user is resolved against the same `users` table as the web app.
+    ///
+    /// - Remark: HTTP `POST /v1/auth/google/token`.
+    /// - Remark: Generated from `#/paths//v1/auth/google/token/post(v1.auth.google.token)`.
+    internal func v1_auth_google_token(
+        headers: Operations.V1_auth_google_token.Input.Headers = .init(),
+        body: Operations.V1_auth_google_token.Input.Body? = nil
+    ) async throws -> Operations.V1_auth_google_token.Output {
+        try await v1_auth_google_token(Operations.V1_auth_google_token.Input(
+            headers: headers,
+            body: body
+        ))
+    }
+    /// Revoke the active Sanctum PersonalAccessToken (for mobile / Bearer auth)
+    /// or log out the stateful web session
+    ///
+    /// - Remark: HTTP `POST /v1/auth/logout`.
+    /// - Remark: Generated from `#/paths//v1/auth/logout/post(v1.auth.logout)`.
+    internal func v1_auth_logout(headers: Operations.V1_auth_logout.Input.Headers = .init()) async throws -> Operations.V1_auth_logout.Output {
+        try await v1_auth_logout(Operations.V1_auth_logout.Input(headers: headers))
+    }
+    /// Revoke every mobile token the user holds, on all their devices.
+    /// `meta.revoked_count` says how many there were
+    ///
+    /// - Remark: HTTP `POST /v1/auth/logout-devices`.
+    /// - Remark: Generated from `#/paths//v1/auth/logout-devices/post(v1.auth.logout-devices)`.
+    internal func v1_auth_logoutDevices(headers: Operations.V1_auth_logoutDevices.Input.Headers = .init()) async throws -> Operations.V1_auth_logoutDevices.Output {
+        try await v1_auth_logoutDevices(Operations.V1_auth_logoutDevices.Input(headers: headers))
+    }
+    /// Exchange the caller's live mobile token for a fresh one with a new
+    /// expiry. The old token stops working as soon as this returns; the client
+    /// stores the new one. Only mobile tokens can be refreshed: a browser
+    /// session has nothing to rotate, and agent tokens never reach this route
+    ///
+    /// - Remark: HTTP `POST /v1/auth/token/refresh`.
+    /// - Remark: Generated from `#/paths//v1/auth/token/refresh/post(v1.auth.token.refresh)`.
+    internal func v1_auth_token_refresh(headers: Operations.V1_auth_token_refresh.Input.Headers = .init()) async throws -> Operations.V1_auth_token_refresh.Output {
+        try await v1_auth_token_refresh(Operations.V1_auth_token_refresh.Input(headers: headers))
+    }
+    /// The signed-in user: `GET /api/v1/user`. A guest never reaches this (the
+    /// route answers 401 first)
+    ///
+    /// - Remark: HTTP `GET /v1/user`.
+    /// - Remark: Generated from `#/paths//v1/user/get(v1.user.show)`.
+    internal func v1_user_show(headers: Operations.V1_user_show.Input.Headers = .init()) async throws -> Operations.V1_user_show.Output {
+        try await v1_user_show(Operations.V1_user_show.Input(headers: headers))
+    }
     /// - Remark: HTTP `GET /v1/bootstrap`.
     /// - Remark: Generated from `#/paths//v1/bootstrap/get(v1.bootstrap.show)`.
     internal func v1_bootstrap_show(headers: Operations.V1_bootstrap_show.Input.Headers = .init()) async throws -> Operations.V1_bootstrap_show.Output {
         try await v1_bootstrap_show(Operations.V1_bootstrap_show.Input(headers: headers))
+    }
+    /// The reconstruction-priorities simulator: the files to spread `budget`
+    /// points over, their sub-files (at most `max_sub_files` chosen), the
+    /// reference profiles a result is compared with, and the sub-files that
+    /// depend on others. Nothing is submitted: a result is shared as the page's
+    /// `?state=` link
+    ///
+    /// - Remark: HTTP `GET /v1/priorities`.
+    /// - Remark: Generated from `#/paths//v1/priorities/get(v1.priorities.index)`.
+    internal func v1_priorities_index(headers: Operations.V1_priorities_index.Input.Headers = .init()) async throws -> Operations.V1_priorities_index.Output {
+        try await v1_priorities_index(Operations.V1_priorities_index.Input(headers: headers))
+    }
+    /// Transitional justice: the detainees the Ministry of Interior announced,
+    /// counted by rank, the named individuals, and the former regime's chain of
+    /// command with each member marked when they are on that list
+    ///
+    /// - Remark: HTTP `GET /v1/justice`.
+    /// - Remark: Generated from `#/paths//v1/justice/get(v1.justice.index)`.
+    internal func v1_justice_index(headers: Operations.V1_justice_index.Input.Headers = .init()) async throws -> Operations.V1_justice_index.Output {
+        try await v1_justice_index(Operations.V1_justice_index.Input(headers: headers))
     }
     /// Anonymous stats submission: store a run detached from any account.
     ///  Both logged-in and logged-out users may call this; consent is explicit
@@ -185,6 +449,32 @@ extension APIProtocol {
             headers: headers
         ))
     }
+    /// The contributors, most contributions first, 20 to a page
+    ///
+    /// - Remark: HTTP `GET /v1/contributors`.
+    /// - Remark: Generated from `#/paths//v1/contributors/get(v1.contributors.index)`.
+    internal func v1_contributors_index(
+        query: Operations.V1_contributors_index.Input.Query = .init(),
+        headers: Operations.V1_contributors_index.Input.Headers = .init()
+    ) async throws -> Operations.V1_contributors_index.Output {
+        try await v1_contributors_index(Operations.V1_contributors_index.Input(
+            query: query,
+            headers: headers
+        ))
+    }
+    /// One contributor with their contributions
+    ///
+    /// - Remark: HTTP `GET /v1/contributors/{contributor}`.
+    /// - Remark: Generated from `#/paths//v1/contributors/{contributor}/get(v1.contributors.show)`.
+    internal func v1_contributors_show(
+        path: Operations.V1_contributors_show.Input.Path,
+        headers: Operations.V1_contributors_show.Input.Headers = .init()
+    ) async throws -> Operations.V1_contributors_show.Output {
+        try await v1_contributors_show(Operations.V1_contributors_show.Input(
+            path: path,
+            headers: headers
+        ))
+    }
     /// Active border crossings and ports, filtered by the query
     ///
     /// - Remark: HTTP `GET /v1/crossings`.
@@ -207,6 +497,39 @@ extension APIProtocol {
         try await v1_events_today(Operations.V1_events_today.Input(
             query: query,
             headers: headers
+        ))
+    }
+    /// The game's anonymous counters
+    ///
+    /// - Remark: HTTP `GET /v1/fakenews/stats`.
+    /// - Remark: Generated from `#/paths//v1/fakenews/stats/get(v1.fakenews.stats)`.
+    internal func v1_fakenews_stats(headers: Operations.V1_fakenews_stats.Input.Headers = .init()) async throws -> Operations.V1_fakenews_stats.Output {
+        try await v1_fakenews_stats(Operations.V1_fakenews_stats.Input(headers: headers))
+    }
+    /// Count one answer to a claim; answers with the refreshed counters
+    ///
+    /// - Remark: HTTP `POST /v1/fakenews/answer`.
+    /// - Remark: Generated from `#/paths//v1/fakenews/answer/post(v1.fakenews.answer)`.
+    internal func v1_fakenews_answer(
+        headers: Operations.V1_fakenews_answer.Input.Headers = .init(),
+        body: Operations.V1_fakenews_answer.Input.Body
+    ) async throws -> Operations.V1_fakenews_answer.Output {
+        try await v1_fakenews_answer(Operations.V1_fakenews_answer.Input(
+            headers: headers,
+            body: body
+        ))
+    }
+    /// Count one finished round; answers with the refreshed counters
+    ///
+    /// - Remark: HTTP `POST /v1/fakenews/result`.
+    /// - Remark: Generated from `#/paths//v1/fakenews/result/post(v1.fakenews.result)`.
+    internal func v1_fakenews_result(
+        headers: Operations.V1_fakenews_result.Input.Headers = .init(),
+        body: Operations.V1_fakenews_result.Input.Body
+    ) async throws -> Operations.V1_fakenews_result.Output {
+        try await v1_fakenews_result(Operations.V1_fakenews_result.Input(
+            headers: headers,
+            body: body
         ))
     }
     /// The site-wide search box: a few matches per module, keyed by module. A
@@ -266,6 +589,11 @@ extension APIProtocol {
     internal func v1_govtcvs_index(headers: Operations.V1_govtcvs_index.Input.Headers = .init()) async throws -> Operations.V1_govtcvs_index.Output {
         try await v1_govtcvs_index(Operations.V1_govtcvs_index.Input(headers: headers))
     }
+    /// - Remark: HTTP `GET /v1/govtcvs/movements`.
+    /// - Remark: Generated from `#/paths//v1/govtcvs/movements/get(v1.govtcvs.movements)`.
+    internal func v1_govtcvs_movements(headers: Operations.V1_govtcvs_movements.Input.Headers = .init()) async throws -> Operations.V1_govtcvs_movements.Output {
+        try await v1_govtcvs_movements(Operations.V1_govtcvs_movements.Input(headers: headers))
+    }
     /// - Remark: HTTP `GET /v1/govtcvs/{slug}`.
     /// - Remark: Generated from `#/paths//v1/govtcvs/{slug}/get(v1.govtcvs.show)`.
     internal func v1_govtcvs_show(
@@ -273,6 +601,27 @@ extension APIProtocol {
         headers: Operations.V1_govtcvs_show.Input.Headers = .init()
     ) async throws -> Operations.V1_govtcvs_show.Output {
         try await v1_govtcvs_show(Operations.V1_govtcvs_show.Input(
+            path: path,
+            headers: headers
+        ))
+    }
+    /// Every hotel as map pins: a GeoJSON FeatureCollection
+    ///
+    /// The body is the GeoJSON document itself (`{type, features}`, RFC 7946),
+    /// not the `{data}` envelope: map libraries read it as it is.
+    ///
+    /// - Remark: HTTP `GET /v1/hotels/map`.
+    /// - Remark: Generated from `#/paths//v1/hotels/map/get(v1.hotels.map)`.
+    internal func v1_hotels_map(headers: Operations.V1_hotels_map.Input.Headers = .init()) async throws -> Operations.V1_hotels_map.Output {
+        try await v1_hotels_map(Operations.V1_hotels_map.Input(headers: headers))
+    }
+    /// - Remark: HTTP `GET /v1/hotels/{id}`.
+    /// - Remark: Generated from `#/paths//v1/hotels/{id}/get(v1.hotels.show)`.
+    internal func v1_hotels_show(
+        path: Operations.V1_hotels_show.Input.Path,
+        headers: Operations.V1_hotels_show.Input.Headers = .init()
+    ) async throws -> Operations.V1_hotels_show.Output {
+        try await v1_hotels_show(Operations.V1_hotels_show.Input(
             path: path,
             headers: headers
         ))
@@ -323,6 +672,27 @@ extension APIProtocol {
             headers: headers
         ))
     }
+    /// Every approved place as map pins: a GeoJSON FeatureCollection
+    ///
+    /// The body is the GeoJSON document itself (`{type, features}`, RFC 7946),
+    /// not the `{data}` envelope: map libraries read it as it is.
+    ///
+    /// - Remark: HTTP `GET /v1/places/map`.
+    /// - Remark: Generated from `#/paths//v1/places/map/get(v1.places.map)`.
+    internal func v1_places_map(headers: Operations.V1_places_map.Input.Headers = .init()) async throws -> Operations.V1_places_map.Output {
+        try await v1_places_map(Operations.V1_places_map.Input(headers: headers))
+    }
+    /// - Remark: HTTP `GET /v1/places/nearby`.
+    /// - Remark: Generated from `#/paths//v1/places/nearby/get(v1.places.nearby)`.
+    internal func v1_places_nearby(
+        query: Operations.V1_places_nearby.Input.Query,
+        headers: Operations.V1_places_nearby.Input.Headers = .init()
+    ) async throws -> Operations.V1_places_nearby.Output {
+        try await v1_places_nearby(Operations.V1_places_nearby.Input(
+            query: query,
+            headers: headers
+        ))
+    }
     /// - Remark: HTTP `GET /v1/places`.
     /// - Remark: Generated from `#/paths//v1/places/get(v1.places.index)`.
     internal func v1_places_index(
@@ -341,6 +711,61 @@ extension APIProtocol {
         headers: Operations.V1_places_show.Input.Headers = .init()
     ) async throws -> Operations.V1_places_show.Output {
         try await v1_places_show(Operations.V1_places_show.Input(
+            path: path,
+            headers: headers
+        ))
+    }
+    /// - Remark: HTTP `GET /v1/places/photos`.
+    /// - Remark: Generated from `#/paths//v1/places/photos/get(v1.places.photos)`.
+    internal func v1_places_photos(
+        query: Operations.V1_places_photos.Input.Query = .init(),
+        headers: Operations.V1_places_photos.Input.Headers = .init()
+    ) async throws -> Operations.V1_places_photos.Output {
+        try await v1_places_photos(Operations.V1_places_photos.Input(
+            query: query,
+            headers: headers
+        ))
+    }
+    /// - Remark: HTTP `GET /v1/guides`.
+    /// - Remark: Generated from `#/paths//v1/guides/get(v1.guides.index)`.
+    internal func v1_guides_index(
+        query: Operations.V1_guides_index.Input.Query = .init(),
+        headers: Operations.V1_guides_index.Input.Headers = .init()
+    ) async throws -> Operations.V1_guides_index.Output {
+        try await v1_guides_index(Operations.V1_guides_index.Input(
+            query: query,
+            headers: headers
+        ))
+    }
+    /// - Remark: HTTP `GET /v1/my/saves`.
+    /// - Remark: Generated from `#/paths//v1/my/saves/get(v1.my.saves.index)`.
+    internal func v1_my_saves_index(
+        query: Operations.V1_my_saves_index.Input.Query = .init(),
+        headers: Operations.V1_my_saves_index.Input.Headers = .init()
+    ) async throws -> Operations.V1_my_saves_index.Output {
+        try await v1_my_saves_index(Operations.V1_my_saves_index.Input(
+            query: query,
+            headers: headers
+        ))
+    }
+    /// - Remark: HTTP `POST /v1/places/{id}/save`.
+    /// - Remark: Generated from `#/paths//v1/places/{id}/save/post(v1.places.save.store)`.
+    internal func v1_places_save_store(
+        path: Operations.V1_places_save_store.Input.Path,
+        headers: Operations.V1_places_save_store.Input.Headers = .init()
+    ) async throws -> Operations.V1_places_save_store.Output {
+        try await v1_places_save_store(Operations.V1_places_save_store.Input(
+            path: path,
+            headers: headers
+        ))
+    }
+    /// - Remark: HTTP `DELETE /v1/places/{id}/save`.
+    /// - Remark: Generated from `#/paths//v1/places/{id}/save/delete(v1.places.save.destroy)`.
+    internal func v1_places_save_destroy(
+        path: Operations.V1_places_save_destroy.Input.Path,
+        headers: Operations.V1_places_save_destroy.Input.Headers = .init()
+    ) async throws -> Operations.V1_places_save_destroy.Output {
+        try await v1_places_save_destroy(Operations.V1_places_save_destroy.Input(
             path: path,
             headers: headers
         ))
@@ -384,6 +809,20 @@ extension APIProtocol {
             body: body
         ))
     }
+    /// The atlas's master data: demographic figures by source, and rainfall
+    ///
+    /// - Remark: HTTP `GET /v1/atlas`.
+    /// - Remark: Generated from `#/paths//v1/atlas/get(v1.atlas.index)`.
+    internal func v1_atlas_index(headers: Operations.V1_atlas_index.Input.Headers = .init()) async throws -> Operations.V1_atlas_index.Output {
+        try await v1_atlas_index(Operations.V1_atlas_index.Input(headers: headers))
+    }
+    /// The environmental report: weather and climate readings per city
+    ///
+    /// - Remark: HTTP `GET /v1/atlas/environment`.
+    /// - Remark: Generated from `#/paths//v1/atlas/environment/get(v1.atlas.environment)`.
+    internal func v1_atlas_environment(headers: Operations.V1_atlas_environment.Input.Headers = .init()) async throws -> Operations.V1_atlas_environment.Output {
+        try await v1_atlas_environment(Operations.V1_atlas_environment.Input(headers: headers))
+    }
     /// - Remark: HTTP `GET /v1/prayer-times`.
     /// - Remark: Generated from `#/paths//v1/prayer-times/get(v1.prayer-times.show)`.
     internal func v1_prayerTimes_show(
@@ -422,6 +861,32 @@ extension APIProtocol {
             headers: headers
         ))
     }
+    /// Active Syrian sites, filtered by the query
+    ///
+    /// - Remark: HTTP `GET /v1/sites`.
+    /// - Remark: Generated from `#/paths//v1/sites/get(v1.sites.index)`.
+    internal func v1_sites_index(
+        query: Operations.V1_sites_index.Input.Query = .init(),
+        headers: Operations.V1_sites_index.Input.Headers = .init()
+    ) async throws -> Operations.V1_sites_index.Output {
+        try await v1_sites_index(Operations.V1_sites_index.Input(
+            query: query,
+            headers: headers
+        ))
+    }
+    /// One active site by its slug
+    ///
+    /// - Remark: HTTP `GET /v1/sites/{slug}`.
+    /// - Remark: Generated from `#/paths//v1/sites/{slug}/get(v1.sites.show)`.
+    internal func v1_sites_show(
+        path: Operations.V1_sites_show.Input.Path,
+        headers: Operations.V1_sites_show.Input.Headers = .init()
+    ) async throws -> Operations.V1_sites_show.Output {
+        try await v1_sites_show(Operations.V1_sites_show.Input(
+            path: path,
+            headers: headers
+        ))
+    }
     /// - Remark: HTTP `GET /v1/transit/cities`.
     /// - Remark: Generated from `#/paths//v1/transit/cities/get(v1.transit.cities.index)`.
     internal func v1_transit_cities_index(headers: Operations.V1_transit_cities_index.Input.Headers = .init()) async throws -> Operations.V1_transit_cities_index.Output {
@@ -434,6 +899,17 @@ extension APIProtocol {
         headers: Operations.V1_transit_cities_routes_index.Input.Headers = .init()
     ) async throws -> Operations.V1_transit_cities_routes_index.Output {
         try await v1_transit_cities_routes_index(Operations.V1_transit_cities_routes_index.Input(
+            path: path,
+            headers: headers
+        ))
+    }
+    /// - Remark: HTTP `GET /v1/transit/cities/{id}/map-data`.
+    /// - Remark: Generated from `#/paths//v1/transit/cities/{id}/map-data/get(v1.transit.cities.map-data)`.
+    internal func v1_transit_cities_mapData(
+        path: Operations.V1_transit_cities_mapData.Input.Path,
+        headers: Operations.V1_transit_cities_mapData.Input.Headers = .init()
+    ) async throws -> Operations.V1_transit_cities_mapData.Output {
+        try await v1_transit_cities_mapData(Operations.V1_transit_cities_mapData.Input(
             path: path,
             headers: headers
         ))

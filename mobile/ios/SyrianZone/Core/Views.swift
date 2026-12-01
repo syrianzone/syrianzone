@@ -27,6 +27,7 @@ struct LoadingContainer<Content: View>: View {
         } actions: {
           Button("إعادة المحاولة", action: retry)
             .buttonStyle(.borderedProminent)
+            .labelStyle(.titleAndIcon)
         }
       }
     } else {
@@ -165,5 +166,47 @@ struct CategoryChip: View {
     .buttonStyle(.plain)
     .hoverEffect(.highlight)
     .accessibilityAddTraits(selected ? .isSelected : [])
+  }
+}
+
+// MARK: - Chip rows
+
+extension View {
+  /// A List section holding a horizontal row of chips: edge to edge on the
+  /// plain background, so chips scroll to the screen's edge instead of being
+  /// cut at a card's padding, starting in line with the cards' content.
+  func chipRowSection() -> some View {
+    listRowInsets(EdgeInsets(top: 2, leading: 0, bottom: 2, trailing: 0))
+      .listRowBackground(Color.clear)
+      .contentMargins(.horizontal, 20, for: .scrollContent)
+  }
+
+  /// A horizontal chip row inside padded content (a card, a padded screen):
+  /// reaches out over the `padding` so chips scroll to the container's edge
+  /// while still starting in line with the content.
+  func chipRowBleed(_ padding: CGFloat) -> some View {
+    contentMargins(.horizontal, padding, for: .scrollContent)
+      .padding(.horizontal, -padding)
+  }
+}
+
+// MARK: - Tinted glyphs
+
+/// A small glyph in the accent colour, a little lighter in dark mode: the
+/// accents are tuned for buttons and text on light backgrounds, and a dark
+/// green glyph on a dark grey circle is hard to see.
+struct LegibleTint: ViewModifier {
+  @Environment(\.colorScheme) private var colorScheme
+
+  func body(content: Content) -> some View {
+    content
+      .foregroundStyle(.tint)
+      .brightness(colorScheme == .dark ? 0.22 : 0)
+  }
+}
+
+extension View {
+  func legibleTint() -> some View {
+    modifier(LegibleTint())
   }
 }

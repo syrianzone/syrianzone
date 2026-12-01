@@ -4,4 +4,9 @@
 // Per-developer overrides — the signing team, mostly. Copy
 // Local.xcconfig.example to Local.xcconfig (git-ignored) and fill it in.
 // Setting the team here instead of in Xcode keeps it across `xcodegen generate`.
+// Google sign-in. Empty here, so a build without Local.xcconfig hides
+// sign-in; set both in Local.xcconfig (see Local.xcconfig.example).
+GOOGLE_IOS_CLIENT_ID =
+GOOGLE_REVERSED_CLIENT_ID =
+
 #include? "Local.xcconfig"

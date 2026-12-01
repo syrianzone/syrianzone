@@ -111,7 +111,10 @@ End every ported file with this trailer comment:
 //   confidence: high | medium | low
 //   todos:      <count of TODO(port) markers>
 //   notes:      <one line: what the compile phase must know>
+//   review:     <F> fixed, <R> rejected
 ```
+
+The fixer adds the `review:` line after the two blind reviews. A file without it is not reviewed yet. A view carries the same lines in a `{# ... #}` comment.
 
 - `high`: the file should compile with only mechanical fixes.
 - `medium`: the logic is right, but types or imports need work.

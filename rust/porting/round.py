@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """One round of the compile phase. GitHub Actions is the compiler.
 
-usage: round.py <max-wave | all> "<commit message>"
+usage:
+  round.py <max-wave | all> "<commit message>"   commit, push, wait, report
+  round.py --wait <sha>                          only wait for the run of a commit that is pushed, and report
 
-Steps: declare the modules up to the wave (modgen.py), format, commit everything under rust/, push,
+Steps: declare the modules up to the wave (modgen.py), format, commit the port files under rust/, push,
 wait for the `rust` workflow run of that commit, download its diagnostics, and split them into work
 files. Prints one JSON object on stdout:
 
@@ -11,6 +13,9 @@ files. Prints one JSON object on stdout:
    "errors": N, "units": [{"unit", "errors", "file"}],
    "tests_failed": M, "test_files": [{"test_file", "database", "failed", "file"}],
    "lint_errors": K, "lint_units": [{"unit", "errors", "file"}]}
+
+A wait ends after 520 seconds, because the caller's shell allows a command 10 minutes. The output is then
+{"pending": true, "sha": ...}: call `round.py --wait <sha>` to go on.
 
 The work files are under /tmp/sz-port/round. The queue comes from the compiler and the test runner,
 never from memory. Run it again after every fix.
@@ -54,25 +59,23 @@ def format_rust():
     print(f"cargo fmt could not format every file (CI will name the syntax errors):\n{result.stderr[-2000:]}", file=sys.stderr)
 
 
-def wait_for_run(sha):
-  """Wait for a finished run that compiled `sha`, and return its id.
+def wait_for_run(sha, deadline):
+  """Return the id of a finished run that compiled `sha`, or None when the deadline passes first.
 
   A newer push replaces a queued run of the same branch, so the run of `sha` itself can end as cancelled.
   The branch is linear: the oldest run that was not cancelled and whose head contains `sha` compiled our files.
   """
-  for _ in range(180):
+  while time.monotonic() < deadline:
     runs = gh_json("run", "list", "--branch", BRANCH, "--workflow", WORKFLOW, "--limit", "15", "--json", "databaseId,headSha,status,conclusion")
     for item in reversed(runs or []):
       contains = run("git", "merge-base", "--is-ancestor", sha, item["headSha"], check=False).returncode == 0
       if not contains or item["conclusion"] == "cancelled":
         continue
-      if item["status"] != "completed":
-        run("gh", "run", "watch", str(item["databaseId"]), "--repo", REPO, "--interval", "20", check=False)
-        break  # read the list again: the run may have been cancelled while we watched
-      return item["databaseId"]
-    else:
-      time.sleep(10)
-  sys.exit(f"no {WORKFLOW} run finished for {sha}")
+      if item["status"] == "completed":
+        return item["databaseId"]
+      break  # the run that will answer is still going
+    time.sleep(20)
+  return None
 
 
 def step_failed(jobs, job_name, step_name):
@@ -122,11 +125,7 @@ def split_diagnostics(json_path, out_dir):
   return total, units
 
 
-def main():
-  wave, message = sys.argv[1], sys.argv[2]
-  shutil.rmtree(OUT, ignore_errors=True)
-  OUT.mkdir(parents=True)
-
+def push_round(wave, message):
   print(run("python3", str(PORTING / "modgen.py"), wave).stdout.strip(), file=sys.stderr)
   format_rust()
   # Not rust/bench: a change there starts the hour-long benchmark workflow.
@@ -135,9 +134,17 @@ def main():
     sys.exit("nothing changed under rust/, so there is nothing to compile")
   run("git", "commit", "-q", "-m", message)
   run("git", "push", "-q", "origin", BRANCH)
-  sha = run("git", "rev-parse", "HEAD").stdout.strip()
+  return run("git", "rev-parse", "HEAD").stdout.strip()
 
-  run_id = wait_for_run(sha)
+
+def main():
+  sha = sys.argv[2] if sys.argv[1] == "--wait" else push_round(sys.argv[1], sys.argv[2])
+  run_id = wait_for_run(sha, time.monotonic() + 520)
+  if run_id is None:
+    print(json.dumps({"pending": True, "sha": sha}))
+    return
+  shutil.rmtree(OUT, ignore_errors=True)
+  OUT.mkdir(parents=True)
   jobs = gh_json("run", "view", str(run_id), "--json", "jobs")["jobs"]
   report = {"sha": sha, "run": run_id, "errors": 0, "units": [], "tests_failed": 0, "test_files": [], "lint_errors": 0, "lint_units": []}
   check_failed = step_failed(jobs, "check and test", "check")

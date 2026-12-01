@@ -28,6 +28,7 @@ struct MushafPageView: View {
   let page: Int
   /// How many pages a turn moves: two when the reader shows facing pages.
   let step: Int
+  let selection: AyahID?
   let open: (Int) -> Void
   private let mushaf = Mushaf.shared
 
@@ -105,7 +106,11 @@ struct MushafPageView: View {
       // A no-break space keeps the mark on the line of the ayah's last word.
       var mark = AttributedString("\u{00A0}\u{FD3F}\(digits)\u{FD3E} ")
       mark.swiftUI.foregroundColor = .secondary
-      text += AttributedString(mushaf.surahs[part.surah - 1].ayahs[number - 1].text) + mark
+      var ayah = AttributedString(mushaf.surahs[part.surah - 1].ayahs[number - 1].text)
+      if selection == AyahID(surah: part.surah, ayah: number) {
+        ayah.swiftUI.backgroundColor = Color.accentColor.opacity(0.18)
+      }
+      text += ayah + mark
     }
     return text
   }

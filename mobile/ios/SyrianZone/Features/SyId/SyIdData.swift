@@ -1,0 +1,122 @@
+import Foundation
+
+/// The visual identity as the web bundles it (`resources/data/syid.json`, plus
+/// the free font's files from the page itself), exported by scripts/generate.sh
+/// to `Resources/syid.json`. Only what the screens show is decoded.
+struct SyIdData: Decodable, Sendable {
+  struct Meta: Decodable, Sendable {
+    let officialSiteUrl: String
+    let officialZipPath: String
+  }
+
+  struct PaletteColor: Decodable, Sendable {
+    let hex: String
+    let hsl: String
+    let cmyk: String
+    let oklch: String
+
+    func value(_ format: ColorFormat) -> String {
+      switch format {
+      case .hex: hex
+      case .hsl: hsl
+      case .cmyk: cmyk
+      case .oklch: oklch
+      }
+    }
+  }
+
+  enum ColorFormat: String, CaseIterable, Sendable {
+    case hex = "HEX"
+    case hsl = "HSL"
+    case cmyk = "CMYK"
+    case oklch = "OKLCH"
+  }
+
+  struct Palette: Decodable, Sendable {
+    let nameAr: String
+    let colors: [PaletteColor]
+  }
+
+  struct Picture: Decodable, Sendable {
+    let path: String
+    let width: Double
+    let height: Double
+    let altAr: String
+  }
+
+  struct Logo: Decodable, Sendable {
+    let heroImage: Picture
+  }
+
+  struct FlagSpecs: Decodable, Sendable {
+    let gridWidth: Double
+    let gridHeight: Double
+    let stripeHeight: Double
+    let starSize: Double
+    let starGap: Double
+    let starSideMargin: Double
+    let diagramAriaLabelAr: String
+  }
+
+  struct FlagColor: Decodable, Sendable {
+    let hex: String
+  }
+
+  struct Guide: Decodable, Sendable {
+    let titleAr: String
+    let contributorNameAr: String
+    let contributorUrl: String
+    let previewPath: String
+    let previewWidth: Double
+    let previewHeight: Double
+    let altAr: String
+    let pdfUrl: String
+  }
+
+  struct Flag: Decodable, Sendable {
+    let heroImage: Picture
+    let specs: FlagSpecs
+    /// The stripes from the top, then the stars.
+    let colors: [FlagColor]
+    let guide: Guide
+  }
+
+  struct Question: Decodable, Identifiable, Sendable {
+    let id: String
+    let questionAr: String
+    let answerAr: String
+  }
+
+  /// A weight of the free typeface: its file's name without the extension.
+  struct FontWeight: Decodable, Sendable {
+    let nameAr: String
+    let file: String
+  }
+
+  let meta: Meta
+  let palettes: [Palette]
+  let logo: Logo
+  let flag: Flag
+  let faq: [Question]
+  /// Where the official archive is kept (the web's `MEDIA_BASE`).
+  let mediaBase: String
+  let fonts: [FontWeight]
+
+  static let shared: SyIdData = Bundled.load("syid")
+}
+
+// MARK: - Labels on a swatch
+
+enum SyIdColor {
+  /// Whether black is easier to read than white on `#rrggbb`: the one with
+  /// the higher WCAG contrast. Black on a luminance L contrasts
+  /// (L + 0.05) / 0.05 and white 1.05 / (L + 0.05), which cross at 0.179.
+  static func isLight(_ hex: String) -> Bool {
+    guard hex.count == 7, hex.hasPrefix("#"), let value = UInt32(hex.dropFirst(), radix: 16) else { return false }
+    let linear = [16, 8, 0].map { shift -> Double in
+      let channel = Double((value >> shift) & 0xFF) / 255
+      return channel <= 0.04045 ? channel / 12.92 : pow((channel + 0.055) / 1.055, 2.4)
+    }
+    return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2] > 0.179
+  }
+}

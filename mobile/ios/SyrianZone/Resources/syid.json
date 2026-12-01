@@ -693,5 +693,24 @@
    "source_label_ar": "المساحة السورية: دليل الهوية البصرية السورية",
    "source_url": "https://syrian.zone/syid"
   }
+ ],
+ "media_base": "https://pub-1d51b625c56e4fd085c58a79672e1b15.r2.dev",
+ "fonts": [
+  {
+   "name_ar": "خفيف (Light)",
+   "file": "HayyakumAllah-Light"
+  },
+  {
+   "name_ar": "عادي (Regular)",
+   "file": "HayyakumAllah-Regular"
+  },
+  {
+   "name_ar": "متوسط (Medium)",
+   "file": "HayyakumAllah-Medium"
+  },
+  {
+   "name_ar": "عريض (Bold)",
+   "file": "HayyakumAllah-Bold"
+  }
  ]
 }

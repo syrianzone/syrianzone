@@ -1,7 +1,7 @@
 // Exports the data other website pages bundle, for the iOS app to ship:
 //   abroad-vocabulary.json  labels of the Syrians-abroad directory
 //   currency.json           the pound redenomination: rates, notes, timeline
-//   syid.json               the visual identity: palettes, emblem, flag
+//   syid.json               the visual identity: palettes, emblem, flag, free font files
 //   imsakiya.json           the Ramadan imsakiya rows per governorate
 //   quran.json              the Quran text (Hafs), ayah by ayah, with pages
 //   transit-palette.json    the route colours a city's map draws (`colorIndex`)
@@ -11,14 +11,16 @@
 //   justice.json            العدالة الانتقالية, as GET /v1/justice serves it (refreshed weekly)
 // Run through scripts/generate.sh (needs Bun).
 //
-// Sources: resources/data/{abroad-vocabulary,currency,syid,transit,governorates}.json,
-// resources/data/imsakiya/*.json and public/quran-data/mushaf-unified.json
-// (the text the web's reader draws, with its page numbers).
+// Sources: resources/data/{abroad-vocabulary,currency,syid,media,transit,governorates}.json,
+// resources/js/Pages/SyId/SyidClient.tsx, resources/data/imsakiya/*.json and
+// public/quran-data/mushaf-unified.json (the text the web's reader draws, with
+// its page numbers).
 
 import { readdir } from 'node:fs/promises';
 import vocabulary from '../../../resources/data/abroad-vocabulary.json';
 import currency from '../../../resources/data/currency.json';
 import syid from '../../../resources/data/syid.json';
+import media from '../../../resources/data/media.json';
 import transit from '../../../resources/data/transit.json';
 import governorates from '../../../resources/data/governorates.json';
 import priorities from '../../../resources/data/priorities.json';
@@ -41,7 +43,23 @@ const write = (name: string, value: unknown) =>
 const { $comment: _vocabularyComment, ...labels } = vocabulary as Record<string, unknown>;
 await write('abroad-vocabulary.json', labels);
 await write('currency.json', currency);
-await write('syid.json', syid);
+// The identity page keeps some of its content as constants in its component.
+// They are read from its source, so the app never carries a second copy.
+const syidPage = await Bun.file(new URL('../../../resources/js/Pages/SyId/SyidClient.tsx', import.meta.url)).text();
+const syidConstant = (name: string) => {
+  const literal = syidPage.match(new RegExp(`^const ${name}\\b[^=]*= ([\\s\\S]*?^[\\]}]);`, 'm'))?.[1];
+  if (!literal) throw new Error(`${name} is no longer a literal in SyidClient.tsx`);
+  return new Function(`return ${literal}`)();
+};
+// `media_base` is where the official archive lives (the web's MEDIA_BASE).
+await write('syid.json', {
+  ...syid,
+  media_base: media.public_base,
+  fonts: (syidConstant('HAYYAKUM_WEIGHTS') as { nameAr: string; file: string }[]).map((weight) => ({
+    name_ar: weight.nameAr,
+    file: weight.file,
+  })),
+});
 await write('transit-palette.json', transit.route_palette);
 // The atlas names governorates in several English spellings; the aliases and
 // the dataset name match them, as the web's Domain/geography does.

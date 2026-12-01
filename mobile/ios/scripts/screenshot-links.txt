@@ -42,3 +42,4 @@ board?show=66
 board?show=100
 board?edit=1
 board?edit=w_clock
+syid

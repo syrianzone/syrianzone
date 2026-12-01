@@ -131,6 +131,9 @@ extension Route.State {
       self = .justice(JusticeFeature.State())
     case "currency":
       self = .currency(CurrencyFeature.State())
+    case "syid" where parts.count == 1:
+      // `#fonts` opens the page on that part.
+      self = .syId(SyIdFeature.State(anchor: url.fragment))
     case "atlas", "population":
       self = .atlas(AtlasFeature.State())
     case "crossings":
@@ -218,6 +221,7 @@ extension Route.State {
     case .currency: "/currency"
     case .document(let state): "/\(state.page.rawValue)"
     case .board: "/board"
+    case .syId: "/syid"
     }
     return path.flatMap(Site.url)
   }

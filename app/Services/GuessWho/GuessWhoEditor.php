@@ -263,11 +263,17 @@ class GuessWhoEditor
 
     private function deleteImageIfUnused(?string $path): void
     {
-        if (! $path) {
+        $stored = GuessWhoCharacter::storedImage($path);
+        if ($stored === null) {
             return;
         }
 
-        if (GuessWhoCharacter::where('image_path', $path)->exists()) {
+        // Another row can name the same file in another form (its key, or a URL
+        // on any host of the media store), so each path is resolved before it is
+        // compared. The roster is small enough to read every path.
+        $inUse = GuessWhoCharacter::query()->distinct()->pluck('image_path')
+            ->contains(fn (?string $other): bool => GuessWhoCharacter::storedImage($other) === $stored);
+        if ($inUse) {
             return;
         }
 

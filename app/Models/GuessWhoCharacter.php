@@ -84,13 +84,17 @@ class GuessWhoCharacter extends Model
     }
 
     /**
-     * Best-effort delete of a stored character image from its owning disk.
-     * Supports relative keys, `/storage/...` paths, and R2 URLs under `guesswho/`.
+     * The disk and the key of a stored character image, or null when the path
+     * does not name a file of ours under `guesswho/`. A relative key, a
+     * `/storage/...` path and a URL on any host of the media store name one.
+     * Two paths name the same file when this result is equal.
+     *
+     * @return array{0: string, 1: string}|null
      */
-    public static function deleteStoredImage(?string $path): void
+    public static function storedImage(?string $path): ?array
     {
         if (! $path) {
-            return;
+            return null;
         }
 
         $diskName = self::mediaDisk();
@@ -100,7 +104,7 @@ class GuessWhoCharacter extends Model
             // Any host of the media store: a row keeps the URL it was written with.
             $host = parse_url($path, PHP_URL_HOST);
             if (! is_string($host) || ! in_array(strtolower($host), MediaStore::hosts(), true)) {
-                return;
+                return null;
             }
             $diskName = 'r2';
             $key = ltrim((string) parse_url($path, PHP_URL_PATH), '/');
@@ -108,12 +112,22 @@ class GuessWhoCharacter extends Model
             $diskName = 'public';
             $key = substr($path, strlen('/storage/'));
         } elseif (str_starts_with($path, '/')) {
-            return;
+            return null;
         }
 
-        if (! str_starts_with($key, 'guesswho/')) {
+        return str_starts_with($key, 'guesswho/') ? [$diskName, $key] : null;
+    }
+
+    /**
+     * Best-effort delete of a stored character image from its owning disk.
+     */
+    public static function deleteStoredImage(?string $path): void
+    {
+        $stored = self::storedImage($path);
+        if ($stored === null) {
             return;
         }
+        [$diskName, $key] = $stored;
 
         try {
             $disk = Storage::disk($diskName);

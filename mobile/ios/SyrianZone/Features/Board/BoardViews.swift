@@ -10,19 +10,26 @@ struct BoardWidgetView: View {
   let widget: BoardWidget
 
   var body: some View {
-    if let definition = BoardWidgets.definition(widget.d) {
-      BoardTile(title: definition.name, systemImage: definition.systemImage, alignment: .center) {
-        BoardTileNote(text: definition.description)
-      }
-    } else {
-      // A type this build does not know: it keeps its place in the document.
-      BoardTile(title: "ويدجت غير معروف", systemImage: "questionmark.circle", alignment: .center) {
-        VStack(spacing: 4) {
-          BoardTileNote(text: "هذا الويدجت غير متوفر في هذه النسخة")
-          Text(widget.d)
-            .font(.caption.monospaced())
-            .foregroundStyle(.tertiary)
-            .environment(\.layoutDirection, .leftToRight)
+    switch widget.d {
+    case "clock": BoardClockWidget(config: widget.c)
+    case "notes": BoardNotesWidget(store: store, widget: widget)
+    case "todo": BoardTodoWidget(store: store, widget: widget)
+    case "pomodoro": BoardPomodoroWidget(config: widget.c)
+    default:
+      if let definition = BoardWidgets.definition(widget.d) {
+        BoardTile(title: definition.name, systemImage: definition.systemImage, alignment: .center) {
+          BoardTileNote(text: definition.description)
+        }
+      } else {
+        // A type this build does not know: it keeps its place in the document.
+        BoardTile(title: "ويدجت غير معروف", systemImage: "questionmark.circle", alignment: .center) {
+          VStack(spacing: 4) {
+            BoardTileNote(text: "هذا الويدجت غير متوفر في هذه النسخة")
+            Text(widget.d)
+              .font(.caption.monospaced())
+              .foregroundStyle(.tertiary)
+              .environment(\.layoutDirection, .leftToRight)
+          }
         }
       }
     }

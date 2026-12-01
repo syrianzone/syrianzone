@@ -2,7 +2,7 @@
 # manifest.py: the port work queue. The files decide what is left, never memory.
 #
 # usage:
-#   manifest.py build            walk the PHP source, write manifest.tsv, tests-manifest.tsv, skipped.tsv
+#   manifest.py build            walk the PHP source, write manifest.tsv, tests-manifest.tsv, skipped.tsv, deps.tsv
 #   manifest.py status           per wave: units, targets, done, pending (reads manifest.tsv, checks the disk now)
 #   manifest.py pending <wave>   the pending units of one wave, with every file
 #
@@ -312,6 +312,11 @@ def build():
         edges[by_target[rel]].add(by_target[dep])
   first = {t: atoms[t][0] for t in nodes}
   rank = {t: layer(first[t])[2] for t in nodes}
+  # deps.tsv keeps every edge, also the ones the cycle breaker cuts: queue.py walks it for the closure of an entry point.
+  with open(HERE / "deps.tsv", "w", encoding="utf-8", newline="") as f:
+    out = csv.writer(f, delimiter="\t", lineterminator="\n")
+    out.writerow(["target", "needs"])
+    out.writerows((t, d) for t in sorted(nodes) for d in sorted(edges[t]))
   cuts = break_cycles(nodes, edges, rank, first)
 
   floors = {t: layer(first[t])[3] for t in nodes}

@@ -10,6 +10,7 @@ struct SearchFeature: Sendable {
 
   @Dependency(\.apiClient) private var apiClient
   @Dependency(\.continuousClock) private var clock
+  @Dependency(\.uuid) private var uuid
 
   private enum CancelID { case search }
 
@@ -20,6 +21,8 @@ struct SearchFeature: Sendable {
 
   @ObservableState
   struct State: Equatable {
+    /// On a wide window: the result chosen, shown beside the results.
+    var detail: RouteDetail.State?
     var path = StackState<Route.State>()
     var query = ""
     var results: SearchResults?
@@ -56,6 +59,9 @@ struct SearchFeature: Sendable {
 
   enum Action: BindableAction {
     case binding(BindingAction<State>)
+    case detail(RouteDetail.Action)
+    /// A result on a wide window, shown beside the results (`RouteLink`).
+    case resultTapped(Route.State)
     case path(StackActionOf<Route>)
     case loaded(SearchResults)
     case failed
@@ -87,10 +93,18 @@ struct SearchFeature: Sendable {
         state.$recents.recordSection(of: route)
         return .none
 
-      case .binding, .path:
+      case .resultTapped(let route):
+        // Replaces what the detail column showed, and what it pushed.
+        state.detail = RouteDetail.State(id: uuid(), route: route)
+        state.path = StackState()
+        state.$recents.recordSection(of: route)
+        return .none
+
+      case .binding, .detail, .path:
         return .none
       }
     }
+    .ifLet(\.detail, action: \.detail) { RouteDetail() }
     .forEach(\.path, action: \.path)
   }
 
@@ -119,9 +133,19 @@ struct SearchFeature: Sendable {
 
 struct SearchView: View {
   @Bindable var store: StoreOf<SearchFeature>
+  @Environment(\.usesSidebar) private var usesSidebar
 
   var body: some View {
-    NavigationStack(path: $store.scope(state: \.path, action: \.path)) {
+    // On a wide window results sit in a column beside what they open.
+    RouteStack(
+      path: $store.scope(state: \.path, action: \.path),
+      list: usesSidebar
+        ? RouteStack.List(
+          detail: store.scope(state: \.detail, action: \.detail),
+          rowTapped: { store.send(.resultTapped($0)) }
+        )
+        : nil
+    ) {
       List {
         if !store.matchingSections.isEmpty {
           Section("الأقسام") {
@@ -134,11 +158,10 @@ struct SearchView: View {
           SearchResultSections(results: results)
         }
       }
+      .readableWidth()
       .overlay { overlay }
       .searchable(text: $store.query, prompt: "ابحث في المساحة السورية")
       .navigationTitle("البحث")
-    } destination: { store in
-      RouteView(store: store)
     }
   }
 
@@ -176,7 +199,7 @@ private struct SearchResultSections: View {
     if !results.routes.isEmpty {
       Section("خطوط النقل") {
         ForEach(results.routes, id: \.id) { route in
-          NavigationLink(state: Route.State.transitCity(TransitCityFeature.State(cityID: route.cityId, nameAr: ""))) {
+          RouteLink(state: Route.State.transitCity(TransitCityFeature.State(cityID: route.cityId, nameAr: ""))) {
             Label(route.nameAr, systemImage: "bus.fill")
           }
         }
@@ -185,7 +208,7 @@ private struct SearchResultSections: View {
     if !results.govapps.isEmpty {
       Section("التطبيقات الحكومية") {
         ForEach(results.govapps, id: \.id) { app in
-          NavigationLink(state: Route.State.govApp(GovAppDetailFeature.State(id: app.id, name: app.nameAr))) {
+          RouteLink(state: Route.State.govApp(GovAppDetailFeature.State(id: app.id, name: app.nameAr))) {
             Label(app.nameAr, systemImage: "apps.iphone")
           }
         }

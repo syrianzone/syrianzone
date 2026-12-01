@@ -155,7 +155,7 @@ struct CVsView: View {
 
           Section {
             ForEach(store.officials) { official in
-              NavigationLink(state: Route.State.cv(CVDetailFeature.State(slug: official.slug, name: official.name))) {
+              RouteLink(state: Route.State.cv(CVDetailFeature.State(slug: official.slug, name: official.name))) {
                 OfficialRow(official: official, directory: directory)
               }
             }
@@ -216,8 +216,10 @@ private struct Scoreboard: View {
       .frame(maxWidth: .infinity)
       .padding(.vertical, 8)
       .background(selected ? Color.accentColor.opacity(0.12) : .clear, in: RoundedRectangle(cornerRadius: 10))
+      .contentShape(.rect(cornerRadius: 10))
     }
     .buttonStyle(.plain)
+    .hoverEffect(.highlight)
     .accessibilityAddTraits(selected ? .isSelected : [])
   }
 }

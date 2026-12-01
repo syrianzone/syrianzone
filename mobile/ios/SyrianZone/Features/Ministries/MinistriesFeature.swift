@@ -124,7 +124,7 @@ struct MinistriesView: View {
             Text("لا توجد نتائج").foregroundStyle(.secondary)
           }
           ForEach(store.filtered, id: \.slug) { ministry in
-            NavigationLink(
+            RouteLink(
               state: Route.State.ministry(MinistryDetailFeature.State(slug: ministry.slug, name: ministry.nameAr))
             ) {
               MinistryRow(ministry: ministry)

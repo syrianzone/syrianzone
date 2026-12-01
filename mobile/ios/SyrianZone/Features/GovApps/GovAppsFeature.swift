@@ -77,7 +77,7 @@ struct GovAppsView: View {
       store.send(.retryTapped)
     } content: {
       List(store.filtered, id: \.id) { app in
-        NavigationLink(state: Route.State.govApp(GovAppDetailFeature.State(id: app.id, name: app.name))) {
+        RouteLink(state: Route.State.govApp(GovAppDetailFeature.State(id: app.id, name: app.name))) {
           ItemRow(
             title: app.name,
             subtitle: app.publisherName,

@@ -110,7 +110,7 @@ struct HouseView: View {
         ForEach(store.sections, id: \.governorate) { section in
           Section("\(section.governorate) (\(section.members.count))") {
             ForEach(section.members, id: \.memberNumber) { member in
-              NavigationLink(state: Route.State.houseMember(HouseMemberFeature.State(member: member))) {
+              RouteLink(state: Route.State.houseMember(HouseMemberFeature.State(member: member))) {
                 HouseMemberRow(member: member)
               }
             }

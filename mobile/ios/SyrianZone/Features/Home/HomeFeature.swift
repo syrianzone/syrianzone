@@ -10,6 +10,7 @@ struct HomeFeature: Sendable {
   @Reducer
   enum Destination {
     case editFavorites(EditFavoritesFeature)
+    case settings(SettingsFeature)
   }
 
   // MARK: - State
@@ -47,7 +48,7 @@ struct HomeFeature: Sendable {
     case path(StackActionOf<Route>)
     case destination(PresentationAction<Destination.Action>)
     case editFavoritesTapped
-    case favoriteTapped(Route.State)
+    case settingsTapped
     case removeFavorite(String)
     case removeSavedItems(IndexSet)
   }
@@ -64,15 +65,12 @@ struct HomeFeature: Sendable {
       case .path, .destination:
         return .none
 
-      case .favoriteTapped(let route):
-        // A grid tile pushes directly: inside a List a NavigationLink would
-        // draw a disclosure chevron beside every tile.
-        state.path.append(route)
-        state.$recents.recordSection(of: route)
-        return .none
-
       case .editFavoritesTapped:
         state.destination = .editFavorites(EditFavoritesFeature.State())
+        return .none
+
+      case .settingsTapped:
+        state.destination = .settings(SettingsFeature.State())
         return .none
 
       case .removeFavorite(let id):
@@ -94,7 +92,7 @@ extension HomeFeature.Destination.State: Equatable {}
 
 struct HomeView: View {
   @Bindable var store: StoreOf<HomeFeature>
-  @Environment(\.openURL) private var openURL
+  @Environment(\.openSection) private var openSection
 
   private let columns = [GridItem(.adaptive(minimum: 84, maximum: 120), spacing: 12)]
 
@@ -118,6 +116,7 @@ struct HomeView: View {
           }
         }
       }
+      .readableWidth()
       .navigationTitle("المساحة السورية")
       .toolbar {
         ToolbarItem(placement: .primaryAction) {
@@ -125,9 +124,18 @@ struct HomeView: View {
             store.send(.editFavoritesTapped)
           }
         }
+        ToolbarItem(placement: .primaryAction) {
+          Button("الإعدادات", systemImage: "gearshape") {
+            store.send(.settingsTapped)
+          }
+          .keyboardShortcut(",", modifiers: .command)
+        }
       }
       .sheet(item: $store.scope(state: \.destination?.editFavorites, action: \.destination.editFavorites)) { store in
         EditFavoritesView(store: store)
+      }
+      .sheet(item: $store.scope(state: \.destination?.settings, action: \.destination.settings)) { store in
+        SettingsView(store: store)
       }
     } destination: { store in
       RouteView(store: store)
@@ -144,15 +152,12 @@ struct HomeView: View {
         LazyVGrid(columns: columns, spacing: 16) {
           ForEach(store.favorites) { section in
             Button {
-              if let route = section.route {
-                store.send(.favoriteTapped(route))
-              } else if let url = section.webURL {
-                openURL(url)
-              }
+              openSection(section.id)
             } label: {
               SectionTile(section: section)
             }
             .buttonStyle(.plain)
+            .hoverEffect(.highlight)
             .contextMenu {
               Button("إزالة من المفضلة", systemImage: "star.slash", role: .destructive) {
                 store.send(.removeFavorite(section.id))
@@ -309,6 +314,7 @@ struct EditFavoritesView: View {
       .toolbar {
         ToolbarItem(placement: .confirmationAction) {
           Button("تم") { store.send(.doneTapped) }
+            .keyboardShortcut(.defaultAction)
         }
       }
     }

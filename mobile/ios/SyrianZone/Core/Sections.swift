@@ -14,6 +14,9 @@ struct AppSection: Equatable, Identifiable, Sendable {
   let groupID: String
   /// The website page (or external site) for this section.
   let webURL: URL?
+  /// The website's icon for this section (`SectionIcons/<key>` in the asset
+  /// catalogue, copied by `scripts/generate.sh`).
+  var iconKey: String?
 
   /// The native screen, when the app has one; otherwise the section opens
   /// its website page in the in-app browser.
@@ -23,6 +26,13 @@ struct AppSection: Equatable, Identifiable, Sendable {
 
   var isNative: Bool {
     Self.nativeRoutes[id] != nil
+  }
+
+  /// The bundled website icon, when there is one.
+  var iconAsset: String? {
+    guard let iconKey else { return nil }
+    let name = "SectionIcons/\(iconKey)"
+    return UIImage(named: name) == nil ? nil : name
   }
 
   var systemImage: String {
@@ -52,8 +62,8 @@ struct AppSection: Equatable, Identifiable, Sendable {
     "mishwar": { .places(PlacesFeature.State()) }
   ]
 
-  /// The website's section icons are SVGs, which the app can't draw, so each
-  /// section gets an SF Symbol instead.
+  /// The fallback for sections the website has no icon for (or whose icon
+  /// isn't bundled yet).
   private static let symbols: [String: String] = [
     "roznama": "calendar",
     "muslim": "moon.stars.fill",
@@ -134,7 +144,8 @@ struct SectionCatalog: Equatable, Sendable {
           title: item.title,
           subtitle: item.subtitle,
           groupID: item.group ?? "",
-          webURL: Site.url(item.href)
+          webURL: Site.url(item.href),
+          iconKey: item.iconKey
         )
       }
     let byGroup = Dictionary(grouping: sections, by: \AppSection.groupID)

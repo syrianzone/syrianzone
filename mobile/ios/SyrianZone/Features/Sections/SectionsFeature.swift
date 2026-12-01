@@ -76,6 +76,7 @@ struct SectionsView: View {
           ContentUnavailableView.search(text: store.query)
         }
       }
+      .readableWidth()
       .searchable(text: $store.query, prompt: "ابحث عن قسم")
       .navigationTitle("الأقسام")
     } destination: { store in

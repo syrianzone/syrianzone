@@ -123,6 +123,30 @@ struct ItemRow: View {
   }
 }
 
+// MARK: - Wide windows
+
+extension View {
+  /// Keeps lines of text and rows at a comfortable reading width in a wide
+  /// window (iPad, an unfolded iPhone Duo) by centring the scrolling content;
+  /// a narrower window keeps the system's margins.
+  func readableWidth(_ maxWidth: CGFloat = 680) -> some View {
+    modifier(ReadableWidth(maxWidth: maxWidth))
+  }
+}
+
+private struct ReadableWidth: ViewModifier {
+  let maxWidth: CGFloat
+  @State private var width: CGFloat = 0
+
+  func body(content: Content) -> some View {
+    // Live: follows rotation, Stage Manager resizing and folding.
+    let excess = width - maxWidth
+    content
+      .contentMargins(.horizontal, excess > 40 ? excess / 2 : nil, for: .scrollContent)
+      .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
+  }
+}
+
 /// A filter capsule for a horizontal row of categories.
 struct CategoryChip: View {
   let title: String
@@ -139,6 +163,7 @@ struct CategoryChip: View {
         .foregroundStyle(selected ? Color.accentColor : .primary)
     }
     .buttonStyle(.plain)
+    .hoverEffect(.highlight)
     .accessibilityAddTraits(selected ? .isSelected : [])
   }
 }

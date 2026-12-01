@@ -102,7 +102,7 @@ struct WildlifeView: View {
         ForEach(store.sections) { section in
           Section(WildlifeLabels.group(section.group)) {
             ForEach(section.species, id: \.slug) { species in
-              NavigationLink(state: Route.State.species(SpeciesDetailFeature.State(slug: species.slug, name: species.nameAr))) {
+              RouteLink(state: Route.State.species(SpeciesDetailFeature.State(slug: species.slug, name: species.nameAr))) {
                 SpeciesRow(
                   nameAr: species.nameAr,
                   scientific: species.scientific,

@@ -6,6 +6,15 @@ enum LoadingState: Equatable {
   case idle
   case loading
   case failed
+
+  /// Forgets a request that can no longer answer: its effect was cancelled
+  /// (the screen moved to another stack), so the screen asks again when it
+  /// next appears instead of waiting forever.
+  mutating func abandonInFlight() {
+    if self == .loading {
+      self = .idle
+    }
+  }
 }
 
 extension String {

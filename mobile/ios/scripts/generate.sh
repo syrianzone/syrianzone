@@ -5,7 +5,9 @@
 #   2. SyrianZone/Resources/compass.json and roznama.json — data the web bundles
 #      (the compass quiz; the Roznama holidays, Ramadan dates and prayer
 #      methods), exported with Bun.
-#   3. SyrianZone.xcodeproj — from project.yml via XcodeGen.
+#   3. SyrianZone/Assets.xcassets/SectionIcons — the website's section icons
+#      (public/assets/icons/modules), so the app draws the same ones.
+#   4. SyrianZone.xcodeproj — from project.yml via XcodeGen.
 #
 # Run it after cloning, after the spec changes, after adding an operation to
 # openapi-generator-config.yaml, or after editing project.yml.
@@ -57,8 +59,11 @@ echo "→ Exporting the compass and Roznama data the web bundles"
 bun scripts/export-compass-data.ts >/dev/null
 bun scripts/export-roznama-data.ts >/dev/null
 
+echo "→ Copying the website's section icons"
+scripts/export-section-icons.sh
+
 if $check; then
-  generated=(SyrianZone/Generated SyrianZone/Resources/compass.json SyrianZone/Resources/roznama.json)
+  generated=(SyrianZone/Generated SyrianZone/Resources/compass.json SyrianZone/Resources/roznama.json SyrianZone/Assets.xcassets/SectionIcons)
   if ! git diff --quiet --exit-code -- "${generated[@]}" \
     || [ -n "$(git ls-files --others --exclude-standard -- "${generated[@]}")" ]; then
     echo "error: generated files are out of date with the OpenAPI spec or the bundled web data." >&2

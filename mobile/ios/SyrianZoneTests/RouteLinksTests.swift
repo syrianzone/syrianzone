@@ -45,6 +45,7 @@ struct RouteLinksTests {
     "atlas",
     "population",
     "fakenews",
+    "games",
     "games/fakenews",
     "games/2048",
     "games/solitare",

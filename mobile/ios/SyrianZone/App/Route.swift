@@ -53,6 +53,7 @@ enum Route {
   case priorities(PrioritiesFeature)
   case justice(JusticeFeature)
   case currency(CurrencyFeature)
+  case games(GamesFeature)
   case game2048(Game2048Feature)
   case solitaire(SolitaireFeature)
 }
@@ -88,6 +89,7 @@ extension Route.State {
     case .priorities: "priorities"
     case .justice: "justice"
     case .currency: "currency"
+    case .games: "games"
     default: nil
     }
   }
@@ -200,7 +202,7 @@ extension Route.State {
     case .crossing, .houseMember, .officialAccount:
       // Shown from data the list already had: nothing to load.
       break
-    case .game2048, .solitaire:
+    case .games, .game2048, .solitaire:
       // Played on the device: nothing is requested. Solitaire's clock starts
       // again when its screen appears.
       break

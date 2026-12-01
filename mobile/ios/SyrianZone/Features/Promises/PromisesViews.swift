@@ -7,7 +7,7 @@ struct PromiseRow: View {
 
   var body: some View {
     let counter = PromiseCounter(mode: promise.counter.mode.rawValue, value: promise.counter.value, state: promise.state)
-    let content = VStack(alignment: .leading, spacing: 6) {
+    let content = VStack(alignment: .leading, spacing: 4) {
       Text(promise.title).font(.body.weight(.medium)).lineLimit(2)
       Text(speakers).font(.subheadline).foregroundStyle(.secondary).lineLimit(1)
       HStack(alignment: .firstTextBaseline, spacing: 8) {
@@ -63,7 +63,7 @@ struct PromiseScoreboard: View {
     return Button {
       filter = filter.picking(scoreboard: state)
     } label: {
-      VStack(spacing: 2) {
+      VStack(spacing: 4) {
         Text("\(value)").font(.title3.bold().monospacedDigit()).foregroundStyle(color)
         Text(title).font(.caption2).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.8)
         if let note {

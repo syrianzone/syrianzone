@@ -49,10 +49,10 @@ private struct StateChart: View {
       .accessibilityLabel("حالة الوعود المعروضة")
       .accessibilityValue(PromiseCharts.describe(counts))
 
-      VStack(spacing: 6) {
+      VStack(spacing: 8) {
         ForEach(PromiseCharts.groups) { group in
-          HStack(spacing: 6) {
-            RoundedRectangle(cornerRadius: 3, style: .continuous).fill(group.color).frame(width: 12, height: 12)
+          HStack(spacing: 8) {
+            RoundedRectangle(cornerRadius: 4, style: .continuous).fill(group.color).frame(width: 12, height: 12)
             Text(group.groupLabel).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.8)
             Spacer(minLength: 4)
             Text("\(counts[group, default: 0])").bold()

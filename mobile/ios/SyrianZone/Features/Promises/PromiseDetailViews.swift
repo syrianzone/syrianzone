@@ -136,7 +136,7 @@ struct PromiseDeadline: View {
 
   /// A title over its value: the wordings are too long to sit side by side.
   private func fact(_ title: String, _ value: String) -> some View {
-    VStack(alignment: .leading, spacing: 2) {
+    VStack(alignment: .leading, spacing: 4) {
       Text(title).font(.caption).foregroundStyle(.secondary)
       Text(value)
     }
@@ -153,7 +153,7 @@ struct PromiseTargetView: View {
     let unit = target.unit.nonEmpty.map { " \($0)" } ?? ""
     let baseline = target.baseline.map { "نقطة البداية: \(PromiseText.number($0))\(unit)" }
     if let percent = target.percent, let current = target.current {
-      VStack(alignment: .leading, spacing: 6) {
+      VStack(alignment: .leading, spacing: 8) {
         HStack {
           Text("\(PromiseText.number(current)) من \(PromiseText.number(target.value))\(unit)")
           Spacer()
@@ -207,7 +207,7 @@ struct PromiseVotesView: View {
       Text(error).font(.caption).foregroundStyle(.red)
     }
     if votes.total > 0 {
-      VStack(spacing: 6) {
+      VStack(spacing: 8) {
         ProgressView(value: Double(votes.yes), total: Double(votes.total))
         HStack {
           Text("سيتحقق: \(votes.yes) (\(votes.yesPercent)%)")
@@ -248,7 +248,7 @@ struct PromiseTimeline: View {
 
   var body: some View {
     let unit = promise.target?.unit.nonEmpty.map { " \($0)" } ?? ""
-    VStack(alignment: .leading, spacing: 2) {
+    VStack(alignment: .leading, spacing: 4) {
       Text(PromiseText.date(promise.statementDate)).font(.caption).foregroundStyle(.secondary)
       Text("أُطلق الوعد").font(.body.weight(.semibold))
       Text(PromiseText.medium(promise.statementVenue)).font(.subheadline).foregroundStyle(.secondary)
@@ -256,12 +256,12 @@ struct PromiseTimeline: View {
     .accessibilityElement(children: .combine)
 
     ForEach(promise.updates, id: \.id) { update in
-      VStack(alignment: .leading, spacing: 6) {
+      VStack(alignment: .leading, spacing: 8) {
         Text("\(PromiseText.date(update.happenedOn)) · \(PromiseText.updateType(update._type))")
           .font(.caption)
           .foregroundStyle(.secondary)
         if update._type == "status_change", let status = update.statusTo {
-          HStack(spacing: 6) {
+          HStack(spacing: 8) {
             if let previous = update.statusFrom {
               PromiseStatePill(state: previous)
             }
@@ -290,9 +290,9 @@ struct PromiseSourceRow: View {
   let source: PromiseDetail.SourcesPayloadPayload
 
   var body: some View {
-    VStack(alignment: .leading, spacing: 6) {
+    VStack(alignment: .leading, spacing: 8) {
       Text(source.outlet.nonEmpty ?? URL(string: source.url)?.host() ?? source.url).font(.body.weight(.medium))
-      FlowLayout(spacing: 6) {
+      FlowLayout(spacing: 8) {
         Pill(text: PromiseText.medium(source._type), color: .gray)
         if source.isPrimary {
           Pill(text: "المصدر الأساسي")
@@ -325,7 +325,7 @@ private struct PromiseLinks: View {
         // Only web links open: a link on a promise can come from a visitor.
         if let url = Site.url(link.url), ["http", "https"].contains(url.scheme?.lowercased() ?? "") {
           Link(destination: url) {
-            Label(link.title, systemImage: link.symbol)
+            Label(link.title, systemImage: link.symbol).frame(minHeight: 44)
           }
         }
       }

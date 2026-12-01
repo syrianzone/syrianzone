@@ -50,3 +50,17 @@ extension PromisesClient: DependencyKey {
     #endif
   }()
 }
+
+extension PromiseSummary: PromiseRecord {
+  var sectorOption: PromiseOption? {
+    sector.map { PromiseOption(id: $0.id, label: $0.label) }
+  }
+
+  var institutionOption: PromiseOption? {
+    institution.map { PromiseOption(id: $0.id, label: $0.name) }
+  }
+
+  var speakerOptions: [PromiseOption] {
+    [PromiseOption(id: speaker.id, label: speaker.name)] + coSpeakers.map { PromiseOption(id: $0.id, label: $0.name) }
+  }
+}

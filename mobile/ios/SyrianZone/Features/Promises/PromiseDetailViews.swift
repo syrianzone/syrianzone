@@ -1,6 +1,11 @@
 import SwiftUI
 
 // The sections of one promise's page, in the order the website shows them.
+//
+// NOTE: a localized `Text` isolates each interpolated value from the text
+// around it. A line that opens with a mark or a date (`#tag`, `«quote»`)
+// then has no Arabic of its own to take its direction from, and is laid out
+// left to right with the mark on the wrong side. Such lines are `verbatim`.
 
 /// The state, the title and the tags.
 struct PromiseHeader: View {
@@ -13,7 +18,7 @@ struct PromiseHeader: View {
       if !promise.tags.isEmpty {
         FlowLayout(spacing: 8) {
           ForEach(promise.tags, id: \.self) { tag in
-            Text("#\(tag)").font(.caption).foregroundStyle(.secondary)
+            Text(verbatim: "#\(tag)").font(.caption).foregroundStyle(.secondary)
           }
         }
       }
@@ -88,7 +93,7 @@ struct PromiseQuote: View {
   let promise: PromiseDetail
 
   var body: some View {
-    Text("«\(promise.quote)»")
+    Text(verbatim: "«\(promise.quote)»")
     Text(origin).font(.footnote).foregroundStyle(.secondary)
     if let summary = promise.summary.nonEmpty {
       Text(summary).foregroundStyle(.secondary)
@@ -257,7 +262,7 @@ struct PromiseTimeline: View {
 
     ForEach(promise.updates, id: \.id) { update in
       VStack(alignment: .leading, spacing: 8) {
-        Text("\(PromiseText.date(update.happenedOn)) · \(PromiseText.updateType(update._type))")
+        Text(verbatim: "\(PromiseText.date(update.happenedOn)) · \(PromiseText.updateType(update._type))")
           .font(.caption)
           .foregroundStyle(.secondary)
         if update._type == "status_change", let status = update.statusTo {

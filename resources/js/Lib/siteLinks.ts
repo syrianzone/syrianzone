@@ -137,7 +137,7 @@ export const SITE_ICON_MAP: Record<string, React.ComponentType<{ className?: str
     house: projectIcon('house'),
     justice: projectIcon('justice'),
     syid: projectIcon('syid'),
-    atlas: projectIcon('population'),
+    atlas: projectIcon('atlas'),
     codex: projectIcon('codex'),
     news: projectIcon('news'),
     globe: Globe,

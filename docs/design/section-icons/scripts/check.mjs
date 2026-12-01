@@ -27,7 +27,8 @@ for (const ic of ICONS) {
   const ink = uni([...ds.map((d) => ol(d)), ...solids]);
   const n = ic.node ? mark(ic.nodeKind ?? GROUPS[ic.group].node, ...ic.node) : uni(ic.accent.map(P));
   const b = ink.unite(n, { insert: false }).bounds;
-  const hit = solids.length ? 0 : Math.abs(PaperOffset.offset(n.clone({ insert: false }), 0.9, { insert: false }).intersect(ink, { insert: false }).area);
+  // artwork whose accent replaces the mark (syid's stars) has no clear-space rule
+  const hit = !ic.node ? 0 : Math.abs(PaperOffset.offset(n.clone({ insert: false }), 0.9, { insert: false }).intersect(ink, { insert: false }).area);
   const out = b.left < 2.49 || b.top < 2.49 || b.right > 29.51 || b.bottom > 29.51;
   console.log(ic.id.padEnd(14), `${b.width.toFixed(1)}×${b.height.toFixed(1)}`.padEnd(11), `ink ${Math.abs(ink.area).toFixed(0)}`.padEnd(9),
     hit > 0.05 ? `tight mark ${hit.toFixed(2)}` : '', out ? 'OUT' : '');

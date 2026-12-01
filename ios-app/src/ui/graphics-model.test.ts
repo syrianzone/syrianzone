@@ -1,5 +1,6 @@
 import { expect, test } from 'bun:test';
 import icons from '../../../resources/data/project-icons.json';
+import tokens from '../../../resources/og/tokens.json';
 import { projectIconXml } from './graphics-model';
 
 test('resolves every shared project drawing in both native themes without browser CSS', () => {
@@ -12,9 +13,11 @@ test('resolves every shared project drawing in both native themes without browse
   }
 });
 test('preserves theme-specific drawing colors, opacity and aliases', () => {
-  expect(projectIconXml('answers', 'light', '#123456')).toContain('fill="#3B82F6" fill-opacity="0.15"');
-  expect(projectIconXml('answers', 'dark', '#123456')).toContain('fill="#60A5FA" fill-opacity="0.25"');
-  expect(projectIconXml('answers', 'dark', '#123456')).toContain('fill="#123456"');
-  expect(projectIconXml('atlas', 'light', '#123456')).toBe(projectIconXml('population', 'light', '#123456'));
+  expect(projectIconXml('answers', 'light', '#123456')).toContain('fill="#8E5D9D" fill-opacity="0.15"');
+  expect(projectIconXml('answers', 'dark', '#123456')).toContain('fill="#CE9BDF" fill-opacity="0.15"');
+  expect(projectIconXml('answers', 'light', '#123456')).toContain(`fill="${tokens.light.node}"`);
+  expect(projectIconXml('answers', 'dark', '#123456')).toContain(`fill="${tokens.dark.node}"`);
+  expect(projectIconXml('games', 'dark', '#123456')).not.toContain('fill="#123456"');
+  expect(projectIconXml('places', 'light', '#123456')).toBe(projectIconXml('mishwar', 'light', '#123456'));
   expect(() => projectIconXml('not-a-project', 'light', '#123456')).toThrow();
 });

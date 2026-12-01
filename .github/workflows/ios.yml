@@ -10,7 +10,13 @@ on:
       - 'mobile/ios/**'
       - 'docs/reference/openapi.json'
       - '.github/workflows/ios.yml'
+  # a branch without a PR: gh workflow run ios.yml --ref <branch> -f links='crossings promises/9'
   workflow_dispatch:
+    inputs:
+      links:
+        description: App links to open, space separated. Empty opens every link in screenshot-links.txt. "none" skips the screenshots.
+        required: false
+        default: ''
 
 permissions:
   contents: read
@@ -37,13 +43,24 @@ jobs:
 
   build:
     runs-on: xcode-27
-    timeout-minutes: 90
+    timeout-minutes: 45
     defaults:
       run:
         shell: bash
         working-directory: mobile/ios
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      # a new simulator takes minutes to boot for the first time, so both
+      # start now and boot while the app builds
+      - name: start the simulators
+        env:
+          LINKS: ${{ inputs.links }}
+        run: |
+          xcrun simctl boot "$(scripts/simulator.sh 'iPhone 18 Pro')"
+          if [ "$LINKS" != none ]; then
+            xcrun simctl boot "$(scripts/simulator.sh 'iPhone Duo')"
+          fi
 
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
 
@@ -64,10 +81,9 @@ jobs:
       # one xcodebuild: it builds the app the next step opens, and runs the tests
       - name: build and run the unit tests
         run: |
-          udid=$(scripts/simulator.sh 'iPhone 18 Pro')
-          trap 'xcrun simctl delete "$udid"' EXIT
           xcodebuild -quiet -project SyrianZone.xcodeproj -scheme SyrianZone \
-            -destination "id=$udid" -derivedDataPath build -resultBundlePath build/tests.xcresult \
+            -destination "id=$(scripts/simulator.sh 'iPhone 18 Pro')" \
+            -derivedDataPath build -resultBundlePath build/tests.xcresult \
             -skipMacroValidation -skipPackagePluginValidation \
             CODE_SIGNING_ALLOWED=NO test 2>&1 | tee build.log
           xcrun xcresulttool get test-results summary --path build/tests.xcresult --compact \
@@ -79,6 +95,11 @@ jobs:
           fi
 
       - name: open every screen on both phones
+        if: ${{ inputs.links != 'none' }}
+        # a simulator that never boots must not hold the runner
+        timeout-minutes: 20
+        env:
+          LINKS: ${{ inputs.links }}
         run: >-
           scripts/screenshots.sh build/Build/Products/Debug-iphonesimulator/SyrianZone.app
           screenshots 'iPhone 18 Pro' 'iPhone Duo'

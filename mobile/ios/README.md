@@ -59,12 +59,23 @@ Logic with rules of its own (a link table, a rules engine, a parser) gets a test
 - **lint** (Linux): SwiftFormat and SwiftLint, the versions pinned in the workflow.
 - **build** (macOS, Xcode 27): `scripts/generate.sh --check`, a Debug simulator build that fails on a warning in the app's own sources, the unit tests, then `scripts/screenshots.sh`.
 
-`scripts/screenshots.sh` opens every link in `scripts/screenshot-links.txt` on a new iPhone 18 Pro and a new iPhone Duo simulator and saves a PNG per screen. It fails when the app dies on a link, so it is also a smoke test. The PNGs are the run's `ios-screenshots` artifact. A new screen adds its link to `scripts/screenshot-links.txt`.
+`scripts/screenshots.sh` opens every link in `scripts/screenshot-links.txt` on an iPhone 18 Pro and an iPhone Duo simulator and saves a PNG per screen. It fails when the app dies on a link, so it is also a smoke test. The PNGs are the run's `ios-screenshots` artifact. A new screen adds its link to `scripts/screenshot-links.txt`.
 
-To run it on a Mac after a simulator build:
+The simulators are named `ci iPhone 18 Pro` and `ci iPhone Duo`. `scripts/simulator.sh` creates each one the first time and reuses it after that, because a first boot takes minutes.
+
+To run the job on a branch that has no PR, and open only some screens:
+
+```bash
+gh workflow run ios.yml --ref my-branch -f links='crossings promises/9'
+```
+
+An empty `links` opens every screen. `links=none` skips the screenshots.
+
+To run the screenshots on a Mac after a simulator build:
 
 ```bash
 scripts/screenshots.sh path/to/SyrianZone.app screenshots 'iPhone 18 Pro' 'iPhone Duo'
+LINKS='crossings promises/9' scripts/screenshots.sh path/to/SyrianZone.app screenshots 'iPhone 18 Pro'
 ```
 
 ## Layout

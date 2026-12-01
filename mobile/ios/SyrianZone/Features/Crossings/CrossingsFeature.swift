@@ -21,7 +21,7 @@ struct CrossingsFeature: Sendable {
     /// The slug of the pin whose card the map shows.
     var selection: String?
     /// `/crossings?c=17`, the website's link to a crossing on its map: the
-    /// number, kept until the list arrives.
+    /// number, kept until the server's list has arrived.
     var linkedNumber: Int?
 
     init(linkedNumber: Int? = nil) {
@@ -45,6 +45,7 @@ struct CrossingsFeature: Sendable {
     case retryTapped
     case loaded(CrossingsIndex)
     case failed
+    case refreshFinished
   }
 
   // MARK: - Logic
@@ -71,17 +72,21 @@ struct CrossingsFeature: Sendable {
       case .loaded(let index):
         state.loading = .idle
         state.crossings = index.data
-        state.source = CrossingsSource(source: index.meta.source, sourceUrl: index.meta.sourceUrl, asOf: index.meta.asOf)
+        state.source = index.source
         // NOTE: the API does not carry the website's `n`. Its rows are seeded
         // with `sort_order` equal to it, so that is what the link is read as.
+        // The saved copy answers first and may not have the row yet.
         if let number = state.linkedNumber {
           state.selection = index.data.first { $0.sortOrder == number }?.slug
-          state.linkedNumber = nil
         }
         return .none
 
       case .failed:
         state.loading = .failed
+        return .none
+
+      case .refreshFinished:
+        state.linkedNumber = nil
         return .none
       }
     }
@@ -95,6 +100,8 @@ struct CrossingsFeature: Sendable {
       .loaded($0)
     } failed: {
       .failed
+    } finished: {
+      .refreshFinished
     }
   }
 }
@@ -111,15 +118,12 @@ struct CrossingsView: View {
       // A state changes on the minute: one timeline redraws rows, counts and pins.
       TimelineView(.everyMinute) { context in
         let minute = SyriaCalendar.minute(context.date)
-        if store.showsMap {
+        if store.filtered.isEmpty {
+          ContentUnavailableView.search(text: store.query)
+        } else if store.showsMap {
           CrossingsMap(crossings: store.filtered, source: store.source, minute: minute, selection: $store.selection)
         } else {
           list(minute: minute)
-        }
-      }
-      .overlay {
-        if store.filtered.isEmpty {
-          ContentUnavailableView.search(text: store.query)
         }
       }
       .searchable(text: $store.query, prompt: "ابحث باسم المنفذ أو الدولة")
@@ -195,18 +199,28 @@ private struct CrossingsHeader: View {
 private struct CrossingRow: View {
   let crossing: Crossing
   let status: CrossingStatus
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
   var body: some View {
+    // At the accessibility sizes a pill beside the name takes half the row
+    // and cuts the name, so it goes under the text.
+    let stacked = dynamicTypeSize.isAccessibilitySize
+    let pill = Pill(text: status.label, color: status.color)
     HStack(spacing: 12) {
       VStack(alignment: .leading, spacing: 4) {
-        Text(crossing.nameAr).font(.body.weight(.medium)).lineLimit(2)
+        Text(crossing.nameAr).font(.body.weight(.medium)).lineLimit(stacked ? nil : 2)
         Text([crossing.country ?? crossing.typeLabel, crossing.hoursSummary].compactMap(\.self).joined(separator: " · "))
           .font(.subheadline)
           .foregroundStyle(.secondary)
+        if stacked {
+          pill
+        }
       }
       Spacer(minLength: 0)
-      // The name wraps before the state does.
-      Pill(text: status.label, color: status.color).fixedSize()
+      if !stacked {
+        // The name wraps before the state does.
+        pill.fixedSize()
+      }
     }
     .padding(.vertical, 2)
     .accessibilityElement(children: .combine)

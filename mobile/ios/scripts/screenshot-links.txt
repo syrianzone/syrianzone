@@ -45,3 +45,4 @@ board?edit=w_clock
 syid
 syid/logo
 syid/flag
+syid#icons

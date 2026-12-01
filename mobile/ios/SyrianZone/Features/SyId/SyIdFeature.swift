@@ -98,6 +98,7 @@ private struct IdentityPage: View {
     TypefacesSection(fonts: data.fonts)
     FlagSummarySection(flag: data.flag)
     MaterialsSection(data: data)
+    SyIdStampsSection()
     ProvinceMapSection(mediaBase: data.mediaBase)
     SyIdQuestions(title: "الأسئلة الشائعة حول الهوية البصرية السورية", questions: data.faq)
   }

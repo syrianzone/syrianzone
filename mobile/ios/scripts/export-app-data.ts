@@ -2,6 +2,7 @@
 //   abroad-vocabulary.json  labels of the Syrians-abroad directory
 //   currency.json           the pound redenomination: rates, notes, timeline
 //   syid.json               the visual identity: palettes, emblem, flag, free font files
+//   syid-stamps.json        its governorate stamps as paths, and their colour themes
 //   imsakiya.json           the Ramadan imsakiya rows per governorate
 //   quran.json              the Quran text (Hafs), ayah by ayah, with pages
 //   transit-palette.json    the route colours a city's map draws (`colorIndex`)
@@ -12,7 +13,8 @@
 // Run through scripts/generate.sh (needs Bun).
 //
 // Sources: resources/data/{abroad-vocabulary,currency,syid,media,transit,governorates}.json,
-// resources/js/Pages/SyId/SyidClient.tsx, resources/data/imsakiya/*.json and
+// resources/js/Pages/SyId/SyidClient.tsx, public/syid-assets/icons/governorates/
+// with-frame/*.svg, resources/data/imsakiya/*.json and
 // public/quran-data/mushaf-unified.json (the text the web's reader draws, with
 // its page numbers).
 
@@ -34,6 +36,7 @@ import {
   getRankTier,
 } from '../../../resources/js/Domain/fakenewstest/claims';
 import { SURAH_AYAH_COUNTS, SURAH_NAMES_AR } from '../../../resources/js/Domain/quran/quran';
+import { stamps } from './syid-stamps';
 
 const resources = new URL('../SyrianZone/Resources/', import.meta.url);
 const write = (name: string, value: unknown) =>
@@ -60,6 +63,25 @@ await write('syid.json', {
     file: weight.file,
   })),
 });
+// The governorate stamps in the page's order (the governorates table's),
+// drawn from the same files the page shows.
+{
+  const artwork = syidConstant('GOVERNORATE_ARTWORK') as Record<string, { landmark: string; file: string }>;
+  const listed = governorates.filter((g) => artwork[g.id]);
+  const files = new URL('../../../public/syid-assets/icons/governorates/with-frame/', import.meta.url);
+  const drawn = stamps(listed.map((g) => new URL(artwork[g.id].file, files)));
+  await write('syid-stamps.json', {
+    themes: syidConstant('POSTER_THEMES'),
+    ...drawn,
+    stamps: listed.map((g, index) => ({
+      id: g.id,
+      name_ar: g.name_ar,
+      landmark_ar: artwork[g.id].landmark,
+      file: artwork[g.id].file,
+      layers: drawn.stamps[index].layers,
+    })),
+  });
+}
 await write('transit-palette.json', transit.route_palette);
 // The atlas names governorates in several English spellings; the aliases and
 // the dataset name match them, as the web's Domain/geography does.

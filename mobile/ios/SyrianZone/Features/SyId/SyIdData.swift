@@ -173,6 +173,56 @@ struct SyIdData: Decodable, Sendable {
   static let shared: SyIdData = Bundled.load("syid")
 }
 
+// MARK: - Governorate stamps
+
+/// The governorate stamps as shapes the app draws itself, so it can recolour
+/// them as the web's poster themes do (`Resources/syid-stamps.json`, made by
+/// scripts/syid-stamps.ts from the page's SVG files).
+struct SyIdStamps: Decodable, Sendable {
+  /// The two colours a stamp is printed in.
+  struct Theme: Decodable, Identifiable, Sendable {
+    let id: String
+    let name: String
+    let primary: String
+    let bg: String
+  }
+
+  enum Paint: String, Decodable, Sendable {
+    /// The theme's `primary`.
+    case ink
+    /// The theme's `bg`.
+    case paper
+  }
+
+  /// One or more outlines painted alike. `d` and `clip` are SwiftUI `Path`
+  /// descriptions (`x y m x y l … c h`) in the stamps' common box.
+  struct Layer: Decodable, Sendable {
+    let fill: Paint?
+    /// Outlined in ink, 1.6 units wide with round ends.
+    let stroke: Bool?
+    let clip: String?
+    let d: String
+  }
+
+  struct Stamp: Decodable, Identifiable, Sendable {
+    let id: String
+    let nameAr: String
+    let landmarkAr: String
+    /// The SVG's name under `/syid-assets/icons/governorates/with-frame/`.
+    let file: String
+    let layers: [Layer]
+  }
+
+  let themes: [Theme]
+  let width: Double
+  let height: Double
+  /// What every stamp has, drawn under its own layers: the perforated frame.
+  let frame: [Layer]
+  let stamps: [Stamp]
+
+  static let shared: SyIdStamps = Bundled.load("syid-stamps")
+}
+
 // MARK: - Labels on a swatch
 
 enum SyIdColor {

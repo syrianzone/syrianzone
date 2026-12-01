@@ -164,6 +164,45 @@ extension Route.State {
     }
   }
 
+  /// The section a detail screen belongs to, so a link to it can open inside
+  /// that section's list on iPad; nil for section roots and shared screens.
+  var parentSectionID: String? {
+    switch self {
+    case .promise: "promises"
+    case .crossing: "crossings"
+    case .govApp: "govapps"
+    case .species: "wild"
+    case .ministry: "ministries"
+    case .governorate: "governorates"
+    case .houseMember: "house"
+    case .transitCity: "transit"
+    case .tierLeaderboard: "tierlist"
+    case .cv: "govtcvs"
+    case .officialAccount: "syofficial"
+    case .place: "mishwar"
+    default: nil
+    }
+  }
+
+  /// Whether this screen is a list whose rows open details. On a wide screen
+  /// it sits in a list column beside its details, instead of being replaced
+  /// by them.
+  var showsDetailsBeside: Bool {
+    switch self {
+    case .promises, .crossings, .govApps, .wildlife, .ministries, .governorates,
+         .house, .transit, .cvs, .syOfficial, .places:
+      true
+    default:
+      false
+    }
+  }
+
+  /// Which item a detail screen shows (`promise:9`), the same before and
+  /// after it loads: how a list marks the row whose screen is beside it.
+  var identity: String? {
+    savedItem?.id
+  }
+
   /// What saving this screen stores; nil for list screens.
   var savedItem: SavedItem? {
     switch self {
@@ -237,6 +276,7 @@ struct RouteView: View {
 
   var body: some View {
     screen
+      .readableWidth()
       .toolbar {
         ToolbarItemGroup(placement: .primaryAction) {
           RouteActions(store: store)

@@ -108,7 +108,7 @@ struct GovernoratesView: View {
         }
         Section {
           ForEach(store.filtered, id: \.id) { governorate in
-            NavigationLink(
+            RouteLink(
               state: Route.State.governorate(
                 GovernorateDetailFeature.State(id: governorate.id, name: governorate.nameAr)
               )

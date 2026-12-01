@@ -79,7 +79,7 @@ struct CrossingsView: View {
       store.send(.retryTapped)
     } content: {
       List(store.filtered, id: \.slug) { crossing in
-        NavigationLink(state: Route.State.crossing(CrossingDetailFeature.State(crossing: crossing))) {
+        RouteLink(state: Route.State.crossing(CrossingDetailFeature.State(crossing: crossing))) {
           VStack(alignment: .leading, spacing: 4) {
             Text(crossing.nameAr).font(.body.weight(.medium))
             Text([crossing.typeLabel, crossing.country, crossing.governorate].compactMap(\.self).joined(separator: " · "))

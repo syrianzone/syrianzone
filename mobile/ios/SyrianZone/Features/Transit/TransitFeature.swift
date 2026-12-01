@@ -85,7 +85,7 @@ struct TransitView: View {
     } content: {
       let cityNames = store.cityNames
       List(store.filtered, id: \.id) { city in
-        NavigationLink(
+        RouteLink(
           state: Route.State.transitCity(
             TransitCityFeature.State(cityID: city.id, nameAr: city.nameAr, cityNames: cityNames)
           )

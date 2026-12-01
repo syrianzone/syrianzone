@@ -118,7 +118,7 @@ struct SyOfficialView: View {
         ForEach(store.sections, id: \.category.id) { section in
           Section("\(section.category.labelAr) (\(section.entities.count))") {
             ForEach(section.entities, id: \.id) { entity in
-              NavigationLink(state: Route.State.officialAccount(
+              RouteLink(state: Route.State.officialAccount(
                 OfficialAccountFeature.State(account: entity, categoryLabel: section.category.labelAr)
               )) {
                 ItemRow(

@@ -187,20 +187,26 @@ private struct CompassQuizView: View {
 
         HStack {
           Button("السابق", systemImage: "chevron.right") { store.send(.previousTapped) }
+            .keyboardShortcut(.rightArrow, modifiers: [])
             .disabled(store.index == 0)
           Spacer()
           Button(store.index == items.count - 1 ? "النتيجة" : "تخطَّ", systemImage: "chevron.left") {
             store.send(.nextTapped)
           }
+          .keyboardShortcut(.leftArrow, modifiers: [])
           .labelStyle(.titleAndIcon)
         }
         .font(.subheadline)
       }
       .padding()
+      // A question and its answers read as one block, not across a wide window.
+      .frame(maxWidth: 600)
+      .frame(maxWidth: .infinity)
     }
     .toolbar {
       ToolbarItem(placement: .cancellationAction) {
         Button("إيقاف", systemImage: "xmark") { store.send(.backToIntroTapped) }
+          .keyboardShortcut(.cancelAction)
       }
     }
   }

@@ -220,7 +220,7 @@ struct PlacesView: View {
 
         Section {
           ForEach(store.places, id: \.id) { place in
-            NavigationLink(state: Route.State.place(PlaceDetailFeature.State(id: place.id, name: place.name))) {
+            RouteLink(state: Route.State.place(PlaceDetailFeature.State(id: place.id, name: place.name))) {
               PlaceRow(place: place)
             }
           }

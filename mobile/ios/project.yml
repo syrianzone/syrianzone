@@ -39,6 +39,10 @@ targets:
       # without regenerating the project.
       - path: SyrianZone
         type: syncedFolder
+      # The app icon, a layered Icon Composer document (see README).
+      - path: Icon/AppIcon.icon
+        type: file
+        buildPhase: resources
     dependencies:
       - package: ComposableArchitecture
       - package: OpenAPIRuntime
@@ -59,7 +63,7 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: zone.syrian.ios
         GENERATE_INFOPLIST_FILE: YES
-        INFOPLIST_KEY_CFBundleDisplayName: "المساحة السورية"
+        INFOPLIST_KEY_CFBundleDisplayName: "سوريا"
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
         INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait

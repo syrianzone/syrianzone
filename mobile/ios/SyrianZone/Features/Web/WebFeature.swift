@@ -27,6 +27,8 @@ struct WebFeature: Sendable {
     let url: URL
     let title: String?
     var style: Style
+    /// Safari's view controller takes its tint from UIKit, not SwiftUI.
+    @Shared(.appAccent) var accent
 
     init(url: URL, title: String? = nil, style: Style = .safariController) {
       self.url = url
@@ -59,16 +61,20 @@ struct WebSheet: View {
   var body: some View {
     switch store.style {
     case .safariController:
-      SafariView(url: store.url)
+      SafariView(url: store.url, tint: store.accent.color)
         .ignoresSafeArea()
+        // A website needs the room: a page-sized sheet on iPad, not a form.
+        .presentationSizing(.page)
     case .webView:
       NavigationStack {
-        page
+        WebPageContent(url: store.url)
+          .presentationSizing(.page)
           .navigationTitle(store.title ?? "")
           .toolbarTitleDisplayMode(.inline)
           .toolbar {
             ToolbarItem(placement: .cancellationAction) {
               Button("إغلاق", systemImage: "xmark") { store.send(.dismissTapped) }
+                .keyboardShortcut(.cancelAction)
             }
             ToolbarItem(placement: .primaryAction) {
               ShareLink(item: store.url) {
@@ -79,28 +85,36 @@ struct WebSheet: View {
       }
     }
   }
+}
+
+/// A website page in the app's own web view. The sheet shows it with a close
+/// button; on a wide screen a web-only section shows it in its sidebar tab.
+struct WebPageContent: View {
+  let url: URL
 
   /// SwiftUI's `WebView` ships with the iOS 26 SDK (Xcode 26, Swift 6.2);
   /// older toolchains and systems use the UIKit web view.
-  @ViewBuilder
-  private var page: some View {
+  var body: some View {
     #if compiler(>=6.2)
     if #available(iOS 26.0, *) {
-      WebKit.WebView(url: store.url)
+      WebKit.WebView(url: url)
     } else {
-      LegacyWebView(url: store.url)
+      LegacyWebView(url: url)
     }
     #else
-    LegacyWebView(url: store.url)
+    LegacyWebView(url: url)
     #endif
   }
 }
 
 private struct SafariView: UIViewControllerRepresentable {
   let url: URL
+  let tint: Color
 
   func makeUIViewController(context: Context) -> SFSafariViewController {
-    SFSafariViewController(url: url)
+    let controller = SFSafariViewController(url: url)
+    controller.preferredControlTintColor = UIColor(tint)
+    return controller
   }
 
   func updateUIViewController(_ controller: SFSafariViewController, context: Context) {}

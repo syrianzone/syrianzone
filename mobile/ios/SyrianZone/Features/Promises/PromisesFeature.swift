@@ -131,7 +131,7 @@ private struct PromiseRow: View {
     .padding(.vertical, 4)
 
     if let number = promise.number {
-      NavigationLink(state: Route.State.promise(PromiseDetailFeature.State(number: number, title: promise.title))) {
+      RouteLink(state: Route.State.promise(PromiseDetailFeature.State(number: number, title: promise.title))) {
         content
       }
     } else {

@@ -1,15 +1,23 @@
 import ComposableArchitecture
 import SwiftUI
 
-/// Opens a section: pushes its native screen, or opens its website page in
-/// the web sheet (through the app's `openURL`) when the app has none yet.
+/// Opens a section: on a wide window its sidebar tab; on a narrow one, pushes
+/// its native screen, or opens its website page in the web sheet (through the
+/// app's `openURL`) when the app has none yet.
 struct SectionLink<Label: View>: View {
   let section: AppSection
   @ViewBuilder let label: () -> Label
   @Environment(\.openURL) private var openURL
+  @Environment(\.openSection) private var openSection
+  @Environment(\.usesSidebar) private var usesSidebar
 
   var body: some View {
-    if let route = section.route {
+    if usesSidebar {
+      Button { openSection(section.id) } label: {
+        label().frame(maxWidth: .infinity, alignment: .leading).contentShape(.rect)
+      }
+      .buttonStyle(.plain)
+    } else if let route = section.route {
       NavigationLink(state: route, label: label)
     } else if let url = section.webURL {
       Button { openURL(url) } label: {
@@ -26,12 +34,25 @@ struct SectionLink<Label: View>: View {
   }
 }
 
-/// The coloured rounded-square icon every section uses.
+/// A section's icon: the website's own (with its light and dark colours), or
+/// a coloured rounded square with an SF Symbol when the website has none.
 struct SectionIcon: View {
   let section: AppSection
   var size: CGFloat = 36
 
   var body: some View {
+    if let asset = section.iconAsset {
+      Image(asset)
+        .resizable()
+        .scaledToFit()
+        .frame(width: size, height: size)
+        .accessibilityHidden(true)
+    } else {
+      symbol
+    }
+  }
+
+  private var symbol: some View {
     Image(systemName: section.systemImage)
       .font(.system(size: size * 0.45, weight: .semibold))
       .foregroundStyle(.white)

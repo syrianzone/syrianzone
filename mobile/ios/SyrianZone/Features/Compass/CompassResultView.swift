@@ -268,6 +268,9 @@ private struct PoliticalPlane: View {
         .aspectRatio(1, contentMode: .fit)
         Text("مركزي").font(.caption2).foregroundStyle(.secondary)
       }
+      // A square as wide as the row would fill an iPad screen.
+      .frame(maxWidth: 360)
+      .frame(maxWidth: .infinity)
       Text("سلطوية").font(.caption2).foregroundStyle(.secondary)
     }
     .environment(\.layoutDirection, .leftToRight)

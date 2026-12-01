@@ -122,6 +122,8 @@ The sections use the website's own icons. `scripts/generate.sh` copies `public/a
 
 Request and response types come from the backend's spec, `docs/reference/openapi.json`, via Apple's [swift-openapi-generator](https://github.com/apple/swift-openapi-generator). Only the operations listed in `openapi-generator-config.yaml` are generated. `Core/APIClient.swift` gives the generated payloads short names (`Crossing`, `PromiseDetail`, …) and exposes one closure per endpoint as a TCA dependency.
 
+The generator reads a patched copy of the spec. `scripts/openapi-patch.jq` holds each patch and the reason for it: places where the generator, or the spec itself, cannot say what the server does. Remove a patch when the backend's spec says the same thing.
+
 `scripts/generate.sh --check` fails when `SyrianZone/Generated` no longer matches the spec.
 
 ## Adding a feature

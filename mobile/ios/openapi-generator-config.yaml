@@ -5,6 +5,10 @@ generate:
   - client
 accessModifier: internal
 namingStrategy: idiomatic
+# scripts/openapi-patch.jq renames this multipart part for PHP. This keeps the
+# Swift case `photos`. Its payload type is then `photosPayload`.
+nameOverrides:
+  'photos[]': photos
 filter:
   operations:
     - v1.promises.index

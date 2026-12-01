@@ -301,7 +301,7 @@ extension Components {
             /// - Remark: Generated from `#/components/schemas/RouteDraft/geojson`.
             internal struct GeojsonPayload: Codable, Hashable, Sendable {
                 /// - Remark: Generated from `#/components/schemas/RouteDraft/geojson/type`.
-                internal var _type: Swift.String
+                internal var _type: Swift.String?
                 /// - Remark: Generated from `#/components/schemas/RouteDraft/geojson/FeaturesPayload`.
                 internal struct FeaturesPayloadPayload: Codable, Hashable, Sendable {
                     /// - Remark: Generated from `#/components/schemas/RouteDraft/geojson/FeaturesPayload/type`.
@@ -445,7 +445,7 @@ extension Components {
                 ///   - _type:
                 ///   - features:
                 internal init(
-                    _type: Swift.String,
+                    _type: Swift.String? = nil,
                     features: Components.Schemas.RouteDraft.GeojsonPayload.FeaturesPayload
                 ) {
                     self._type = _type

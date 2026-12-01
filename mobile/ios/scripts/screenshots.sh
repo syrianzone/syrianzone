@@ -1,13 +1,15 @@
 #!/usr/bin/env bash
 # Opens every link in scripts/screenshot-links.txt on a simulator of each named
-# device and saves one PNG per screen. Exits 1 if the app dies on a link, so a
+# device and saves one PNG per screen. Exits 1 if the app dies on a link, or if
+# a link shows the same picture as the one before it (it did not open). So a
 # run is also a smoke test of every screen. The devices run at the same time.
 #
 #   scripts/screenshots.sh <SyrianZone.app> <out-dir> 'iPhone 18 Pro' 'iPhone Duo'
 #   LINKS='crossings promises/9' scripts/screenshots.sh ...   only these links
 #
 # The app reads the production API. Use a Debug build: it never sends
-# fake-news answers, so a run can't change the public statistics.
+# fake-news answers, so a run can't change the public statistics. Only a Debug
+# build reads the `-link` launch argument this script opens screens with.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -25,7 +27,7 @@ else
 fi
 
 # One device, in a subshell so the devices can run side by side. Exits 1 if
-# the app died on a link.
+# the app died on a link or a link did not open.
 capture() (
   name=$1
   dir="$out/${name// /-}"
@@ -41,16 +43,50 @@ capture() (
   xcrun simctl uninstall "$udid" "$bundle" 2>/dev/null || true
   xcrun simctl install "$udid" "$app"
 
+  # A folding phone has two displays and simctl will not choose one, so its
+  # pictures are taken of both. An empty entry means the only display.
+  probe="$dir/.probe.png"
+  if message=$(xcrun simctl io "$udid" screenshot "$probe" 2>&1); then
+    displays=("")
+  else
+    displays=($(grep -o -- '--display=[0-9]*' <<<"$message" | sort -u))
+    [ "${#displays[@]}" -gt 0 ] || { echo "$message" >&2; exit 1; }
+  fi
+  rm -f "$probe"
+
+  # shot <file name>: one PNG per display
+  shot() {
+    local display
+    for display in "${displays[@]}"; do
+      # shellcheck disable=SC2086  # an empty $display must vanish
+      xcrun simctl io "$udid" screenshot $display "$dir/$1${display:+-display${display#--display=}}.png" </dev/null
+    done
+  }
+
+  # changed <file name> <file name>: whether any display shows another picture
+  changed() {
+    local display suffix
+    for display in "${displays[@]}"; do
+      suffix=${display:+-display${display#--display=}}
+      cmp -s "$dir/$1$suffix.png" "$dir/$2$suffix.png" || return 0
+    done
+    return 1
+  }
+
   # the first launch also fetches the site navigation, so it waits twice as long
   xcrun simctl launch "$udid" "$bundle" >/dev/null
   sleep $((wait_seconds * 2))
-  xcrun simctl io "$udid" screenshot "$dir/home.png"
+  shot home
 
   died=0
+  previous=home
   while read -r link; do
     echo "$name: $link"
-    # </dev/null: nothing in the loop may read the list of links
-    xcrun simctl openurl "$udid" "syrianzone://$link" </dev/null
+    file=$(tr -c 'A-Za-z0-9\n' '-' <<<"$link")
+    # `simctl openurl` asks the person before it opens the app. So each link
+    # is a new launch that carries the link. </dev/null keeps the commands in
+    # this loop away from the list of links.
+    xcrun simctl launch --terminate-running-process "$udid" "$bundle" -link "syrianzone://$link" >/dev/null </dev/null
     sleep "$wait_seconds"
     # a simulator app is a process on the host, under its device's directory
     if ! pgrep -f "$udid/.*/SyrianZone.app/SyrianZone" >/dev/null; then
@@ -58,7 +94,12 @@ capture() (
       died=1
       continue
     fi
-    xcrun simctl io "$udid" screenshot "$dir/$(tr -c 'A-Za-z0-9\n' '-' <<<"$link").png" </dev/null
+    shot "$file"
+    if ! changed "$previous" "$file"; then
+      echo "error: syrianzone://$link shows the same picture as the screen before it, so it did not open ($name)" >&2
+      died=1
+    fi
+    previous=$file
   done <<<"$links"
 
   xcrun simctl shutdown "$udid"

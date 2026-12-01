@@ -398,6 +398,15 @@ struct AppView: View {
       return .handled
     })
     .onOpenURL { store.send(.deepLink($0)) }
+    #if DEBUG
+    // scripts/screenshots.sh opens a screen at launch with `-link <app link>`:
+    // `simctl openurl` asks the person before it opens the app.
+    .task {
+      if let link = UserDefaults.standard.string(forKey: "link").flatMap(URL.init(string:)) {
+        store.send(.deepLink(link))
+      }
+    }
+    #endif
     .modifier(SpotlightSync { store.send(.deepLink($0)) })
     .task { await store.send(.task).finish() }
     // Outermost, so the web sheet and every other sheet follow them too.

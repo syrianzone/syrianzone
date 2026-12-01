@@ -13,7 +13,8 @@ fn a_test_without_an_application() {
   assert_eq!("Laravel Is Here!".slug(), "laravel-is-here");
 }
 
-/// `_app` when the test only needs the application around it, here for the database.
+/// The assertions on tables and models are methods of the application. A test that only needs the application to
+/// exist, for the database behind a model, names the argument `_app`.
 #[laravel::test]
 async fn database_assertions(app: Application) -> laravel::Result<()> {
   let author = support::author("Rima", "rima").await?;

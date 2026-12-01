@@ -23,6 +23,17 @@ async fn session_login_and_logout(app: Application) -> laravel::Result<()> {
     .assert_redirect_back_with_errors(&["email"])
     .assert_guest();
 
+  // The same failure for a JSON client is a 422 on the same field.
+  assert_eq!(
+    wire(
+      &app
+        .post("/probe/login")
+        .json(json!({ "email": "rima@example.com", "password": "wrong" }))
+        .await
+    ),
+    r#"422 {"message":"These credentials do not match our records.","errors":{"email":["These credentials do not match our records."]}}"#
+  );
+
   // The email is lowercased by `#[transform(lowercase)]` before the lookup.
   let login = app
     .post("/probe/login")

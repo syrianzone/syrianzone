@@ -182,11 +182,12 @@ async fn a_console_command_with_an_argument_and_options(app: Application) {
 
 #[laravel::test]
 async fn scheduled_work(app: Application) -> laravel::Result<()> {
-  // The schedule of the probe is in the application's schedule.
+  // Each `#[schedule::tasks]` function adds to the one schedule: the skeleton's entry and the probe's are both there.
   app
     .command("schedule:list")
     .await
     .assert_successful()
+    .assert_output_contains("inspire")
     .assert_output_contains("probe:greet Scheduler --times=2");
 
   // A scheduled callback is a function that the test calls.

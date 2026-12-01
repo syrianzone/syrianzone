@@ -64,6 +64,49 @@ async fn valid_input_reaches_the_handler_typed_and_trimmed(app: Application) -> 
   Ok(())
 }
 
+/// PHP `boolean` takes true, false, 1, 0, "1" and "0". A `bool` field takes those and four more spellings, from a JSON
+/// body as from a form.
+#[laravel::test]
+async fn a_bool_field_takes_the_spellings_of_a_form(app: Application) -> laravel::Result<()> {
+  let author = support::author("Rima", "rima").await?;
+
+  let spellings = [
+    (json!(1), true),
+    (json!("1"), true),
+    (json!("true"), true),
+    (json!("on"), true),
+    (json!("yes"), true),
+    (json!(0), false),
+    (json!("0"), false),
+    (json!("false"), false),
+    (json!("off"), false),
+    (json!("no"), false),
+  ];
+  for (value, expected) in spellings {
+    let mut input = valid_item(author.id);
+    input["is_featured"] = value;
+
+    app
+      .post("/api/probe/v1/items")
+      .json(input)
+      .await
+      .assert_created()
+      .assert_json_path("is_featured", expected);
+  }
+
+  // Any other value is a 422.
+  let mut input = valid_item(author.id);
+  input["is_featured"] = json!(2);
+  app
+    .post("/api/probe/v1/items")
+    .json(input)
+    .await
+    .assert_unprocessable()
+    .assert_invalid_messages(&[("is_featured", "The is featured field must be true or false.")]);
+
+  Ok(())
+}
+
 #[laravel::test]
 async fn the_422_body(app: Application) -> laravel::Result<()> {
   let author = support::author("Rima", "rima").await?;
@@ -299,6 +342,11 @@ async fn the_authorization_forms(app: Application) -> laravel::Result<()> {
   let review = format!("/api/probe/v1/posts/{}/review", post.id);
   assert_eq!(
     wire(&app.post(&review).acting_as(&user).json(json!({ "verdict": "approve" })).await),
+    r#"403 {"message":"This action is unauthorized."}"#
+  );
+  // The authorization runs before the rules: an empty body from a user who may not submit is a 403, not a 422.
+  assert_eq!(
+    wire(&app.post(&review).acting_as(&user).json(json!({})).await),
     r#"403 {"message":"This action is unauthorized."}"#
   );
   app

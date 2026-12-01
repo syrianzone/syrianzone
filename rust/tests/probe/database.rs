@@ -262,6 +262,19 @@ async fn typed_queries(_app: Application) -> laravel::Result<()> {
   assert_eq!(Author::query().has_where(Author::posts, Post::votes.ge(10)).count().await?, 1);
   assert_eq!(Author::query().filter(Author::posts.count().ge(2)).count().await?, 1);
 
+  // less or equal, between, ends with, newest first
+  assert_eq!(Post::query().filter(Post::votes.le(3)).count().await?, 1);
+  assert_eq!(Post::query().filter(Post::votes.between(5, 10)).count().await?, 2);
+  assert_eq!(Post::query().filter(Post::title.ends_with("airport")).count().await?, 1);
+  assert_eq!(Post::query().latest(Post::created_at).get().await?.len(), 3);
+
+  // update or create: the `eq` values of the condition complete a new row, so `create!` ends with `..`
+  let updated = Author::update_or_create(Author::slug.eq("rima"), create!(Author { name: "Rima K", .. })).await?;
+  assert_eq!((updated.id, updated.name.as_str()), (rima.id, "Rima K"));
+  let made = Author::update_or_create(Author::slug.eq("new"), create!(Author { name: "New", .. })).await?;
+  assert_eq!(made.slug, "new");
+  assert_eq!(Author::query().count().await?, 3);
+
   Ok(())
 }
 
@@ -308,6 +321,22 @@ async fn relations_and_counts(_app: Application) -> laravel::Result<()> {
   assert_eq!(json["comments"].as_array().map(Vec::len), Some(2));
   assert_eq!(json["tags"][0]["join"]["pinned"], json!(true));
   assert_eq!(json["tags"][0]["join"]["note"], json!("lead"));
+
+  // One relation, a nested relation (PHP `with('posts.comments')`), a constrained one (PHP `with(['posts' => fn ..])`).
+  let one = Post::query().with(Post::author).find_or_fail(post.id).await?;
+  assert_eq!(one.author.name, "Rima");
+  let nested = Author::query()
+    .with(Author::posts.with((Post::comments, Post::tags)))
+    .find_or_fail(author.id)
+    .await?;
+  assert_eq!(nested.posts.len(), 1);
+  assert_eq!(nested.posts[0].comments.len(), 2);
+  assert_eq!(nested.posts[0].tags.len(), 2);
+  let constrained = Author::query()
+    .with(Author::posts.query(|posts| posts.filter(Post::slug.eq("missing"))))
+    .find_or_fail(author.id)
+    .await?;
+  assert!(constrained.posts.is_empty());
 
   // `create!` left `author` and `reviewer` loaded on `post`, because it was given the models.
   assert!(post.author.is_loaded());

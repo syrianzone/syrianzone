@@ -50,18 +50,18 @@ Both skip `SyrianZone/Generated`, which `scripts/generate.sh` owns.
 xcodebuild test -project SyrianZone.xcodeproj -scheme SyrianZone -destination 'platform=iOS Simulator,name=iPhone 18 Pro' -skipMacroValidation
 ```
 
-Logic with rules of its own (a link table, a rules engine, a parser) gets a test here. Keep such logic in files that import only Foundation, so it can also be compiled and tested off a Mac.
+Logic with rules of its own (a rules engine, a parser, a schedule) gets a test here. Keep new logic of that kind in files that import only Foundation, so it can also be compiled and tested off a Mac. The link table is the exception: it builds feature states, so its test needs the app.
 
 ## CI
 
 `.github/workflows/ios.yml` runs on every PR that touches `mobile/ios` or the API spec:
 
 - **lint** (Linux): SwiftFormat and SwiftLint, the versions pinned in the workflow.
-- **iPhone 18 Pro** and **iPhone Duo** (macOS, Xcode 27), one job per phone: `scripts/generate.sh --check`, a Debug simulator build that fails on a warning in the app's own sources, the unit tests, then `scripts/screenshots.sh` on that phone.
+- **iPhone 18 Pro** and **iPhone Duo** (macOS, Xcode 27), one job per phone: `scripts/generate.sh --check`, then `scripts/ci.sh` for that phone. `scripts/ci.sh` is the whole check in one command: a Debug simulator build that fails on a warning in the app's own sources, the unit tests, then `scripts/screenshots.sh`.
 
 `scripts/screenshots.sh` opens every link in `scripts/screenshot-links.txt` on an iPhone 18 Pro and an iPhone Duo simulator and saves a PNG per screen. It fails when the app dies on a link, or when a link shows the same picture as the screen before it, so it is also a smoke test. In CI the PNGs are the artifacts `ios-screenshots-iphone-18-pro` and `ios-screenshots-iphone-duo`. The iPhone Duo has two displays, so each of its screens has two PNGs.
 
-The script starts the app once per link with the launch argument `-link syrianzone://<link>`, which only a Debug build reads (`AppView`). `xcrun simctl openurl` would stop at the system's "Open in the app?" question. A new screen adds its link to `scripts/screenshot-links.txt`.
+The script starts the app once per link with the launch argument `-link syrianzone://<link>`, which only a Debug build reads (`AppView`). The build stops itself when that link does not open its screen, so a wrong link fails the run. `xcrun simctl openurl` would stop at the system's "Open in the app?" question. A new screen adds its link to `scripts/screenshot-links.txt`.
 
 The simulators are named `ci iPhone 18 Pro` and `ci iPhone Duo`. `scripts/simulator.sh` creates each one the first time and reuses it after that, because a first boot takes minutes.
 
@@ -69,11 +69,19 @@ To run the job on a branch that has no PR, and open only some screens:
 
 ```bash
 gh workflow run ios.yml --ref my-branch -f links='crossings promises/9'
+gh workflow run ios.yml --ref my-branch -f links='crossings' -f phones=both
 ```
 
-An empty `links` opens every screen. `links=none` skips the screenshots.
+An empty `links` opens every screen. `links=none` skips the screenshots. A run from the command line uses the iPhone 18 Pro only, unless `phones` says `iPhone Duo` or `both`: the macOS runners are few. A PR always runs both.
 
-To run the screenshots on a Mac after a simulator build:
+To run the same check on a Mac:
+
+```bash
+scripts/ci.sh 'iPhone 18 Pro' 'iPhone Duo'
+scripts/ci.sh --links 'crossings promises/9' 'iPhone 18 Pro'
+```
+
+To run only the screenshots after a simulator build:
 
 ```bash
 scripts/screenshots.sh path/to/SyrianZone.app screenshots 'iPhone 18 Pro' 'iPhone Duo'

@@ -17,6 +17,11 @@ on:
         description: App links to open, space separated. Empty opens every link in screenshot-links.txt. "none" skips the screenshots.
         required: false
         default: ''
+      phones:
+        description: One phone is enough to compile and to look at a screen. The macOS runners are few.
+        type: choice
+        options: [iPhone 18 Pro, iPhone Duo, both]
+        default: iPhone 18 Pro
 
 permissions:
   contents: read
@@ -42,7 +47,7 @@ jobs:
           ghcr.io/realm/swiftlint:0.65.1 lint --no-cache --quiet --strict --config .swiftlint.yml
 
   # One job per phone: a new simulator takes about 8 minutes to boot, and two
-  # on one runner leave no memory for the build.
+  # on one runner leave no memory for the build. A PR runs both phones.
   build:
     name: ${{ matrix.device }}
     runs-on: xcode-27
@@ -50,11 +55,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - device: iPhone 18 Pro
-            artifact: ios-screenshots-iphone-18-pro
-          - device: iPhone Duo
-            artifact: ios-screenshots-iphone-duo
+        device: ${{ fromJSON((github.event_name == 'pull_request' || inputs.phones == 'both') && '["iPhone 18 Pro", "iPhone Duo"]' || format('["{0}"]', inputs.phones)) }}
     env:
       DEVICE: ${{ matrix.device }}
     defaults:
@@ -77,43 +78,16 @@ jobs:
       - name: generated files match the spec and the web data
         run: scripts/generate.sh --check
 
-      - name: generate the Xcode project
-        run: xcodegen generate --quiet
-
-      # one xcodebuild: it builds the app the next step opens, boots the phone
-      # and runs the tests
-      - name: build and run the unit tests
-        run: |
-          status=0
-          xcodebuild -quiet -project SyrianZone.xcodeproj -scheme SyrianZone \
-            -destination "id=$(scripts/simulator.sh "$DEVICE")" \
-            -derivedDataPath build -resultBundlePath build/tests.xcresult \
-            -skipMacroValidation -skipPackagePluginValidation \
-            CODE_SIGNING_ALLOWED=NO test 2>&1 | tee build.log || status=$?
-          # no result bundle exists when the build itself failed
-          xcrun xcresulttool get test-results summary --path build/tests.xcresult --compact \
-            | jq '{result, totalTestCount, passedTests, failedTests, skippedTests, testFailures}' || true
-          [ "$status" -eq 0 ] || exit "$status"
-          # the app's own sources build clean; packages may warn
-          if grep -E '/mobile/ios/SyrianZone(Tests)?/.*: warning:' build.log; then
-            echo 'The app sources must build without warnings.' >&2
-            exit 1
-          fi
-
-      - name: open every screen
-        if: ${{ inputs.links != 'none' }}
-        # a simulator that never boots must not hold the runner
-        timeout-minutes: 20
+      # the same command a developer's Mac runs: build, unit tests, screenshots
+      - name: build, test and open every screen
         env:
           LINKS: ${{ inputs.links }}
-        run: >-
-          scripts/screenshots.sh build/Build/Products/Debug-iphonesimulator/SyrianZone.app
-          screenshots "$DEVICE"
+        run: scripts/ci.sh --links "$LINKS" "$DEVICE"
 
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         if: ${{ !cancelled() }}
         with:
-          name: ${{ matrix.artifact }}
+          name: ios-screenshots-${{ matrix.device == 'iPhone Duo' && 'iphone-duo' || 'iphone-18-pro' }}
           path: mobile/ios/screenshots
           if-no-files-found: ignore
           retention-days: 14

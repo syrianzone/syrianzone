@@ -16,12 +16,24 @@ walk(if type == "object" and (.enum | type) == "array"
     and ((.type == "integer") or ((.type | type) == "array" and (.type | index("integer"))))
   then .enum |= map(select(. != null)) else . end)
 
-# A response header declared as a constant becomes a one-case enum, and the
-# whole call throws when the server writes the directives in another order.
-# /v1/promises/options sends `max-age=300, public` for `public, max-age=300`.
+# A value declared as a constant becomes a one-case enum, and the whole call
+# throws when the server sends anything else. Three kinds are not constants:
+# a header whose directives the server writes in another order (Cache-Control
+# on /v1/promises/options is `max-age=300, public` for `public, max-age=300`),
+# a message, which is display text an endpoint has more than one of, and the
+# two settings /v1/promises/options reports. `code` is an enum and stays.
 | .paths[][] |= (if type == "object" and has("responses")
-    then .responses[] |= (if type == "object" and has("headers")
-      then .headers[].schema |= del(.const, .enum) else . end)
+    then .responses[] |= (if type == "object"
+      then (if has("headers")
+          then .headers[] |= (if type == "object" and has("schema") then .schema |= del(.const, .enum) else . end)
+          else . end)
+        | walk(if type == "object" and (.properties | type) == "object"
+            then .properties |= with_entries(
+              if (.key == "message" or .key == "due_soon_days" or .key == "earliest_statement_date")
+                and (.value | type) == "object"
+              then .value |= del(.const) else . end)
+            else . end)
+      else . end)
     else . end)
 
 # The generator drops a property typed `anyOf [X, null]` (the draft that
@@ -44,6 +56,15 @@ walk(if type == "object" and (.enum | type) == "array"
 | request("/v1/transit/studio/routes/{id}"; "put").properties.geojson.properties.features.items.properties.properties = open_object
 | request("/v1/user/settings"; "patch").properties.settings.properties.prayerLog
     = {type: ["object", "null"], additionalProperties: {type: ["object", "null"], additionalProperties: {type: "boolean"}}}
+
+# The server stores a studio route's geojson as sent and has no rule for its
+# `type`, but a draft read back must have one. Let the request carry it, and
+# read a draft that another client stored without it.
+| request("/v1/transit/studio/routes"; "post").properties.geojson
+    |= (.properties.type = {type: "string", enum: ["FeatureCollection"]} | .required += ["type"])
+| request("/v1/transit/studio/routes/{id}"; "put").properties.geojson
+    |= (.properties.type = {type: "string", enum: ["FeatureCollection"]})
+| .components.schemas.RouteDraft.properties.geojson.required -= ["type"]
 
 # PHP builds the photos array only from parts named `photos[]`. The config's
 # nameOverrides keeps the Swift name `photos`.

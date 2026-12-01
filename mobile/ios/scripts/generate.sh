@@ -37,8 +37,9 @@ fi
 echo "→ Generating API types from docs/reference/openapi.json"
 # The generator reads a patched copy of the spec. scripts/openapi-patch.jq
 # holds each patch and the reason for it.
-spec=$(mktemp -t openapi).json
-trap 'rm -f "$spec"' EXIT
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+spec=$tmp/openapi.json
 if ! command -v jq >/dev/null; then
   echo "error: jq not found. Install it with: brew install jq" >&2
   exit 1

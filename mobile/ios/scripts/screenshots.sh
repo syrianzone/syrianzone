@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Opens every link in scripts/screenshot-links.txt on a simulator of each named
-# device and saves one PNG per screen. Exits 1 if the app dies on a link, or if
-# a link shows the same picture as the one before it (it did not open). So a
+# device and saves one PNG per screen. Exits 1 if the app dies on a link, and a
+# Debug build stops itself when a link does not open its screen (AppView).
+# Exits 1 too if a link shows the same picture as the screen before it. So a
 # run is also a smoke test of every screen. The devices run at the same time.
 #
 #   scripts/screenshots.sh <SyrianZone.app> <out-dir> 'iPhone 18 Pro' 'iPhone Duo'
@@ -16,6 +17,7 @@ cd "$(dirname "$0")/.."
 [ $# -ge 3 ] || { echo "usage: $0 <app> <out-dir> <device name>..." >&2; exit 64; }
 app=$1 out=$2
 shift 2
+[ -d "$app" ] || { echo "error: no app at $app (a relative path is relative to mobile/ios)" >&2; exit 1; }
 bundle=zone.syrian.ios
 # seconds a screen gets to load before its picture is taken
 wait_seconds=${WAIT_SECONDS:-7}
@@ -32,6 +34,8 @@ capture() (
   name=$1
   dir="$out/${name// /-}"
   mkdir -p "$dir"
+  # a picture from an earlier run must not pass for one from this run
+  rm -f "$dir"/*.png
 
   udid=$(scripts/simulator.sh "$name")
   # boots the simulator if nothing has yet, and waits until it is ready
@@ -73,25 +77,38 @@ capture() (
     return 1
   }
 
+  # alive: whether the app runs. A simulator app is a process on the host,
+  # under its device's directory.
+  alive() { pgrep -f "$udid/.*/SyrianZone.app/SyrianZone" >/dev/null; }
+
   # the first launch also fetches the site navigation, so it waits twice as long
   xcrun simctl launch "$udid" "$bundle" >/dev/null
   sleep $((wait_seconds * 2))
+  died=0
+  alive || { echo "error: the app died on its first launch ($name)" >&2; died=1; }
   shot home
 
-  died=0
   previous=home
+  opened=""
   while read -r link; do
+    [ -n "$link" ] || continue
     echo "$name: $link"
+    # the next launch would hide a death that came after the last picture
+    if [ -n "$opened" ] && ! alive; then
+      echo "error: the app died after syrianzone://$opened ($name)" >&2
+      died=1
+    fi
     file=$(tr -c 'A-Za-z0-9\n' '-' <<<"$link")
     # `simctl openurl` asks the person before it opens the app. So each link
     # is a new launch that carries the link. </dev/null keeps the commands in
     # this loop away from the list of links.
     xcrun simctl launch --terminate-running-process "$udid" "$bundle" -link "syrianzone://$link" >/dev/null </dev/null
     sleep "$wait_seconds"
-    # a simulator app is a process on the host, under its device's directory
-    if ! pgrep -f "$udid/.*/SyrianZone.app/SyrianZone" >/dev/null; then
+    opened=$link
+    if ! alive; then
       echo "error: the app died on syrianzone://$link ($name)" >&2
       died=1
+      opened=""
       continue
     fi
     shot "$file"
@@ -102,9 +119,17 @@ capture() (
     previous=$file
   done <<<"$links"
 
+  if [ -n "$opened" ] && ! alive; then
+    echo "error: the app died after syrianzone://$opened ($name)" >&2
+    died=1
+  fi
   xcrun simctl shutdown "$udid"
   exit "$died"
 )
+
+mkdir -p "$out"
+started="$out/.started"
+: >"$started"
 
 pids=()
 for name in "$@"; do
@@ -117,6 +142,8 @@ for pid in "${pids[@]}"; do
 done
 
 if [ "$failed" = 1 ]; then
-  cp ~/Library/Logs/DiagnosticReports/SyrianZone* "$out/" 2>/dev/null || true
+  # the crash reports of this run only
+  find ~/Library/Logs/DiagnosticReports -name 'SyrianZone*' -newer "$started" -exec cp {} "$out/" \; 2>/dev/null || true
 fi
+rm -f "$started"
 exit "$failed"

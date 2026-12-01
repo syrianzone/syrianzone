@@ -1378,11 +1378,7 @@ internal enum Operations {
                     /// - Remark: Generated from `#/paths/v1/answers/GET/responses/502/content/json`.
                     internal struct JsonPayload: Codable, Hashable, Sendable {
                         /// - Remark: Generated from `#/paths/v1/answers/GET/responses/502/content/json/message`.
-                        internal enum MessagePayload: String, Codable, Hashable, Sendable, CaseIterable {
-                            case تعذرتحميلالأسئلة = "تعذر تحميل الأسئلة"
-                        }
-                        /// - Remark: Generated from `#/paths/v1/answers/GET/responses/502/content/json/message`.
-                        internal var message: Operations.V1_answers_index.Output.BadGateway.Body.JsonPayload.MessagePayload
+                        internal var message: Swift.String
                         /// The kind of error, by status. Switch on this, not on `message`.
                         ///
                         /// - Remark: Generated from `#/paths/v1/answers/GET/responses/502/content/json/code`.
@@ -1399,7 +1395,7 @@ internal enum Operations {
                         ///   - message:
                         ///   - code: The kind of error, by status. Switch on this, not on `message`.
                         internal init(
-                            message: Operations.V1_answers_index.Output.BadGateway.Body.JsonPayload.MessagePayload,
+                            message: Swift.String,
                             code: Operations.V1_answers_index.Output.BadGateway.Body.JsonPayload.CodePayload
                         ) {
                             self.message = message
@@ -2121,11 +2117,7 @@ internal enum Operations {
                         /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/403/content/json/value1`.
                         internal struct Value1Payload: Codable, Hashable, Sendable {
                             /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/403/content/json/value1/message`.
-                            internal enum MessagePayload: String, Codable, Hashable, Sendable, CaseIterable {
-                                case تمحظرحسابك_ = "تم حظر حسابك."
-                            }
-                            /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/403/content/json/value1/message`.
-                            internal var message: Operations.V1_auth_google_token.Output.Forbidden.Body.JsonPayload.Value1Payload.MessagePayload
+                            internal var message: Swift.String
                             /// The kind of error, by status. Switch on this, not on `message`.
                             ///
                             /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/403/content/json/value1/code`.
@@ -2142,7 +2134,7 @@ internal enum Operations {
                             ///   - message:
                             ///   - code: The kind of error, by status. Switch on this, not on `message`.
                             internal init(
-                                message: Operations.V1_auth_google_token.Output.Forbidden.Body.JsonPayload.Value1Payload.MessagePayload,
+                                message: Swift.String,
                                 code: Operations.V1_auth_google_token.Output.Forbidden.Body.JsonPayload.Value1Payload.CodePayload
                             ) {
                                 self.message = message
@@ -2285,11 +2277,7 @@ internal enum Operations {
                         /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/401/content/json/value1`.
                         internal struct Value1Payload: Codable, Hashable, Sendable {
                             /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/401/content/json/value1/message`.
-                            internal enum MessagePayload: String, Codable, Hashable, Sendable, CaseIterable {
-                                case invalidOrExpiredGoogleAccessToken_ = "Invalid or expired Google access_token."
-                            }
-                            /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/401/content/json/value1/message`.
-                            internal var message: Operations.V1_auth_google_token.Output.Unauthorized.Body.JsonPayload.Value1Payload.MessagePayload
+                            internal var message: Swift.String
                             /// The kind of error, by status. Switch on this, not on `message`.
                             ///
                             /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/401/content/json/value1/code`.
@@ -2306,7 +2294,7 @@ internal enum Operations {
                             ///   - message:
                             ///   - code: The kind of error, by status. Switch on this, not on `message`.
                             internal init(
-                                message: Operations.V1_auth_google_token.Output.Unauthorized.Body.JsonPayload.Value1Payload.MessagePayload,
+                                message: Swift.String,
                                 code: Operations.V1_auth_google_token.Output.Unauthorized.Body.JsonPayload.Value1Payload.CodePayload
                             ) {
                                 self.message = message
@@ -2322,11 +2310,7 @@ internal enum Operations {
                         /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/401/content/json/value2`.
                         internal struct Value2Payload: Codable, Hashable, Sendable {
                             /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/401/content/json/value2/message`.
-                            internal enum MessagePayload: String, Codable, Hashable, Sendable, CaseIterable {
-                                case googleAccountDoesNotContainAVerifiedEmail_ = "Google account does not contain a verified email."
-                            }
-                            /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/401/content/json/value2/message`.
-                            internal var message: Operations.V1_auth_google_token.Output.Unauthorized.Body.JsonPayload.Value2Payload.MessagePayload
+                            internal var message: Swift.String
                             /// The kind of error, by status. Switch on this, not on `message`.
                             ///
                             /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/401/content/json/value2/code`.
@@ -2343,7 +2327,7 @@ internal enum Operations {
                             ///   - message:
                             ///   - code: The kind of error, by status. Switch on this, not on `message`.
                             internal init(
-                                message: Operations.V1_auth_google_token.Output.Unauthorized.Body.JsonPayload.Value2Payload.MessagePayload,
+                                message: Swift.String,
                                 code: Operations.V1_auth_google_token.Output.Unauthorized.Body.JsonPayload.Value2Payload.CodePayload
                             ) {
                                 self.message = message
@@ -2359,11 +2343,7 @@ internal enum Operations {
                         /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/401/content/json/value3`.
                         internal struct Value3Payload: Codable, Hashable, Sendable {
                             /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/401/content/json/value3/message`.
-                            internal enum MessagePayload: String, Codable, Hashable, Sendable, CaseIterable {
-                                case invalidGoogleTokenAudience_ = "Invalid Google token audience."
-                            }
-                            /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/401/content/json/value3/message`.
-                            internal var message: Operations.V1_auth_google_token.Output.Unauthorized.Body.JsonPayload.Value3Payload.MessagePayload
+                            internal var message: Swift.String
                             /// The kind of error, by status. Switch on this, not on `message`.
                             ///
                             /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/401/content/json/value3/code`.
@@ -2380,7 +2360,7 @@ internal enum Operations {
                             ///   - message:
                             ///   - code: The kind of error, by status. Switch on this, not on `message`.
                             internal init(
-                                message: Operations.V1_auth_google_token.Output.Unauthorized.Body.JsonPayload.Value3Payload.MessagePayload,
+                                message: Swift.String,
                                 code: Operations.V1_auth_google_token.Output.Unauthorized.Body.JsonPayload.Value3Payload.CodePayload
                             ) {
                                 self.message = message
@@ -2396,11 +2376,7 @@ internal enum Operations {
                         /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/401/content/json/value4`.
                         internal struct Value4Payload: Codable, Hashable, Sendable {
                             /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/401/content/json/value4/message`.
-                            internal enum MessagePayload: String, Codable, Hashable, Sendable, CaseIterable {
-                                case googleTokenDoesNotContainAVerifiedEmail_ = "Google token does not contain a verified email."
-                            }
-                            /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/401/content/json/value4/message`.
-                            internal var message: Operations.V1_auth_google_token.Output.Unauthorized.Body.JsonPayload.Value4Payload.MessagePayload
+                            internal var message: Swift.String
                             /// The kind of error, by status. Switch on this, not on `message`.
                             ///
                             /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/401/content/json/value4/code`.
@@ -2417,7 +2393,7 @@ internal enum Operations {
                             ///   - message:
                             ///   - code: The kind of error, by status. Switch on this, not on `message`.
                             internal init(
-                                message: Operations.V1_auth_google_token.Output.Unauthorized.Body.JsonPayload.Value4Payload.MessagePayload,
+                                message: Swift.String,
                                 code: Operations.V1_auth_google_token.Output.Unauthorized.Body.JsonPayload.Value4Payload.CodePayload
                             ) {
                                 self.message = message
@@ -2433,11 +2409,7 @@ internal enum Operations {
                         /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/401/content/json/value5`.
                         internal struct Value5Payload: Codable, Hashable, Sendable {
                             /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/401/content/json/value5/message`.
-                            internal enum MessagePayload: String, Codable, Hashable, Sendable, CaseIterable {
-                                case invalidOrExpiredGoogleIdToken_ = "Invalid or expired Google id_token."
-                            }
-                            /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/401/content/json/value5/message`.
-                            internal var message: Operations.V1_auth_google_token.Output.Unauthorized.Body.JsonPayload.Value5Payload.MessagePayload
+                            internal var message: Swift.String
                             /// The kind of error, by status. Switch on this, not on `message`.
                             ///
                             /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/401/content/json/value5/code`.
@@ -2454,7 +2426,7 @@ internal enum Operations {
                             ///   - message:
                             ///   - code: The kind of error, by status. Switch on this, not on `message`.
                             internal init(
-                                message: Operations.V1_auth_google_token.Output.Unauthorized.Body.JsonPayload.Value5Payload.MessagePayload,
+                                message: Swift.String,
                                 code: Operations.V1_auth_google_token.Output.Unauthorized.Body.JsonPayload.Value5Payload.CodePayload
                             ) {
                                 self.message = message
@@ -2592,11 +2564,7 @@ internal enum Operations {
                         /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/503/content/json/value1`.
                         internal struct Value1Payload: Codable, Hashable, Sendable {
                             /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/503/content/json/value1/message`.
-                            internal enum MessagePayload: String, Codable, Hashable, Sendable, CaseIterable {
-                                case unableToVerifyGoogleAccessTokenAtThisTime_ = "Unable to verify Google access_token at this time."
-                            }
-                            /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/503/content/json/value1/message`.
-                            internal var message: Operations.V1_auth_google_token.Output.ServiceUnavailable.Body.JsonPayload.Value1Payload.MessagePayload
+                            internal var message: Swift.String
                             /// The kind of error, by status. Switch on this, not on `message`.
                             ///
                             /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/503/content/json/value1/code`.
@@ -2613,7 +2581,7 @@ internal enum Operations {
                             ///   - message:
                             ///   - code: The kind of error, by status. Switch on this, not on `message`.
                             internal init(
-                                message: Operations.V1_auth_google_token.Output.ServiceUnavailable.Body.JsonPayload.Value1Payload.MessagePayload,
+                                message: Swift.String,
                                 code: Operations.V1_auth_google_token.Output.ServiceUnavailable.Body.JsonPayload.Value1Payload.CodePayload
                             ) {
                                 self.message = message
@@ -2629,11 +2597,7 @@ internal enum Operations {
                         /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/503/content/json/value2`.
                         internal struct Value2Payload: Codable, Hashable, Sendable {
                             /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/503/content/json/value2/message`.
-                            internal enum MessagePayload: String, Codable, Hashable, Sendable, CaseIterable {
-                                case unableToVerifyGoogleTokenAtThisTime_ = "Unable to verify Google token at this time."
-                            }
-                            /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/503/content/json/value2/message`.
-                            internal var message: Operations.V1_auth_google_token.Output.ServiceUnavailable.Body.JsonPayload.Value2Payload.MessagePayload
+                            internal var message: Swift.String
                             /// The kind of error, by status. Switch on this, not on `message`.
                             ///
                             /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/503/content/json/value2/code`.
@@ -2650,7 +2614,7 @@ internal enum Operations {
                             ///   - message:
                             ///   - code: The kind of error, by status. Switch on this, not on `message`.
                             internal init(
-                                message: Operations.V1_auth_google_token.Output.ServiceUnavailable.Body.JsonPayload.Value2Payload.MessagePayload,
+                                message: Swift.String,
                                 code: Operations.V1_auth_google_token.Output.ServiceUnavailable.Body.JsonPayload.Value2Payload.CodePayload
                             ) {
                                 self.message = message
@@ -2666,11 +2630,7 @@ internal enum Operations {
                         /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/503/content/json/value3`.
                         internal struct Value3Payload: Codable, Hashable, Sendable {
                             /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/503/content/json/value3/message`.
-                            internal enum MessagePayload: String, Codable, Hashable, Sendable, CaseIterable {
-                                case googleSignInIsNotConfigured_ = "Google sign-in is not configured."
-                            }
-                            /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/503/content/json/value3/message`.
-                            internal var message: Operations.V1_auth_google_token.Output.ServiceUnavailable.Body.JsonPayload.Value3Payload.MessagePayload
+                            internal var message: Swift.String
                             /// The kind of error, by status. Switch on this, not on `message`.
                             ///
                             /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/503/content/json/value3/code`.
@@ -2687,7 +2647,7 @@ internal enum Operations {
                             ///   - message:
                             ///   - code: The kind of error, by status. Switch on this, not on `message`.
                             internal init(
-                                message: Operations.V1_auth_google_token.Output.ServiceUnavailable.Body.JsonPayload.Value3Payload.MessagePayload,
+                                message: Swift.String,
                                 code: Operations.V1_auth_google_token.Output.ServiceUnavailable.Body.JsonPayload.Value3Payload.CodePayload
                             ) {
                                 self.message = message
@@ -3905,11 +3865,7 @@ internal enum Operations {
                     /// - Remark: Generated from `#/paths/v1/auth/token/refresh/POST/responses/403/content/json`.
                     internal struct JsonPayload: Codable, Hashable, Sendable {
                         /// - Remark: Generated from `#/paths/v1/auth/token/refresh/POST/responses/403/content/json/message`.
-                        internal enum MessagePayload: String, Codable, Hashable, Sendable, CaseIterable {
-                            case يمكنتجديدرموزجلساتالتطبيقفقط_ = "يمكن تجديد رموز جلسات التطبيق فقط."
-                        }
-                        /// - Remark: Generated from `#/paths/v1/auth/token/refresh/POST/responses/403/content/json/message`.
-                        internal var message: Operations.V1_auth_token_refresh.Output.Forbidden.Body.JsonPayload.MessagePayload
+                        internal var message: Swift.String
                         /// The kind of error, by status. Switch on this, not on `message`.
                         ///
                         /// - Remark: Generated from `#/paths/v1/auth/token/refresh/POST/responses/403/content/json/code`.
@@ -3926,7 +3882,7 @@ internal enum Operations {
                         ///   - message:
                         ///   - code: The kind of error, by status. Switch on this, not on `message`.
                         internal init(
-                            message: Operations.V1_auth_token_refresh.Output.Forbidden.Body.JsonPayload.MessagePayload,
+                            message: Swift.String,
                             code: Operations.V1_auth_token_refresh.Output.Forbidden.Body.JsonPayload.CodePayload
                         ) {
                             self.message = message
@@ -4535,11 +4491,7 @@ internal enum Operations {
                     /// - Remark: Generated from `#/paths/v1/user/GET/responses/403/content/json`.
                     internal struct JsonPayload: Codable, Hashable, Sendable {
                         /// - Remark: Generated from `#/paths/v1/user/GET/responses/403/content/json/message`.
-                        internal enum MessagePayload: String, Codable, Hashable, Sendable, CaseIterable {
-                            case تمحظرحسابك_ = "تم حظر حسابك."
-                        }
-                        /// - Remark: Generated from `#/paths/v1/user/GET/responses/403/content/json/message`.
-                        internal var message: Operations.V1_user_show.Output.Forbidden.Body.JsonPayload.MessagePayload
+                        internal var message: Swift.String
                         /// The kind of error, by status. Switch on this, not on `message`.
                         ///
                         /// - Remark: Generated from `#/paths/v1/user/GET/responses/403/content/json/code`.
@@ -4556,7 +4508,7 @@ internal enum Operations {
                         ///   - message:
                         ///   - code: The kind of error, by status. Switch on this, not on `message`.
                         internal init(
-                            message: Operations.V1_user_show.Output.Forbidden.Body.JsonPayload.MessagePayload,
+                            message: Swift.String,
                             code: Operations.V1_user_show.Output.Forbidden.Body.JsonPayload.CodePayload
                         ) {
                             self.message = message
@@ -13275,16 +13227,12 @@ internal enum Operations {
                         /// - Remark: Generated from `#/paths/v1/account/PATCH/responses/200/content/json/meta`.
                         internal struct MetaPayload: Codable, Hashable, Sendable {
                             /// - Remark: Generated from `#/paths/v1/account/PATCH/responses/200/content/json/meta/message`.
-                            internal enum MessagePayload: String, Codable, Hashable, Sendable, CaseIterable {
-                                case تمتحديثالحساببنجاح = "تم تحديث الحساب بنجاح"
-                            }
-                            /// - Remark: Generated from `#/paths/v1/account/PATCH/responses/200/content/json/meta/message`.
-                            internal var message: Operations.V1_account_update.Output.Ok.Body.JsonPayload.MetaPayload.MessagePayload
+                            internal var message: Swift.String
                             /// Creates a new `MetaPayload`.
                             ///
                             /// - Parameters:
                             ///   - message:
-                            internal init(message: Operations.V1_account_update.Output.Ok.Body.JsonPayload.MetaPayload.MessagePayload) {
+                            internal init(message: Swift.String) {
                                 self.message = message
                             }
                             internal enum CodingKeys: String, CodingKey {
@@ -14161,16 +14109,12 @@ internal enum Operations {
                         /// - Remark: Generated from `#/paths/v1/suggestions/{module}/POST/responses/201/content/json/meta`.
                         internal struct MetaPayload: Codable, Hashable, Sendable {
                             /// - Remark: Generated from `#/paths/v1/suggestions/{module}/POST/responses/201/content/json/meta/message`.
-                            internal enum MessagePayload: String, Codable, Hashable, Sendable, CaseIterable {
-                                case شكراًلمساهمتك_x60C_وصلاقتراحكوسيراجعهفريقالتحريرقبلاعتماده_ = "شكراً لمساهمتك، وصل اقتراحك وسيراجعه فريق التحرير قبل اعتماده."
-                            }
-                            /// - Remark: Generated from `#/paths/v1/suggestions/{module}/POST/responses/201/content/json/meta/message`.
-                            internal var message: Operations.V1_suggestions_store.Output.Created.Body.JsonPayload.MetaPayload.MessagePayload
+                            internal var message: Swift.String
                             /// Creates a new `MetaPayload`.
                             ///
                             /// - Parameters:
                             ///   - message:
-                            internal init(message: Operations.V1_suggestions_store.Output.Created.Body.JsonPayload.MetaPayload.MessagePayload) {
+                            internal init(message: Swift.String) {
                                 self.message = message
                             }
                             internal enum CodingKeys: String, CodingKey {
@@ -14700,11 +14644,7 @@ internal enum Operations {
                     /// - Remark: Generated from `#/paths/v1/events/today/GET/responses/502/content/json`.
                     internal struct JsonPayload: Codable, Hashable, Sendable {
                         /// - Remark: Generated from `#/paths/v1/events/today/GET/responses/502/content/json/message`.
-                        internal enum MessagePayload: String, Codable, Hashable, Sendable, CaseIterable {
-                            case تعذرتحميلالفعاليات = "تعذر تحميل الفعاليات"
-                        }
-                        /// - Remark: Generated from `#/paths/v1/events/today/GET/responses/502/content/json/message`.
-                        internal var message: Operations.V1_events_today.Output.BadGateway.Body.JsonPayload.MessagePayload
+                        internal var message: Swift.String
                         /// The kind of error, by status. Switch on this, not on `message`.
                         ///
                         /// - Remark: Generated from `#/paths/v1/events/today/GET/responses/502/content/json/code`.
@@ -14721,7 +14661,7 @@ internal enum Operations {
                         ///   - message:
                         ///   - code: The kind of error, by status. Switch on this, not on `message`.
                         internal init(
-                            message: Operations.V1_events_today.Output.BadGateway.Body.JsonPayload.MessagePayload,
+                            message: Swift.String,
                             code: Operations.V1_events_today.Output.BadGateway.Body.JsonPayload.CodePayload
                         ) {
                             self.message = message
@@ -16151,11 +16091,7 @@ internal enum Operations {
                     /// - Remark: Generated from `#/paths/v1/feed/GET/responses/502/content/json`.
                     internal struct JsonPayload: Codable, Hashable, Sendable {
                         /// - Remark: Generated from `#/paths/v1/feed/GET/responses/502/content/json/message`.
-                        internal enum MessagePayload: String, Codable, Hashable, Sendable, CaseIterable {
-                            case تعذرتحميلالأخبار = "تعذر تحميل الأخبار"
-                        }
-                        /// - Remark: Generated from `#/paths/v1/feed/GET/responses/502/content/json/message`.
-                        internal var message: Operations.V1_feed_show.Output.BadGateway.Body.JsonPayload.MessagePayload
+                        internal var message: Swift.String
                         /// The kind of error, by status. Switch on this, not on `message`.
                         ///
                         /// - Remark: Generated from `#/paths/v1/feed/GET/responses/502/content/json/code`.
@@ -16172,7 +16108,7 @@ internal enum Operations {
                         ///   - message:
                         ///   - code: The kind of error, by status. Switch on this, not on `message`.
                         internal init(
-                            message: Operations.V1_feed_show.Output.BadGateway.Body.JsonPayload.MessagePayload,
+                            message: Swift.String,
                             code: Operations.V1_feed_show.Output.BadGateway.Body.JsonPayload.CodePayload
                         ) {
                             self.message = message
@@ -32300,11 +32236,7 @@ internal enum Operations {
                     /// - Remark: Generated from `#/paths/v1/places/POST/responses/403/content/json`.
                     internal struct JsonPayload: Codable, Hashable, Sendable {
                         /// - Remark: Generated from `#/paths/v1/places/POST/responses/403/content/json/message`.
-                        internal enum MessagePayload: String, Codable, Hashable, Sendable, CaseIterable {
-                            case تمحظرحسابكمنالمساهمة = "تم حظر حسابك من المساهمة"
-                        }
-                        /// - Remark: Generated from `#/paths/v1/places/POST/responses/403/content/json/message`.
-                        internal var message: Operations.V1_places_store.Output.Forbidden.Body.JsonPayload.MessagePayload
+                        internal var message: Swift.String
                         /// The kind of error, by status. Switch on this, not on `message`.
                         ///
                         /// - Remark: Generated from `#/paths/v1/places/POST/responses/403/content/json/code`.
@@ -32321,7 +32253,7 @@ internal enum Operations {
                         ///   - message:
                         ///   - code: The kind of error, by status. Switch on this, not on `message`.
                         internal init(
-                            message: Operations.V1_places_store.Output.Forbidden.Body.JsonPayload.MessagePayload,
+                            message: Swift.String,
                             code: Operations.V1_places_store.Output.Forbidden.Body.JsonPayload.CodePayload
                         ) {
                             self.message = message
@@ -35424,11 +35356,7 @@ internal enum Operations {
                     /// - Remark: Generated from `#/paths/v1/my/places/{id}/resubmit/POST/responses/400/content/json`.
                     internal struct JsonPayload: Codable, Hashable, Sendable {
                         /// - Remark: Generated from `#/paths/v1/my/places/{id}/resubmit/POST/responses/400/content/json/message`.
-                        internal enum MessagePayload: String, Codable, Hashable, Sendable, CaseIterable {
-                            case لايمكنإعادةإرسالهذاالمكان = "لا يمكن إعادة إرسال هذا المكان"
-                        }
-                        /// - Remark: Generated from `#/paths/v1/my/places/{id}/resubmit/POST/responses/400/content/json/message`.
-                        internal var message: Operations.V1_my_places_resubmit.Output.BadRequest.Body.JsonPayload.MessagePayload
+                        internal var message: Swift.String
                         /// The kind of error, by status. Switch on this, not on `message`.
                         ///
                         /// - Remark: Generated from `#/paths/v1/my/places/{id}/resubmit/POST/responses/400/content/json/code`.
@@ -35445,7 +35373,7 @@ internal enum Operations {
                         ///   - message:
                         ///   - code: The kind of error, by status. Switch on this, not on `message`.
                         internal init(
-                            message: Operations.V1_my_places_resubmit.Output.BadRequest.Body.JsonPayload.MessagePayload,
+                            message: Swift.String,
                             code: Operations.V1_my_places_resubmit.Output.BadRequest.Body.JsonPayload.CodePayload
                         ) {
                             self.message = message
@@ -37776,16 +37704,12 @@ internal enum Operations {
                         /// - Remark: Generated from `#/paths/v1/places/{id}/edit-suggestions/POST/responses/201/content/json/meta`.
                         internal struct MetaPayload: Codable, Hashable, Sendable {
                             /// - Remark: Generated from `#/paths/v1/places/{id}/edit-suggestions/POST/responses/201/content/json/meta/message`.
-                            internal enum MessagePayload: String, Codable, Hashable, Sendable, CaseIterable {
-                                case شكراًلمساهمتك_x60C_وصلاقتراحالتعديلوسيراجعهالمشرفون_ = "شكراً لمساهمتك، وصل اقتراح التعديل وسيراجعه المشرفون."
-                            }
-                            /// - Remark: Generated from `#/paths/v1/places/{id}/edit-suggestions/POST/responses/201/content/json/meta/message`.
-                            internal var message: Operations.V1_places_editSuggestions_store.Output.Created.Body.JsonPayload.MetaPayload.MessagePayload
+                            internal var message: Swift.String
                             /// Creates a new `MetaPayload`.
                             ///
                             /// - Parameters:
                             ///   - message:
-                            internal init(message: Operations.V1_places_editSuggestions_store.Output.Created.Body.JsonPayload.MetaPayload.MessagePayload) {
+                            internal init(message: Swift.String) {
                                 self.message = message
                             }
                             internal enum CodingKeys: String, CodingKey {
@@ -38555,11 +38479,7 @@ internal enum Operations {
                     /// - Remark: Generated from `#/paths/v1/places/{id}/save/POST/responses/404/content/json`.
                     internal struct JsonPayload: Codable, Hashable, Sendable {
                         /// - Remark: Generated from `#/paths/v1/places/{id}/save/POST/responses/404/content/json/message`.
-                        internal enum MessagePayload: String, Codable, Hashable, Sendable, CaseIterable {
-                            case العنصرغيرموجود_ = "العنصر غير موجود."
-                        }
-                        /// - Remark: Generated from `#/paths/v1/places/{id}/save/POST/responses/404/content/json/message`.
-                        internal var message: Operations.V1_places_save_store.Output.NotFound.Body.JsonPayload.MessagePayload
+                        internal var message: Swift.String
                         /// The kind of error, by status. Switch on this, not on `message`.
                         ///
                         /// - Remark: Generated from `#/paths/v1/places/{id}/save/POST/responses/404/content/json/code`.
@@ -38576,7 +38496,7 @@ internal enum Operations {
                         ///   - message:
                         ///   - code: The kind of error, by status. Switch on this, not on `message`.
                         internal init(
-                            message: Operations.V1_places_save_store.Output.NotFound.Body.JsonPayload.MessagePayload,
+                            message: Swift.String,
                             code: Operations.V1_places_save_store.Output.NotFound.Body.JsonPayload.CodePayload
                         ) {
                             self.message = message
@@ -38912,11 +38832,7 @@ internal enum Operations {
                     /// - Remark: Generated from `#/paths/v1/places/{id}/save/DELETE/responses/404/content/json`.
                     internal struct JsonPayload: Codable, Hashable, Sendable {
                         /// - Remark: Generated from `#/paths/v1/places/{id}/save/DELETE/responses/404/content/json/message`.
-                        internal enum MessagePayload: String, Codable, Hashable, Sendable, CaseIterable {
-                            case العنصرغيرموجود_ = "العنصر غير موجود."
-                        }
-                        /// - Remark: Generated from `#/paths/v1/places/{id}/save/DELETE/responses/404/content/json/message`.
-                        internal var message: Operations.V1_places_save_destroy.Output.NotFound.Body.JsonPayload.MessagePayload
+                        internal var message: Swift.String
                         /// The kind of error, by status. Switch on this, not on `message`.
                         ///
                         /// - Remark: Generated from `#/paths/v1/places/{id}/save/DELETE/responses/404/content/json/code`.
@@ -38933,7 +38849,7 @@ internal enum Operations {
                         ///   - message:
                         ///   - code: The kind of error, by status. Switch on this, not on `message`.
                         internal init(
-                            message: Operations.V1_places_save_destroy.Output.NotFound.Body.JsonPayload.MessagePayload,
+                            message: Swift.String,
                             code: Operations.V1_places_save_destroy.Output.NotFound.Body.JsonPayload.CodePayload
                         ) {
                             self.message = message
@@ -39222,16 +39138,12 @@ internal enum Operations {
                         /// - Remark: Generated from `#/paths/v1/places/{id}/report/POST/responses/201/content/json/meta`.
                         internal struct MetaPayload: Codable, Hashable, Sendable {
                             /// - Remark: Generated from `#/paths/v1/places/{id}/report/POST/responses/201/content/json/meta/message`.
-                            internal enum MessagePayload: String, Codable, Hashable, Sendable, CaseIterable {
-                                case شكراًلك_x60C_سنراجعالبلاغقريباً = "شكراً لك، سنراجع البلاغ قريباً"
-                            }
-                            /// - Remark: Generated from `#/paths/v1/places/{id}/report/POST/responses/201/content/json/meta/message`.
-                            internal var message: Operations.V1_places_report_store.Output.Created.Body.JsonPayload.MetaPayload.MessagePayload
+                            internal var message: Swift.String
                             /// Creates a new `MetaPayload`.
                             ///
                             /// - Parameters:
                             ///   - message:
-                            internal init(message: Operations.V1_places_report_store.Output.Created.Body.JsonPayload.MetaPayload.MessagePayload) {
+                            internal init(message: Swift.String) {
                                 self.message = message
                             }
                             internal enum CodingKeys: String, CodingKey {
@@ -39307,16 +39219,12 @@ internal enum Operations {
                         /// - Remark: Generated from `#/paths/v1/places/{id}/report/POST/responses/200/content/json/meta`.
                         internal struct MetaPayload: Codable, Hashable, Sendable {
                             /// - Remark: Generated from `#/paths/v1/places/{id}/report/POST/responses/200/content/json/meta/message`.
-                            internal enum MessagePayload: String, Codable, Hashable, Sendable, CaseIterable {
-                                case تماستلامبلاغكعنهذاالمكانمسبقاً = "تم استلام بلاغك عن هذا المكان مسبقاً"
-                            }
-                            /// - Remark: Generated from `#/paths/v1/places/{id}/report/POST/responses/200/content/json/meta/message`.
-                            internal var message: Operations.V1_places_report_store.Output.Ok.Body.JsonPayload.MetaPayload.MessagePayload
+                            internal var message: Swift.String
                             /// Creates a new `MetaPayload`.
                             ///
                             /// - Parameters:
                             ///   - message:
-                            internal init(message: Operations.V1_places_report_store.Output.Ok.Body.JsonPayload.MetaPayload.MessagePayload) {
+                            internal init(message: Swift.String) {
                                 self.message = message
                             }
                             internal enum CodingKeys: String, CodingKey {
@@ -39390,11 +39298,7 @@ internal enum Operations {
                     /// - Remark: Generated from `#/paths/v1/places/{id}/report/POST/responses/404/content/json`.
                     internal struct JsonPayload: Codable, Hashable, Sendable {
                         /// - Remark: Generated from `#/paths/v1/places/{id}/report/POST/responses/404/content/json/message`.
-                        internal enum MessagePayload: String, Codable, Hashable, Sendable, CaseIterable {
-                            case العنصرغيرموجود_ = "العنصر غير موجود."
-                        }
-                        /// - Remark: Generated from `#/paths/v1/places/{id}/report/POST/responses/404/content/json/message`.
-                        internal var message: Operations.V1_places_report_store.Output.NotFound.Body.JsonPayload.MessagePayload
+                        internal var message: Swift.String
                         /// The kind of error, by status. Switch on this, not on `message`.
                         ///
                         /// - Remark: Generated from `#/paths/v1/places/{id}/report/POST/responses/404/content/json/code`.
@@ -39411,7 +39315,7 @@ internal enum Operations {
                         ///   - message:
                         ///   - code: The kind of error, by status. Switch on this, not on `message`.
                         internal init(
-                            message: Operations.V1_places_report_store.Output.NotFound.Body.JsonPayload.MessagePayload,
+                            message: Swift.String,
                             code: Operations.V1_places_report_store.Output.NotFound.Body.JsonPayload.CodePayload
                         ) {
                             self.message = message
@@ -39476,11 +39380,7 @@ internal enum Operations {
                     /// - Remark: Generated from `#/paths/v1/places/{id}/report/POST/responses/403/content/json`.
                     internal struct JsonPayload: Codable, Hashable, Sendable {
                         /// - Remark: Generated from `#/paths/v1/places/{id}/report/POST/responses/403/content/json/message`.
-                        internal enum MessagePayload: String, Codable, Hashable, Sendable, CaseIterable {
-                            case تمحظرحسابكمنالمساهمة = "تم حظر حسابك من المساهمة"
-                        }
-                        /// - Remark: Generated from `#/paths/v1/places/{id}/report/POST/responses/403/content/json/message`.
-                        internal var message: Operations.V1_places_report_store.Output.Forbidden.Body.JsonPayload.MessagePayload
+                        internal var message: Swift.String
                         /// The kind of error, by status. Switch on this, not on `message`.
                         ///
                         /// - Remark: Generated from `#/paths/v1/places/{id}/report/POST/responses/403/content/json/code`.
@@ -39497,7 +39397,7 @@ internal enum Operations {
                         ///   - message:
                         ///   - code: The kind of error, by status. Switch on this, not on `message`.
                         internal init(
-                            message: Operations.V1_places_report_store.Output.Forbidden.Body.JsonPayload.MessagePayload,
+                            message: Swift.String,
                             code: Operations.V1_places_report_store.Output.Forbidden.Body.JsonPayload.CodePayload
                         ) {
                             self.message = message
@@ -43061,11 +42961,7 @@ internal enum Operations {
                     /// - Remark: Generated from `#/paths/v1/prayer-times/GET/responses/502/content/json`.
                     internal struct JsonPayload: Codable, Hashable, Sendable {
                         /// - Remark: Generated from `#/paths/v1/prayer-times/GET/responses/502/content/json/message`.
-                        internal enum MessagePayload: String, Codable, Hashable, Sendable, CaseIterable {
-                            case تعذرتحميلالمواقيت = "تعذر تحميل المواقيت"
-                        }
-                        /// - Remark: Generated from `#/paths/v1/prayer-times/GET/responses/502/content/json/message`.
-                        internal var message: Operations.V1_prayerTimes_show.Output.BadGateway.Body.JsonPayload.MessagePayload
+                        internal var message: Swift.String
                         /// The kind of error, by status. Switch on this, not on `message`.
                         ///
                         /// - Remark: Generated from `#/paths/v1/prayer-times/GET/responses/502/content/json/code`.
@@ -43082,7 +42978,7 @@ internal enum Operations {
                         ///   - message:
                         ///   - code: The kind of error, by status. Switch on this, not on `message`.
                         internal init(
-                            message: Operations.V1_prayerTimes_show.Output.BadGateway.Body.JsonPayload.MessagePayload,
+                            message: Swift.String,
                             code: Operations.V1_prayerTimes_show.Output.BadGateway.Body.JsonPayload.CodePayload
                         ) {
                             self.message = message
@@ -44623,16 +44519,12 @@ internal enum Operations {
                         /// - Remark: Generated from `#/paths/v1/promises/POST/responses/201/content/json/meta`.
                         internal struct MetaPayload: Codable, Hashable, Sendable {
                             /// - Remark: Generated from `#/paths/v1/promises/POST/responses/201/content/json/meta/message`.
-                            internal enum MessagePayload: String, Codable, Hashable, Sendable, CaseIterable {
-                                case شكراًلك_x60C_وصلاقتراحكوسيُراجَعقبلنشره = "شكراً لك، وصل اقتراحك وسيُراجَع قبل نشره"
-                            }
-                            /// - Remark: Generated from `#/paths/v1/promises/POST/responses/201/content/json/meta/message`.
-                            internal var message: Operations.V1_promises_store.Output.Created.Body.JsonPayload.MetaPayload.MessagePayload
+                            internal var message: Swift.String
                             /// Creates a new `MetaPayload`.
                             ///
                             /// - Parameters:
                             ///   - message:
-                            internal init(message: Operations.V1_promises_store.Output.Created.Body.JsonPayload.MetaPayload.MessagePayload) {
+                            internal init(message: Swift.String) {
                                 self.message = message
                             }
                             internal enum CodingKeys: String, CodingKey {
@@ -45208,16 +45100,12 @@ internal enum Operations {
                         /// - Remark: Generated from `#/paths/v1/promises/{number}/reports/POST/responses/201/content/json/meta`.
                         internal struct MetaPayload: Codable, Hashable, Sendable {
                             /// - Remark: Generated from `#/paths/v1/promises/{number}/reports/POST/responses/201/content/json/meta/message`.
-                            internal enum MessagePayload: String, Codable, Hashable, Sendable, CaseIterable {
-                                case شكراًلك_x60C_سيراجعالمحررونماأرسلته = "شكراً لك، سيراجع المحررون ما أرسلته"
-                            }
-                            /// - Remark: Generated from `#/paths/v1/promises/{number}/reports/POST/responses/201/content/json/meta/message`.
-                            internal var message: Operations.V1_promises_reports_store.Output.Created.Body.JsonPayload.MetaPayload.MessagePayload
+                            internal var message: Swift.String
                             /// Creates a new `MetaPayload`.
                             ///
                             /// - Parameters:
                             ///   - message:
-                            internal init(message: Operations.V1_promises_reports_store.Output.Created.Body.JsonPayload.MetaPayload.MessagePayload) {
+                            internal init(message: Swift.String) {
                                 self.message = message
                             }
                             internal enum CodingKeys: String, CodingKey {
@@ -46192,17 +46080,9 @@ internal enum Operations {
                             /// - Remark: Generated from `#/paths/v1/promises/options/GET/responses/200/content/json/data/source_types`.
                             internal var sourceTypes: Operations.V1_promises_options.Output.Ok.Body.JsonPayload.DataPayload.SourceTypesPayload
                             /// - Remark: Generated from `#/paths/v1/promises/options/GET/responses/200/content/json/data/earliest_statement_date`.
-                            internal enum EarliestStatementDatePayload: String, Codable, Hashable, Sendable, CaseIterable {
-                                case _20241208 = "2024-12-08"
-                            }
-                            /// - Remark: Generated from `#/paths/v1/promises/options/GET/responses/200/content/json/data/earliest_statement_date`.
-                            internal var earliestStatementDate: Operations.V1_promises_options.Output.Ok.Body.JsonPayload.DataPayload.EarliestStatementDatePayload
+                            internal var earliestStatementDate: Swift.String
                             /// - Remark: Generated from `#/paths/v1/promises/options/GET/responses/200/content/json/data/due_soon_days`.
-                            internal enum DueSoonDaysPayload: Int, Codable, Hashable, Sendable, CaseIterable {
-                                case _30 = 30
-                            }
-                            /// - Remark: Generated from `#/paths/v1/promises/options/GET/responses/200/content/json/data/due_soon_days`.
-                            internal var dueSoonDays: Operations.V1_promises_options.Output.Ok.Body.JsonPayload.DataPayload.DueSoonDaysPayload
+                            internal var dueSoonDays: Swift.Int
                             /// Creates a new `DataPayload`.
                             ///
                             /// - Parameters:
@@ -46221,8 +46101,8 @@ internal enum Operations {
                                 states: Operations.V1_promises_options.Output.Ok.Body.JsonPayload.DataPayload.StatesPayload,
                                 venues: Operations.V1_promises_options.Output.Ok.Body.JsonPayload.DataPayload.VenuesPayload,
                                 sourceTypes: Operations.V1_promises_options.Output.Ok.Body.JsonPayload.DataPayload.SourceTypesPayload,
-                                earliestStatementDate: Operations.V1_promises_options.Output.Ok.Body.JsonPayload.DataPayload.EarliestStatementDatePayload,
-                                dueSoonDays: Operations.V1_promises_options.Output.Ok.Body.JsonPayload.DataPayload.DueSoonDaysPayload
+                                earliestStatementDate: Swift.String,
+                                dueSoonDays: Swift.Int
                             ) {
                                 self.sectors = sectors
                                 self.governorates = governorates
@@ -48228,11 +48108,7 @@ internal enum Operations {
                     /// - Remark: Generated from `#/paths/v1/quran-bookmarks/{surah}/{ayah}/DELETE/responses/404/content/json`.
                     internal struct JsonPayload: Codable, Hashable, Sendable {
                         /// - Remark: Generated from `#/paths/v1/quran-bookmarks/{surah}/{ayah}/DELETE/responses/404/content/json/message`.
-                        internal enum MessagePayload: String, Codable, Hashable, Sendable, CaseIterable {
-                            case العنصرغيرموجود_ = "العنصر غير موجود."
-                        }
-                        /// - Remark: Generated from `#/paths/v1/quran-bookmarks/{surah}/{ayah}/DELETE/responses/404/content/json/message`.
-                        internal var message: Operations.V1_quranBookmarks_destroy.Output.NotFound.Body.JsonPayload.MessagePayload
+                        internal var message: Swift.String
                         /// The kind of error, by status. Switch on this, not on `message`.
                         ///
                         /// - Remark: Generated from `#/paths/v1/quran-bookmarks/{surah}/{ayah}/DELETE/responses/404/content/json/code`.
@@ -48249,7 +48125,7 @@ internal enum Operations {
                         ///   - message:
                         ///   - code: The kind of error, by status. Switch on this, not on `message`.
                         internal init(
-                            message: Operations.V1_quranBookmarks_destroy.Output.NotFound.Body.JsonPayload.MessagePayload,
+                            message: Swift.String,
                             code: Operations.V1_quranBookmarks_destroy.Output.NotFound.Body.JsonPayload.CodePayload
                         ) {
                             self.message = message
@@ -49139,11 +49015,7 @@ internal enum Operations {
                     /// - Remark: Generated from `#/paths/v1/recipes/today/GET/responses/502/content/json`.
                     internal struct JsonPayload: Codable, Hashable, Sendable {
                         /// - Remark: Generated from `#/paths/v1/recipes/today/GET/responses/502/content/json/message`.
-                        internal enum MessagePayload: String, Codable, Hashable, Sendable, CaseIterable {
-                            case تعذرتحميلوصفةاليوم = "تعذر تحميل وصفة اليوم"
-                        }
-                        /// - Remark: Generated from `#/paths/v1/recipes/today/GET/responses/502/content/json/message`.
-                        internal var message: Operations.V1_recipes_today.Output.BadGateway.Body.JsonPayload.MessagePayload
+                        internal var message: Swift.String
                         /// The kind of error, by status. Switch on this, not on `message`.
                         ///
                         /// - Remark: Generated from `#/paths/v1/recipes/today/GET/responses/502/content/json/code`.
@@ -49160,7 +49032,7 @@ internal enum Operations {
                         ///   - message:
                         ///   - code: The kind of error, by status. Switch on this, not on `message`.
                         internal init(
-                            message: Operations.V1_recipes_today.Output.BadGateway.Body.JsonPayload.MessagePayload,
+                            message: Swift.String,
                             code: Operations.V1_recipes_today.Output.BadGateway.Body.JsonPayload.CodePayload
                         ) {
                             self.message = message
@@ -52714,15 +52586,27 @@ internal enum Operations {
                         internal typealias FeaturesPayload = [Operations.V1_transit_studio_routes_store.Input.Body.JsonPayload.GeojsonPayload.FeaturesPayloadPayload]
                         /// - Remark: Generated from `#/paths/v1/transit/studio/routes/POST/requestBody/json/geojson/features`.
                         internal var features: Operations.V1_transit_studio_routes_store.Input.Body.JsonPayload.GeojsonPayload.FeaturesPayload
+                        /// - Remark: Generated from `#/paths/v1/transit/studio/routes/POST/requestBody/json/geojson/type`.
+                        internal enum _TypePayload: String, Codable, Hashable, Sendable, CaseIterable {
+                            case featureCollection = "FeatureCollection"
+                        }
+                        /// - Remark: Generated from `#/paths/v1/transit/studio/routes/POST/requestBody/json/geojson/type`.
+                        internal var _type: Operations.V1_transit_studio_routes_store.Input.Body.JsonPayload.GeojsonPayload._TypePayload
                         /// Creates a new `GeojsonPayload`.
                         ///
                         /// - Parameters:
                         ///   - features:
-                        internal init(features: Operations.V1_transit_studio_routes_store.Input.Body.JsonPayload.GeojsonPayload.FeaturesPayload) {
+                        ///   - _type:
+                        internal init(
+                            features: Operations.V1_transit_studio_routes_store.Input.Body.JsonPayload.GeojsonPayload.FeaturesPayload,
+                            _type: Operations.V1_transit_studio_routes_store.Input.Body.JsonPayload.GeojsonPayload._TypePayload
+                        ) {
                             self.features = features
+                            self._type = _type
                         }
                         internal enum CodingKeys: String, CodingKey {
                             case features
+                            case _type = "type"
                         }
                     }
                     /// - Remark: Generated from `#/paths/v1/transit/studio/routes/POST/requestBody/json/geojson`.
@@ -52858,11 +52742,7 @@ internal enum Operations {
                     /// - Remark: Generated from `#/paths/v1/transit/studio/routes/POST/responses/403/content/json`.
                     internal struct JsonPayload: Codable, Hashable, Sendable {
                         /// - Remark: Generated from `#/paths/v1/transit/studio/routes/POST/responses/403/content/json/message`.
-                        internal enum MessagePayload: String, Codable, Hashable, Sendable, CaseIterable {
-                            case تمحظرحسابكمنتقديمالمسارات_ = "تم حظر حسابك من تقديم المسارات."
-                        }
-                        /// - Remark: Generated from `#/paths/v1/transit/studio/routes/POST/responses/403/content/json/message`.
-                        internal var message: Operations.V1_transit_studio_routes_store.Output.Forbidden.Body.JsonPayload.MessagePayload
+                        internal var message: Swift.String
                         /// The kind of error, by status. Switch on this, not on `message`.
                         ///
                         /// - Remark: Generated from `#/paths/v1/transit/studio/routes/POST/responses/403/content/json/code`.
@@ -52879,7 +52759,7 @@ internal enum Operations {
                         ///   - message:
                         ///   - code: The kind of error, by status. Switch on this, not on `message`.
                         internal init(
-                            message: Operations.V1_transit_studio_routes_store.Output.Forbidden.Body.JsonPayload.MessagePayload,
+                            message: Swift.String,
                             code: Operations.V1_transit_studio_routes_store.Output.Forbidden.Body.JsonPayload.CodePayload
                         ) {
                             self.message = message
@@ -53555,15 +53435,27 @@ internal enum Operations {
                         internal typealias FeaturesPayload = [Operations.V1_transit_studio_routes_update.Input.Body.JsonPayload.GeojsonPayload.FeaturesPayloadPayload]
                         /// - Remark: Generated from `#/paths/v1/transit/studio/routes/{id}/PUT/requestBody/json/geojson/features`.
                         internal var features: Operations.V1_transit_studio_routes_update.Input.Body.JsonPayload.GeojsonPayload.FeaturesPayload?
+                        /// - Remark: Generated from `#/paths/v1/transit/studio/routes/{id}/PUT/requestBody/json/geojson/type`.
+                        internal enum _TypePayload: String, Codable, Hashable, Sendable, CaseIterable {
+                            case featureCollection = "FeatureCollection"
+                        }
+                        /// - Remark: Generated from `#/paths/v1/transit/studio/routes/{id}/PUT/requestBody/json/geojson/type`.
+                        internal var _type: Operations.V1_transit_studio_routes_update.Input.Body.JsonPayload.GeojsonPayload._TypePayload?
                         /// Creates a new `GeojsonPayload`.
                         ///
                         /// - Parameters:
                         ///   - features:
-                        internal init(features: Operations.V1_transit_studio_routes_update.Input.Body.JsonPayload.GeojsonPayload.FeaturesPayload? = nil) {
+                        ///   - _type:
+                        internal init(
+                            features: Operations.V1_transit_studio_routes_update.Input.Body.JsonPayload.GeojsonPayload.FeaturesPayload? = nil,
+                            _type: Operations.V1_transit_studio_routes_update.Input.Body.JsonPayload.GeojsonPayload._TypePayload? = nil
+                        ) {
                             self.features = features
+                            self._type = _type
                         }
                         internal enum CodingKeys: String, CodingKey {
                             case features
+                            case _type = "type"
                         }
                     }
                     /// - Remark: Generated from `#/paths/v1/transit/studio/routes/{id}/PUT/requestBody/json/geojson`.
@@ -57084,11 +56976,7 @@ internal enum Operations {
                     /// - Remark: Generated from `#/paths/v1/weather/GET/responses/502/content/json`.
                     internal struct JsonPayload: Codable, Hashable, Sendable {
                         /// - Remark: Generated from `#/paths/v1/weather/GET/responses/502/content/json/message`.
-                        internal enum MessagePayload: String, Codable, Hashable, Sendable, CaseIterable {
-                            case تعذرتحميلالطقس = "تعذر تحميل الطقس"
-                        }
-                        /// - Remark: Generated from `#/paths/v1/weather/GET/responses/502/content/json/message`.
-                        internal var message: Operations.V1_weather_show.Output.BadGateway.Body.JsonPayload.MessagePayload
+                        internal var message: Swift.String
                         /// The kind of error, by status. Switch on this, not on `message`.
                         ///
                         /// - Remark: Generated from `#/paths/v1/weather/GET/responses/502/content/json/code`.
@@ -57105,7 +56993,7 @@ internal enum Operations {
                         ///   - message:
                         ///   - code: The kind of error, by status. Switch on this, not on `message`.
                         internal init(
-                            message: Operations.V1_weather_show.Output.BadGateway.Body.JsonPayload.MessagePayload,
+                            message: Swift.String,
                             code: Operations.V1_weather_show.Output.BadGateway.Body.JsonPayload.CodePayload
                         ) {
                             self.message = message
@@ -57172,11 +57060,7 @@ internal enum Operations {
                         /// - Remark: Generated from `#/paths/v1/weather/GET/responses/422/content/json/value1`.
                         internal struct Value1Payload: Codable, Hashable, Sendable {
                             /// - Remark: Generated from `#/paths/v1/weather/GET/responses/422/content/json/value1/message`.
-                            internal enum MessagePayload: String, Codable, Hashable, Sendable, CaseIterable {
-                                case المحافظةمطلوبةأوإحداثياتصالحة = "المحافظة مطلوبة أو إحداثيات صالحة"
-                            }
-                            /// - Remark: Generated from `#/paths/v1/weather/GET/responses/422/content/json/value1/message`.
-                            internal var message: Operations.V1_weather_show.Output.UnprocessableContent.Body.JsonPayload.Value1Payload.MessagePayload
+                            internal var message: Swift.String
                             /// The kind of error, by status. Switch on this, not on `message`.
                             ///
                             /// - Remark: Generated from `#/paths/v1/weather/GET/responses/422/content/json/value1/code`.
@@ -57193,7 +57077,7 @@ internal enum Operations {
                             ///   - message:
                             ///   - code: The kind of error, by status. Switch on this, not on `message`.
                             internal init(
-                                message: Operations.V1_weather_show.Output.UnprocessableContent.Body.JsonPayload.Value1Payload.MessagePayload,
+                                message: Swift.String,
                                 code: Operations.V1_weather_show.Output.UnprocessableContent.Body.JsonPayload.Value1Payload.CodePayload
                             ) {
                                 self.message = message
@@ -57209,11 +57093,7 @@ internal enum Operations {
                         /// - Remark: Generated from `#/paths/v1/weather/GET/responses/422/content/json/value2`.
                         internal struct Value2Payload: Codable, Hashable, Sendable {
                             /// - Remark: Generated from `#/paths/v1/weather/GET/responses/422/content/json/value2/message`.
-                            internal enum MessagePayload: String, Codable, Hashable, Sendable, CaseIterable {
-                                case إحداثياتغيرصالحة = "إحداثيات غير صالحة"
-                            }
-                            /// - Remark: Generated from `#/paths/v1/weather/GET/responses/422/content/json/value2/message`.
-                            internal var message: Operations.V1_weather_show.Output.UnprocessableContent.Body.JsonPayload.Value2Payload.MessagePayload
+                            internal var message: Swift.String
                             /// The kind of error, by status. Switch on this, not on `message`.
                             ///
                             /// - Remark: Generated from `#/paths/v1/weather/GET/responses/422/content/json/value2/code`.
@@ -57230,7 +57110,7 @@ internal enum Operations {
                             ///   - message:
                             ///   - code: The kind of error, by status. Switch on this, not on `message`.
                             internal init(
-                                message: Operations.V1_weather_show.Output.UnprocessableContent.Body.JsonPayload.Value2Payload.MessagePayload,
+                                message: Swift.String,
                                 code: Operations.V1_weather_show.Output.UnprocessableContent.Body.JsonPayload.Value2Payload.CodePayload
                             ) {
                                 self.message = message

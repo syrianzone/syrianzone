@@ -17,6 +17,11 @@ on:
         description: App links to open, space separated. Empty opens every link in screenshot-links.txt. "none" skips the screenshots.
         required: false
         default: ''
+      phones:
+        description: One phone is enough to compile and to look at a screen. The macOS runners are few.
+        type: choice
+        options: [iPhone 18 Pro, iPhone Duo, both]
+        default: iPhone 18 Pro
 
 permissions:
   contents: read
@@ -42,7 +47,7 @@ jobs:
           ghcr.io/realm/swiftlint:0.65.1 lint --no-cache --quiet --strict --config .swiftlint.yml
 
   # One job per phone: a new simulator takes about 8 minutes to boot, and two
-  # on one runner leave no memory for the build.
+  # on one runner leave no memory for the build. A PR runs both phones.
   build:
     name: ${{ matrix.device }}
     runs-on: xcode-27
@@ -50,11 +55,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - device: iPhone 18 Pro
-            artifact: ios-screenshots-iphone-18-pro
-          - device: iPhone Duo
-            artifact: ios-screenshots-iphone-duo
+        device: ${{ fromJSON((github.event_name == 'pull_request' || inputs.phones == 'both') && '["iPhone 18 Pro", "iPhone Duo"]' || format('["{0}"]', inputs.phones)) }}
     env:
       DEVICE: ${{ matrix.device }}
     defaults:
@@ -114,7 +115,7 @@ jobs:
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         if: ${{ !cancelled() }}
         with:
-          name: ${{ matrix.artifact }}
+          name: ios-screenshots-${{ matrix.device == 'iPhone Duo' && 'iphone-duo' || 'iphone-18-pro' }}
           path: mobile/ios/screenshots
           if-no-files-found: ignore
           retention-days: 14

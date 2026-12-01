@@ -69,9 +69,10 @@ To run the job on a branch that has no PR, and open only some screens:
 
 ```bash
 gh workflow run ios.yml --ref my-branch -f links='crossings promises/9'
+gh workflow run ios.yml --ref my-branch -f links='crossings' -f phones=both
 ```
 
-An empty `links` opens every screen. `links=none` skips the screenshots.
+An empty `links` opens every screen. `links=none` skips the screenshots. A run from the command line uses the iPhone 18 Pro only, unless `phones` says `iPhone Duo` or `both`: the macOS runners are few. A PR always runs both.
 
 To run the screenshots on a Mac after a simulator build:
 

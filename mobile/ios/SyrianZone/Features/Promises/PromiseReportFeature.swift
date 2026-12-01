@@ -30,6 +30,15 @@ struct PromiseReportFeature: Sendable {
       self.number = number
       self.kind = kind
     }
+
+    /// The screen moved to another stack and took the send with it. The
+    /// request can still have reached the server, so the form says so: a
+    /// second send would be a duplicate in the editors' queue.
+    mutating func abandonInFlight() {
+      guard isSending else { return }
+      isSending = false
+      error = "انقطع الإرسال قبل وصول الردّ، وربما وصلت رسالتك. لا تُعد إرسالها الآن حتى لا تتكرر."
+    }
   }
 
   // MARK: - Action
@@ -55,6 +64,8 @@ struct PromiseReportFeature: Sendable {
         return .none
 
       case .cancelTapped:
+        // Closing now would drop the answer of a send on its way.
+        guard !state.isSending else { return .none }
         return .run { [dismiss] _ in await dismiss() }
 
       case .sendTapped:
@@ -168,6 +179,7 @@ struct PromiseReportSheet: View {
       .toolbar {
         ToolbarItem(placement: .cancellationAction) {
           Button("إلغاء") { store.send(.cancelTapped) }
+            .disabled(store.isSending)
         }
         ToolbarItem(placement: .confirmationAction) {
           if store.isSending {

@@ -184,6 +184,25 @@ pub async fn redirect_away() -> Redirect {
   Redirect::to("https://example.com/landing").status(303)
 }
 
+// ***** the session (web routes only) *****
+
+/// `Session` is an extractor on routes of the `web` group. `put` keeps a value, `flash` keeps it for one request.
+pub async fn session_put(session: Session) -> Redirect {
+  let visits = session.get::<u32>("probe.visits").unwrap_or(0) + 1;
+  session.put("probe.visits", visits);
+  session.flash("probe.notice", "seen");
+
+  Redirect::to("/probe/session")
+}
+
+pub async fn session_show(session: Session) -> Json<Value> {
+  Json(json!({
+    "visits": session.get::<u32>("probe.visits"),
+    "notice": session.get::<String>("probe.notice"),
+    "has_token": !session.token().is_empty(),
+  }))
+}
+
 // ***** aborts and errors *****
 
 pub async fn aborts(Params(case): Params<String>) -> laravel::Result<&'static str> {
@@ -193,7 +212,7 @@ pub async fn aborts(Params(case): Params<String>) -> laravel::Result<&'static st
     "plain" => laravel::abort!(404),
     "message" => laravel::abort!(403, "Only {} may do this.", "editors"),
     "if" => laravel::abort_if(case == "if", 409)?,
-    "option" => return Ok(missing.or_abort(404)?),
+    "option" => return missing.or_abort(404),
     "with" => return Err(laravel::abort_with(503, "We are upgrading. Back in a minute.")),
     "header" => return Err(laravel::abort(429).with_header("retry-after", "60")),
     "arabic" => laravel::abort!(403, "لا تملك صلاحية تنفيذ هذا الإجراء"),

@@ -91,6 +91,8 @@ pub fn web(route: &mut Router) {
   route.redirect("/old-target", "/probe/target");
   route.permanent_redirect("/older/{page}", "/probe/target?from={page}");
   route.get("/aborts/{case}", http::aborts);
+  route.post("/session", http::session_put);
+  route.get("/session", http::session_show);
 
   // Session auth.
   route.get("/login", auth::show_login);

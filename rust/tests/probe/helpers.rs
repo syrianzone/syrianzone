@@ -71,7 +71,8 @@ async fn timestamps_keep_whole_seconds(app: Application) -> laravel::Result<()> 
   assert_eq!(post.created_at.map(|at| at.to_string()), Some("2026-12-01T12:00:00Z".to_owned()));
   assert_eq!(Post::find_or_fail(post.id).await?.created_at, post.created_at);
   app
-    .assert_database_has("probe_posts", json!({ "id": post.id, "created_at": "2026-12-01 12:00:00" }))
+    // SQLite keeps a timestamp as RFC 3339 text with an offset. MySQL keeps a DATETIME, `2026-12-01 12:00:00`.
+    .assert_database_has("probe_posts", json!({ "id": post.id, "created_at": "2026-12-01T12:00:00+00:00" }))
     .await;
 
   Ok(())

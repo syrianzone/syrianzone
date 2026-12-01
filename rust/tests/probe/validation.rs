@@ -94,14 +94,12 @@ async fn the_422_body(app: Application) -> laravel::Result<()> {
   assert_eq!(
     wire(&response),
     concat!(
-      r#"422 {"message":"The title field is required. (and 17 more errors)","errors":{"#,
+      r#"422 {"message":"The title field is required. (and 20 more errors)","errors":{"#,
       r#""title":["The title field is required."],"#,
       r#""summary":["The summary field must not be greater than 1000 characters."],"#,
       r#""surah":["The surah field must not be greater than 114."],"#,
       r#""rating":["The rating field must be at least 0."],"#,
-      r#""is_featured":["The is featured field must be true or false."],"#,
       r#""status":["The selected status is invalid."],"#,
-      r#""venue":["The selected venue is invalid."],"#,
       r#""email":["The email field must be a valid email address."],"#,
       r#""website":["The website field must be a valid URL."],"#,
       r#""code":["The code field format is invalid."],"#,
@@ -115,7 +113,10 @@ async fn the_422_body(app: Application) -> laravel::Result<()> {
       r#""tags.2":["The tags.2 field is required."],"#,
       r#""author_id":["The selected author id is invalid."],"#,
       r#""slug":["The slug has already been taken."],"#,
-      r#""tag_name":["The selected tag name is invalid."]"#,
+      r#""tag_name":["The selected tag name is invalid."],"#,
+      // A value that does not fit its field's type is reported after the failures of the rules.
+      r#""is_featured":["The is featured field must be true or false."],"#,
+      r#""venue":["The selected venue is invalid."]"#,
       r#"}}"#,
     )
   );
@@ -142,11 +143,36 @@ async fn validation_assertions(app: Application) -> laravel::Result<()> {
     .assert_valid(&["title", "tag_name"])
     .assert_invalid_messages(&[("slug", "must be a slug"), ("sources", "required")]);
 
-  // A missing body field is "required", and a wrong JSON type has a message of its own.
-  let response = app.post("/api/probe/v1/items").json(json!({ "surah": "two", "tags": "economy" })).await;
-  response
+  // A missing field is "required", whether or not the field has the `required` rule.
+  assert_eq!(
+    wire(&app.post("/api/probe/v1/items").json(json!({})).await),
+    concat!(
+      r#"422 {"message":"The title field is required. (and 7 more errors)","errors":{"#,
+      r#""title":["The title field is required."],"#,
+      r#""surah":["The surah field is required."],"#,
+      r#""status":["The status field is required."],"#,
+      r#""email":["The email field is required."],"#,
+      r#""sources":["The sources field is required."],"#,
+      r#""author_id":["The author id field is required."],"#,
+      r#""slug":["The slug field is required."],"#,
+      r#""venue":["The venue field is required."]"#,
+      r#"}}"#,
+    )
+  );
+
+  // A wrong JSON type has a message of its own.
+  app
+    .post("/api/probe/v1/items")
+    .json(json!({ "title": 5, "surah": "two", "sources": "x", "tags": "y", "author_id": "z" }))
+    .await
     .assert_unprocessable()
-    .assert_invalid(&["title", "surah", "status", "venue", "email", "sources", "tags", "author_id", "slug"]);
+    .assert_invalid_messages(&[
+      ("title", "The title field must be a string."),
+      ("surah", "The surah field must be an integer."),
+      ("sources", "The sources field must be an array."),
+      ("tags", "The tags field must be an array."),
+      ("author_id", "The author id field must be an integer."),
+    ]);
 
   Ok(())
 }
@@ -187,7 +213,10 @@ async fn validating_in_the_handler(app: Application) {
     .header("content-type", "application/json")
     .body("{not json")
     .await;
-  assert_eq!(wire(&broken), r#"400 {"message":"Bad request."}"#);
+  assert_eq!(
+    wire(&broken),
+    r#"400 {"message":"Invalid JSON body: key must be a string at line 1 column 2"}"#
+  );
 }
 
 #[laravel::test]
@@ -224,6 +253,18 @@ async fn the_authorization_forms(app: Application) -> laravel::Result<()> {
   let post = support::post(&author, "First", "first").await?;
   let (user, bearer) = support::user_with_token().await?;
   let admin = support::user_with_role("superadmin").await?;
+
+  // `authenticated` on a route without a guard: a guest gets the 401 from the input itself.
+  assert_eq!(
+    wire(&app.put("/api/probe/v1/profile-open").json(json!({ "name": "Rima" })).await),
+    r#"401 {"message":"Unauthenticated."}"#
+  );
+  app
+    .put("/api/probe/v1/profile-open")
+    .acting_as(&user)
+    .json(json!({ "name": "Rima" }))
+    .await
+    .assert_ok();
 
   // `authenticated` behind the token guard: the guard answers a guest first.
   assert_eq!(

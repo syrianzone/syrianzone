@@ -50,5 +50,36 @@ impl IntoResponse for ResponseError {
 
 /// Called from `with_errors` in `src/app.rs`.
 pub fn configure(errors: &mut Errors) {
-  errors.render(|error: &DomainError, _request, status| Some(Json(json!({ "message": error.message, "code": error.code })).with_status(status)));
+  errors.render(|error: &DomainError, _request, status| {
+    let body = json!({ "message": error.message, "code": error.code });
+
+    Some(Json(body).with_status(status))
+  });
+
+  // An error raised before a route matched, such as a 405, belongs to no route group. The framework renders it as an
+  // HTML page unless the client asked for JSON. PHP answered JSON for every path under /api, so this responder turns
+  // such a page into the JSON body. The port widens the pattern to `api/*`.
+  errors.respond(|response, error, request| {
+    let is_json = response
+      .headers()
+      .get("content-type")
+      .is_some_and(|value| value.as_bytes().starts_with(b"application/json"));
+    if is_json || !request.resembles("api/probe/*") {
+      return response;
+    }
+
+    let status = response.status();
+    let message = if status.is_client_error() {
+      error.to_string()
+    } else {
+      "Server Error".to_owned()
+    };
+    let allow = response.headers().get("allow").and_then(|value| value.to_str().ok()).map(str::to_owned);
+    let json = Json(json!({ "message": message })).with_status(status);
+
+    match allow {
+      Some(allow) => json.with_header("allow", allow),
+      None => json,
+    }
+  });
 }

@@ -162,6 +162,64 @@ async fn redirects(app: Application) {
     .assert_moved_permanently()
     .assert_redirect_to("/probe/target?from=7");
   app.get("/probe/redirect/path").follow_redirects().await.assert_ok().assert_see("target");
+
+  // `Redirect::to` sends the path as it is given. `redirect!` and the framework's own redirects send absolute URLs.
+  // PHP sent an absolute URL for `redirect('/path')` too.
+  app.get("/probe/redirect/path").await.assert_header("location", "/probe/target");
+  app
+    .get("/probe/redirect/route")
+    .await
+    .assert_header("location", "http://localhost/probe/target");
+  app.get("/probe/old-target").await.assert_header("location", "/probe/target");
+}
+
+#[laravel::test]
+async fn web_errors_are_pages_and_json_on_request(app: Application) {
+  // A browser gets the Inertia `Error` page, with the status and the message as the `error` prop.
+  app
+    .get("/probe/aborts/message")
+    .await
+    .assert_forbidden()
+    .assert_header_contains("content-type", "text/html")
+    .assert_inertia()
+    .component("Error")
+    .equals("error", json!({ "status": 403, "message": "Only editors may do this." }));
+  app
+    .get("/probe/nothing-here")
+    .await
+    .assert_not_found()
+    .assert_inertia()
+    .equals("error", json!({ "status": 404, "message": "Not Found" }));
+
+  // The same route answers JSON when the client asks for it.
+  assert_eq!(
+    wire(&app.get("/probe/aborts/message").header("accept", "application/json").await),
+    r#"403 {"message":"Only editors may do this."}"#
+  );
+}
+
+#[laravel::test]
+async fn the_session_on_web_routes(app: Application) {
+  let first = app.post("/probe/session").await;
+  first
+    .assert_redirect_to("/probe/session")
+    .assert_session_has("probe.visits", 1)
+    .assert_session_has("probe.notice", "seen")
+    .assert_cookie_present("laravel_session")
+    .assert_cookie_present("XSRF-TOKEN");
+
+  // The cookies of a response carry the session to the next request. A flashed value lives for that one request.
+  let second = app.get("/probe/session").with_cookies_from(&first).await;
+  assert_eq!(wire(&second), r#"200 {"visits":1,"notice":"seen","has_token":true}"#);
+  let third = app.get("/probe/session").with_cookies_from(&second).await;
+  assert_eq!(wire(&third), r#"200 {"visits":1,"notice":null,"has_token":true}"#);
+
+  // A test may seed the session.
+  app
+    .post("/probe/session")
+    .with_session(json!({ "probe": { "visits": 41 } }))
+    .await
+    .assert_session_has("probe.visits", 42);
 }
 
 #[laravel::test]
@@ -173,7 +231,6 @@ async fn aborts_on_api_routes_are_json(app: Application) {
   assert_eq!(get("message").await, r#"403 {"message":"Only editors may do this."}"#);
   assert_eq!(get("if").await, r#"409 {"message":"Conflict"}"#);
   assert_eq!(get("option").await, r#"404 {"message":"Not Found"}"#);
-  assert_eq!(get("with").await, r#"503 {"message":"We are upgrading. Back in a minute."}"#);
   assert_eq!(get("arabic").await, "403 {\"message\":\"لا تملك صلاحية تنفيذ هذا الإجراء\"}");
 
   let limited = app.get("/api/probe/aborts/header").await;
@@ -186,26 +243,83 @@ async fn the_framework_error_bodies_on_api_routes(app: Application) {
   // An unknown route under /api reaches the fallback of src/routes/api.rs.
   assert_eq!(wire(&app.get("/api/probe/nothing-here").await), r#"404 {"message":"Not Found"}"#);
 
-  // The wrong method for a route that exists.
+  // The wrong method for a route that exists. No route matched, so the framework does not know that this is an API
+  // request, and it renders an HTML page unless the client asks for JSON.
+  let html = app.post("/api/version").await;
+  html
+    .assert_method_not_allowed()
+    .assert_header("allow", "GET,HEAD")
+    .assert_header("content-type", "text/html; charset=utf-8")
+    .assert_see("405")
+    .assert_see("Method Not Allowed");
+  assert_eq!(
+    wire(&app.post("/api/version").header("accept", "application/json").await),
+    r#"405 {"message":"Method Not Allowed"}"#
+  );
+
+  // The responder of `probe::errors::configure` makes it JSON for every client under its path.
   let wrong_method = app.post("/api/probe/ping").await;
   assert_eq!(wire(&wrong_method), r#"405 {"message":"Method Not Allowed"}"#);
-  wrong_method.assert_header("allow", "GET, HEAD");
+  wrong_method
+    .assert_header("allow", "GET,HEAD")
+    .assert_header("content-type", "application/json");
 
-  // In tests APP_DEBUG is on, so a 500 carries the message and the debug keys.
-  let failure = app.get("/api/probe/aborts/error").await;
-  failure
+  // HEAD reaches a GET route, and OPTIONS answers 200 with the Allow header.
+  let head = app.request(laravel::http::Method::HEAD, "/api/probe/ping").await;
+  assert_eq!(wire(&head), "200 ");
+  head.assert_header("content-length", "30");
+  let options = app.request(laravel::http::Method::OPTIONS, "/api/probe/ping").await;
+  assert_eq!(wire(&options), "200 ");
+  options.assert_header("allow", "GET,HEAD");
+
+  // In tests APP_DEBUG is on, so every 5xx carries the real message and the debug keys.
+  app
+    .get("/api/probe/aborts/error")
+    .await
     .assert_internal_server_error()
+    .assert_exact_json_structure(json!(["message", "error", "file", "line", "causes"]))
     .assert_json_path("message", "the probe failed on purpose")
-    .assert_json_structure(json!(["message", "error", "file", "line", "causes"]));
+    .assert_json_path("error", "laravel::error::Message")
+    .assert_json_path("file", "src/probe/http.rs")
+    .assert_json_path("causes", json!([]));
+  app
+    .get("/api/probe/aborts/panic")
+    .await
+    .assert_internal_server_error()
+    .assert_json_path("error", "laravel::errors::panic::Panic");
+  app
+    .get("/api/probe/status-errors/storage")
+    .await
+    .assert_internal_server_error()
+    .assert_json_path("message", "the storage disk failed")
+    .assert_json_path("error", "app::probe::errors::StatusError")
+    .assert_json_path("causes", json!(["disk full"]));
+  app
+    .get("/api/probe/aborts/with")
+    .await
+    .assert_service_unavailable()
+    .assert_json_path("message", "We are upgrading. Back in a minute.")
+    .assert_json_path("error", "laravel::error::HttpError");
 
-  let panic = app.get("/api/probe/aborts/panic").await;
-  panic.assert_internal_server_error();
+  // Every response carries these headers. `x-request-id` is new for each request.
+  app
+    .get("/api/probe/ping")
+    .await
+    .assert_header("x-frame-options", "SAMEORIGIN")
+    .assert_header("x-content-type-options", "nosniff")
+    .assert_header("access-control-allow-origin", "*")
+    .assert_header_present("x-request-id");
 }
 
 #[laravel::test(app = support::production)]
 async fn a_500_hides_its_message_in_production(app: Application) {
   assert_eq!(wire(&app.get("/api/probe/aborts/error").await), r#"500 {"message":"Server Error"}"#);
   assert_eq!(wire(&app.get("/api/probe/aborts/panic").await), r#"500 {"message":"Server Error"}"#);
+  // `abort_with` is the one way to send a message with a 5xx.
+  assert_eq!(
+    wire(&app.get("/api/probe/aborts/with").await),
+    r#"503 {"message":"We are upgrading. Back in a minute."}"#
+  );
   assert_eq!(
     wire(&app.get("/api/probe/status-errors/storage").await),
     r#"500 {"message":"Server Error"}"#
@@ -287,7 +401,11 @@ async fn a_rate_limit(app: Application) {
 
   let limited = app.get("/api/probe/limited").await;
   assert_eq!(wire(&limited), r#"429 {"message":"Too Many Attempts."}"#);
-  limited.assert_header_present("retry-after").assert_header("x-ratelimit-remaining", "0");
+  limited
+    .assert_header("retry-after", "30")
+    .assert_header("x-ratelimit-limit", "2")
+    .assert_header("x-ratelimit-remaining", "0")
+    .assert_header_present("x-ratelimit-reset");
 
   // Another client has its own counter. The key is the IP address for a guest.
   app.get("/api/probe/limited").with_ip([203, 0, 113, 9]).await.assert_ok();

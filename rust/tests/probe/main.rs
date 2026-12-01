@@ -6,7 +6,6 @@ mod support;
 
 mod auth;
 mod database;
-mod dump;
 mod helpers;
 mod http_core;
 mod inertia;

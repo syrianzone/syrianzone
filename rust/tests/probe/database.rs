@@ -86,21 +86,33 @@ async fn a_model_serializes_in_field_order(app: Application) -> laravel::Result<
   .await?;
 
   // Timestamps keep whole seconds (DB_TIME_PRECISION=0) and print as RFC 3339 in UTC, without fractions. PHP prints
-  // `2026-12-01T10:20:30.000000Z`.
-  assert_eq!(
-    serde_json::to_string(&post)?,
-    format!(
-      concat!(
-        r#"{{"id":{id},"author_id":{author},"reviewed_by":null,"title":"A promise","slug":"a-promise","body":null,"#,
-        r#""votes":0,"rating":null,"views":0,"price":"12.50","is_featured":false,"#,
-        r#""meta":{{"source":"press","pinned":false}},"extra":null,"status":"draft","#,
-        r#""published_on":"2026-01-31","starts_at":"2026-02-01T09:30:00","reviewed_at":null,"#,
-        r#""created_at":"2026-12-01T10:20:30Z","updated_at":"2026-12-01T10:20:30Z","deleted_at":null}}"#
-      ),
-      id = post.id,
-      author = author.id,
-    )
+  // `2026-12-01T10:20:30.000000Z`. A `Decimal` prints as a JSON string, and SQLite drops its trailing zeros.
+  let columns = format!(
+    concat!(
+      r#"{{"id":{id},"author_id":{author},"reviewed_by":null,"title":"A promise","slug":"a-promise","body":null,"#,
+      r#""votes":0,"rating":null,"views":0,"price":"12.5","is_featured":false,"#,
+      r#""meta":{{"source":"press","pinned":false}},"extra":null,"status":"draft","#,
+      r#""published_on":"2026-01-31","starts_at":"2026-02-01T09:30:00","reviewed_at":null,"#,
+      r#""created_at":"2026-12-01T10:20:30Z","updated_at":"2026-12-01T10:20:30Z","deleted_at":null"#
+    ),
+    id = post.id,
+    author = author.id,
   );
+  assert_eq!(serde_json::to_string(&post.without_relations())?, format!("{columns}}}"));
+  assert_eq!(serde_json::to_string(&Post::find_or_fail(post.id).await?)?, format!("{columns}}}"));
+
+  // `create!` with `author: &author` leaves the relation loaded on the returned model, so it serializes too.
+  let author_json = format!(
+    concat!(
+      r#","author":{{"id":{author},"name":"Rima","slug":"rima","bio":null,"#,
+      r#""created_at":"2026-12-01T10:20:30Z","updated_at":"2026-12-01T10:20:30Z"}}}}"#
+    ),
+    author = author.id,
+  );
+  assert_eq!(serde_json::to_string(&post)?, format!("{columns}{author_json}"));
+
+  // A fixed scale for the wire, as PHP's `decimal:2` cast gives.
+  assert_eq!(post.price.as_ref().map(|price| price.with_scale(2).to_string()), Some("12.50".to_owned()));
 
   // A wrapper with `#[serde(flatten)]` adds computed fields after the model's.
   let resource = serde_json::to_value(PostResource::from(post.clone()))?;
@@ -485,6 +497,26 @@ async fn pagination_bodies(app: Application) -> laravel::Result<()> {
     json!({ "url": "http://localhost/api/probe/v1/posts?per_page=2&sort=votes&page=2", "label": "2", "page": 2, "active": true })
   );
 
+  // The whole body of a first and only page, byte for byte.
+  let only = app.get("/api/probe/v1/posts?per_page=10").await;
+  let rows = serde_json::to_string(&Post::query().order_by(Post::id.desc()).get().await?)?;
+  assert_eq!(
+    only.text(),
+    format!(
+      concat!(
+        r#"{{"current_page":1,"data":{rows},"#,
+        r#""first_page_url":"http://localhost/api/probe/v1/posts?per_page=10&page=1","from":1,"last_page":1,"#,
+        r#""last_page_url":"http://localhost/api/probe/v1/posts?per_page=10&page=1","#,
+        r#""links":[{{"url":null,"label":"&laquo; Previous","page":null,"active":false}},"#,
+        r#"{{"url":"http://localhost/api/probe/v1/posts?per_page=10&page=1","label":"1","page":1,"active":true}},"#,
+        r#"{{"url":null,"label":"Next &raquo;","page":null,"active":false}}],"#,
+        r#""next_page_url":null,"path":"http://localhost/api/probe/v1/posts","per_page":10,"prev_page_url":null,"#,
+        r#""to":5,"total":5}}"#
+      ),
+      rows = rows,
+    )
+  );
+
   // Simple: no total, no last page, no links.
   let simple = app.get("/api/probe/v1/posts/simple?page=3").await;
   let body = simple.json();
@@ -493,6 +525,7 @@ async fn pagination_bodies(app: Application) -> laravel::Result<()> {
     keys,
     [
       "current_page",
+      "current_page_url",
       "data",
       "first_page_url",
       "from",

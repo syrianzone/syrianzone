@@ -1,7 +1,7 @@
 use laravel::auth::{Access, Auth, Authenticate, RequestGuard, policy};
 use laravel::container::singleton;
 use laravel::hash::Password;
-use laravel::http::{Middleware, Next, middleware};
+use laravel::http::{Next, middleware};
 use laravel::model::{create, model, update};
 use laravel::prelude::*;
 use laravel::time::Timestamp;
@@ -216,6 +216,9 @@ pub struct ApiUser(pub Option<User>);
 /// Optional token auth. `Authenticate::via` can only reject, so this middleware runs the guard itself. It keeps the
 /// result in a request extension for guests, and hands a request with a valid token to `Authenticate::via`, which
 /// puts the user where `Auth<User>` and `Authenticated<User>` read it.
+///
+/// NOTE: `handle` is a method of the `laravel::http::Middleware` trait. Inside a `#[middleware]` function the trait is
+/// in scope already, and importing it again is an `unused_imports` error under `clippy -D warnings`.
 #[middleware]
 pub async fn resolve_api_user(mut request: Request, next: Next) -> laravel::Result<Response> {
   let user = TokenGuard.user(&request).await?;

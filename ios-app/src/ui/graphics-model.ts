@@ -1,10 +1,10 @@
 import catalogue from '../../../resources/data/project-icons.json';
-import tokens from '../../../resources/og/tokens.json';
+import themeTokens from '../../../resources/og/tokens.json';
 
 type Drawing = { viewBox: string; body: string } | { alias: string };
 const drawings: Readonly<Record<string, Drawing>> = catalogue.icons;
 /** The section icons' saffron mark («العقدة», `--sz-node`) in each native theme. */
-const nodeColor = { light: tokens.light.node, dark: tokens.dark.node } as const;
+const nodeColor = { light: themeTokens.light.node, dark: themeTokens.dark.node } as const;
 
 export function hasProjectIcon(name: string): boolean { return Object.hasOwn(drawings, name); }
 

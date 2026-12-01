@@ -52,9 +52,9 @@ extension PromisesClient: DependencyKey {
       case .ok(let ok):
         let tally = try ok.body.json.data
         return PromiseTally(yes: tally.yes, no: tally.no)
-      case .conflict(let response): throw try ServerMessageError(response.body.json.message)
-      case .unprocessableContent(let response): throw try ServerMessageError(response.body.json.message)
-      case .tooManyRequests(let response): throw try ServerMessageError(response.body.json.message)
+      case .conflict(let response): throw try ServerMessageError(PromiseText.arabic(response.body.json.message, or: voteRefused))
+      case .unprocessableContent(let response): throw try ServerMessageError(PromiseText.arabic(response.body.json.message, or: voteRefused))
+      case .tooManyRequests(let response): throw try ServerMessageError(PromiseText.arabic(response.body.json.message, or: tooMany))
       case .undocumented(let status, _): throw ServerMessageError("حدث خطأ في الخادم (\(status)).")
       }
     },
@@ -73,13 +73,19 @@ extension PromisesClient: DependencyKey {
       case .unprocessableContent(let response):
         let refusal = try response.body.json
         throw PromiseReportRefusal(message: refusal.message, fields: refusal.errors.additionalProperties.compactMapValues(\.first))
-      case .forbidden(let response): throw try PromiseReportRefusal(message: response.body.json.message)
-      case .notFound(let response): throw try PromiseReportRefusal(message: response.body.json.message)
-      case .tooManyRequests(let response): throw try PromiseReportRefusal(message: response.body.json.message)
+      case .forbidden(let response):
+        throw try PromiseReportRefusal(message: PromiseText.arabic(response.body.json.message, or: "لا يمكن الإرسال من حسابك الآن."))
+      case .notFound(let response):
+        throw try PromiseReportRefusal(message: PromiseText.arabic(response.body.json.message, or: "هذا الوعد لم يعد منشوراً."))
+      case .tooManyRequests(let response):
+        throw try PromiseReportRefusal(message: PromiseText.arabic(response.body.json.message, or: tooMany))
       case .undocumented(let status, _): throw PromiseReportRefusal(message: "حدث خطأ في الخادم (\(status)).")
       }
     }
   )
+
+  private static let voteRefused = "تعذّر تسجيل رأيك."
+  private static let tooMany = "محاولات كثيرة. حاول لاحقاً."
 
   /// A flag read when the app runs, not an `#if` around the request: a debug
   /// build (the only kind CI makes) still compiles the request it never sends.

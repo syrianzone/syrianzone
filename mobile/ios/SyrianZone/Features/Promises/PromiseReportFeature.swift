@@ -80,8 +80,9 @@ struct PromiseReportFeature: Sendable {
       case .refused(let message, let fields):
         state.isSending = false
         state.fieldErrors = fields
-        // A field's error is said under the field, not twice.
-        state.error = fields.isEmpty ? message : nil
+        // A field's error is said under the field, not twice. An error
+        // about anything else has no field to sit under.
+        state.error = fields.keys.contains { $0 == "body" || $0 == "source_url" } ? nil : message
         return .none
 
       case .sessionEnded(let message):

@@ -60,6 +60,13 @@ enum PromiseText {
     }
   }
 
+  /// The server's reason when it is in Arabic, and `fallback` otherwise. The
+  /// tracker writes its own refusals in Arabic. The framework's (a throttle,
+  /// a record that is gone) are in English.
+  static func arabic(_ message: String, or fallback: String) -> String {
+    message.unicodeScalars.contains { (0x0600...0x06FF).contains($0.value) } ? message : fallback
+  }
+
   // MARK: - Dates and numbers
 
   /// `31 آب 2026` from an ISO date, read as written: no time zone can move it.

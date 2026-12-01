@@ -156,4 +156,13 @@ struct PromiseTextTests {
       #expect(PromiseCounter(mode: "overdue", value: days, state: "overdue").calendarCaption(deadlineDate: "2025-01-01", statementDate: nil) == nil)
     }
   }
+
+  @Test
+  func aRefusalIsSaidInArabic() {
+    let closed = "أُغلق التصويت على هذا الوعد بعد حسمه"
+    let tooMany = "محاولات كثيرة. حاول لاحقاً."
+    #expect(PromiseText.arabic(closed, or: tooMany) == closed)
+    #expect(PromiseText.arabic("Too Many Attempts.", or: tooMany) == tooMany)
+    #expect(PromiseText.arabic("", or: tooMany) == tooMany)
+  }
 }

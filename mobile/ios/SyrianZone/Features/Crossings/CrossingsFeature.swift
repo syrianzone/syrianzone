@@ -140,7 +140,9 @@ struct CrossingsView: View {
         CrossingsHeader(statuses: store.crossings.map { $0.status(atMinute: minute) })
       }
       ForEach(store.filtered.byDirection, id: \.title) { group in
-        Section("\(group.title) (\(group.crossings.count))") {
+        // A String, not an interpolated key: a key isolates its arguments,
+        // and a heading that starts with one is laid out left to right.
+        Section(group.title + " (\(group.crossings.count))") {
           ForEach(group.crossings, id: \.slug) { crossing in
             RouteLink(state: Route.State.crossing(CrossingDetailFeature.State(crossing: crossing, source: store.source))) {
               CrossingRow(crossing: crossing, status: crossing.status(atMinute: minute))

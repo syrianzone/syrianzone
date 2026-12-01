@@ -177,11 +177,16 @@ extension Effect {
     force: Bool = false,
     fetch: @escaping @Sendable () async throws -> Value,
     loaded: @escaping @Sendable (Value) -> Action,
-    failed: @escaping @Sendable () -> Action
+    failed: @escaping @Sendable () -> Action,
+    finished: (@Sendable () -> Action)? = nil
   ) -> Self {
     .run { send in
       for try await value in CachedLoad.values(key, policy: policy, force: force, fetch: fetch) {
         await send(loaded(value))
+      }
+      // After the last answer (the fresh one, when a saved copy came first).
+      if let finished {
+        await send(finished())
       }
     } catch: { error, send in
       guard !(error is CancellationError) else { return }

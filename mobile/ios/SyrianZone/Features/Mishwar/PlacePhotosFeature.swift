@@ -20,6 +20,10 @@ struct PlacePhotosFeature: Sendable {
     var hasLoaded = false
     var loading: LoadingState = .idle
     var loadingMore = false
+    /// The first page is still on its way, perhaps after a saved copy was
+    /// shown; a later page waits for it, so it can't land after and replace
+    /// rows scrolled in meanwhile.
+    var refreshing = false
 
     var hasMore: Bool {
       page < lastPage
@@ -34,6 +38,7 @@ struct PlacePhotosFeature: Sendable {
     case task
     case refresh
     case reachedEnd
+    case refreshFinished
     case loaded(PlacePhotosPage)
     case failed
   }
@@ -58,7 +63,7 @@ struct PlacePhotosFeature: Sendable {
         return reload(&state, force: true)
 
       case .reachedEnd:
-        guard state.hasMore, !state.loadingMore, state.loading != .loading else { return .none }
+        guard state.hasMore, !state.loadingMore, !state.refreshing, state.loading != .loading else { return .none }
         state.loadingMore = true
         return .run { [apiClient, page = state.page + 1] send in
           try await send(.loaded(apiClient.placePhotos(page)))
@@ -83,7 +88,12 @@ struct PlacePhotosFeature: Sendable {
         state.loadingMore = false
         return .none
 
+      case .refreshFinished:
+        state.refreshing = false
+        return .none
+
       case .failed:
+        state.refreshing = false
         if state.loadingMore {
           state.loadingMore = false
         } else {
@@ -96,6 +106,7 @@ struct PlacePhotosFeature: Sendable {
 
   private func reload(_ state: inout State, force: Bool) -> Effect<Action> {
     state.loading = .loading
+    state.refreshing = true
     return .merge(.cancel(id: CancelID.more), refresh(force: force))
   }
 
@@ -106,6 +117,8 @@ struct PlacePhotosFeature: Sendable {
       .loaded($0)
     } failed: {
       .failed
+    } finished: {
+      .refreshFinished
     }
     .cancellable(id: CancelID.load, cancelInFlight: true)
   }
@@ -144,7 +157,8 @@ struct PlacePhotosView: View {
         if store.hasMore {
           ProgressView()
             .padding()
-            .onAppear { store.send(.reachedEnd) }
+            // Also once the refresh holding it back is done.
+            .task(id: store.refreshing) { store.send(.reachedEnd) }
         }
       }
       .refreshable { await store.send(.refresh).finish() }

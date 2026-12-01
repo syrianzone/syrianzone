@@ -20,6 +20,10 @@ struct ContributorsFeature: Sendable {
     var hasLoaded = false
     var loading: LoadingState = .idle
     var loadingMore = false
+    /// The first page is still on its way, perhaps after a saved copy was
+    /// shown; a later page waits for it, so it can't land after and replace
+    /// rows scrolled in meanwhile.
+    var refreshing = false
 
     var hasMore: Bool {
       page < lastPage
@@ -35,6 +39,7 @@ struct ContributorsFeature: Sendable {
     case task
     case refresh
     case reachedEnd
+    case refreshFinished
     case loaded(ContributorsPage)
     case failed
   }
@@ -59,7 +64,7 @@ struct ContributorsFeature: Sendable {
         return reload(&state, force: true)
 
       case .reachedEnd:
-        guard state.hasMore, !state.loadingMore, state.loading != .loading else { return .none }
+        guard state.hasMore, !state.loadingMore, !state.refreshing, state.loading != .loading else { return .none }
         state.loadingMore = true
         return .run { [apiClient, page = state.page + 1] send in
           try await send(.loaded(apiClient.contributors(page)))
@@ -85,7 +90,12 @@ struct ContributorsFeature: Sendable {
         state.loadingMore = false
         return .none
 
+      case .refreshFinished:
+        state.refreshing = false
+        return .none
+
       case .failed:
+        state.refreshing = false
         if state.loadingMore {
           state.loadingMore = false
         } else {
@@ -98,6 +108,7 @@ struct ContributorsFeature: Sendable {
 
   private func reload(_ state: inout State, force: Bool) -> Effect<Action> {
     state.loading = .loading
+    state.refreshing = true
     state.loadingMore = false
     return .merge(.cancel(id: CancelID.more), refresh(force: force))
   }
@@ -109,6 +120,8 @@ struct ContributorsFeature: Sendable {
       .loaded($0)
     } failed: {
       .failed
+    } finished: {
+      .refreshFinished
     }
     .cancellable(id: CancelID.load, cancelInFlight: true)
   }
@@ -133,7 +146,8 @@ struct ContributorsView: View {
           if store.hasMore {
             ProgressView()
               .frame(maxWidth: .infinity)
-              .onAppear { store.send(.reachedEnd) }
+              // Also once the refresh holding it back is done.
+              .task(id: store.refreshing) { store.send(.reachedEnd) }
           }
         } header: {
           Text("\(store.total) مساهماً")

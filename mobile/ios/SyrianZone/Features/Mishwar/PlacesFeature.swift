@@ -24,6 +24,10 @@ struct PlacesFeature: Sendable {
     var total = 0
     var loading: LoadingState = .idle
     var loadingMore = false
+    /// The first page is still on its way, perhaps after a saved copy was
+    /// shown; a later page waits for it, so it can't land after and replace
+    /// rows scrolled in meanwhile.
+    var refreshing = false
 
     init(category: PlaceCategory? = nil, governorate: SyrianGovernorate? = nil) {
       query = PlacesQuery(category: category, governorate: governorate)
@@ -49,6 +53,7 @@ struct PlacesFeature: Sendable {
     case governorateSelected(SyrianGovernorate?)
     case sortSelected(PlaceSort)
     case reachedEnd
+    case refreshFinished
     case loaded(PlacesPage)
     case failed
   }
@@ -98,7 +103,7 @@ struct PlacesFeature: Sendable {
         return reload(&state, debounce: false)
 
       case .reachedEnd:
-        guard state.hasMore, !state.loadingMore, state.loading != .loading else { return .none }
+        guard state.hasMore, !state.loadingMore, !state.refreshing, state.loading != .loading else { return .none }
         state.loadingMore = true
         state.query.page += 1
         return fetch(state.query, debounce: false, cacheKey: nil, force: false, id: .more)
@@ -119,7 +124,12 @@ struct PlacesFeature: Sendable {
         state.loadingMore = false
         return .none
 
+      case .refreshFinished:
+        state.refreshing = false
+        return .none
+
       case .failed:
+        state.refreshing = false
         if state.loadingMore {
           state.loadingMore = false
           state.query.page -= 1
@@ -134,6 +144,7 @@ struct PlacesFeature: Sendable {
   private func reload(_ state: inout State, debounce: Bool, force: Bool = false) -> Effect<Action> {
     state.query.page = 1
     state.loading = .loading
+    state.refreshing = true
     state.loadingMore = false
     // A search isn't kept: what's worth having offline is the browsing.
     let key = state.query.search.isEmpty ? state.cacheKey : nil
@@ -154,6 +165,9 @@ struct PlacesFeature: Sendable {
         }
       } else {
         try await send(.loaded(fetch()))
+      }
+      if id == .load {
+        await send(.refreshFinished)
       }
     } catch: { error, send in
       guard !(error is CancellationError) else { return }
@@ -258,7 +272,8 @@ struct PlacesView: View {
           if store.hasMore {
             ProgressView()
               .frame(maxWidth: .infinity)
-              .onAppear { store.send(.reachedEnd) }
+              // Also once the refresh holding it back is done.
+              .task(id: store.refreshing) { store.send(.reachedEnd) }
           }
         } header: {
           HStack {

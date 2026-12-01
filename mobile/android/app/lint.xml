@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<lint>
+    <!-- Predictive back and the per-app locale list are Android 13+ features;
+         older versions ignore the attributes, which is the intent. -->
+    <issue id="UnusedAttribute">
+        <ignore regexp="enableOnBackInvokedCallback|localeConfig" />
+    </issue>
+    <!-- The launcher icon is the site's mark at full precision; launchers
+         rasterise it once. -->
+    <issue id="VectorPath">
+        <ignore path="src/main/res/drawable/ic_launcher_*.xml" />
+    </issue>
+</lint>

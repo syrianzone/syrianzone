@@ -1,0 +1,2 @@
+# Windows needs CRLF in the Gradle wrapper script.
+*.bat text eol=crlf

@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">المساحة السورية</string>
+
+    <string name="tab_home">الرئيسية</string>
+    <string name="tab_roznama">الروزنامة</string>
+    <string name="tab_sections">الأقسام</string>
+
+    <string name="back">رجوع</string>
+    <string name="retry">إعادة المحاولة</string>
+    <string name="detail_placeholder">اختر عنصراً من القائمة لعرض تفاصيله</string>
+    <string name="opens_in_browser">يفتح في المتصفح</string>
+
+    <string name="error_offline">لا يوجد اتصال بالإنترنت، ولا نسخة محفوظة من هذه الصفحة بعد.</string>
+    <string name="error_server">تعذّر التحميل من الخادم. حاول مرة أخرى بعد قليل.</string>
+    <string name="error_rate_limited">طلبات كثيرة في وقت قصير. انتظر قليلاً ثم أعد المحاولة.</string>
+    <string name="error_not_found">لم يعد هذا العنصر موجوداً.</string>
+    <string name="error_unexpected">حدث خطأ غير متوقع.</string>
+    <string name="error_no_app">لا يوجد تطبيق على الجهاز يفتح هذا الرابط.</string>
+
+    <string name="search_placeholder">ابحث في المساحة السورية</string>
+    <string name="home_pinned">أقسامك المثبّتة</string>
+    <string name="home_pinned_empty">ثبّت الأقسام التي تستخدمها كثيراً من تبويب «الأقسام» لتظهر هنا.</string>
+    <string name="home_recent">زرتها مؤخراً</string>
+    <string name="home_next_prayer">%1$s %2$s</string>
+    <string name="pinned_options">خيارات القسم</string>
+    <string name="unpin">إلغاء التثبيت</string>
+    <string name="pin_section">ثبّت %1$s في الرئيسية</string>
+    <string name="unpin_section">ألغِ تثبيت %1$s</string>
+    <string name="move_earlier">انقل إلى الأمام</string>
+    <string name="move_later">انقل إلى الخلف</string>
+    <string name="call">اتصال</string>
+    <string name="clear_search">مسح البحث</string>
+    <string name="no_results">لا نتائج مطابقة.</string>
+    <string name="open_in_maps">افتح في الخرائط</string>
+    <string name="open_on_site">افتح الصفحة على الموقع</string>
+
+    <string name="search_hint">ابحث عن قسم، رقم هاتف، مكان، تطبيق حكومي، مسؤول أو خط نقل.</string>
+    <string name="search_phonebook">دليل الهاتف</string>
+    <string name="search_govapps">التطبيقات الحكومية</string>
+    <string name="search_govtcvs">سير المسؤولين</string>
+    <string name="search_officials">الجهات الرسمية</string>
+    <string name="search_transit">خطوط النقل</string>
+
+    <string name="phonebook_title">دليل الهاتف</string>
+    <string name="phonebook_search">ابحث عن جهة أو رقم</string>
+    <string name="phonebook_call">اتصل بـ %1$s</string>
+    <string name="phonebook_whatsapp">راسل %1$s عبر واتساب</string>
+
+    <string name="crossings_title">المنافذ الحدودية</string>
+    <string name="crossings_search">ابحث عن منفذ أو دولة أو محافظة</string>
+    <string name="crossing_open">مفتوح الآن</string>
+    <string name="crossing_closed">مغلق الآن</string>
+    <string name="crossing_opening">قيد الافتتاح</string>
+    <string name="crossing_type">النوع</string>
+    <string name="crossing_country">الدولة</string>
+    <string name="crossing_governorate">المحافظة</string>
+    <string name="crossing_hours">ساعات العمل</string>
+    <string name="crossing_operation">نوع الحركة</string>
+    <string name="crossing_notes">ملاحظات</string>
+
+    <string name="places_title">مشوار</string>
+    <string name="places_search">ابحث عن مكان</string>
+    <string name="places_sort">الترتيب: %1$s</string>
+    <string name="places_count">عدد الأماكن: %1$d</string>
+    <string name="places_empty">لا أماكن هنا بعد.</string>
+    <string name="places_saves">حفظه %1$d</string>
+    <string name="places_added_by">أضافه</string>
+    <string name="places_user_level">المستوى %1$d · %2$d نقطة</string>
+    <string name="places_saved_by">حفظه %1$d من الزوّار</string>
+    <string name="places_added_on">أُضيف في %1$s</string>
+    <string name="places_load_more_retry">تعذّر تحميل المزيد. إعادة المحاولة</string>
+    <string name="places_photo_position">%1$d من %2$d</string>
+    <string name="places_photos">صور المكان: %1$d</string>
+
+    <string name="roznama_governorate">المحافظة</string>
+    <string name="roznama_method">طريقة الحساب</string>
+    <string name="roznama_prayer">مواقيت الصلاة</string>
+    <string name="roznama_next_prayer">%1$s %2$s</string>
+    <string name="roznama_weather">الطقس</string>
+    <string name="roznama_ramadan">رمضان %1$d هـ</string>
+    <string name="roznama_ramadan_upcoming">يبدأ متوقَّعاً في %1$s، %2$s</string>
+    <string name="roznama_ramadan_during">اليوم %1$d من رمضان، ويبقى %2$d يوماً</string>
+    <string name="roznama_holidays">العطل الرسمية %1$d</string>
+    <string name="roznama_hide_passed">إخفاء ما مضى</string>
+    <string name="roznama_events">فعاليات اليوم</string>
+    <string name="roznama_all_governorates">كل المحافظات</string>
+    <string name="roznama_no_events">لا فعاليات معلنة.</string>
+    <string name="roznama_events_upcoming">لا فعاليات اليوم؛ هذه الفعاليات القادمة.</string>
+    <string name="roznama_free">مجانية</string>
+
+    <string name="settings_title">الإعدادات</string>
+    <string name="settings_colors">الألوان</string>
+    <string name="settings_wallpaper_colors">ألوان الخلفية</string>
+    <string name="settings_dark">الوضع الليلي</string>
+    <string name="settings_dark_system">حسب الجهاز</string>
+    <string name="settings_dark_light">فاتح</string>
+    <string name="settings_dark_dark">داكن</string>
+    <string name="settings_tab">قسم في شريط التنقل</string>
+    <string name="settings_tab_hint">يظهر القسم الذي تختاره كتبويب بين «الرئيسية» و«الأقسام».</string>
+    <string name="settings_tab_none">بلا قسم</string>
+    <string name="settings_version">الإصدار %1$s</string>
+</resources>

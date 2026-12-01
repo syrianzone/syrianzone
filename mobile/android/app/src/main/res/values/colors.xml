@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The site's tile colour (public/assets/favicon-v2.svg). -->
+    <color name="brand_indigo">#3442A3</color>
+    <color name="splash_background">#FBF8FF</color>
+</resources>

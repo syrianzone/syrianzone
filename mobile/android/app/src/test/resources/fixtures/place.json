@@ -1,0 +1,31 @@
+{
+  "data": {
+    "id": 217,
+    "name": "جامعة دمشق",
+    "category": "other",
+    "description": "المبنى الأثري من جامعة دمشق",
+    "lat": 33.5105441,
+    "lng": 36.2875237,
+    "thumb_url": "https://pub-1d51b625c56e4fd085c58a79672e1b15.r2.dev/places/217/08c6675d-84fb-4d66-b24c-917eeccc53ed_thumb.webp?v=1793499120",
+    "saves_count": 1,
+    "url": "/mishwar/217-%D8%AC%D8%A7%D9%85%D8%B9%D8%A9-%D8%AF%D9%85%D8%B4%D9%82",
+    "status": "approved",
+    "user": {
+      "id": 42,
+      "name": "محمد يزن",
+      "avatar_url": "https://pub-1d51b625c56e4fd085c58a79672e1b15.r2.dev/avatars/42/a7a6964c-3418-4be7-a2ea-f5516709e150.webp",
+      "level": 3,
+      "points": 117
+    },
+    "photos": [
+      {
+        "id": 691,
+        "thumb_url": "https://pub-1d51b625c56e4fd085c58a79672e1b15.r2.dev/places/217/08c6675d-84fb-4d66-b24c-917eeccc53ed_thumb.webp?v=1793499120",
+        "display_url": "https://pub-1d51b625c56e4fd085c58a79672e1b15.r2.dev/places/217/08c6675d-84fb-4d66-b24c-917eeccc53ed_display.webp?v=1793499120",
+        "sort": 0
+      }
+    ],
+    "saved_by_me": false,
+    "created_at": "2026-11-01T02:11:59.000000Z"
+  }
+}

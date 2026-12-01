@@ -1,0 +1,40 @@
+{
+  "data": {
+    "governorate": "damascus",
+    "temp": 14,
+    "description": "broken clouds",
+    "icon": "04d",
+    "forecast": [
+      {
+        "date": "2026-12-01",
+        "min": 9,
+        "max": 17,
+        "code": 80
+      },
+      {
+        "date": "2026-12-02",
+        "min": 7,
+        "max": 14,
+        "code": 3
+      },
+      {
+        "date": "2026-12-03",
+        "min": 7,
+        "max": 16,
+        "code": 3
+      },
+      {
+        "date": "2026-12-04",
+        "min": 5,
+        "max": 15,
+        "code": 80
+      },
+      {
+        "date": "2026-12-05",
+        "min": 5,
+        "max": 14,
+        "code": 2
+      }
+    ]
+  }
+}

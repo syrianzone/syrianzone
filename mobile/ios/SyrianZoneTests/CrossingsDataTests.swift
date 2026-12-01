@@ -9,6 +9,7 @@ struct CrossingsDataTests {
     slug: String = "nassib",
     country: String? = "الأردن",
     phone: String? = "963989860283",
+    status: String = "open",
     direction: String? = "south",
     operationType: String? = "مسافرين وتجاري",
     windows: [WorkWindow] = [WorkWindow(start: "09:00", end: "17:00")],
@@ -20,7 +21,7 @@ struct CrossingsDataTests {
       nameAr: "منفذ نصيب الحدودي",
       country: country,
       _type: "crossing",
-      status: "open",
+      status: status,
       phone: phone,
       sortOrder: 17,
       direction: direction,
@@ -55,11 +56,20 @@ struct CrossingsDataTests {
   func openingSoonComesFirstThenAnOverrideThenTheWindows() {
     #expect(crossing().status(atMinute: 600) == .open)
     #expect(crossing().status(atMinute: 1020) == .closed)
-    #expect(crossing(windows: []).status(atMinute: 600) == .closed)
     #expect(crossing(override: .init(status: "closed", message: "مغلق مؤقتاً")).status(atMinute: 600) == .closed)
     #expect(crossing(windows: [], override: .init(status: "open")).status(atMinute: 600) == .open)
     #expect(crossing(override: .init(message: "تنبيه")).status(atMinute: 600) == .open)
     #expect(crossing(openingSoon: true, override: .init(status: "open")).status(atMinute: 600) == .opening)
+  }
+
+  /// The cases the website's bundled data never has: what an admin stored.
+  @Test
+  func theStoredStatusDecidesWhatTheWindowsCannot() {
+    #expect(crossing(status: "closed").status(atMinute: 600) == .closed)
+    #expect(crossing(status: "closed", override: .init(status: "open")).status(atMinute: 600) == .open)
+    #expect(crossing(status: "open", windows: []).status(atMinute: 600) == .open)
+    #expect(crossing(status: "unknown", windows: []).status(atMinute: 600) == .closed)
+    #expect(crossing(status: "unknown").status(atMinute: 600) == .open)
   }
 
   @Test
@@ -74,15 +84,15 @@ struct CrossingsDataTests {
 
   @Test
   func hoursReadAsTheWebsiteWritesThem() {
-    #expect(WorkWindow(start: "09:00", end: "17:00").hours == "9:00 ص - 5:00 م")
-    #expect(WorkWindow(start: "06:00", end: "00:00").hours == "6:00 ص - 12:00 ص")
-    #expect(WorkWindow(start: "12:05", end: "20:30").hours == "12:05 م - 8:30 م")
+    #expect(WorkWindow(start: "09:00", end: "17:00").hours == "9:00 ص \u{2013} 5:00 م")
+    #expect(WorkWindow(start: "06:00", end: "00:00").hours == "6:00 ص \u{2013} 12:00 ص")
+    #expect(WorkWindow(start: "12:05", end: "20:30").hours == "12:05 م \u{2013} 8:30 م")
     #expect(WorkWindow(h24: true).hours == "على مدار الساعة")
   }
 
   @Test
   func aRowSumsUpItsHours() {
-    #expect(crossing().hoursSummary == "9:00 ص - 5:00 م")
+    #expect(crossing().hoursSummary == "9:00 ص \u{2013} 5:00 م")
     #expect(crossing(windows: [WorkWindow(h24: true), WorkWindow(start: "09:00", end: "21:00")]).hoursSummary == "2 فترات عمل")
     #expect(crossing(windows: []).hoursSummary == nil)
     #expect(crossing(openingSoon: true).hoursSummary == nil)
@@ -105,7 +115,7 @@ struct CrossingsDataTests {
     🛂 منفذ نصيب الحدودي
     🔴 مغلق الآن
     🚦 مسافرين وتجاري
-    🕘 ساعات العمل: 9:00 ص - 5:00 م
+    🕘 ساعات العمل: 9:00 ص \u{2013} 5:00 م
     🌍 الدولة المقابلة: الأردن
     📞 واتساب: +963 989 860 283
     📍 الموقع: https://maps.google.com/?q=32.5,36.2
@@ -119,7 +129,7 @@ struct CrossingsDataTests {
   func theSharedMessageNamesEachWindowAndSkipsWhatIsMissing() {
     let twoWindows = [WorkWindow(start: "09:00", end: "05:00", label: "مسافرين"), WorkWindow(start: "09:00", end: "21:00", label: "تجاري")]
     let text = crossing(country: nil, phone: nil, operationType: nil, windows: twoWindows).shareMessage(atMinute: 600)
-    #expect(text.contains("🟢 مفتوح الآن\n🕘 مسافرين: 9:00 ص - 5:00 ص\n🕘 تجاري: 9:00 ص - 9:00 م\n📍"))
+    #expect(text.contains("🟢 مفتوح الآن\n🕘 مسافرين: 9:00 ص \u{2013} 5:00 ص\n🕘 تجاري: 9:00 ص \u{2013} 9:00 م\n📍"))
     #expect(!text.contains("🚦") && !text.contains("🌍") && !text.contains("📞"))
   }
 

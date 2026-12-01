@@ -69,12 +69,12 @@ extension WorkWindow {
     return minute >= start || minute < end
   }
 
-  /// `9:00 ص - 5:00 م`, or «على مدار الساعة».
+  /// `9:00 ص` and `5:00 م` around the website's en dash, or «على مدار الساعة».
   var hours: String {
     if h24 == true {
       return "على مدار الساعة"
     }
-    return [start, end].compactMap(Self.clock).joined(separator: " - ")
+    return [start, end].compactMap(Self.clock).joined(separator: " \u{2013} ")
   }
 
   private static func minutes(_ time: String?) -> Int? {
@@ -91,15 +91,23 @@ extension WorkWindow {
 }
 
 extension Crossing {
-  /// The website's `statusOf`. The stored `status` is not "open now" (ordinary
-  /// crossings are stored open whatever their hours), so the state comes from
-  /// `openingSoon`, then an editor's override, then the work windows.
+  /// The website's `statusOf`: `openingSoon`, then an editor's override, then
+  /// the work windows. The stored `status` is not "open now" (ordinary
+  /// crossings are stored open whatever their hours), but it decides two
+  /// cases the website's bundled data never has: a crossing an admin stored
+  /// as closed, and one stored as open with no hours to check.
   func status(atMinute minute: Int) -> CrossingStatus {
     if openingSoon {
       return .opening
     }
     if let forced = override?.status.nonEmpty {
       return forced == "open" ? .open : .closed
+    }
+    if status == "closed" {
+      return .closed
+    }
+    if windows.isEmpty {
+      return status == "open" ? .open : .closed
     }
     return windows.contains { $0.isOpen(atMinute: minute) } ? .open : .closed
   }

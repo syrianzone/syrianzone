@@ -9,7 +9,7 @@ set -euo pipefail
 [ $# -eq 1 ] || { echo "usage: $0 <device name>" >&2; exit 64; }
 name=$1
 
-udid=$(xcrun simctl list devices available --json | jq -r --arg name "ci $name" '[.devices[][] | select(.name == $name)][0].udid // empty')
+udid=$(xcrun simctl list devices available --json | jq -r --arg name "ci $name" '[.devices[]?[]? | select(.name == $name)][0].udid // empty')
 if [ -n "$udid" ]; then
   echo "$udid"
   exit 0

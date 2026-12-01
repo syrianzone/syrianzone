@@ -35,15 +35,15 @@ struct PromiseRow: View {
   }
 }
 
-/// The tracker's totals. They do not follow the filters, and each number is a
-/// toggle that shows only its promises. The total shows them all.
+/// The tracker's totals by group, three to a row. They do not follow the
+/// filters, and each number is a toggle that shows only its promises. The
+/// total is in the list's header.
 struct PromiseScoreboard: View {
   let stats: PromiseStats
   @Binding var filter: PromiseFilter
 
   var body: some View {
-    LazyVGrid(columns: [GridItem(.adaptive(minimum: 76), spacing: 8, alignment: .top)], spacing: 8) {
-      tile("إجمالي الوعود", stats.total, .primary, nil)
+    LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8, alignment: .top), count: 3), spacing: 8) {
       tile(stats.fulfilled, .fulfilled, note: stats.keptLate > 0 ? "منها بعد الموعد: \(stats.keptLate)" : nil)
       tile(stats.partiallyFulfilled, .partial)
       tile(stats.broken, .broken)
@@ -55,17 +55,13 @@ struct PromiseScoreboard: View {
   }
 
   private func tile(_ value: Int, _ state: PromiseStateFilter, note: String? = nil) -> some View {
-    tile(state.groupLabel, value, state.color, state, note: note)
-  }
-
-  private func tile(_ title: String, _ value: Int, _ color: Color, _ state: PromiseStateFilter?, note: String? = nil) -> some View {
-    let selected = state != nil && filter.scoreboardState == state
+    let selected = filter.scoreboardState == state
     return Button {
       filter = filter.picking(scoreboard: state)
     } label: {
       VStack(spacing: 4) {
-        Text("\(value)").font(.title3.bold().monospacedDigit()).foregroundStyle(color)
-        Text(title).font(.caption2).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.8)
+        Text("\(value)").font(.title3.bold().monospacedDigit()).foregroundStyle(state.color)
+        Text(state.groupLabel).font(.caption2).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.8)
         if let note {
           Text(note).font(.caption2).foregroundStyle(.tertiary).lineLimit(1).minimumScaleFactor(0.7)
         }
@@ -82,22 +78,18 @@ struct PromiseScoreboard: View {
   }
 }
 
-/// Suggesting a promise is done on the website: the app cannot send the form
-/// as the website does (see the port report), so it opens the page instead.
-struct PromiseSuggestLink: View {
+/// Suggesting a promise is done on the website: the generated request types
+/// the statement date as a timestamp where the server wants a day, so the
+/// app opens the website's form instead of sending one it would refuse.
+struct PromiseSuggestSection: View {
   var body: some View {
     if let url = Site.url("/promises/suggest") {
-      Link(destination: url) {
-        Label {
-          VStack(alignment: .leading, spacing: 4) {
-            Text("اقترح وعداً")
-            Text("يُفتح النموذج على الموقع ويتطلب تسجيل الدخول. لا يُنشر شيء قبل مراجعة المحررين.")
-              .font(.caption)
-              .foregroundStyle(.secondary)
-          }
-        } icon: {
-          Image(systemName: "plus.circle")
+      Section {
+        Link(destination: url) {
+          Label("اقترح وعداً", systemImage: "plus.circle")
         }
+      } footer: {
+        Text("يُفتح النموذج على الموقع ويتطلب تسجيل الدخول. لا يُنشر شيء قبل مراجعة المحررين.")
       }
     }
   }

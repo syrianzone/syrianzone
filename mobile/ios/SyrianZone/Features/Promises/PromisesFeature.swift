@@ -109,25 +109,6 @@ struct PromisesView: View {
     return List {
       Section {
         PromiseScoreboard(stats: index.stats, filter: $store.filter)
-        PromiseSuggestLink()
-      }
-
-      Section {
-        Picker("طريقة العرض", selection: $store.showsCharts) {
-          Text("قائمة").tag(false)
-          Text("رسوم بيانية").tag(true)
-        }
-        .pickerStyle(.segmented)
-      } header: {
-        HStack {
-          Text(count)
-          Spacer()
-          if store.filter.hasFilters, !visible.isEmpty {
-            Button("إعادة ضبط التصفية") { store.send(.resetTapped) }
-              .font(.footnote)
-              .textCase(nil)
-          }
-        }
       }
 
       if visible.isEmpty {
@@ -146,13 +127,29 @@ struct PromisesView: View {
           ForEach(visible, id: \.id) { promise in
             PromiseRow(promise: promise)
           }
+        } header: {
+          HStack {
+            Text(count)
+            Spacer()
+            if store.filter.hasFilters {
+              Button("إعادة ضبط التصفية") { store.send(.resetTapped) }
+                .font(.footnote)
+                .textCase(nil)
+            }
+          }
         }
       }
+
+      PromiseSuggestSection()
     }
     .searchable(text: $store.filter.search, prompt: "ابحث بالعنوان أو اسم المسؤول")
     .refreshable { await store.send(.retryTapped).finish() }
     .toolbar {
-      ToolbarItem(placement: .primaryAction) {
+      ToolbarItemGroup(placement: .primaryAction) {
+        // The list's other view, as the website's layout buttons choose it.
+        Toggle(isOn: $store.showsCharts) {
+          Label("عرض كرسوم بيانية", systemImage: "chart.bar.xaxis")
+        }
         PromiseFiltersMenu(filter: $store.filter, options: index.filters)
       }
     }

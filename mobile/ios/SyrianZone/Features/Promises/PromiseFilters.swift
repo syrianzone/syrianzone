@@ -142,9 +142,9 @@ struct PromiseFilter: Equatable, Sendable {
 
   /// The scoreboard's totals do not follow the filters, so picking a number
   /// narrows the list to its state alone and keeps only the order: the list
-  /// then matches the number. The total (nil), or the number already shown,
-  /// returns to the whole list.
-  func picking(scoreboard state: PromiseStateFilter?) -> PromiseFilter {
+  /// then matches the number. The number already shown returns to the whole
+  /// list.
+  func picking(scoreboard state: PromiseStateFilter) -> PromiseFilter {
     PromiseFilter(state: state == scoreboardState ? nil : state, sort: sort)
   }
 }

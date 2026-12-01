@@ -115,10 +115,9 @@ struct PromiseFiltersTests {
   }
 
   @Test
-  func theTotalOrTheNumberAlreadyShownReturnsToTheWholeList() {
+  func theNumberAlreadyShownReturnsToTheWholeList() {
     let overdue = PromiseFilter(state: .overdue, sort: .newest)
     #expect(overdue.picking(scoreboard: .overdue) == PromiseFilter(sort: .newest))
-    #expect(overdue.picking(scoreboard: nil) == PromiseFilter(sort: .newest))
     #expect(overdue.picking(scoreboard: .fulfilled).state == .fulfilled)
   }
 }

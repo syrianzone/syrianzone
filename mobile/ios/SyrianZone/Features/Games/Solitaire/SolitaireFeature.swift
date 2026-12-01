@@ -115,17 +115,19 @@ struct SolitaireFeature: Sendable {
     withRandomNumberGenerator { Solitaire.Game(using: &$0) }
   }
 
-  /// Changes the game and saves it, and records the time of a win.
+  /// Changes the game, saves it when the cards moved, and records the time
+  /// of a win. The pick and the hint are not saved, so a tap that only picks
+  /// a card writes nothing.
   private func play(_ state: inout State, _ change: (inout Solitaire.Game) -> Void) {
     guard var game = state.game else { return }
-    let wasWon = game.isWon
+    let before = game.deal
     change(&game)
-    guard game != state.game else { return }
     state.game = game
+    guard game.deal != before else { return }
     state.$saved.withLock { $0 = game }
     if !game.isWon {
       state.isNewBest = false
-    } else if !wasWon {
+    } else if !before.isWon {
       state.isNewBest = state.$scores.withLock { $0.record(Self.slug, game.elapsed, .lower) }.improved
     }
   }

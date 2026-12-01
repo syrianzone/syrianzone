@@ -65,7 +65,11 @@ struct SolitaireFeature: Sendable {
       case .task:
         if state.game == nil {
           // A save that is not one whole deck is damaged: deal again.
-          state.game = state.saved.flatMap { $0.isWhole ? $0 : nil } ?? newGame()
+          if let saved = state.saved, saved.isWhole {
+            state.game = saved
+          } else {
+            deal(&state)
+          }
         }
         // The clock runs while the screen shows: leaving the screen ends this.
         return .run { [clock] send in
@@ -102,17 +106,18 @@ struct SolitaireFeature: Sendable {
         play(&state) { $0.finish() }
 
       case .newGameTapped:
-        let game = newGame()
-        state.game = game
-        state.$saved.withLock { $0 = game }
-        state.isNewBest = false
+        deal(&state)
       }
       return .none
     }
   }
 
-  private func newGame() -> Solitaire.Game {
-    withRandomNumberGenerator { Solitaire.Game(using: &$0) }
+  /// Deals a new game and saves it, so the same deal is there on the next visit.
+  private func deal(_ state: inout State) {
+    let game = withRandomNumberGenerator { Solitaire.Game(using: &$0) }
+    state.game = game
+    state.$saved.withLock { $0 = game }
+    state.isNewBest = false
   }
 
   /// Changes the game, saves it when the cards moved, and records the time

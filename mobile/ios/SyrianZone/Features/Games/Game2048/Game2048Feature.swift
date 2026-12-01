@@ -59,7 +59,12 @@ struct Game2048Feature: Sendable {
       case .task:
         guard state.run == nil else { return .none }
         state.bestAtStart = state.best
-        state.run = state.saved.flatMap { Game2048.Run($0) } ?? newRun()
+        // A new game is saved too, so the same board is there on the next visit.
+        if let run = state.saved.flatMap({ Game2048.Run($0) }) {
+          state.run = run
+        } else {
+          commit(newRun(), &state)
+        }
         return .none
 
       case .moved(let direction):

@@ -33,6 +33,7 @@ server.log
 /bootstrap/ssr
 /public/hot
 /public/storage
+/public/media-local
 /storage/*.key
 /storage/pail
 .env

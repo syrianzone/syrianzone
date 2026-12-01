@@ -28,6 +28,7 @@ The Cloudflare R2 bucket follows a clean, organized directory layout:
 | `guesswho/characters/` | Guess Who character images (`GuessWhoCharacter::mediaDisk()` — `r2` or `public` `/storage/…`) | `guesswho/characters/abc.webp` |
 | `downloads/` | Large downloadable archives (BrandKit zip, master GeoJSON files) | `downloads/brandkit.zip` |
 | `uploads/` | General superadmin uploaded assets | `uploads/sample-asset.png` |
+| `static/{module}/` | Static editorial media that `media:upload-static` copies from `public/` (see section 8) | `static/ramadan/thumbs/aleppo.webp` |
 
 ---
 
@@ -93,3 +94,35 @@ SuperAdmin users can inspect, upload, and download R2 assets directly from the w
 - Upload endpoint `POST /api/account/avatar` (throttle 10/min) → `AvatarService::update()` → 256×256 WebP at `avatars/{userId}/{uuid}.webp`, stored on `filesystems.media_disk`, `users.avatar_url` updated.
 - **URL contract**: local disks return a root-relative `/storage/…` path (not `Storage::url()`, which prefixes `APP_URL` and breaks when `APP_URL` carries a path suffix/trailing slash); S3/R2 disks return their absolute URL.
 - Old files are deleted only when the old URL path contains `/avatars/{userId}/`, so Google `lh3` URLs and pre-`MEDIA_DISK`-switch files are handled safely (disk uses `throw=false`, failed deletes never bubble).
+
+---
+
+## 8. Static Editorial Media (`static/`)
+
+Issue [#170](https://github.com/syrianzone/syrianzone/issues/170) moves the editorial media under `public/` to R2, so that the folders can leave Git. The files of a module are stored at `static/{module}/{path below the module's folder}`:
+
+| Module | Folder under `public/` | R2 prefix |
+| :--- | :--- | :--- |
+| `syid` | `syid-assets/` | `static/syid/` |
+| `justice` | `assets/justice/` | `static/justice/` |
+| `ramadan` | `images/ramadan/` | `static/ramadan/` |
+| `compass` | `images/compass/` | `static/compass/` |
+| `currency` | `images/currency/` | `static/currency/` |
+| `govtcvs` | `images/govtcvs/` | `static/govtcvs/` |
+| `shawarma` | `assets/shawarma/` | `static/shawarma/` |
+| `fakenews` | `assets/fakenews/` | `static/fakenews/` |
+
+Example: `public/images/ramadan/thumbs/aleppo.webp` has the key `static/ramadan/thumbs/aleppo.webp`, and `mediaUrl('static/ramadan/thumbs/aleppo.webp')` is its URL.
+
+- **Upload**: `php artisan media:upload-static [--module=ramadan] [--dry-run]` (`UploadStaticMedia`) uploads each file that is not on R2. It needs the R2 credentials. `docker/s6/post-boot-run` runs it after each deploy, so a file committed under one of these folders reaches R2 with the release that carries it. `.js` and `.json` files are not media and stay in Git. A file name must not start with a dot or contain `.php`: the command reports such a file and does not upload it.
+- **Objects do not change**: each object is stored with `Cache-Control: public, max-age=31536000, immutable`, and the command skips a key that exists. If a file differs from its R2 copy (by the MD5 that R2 lists), the command reports the file and exits with an error. Give the edited file a new name. This rule starts with the first upload, also while the pages still read `public/`.
+- **Manifest**: after the uploads, a run that is not a dry run writes `static/manifest.json` (`no-cache`), a JSON object that maps every key under `static/` to its size in bytes. The command reads that list from the bucket, not from the checkout.
+- **Offline work**: `php artisan media:pull [--module=ramadan]` (`PullStaticMedia`) reads the manifest and downloads the files into the gitignored `public/media-local/`. It needs no R2 credentials. After step 3 below, set `VITE_MEDIA_BASE=/media-local` and restart Vite to load the local copies. Use that setting only without a network: it moves every `mediaUrl()` to this machine, and the other R2 folders (`tierlist/`, `syofficial/`, `avatars/` and the rest) are not in the manifest and are not pulled.
+- **Not an upload folder**: `static/` is not in `ALLOWED_FOLDERS` of the asset manager. Only `media:upload-static` writes there. The asset manager (`/admin/assets`) lists the whole bucket, so it shows these objects, but it cannot upload or delete them.
+
+Rollout status. A file must be on R2 one release before a page points at it ([ADR-0003](../adr/0003-zero-downtime-deploys.md)), so the steps ship in separate releases:
+
+1. **Done**: the two commands, and the upload after each deploy.
+2. **Open**: the `media.syrian.zone` custom domain. When it serves the bucket, change `public_base` in `resources/data/media.json` and `R2_URL` in the deployment.
+3. **Open**: point the pages and the data files at `mediaUrl('static/...')`, and keep the `public/` folders for one more release. First make sure that `media:upload-static --dry-run` in production reports no file to upload and no file that differs.
+4. **Open**: `git rm` the media files in the folders of the table above. The `.js` and `.json` files stay in Git.

@@ -6,6 +6,13 @@ import OpenAPIRuntime
 typealias CrossingsIndex = Operations.V1_crossings_index.Output.Ok.Body.JsonPayload
 typealias CrossingsSource = Operations.V1_crossings_show.Output.Ok.Body.JsonPayload.MetaPayload
 
+extension CrossingsIndex {
+  /// Its `meta` without the count: the shape one crossing's answer carries.
+  var source: CrossingsSource {
+    CrossingsSource(source: meta.source, sourceUrl: meta.sourceUrl, asOf: meta.asOf)
+  }
+}
+
 /// One crossing as its own page loads it.
 struct CrossingPage: Codable, Equatable, Sendable {
   var crossing: Crossing

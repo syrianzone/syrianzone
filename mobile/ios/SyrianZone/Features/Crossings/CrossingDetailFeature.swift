@@ -8,6 +8,7 @@ struct CrossingDetailFeature: Sendable {
   // MARK: - Dependencies
 
   @Dependency(\.crossingsClient) private var client
+  @Dependency(\.responseCache) private var responseCache
 
   // MARK: - State
 
@@ -49,6 +50,11 @@ struct CrossingDetailFeature: Sendable {
       case .task:
         // The list's copy is complete. A link or a saved item asks the server.
         guard state.source == nil, state.loading != .loading else { return .none }
+        if state.crossing == nil {
+          let known = stored(state.slug)
+          state.crossing = known.0
+          state.source = known.1
+        }
         return load(&state)
 
       case .retryTapped:
@@ -65,6 +71,23 @@ struct CrossingDetailFeature: Sendable {
         return .none
       }
     }
+  }
+
+  /// What the device already has of a crossing, so its link opens offline:
+  /// its row in the saved list with the list's source, or the saved item.
+  private func stored(_ slug: String) -> (Crossing?, CrossingsSource?) {
+    if
+      let entry = responseCache.load(CrossingsFeature.cacheKey),
+      let index = try? JSONDecoder().decode(CrossingsIndex.self, from: entry.data),
+      let crossing = index.data.first(where: { $0.slug == slug }) {
+      return (crossing, index.source)
+    }
+    for item in Shared(.savedItems).wrappedValue {
+      if case .crossing(let crossing) = item.kind, crossing.slug == slug {
+        return (crossing, nil)
+      }
+    }
+    return (nil, nil)
   }
 
   private func load(_ state: inout State, force: Bool = false) -> Effect<Action> {
@@ -133,7 +156,8 @@ private struct CrossingDetailList: View {
             .font(.subheadline)
         } else {
           ForEach(crossing.windows.indices, id: \.self) { index in
-            CrossingWindowRow(window: crossing.windows[index], isOpen: crossing.windows[index].isOpen(atMinute: minute))
+            // No window is open in a crossing that is closed as a whole.
+            CrossingWindowRow(window: crossing.windows[index], isOpen: status == .open && crossing.windows[index].isOpen(atMinute: minute))
           }
           if crossing.windows.isEmpty {
             InfoRow("ساعات العمل", crossing.hoursAr)

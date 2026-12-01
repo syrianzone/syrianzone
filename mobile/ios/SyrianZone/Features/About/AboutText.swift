@@ -60,10 +60,7 @@ extension SiteDocument {
       ),
       Section(
         title: "مساهمو GitHub",
-        links: [
-          Link(title: "مساهمو المستودع على GitHub", url: "https://github.com/syrianzone/syrianzone/graphs/contributors"),
-          Link(title: "قسم المساهمين", url: "https://syrian.zone/syrian-contributors")
-        ]
+        links: [Link(title: "مساهمو المستودع على GitHub", url: "https://github.com/syrianzone/syrianzone/graphs/contributors")]
       ),
       Section(
         title: "هوية المنصة البصرية (المدار)",

@@ -10,12 +10,15 @@ publish = false
 name = "app"
 
 [dependencies]
+# hex and sha2 hash API tokens the way Laravel Sanctum does (lowercase hex SHA-256).
+hex = "0.4"
 # Production runs MySQL. The test suite runs SQLite, the same as the Pest suite it replaces.
 laravel-rust = { version = "0.1.3", features = ["database-mysql", "database-sqlite"] }
 mimalloc = "0.1"
 serde = { version = "1", features = ["derive"] }
 # preserve_order keeps the key order of a `json!` map, so a response matches the PHP array it replaces.
 serde_json = { version = "1", features = ["preserve_order"] }
+sha2 = "0.11"
 thiserror = "2"
 tokio = { version = "1", features = ["fs", "io-util", "macros"] }
 tracing = "0.1"

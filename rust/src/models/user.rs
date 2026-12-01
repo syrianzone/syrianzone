@@ -14,6 +14,9 @@ pub struct User {
   pub password: PasswordHash,
   #[serde(skip)]
   pub remember_token: Option<RememberToken>,
+  // Added by the probe migration 9999_01_01_000005. The ported users migration brings the real column.
+  #[default]
+  pub role: String,
   pub created_at: Timestamp,
   pub updated_at: Timestamp,
 }
@@ -33,5 +36,9 @@ impl UserFactory {
 
   pub fn unverified(self) -> Self {
     self.state(|user, _| user.email_verified_at(None::<Timestamp>))
+  }
+
+  pub fn superadmin(self) -> Self {
+    self.state(|user, _| user.role("superadmin"))
   }
 }

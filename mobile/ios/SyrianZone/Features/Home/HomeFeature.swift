@@ -62,6 +62,11 @@ struct HomeFeature: Sendable {
         state.$recents.recordSection(of: route)
         return .none
 
+      case .destination(.presented(.settings(.pageTapped(let route)))):
+        state.destination = nil
+        state.path.append(route)
+        return .none
+
       case .path, .destination:
         return .none
 

@@ -27,3 +27,6 @@ priorities
 justice
 currency
 house
+about
+privacy
+terms

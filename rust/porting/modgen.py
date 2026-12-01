@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate every mod.rs under rust/src, and rust/src/lib.rs, from the files on disk.
+"""Generate every mod.rs under rust/src, rust/src/lib.rs, and the main.rs of each ported test binary, from the files on disk.
 
 usage: modgen.py <max-wave | all>
 
@@ -16,6 +16,8 @@ Rules:
 - A directory is declared when something under it is declared.
 - A module with children of its own is left alone: `x.rs` next to a folder `x/`, or a mod.rs that holds more than
   `pub mod` lines (the framework probes). The tool declares it and prints its name, and does not look inside.
+- Each folder under rust/tests is one test binary (testing.md section 2). Its main.rs declares the shared support
+  module and every test file in the folder. tests/support and a folder with a hand-written main.rs are left alone.
 """
 import csv
 import pathlib
@@ -69,12 +71,42 @@ def generate(directory, waves, max_wave, kept):
   return names
 
 
+def test_modules(directory):
+  """Write the mod.rs of a nested test folder. Return the module names of `directory`."""
+  names = []
+  for child in sorted(directory.iterdir()):
+    if child.is_dir():
+      children = test_modules(child)
+      if children:
+        (child / "mod.rs").write_text(HEADER + "".join(f"mod {name};\n" for name in children), encoding="utf-8")
+        names.append(child.name)
+    elif child.suffix == ".rs" and child.name not in ("main.rs", "mod.rs"):
+      names.append(child.stem)
+  return names
+
+
+def generate_tests(kept):
+  tests = RUST / "tests"
+  for binary in sorted(path for path in tests.iterdir() if path.is_dir() and path.name not in ("support", "fixtures")):
+    main_rs = binary / "main.rs"
+    if main_rs.is_file() and not main_rs.read_text(encoding="utf-8").startswith(HEADER):
+      kept.append(f"tests/{binary.name}/main.rs")
+      continue
+    names = test_modules(binary)
+    if names:
+      support = '#[path = "../support/mod.rs"]\nmod support;\n\n'
+      main_rs.write_text(HEADER + support + "".join(f"mod {name};\n" for name in names), encoding="utf-8")
+    elif main_rs.exists():
+      main_rs.unlink()
+
+
 def main():
   max_wave = 10**9 if sys.argv[1] == "all" else int(sys.argv[1])
   kept = []
   names = generate(SRC, manifest_waves(), max_wave, kept)
   lines = [LIB_FIXED[0]] + [f"pub mod {name};" for name in names] + LIB_FIXED[1:]
   (SRC / "lib.rs").write_text(HEADER + "\n".join(lines) + "\n", encoding="utf-8")
+  generate_tests(kept)
   print(f"declared {len(names)} top-level modules up to wave {sys.argv[1]}")
   for name in kept:
     print(f"left alone: {name}")

@@ -103,6 +103,15 @@ struct Game2048Feature: Sendable {
 // MARK: - View
 
 struct Game2048View: View {
+  /// The website's rules, with its keyboard and mouse line said for a phone.
+  static let rules = [
+    "حرّك المربعات بالسحب على اللوحة بإصبعك، أو بأزرار الأسهم تحتها.",
+    "المربّعان المتشابهان يندمجان عند تحريكهما نحو بعضهما، وتُجمع قيمتهما في مربّع واحد.",
+    "الهدف بلوغ المربّع 2048، ويمكنك متابعة اللعب بعده إن أردت.",
+    "تنتهي الجولة عندما تمتلئ الشبكة دون أي اندماج ممكن، ويمكنك التراجع عن آخر حركة.",
+    "تُحفظ الجولة الجارية وأفضل نتيجة على جهازك، فتكمل من حيث توقفت."
+  ]
+
   let store: StoreOf<Game2048Feature>
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -134,10 +143,12 @@ struct Game2048View: View {
     }
     .navigationTitle("2048")
     .navigationBarTitleDisplayMode(.inline)
-    .toolbar {
-      ToolbarItem(placement: .primaryAction) {
-        NewGameButton(asks: store.run?.phase == .playing && store.run?.score != 0) { send(.newGameTapped) }
-      }
+    .gameToolbar(
+      title: "2048",
+      rules: Self.rules,
+      asksBeforeNewGame: store.run?.phase == .playing && store.run?.score != 0
+    ) {
+      send(.newGameTapped)
     }
     .sensoryFeedback(.selection, trigger: store.run?.score)
     .sensoryFeedback(trigger: store.run?.phase) { _, phase in

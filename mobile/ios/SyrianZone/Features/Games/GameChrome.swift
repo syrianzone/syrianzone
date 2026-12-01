@@ -35,25 +35,55 @@ struct GameStat: View {
   }
 }
 
-/// «لعبة جديدة» in a game's toolbar. It asks first when a game in progress
-/// would be lost.
-struct NewGameButton: View {
-  let asks: Bool
-  let action: () -> Void
-  @State private var isAsking = false
+extension View {
+  /// What every game screen has in its toolbar (the web's GameShell):
+  /// «القوانين», which opens the rules, and «لعبة جديدة», which asks first
+  /// when a game in progress would be lost.
+  func gameToolbar(title: String, rules: [String], asksBeforeNewGame: Bool, newGame: @escaping () -> Void) -> some View {
+    modifier(GameToolbar(title: title, rules: rules, asksBeforeNewGame: asksBeforeNewGame, newGame: newGame))
+  }
+}
 
-  var body: some View {
-    Button("لعبة جديدة", systemImage: "arrow.counterclockwise") {
-      if asks {
-        isAsking = true
-      } else {
-        action()
+private struct GameToolbar: ViewModifier {
+  let title: String
+  let rules: [String]
+  let asksBeforeNewGame: Bool
+  let newGame: () -> Void
+  @State private var showsRules = false
+  @State private var asksNewGame = false
+
+  func body(content: Content) -> some View {
+    content
+      .toolbar {
+        ToolbarItemGroup(placement: .primaryAction) {
+          Button("القوانين", systemImage: "book") { showsRules = true }
+          Button("لعبة جديدة", systemImage: "arrow.counterclockwise") {
+            if asksBeforeNewGame {
+              asksNewGame = true
+            } else {
+              newGame()
+            }
+          }
+        }
       }
-    }
-    .confirmationDialog("بدء لعبة جديدة؟", isPresented: $isAsking, titleVisibility: .visible) {
-      Button("لعبة جديدة", role: .destructive, action: action)
-    } message: {
-      Text("ستُفقد الجولة الحالية.")
-    }
+      .confirmationDialog("بدء لعبة جديدة؟", isPresented: $asksNewGame, titleVisibility: .visible) {
+        Button("لعبة جديدة", role: .destructive, action: newGame)
+      } message: {
+        Text("ستُفقد الجولة الحالية.")
+      }
+      .sheet(isPresented: $showsRules) {
+        NavigationStack {
+          List(rules, id: \.self) { Text($0) }
+            .navigationTitle("قوانين \(title)")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+              ToolbarItem(placement: .cancellationAction) {
+                Button("إغلاق", systemImage: "xmark") { showsRules = false }
+              }
+            }
+        }
+        .presentationDetents([.medium, .large])
+        .presentationDragIndicator(.visible)
+      }
   }
 }

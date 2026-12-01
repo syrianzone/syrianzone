@@ -46,6 +46,7 @@ struct RouteLinksTests {
     "population",
     "fakenews",
     "games/fakenews",
+    "games/2048",
     "priorities",
     "justice",
     "currency",

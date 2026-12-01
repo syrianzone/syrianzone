@@ -53,6 +53,7 @@ enum Route {
   case priorities(PrioritiesFeature)
   case justice(JusticeFeature)
   case currency(CurrencyFeature)
+  case game2048(Game2048Feature)
 }
 
 extension Route.State: Equatable {}
@@ -110,6 +111,7 @@ extension Route.State {
     case .site: "sites"
     case .contributor: "contributors"
     case .cvMovements: "govtcvs"
+    case .game2048: "games"
     default: nil
     }
   }
@@ -196,6 +198,9 @@ extension Route.State {
       break
     case .crossing, .houseMember, .officialAccount:
       // Shown from data the list already had: nothing to load.
+      break
+    case .game2048:
+      // Played on the device: nothing is requested.
       break
     }
     return route

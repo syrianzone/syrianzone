@@ -160,11 +160,12 @@ private struct LegacyWebView: UIViewRepresentable {
     let webView = WKWebView()
     let coordinator = context.coordinator
     coordinator.pageChanged = pageChanged
-    // WebKit changes `url` on the main thread.
-    coordinator.observation = webView.observe(\.url, options: [.new]) { webView, _ in
+    // WebKit changes `url` on the main thread. Weak: the coordinator owns
+    // the observation, so a strong capture would keep both alive.
+    coordinator.observation = webView.observe(\.url, options: [.new]) { [weak coordinator] webView, _ in
       MainActor.assumeIsolated {
         if let url = webView.url {
-          coordinator.pageChanged?(url)
+          coordinator?.pageChanged?(url)
         }
       }
     }
@@ -174,6 +175,12 @@ private struct LegacyWebView: UIViewRepresentable {
 
   func updateUIView(_ webView: WKWebView, context: Context) {
     context.coordinator.pageChanged = pageChanged
+  }
+
+  static func dismantleUIView(_ webView: WKWebView, coordinator: Coordinator) {
+    coordinator.observation?.invalidate()
+    coordinator.observation = nil
+    coordinator.pageChanged = nil
   }
 
   @MainActor

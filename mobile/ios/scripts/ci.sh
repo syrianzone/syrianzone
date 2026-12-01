@@ -9,9 +9,20 @@
 #   scripts/ci.sh --derived-data ~/.cache/sz 'iPhone 18 Pro'       build products outside the checkout
 #
 # The log, the test results and the screenshots are under build/ and
-# screenshots/ in mobile/ios.
+# screenshots/ in mobile/ios. build/exit-status holds this command's exit
+# status, for a caller that cannot see it (a job on another machine).
 set -euo pipefail
 cd "$(dirname "$0")/.."
+
+# An earlier run's files must not pass for this run's, and a run that a signal
+# stops must not read as a pass: without the three traps, the exit trap would
+# write the status of the last command that finished.
+mkdir -p build
+rm -f build/exit-status build/tests.json
+trap 'echo $? >build/exit-status' EXIT
+trap 'exit 129' HUP
+trap 'exit 130' INT
+trap 'exit 143' TERM
 
 links=""
 derived=build
@@ -24,10 +35,7 @@ while [ $# -gt 0 ]; do
 done
 [ $# -ge 1 ] || { echo "usage: $0 [--links '<link> ...'|none] [--derived-data <dir>] <device name>..." >&2; exit 64; }
 
-mkdir -p build
 log=build/build.log
-# for a caller that cannot see this command's exit status (a job on another machine)
-trap 'echo $? >build/exit-status' EXIT
 xcodegen generate --quiet
 
 # A new simulator takes minutes to boot, and xcodebuild gives a test host ten

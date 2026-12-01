@@ -402,16 +402,16 @@ struct AppView: View {
     // scripts/screenshots.sh opens a screen at launch with `-link <app link>`:
     // `simctl openurl` asks the person before it opens the app.
     .task {
-      if let link = UserDefaults.standard.string(forKey: "link").flatMap(URL.init(string:)) {
-        // The script can't tell from a picture which screen opened: Home and
-        // the website are pictures too. So the app stops, and the run fails,
-        // unless the link's screen is now the one on Home. On a wide window
-        // the screen is in its section's tab, which this does not check.
-        let route = Route.State(url: link)
-        precondition(route != nil, "-link \(link) has no native screen")
-        store.send(.deepLink(link))
-        precondition(store.usesSidebar || store.home.path.last == route, "-link \(link) did not open its screen")
+      guard let text = UserDefaults.standard.string(forKey: "link") else { return }
+      // The script can't tell from a picture which screen opened: Home and
+      // the website are pictures too. So the app stops, and the run fails,
+      // unless the link's screen is now the one on Home. On a wide window
+      // the screen is in its section's tab, which this does not check.
+      guard let link = URL(string: text), let route = Route.State(url: link) else {
+        preconditionFailure("-link \(text) has no native screen")
       }
+      store.send(.deepLink(link))
+      precondition(store.usesSidebar || store.home.path.last == route, "-link \(text) did not open its screen")
     }
     #endif
     .modifier(SpotlightSync { store.send(.deepLink($0)) })

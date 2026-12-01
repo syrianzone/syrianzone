@@ -145,6 +145,17 @@ enum CachedLoad {
             return
           }
         }
+        // Offline: what's saved is the answer; with nothing saved, say so
+        // at once instead of waiting for the request to time out.
+        if !Connectivity.isOnlineNow {
+          if shownCached {
+            freshness.withLock { $0[key]?.refreshFailed = true }
+            continuation.finish()
+          } else {
+            continuation.finish(throwing: URLError(.notConnectedToInternet))
+          }
+          return
+        }
         do {
           let value = try await fetch()
           let arrived = date.now

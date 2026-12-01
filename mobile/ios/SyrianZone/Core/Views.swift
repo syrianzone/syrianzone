@@ -10,28 +10,53 @@ struct LoadingContainer<Content: View>: View {
   var emptyTitle = "لا توجد نتائج"
   let retry: () -> Void
   @ViewBuilder let content: () -> Content
+  @State private var connectivity = Connectivity.shared
 
   var body: some View {
-    if isEmpty {
-      switch state {
-      case .idle:
-        ContentUnavailableView(emptyTitle, systemImage: "tray")
-      case .loading:
-        ProgressView()
-          .frame(maxWidth: .infinity, maxHeight: .infinity)
-      case .failed:
-        ContentUnavailableView {
-          Label("تعذّر التحميل", systemImage: "wifi.exclamationmark")
-        } description: {
-          Text("تحقّق من اتصالك بالإنترنت ثم أعد المحاولة.")
-        } actions: {
-          Button("إعادة المحاولة", action: retry)
-            .buttonStyle(.borderedProminent)
-            .labelStyle(.titleAndIcon)
+    Group {
+      if isEmpty {
+        switch state {
+        case .idle:
+          ContentUnavailableView(emptyTitle, systemImage: "tray")
+        case .loading:
+          ProgressView()
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+        case .failed:
+          failure
         }
+      } else {
+        content()
+      }
+    }
+    // A screen that failed for want of a connection loads by itself when
+    // the connection comes back.
+    .onChange(of: connectivity.isOnline) { _, online in
+      if online, state == .failed {
+        retry()
+      }
+    }
+  }
+
+  /// Offline and a server that didn't answer are different problems with
+  /// different advice.
+  @ViewBuilder
+  private var failure: some View {
+    if connectivity.isOnline {
+      ContentUnavailableView {
+        Label("تعذّر الوصول إلى الخادم", systemImage: "exclamationmark.icloud")
+      } description: {
+        Text("قد يكون الاتصال بطيئاً أو الخادم مشغولاً. أعد المحاولة بعد قليل.")
+      } actions: {
+        Button("إعادة المحاولة", systemImage: "arrow.clockwise", action: retry)
+          .buttonStyle(.borderedProminent)
+          .labelStyle(.titleAndIcon)
       }
     } else {
-      content()
+      ContentUnavailableView {
+        Label("لا يوجد اتصال", systemImage: "wifi.slash")
+      } description: {
+        Text("لم تُفتح هذه الصفحة من قبل على هذا الجهاز، فلا نسخة محفوظة منها. ستُحمَّل وحدها حين يعود الاتصال.")
+      }
     }
   }
 }

@@ -7,7 +7,11 @@ struct SyrianZoneApp: App {
   init() {
     // Images survive relaunches in Nuke's disk cache: on a slow, expensive
     // connection a portrait or icon is downloaded once.
-    ImagePipeline.shared = ImagePipeline(configuration: .withDataCache)
+    var configuration = ImagePipeline.Configuration.withDataCache(name: "zone.syrian.images", sizeLimit: 300 << 20)
+    // Show what's on disk without asking the server again: portraits, icons
+    // and place photos don't change under the same URL.
+    configuration.dataCachePolicy = .storeAll
+    ImagePipeline.shared = ImagePipeline(configuration: configuration)
   }
 
   var body: some Scene {

@@ -1,5 +1,6 @@
 import ComposableArchitecture
 import Network
+import os
 import SwiftUI
 
 // MARK: - Connectivity
@@ -14,9 +15,18 @@ final class Connectivity {
   private(set) var isOnline = true
   private let monitor = NWPathMonitor()
 
+  /// The same, readable from any thread (the response cache asks before a
+  /// request, so an offline device doesn't wait a minute for a timeout).
+  nonisolated static var isOnlineNow: Bool {
+    onlineFlag.withLock { $0 }
+  }
+
+  private nonisolated static let onlineFlag = OSAllocatedUnfairLock(initialState: true)
+
   private init() {
     monitor.pathUpdateHandler = { path in
       let online = path.status == .satisfied
+      Connectivity.onlineFlag.withLock { $0 = online }
       Task { @MainActor in
         withAnimation(.snappy) { Connectivity.shared.isOnline = online }
       }

@@ -30,8 +30,9 @@ struct AppSection: Equatable, Identifiable, Sendable {
 
   /// The bundled website icon, when there is one.
   var iconAsset: String? {
-    guard let iconKey else { return nil }
-    let name = "SectionIcons/\(iconKey)"
+    // The site's own icon by key; a section without one (an external
+    // project) is bundled under its id (scripts/export-section-icons.sh).
+    let name = "SectionIcons/\(iconKey ?? id)"
     return UIImage(named: name) == nil ? nil : name
   }
 

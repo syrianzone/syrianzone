@@ -157,15 +157,20 @@ private struct BoardWeatherView: View {
 
   var body: some View {
     let current = HStack(spacing: 12) {
+      // Tinted, not multicolour: a white cloud or moon is lost on a light card.
       Image(systemName: WeatherSymbols.current(weather.icon))
-        .symbolRenderingMode(.multicolor)
+        .symbolRenderingMode(.hierarchical)
         .font(.title)
+        .legibleTint()
       VStack(alignment: .leading, spacing: 0) {
         Text("\(weather.temp)°").font(.system(.title, design: .rounded).weight(.semibold))
-        Text(RoznamaData.shared.weather.descriptions[weather.description.lowercased()] ?? weather.description)
-          .font(.caption)
-          .foregroundStyle(.secondary)
-          .lineLimit(1)
+        // The server describes the sky in English; shown when the app has the Arabic for it.
+        if let description = RoznamaData.shared.weather.descriptions[weather.description.lowercased()] {
+          Text(description)
+            .font(.caption)
+            .foregroundStyle(.secondary)
+            .lineLimit(1)
+        }
       }
     }
     .accessibilityElement(children: .combine)
@@ -193,9 +198,12 @@ private struct BoardWeatherView: View {
             .foregroundStyle(.secondary)
             .lineLimit(1)
             .minimumScaleFactor(0.7)
+          // One height for every symbol, so the columns line up.
           Image(systemName: WeatherSymbols.forecast(day.code))
-            .symbolRenderingMode(.multicolor)
+            .symbolRenderingMode(.hierarchical)
             .font(.caption)
+            .foregroundStyle(.secondary)
+            .frame(height: 18)
           Text("\(day.max)° / \(day.min)°")
             .font(.caption2.weight(.medium))
             .monospacedDigit()

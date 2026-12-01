@@ -6,7 +6,15 @@ A port is a translation. It is not a rewrite. Keep the same structure, the same 
 
 ## Ground rules
 
-1. **Never guess a Laravel Rust API.** Laravel Rust is not Laravel PHP with Rust syntax, and it is not Axum. Find each API in the framework docs or in the 0.1.3 source before you use it. If you cannot find it, write `TODO(port): <reason>` and continue.
+1. **Never guess a Laravel Rust API.** Laravel Rust is not Laravel PHP with Rust syntax, and it is not Axum. Take each API from a source in the list below. If you cannot find it, write `TODO(port): <reason>` and continue.
+
+   The sources, in order of authority. A source higher in the list wins:
+
+   1. `verified.md`: code that compiled and passed in CI on 0.1.3, with the observed bodies and statuses.
+   2. Ported code under `rust/src` of an earlier wave. It compiles. Read the real signature of each function you call.
+   3. `DECISIONS.md`: the choices of this port.
+   4. The appendices. They are research. A row can be wrong.
+   5. The framework docs and the 0.1.3 source.
 2. **Flag over guess.** A flag is a work item. Wrong code that looks right is the worst result.
    - `TODO(port): <reason>` marks code you could not translate with confidence.
    - `PERF(port): <source idiom>` marks a performance idiom that you ported to the plain form.
@@ -45,14 +53,14 @@ The rule is mechanical. Convert each path segment and file name from `CamelCase`
 | `app/Console/Commands/X.php` | `rust/src/console/x.rs` |
 | `app/<Dir>/<Dirs>/X.php` for every other directory (`Services`, `Support`, `Mcp`, `Observers`, `Jobs`, `Events`, `Exceptions`, `Http/Responses`) | `rust/src/<dir>/<dirs>/x.rs` |
 | `app/Providers/*.php`, `bootstrap/app.php` | `rust/src/app.rs` and the framework attributes. See appendix `core`. |
-| `routes/<name>.php` | `rust/src/routes/<name>.rs` (`api-public-civic.php` becomes `api_public_civic.rs`). `routes/console.php` goes to `rust/src/console/mod.rs`. |
+| `routes/<name>.php` | `rust/src/routes/<name>.rs` (`api-public-civic.php` becomes `api_public_civic.rs`). `routes/console.php` goes to `rust/src/console/schedule.rs`. |
 | `config/<name>.php` (app settings only) | `rust/src/config/<name>.rs` |
 | `database/migrations/<stamp>_<name>.php` | `rust/database/migrations/<stamp>_<name>.rs` |
 | `database/seeders/X.php` | `rust/database/seeders/x.rs` |
 | `resources/views/<name>.blade.php` | `rust/resources/views/<name>.html` |
 | `tests/**/XTest.php` | `rust/tests/`. See appendix `testing` for the layout. |
 
-Each directory has a `mod.rs` that declares its files. The coordinator writes the `mod.rs` files and `src/lib.rs`. Rust skips a file that no `mod` line declares, without a warning.
+Each directory has a `mod.rs` that declares its files. `modgen.py` writes every `mod.rs` and `src/lib.rs` from the files on disk, so never write or edit one. A generated `mod.rs` has only `pub mod` lines and no re-exports: name each item by its full path, for example `crate::services::places::place_urls::canonical`. Rust skips a file that no `mod` line declares, without a warning.
 
 ## Names
 
@@ -63,10 +71,12 @@ Each directory has a `mod.rs` that declares its files. The coordinator writes th
 
 ## Appendices
 
-Read the appendix when your unit touches its topic.
+Read `verified.md` section 0 and `DECISIONS.md` in full for every unit. Read the other files when your unit touches their topic.
 
-| Appendix | Topic |
+| File | Topic |
 |---|---|
+| `verified.md` | The cookbook of code that compiled and passed on 0.1.3. It has a line index at the top. Read the sections for your topic. |
+| `DECISIONS.md` | The choices of this port, and the shared files that have no PHP source |
 | `php-to-rust.md` | PHP language and standard library idioms: arrays, null handling, strings, Arabic text, dates, collections, regex, hashing, JSON |
 | `core.md` | Routing, handlers, middleware, requests, responses, errors, URLs, rate limits, service container, config |
 | `validation.md` | `$request->validate`, rules, file uploads, error responses |

@@ -1,0 +1,13 @@
+source	loc	reason
+config/auth.php	36	stock guard, provider and password broker; AUTH_MODEL defaults to User
+config/cache.php	71	stock stores; differs: prefix default is slug(APP_NAME, '_') . '_cache_' (stock 'syrian-zone-cache-'), framework default store is memory, so CACHE_STORE=database must stay in env (rust/.env.example has it)
+config/database.php	136	stock connections chosen by env (MySQL in production, SQLite in tests); the skeleton has src/config/database.rs
+config/inertia.php	47	differs: SSR url is fixed to http://127.0.0.1:13714, pages path is resources/js/Pages; see the inertia appendix
+config/logging.php	103	stock channels plus a sentry_logs channel; see the services appendix
+config/mail.php	74	stock mailers; the log mailer is the default
+config/queue.php	66	stock connections; differs: database retry_after is 330 (stock 90). NO EQUIVALENT in the framework section (laravel-rust-core src/config/queue.rs:282 DatabaseQueue has connection, table, queue only); the jobs unit handles it
+config/scout.php	64	stock; the collection driver is the default
+config/session.php	42	stock; differs: secure defaults to APP_ENV == production (framework: APP_URL starts with https), framework default driver is cookie, so SESSION_DRIVER=database must stay in env (rust/.env.example has it)
+database/seeders/data/govtcvs_research.json	17453	data file, the Rust seeder reads it in place from the shared database/seeders/data
+database/seeders/data/house_members_2026.csv	208	data file, the Rust seeder reads it in place from the shared database/seeders/data
+database/seeders/data/promises-research.json	1006	data file, the Rust seeder reads it in place from the shared database/seeders/data

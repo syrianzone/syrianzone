@@ -70,6 +70,7 @@ struct RouteView: View {
     case .document(let store): DocumentView(store: store)
     case .board(let store): BoardView(store: store)
     case .syId(let store): SyIdView(store: store)
+    case .game2048(let store): Game2048View(store: store)
     }
   }
 }

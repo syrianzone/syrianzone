@@ -121,7 +121,14 @@ extension Route.State {
       }
     case "syrian-contributors":
       self = .contributors(ContributorsFeature.State())
-    case "games" where parts.dropFirst().first == "fakenews", "fakenews":
+    case "games":
+      // A game the app does not have yet opens on the website.
+      switch parts.dropFirst().first {
+      case "2048": self = .game2048(Game2048Feature.State())
+      case "fakenews": self = .fakeNews(FakeNewsFeature.State())
+      default: return nil
+      }
+    case "fakenews":
       self = .fakeNews(FakeNewsFeature.State())
     case "priorities":
       // `?state=` is a plan someone shared from the web or the app.
@@ -224,6 +231,7 @@ extension Route.State {
     case .document(let state): "/\(state.page.rawValue)"
     case .board: "/board"
     case .syId(let state): state.page == .identity ? "/syid" : "/syid/\(state.page.rawValue)"
+    case .game2048: "/games/2048"
     }
     return path.flatMap(Site.url)
   }

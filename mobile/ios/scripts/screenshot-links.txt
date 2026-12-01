@@ -28,6 +28,7 @@ mishwar
 syrian-contributors
 atlas
 fakenews
+games/2048
 priorities
 justice
 currency

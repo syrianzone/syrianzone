@@ -59,6 +59,7 @@ enum Route {
   case document(DocumentFeature)
   case board(BoardFeature)
   case syId(SyIdFeature)
+  case game2048(Game2048Feature)
 }
 
 extension Route.State: Equatable {}
@@ -121,6 +122,7 @@ extension Route.State {
     case .cvMovements: "govtcvs"
     case .prayer, .ramadan: "muslim"
     case .syId(let state): state.page == .identity ? nil : "syid"
+    case .game2048: "games"
     default: nil
     }
   }
@@ -218,6 +220,9 @@ extension Route.State {
     case .board(var state): state.abandonInFlight(); route = .board(state)
     case .ramadan:
       // Its tables ship with the app.
+      break
+    case .game2048:
+      // Played on the device: nothing is requested.
       break
     }
     return route

@@ -41,5 +41,7 @@ struct SyIdTests {
     #expect(data.flag.colors.count == 4)
     #expect(data.fonts.count == 4)
     #expect(!data.faq.isEmpty)
+    #expect(data.logo.variants.count == 3)
+    #expect(!data.flag.downloads.isEmpty)
   }
 }

@@ -95,6 +95,7 @@ extension Route.State {
     case .currency: "currency"
     case .board: "board"
     case .syId: "syid"
+    case .syId(let state): state.page == .identity ? "syid" : nil
     default: nil
     }
   }
@@ -120,6 +121,7 @@ extension Route.State {
     case .contributor: "contributors"
     case .cvMovements: "govtcvs"
     case .prayer, .ramadan: "muslim"
+    case .syId(let state): state.page == .identity ? nil : "syid"
     default: nil
     }
   }

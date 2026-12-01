@@ -4,9 +4,17 @@ import Foundation
 /// the free font's files from the page itself), exported by scripts/generate.sh
 /// to `Resources/syid.json`. Only what the screens show is decoded.
 struct SyIdData: Decodable, Sendable {
+  struct Source: Decodable, Identifiable, Sendable {
+    let id: String
+    let labelAr: String
+    let url: String
+  }
+
   struct Meta: Decodable, Sendable {
     let officialSiteUrl: String
+    let officialSiteNoteAr: String
     let officialZipPath: String
+    let sources: [Source]
   }
 
   struct PaletteColor: Decodable, Sendable {
@@ -42,30 +50,83 @@ struct SyIdData: Decodable, Sendable {
     let width: Double
     let height: Double
     let altAr: String
+    let captionAr: String
+  }
+
+  /// A file on the website.
+  struct Download: Decodable, Identifiable, Sendable {
+    let id: String
+    let format: String
+    let labelAr: String?
+    let path: String
+    let dimensionsAr: String
+    let sizeLabel: String
+  }
+
+  struct LogoVariant: Decodable, Identifiable, Sendable {
+    let id: String
+    let titleAr: String
+    let descriptionAr: String
+    let previewPath: String
+    let previewWidth: Double
+    let previewHeight: Double
+    /// `light` or `dark`: what the variant is meant to sit on.
+    let previewBg: String
+    let altAr: String
+    let downloads: [Download]
+  }
+
+  /// A statement with where it comes from: what the emblem means, how to use it.
+  struct SourcedItem: Decodable, Identifiable, Sendable {
+    let id: String
+    let titleAr: String
+    let bodyAr: String
+    let sourceLabelAr: String
+    let sourceUrl: String
   }
 
   struct Logo: Decodable, Sendable {
     let heroImage: Picture
+    let variants: [LogoVariant]
+    let symbolism: [SourcedItem]
+    let usageRules: [SourcedItem]
   }
 
   struct FlagSpecs: Decodable, Sendable {
+    let aspectRatio: String
     let gridWidth: Double
     let gridHeight: Double
     let stripeHeight: Double
     let starSize: Double
     let starGap: Double
     let starSideMargin: Double
+    let constitutionalArticleAr: String
+    let constitutionalSourceUrl: String
     let diagramAriaLabelAr: String
   }
 
   struct FlagColor: Decodable, Sendable {
+    let nameAr: String
     let hex: String
+    let rgb: String
+  }
+
+  struct Wallpaper: Decodable, Identifiable, Sendable {
+    let id: String
+    let titleAr: String
+    let descriptionAr: String
+    let previewPath: String
+    let altAr: String
+    let width: Double
+    let height: Double
+    let downloads: [Download]
   }
 
   struct Guide: Decodable, Sendable {
     let titleAr: String
     let contributorNameAr: String
     let contributorUrl: String
+    let noteAr: String
     let previewPath: String
     let previewWidth: Double
     let previewHeight: Double
@@ -74,17 +135,24 @@ struct SyIdData: Decodable, Sendable {
   }
 
   struct Flag: Decodable, Sendable {
+    let emoji: String
     let heroImage: Picture
     let specs: FlagSpecs
     /// The stripes from the top, then the stars.
     let colors: [FlagColor]
+    let downloads: [Download]
+    let proportionDownloads: [Download]
+    let wallpapers: [Wallpaper]
     let guide: Guide
+    let faq: [Question]
   }
 
   struct Question: Decodable, Identifiable, Sendable {
     let id: String
     let questionAr: String
     let answerAr: String
+    let sourceLabelAr: String
+    let sourceUrl: String
   }
 
   /// A weight of the free typeface: its file's name without the extension.

@@ -43,3 +43,5 @@ board?show=100
 board?edit=1
 board?edit=w_clock
 syid
+syid/logo
+syid/flag

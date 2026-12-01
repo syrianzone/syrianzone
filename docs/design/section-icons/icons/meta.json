@@ -1,0 +1,210 @@
+{
+ "groups": {
+  "daily": {
+   "title": "اليوم والخدمات",
+   "token": "utility",
+   "node": "circle"
+  },
+  "state": {
+   "title": "الدولة والمرصد",
+   "token": "politics",
+   "node": "square"
+  },
+  "maps": {
+   "title": "سوريا والخرائط",
+   "token": "maps",
+   "node": "diamond"
+  },
+  "interactive": {
+   "title": "تفاعل وترفيه",
+   "token": "play (new)",
+   "node": "spark"
+  },
+  "community": {
+   "title": "الهوية والمجتمع",
+   "token": "community",
+   "node": "stars"
+  },
+  "external": {
+   "title": "شركاء ومصادر",
+   "token": "external",
+   "node": "arrow"
+  }
+ },
+ "icons": [
+  {
+   "id": "roznama",
+   "group": "daily",
+   "label": "الروزنامة",
+   "object": "wall calendar"
+  },
+  {
+   "id": "currency",
+   "group": "daily",
+   "label": "محوّل الليرة",
+   "object": "banknote between two exchange arrows"
+  },
+  {
+   "id": "muslim",
+   "group": "daily",
+   "label": "الركن الإسلامي",
+   "object": "crescent"
+  },
+  {
+   "id": "board",
+   "group": "daily",
+   "label": "لوح",
+   "object": "tiled board"
+  },
+  {
+   "id": "crossings",
+   "group": "daily",
+   "label": "المنافذ الحدودية",
+   "object": "border barrier"
+  },
+  {
+   "id": "abroad",
+   "group": "daily",
+   "label": "السوريون في الخارج",
+   "object": "globe with a suitcase"
+  },
+  {
+   "id": "phonebook",
+   "group": "daily",
+   "label": "دليل الهاتف",
+   "object": "handset with a call wave"
+  },
+  {
+   "id": "govapps",
+   "group": "daily",
+   "label": "التطبيقات الحكومية",
+   "object": "app grid, the fourth app is the badge"
+  },
+  {
+   "id": "ministries",
+   "group": "state",
+   "label": "وزارات سوريا",
+   "object": "pediment building"
+  },
+  {
+   "id": "promises",
+   "group": "state",
+   "label": "عداد الوعود",
+   "object": "hourglass: sand left on top, the node is the pile below"
+  },
+  {
+   "id": "govtcvs",
+   "group": "state",
+   "label": "السير الذاتية للمسؤولين",
+   "object": "CV document with a portrait"
+  },
+  {
+   "id": "syofficial",
+   "group": "state",
+   "label": "الحسابات الرسمية",
+   "object": "shield with a check"
+  },
+  {
+   "id": "house",
+   "group": "state",
+   "label": "مجلس الشعب 2026",
+   "object": "domed parliament"
+  },
+  {
+   "id": "justice",
+   "group": "state",
+   "label": "العدالة الانتقالية",
+   "object": "scales"
+  },
+  {
+   "id": "transit",
+   "group": "maps",
+   "label": "ترانزيت",
+   "object": "bus"
+  },
+  {
+   "id": "mishwar",
+   "group": "maps",
+   "label": "مشوار",
+   "object": "Aleppo citadel: walls on the glacis, the gate tower and its rising bridge"
+  },
+  {
+   "id": "atlas",
+   "group": "maps",
+   "label": "أطلس",
+   "object": "globe under a magnifier"
+  },
+  {
+   "id": "governorates",
+   "group": "maps",
+   "label": "محافظات سوريا",
+   "object": "Syria's outline"
+  },
+  {
+   "id": "wild",
+   "group": "maps",
+   "label": "الحياة البرية",
+   "object": "gazelle head with lyre horns"
+  },
+  {
+   "id": "compass",
+   "group": "interactive",
+   "label": "بوصلة سوريا",
+   "object": "two-axis political chart"
+  },
+  {
+   "id": "games",
+   "group": "interactive",
+   "label": "الألعاب",
+   "object": "die, the centre pip is the spark"
+  },
+  {
+   "id": "fakenews",
+   "group": "interactive",
+   "label": "هل تميّزها؟",
+   "object": "magnifier that spots something"
+  },
+  {
+   "id": "tierlist",
+   "group": "interactive",
+   "label": "تقييم الحكومة",
+   "object": "podium"
+  },
+  {
+   "id": "priorities",
+   "group": "interactive",
+   "label": "أولويات سوريا",
+   "object": "target hit by an arrow"
+  },
+  {
+   "id": "contributors",
+   "group": "community",
+   "label": "المساهمون",
+   "object": "GitHub-style cat (head, neck, tail) under three stars"
+  },
+  {
+   "id": "answers",
+   "group": "community",
+   "label": "إجابات سوريا",
+   "object": "question and answer bubbles"
+  },
+  {
+   "id": "sites",
+   "group": "community",
+   "label": "دليل المواقع",
+   "object": "chain link"
+  },
+  {
+   "id": "syid",
+   "group": "community",
+   "label": "الهوية البصرية",
+   "object": "the identity eagle, solid; its three stars are the saffron accent"
+  },
+  {
+   "id": "codex",
+   "group": "community",
+   "label": "مجتمع كوديكس",
+   "object": "Discord-style face under three stars"
+  }
+ ]
+}

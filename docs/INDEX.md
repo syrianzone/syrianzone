@@ -14,6 +14,7 @@ Start with [`AGENTS.md`](../AGENTS.md) for non-negotiable rules and `bash script
 | Build UI, use themes, tokens, or shared primitives | [guidelines/design-and-conventions.md](guidelines/design-and-conventions.md) · [architecture/brand-and-ui-system.md](architecture/brand-and-ui-system.md) |
 | Check accessibility rules & run the axe gate | [guidelines/accessibility.md](guidelines/accessibility.md) |
 | Add/update SEO metadata, JSON-LD, or OG cards | [guidelines/seo.md](guidelines/seo.md) |
+| Change or add a section icon | [ICONS.md](../ICONS.md) · [design/section-icons/README.md](design/section-icons/README.md) |
 | Work on bundle size, compression, or list perf | [architecture/performance.md](architecture/performance.md) |
 | Call or add a `/api/v1` endpoint | [reference/api.md](reference/api.md) · [reference/routes-api-map.md](reference/routes-api-map.md) |
 | See where the API is heading and which step comes next | [architecture/api-platform-plan.md](architecture/api-platform-plan.md) |
@@ -46,6 +47,7 @@ Start with [`AGENTS.md`](../AGENTS.md) for non-negotiable rules and `bash script
 | [guidelines/design-and-conventions.md](guidelines/design-and-conventions.md) | Styling, 15-entry theme registry, RTL, layering (`Pages → Domain → shared`), shared primitives, backend conventions, testing & quality gate |
 | [guidelines/accessibility.md](guidelines/accessibility.md) | WCAG A+AA standard: landmarks, labels, feedback, forms, tabs, RTL, contrast across 14 themes, 74+ route axe gate |
 | [guidelines/seo.md](guidelines/seo.md) | Server-rendered meta (`SeoMeta`), canonical/OG/Twitter cards, JSON-LD, sitemap & robots |
+| [design/section-icons/README.md](design/section-icons/README.md) | Section icons: the final drawings, their geometry and the scripts that build and wire them (spec in `ICONS.md`) |
 
 ### Modules
 | Document | Description |

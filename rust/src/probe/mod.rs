@@ -12,4 +12,3 @@ pub mod models;
 pub mod routes;
 pub mod services;
 pub mod validation;
-pub mod wontcompile;

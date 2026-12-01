@@ -77,8 +77,6 @@ pub fn api(route: &mut Router) {
       route.get("/navigation-auth", auth::navigation_auth);
     });
     route.get("/me-without-guard", auth::me_without_guard);
-    route.get("/wontcompile/optional", super::wontcompile::optional_user);
-    route.post("/wontcompile/unauthorized", super::wontcompile::unauthorized_input);
   });
 }
 

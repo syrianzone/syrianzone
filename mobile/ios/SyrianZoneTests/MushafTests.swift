@@ -234,6 +234,13 @@ struct MushafTests {
   }
 
   @Test
+  func anAyahIsClosedByItsNumberInTheMushafsDigits() {
+    #expect(Mushaf.mark(7) == "\u{FD3F}\u{0667}\u{FD3E}")
+    #expect(Mushaf.mark(255) == "\u{FD3F}\u{0662}\u{0665}\u{0665}\u{FD3E}")
+    #expect(Mushaf.mark(10) == "\u{FD3F}\u{0661}\u{0660}\u{FD3E}")
+  }
+
+  @Test
   func pagesStopAtTheCovers() {
     #expect(Mushaf.page(1, offsetBy: 1) == 2)
     #expect(Mushaf.page(1, offsetBy: -1) == nil)

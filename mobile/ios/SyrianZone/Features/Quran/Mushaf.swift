@@ -91,6 +91,13 @@ struct Mushaf: Decodable, Sendable {
     juz.lastIndex { $0.page <= page }.map { $0 + 1 } ?? 1
   }
 
+  /// An ayah's closing mark as the web's mushaf data writes it: the number
+  /// in the mushaf's own digits, between ornate brackets.
+  static func mark(_ ayah: Int) -> String {
+    let digits = Array("٠١٢٣٤٥٦٧٨٩")
+    return "\u{FD3F}" + String(String(ayah).compactMap { $0.wholeNumberValue.map { digits[$0] } }) + "\u{FD3E}"
+  }
+
   /// The page `step` pages on (back, when negative), nil past either cover.
   static func page(_ page: Int, offsetBy step: Int) -> Int? {
     (1...pageCount).contains(page + step) ? page + step : nil

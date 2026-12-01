@@ -4,7 +4,7 @@ import reactHooks from 'eslint-plugin-react-hooks';
 import tseslint from 'typescript-eslint';
 
 export default [
-  { ignores: ['public/**', 'bootstrap/**', 'vendor/**', 'node_modules/**', 'storage/**', 'mobile*/**', 'graphify-out/**', 'study/**', 'syrianzonepp/**'] },
+  { ignores: ['public/**', 'bootstrap/**', 'vendor/**', 'node_modules/**', 'storage/**', 'mobile*/**', '_legacy/**', 'graphify-out/**', 'study/**', 'syrianzonepp/**'] },
   {
     files: ['resources/js/**/*.{ts,tsx,js,jsx}'],
     languageOptions: { parser: tseslint.parser },

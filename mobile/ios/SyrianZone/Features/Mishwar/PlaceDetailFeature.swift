@@ -46,7 +46,7 @@ struct PlaceDetailFeature: Sendable {
         return load(&state)
 
       case .retryTapped:
-        return load(&state)
+        return load(&state, force: true)
 
       case .loaded(let detail):
         state.loading = .idle
@@ -61,12 +61,14 @@ struct PlaceDetailFeature: Sendable {
     }
   }
 
-  private func load(_ state: inout State) -> Effect<Action> {
+  private func load(_ state: inout State, force: Bool = false) -> Effect<Action> {
     state.loading = .loading
-    return .run { [apiClient, id = state.id] send in
-      try await send(.loaded(apiClient.place(id)))
-    } catch: { _, send in
-      await send(.failed)
+    return .cached("places/\(state.id)", policy: .hourly, force: force) { [apiClient, id = state.id] in
+      try await apiClient.place(id)
+    } loaded: {
+      .loaded($0)
+    } failed: {
+      .failed
     }
   }
 }

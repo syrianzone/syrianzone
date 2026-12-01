@@ -20,6 +20,11 @@ struct LenientDateTranscoder: DateTranscoder {
     throw DecodingError.dataCorrupted(.init(codingPath: [], debugDescription: "Unrecognised date: \(string)"))
   }
 
+  /// For dates read outside a generated response (a stored token's expiry).
+  static func parse(_ string: String) -> Date? {
+    try? LenientDateTranscoder().decode(string)
+  }
+
   private static let fractional = Date.ISO8601FormatStyle(includingFractionalSeconds: true)
 
   /// Cuts a fraction longer than three digits to three, which the format style reads.

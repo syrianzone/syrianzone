@@ -379,6 +379,8 @@ struct AppView: View {
     }
     .tabViewStyle(.sidebarAdaptable)
     .tabViewCustomization($customization)
+    // Offline, every screen says it's showing what the device saved.
+    .safeAreaInset(edge: .top, spacing: 0) { OfflineBar() }
     .sheet(item: $store.scope(state: \.web, action: \.web)) { store in
       WebSheet(store: store)
     }
@@ -396,6 +398,7 @@ struct AppView: View {
       return .handled
     })
     .onOpenURL { store.send(.deepLink($0)) }
+    .modifier(SpotlightSync { store.send(.deepLink($0)) })
     .task { await store.send(.task).finish() }
     // Outermost, so the web sheet and every other sheet follow them too.
     .tint(store.accent.color)

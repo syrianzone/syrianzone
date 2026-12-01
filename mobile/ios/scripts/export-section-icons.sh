@@ -52,3 +52,38 @@ while read -r name key; do
 }
 JSON
 done <<<"$pairs"
+
+# Sections without an iconKey (the site's external projects) carry an
+# iconUrl instead. Their icons are copied from public/ or, for other hosts,
+# from Icon/ExternalSectionIcons (see its README), as SectionIcons/<section id>.
+add_icon() {
+  local name=$1 light=$2 dark=${3:-}
+  local ext=${light##*.}
+  local set="$out/$name.imageset"
+  [ -f "$light" ] || return 0
+  mkdir -p "$set"
+  cp "$light" "$set/$name.$ext"
+  local images='{ "filename" : "'"$name.$ext"'", "idiom" : "universal" }'
+  if [ -n "$dark" ] && [ -f "$dark" ]; then
+    cp "$dark" "$set/$name-dark.$ext"
+    images+=',
+    { "appearances" : [ { "appearance" : "luminosity", "value" : "dark" } ], "filename" : "'"$name-dark.$ext"'", "idiom" : "universal" }'
+  fi
+  local vector=""
+  [ "$ext" = "svg" ] && vector=',
+  "properties" : { "preserves-vector-representation" : true }'
+  cat >"$set/Contents.json" <<JSON
+{
+  "images" : [
+    $images
+  ],
+  "info" : { "author" : "xcode", "version" : 1 }$vector
+}
+JSON
+}
+
+external=Icon/ExternalSectionIcons
+add_icon flag_replacer ../../public/flag-replacer/1f1f8-1f1fe.svg
+add_icon president ../../public/assets/games/president.svg
+add_icon joory "$external/joory.png" "$external/joory-dark.png"
+add_icon jard "$external/jard.svg" "$external/jard-dark.svg"

@@ -531,6 +531,50 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/priorities": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The reconstruction-priorities simulator: the files to spread `budget`
+         *     points over, their sub-files (at most `max_sub_files` chosen), the
+         *     reference profiles a result is compared with, and the sub-files that
+         *     depend on others. Nothing is submitted: a result is shared as the page's
+         *     `?state=` link
+         */
+        get: operations["v1.priorities.index"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/justice": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Transitional justice: the detainees the Ministry of Interior announced,
+         *     counted by rank, the named individuals, and the former regime's chain of
+         *     command with each member marked when they are on that list
+         */
+        get: operations["v1.justice.index"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/admin/compass/figures": {
         parameters: {
             query?: never;
@@ -7057,6 +7101,166 @@ export interface operations {
             };
         };
     };
+    "v1.priorities.index": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            budget: number;
+                            max_sub_files: number;
+                            topics: {
+                                id: string;
+                                name: string;
+                                short_name: string;
+                                emoji: string;
+                                desc: string;
+                                sub_files: {
+                                    id: string;
+                                    name: string;
+                                    desc: string;
+                                }[];
+                                persona: {
+                                    emoji: string;
+                                    tag: string;
+                                    title: string;
+                                    desc: string;
+                                };
+                            }[];
+                            comparisons: {
+                                id: string;
+                                title: string;
+                                points: {
+                                    [key: string]: number;
+                                };
+                            }[];
+                            dependencies: {
+                                sub_file: string;
+                                requires: string[];
+                                warning: string;
+                            }[];
+                            complexity: {
+                                base: number;
+                                per_sub_file: number;
+                                per_dependency: number;
+                                levels: {
+                                    min: number;
+                                    label: string;
+                                    explanation: string;
+                                }[];
+                                empty: {
+                                    label: string;
+                                    explanation: string;
+                                };
+                            };
+                        };
+                    };
+                };
+            };
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
+    "v1.justice.index": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            meta: {
+                                source: string;
+                                source_handle: string;
+                                source_url: string;
+                                as_of: string;
+                                total_detainees: number;
+                                ranked_total: number;
+                            };
+                            ranks: {
+                                name_ar: string;
+                                count: number;
+                            }[];
+                            individuals: {
+                                name: string;
+                                role: string;
+                                photo_url: string | null;
+                            }[];
+                            hierarchy: {
+                                source: string;
+                                source_url: string;
+                                root: {
+                                    name: string;
+                                    role: string | null;
+                                    photo_url: string | null;
+                                    detained: boolean;
+                                };
+                                groups: {
+                                    title: string;
+                                    members: {
+                                        name: string;
+                                        role: string | null;
+                                        photo_url: string | null;
+                                        detained: boolean;
+                                    }[];
+                                }[];
+                            };
+                        };
+                    };
+                };
+            };
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                        /**
+                         * @description The kind of error, by status. Switch on this, not on `message`.
+                         * @enum {string}
+                         */
+                        code: "too_many_requests";
+                    };
+                };
+            };
+        };
+    };
     "v1.admin.compass.figures.index": {
         parameters: {
             query?: never;
@@ -8460,7 +8664,9 @@ export interface operations {
     };
     "v1.contributors.index": {
         parameters: {
-            query?: never;
+            query?: {
+                page?: number;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -8493,6 +8699,7 @@ export interface operations {
                     };
                 };
             };
+            422: components["responses"]["ValidationException"];
             /** @description Too many requests */
             429: {
                 headers: {
@@ -18738,6 +18945,8 @@ export interface operations {
                 q?: string;
                 sort?: "newest" | "popular";
                 user_id?: number;
+                /** @description A governorate id (`damascus`, `rural-damascus`, …), as the hubs use. */
+                governorate?: "damascus" | "aleppo" | "homs" | "hama" | "latakia" | "tartus" | "deir-ez-zor" | "idlib" | "daraa" | "quneitra" | "sweida" | "rural-damascus" | "hasakah" | "raqqa";
                 page?: number;
             };
             header?: never;
@@ -20431,6 +20640,7 @@ export interface operations {
         parameters: {
             query?: {
                 user_id?: number;
+                page?: number;
             };
             header?: never;
             path?: never;
@@ -20882,7 +21092,9 @@ export interface operations {
     };
     "v1.my.saves.index": {
         parameters: {
-            query?: never;
+            query?: {
+                page?: number;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -20918,6 +21130,7 @@ export interface operations {
                 };
             };
             401: components["responses"]["AuthenticationException"];
+            422: components["responses"]["ValidationException"];
             /** @description Too many requests */
             429: {
                 headers: {

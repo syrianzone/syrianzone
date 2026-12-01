@@ -3,6 +3,4373 @@
 import Foundation
 /// API operations, with input and output types, generated from `#/paths` in the OpenAPI document.
 internal enum Operations {
+    /// The host countries the directory covers, with their resource counts
+    ///
+    /// - Remark: HTTP `GET /v1/abroad/countries`.
+    /// - Remark: Generated from `#/paths//v1/abroad/countries/get(v1.abroad.countries.index)`.
+    internal enum V1_abroad_countries_index {
+        internal static let id: Swift.String = "v1.abroad.countries.index"
+        internal struct Input: Sendable, Hashable {
+            /// - Remark: Generated from `#/paths/v1/abroad/countries/GET/header`.
+            internal struct Headers: Sendable, Hashable {
+                internal var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.V1_abroad_countries_index.AcceptableContentType>]
+                /// Creates a new `Headers`.
+                ///
+                /// - Parameters:
+                ///   - accept:
+                internal init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.V1_abroad_countries_index.AcceptableContentType>] = .defaultValues()) {
+                    self.accept = accept
+                }
+            }
+            internal var headers: Operations.V1_abroad_countries_index.Input.Headers
+            /// Creates a new `Input`.
+            ///
+            /// - Parameters:
+            ///   - headers:
+            internal init(headers: Operations.V1_abroad_countries_index.Input.Headers = .init()) {
+                self.headers = headers
+            }
+        }
+        internal enum Output: Sendable, Hashable {
+            internal struct Ok: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/abroad/countries/GET/responses/200/content`.
+                internal enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/abroad/countries/GET/responses/200/content/json`.
+                    internal struct JsonPayload: Codable, Hashable, Sendable {
+                        /// - Remark: Generated from `#/paths/v1/abroad/countries/GET/responses/200/content/json/DataPayload`.
+                        internal struct DataPayloadPayload: Codable, Hashable, Sendable {
+                            /// - Remark: Generated from `#/paths/v1/abroad/countries/GET/responses/200/content/json/DataPayload/slug`.
+                            internal var slug: Swift.String
+                            /// - Remark: Generated from `#/paths/v1/abroad/countries/GET/responses/200/content/json/DataPayload/iso2`.
+                            internal var iso2: Swift.String
+                            /// - Remark: Generated from `#/paths/v1/abroad/countries/GET/responses/200/content/json/DataPayload/name_ar`.
+                            internal var nameAr: Swift.String
+                            /// - Remark: Generated from `#/paths/v1/abroad/countries/GET/responses/200/content/json/DataPayload/name_en`.
+                            internal var nameEn: Swift.String
+                            /// - Remark: Generated from `#/paths/v1/abroad/countries/GET/responses/200/content/json/DataPayload/resource_count`.
+                            internal var resourceCount: Swift.Int
+                            /// - Remark: Generated from `#/paths/v1/abroad/countries/GET/responses/200/content/json/DataPayload/mission_count`.
+                            internal var missionCount: Swift.Int
+                            /// Creates a new `DataPayloadPayload`.
+                            ///
+                            /// - Parameters:
+                            ///   - slug:
+                            ///   - iso2:
+                            ///   - nameAr:
+                            ///   - nameEn:
+                            ///   - resourceCount:
+                            ///   - missionCount:
+                            internal init(
+                                slug: Swift.String,
+                                iso2: Swift.String,
+                                nameAr: Swift.String,
+                                nameEn: Swift.String,
+                                resourceCount: Swift.Int,
+                                missionCount: Swift.Int
+                            ) {
+                                self.slug = slug
+                                self.iso2 = iso2
+                                self.nameAr = nameAr
+                                self.nameEn = nameEn
+                                self.resourceCount = resourceCount
+                                self.missionCount = missionCount
+                            }
+                            internal enum CodingKeys: String, CodingKey {
+                                case slug
+                                case iso2
+                                case nameAr = "name_ar"
+                                case nameEn = "name_en"
+                                case resourceCount = "resource_count"
+                                case missionCount = "mission_count"
+                            }
+                        }
+                        /// - Remark: Generated from `#/paths/v1/abroad/countries/GET/responses/200/content/json/data`.
+                        internal typealias DataPayload = [Operations.V1_abroad_countries_index.Output.Ok.Body.JsonPayload.DataPayloadPayload]
+                        /// - Remark: Generated from `#/paths/v1/abroad/countries/GET/responses/200/content/json/data`.
+                        internal var data: Operations.V1_abroad_countries_index.Output.Ok.Body.JsonPayload.DataPayload
+                        /// - Remark: Generated from `#/paths/v1/abroad/countries/GET/responses/200/content/json/meta`.
+                        internal struct MetaPayload: Codable, Hashable, Sendable {
+                            /// - Remark: Generated from `#/paths/v1/abroad/countries/GET/responses/200/content/json/meta/total`.
+                            internal var total: Swift.Int
+                            /// - Remark: Generated from `#/paths/v1/abroad/countries/GET/responses/200/content/json/meta/verified_at`.
+                            internal var verifiedAt: Swift.String?
+                            /// Creates a new `MetaPayload`.
+                            ///
+                            /// - Parameters:
+                            ///   - total:
+                            ///   - verifiedAt:
+                            internal init(
+                                total: Swift.Int,
+                                verifiedAt: Swift.String? = nil
+                            ) {
+                                self.total = total
+                                self.verifiedAt = verifiedAt
+                            }
+                            internal enum CodingKeys: String, CodingKey {
+                                case total
+                                case verifiedAt = "verified_at"
+                            }
+                        }
+                        /// - Remark: Generated from `#/paths/v1/abroad/countries/GET/responses/200/content/json/meta`.
+                        internal var meta: Operations.V1_abroad_countries_index.Output.Ok.Body.JsonPayload.MetaPayload?
+                        /// Creates a new `JsonPayload`.
+                        ///
+                        /// - Parameters:
+                        ///   - data:
+                        ///   - meta:
+                        internal init(
+                            data: Operations.V1_abroad_countries_index.Output.Ok.Body.JsonPayload.DataPayload,
+                            meta: Operations.V1_abroad_countries_index.Output.Ok.Body.JsonPayload.MetaPayload? = nil
+                        ) {
+                            self.data = data
+                            self.meta = meta
+                        }
+                        internal enum CodingKeys: String, CodingKey {
+                            case data
+                            case meta
+                        }
+                    }
+                    /// - Remark: Generated from `#/paths/v1/abroad/countries/GET/responses/200/content/application\/json`.
+                    case json(Operations.V1_abroad_countries_index.Output.Ok.Body.JsonPayload)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    internal var json: Operations.V1_abroad_countries_index.Output.Ok.Body.JsonPayload {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                internal var body: Operations.V1_abroad_countries_index.Output.Ok.Body
+                /// Creates a new `Ok`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                internal init(body: Operations.V1_abroad_countries_index.Output.Ok.Body) {
+                    self.body = body
+                }
+            }
+            ///
+            ///
+            /// - Remark: Generated from `#/paths//v1/abroad/countries/get(v1.abroad.countries.index)/responses/200`.
+            ///
+            /// HTTP response code: `200 ok`.
+            case ok(Operations.V1_abroad_countries_index.Output.Ok)
+            /// The associated value of the enum case if `self` is `.ok`.
+            ///
+            /// - Throws: An error if `self` is not `.ok`.
+            /// - SeeAlso: `.ok`.
+            internal var ok: Operations.V1_abroad_countries_index.Output.Ok {
+                get throws {
+                    switch self {
+                    case let .ok(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "ok",
+                            response: self
+                        )
+                    }
+                }
+            }
+            internal struct TooManyRequests: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/abroad/countries/GET/responses/429/content`.
+                internal enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/abroad/countries/GET/responses/429/content/json`.
+                    internal struct JsonPayload: Codable, Hashable, Sendable {
+                        /// Error overview.
+                        ///
+                        /// - Remark: Generated from `#/paths/v1/abroad/countries/GET/responses/429/content/json/message`.
+                        internal var message: Swift.String
+                        /// The kind of error, by status. Switch on this, not on `message`.
+                        ///
+                        /// - Remark: Generated from `#/paths/v1/abroad/countries/GET/responses/429/content/json/code`.
+                        internal enum CodePayload: String, Codable, Hashable, Sendable, CaseIterable {
+                            case tooManyRequests = "too_many_requests"
+                        }
+                        /// The kind of error, by status. Switch on this, not on `message`.
+                        ///
+                        /// - Remark: Generated from `#/paths/v1/abroad/countries/GET/responses/429/content/json/code`.
+                        internal var code: Operations.V1_abroad_countries_index.Output.TooManyRequests.Body.JsonPayload.CodePayload
+                        /// Creates a new `JsonPayload`.
+                        ///
+                        /// - Parameters:
+                        ///   - message: Error overview.
+                        ///   - code: The kind of error, by status. Switch on this, not on `message`.
+                        internal init(
+                            message: Swift.String,
+                            code: Operations.V1_abroad_countries_index.Output.TooManyRequests.Body.JsonPayload.CodePayload
+                        ) {
+                            self.message = message
+                            self.code = code
+                        }
+                        internal enum CodingKeys: String, CodingKey {
+                            case message
+                            case code
+                        }
+                    }
+                    /// - Remark: Generated from `#/paths/v1/abroad/countries/GET/responses/429/content/application\/json`.
+                    case json(Operations.V1_abroad_countries_index.Output.TooManyRequests.Body.JsonPayload)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    internal var json: Operations.V1_abroad_countries_index.Output.TooManyRequests.Body.JsonPayload {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                internal var body: Operations.V1_abroad_countries_index.Output.TooManyRequests.Body
+                /// Creates a new `TooManyRequests`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                internal init(body: Operations.V1_abroad_countries_index.Output.TooManyRequests.Body) {
+                    self.body = body
+                }
+            }
+            /// Too many requests
+            ///
+            /// - Remark: Generated from `#/paths//v1/abroad/countries/get(v1.abroad.countries.index)/responses/429`.
+            ///
+            /// HTTP response code: `429 tooManyRequests`.
+            case tooManyRequests(Operations.V1_abroad_countries_index.Output.TooManyRequests)
+            /// The associated value of the enum case if `self` is `.tooManyRequests`.
+            ///
+            /// - Throws: An error if `self` is not `.tooManyRequests`.
+            /// - SeeAlso: `.tooManyRequests`.
+            internal var tooManyRequests: Operations.V1_abroad_countries_index.Output.TooManyRequests {
+                get throws {
+                    switch self {
+                    case let .tooManyRequests(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "tooManyRequests",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Undocumented response.
+            ///
+            /// A response with a code that is not documented in the OpenAPI document.
+            case undocumented(statusCode: Swift.Int, OpenAPIRuntime.UndocumentedPayload)
+        }
+        internal enum AcceptableContentType: AcceptableProtocol {
+            case json
+            case other(Swift.String)
+            internal init?(rawValue: Swift.String) {
+                switch rawValue.lowercased() {
+                case "application/json":
+                    self = .json
+                default:
+                    self = .other(rawValue)
+                }
+            }
+            internal var rawValue: Swift.String {
+                switch self {
+                case let .other(string):
+                    return string
+                case .json:
+                    return "application/json"
+                }
+            }
+            internal static var allCases: [Self] {
+                [
+                    .json
+                ]
+            }
+        }
+    }
+    /// One host country and the resources listed for it
+    ///
+    /// - Remark: HTTP `GET /v1/abroad/countries/{slug}`.
+    /// - Remark: Generated from `#/paths//v1/abroad/countries/{slug}/get(v1.abroad.countries.show)`.
+    internal enum V1_abroad_countries_show {
+        internal static let id: Swift.String = "v1.abroad.countries.show"
+        internal struct Input: Sendable, Hashable {
+            /// - Remark: Generated from `#/paths/v1/abroad/countries/{slug}/GET/path`.
+            internal struct Path: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/abroad/countries/{slug}/GET/path/slug`.
+                internal var slug: Swift.String
+                /// Creates a new `Path`.
+                ///
+                /// - Parameters:
+                ///   - slug:
+                internal init(slug: Swift.String) {
+                    self.slug = slug
+                }
+            }
+            internal var path: Operations.V1_abroad_countries_show.Input.Path
+            /// - Remark: Generated from `#/paths/v1/abroad/countries/{slug}/GET/header`.
+            internal struct Headers: Sendable, Hashable {
+                internal var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.V1_abroad_countries_show.AcceptableContentType>]
+                /// Creates a new `Headers`.
+                ///
+                /// - Parameters:
+                ///   - accept:
+                internal init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.V1_abroad_countries_show.AcceptableContentType>] = .defaultValues()) {
+                    self.accept = accept
+                }
+            }
+            internal var headers: Operations.V1_abroad_countries_show.Input.Headers
+            /// Creates a new `Input`.
+            ///
+            /// - Parameters:
+            ///   - path:
+            ///   - headers:
+            internal init(
+                path: Operations.V1_abroad_countries_show.Input.Path,
+                headers: Operations.V1_abroad_countries_show.Input.Headers = .init()
+            ) {
+                self.path = path
+                self.headers = headers
+            }
+        }
+        internal enum Output: Sendable, Hashable {
+            internal struct Ok: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/abroad/countries/{slug}/GET/responses/200/content`.
+                internal enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/abroad/countries/{slug}/GET/responses/200/content/json`.
+                    internal struct JsonPayload: Codable, Hashable, Sendable {
+                        /// - Remark: Generated from `#/paths/v1/abroad/countries/{slug}/GET/responses/200/content/json/data`.
+                        internal struct DataPayload: Codable, Hashable, Sendable {
+                            /// - Remark: Generated from `#/paths/v1/abroad/countries/{slug}/GET/responses/200/content/json/data/slug`.
+                            internal var slug: Swift.String
+                            /// - Remark: Generated from `#/paths/v1/abroad/countries/{slug}/GET/responses/200/content/json/data/iso2`.
+                            internal var iso2: Swift.String
+                            /// - Remark: Generated from `#/paths/v1/abroad/countries/{slug}/GET/responses/200/content/json/data/name_ar`.
+                            internal var nameAr: Swift.String
+                            /// - Remark: Generated from `#/paths/v1/abroad/countries/{slug}/GET/responses/200/content/json/data/name_en`.
+                            internal var nameEn: Swift.String
+                            /// - Remark: Generated from `#/paths/v1/abroad/countries/{slug}/GET/responses/200/content/json/data/resource_count`.
+                            internal var resourceCount: Swift.Int
+                            /// - Remark: Generated from `#/paths/v1/abroad/countries/{slug}/GET/responses/200/content/json/data/mission_count`.
+                            internal var missionCount: Swift.Int
+                            /// - Remark: Generated from `#/paths/v1/abroad/countries/{slug}/GET/responses/200/content/json/data/ResourcesPayload`.
+                            internal struct ResourcesPayloadPayload: Codable, Hashable, Sendable {
+                                /// - Remark: Generated from `#/paths/v1/abroad/countries/{slug}/GET/responses/200/content/json/data/ResourcesPayload/slug`.
+                                internal var slug: Swift.String
+                                /// - Remark: Generated from `#/paths/v1/abroad/countries/{slug}/GET/responses/200/content/json/data/ResourcesPayload/country`.
+                                internal var country: Swift.String?
+                                /// - Remark: Generated from `#/paths/v1/abroad/countries/{slug}/GET/responses/200/content/json/data/ResourcesPayload/kind`.
+                                internal var kind: Swift.String
+                                /// - Remark: Generated from `#/paths/v1/abroad/countries/{slug}/GET/responses/200/content/json/data/ResourcesPayload/name_ar`.
+                                internal var nameAr: Swift.String
+                                /// - Remark: Generated from `#/paths/v1/abroad/countries/{slug}/GET/responses/200/content/json/data/ResourcesPayload/name_original`.
+                                internal var nameOriginal: Swift.String?
+                                /// - Remark: Generated from `#/paths/v1/abroad/countries/{slug}/GET/responses/200/content/json/data/ResourcesPayload/name_original_lang`.
+                                internal var nameOriginalLang: Swift.String?
+                                /// - Remark: Generated from `#/paths/v1/abroad/countries/{slug}/GET/responses/200/content/json/data/ResourcesPayload/publisher`.
+                                internal var publisher: Swift.String?
+                                /// - Remark: Generated from `#/paths/v1/abroad/countries/{slug}/GET/responses/200/content/json/data/ResourcesPayload/url`.
+                                internal var url: Swift.String
+                                /// - Remark: Generated from `#/paths/v1/abroad/countries/{slug}/GET/responses/200/content/json/data/ResourcesPayload/languages`.
+                                internal var languages: [Swift.String]
+                                /// - Remark: Generated from `#/paths/v1/abroad/countries/{slug}/GET/responses/200/content/json/data/ResourcesPayload/topics`.
+                                internal var topics: [Swift.String]
+                                /// - Remark: Generated from `#/paths/v1/abroad/countries/{slug}/GET/responses/200/content/json/data/ResourcesPayload/description_ar`.
+                                internal var descriptionAr: Swift.String
+                                /// - Remark: Generated from `#/paths/v1/abroad/countries/{slug}/GET/responses/200/content/json/data/ResourcesPayload/ChannelsPayload`.
+                                internal struct ChannelsPayloadPayload: Codable, Hashable, Sendable {
+                                    /// - Remark: Generated from `#/paths/v1/abroad/countries/{slug}/GET/responses/200/content/json/data/ResourcesPayload/ChannelsPayload/platform`.
+                                    internal var platform: Swift.String
+                                    /// - Remark: Generated from `#/paths/v1/abroad/countries/{slug}/GET/responses/200/content/json/data/ResourcesPayload/ChannelsPayload/url`.
+                                    internal var url: Swift.String
+                                    /// Creates a new `ChannelsPayloadPayload`.
+                                    ///
+                                    /// - Parameters:
+                                    ///   - platform:
+                                    ///   - url:
+                                    internal init(
+                                        platform: Swift.String,
+                                        url: Swift.String
+                                    ) {
+                                        self.platform = platform
+                                        self.url = url
+                                    }
+                                    internal enum CodingKeys: String, CodingKey {
+                                        case platform
+                                        case url
+                                    }
+                                }
+                                /// - Remark: Generated from `#/paths/v1/abroad/countries/{slug}/GET/responses/200/content/json/data/ResourcesPayload/channels`.
+                                internal typealias ChannelsPayload = [Operations.V1_abroad_countries_show.Output.Ok.Body.JsonPayload.DataPayload.ResourcesPayloadPayload.ChannelsPayloadPayload]
+                                /// - Remark: Generated from `#/paths/v1/abroad/countries/{slug}/GET/responses/200/content/json/data/ResourcesPayload/channels`.
+                                internal var channels: Operations.V1_abroad_countries_show.Output.Ok.Body.JsonPayload.DataPayload.ResourcesPayloadPayload.ChannelsPayload
+                                /// - Remark: Generated from `#/paths/v1/abroad/countries/{slug}/GET/responses/200/content/json/data/ResourcesPayload/internal_path`.
+                                internal var internalPath: Swift.String?
+                                /// - Remark: Generated from `#/paths/v1/abroad/countries/{slug}/GET/responses/200/content/json/data/ResourcesPayload/sensitive`.
+                                internal var sensitive: Swift.Bool
+                                /// - Remark: Generated from `#/paths/v1/abroad/countries/{slug}/GET/responses/200/content/json/data/ResourcesPayload/source_url`.
+                                internal var sourceUrl: Swift.String
+                                /// - Remark: Generated from `#/paths/v1/abroad/countries/{slug}/GET/responses/200/content/json/data/ResourcesPayload/verified_at`.
+                                internal var verifiedAt: Swift.String
+                                /// - Remark: Generated from `#/paths/v1/abroad/countries/{slug}/GET/responses/200/content/json/data/ResourcesPayload/verified_via`.
+                                internal var verifiedVia: Swift.String
+                                /// Creates a new `ResourcesPayloadPayload`.
+                                ///
+                                /// - Parameters:
+                                ///   - slug:
+                                ///   - country:
+                                ///   - kind:
+                                ///   - nameAr:
+                                ///   - nameOriginal:
+                                ///   - nameOriginalLang:
+                                ///   - publisher:
+                                ///   - url:
+                                ///   - languages:
+                                ///   - topics:
+                                ///   - descriptionAr:
+                                ///   - channels:
+                                ///   - internalPath:
+                                ///   - sensitive:
+                                ///   - sourceUrl:
+                                ///   - verifiedAt:
+                                ///   - verifiedVia:
+                                internal init(
+                                    slug: Swift.String,
+                                    country: Swift.String? = nil,
+                                    kind: Swift.String,
+                                    nameAr: Swift.String,
+                                    nameOriginal: Swift.String? = nil,
+                                    nameOriginalLang: Swift.String? = nil,
+                                    publisher: Swift.String? = nil,
+                                    url: Swift.String,
+                                    languages: [Swift.String],
+                                    topics: [Swift.String],
+                                    descriptionAr: Swift.String,
+                                    channels: Operations.V1_abroad_countries_show.Output.Ok.Body.JsonPayload.DataPayload.ResourcesPayloadPayload.ChannelsPayload,
+                                    internalPath: Swift.String? = nil,
+                                    sensitive: Swift.Bool,
+                                    sourceUrl: Swift.String,
+                                    verifiedAt: Swift.String,
+                                    verifiedVia: Swift.String
+                                ) {
+                                    self.slug = slug
+                                    self.country = country
+                                    self.kind = kind
+                                    self.nameAr = nameAr
+                                    self.nameOriginal = nameOriginal
+                                    self.nameOriginalLang = nameOriginalLang
+                                    self.publisher = publisher
+                                    self.url = url
+                                    self.languages = languages
+                                    self.topics = topics
+                                    self.descriptionAr = descriptionAr
+                                    self.channels = channels
+                                    self.internalPath = internalPath
+                                    self.sensitive = sensitive
+                                    self.sourceUrl = sourceUrl
+                                    self.verifiedAt = verifiedAt
+                                    self.verifiedVia = verifiedVia
+                                }
+                                internal enum CodingKeys: String, CodingKey {
+                                    case slug
+                                    case country
+                                    case kind
+                                    case nameAr = "name_ar"
+                                    case nameOriginal = "name_original"
+                                    case nameOriginalLang = "name_original_lang"
+                                    case publisher
+                                    case url
+                                    case languages
+                                    case topics
+                                    case descriptionAr = "description_ar"
+                                    case channels
+                                    case internalPath = "internal_path"
+                                    case sensitive
+                                    case sourceUrl = "source_url"
+                                    case verifiedAt = "verified_at"
+                                    case verifiedVia = "verified_via"
+                                }
+                            }
+                            /// - Remark: Generated from `#/paths/v1/abroad/countries/{slug}/GET/responses/200/content/json/data/resources`.
+                            internal typealias ResourcesPayload = [Operations.V1_abroad_countries_show.Output.Ok.Body.JsonPayload.DataPayload.ResourcesPayloadPayload]
+                            /// - Remark: Generated from `#/paths/v1/abroad/countries/{slug}/GET/responses/200/content/json/data/resources`.
+                            internal var resources: Operations.V1_abroad_countries_show.Output.Ok.Body.JsonPayload.DataPayload.ResourcesPayload
+                            /// Creates a new `DataPayload`.
+                            ///
+                            /// - Parameters:
+                            ///   - slug:
+                            ///   - iso2:
+                            ///   - nameAr:
+                            ///   - nameEn:
+                            ///   - resourceCount:
+                            ///   - missionCount:
+                            ///   - resources:
+                            internal init(
+                                slug: Swift.String,
+                                iso2: Swift.String,
+                                nameAr: Swift.String,
+                                nameEn: Swift.String,
+                                resourceCount: Swift.Int,
+                                missionCount: Swift.Int,
+                                resources: Operations.V1_abroad_countries_show.Output.Ok.Body.JsonPayload.DataPayload.ResourcesPayload
+                            ) {
+                                self.slug = slug
+                                self.iso2 = iso2
+                                self.nameAr = nameAr
+                                self.nameEn = nameEn
+                                self.resourceCount = resourceCount
+                                self.missionCount = missionCount
+                                self.resources = resources
+                            }
+                            internal enum CodingKeys: String, CodingKey {
+                                case slug
+                                case iso2
+                                case nameAr = "name_ar"
+                                case nameEn = "name_en"
+                                case resourceCount = "resource_count"
+                                case missionCount = "mission_count"
+                                case resources
+                            }
+                        }
+                        /// - Remark: Generated from `#/paths/v1/abroad/countries/{slug}/GET/responses/200/content/json/data`.
+                        internal var data: Operations.V1_abroad_countries_show.Output.Ok.Body.JsonPayload.DataPayload?
+                        /// Creates a new `JsonPayload`.
+                        ///
+                        /// - Parameters:
+                        ///   - data:
+                        internal init(data: Operations.V1_abroad_countries_show.Output.Ok.Body.JsonPayload.DataPayload? = nil) {
+                            self.data = data
+                        }
+                        internal enum CodingKeys: String, CodingKey {
+                            case data
+                        }
+                    }
+                    /// - Remark: Generated from `#/paths/v1/abroad/countries/{slug}/GET/responses/200/content/application\/json`.
+                    case json(Operations.V1_abroad_countries_show.Output.Ok.Body.JsonPayload)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    internal var json: Operations.V1_abroad_countries_show.Output.Ok.Body.JsonPayload {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                internal var body: Operations.V1_abroad_countries_show.Output.Ok.Body
+                /// Creates a new `Ok`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                internal init(body: Operations.V1_abroad_countries_show.Output.Ok.Body) {
+                    self.body = body
+                }
+            }
+            ///
+            ///
+            /// - Remark: Generated from `#/paths//v1/abroad/countries/{slug}/get(v1.abroad.countries.show)/responses/200`.
+            ///
+            /// HTTP response code: `200 ok`.
+            case ok(Operations.V1_abroad_countries_show.Output.Ok)
+            /// The associated value of the enum case if `self` is `.ok`.
+            ///
+            /// - Throws: An error if `self` is not `.ok`.
+            /// - SeeAlso: `.ok`.
+            internal var ok: Operations.V1_abroad_countries_show.Output.Ok {
+                get throws {
+                    switch self {
+                    case let .ok(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "ok",
+                            response: self
+                        )
+                    }
+                }
+            }
+            internal struct TooManyRequests: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/abroad/countries/{slug}/GET/responses/429/content`.
+                internal enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/abroad/countries/{slug}/GET/responses/429/content/json`.
+                    internal struct JsonPayload: Codable, Hashable, Sendable {
+                        /// Error overview.
+                        ///
+                        /// - Remark: Generated from `#/paths/v1/abroad/countries/{slug}/GET/responses/429/content/json/message`.
+                        internal var message: Swift.String
+                        /// The kind of error, by status. Switch on this, not on `message`.
+                        ///
+                        /// - Remark: Generated from `#/paths/v1/abroad/countries/{slug}/GET/responses/429/content/json/code`.
+                        internal enum CodePayload: String, Codable, Hashable, Sendable, CaseIterable {
+                            case tooManyRequests = "too_many_requests"
+                        }
+                        /// The kind of error, by status. Switch on this, not on `message`.
+                        ///
+                        /// - Remark: Generated from `#/paths/v1/abroad/countries/{slug}/GET/responses/429/content/json/code`.
+                        internal var code: Operations.V1_abroad_countries_show.Output.TooManyRequests.Body.JsonPayload.CodePayload
+                        /// Creates a new `JsonPayload`.
+                        ///
+                        /// - Parameters:
+                        ///   - message: Error overview.
+                        ///   - code: The kind of error, by status. Switch on this, not on `message`.
+                        internal init(
+                            message: Swift.String,
+                            code: Operations.V1_abroad_countries_show.Output.TooManyRequests.Body.JsonPayload.CodePayload
+                        ) {
+                            self.message = message
+                            self.code = code
+                        }
+                        internal enum CodingKeys: String, CodingKey {
+                            case message
+                            case code
+                        }
+                    }
+                    /// - Remark: Generated from `#/paths/v1/abroad/countries/{slug}/GET/responses/429/content/application\/json`.
+                    case json(Operations.V1_abroad_countries_show.Output.TooManyRequests.Body.JsonPayload)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    internal var json: Operations.V1_abroad_countries_show.Output.TooManyRequests.Body.JsonPayload {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                internal var body: Operations.V1_abroad_countries_show.Output.TooManyRequests.Body
+                /// Creates a new `TooManyRequests`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                internal init(body: Operations.V1_abroad_countries_show.Output.TooManyRequests.Body) {
+                    self.body = body
+                }
+            }
+            /// Too many requests
+            ///
+            /// - Remark: Generated from `#/paths//v1/abroad/countries/{slug}/get(v1.abroad.countries.show)/responses/429`.
+            ///
+            /// HTTP response code: `429 tooManyRequests`.
+            case tooManyRequests(Operations.V1_abroad_countries_show.Output.TooManyRequests)
+            /// The associated value of the enum case if `self` is `.tooManyRequests`.
+            ///
+            /// - Throws: An error if `self` is not `.tooManyRequests`.
+            /// - SeeAlso: `.tooManyRequests`.
+            internal var tooManyRequests: Operations.V1_abroad_countries_show.Output.TooManyRequests {
+                get throws {
+                    switch self {
+                    case let .tooManyRequests(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "tooManyRequests",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Not found
+            ///
+            /// - Remark: Generated from `#/paths//v1/abroad/countries/{slug}/get(v1.abroad.countries.show)/responses/404`.
+            ///
+            /// HTTP response code: `404 notFound`.
+            case notFound(Components.Responses.ModelNotFoundException)
+            /// The associated value of the enum case if `self` is `.notFound`.
+            ///
+            /// - Throws: An error if `self` is not `.notFound`.
+            /// - SeeAlso: `.notFound`.
+            internal var notFound: Components.Responses.ModelNotFoundException {
+                get throws {
+                    switch self {
+                    case let .notFound(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "notFound",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Undocumented response.
+            ///
+            /// A response with a code that is not documented in the OpenAPI document.
+            case undocumented(statusCode: Swift.Int, OpenAPIRuntime.UndocumentedPayload)
+        }
+        internal enum AcceptableContentType: AcceptableProtocol {
+            case json
+            case other(Swift.String)
+            internal init?(rawValue: Swift.String) {
+                switch rawValue.lowercased() {
+                case "application/json":
+                    self = .json
+                default:
+                    self = .other(rawValue)
+                }
+            }
+            internal var rawValue: Swift.String {
+                switch self {
+                case let .other(string):
+                    return string
+                case .json:
+                    return "application/json"
+                }
+            }
+            internal static var allCases: [Self] {
+                [
+                    .json
+                ]
+            }
+        }
+    }
+    /// Resources, filtered by the query. `country=global` lists the resources
+    /// that apply in every country
+    ///
+    /// - Remark: HTTP `GET /v1/abroad/resources`.
+    /// - Remark: Generated from `#/paths//v1/abroad/resources/get(v1.abroad.resources.index)`.
+    internal enum V1_abroad_resources_index {
+        internal static let id: Swift.String = "v1.abroad.resources.index"
+        internal struct Input: Sendable, Hashable {
+            /// - Remark: Generated from `#/paths/v1/abroad/resources/GET/query`.
+            internal struct Query: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/abroad/resources/GET/query/country`.
+                internal var country: Swift.String?
+                /// - Remark: Generated from `#/paths/v1/abroad/resources/GET/query/kind`.
+                internal enum KindPayload: String, Codable, Hashable, Sendable, CaseIterable {
+                    case mission = "mission"
+                    case syrianGov = "syrian_gov"
+                    case hostGov = "host_gov"
+                    case international = "international"
+                    case ngo = "ngo"
+                    case media = "media"
+                    case data = "data"
+                    case _empty_ = ""
+                }
+                /// - Remark: Generated from `#/paths/v1/abroad/resources/GET/query/kind`.
+                internal var kind: Operations.V1_abroad_resources_index.Input.Query.KindPayload?
+                /// - Remark: Generated from `#/paths/v1/abroad/resources/GET/query/topic`.
+                internal enum TopicPayload: String, Codable, Hashable, Sendable, CaseIterable {
+                    case consular = "consular"
+                    case residence = "residence"
+                    case family = "family"
+                    case _return = "return"
+                    case legalAid = "legal_aid"
+                    case education = "education"
+                    case work = "work"
+                    case health = "health"
+                    case money = "money"
+                    case missingPersons = "missing_persons"
+                    case data = "data"
+                    case news = "news"
+                    case general = "general"
+                    case _empty_ = ""
+                }
+                /// - Remark: Generated from `#/paths/v1/abroad/resources/GET/query/topic`.
+                internal var topic: Operations.V1_abroad_resources_index.Input.Query.TopicPayload?
+                /// - Remark: Generated from `#/paths/v1/abroad/resources/GET/query/language`.
+                internal enum LanguagePayload: String, Codable, Hashable, Sendable, CaseIterable {
+                    case ar = "ar"
+                    case en = "en"
+                    case de = "de"
+                    case fr = "fr"
+                    case tr = "tr"
+                    case nl = "nl"
+                    case sv = "sv"
+                    case es = "es"
+                    case fa = "fa"
+                    case so = "so"
+                    case _empty_ = ""
+                }
+                /// - Remark: Generated from `#/paths/v1/abroad/resources/GET/query/language`.
+                internal var language: Operations.V1_abroad_resources_index.Input.Query.LanguagePayload?
+                /// - Remark: Generated from `#/paths/v1/abroad/resources/GET/query/q`.
+                internal var q: Swift.String?
+                /// Creates a new `Query`.
+                ///
+                /// - Parameters:
+                ///   - country:
+                ///   - kind:
+                ///   - topic:
+                ///   - language:
+                ///   - q:
+                internal init(
+                    country: Swift.String? = nil,
+                    kind: Operations.V1_abroad_resources_index.Input.Query.KindPayload? = nil,
+                    topic: Operations.V1_abroad_resources_index.Input.Query.TopicPayload? = nil,
+                    language: Operations.V1_abroad_resources_index.Input.Query.LanguagePayload? = nil,
+                    q: Swift.String? = nil
+                ) {
+                    self.country = country
+                    self.kind = kind
+                    self.topic = topic
+                    self.language = language
+                    self.q = q
+                }
+            }
+            internal var query: Operations.V1_abroad_resources_index.Input.Query
+            /// - Remark: Generated from `#/paths/v1/abroad/resources/GET/header`.
+            internal struct Headers: Sendable, Hashable {
+                internal var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.V1_abroad_resources_index.AcceptableContentType>]
+                /// Creates a new `Headers`.
+                ///
+                /// - Parameters:
+                ///   - accept:
+                internal init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.V1_abroad_resources_index.AcceptableContentType>] = .defaultValues()) {
+                    self.accept = accept
+                }
+            }
+            internal var headers: Operations.V1_abroad_resources_index.Input.Headers
+            /// Creates a new `Input`.
+            ///
+            /// - Parameters:
+            ///   - query:
+            ///   - headers:
+            internal init(
+                query: Operations.V1_abroad_resources_index.Input.Query = .init(),
+                headers: Operations.V1_abroad_resources_index.Input.Headers = .init()
+            ) {
+                self.query = query
+                self.headers = headers
+            }
+        }
+        internal enum Output: Sendable, Hashable {
+            internal struct Ok: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/abroad/resources/GET/responses/200/content`.
+                internal enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/abroad/resources/GET/responses/200/content/json`.
+                    internal struct JsonPayload: Codable, Hashable, Sendable {
+                        /// - Remark: Generated from `#/paths/v1/abroad/resources/GET/responses/200/content/json/DataPayload`.
+                        internal struct DataPayloadPayload: Codable, Hashable, Sendable {
+                            /// - Remark: Generated from `#/paths/v1/abroad/resources/GET/responses/200/content/json/DataPayload/slug`.
+                            internal var slug: Swift.String
+                            /// - Remark: Generated from `#/paths/v1/abroad/resources/GET/responses/200/content/json/DataPayload/country`.
+                            internal var country: Swift.String?
+                            /// - Remark: Generated from `#/paths/v1/abroad/resources/GET/responses/200/content/json/DataPayload/kind`.
+                            internal var kind: Swift.String
+                            /// - Remark: Generated from `#/paths/v1/abroad/resources/GET/responses/200/content/json/DataPayload/name_ar`.
+                            internal var nameAr: Swift.String
+                            /// - Remark: Generated from `#/paths/v1/abroad/resources/GET/responses/200/content/json/DataPayload/name_original`.
+                            internal var nameOriginal: Swift.String?
+                            /// - Remark: Generated from `#/paths/v1/abroad/resources/GET/responses/200/content/json/DataPayload/name_original_lang`.
+                            internal var nameOriginalLang: Swift.String?
+                            /// - Remark: Generated from `#/paths/v1/abroad/resources/GET/responses/200/content/json/DataPayload/publisher`.
+                            internal var publisher: Swift.String?
+                            /// - Remark: Generated from `#/paths/v1/abroad/resources/GET/responses/200/content/json/DataPayload/url`.
+                            internal var url: Swift.String
+                            /// - Remark: Generated from `#/paths/v1/abroad/resources/GET/responses/200/content/json/DataPayload/languages`.
+                            internal var languages: [Swift.String]
+                            /// - Remark: Generated from `#/paths/v1/abroad/resources/GET/responses/200/content/json/DataPayload/topics`.
+                            internal var topics: [Swift.String]
+                            /// - Remark: Generated from `#/paths/v1/abroad/resources/GET/responses/200/content/json/DataPayload/description_ar`.
+                            internal var descriptionAr: Swift.String
+                            /// - Remark: Generated from `#/paths/v1/abroad/resources/GET/responses/200/content/json/DataPayload/ChannelsPayload`.
+                            internal struct ChannelsPayloadPayload: Codable, Hashable, Sendable {
+                                /// - Remark: Generated from `#/paths/v1/abroad/resources/GET/responses/200/content/json/DataPayload/ChannelsPayload/platform`.
+                                internal var platform: Swift.String
+                                /// - Remark: Generated from `#/paths/v1/abroad/resources/GET/responses/200/content/json/DataPayload/ChannelsPayload/url`.
+                                internal var url: Swift.String
+                                /// Creates a new `ChannelsPayloadPayload`.
+                                ///
+                                /// - Parameters:
+                                ///   - platform:
+                                ///   - url:
+                                internal init(
+                                    platform: Swift.String,
+                                    url: Swift.String
+                                ) {
+                                    self.platform = platform
+                                    self.url = url
+                                }
+                                internal enum CodingKeys: String, CodingKey {
+                                    case platform
+                                    case url
+                                }
+                            }
+                            /// - Remark: Generated from `#/paths/v1/abroad/resources/GET/responses/200/content/json/DataPayload/channels`.
+                            internal typealias ChannelsPayload = [Operations.V1_abroad_resources_index.Output.Ok.Body.JsonPayload.DataPayloadPayload.ChannelsPayloadPayload]
+                            /// - Remark: Generated from `#/paths/v1/abroad/resources/GET/responses/200/content/json/DataPayload/channels`.
+                            internal var channels: Operations.V1_abroad_resources_index.Output.Ok.Body.JsonPayload.DataPayloadPayload.ChannelsPayload
+                            /// - Remark: Generated from `#/paths/v1/abroad/resources/GET/responses/200/content/json/DataPayload/internal_path`.
+                            internal var internalPath: Swift.String?
+                            /// - Remark: Generated from `#/paths/v1/abroad/resources/GET/responses/200/content/json/DataPayload/sensitive`.
+                            internal var sensitive: Swift.Bool
+                            /// - Remark: Generated from `#/paths/v1/abroad/resources/GET/responses/200/content/json/DataPayload/source_url`.
+                            internal var sourceUrl: Swift.String
+                            /// - Remark: Generated from `#/paths/v1/abroad/resources/GET/responses/200/content/json/DataPayload/verified_at`.
+                            internal var verifiedAt: Swift.String
+                            /// - Remark: Generated from `#/paths/v1/abroad/resources/GET/responses/200/content/json/DataPayload/verified_via`.
+                            internal var verifiedVia: Swift.String
+                            /// Creates a new `DataPayloadPayload`.
+                            ///
+                            /// - Parameters:
+                            ///   - slug:
+                            ///   - country:
+                            ///   - kind:
+                            ///   - nameAr:
+                            ///   - nameOriginal:
+                            ///   - nameOriginalLang:
+                            ///   - publisher:
+                            ///   - url:
+                            ///   - languages:
+                            ///   - topics:
+                            ///   - descriptionAr:
+                            ///   - channels:
+                            ///   - internalPath:
+                            ///   - sensitive:
+                            ///   - sourceUrl:
+                            ///   - verifiedAt:
+                            ///   - verifiedVia:
+                            internal init(
+                                slug: Swift.String,
+                                country: Swift.String? = nil,
+                                kind: Swift.String,
+                                nameAr: Swift.String,
+                                nameOriginal: Swift.String? = nil,
+                                nameOriginalLang: Swift.String? = nil,
+                                publisher: Swift.String? = nil,
+                                url: Swift.String,
+                                languages: [Swift.String],
+                                topics: [Swift.String],
+                                descriptionAr: Swift.String,
+                                channels: Operations.V1_abroad_resources_index.Output.Ok.Body.JsonPayload.DataPayloadPayload.ChannelsPayload,
+                                internalPath: Swift.String? = nil,
+                                sensitive: Swift.Bool,
+                                sourceUrl: Swift.String,
+                                verifiedAt: Swift.String,
+                                verifiedVia: Swift.String
+                            ) {
+                                self.slug = slug
+                                self.country = country
+                                self.kind = kind
+                                self.nameAr = nameAr
+                                self.nameOriginal = nameOriginal
+                                self.nameOriginalLang = nameOriginalLang
+                                self.publisher = publisher
+                                self.url = url
+                                self.languages = languages
+                                self.topics = topics
+                                self.descriptionAr = descriptionAr
+                                self.channels = channels
+                                self.internalPath = internalPath
+                                self.sensitive = sensitive
+                                self.sourceUrl = sourceUrl
+                                self.verifiedAt = verifiedAt
+                                self.verifiedVia = verifiedVia
+                            }
+                            internal enum CodingKeys: String, CodingKey {
+                                case slug
+                                case country
+                                case kind
+                                case nameAr = "name_ar"
+                                case nameOriginal = "name_original"
+                                case nameOriginalLang = "name_original_lang"
+                                case publisher
+                                case url
+                                case languages
+                                case topics
+                                case descriptionAr = "description_ar"
+                                case channels
+                                case internalPath = "internal_path"
+                                case sensitive
+                                case sourceUrl = "source_url"
+                                case verifiedAt = "verified_at"
+                                case verifiedVia = "verified_via"
+                            }
+                        }
+                        /// - Remark: Generated from `#/paths/v1/abroad/resources/GET/responses/200/content/json/data`.
+                        internal typealias DataPayload = [Operations.V1_abroad_resources_index.Output.Ok.Body.JsonPayload.DataPayloadPayload]
+                        /// - Remark: Generated from `#/paths/v1/abroad/resources/GET/responses/200/content/json/data`.
+                        internal var data: Operations.V1_abroad_resources_index.Output.Ok.Body.JsonPayload.DataPayload
+                        /// - Remark: Generated from `#/paths/v1/abroad/resources/GET/responses/200/content/json/meta`.
+                        internal struct MetaPayload: Codable, Hashable, Sendable {
+                            /// - Remark: Generated from `#/paths/v1/abroad/resources/GET/responses/200/content/json/meta/total`.
+                            internal var total: Swift.Int
+                            /// Creates a new `MetaPayload`.
+                            ///
+                            /// - Parameters:
+                            ///   - total:
+                            internal init(total: Swift.Int) {
+                                self.total = total
+                            }
+                            internal enum CodingKeys: String, CodingKey {
+                                case total
+                            }
+                        }
+                        /// - Remark: Generated from `#/paths/v1/abroad/resources/GET/responses/200/content/json/meta`.
+                        internal var meta: Operations.V1_abroad_resources_index.Output.Ok.Body.JsonPayload.MetaPayload?
+                        /// Creates a new `JsonPayload`.
+                        ///
+                        /// - Parameters:
+                        ///   - data:
+                        ///   - meta:
+                        internal init(
+                            data: Operations.V1_abroad_resources_index.Output.Ok.Body.JsonPayload.DataPayload,
+                            meta: Operations.V1_abroad_resources_index.Output.Ok.Body.JsonPayload.MetaPayload? = nil
+                        ) {
+                            self.data = data
+                            self.meta = meta
+                        }
+                        internal enum CodingKeys: String, CodingKey {
+                            case data
+                            case meta
+                        }
+                    }
+                    /// - Remark: Generated from `#/paths/v1/abroad/resources/GET/responses/200/content/application\/json`.
+                    case json(Operations.V1_abroad_resources_index.Output.Ok.Body.JsonPayload)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    internal var json: Operations.V1_abroad_resources_index.Output.Ok.Body.JsonPayload {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                internal var body: Operations.V1_abroad_resources_index.Output.Ok.Body
+                /// Creates a new `Ok`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                internal init(body: Operations.V1_abroad_resources_index.Output.Ok.Body) {
+                    self.body = body
+                }
+            }
+            ///
+            ///
+            /// - Remark: Generated from `#/paths//v1/abroad/resources/get(v1.abroad.resources.index)/responses/200`.
+            ///
+            /// HTTP response code: `200 ok`.
+            case ok(Operations.V1_abroad_resources_index.Output.Ok)
+            /// The associated value of the enum case if `self` is `.ok`.
+            ///
+            /// - Throws: An error if `self` is not `.ok`.
+            /// - SeeAlso: `.ok`.
+            internal var ok: Operations.V1_abroad_resources_index.Output.Ok {
+                get throws {
+                    switch self {
+                    case let .ok(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "ok",
+                            response: self
+                        )
+                    }
+                }
+            }
+            internal struct TooManyRequests: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/abroad/resources/GET/responses/429/content`.
+                internal enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/abroad/resources/GET/responses/429/content/json`.
+                    internal struct JsonPayload: Codable, Hashable, Sendable {
+                        /// Error overview.
+                        ///
+                        /// - Remark: Generated from `#/paths/v1/abroad/resources/GET/responses/429/content/json/message`.
+                        internal var message: Swift.String
+                        /// The kind of error, by status. Switch on this, not on `message`.
+                        ///
+                        /// - Remark: Generated from `#/paths/v1/abroad/resources/GET/responses/429/content/json/code`.
+                        internal enum CodePayload: String, Codable, Hashable, Sendable, CaseIterable {
+                            case tooManyRequests = "too_many_requests"
+                        }
+                        /// The kind of error, by status. Switch on this, not on `message`.
+                        ///
+                        /// - Remark: Generated from `#/paths/v1/abroad/resources/GET/responses/429/content/json/code`.
+                        internal var code: Operations.V1_abroad_resources_index.Output.TooManyRequests.Body.JsonPayload.CodePayload
+                        /// Creates a new `JsonPayload`.
+                        ///
+                        /// - Parameters:
+                        ///   - message: Error overview.
+                        ///   - code: The kind of error, by status. Switch on this, not on `message`.
+                        internal init(
+                            message: Swift.String,
+                            code: Operations.V1_abroad_resources_index.Output.TooManyRequests.Body.JsonPayload.CodePayload
+                        ) {
+                            self.message = message
+                            self.code = code
+                        }
+                        internal enum CodingKeys: String, CodingKey {
+                            case message
+                            case code
+                        }
+                    }
+                    /// - Remark: Generated from `#/paths/v1/abroad/resources/GET/responses/429/content/application\/json`.
+                    case json(Operations.V1_abroad_resources_index.Output.TooManyRequests.Body.JsonPayload)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    internal var json: Operations.V1_abroad_resources_index.Output.TooManyRequests.Body.JsonPayload {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                internal var body: Operations.V1_abroad_resources_index.Output.TooManyRequests.Body
+                /// Creates a new `TooManyRequests`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                internal init(body: Operations.V1_abroad_resources_index.Output.TooManyRequests.Body) {
+                    self.body = body
+                }
+            }
+            /// Too many requests
+            ///
+            /// - Remark: Generated from `#/paths//v1/abroad/resources/get(v1.abroad.resources.index)/responses/429`.
+            ///
+            /// HTTP response code: `429 tooManyRequests`.
+            case tooManyRequests(Operations.V1_abroad_resources_index.Output.TooManyRequests)
+            /// The associated value of the enum case if `self` is `.tooManyRequests`.
+            ///
+            /// - Throws: An error if `self` is not `.tooManyRequests`.
+            /// - SeeAlso: `.tooManyRequests`.
+            internal var tooManyRequests: Operations.V1_abroad_resources_index.Output.TooManyRequests {
+                get throws {
+                    switch self {
+                    case let .tooManyRequests(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "tooManyRequests",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Validation error
+            ///
+            /// - Remark: Generated from `#/paths//v1/abroad/resources/get(v1.abroad.resources.index)/responses/422`.
+            ///
+            /// HTTP response code: `422 unprocessableContent`.
+            case unprocessableContent(Components.Responses.ValidationException)
+            /// The associated value of the enum case if `self` is `.unprocessableContent`.
+            ///
+            /// - Throws: An error if `self` is not `.unprocessableContent`.
+            /// - SeeAlso: `.unprocessableContent`.
+            internal var unprocessableContent: Components.Responses.ValidationException {
+                get throws {
+                    switch self {
+                    case let .unprocessableContent(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "unprocessableContent",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Undocumented response.
+            ///
+            /// A response with a code that is not documented in the OpenAPI document.
+            case undocumented(statusCode: Swift.Int, OpenAPIRuntime.UndocumentedPayload)
+        }
+        internal enum AcceptableContentType: AcceptableProtocol {
+            case json
+            case other(Swift.String)
+            internal init?(rawValue: Swift.String) {
+                switch rawValue.lowercased() {
+                case "application/json":
+                    self = .json
+                default:
+                    self = .other(rawValue)
+                }
+            }
+            internal var rawValue: Swift.String {
+                switch self {
+                case let .other(string):
+                    return string
+                case .json:
+                    return "application/json"
+                }
+            }
+            internal static var allCases: [Self] {
+                [
+                    .json
+                ]
+            }
+        }
+    }
+    /// Stateless Google OAuth token exchange for Flutter / mobile clients
+    ///
+    /// Accepts either a Google `id_token` or a Google `access_token`. Either way
+    /// the token's audience must be one of our own client ids
+    /// (`services.google.allowed_client_ids`), checked against Google's
+    /// tokeninfo endpoint; anything that cannot be verified is refused. The
+    /// user is resolved against the same `users` table as the web app.
+    ///
+    /// - Remark: HTTP `POST /v1/auth/google/token`.
+    /// - Remark: Generated from `#/paths//v1/auth/google/token/post(v1.auth.google.token)`.
+    internal enum V1_auth_google_token {
+        internal static let id: Swift.String = "v1.auth.google.token"
+        internal struct Input: Sendable, Hashable {
+            /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/header`.
+            internal struct Headers: Sendable, Hashable {
+                internal var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.V1_auth_google_token.AcceptableContentType>]
+                /// Creates a new `Headers`.
+                ///
+                /// - Parameters:
+                ///   - accept:
+                internal init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.V1_auth_google_token.AcceptableContentType>] = .defaultValues()) {
+                    self.accept = accept
+                }
+            }
+            internal var headers: Operations.V1_auth_google_token.Input.Headers
+            /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/requestBody`.
+            internal enum Body: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/requestBody/json`.
+                internal struct JsonPayload: Codable, Hashable, Sendable {
+                    /// Required when `access_token` is not sent.
+                    ///
+                    /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/requestBody/json/id_token`.
+                    internal var idToken: Swift.String?
+                    /// Required when `id_token` is not sent.
+                    ///
+                    /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/requestBody/json/access_token`.
+                    internal var accessToken: Swift.String?
+                    /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/requestBody/json/device_name`.
+                    internal var deviceName: Swift.String?
+                    /// Creates a new `JsonPayload`.
+                    ///
+                    /// - Parameters:
+                    ///   - idToken: Required when `access_token` is not sent.
+                    ///   - accessToken: Required when `id_token` is not sent.
+                    ///   - deviceName:
+                    internal init(
+                        idToken: Swift.String? = nil,
+                        accessToken: Swift.String? = nil,
+                        deviceName: Swift.String? = nil
+                    ) {
+                        self.idToken = idToken
+                        self.accessToken = accessToken
+                        self.deviceName = deviceName
+                    }
+                    internal enum CodingKeys: String, CodingKey {
+                        case idToken = "id_token"
+                        case accessToken = "access_token"
+                        case deviceName = "device_name"
+                    }
+                }
+                /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/requestBody/content/application\/json`.
+                case json(Operations.V1_auth_google_token.Input.Body.JsonPayload)
+            }
+            internal var body: Operations.V1_auth_google_token.Input.Body?
+            /// Creates a new `Input`.
+            ///
+            /// - Parameters:
+            ///   - headers:
+            ///   - body:
+            internal init(
+                headers: Operations.V1_auth_google_token.Input.Headers = .init(),
+                body: Operations.V1_auth_google_token.Input.Body? = nil
+            ) {
+                self.headers = headers
+                self.body = body
+            }
+        }
+        internal enum Output: Sendable, Hashable {
+            internal struct Ok: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/200/content`.
+                internal enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/200/content/json`.
+                    internal struct JsonPayload: Codable, Hashable, Sendable {
+                        /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/200/content/json/data`.
+                        internal struct DataPayload: Codable, Hashable, Sendable {
+                            /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/200/content/json/data/token`.
+                            internal var token: Swift.String
+                            /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/200/content/json/data/token_type`.
+                            internal enum TokenTypePayload: String, Codable, Hashable, Sendable, CaseIterable {
+                                case bearer = "Bearer"
+                            }
+                            /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/200/content/json/data/token_type`.
+                            internal var tokenType: Operations.V1_auth_google_token.Output.Ok.Body.JsonPayload.DataPayload.TokenTypePayload
+                            /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/200/content/json/data/expires_at`.
+                            internal var expiresAt: Swift.String?
+                            /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/200/content/json/data/user`.
+                            internal struct UserPayload: Codable, Hashable, Sendable {
+                                /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/200/content/json/data/user/id`.
+                                internal var id: Swift.Int
+                                /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/200/content/json/data/user/name`.
+                                internal var name: Swift.String
+                                /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/200/content/json/data/user/email`.
+                                internal var email: Swift.String
+                                /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/200/content/json/data/user/role`.
+                                internal enum RolePayload: String, Codable, Hashable, Sendable, CaseIterable {
+                                    case superadmin = "superadmin"
+                                    case user = "user"
+                                }
+                                /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/200/content/json/data/user/role`.
+                                internal var role: Operations.V1_auth_google_token.Output.Ok.Body.JsonPayload.DataPayload.UserPayload.RolePayload
+                                /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/200/content/json/data/user/is_banned`.
+                                internal var isBanned: Swift.Bool
+                                /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/200/content/json/data/user/avatar_url`.
+                                internal var avatarUrl: Swift.String?
+                                /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/200/content/json/data/user/permissions`.
+                                internal var permissions: [Swift.String]
+                                /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/200/content/json/data/user/effective_permissions`.
+                                internal var effectivePermissions: [Swift.String]
+                                /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/200/content/json/data/user/permission_scopes`.
+                                internal struct PermissionScopesPayload: Codable, Hashable, Sendable {
+                                    /// A container of undocumented properties.
+                                    internal var additionalProperties: [String: [Swift.String]]
+                                    /// Creates a new `PermissionScopesPayload`.
+                                    ///
+                                    /// - Parameters:
+                                    ///   - additionalProperties: A container of undocumented properties.
+                                    internal init(additionalProperties: [String: [Swift.String]] = .init()) {
+                                        self.additionalProperties = additionalProperties
+                                    }
+                                    internal init(from decoder: any Swift.Decoder) throws {
+                                        additionalProperties = try decoder.decodeAdditionalProperties(knownKeys: [])
+                                    }
+                                    internal func encode(to encoder: any Swift.Encoder) throws {
+                                        try encoder.encodeAdditionalProperties(additionalProperties)
+                                    }
+                                }
+                                /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/200/content/json/data/user/permission_scopes`.
+                                internal var permissionScopes: Operations.V1_auth_google_token.Output.Ok.Body.JsonPayload.DataPayload.UserPayload.PermissionScopesPayload
+                                /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/200/content/json/data/user/transit_scope`.
+                                internal var transitScope: [Swift.String]?
+                                /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/200/content/json/data/user/settings`.
+                                internal struct SettingsPayload: Codable, Hashable, Sendable {
+                                    /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/200/content/json/data/user/settings/theme`.
+                                    internal var theme: Swift.String?
+                                    /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/200/content/json/data/user/settings/fontFamily`.
+                                    internal enum FontFamilyPayload: String, Codable, Hashable, Sendable, CaseIterable {
+                                        case ibmPlex = "ibm-plex"
+                                        case system = "system"
+                                        case _empty_ = ""
+                                    }
+                                    /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/200/content/json/data/user/settings/fontFamily`.
+                                    internal var fontFamily: Operations.V1_auth_google_token.Output.Ok.Body.JsonPayload.DataPayload.UserPayload.SettingsPayload.FontFamilyPayload?
+                                    /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/200/content/json/data/user/settings/governorate`.
+                                    internal var governorate: Swift.String?
+                                    /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/200/content/json/data/user/settings/eventsGovernorate`.
+                                    internal var eventsGovernorate: Swift.String?
+                                    /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/200/content/json/data/user/settings/showWeather`.
+                                    internal var showWeather: Swift.Bool?
+                                    /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/200/content/json/data/user/settings/showPrayerTimes`.
+                                    internal var showPrayerTimes: Swift.Bool?
+                                    /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/200/content/json/data/user/settings/showEvents`.
+                                    internal var showEvents: Swift.Bool?
+                                    /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/200/content/json/data/user/settings/useCustomCoords`.
+                                    internal var useCustomCoords: Swift.Bool?
+                                    /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/200/content/json/data/user/settings/customLat`.
+                                    internal var customLat: Swift.Double?
+                                    /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/200/content/json/data/user/settings/customLon`.
+                                    internal var customLon: Swift.Double?
+                                    /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/200/content/json/data/user/settings/muslimCity`.
+                                    internal var muslimCity: Swift.String?
+                                    /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/200/content/json/data/user/settings/muslimMethod`.
+                                    internal var muslimMethod: Swift.Int?
+                                    /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/200/content/json/data/user/settings/muslimUseCustomCoords`.
+                                    internal var muslimUseCustomCoords: Swift.Bool?
+                                    /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/200/content/json/data/user/settings/muslimLat`.
+                                    internal var muslimLat: Swift.Double?
+                                    /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/200/content/json/data/user/settings/muslimLon`.
+                                    internal var muslimLon: Swift.Double?
+                                    /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/200/content/json/data/user/settings/prayerLog`.
+                                    internal struct PrayerLogPayload: Codable, Hashable, Sendable {
+                                        /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/200/content/json/data/user/settings/prayerLog/additionalProperties`.
+                                        internal struct AdditionalPropertiesPayload: Codable, Hashable, Sendable {
+                                            /// A container of undocumented properties.
+                                            internal var additionalProperties: [String: Swift.Bool]
+                                            /// Creates a new `AdditionalPropertiesPayload`.
+                                            ///
+                                            /// - Parameters:
+                                            ///   - additionalProperties: A container of undocumented properties.
+                                            internal init(additionalProperties: [String: Swift.Bool] = .init()) {
+                                                self.additionalProperties = additionalProperties
+                                            }
+                                            internal init(from decoder: any Swift.Decoder) throws {
+                                                additionalProperties = try decoder.decodeAdditionalProperties(knownKeys: [])
+                                            }
+                                            internal func encode(to encoder: any Swift.Encoder) throws {
+                                                try encoder.encodeAdditionalProperties(additionalProperties)
+                                            }
+                                        }
+                                        /// A container of undocumented properties.
+                                        internal var additionalProperties: [String: Operations.V1_auth_google_token.Output.Ok.Body.JsonPayload.DataPayload.UserPayload.SettingsPayload.PrayerLogPayload.AdditionalPropertiesPayload?]
+                                        /// Creates a new `PrayerLogPayload`.
+                                        ///
+                                        /// - Parameters:
+                                        ///   - additionalProperties: A container of undocumented properties.
+                                        internal init(additionalProperties: [String: Operations.V1_auth_google_token.Output.Ok.Body.JsonPayload.DataPayload.UserPayload.SettingsPayload.PrayerLogPayload.AdditionalPropertiesPayload?] = .init()) {
+                                            self.additionalProperties = additionalProperties
+                                        }
+                                        internal init(from decoder: any Swift.Decoder) throws {
+                                            additionalProperties = try decoder.decodeAdditionalProperties(knownKeys: [])
+                                        }
+                                        internal func encode(to encoder: any Swift.Encoder) throws {
+                                            try encoder.encodeAdditionalProperties(additionalProperties)
+                                        }
+                                    }
+                                    /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/200/content/json/data/user/settings/prayerLog`.
+                                    internal var prayerLog: Operations.V1_auth_google_token.Output.Ok.Body.JsonPayload.DataPayload.UserPayload.SettingsPayload.PrayerLogPayload?
+                                    /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/200/content/json/data/user/settings/quranLastPage`.
+                                    internal var quranLastPage: Swift.Int?
+                                    /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/200/content/json/data/user/settings/quranLastJuz`.
+                                    internal var quranLastJuz: Swift.Int?
+                                    /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/200/content/json/data/user/settings/quranPageAt`.
+                                    internal var quranPageAt: Swift.Int?
+                                    /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/200/content/json/data/user/settings/quranReciterId`.
+                                    internal var quranReciterId: Swift.String?
+                                    /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/200/content/json/data/user/settings/quranRadioBytes`.
+                                    internal var quranRadioBytes: Swift.Int?
+                                    /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/200/content/json/data/user/settings/quranRadioSeconds`.
+                                    internal var quranRadioSeconds: Swift.Int?
+                                    /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/200/content/json/data/user/settings/CustomLinksPayload`.
+                                    internal struct CustomLinksPayloadPayload: Codable, Hashable, Sendable {
+                                        /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/200/content/json/data/user/settings/CustomLinksPayload/id`.
+                                        internal var id: Swift.String
+                                        /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/200/content/json/data/user/settings/CustomLinksPayload/label`.
+                                        internal var label: Swift.String?
+                                        /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/200/content/json/data/user/settings/CustomLinksPayload/name`.
+                                        internal var name: Swift.String?
+                                        /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/200/content/json/data/user/settings/CustomLinksPayload/title`.
+                                        internal var title: Swift.String?
+                                        /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/200/content/json/data/user/settings/CustomLinksPayload/url`.
+                                        internal var url: Swift.String
+                                        /// Creates a new `CustomLinksPayloadPayload`.
+                                        ///
+                                        /// - Parameters:
+                                        ///   - id:
+                                        ///   - label:
+                                        ///   - name:
+                                        ///   - title:
+                                        ///   - url:
+                                        internal init(
+                                            id: Swift.String,
+                                            label: Swift.String? = nil,
+                                            name: Swift.String? = nil,
+                                            title: Swift.String? = nil,
+                                            url: Swift.String
+                                        ) {
+                                            self.id = id
+                                            self.label = label
+                                            self.name = name
+                                            self.title = title
+                                            self.url = url
+                                        }
+                                        internal enum CodingKeys: String, CodingKey {
+                                            case id
+                                            case label
+                                            case name
+                                            case title
+                                            case url
+                                        }
+                                    }
+                                    /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/200/content/json/data/user/settings/customLinks`.
+                                    internal typealias CustomLinksPayload = [Operations.V1_auth_google_token.Output.Ok.Body.JsonPayload.DataPayload.UserPayload.SettingsPayload.CustomLinksPayloadPayload]
+                                    /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/200/content/json/data/user/settings/customLinks`.
+                                    internal var customLinks: Operations.V1_auth_google_token.Output.Ok.Body.JsonPayload.DataPayload.UserPayload.SettingsPayload.CustomLinksPayload?
+                                    /// Creates a new `SettingsPayload`.
+                                    ///
+                                    /// - Parameters:
+                                    ///   - theme:
+                                    ///   - fontFamily:
+                                    ///   - governorate:
+                                    ///   - eventsGovernorate:
+                                    ///   - showWeather:
+                                    ///   - showPrayerTimes:
+                                    ///   - showEvents:
+                                    ///   - useCustomCoords:
+                                    ///   - customLat:
+                                    ///   - customLon:
+                                    ///   - muslimCity:
+                                    ///   - muslimMethod:
+                                    ///   - muslimUseCustomCoords:
+                                    ///   - muslimLat:
+                                    ///   - muslimLon:
+                                    ///   - prayerLog:
+                                    ///   - quranLastPage:
+                                    ///   - quranLastJuz:
+                                    ///   - quranPageAt:
+                                    ///   - quranReciterId:
+                                    ///   - quranRadioBytes:
+                                    ///   - quranRadioSeconds:
+                                    ///   - customLinks:
+                                    internal init(
+                                        theme: Swift.String? = nil,
+                                        fontFamily: Operations.V1_auth_google_token.Output.Ok.Body.JsonPayload.DataPayload.UserPayload.SettingsPayload.FontFamilyPayload? = nil,
+                                        governorate: Swift.String? = nil,
+                                        eventsGovernorate: Swift.String? = nil,
+                                        showWeather: Swift.Bool? = nil,
+                                        showPrayerTimes: Swift.Bool? = nil,
+                                        showEvents: Swift.Bool? = nil,
+                                        useCustomCoords: Swift.Bool? = nil,
+                                        customLat: Swift.Double? = nil,
+                                        customLon: Swift.Double? = nil,
+                                        muslimCity: Swift.String? = nil,
+                                        muslimMethod: Swift.Int? = nil,
+                                        muslimUseCustomCoords: Swift.Bool? = nil,
+                                        muslimLat: Swift.Double? = nil,
+                                        muslimLon: Swift.Double? = nil,
+                                        prayerLog: Operations.V1_auth_google_token.Output.Ok.Body.JsonPayload.DataPayload.UserPayload.SettingsPayload.PrayerLogPayload? = nil,
+                                        quranLastPage: Swift.Int? = nil,
+                                        quranLastJuz: Swift.Int? = nil,
+                                        quranPageAt: Swift.Int? = nil,
+                                        quranReciterId: Swift.String? = nil,
+                                        quranRadioBytes: Swift.Int? = nil,
+                                        quranRadioSeconds: Swift.Int? = nil,
+                                        customLinks: Operations.V1_auth_google_token.Output.Ok.Body.JsonPayload.DataPayload.UserPayload.SettingsPayload.CustomLinksPayload? = nil
+                                    ) {
+                                        self.theme = theme
+                                        self.fontFamily = fontFamily
+                                        self.governorate = governorate
+                                        self.eventsGovernorate = eventsGovernorate
+                                        self.showWeather = showWeather
+                                        self.showPrayerTimes = showPrayerTimes
+                                        self.showEvents = showEvents
+                                        self.useCustomCoords = useCustomCoords
+                                        self.customLat = customLat
+                                        self.customLon = customLon
+                                        self.muslimCity = muslimCity
+                                        self.muslimMethod = muslimMethod
+                                        self.muslimUseCustomCoords = muslimUseCustomCoords
+                                        self.muslimLat = muslimLat
+                                        self.muslimLon = muslimLon
+                                        self.prayerLog = prayerLog
+                                        self.quranLastPage = quranLastPage
+                                        self.quranLastJuz = quranLastJuz
+                                        self.quranPageAt = quranPageAt
+                                        self.quranReciterId = quranReciterId
+                                        self.quranRadioBytes = quranRadioBytes
+                                        self.quranRadioSeconds = quranRadioSeconds
+                                        self.customLinks = customLinks
+                                    }
+                                    internal enum CodingKeys: String, CodingKey {
+                                        case theme
+                                        case fontFamily
+                                        case governorate
+                                        case eventsGovernorate
+                                        case showWeather
+                                        case showPrayerTimes
+                                        case showEvents
+                                        case useCustomCoords
+                                        case customLat
+                                        case customLon
+                                        case muslimCity
+                                        case muslimMethod
+                                        case muslimUseCustomCoords
+                                        case muslimLat
+                                        case muslimLon
+                                        case prayerLog
+                                        case quranLastPage
+                                        case quranLastJuz
+                                        case quranPageAt
+                                        case quranReciterId
+                                        case quranRadioBytes
+                                        case quranRadioSeconds
+                                        case customLinks
+                                    }
+                                }
+                                /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/200/content/json/data/user/settings`.
+                                internal var settings: Operations.V1_auth_google_token.Output.Ok.Body.JsonPayload.DataPayload.UserPayload.SettingsPayload?
+                                /// Creates a new `UserPayload`.
+                                ///
+                                /// - Parameters:
+                                ///   - id:
+                                ///   - name:
+                                ///   - email:
+                                ///   - role:
+                                ///   - isBanned:
+                                ///   - avatarUrl:
+                                ///   - permissions:
+                                ///   - effectivePermissions:
+                                ///   - permissionScopes:
+                                ///   - transitScope:
+                                ///   - settings:
+                                internal init(
+                                    id: Swift.Int,
+                                    name: Swift.String,
+                                    email: Swift.String,
+                                    role: Operations.V1_auth_google_token.Output.Ok.Body.JsonPayload.DataPayload.UserPayload.RolePayload,
+                                    isBanned: Swift.Bool,
+                                    avatarUrl: Swift.String? = nil,
+                                    permissions: [Swift.String],
+                                    effectivePermissions: [Swift.String],
+                                    permissionScopes: Operations.V1_auth_google_token.Output.Ok.Body.JsonPayload.DataPayload.UserPayload.PermissionScopesPayload,
+                                    transitScope: [Swift.String]? = nil,
+                                    settings: Operations.V1_auth_google_token.Output.Ok.Body.JsonPayload.DataPayload.UserPayload.SettingsPayload? = nil
+                                ) {
+                                    self.id = id
+                                    self.name = name
+                                    self.email = email
+                                    self.role = role
+                                    self.isBanned = isBanned
+                                    self.avatarUrl = avatarUrl
+                                    self.permissions = permissions
+                                    self.effectivePermissions = effectivePermissions
+                                    self.permissionScopes = permissionScopes
+                                    self.transitScope = transitScope
+                                    self.settings = settings
+                                }
+                                internal enum CodingKeys: String, CodingKey {
+                                    case id
+                                    case name
+                                    case email
+                                    case role
+                                    case isBanned = "is_banned"
+                                    case avatarUrl = "avatar_url"
+                                    case permissions
+                                    case effectivePermissions = "effective_permissions"
+                                    case permissionScopes = "permission_scopes"
+                                    case transitScope = "transit_scope"
+                                    case settings
+                                }
+                            }
+                            /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/200/content/json/data/user`.
+                            internal var user: Operations.V1_auth_google_token.Output.Ok.Body.JsonPayload.DataPayload.UserPayload
+                            /// Creates a new `DataPayload`.
+                            ///
+                            /// - Parameters:
+                            ///   - token:
+                            ///   - tokenType:
+                            ///   - expiresAt:
+                            ///   - user:
+                            internal init(
+                                token: Swift.String,
+                                tokenType: Operations.V1_auth_google_token.Output.Ok.Body.JsonPayload.DataPayload.TokenTypePayload,
+                                expiresAt: Swift.String? = nil,
+                                user: Operations.V1_auth_google_token.Output.Ok.Body.JsonPayload.DataPayload.UserPayload
+                            ) {
+                                self.token = token
+                                self.tokenType = tokenType
+                                self.expiresAt = expiresAt
+                                self.user = user
+                            }
+                            internal enum CodingKeys: String, CodingKey {
+                                case token
+                                case tokenType = "token_type"
+                                case expiresAt = "expires_at"
+                                case user
+                            }
+                        }
+                        /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/200/content/json/data`.
+                        internal var data: Operations.V1_auth_google_token.Output.Ok.Body.JsonPayload.DataPayload
+                        /// Creates a new `JsonPayload`.
+                        ///
+                        /// - Parameters:
+                        ///   - data:
+                        internal init(data: Operations.V1_auth_google_token.Output.Ok.Body.JsonPayload.DataPayload) {
+                            self.data = data
+                        }
+                        internal enum CodingKeys: String, CodingKey {
+                            case data
+                        }
+                    }
+                    /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/200/content/application\/json`.
+                    case json(Operations.V1_auth_google_token.Output.Ok.Body.JsonPayload)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    internal var json: Operations.V1_auth_google_token.Output.Ok.Body.JsonPayload {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                internal var body: Operations.V1_auth_google_token.Output.Ok.Body
+                /// Creates a new `Ok`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                internal init(body: Operations.V1_auth_google_token.Output.Ok.Body) {
+                    self.body = body
+                }
+            }
+            ///
+            ///
+            /// - Remark: Generated from `#/paths//v1/auth/google/token/post(v1.auth.google.token)/responses/200`.
+            ///
+            /// HTTP response code: `200 ok`.
+            case ok(Operations.V1_auth_google_token.Output.Ok)
+            /// The associated value of the enum case if `self` is `.ok`.
+            ///
+            /// - Throws: An error if `self` is not `.ok`.
+            /// - SeeAlso: `.ok`.
+            internal var ok: Operations.V1_auth_google_token.Output.Ok {
+                get throws {
+                    switch self {
+                    case let .ok(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "ok",
+                            response: self
+                        )
+                    }
+                }
+            }
+            internal struct Forbidden: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/403/content`.
+                internal enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/403/content/json`.
+                    internal struct JsonPayload: Codable, Hashable, Sendable {
+                        /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/403/content/json/value1`.
+                        internal struct Value1Payload: Codable, Hashable, Sendable {
+                            /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/403/content/json/value1/message`.
+                            internal enum MessagePayload: String, Codable, Hashable, Sendable, CaseIterable {
+                                case تمحظرحسابك_ = "تم حظر حسابك."
+                            }
+                            /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/403/content/json/value1/message`.
+                            internal var message: Operations.V1_auth_google_token.Output.Forbidden.Body.JsonPayload.Value1Payload.MessagePayload
+                            /// The kind of error, by status. Switch on this, not on `message`.
+                            ///
+                            /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/403/content/json/value1/code`.
+                            internal enum CodePayload: String, Codable, Hashable, Sendable, CaseIterable {
+                                case forbidden = "forbidden"
+                            }
+                            /// The kind of error, by status. Switch on this, not on `message`.
+                            ///
+                            /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/403/content/json/value1/code`.
+                            internal var code: Operations.V1_auth_google_token.Output.Forbidden.Body.JsonPayload.Value1Payload.CodePayload
+                            /// Creates a new `Value1Payload`.
+                            ///
+                            /// - Parameters:
+                            ///   - message:
+                            ///   - code: The kind of error, by status. Switch on this, not on `message`.
+                            internal init(
+                                message: Operations.V1_auth_google_token.Output.Forbidden.Body.JsonPayload.Value1Payload.MessagePayload,
+                                code: Operations.V1_auth_google_token.Output.Forbidden.Body.JsonPayload.Value1Payload.CodePayload
+                            ) {
+                                self.message = message
+                                self.code = code
+                            }
+                            internal enum CodingKeys: String, CodingKey {
+                                case message
+                                case code
+                            }
+                        }
+                        /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/403/content/json/value1`.
+                        internal var value1: Operations.V1_auth_google_token.Output.Forbidden.Body.JsonPayload.Value1Payload?
+                        /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/403/content/json/value2`.
+                        internal struct Value2Payload: Codable, Hashable, Sendable {
+                            /// Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English.
+                            ///
+                            /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/403/content/json/value2/message`.
+                            internal var message: Swift.String
+                            /// The kind of error, by status. Switch on this, not on `message`.
+                            ///
+                            /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/403/content/json/value2/code`.
+                            internal enum CodePayload: String, Codable, Hashable, Sendable, CaseIterable {
+                                case forbidden = "forbidden"
+                            }
+                            /// The kind of error, by status. Switch on this, not on `message`.
+                            ///
+                            /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/403/content/json/value2/code`.
+                            internal var code: Operations.V1_auth_google_token.Output.Forbidden.Body.JsonPayload.Value2Payload.CodePayload
+                            /// Creates a new `Value2Payload`.
+                            ///
+                            /// - Parameters:
+                            ///   - message: Why the request was refused. Mostly Arabic; some, mainly those admin tools and agents meet, are in English.
+                            ///   - code: The kind of error, by status. Switch on this, not on `message`.
+                            internal init(
+                                message: Swift.String,
+                                code: Operations.V1_auth_google_token.Output.Forbidden.Body.JsonPayload.Value2Payload.CodePayload
+                            ) {
+                                self.message = message
+                                self.code = code
+                            }
+                            internal enum CodingKeys: String, CodingKey {
+                                case message
+                                case code
+                            }
+                        }
+                        /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/403/content/json/value2`.
+                        internal var value2: Operations.V1_auth_google_token.Output.Forbidden.Body.JsonPayload.Value2Payload?
+                        /// Creates a new `JsonPayload`.
+                        ///
+                        /// - Parameters:
+                        ///   - value1:
+                        ///   - value2:
+                        internal init(
+                            value1: Operations.V1_auth_google_token.Output.Forbidden.Body.JsonPayload.Value1Payload? = nil,
+                            value2: Operations.V1_auth_google_token.Output.Forbidden.Body.JsonPayload.Value2Payload? = nil
+                        ) {
+                            self.value1 = value1
+                            self.value2 = value2
+                        }
+                        internal init(from decoder: any Swift.Decoder) throws {
+                            var errors: [any Swift.Error] = []
+                            do {
+                                self.value1 = try .init(from: decoder)
+                            } catch {
+                                errors.append(error)
+                            }
+                            do {
+                                self.value2 = try .init(from: decoder)
+                            } catch {
+                                errors.append(error)
+                            }
+                            try Swift.DecodingError.verifyAtLeastOneSchemaIsNotNil(
+                                [
+                                    self.value1,
+                                    self.value2
+                                ],
+                                type: Self.self,
+                                codingPath: decoder.codingPath,
+                                errors: errors
+                            )
+                        }
+                        internal func encode(to encoder: any Swift.Encoder) throws {
+                            try self.value1?.encode(to: encoder)
+                            try self.value2?.encode(to: encoder)
+                        }
+                    }
+                    /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/403/content/application\/json`.
+                    case json(Operations.V1_auth_google_token.Output.Forbidden.Body.JsonPayload)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    internal var json: Operations.V1_auth_google_token.Output.Forbidden.Body.JsonPayload {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                internal var body: Operations.V1_auth_google_token.Output.Forbidden.Body
+                /// Creates a new `Forbidden`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                internal init(body: Operations.V1_auth_google_token.Output.Forbidden.Body) {
+                    self.body = body
+                }
+            }
+            /// Refused by a rule of the module
+            ///
+            /// - Remark: Generated from `#/paths//v1/auth/google/token/post(v1.auth.google.token)/responses/403`.
+            ///
+            /// HTTP response code: `403 forbidden`.
+            case forbidden(Operations.V1_auth_google_token.Output.Forbidden)
+            /// The associated value of the enum case if `self` is `.forbidden`.
+            ///
+            /// - Throws: An error if `self` is not `.forbidden`.
+            /// - SeeAlso: `.forbidden`.
+            internal var forbidden: Operations.V1_auth_google_token.Output.Forbidden {
+                get throws {
+                    switch self {
+                    case let .forbidden(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "forbidden",
+                            response: self
+                        )
+                    }
+                }
+            }
+            internal struct Unauthorized: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/401/content`.
+                internal enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/401/content/json`.
+                    internal struct JsonPayload: Codable, Hashable, Sendable {
+                        /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/401/content/json/value1`.
+                        internal struct Value1Payload: Codable, Hashable, Sendable {
+                            /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/401/content/json/value1/message`.
+                            internal enum MessagePayload: String, Codable, Hashable, Sendable, CaseIterable {
+                                case invalidOrExpiredGoogleAccessToken_ = "Invalid or expired Google access_token."
+                            }
+                            /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/401/content/json/value1/message`.
+                            internal var message: Operations.V1_auth_google_token.Output.Unauthorized.Body.JsonPayload.Value1Payload.MessagePayload
+                            /// The kind of error, by status. Switch on this, not on `message`.
+                            ///
+                            /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/401/content/json/value1/code`.
+                            internal enum CodePayload: String, Codable, Hashable, Sendable, CaseIterable {
+                                case unauthenticated = "unauthenticated"
+                            }
+                            /// The kind of error, by status. Switch on this, not on `message`.
+                            ///
+                            /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/401/content/json/value1/code`.
+                            internal var code: Operations.V1_auth_google_token.Output.Unauthorized.Body.JsonPayload.Value1Payload.CodePayload
+                            /// Creates a new `Value1Payload`.
+                            ///
+                            /// - Parameters:
+                            ///   - message:
+                            ///   - code: The kind of error, by status. Switch on this, not on `message`.
+                            internal init(
+                                message: Operations.V1_auth_google_token.Output.Unauthorized.Body.JsonPayload.Value1Payload.MessagePayload,
+                                code: Operations.V1_auth_google_token.Output.Unauthorized.Body.JsonPayload.Value1Payload.CodePayload
+                            ) {
+                                self.message = message
+                                self.code = code
+                            }
+                            internal enum CodingKeys: String, CodingKey {
+                                case message
+                                case code
+                            }
+                        }
+                        /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/401/content/json/value1`.
+                        internal var value1: Operations.V1_auth_google_token.Output.Unauthorized.Body.JsonPayload.Value1Payload?
+                        /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/401/content/json/value2`.
+                        internal struct Value2Payload: Codable, Hashable, Sendable {
+                            /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/401/content/json/value2/message`.
+                            internal enum MessagePayload: String, Codable, Hashable, Sendable, CaseIterable {
+                                case googleAccountDoesNotContainAVerifiedEmail_ = "Google account does not contain a verified email."
+                            }
+                            /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/401/content/json/value2/message`.
+                            internal var message: Operations.V1_auth_google_token.Output.Unauthorized.Body.JsonPayload.Value2Payload.MessagePayload
+                            /// The kind of error, by status. Switch on this, not on `message`.
+                            ///
+                            /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/401/content/json/value2/code`.
+                            internal enum CodePayload: String, Codable, Hashable, Sendable, CaseIterable {
+                                case unauthenticated = "unauthenticated"
+                            }
+                            /// The kind of error, by status. Switch on this, not on `message`.
+                            ///
+                            /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/401/content/json/value2/code`.
+                            internal var code: Operations.V1_auth_google_token.Output.Unauthorized.Body.JsonPayload.Value2Payload.CodePayload
+                            /// Creates a new `Value2Payload`.
+                            ///
+                            /// - Parameters:
+                            ///   - message:
+                            ///   - code: The kind of error, by status. Switch on this, not on `message`.
+                            internal init(
+                                message: Operations.V1_auth_google_token.Output.Unauthorized.Body.JsonPayload.Value2Payload.MessagePayload,
+                                code: Operations.V1_auth_google_token.Output.Unauthorized.Body.JsonPayload.Value2Payload.CodePayload
+                            ) {
+                                self.message = message
+                                self.code = code
+                            }
+                            internal enum CodingKeys: String, CodingKey {
+                                case message
+                                case code
+                            }
+                        }
+                        /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/401/content/json/value2`.
+                        internal var value2: Operations.V1_auth_google_token.Output.Unauthorized.Body.JsonPayload.Value2Payload?
+                        /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/401/content/json/value3`.
+                        internal struct Value3Payload: Codable, Hashable, Sendable {
+                            /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/401/content/json/value3/message`.
+                            internal enum MessagePayload: String, Codable, Hashable, Sendable, CaseIterable {
+                                case invalidGoogleTokenAudience_ = "Invalid Google token audience."
+                            }
+                            /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/401/content/json/value3/message`.
+                            internal var message: Operations.V1_auth_google_token.Output.Unauthorized.Body.JsonPayload.Value3Payload.MessagePayload
+                            /// The kind of error, by status. Switch on this, not on `message`.
+                            ///
+                            /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/401/content/json/value3/code`.
+                            internal enum CodePayload: String, Codable, Hashable, Sendable, CaseIterable {
+                                case unauthenticated = "unauthenticated"
+                            }
+                            /// The kind of error, by status. Switch on this, not on `message`.
+                            ///
+                            /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/401/content/json/value3/code`.
+                            internal var code: Operations.V1_auth_google_token.Output.Unauthorized.Body.JsonPayload.Value3Payload.CodePayload
+                            /// Creates a new `Value3Payload`.
+                            ///
+                            /// - Parameters:
+                            ///   - message:
+                            ///   - code: The kind of error, by status. Switch on this, not on `message`.
+                            internal init(
+                                message: Operations.V1_auth_google_token.Output.Unauthorized.Body.JsonPayload.Value3Payload.MessagePayload,
+                                code: Operations.V1_auth_google_token.Output.Unauthorized.Body.JsonPayload.Value3Payload.CodePayload
+                            ) {
+                                self.message = message
+                                self.code = code
+                            }
+                            internal enum CodingKeys: String, CodingKey {
+                                case message
+                                case code
+                            }
+                        }
+                        /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/401/content/json/value3`.
+                        internal var value3: Operations.V1_auth_google_token.Output.Unauthorized.Body.JsonPayload.Value3Payload?
+                        /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/401/content/json/value4`.
+                        internal struct Value4Payload: Codable, Hashable, Sendable {
+                            /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/401/content/json/value4/message`.
+                            internal enum MessagePayload: String, Codable, Hashable, Sendable, CaseIterable {
+                                case googleTokenDoesNotContainAVerifiedEmail_ = "Google token does not contain a verified email."
+                            }
+                            /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/401/content/json/value4/message`.
+                            internal var message: Operations.V1_auth_google_token.Output.Unauthorized.Body.JsonPayload.Value4Payload.MessagePayload
+                            /// The kind of error, by status. Switch on this, not on `message`.
+                            ///
+                            /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/401/content/json/value4/code`.
+                            internal enum CodePayload: String, Codable, Hashable, Sendable, CaseIterable {
+                                case unauthenticated = "unauthenticated"
+                            }
+                            /// The kind of error, by status. Switch on this, not on `message`.
+                            ///
+                            /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/401/content/json/value4/code`.
+                            internal var code: Operations.V1_auth_google_token.Output.Unauthorized.Body.JsonPayload.Value4Payload.CodePayload
+                            /// Creates a new `Value4Payload`.
+                            ///
+                            /// - Parameters:
+                            ///   - message:
+                            ///   - code: The kind of error, by status. Switch on this, not on `message`.
+                            internal init(
+                                message: Operations.V1_auth_google_token.Output.Unauthorized.Body.JsonPayload.Value4Payload.MessagePayload,
+                                code: Operations.V1_auth_google_token.Output.Unauthorized.Body.JsonPayload.Value4Payload.CodePayload
+                            ) {
+                                self.message = message
+                                self.code = code
+                            }
+                            internal enum CodingKeys: String, CodingKey {
+                                case message
+                                case code
+                            }
+                        }
+                        /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/401/content/json/value4`.
+                        internal var value4: Operations.V1_auth_google_token.Output.Unauthorized.Body.JsonPayload.Value4Payload?
+                        /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/401/content/json/value5`.
+                        internal struct Value5Payload: Codable, Hashable, Sendable {
+                            /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/401/content/json/value5/message`.
+                            internal enum MessagePayload: String, Codable, Hashable, Sendable, CaseIterable {
+                                case invalidOrExpiredGoogleIdToken_ = "Invalid or expired Google id_token."
+                            }
+                            /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/401/content/json/value5/message`.
+                            internal var message: Operations.V1_auth_google_token.Output.Unauthorized.Body.JsonPayload.Value5Payload.MessagePayload
+                            /// The kind of error, by status. Switch on this, not on `message`.
+                            ///
+                            /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/401/content/json/value5/code`.
+                            internal enum CodePayload: String, Codable, Hashable, Sendable, CaseIterable {
+                                case unauthenticated = "unauthenticated"
+                            }
+                            /// The kind of error, by status. Switch on this, not on `message`.
+                            ///
+                            /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/401/content/json/value5/code`.
+                            internal var code: Operations.V1_auth_google_token.Output.Unauthorized.Body.JsonPayload.Value5Payload.CodePayload
+                            /// Creates a new `Value5Payload`.
+                            ///
+                            /// - Parameters:
+                            ///   - message:
+                            ///   - code: The kind of error, by status. Switch on this, not on `message`.
+                            internal init(
+                                message: Operations.V1_auth_google_token.Output.Unauthorized.Body.JsonPayload.Value5Payload.MessagePayload,
+                                code: Operations.V1_auth_google_token.Output.Unauthorized.Body.JsonPayload.Value5Payload.CodePayload
+                            ) {
+                                self.message = message
+                                self.code = code
+                            }
+                            internal enum CodingKeys: String, CodingKey {
+                                case message
+                                case code
+                            }
+                        }
+                        /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/401/content/json/value5`.
+                        internal var value5: Operations.V1_auth_google_token.Output.Unauthorized.Body.JsonPayload.Value5Payload?
+                        /// Creates a new `JsonPayload`.
+                        ///
+                        /// - Parameters:
+                        ///   - value1:
+                        ///   - value2:
+                        ///   - value3:
+                        ///   - value4:
+                        ///   - value5:
+                        internal init(
+                            value1: Operations.V1_auth_google_token.Output.Unauthorized.Body.JsonPayload.Value1Payload? = nil,
+                            value2: Operations.V1_auth_google_token.Output.Unauthorized.Body.JsonPayload.Value2Payload? = nil,
+                            value3: Operations.V1_auth_google_token.Output.Unauthorized.Body.JsonPayload.Value3Payload? = nil,
+                            value4: Operations.V1_auth_google_token.Output.Unauthorized.Body.JsonPayload.Value4Payload? = nil,
+                            value5: Operations.V1_auth_google_token.Output.Unauthorized.Body.JsonPayload.Value5Payload? = nil
+                        ) {
+                            self.value1 = value1
+                            self.value2 = value2
+                            self.value3 = value3
+                            self.value4 = value4
+                            self.value5 = value5
+                        }
+                        internal init(from decoder: any Swift.Decoder) throws {
+                            var errors: [any Swift.Error] = []
+                            do {
+                                self.value1 = try .init(from: decoder)
+                            } catch {
+                                errors.append(error)
+                            }
+                            do {
+                                self.value2 = try .init(from: decoder)
+                            } catch {
+                                errors.append(error)
+                            }
+                            do {
+                                self.value3 = try .init(from: decoder)
+                            } catch {
+                                errors.append(error)
+                            }
+                            do {
+                                self.value4 = try .init(from: decoder)
+                            } catch {
+                                errors.append(error)
+                            }
+                            do {
+                                self.value5 = try .init(from: decoder)
+                            } catch {
+                                errors.append(error)
+                            }
+                            try Swift.DecodingError.verifyAtLeastOneSchemaIsNotNil(
+                                [
+                                    self.value1,
+                                    self.value2,
+                                    self.value3,
+                                    self.value4,
+                                    self.value5
+                                ],
+                                type: Self.self,
+                                codingPath: decoder.codingPath,
+                                errors: errors
+                            )
+                        }
+                        internal func encode(to encoder: any Swift.Encoder) throws {
+                            try self.value1?.encode(to: encoder)
+                            try self.value2?.encode(to: encoder)
+                            try self.value3?.encode(to: encoder)
+                            try self.value4?.encode(to: encoder)
+                            try self.value5?.encode(to: encoder)
+                        }
+                    }
+                    /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/401/content/application\/json`.
+                    case json(Operations.V1_auth_google_token.Output.Unauthorized.Body.JsonPayload)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    internal var json: Operations.V1_auth_google_token.Output.Unauthorized.Body.JsonPayload {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                internal var body: Operations.V1_auth_google_token.Output.Unauthorized.Body
+                /// Creates a new `Unauthorized`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                internal init(body: Operations.V1_auth_google_token.Output.Unauthorized.Body) {
+                    self.body = body
+                }
+            }
+            ///
+            ///
+            /// - Remark: Generated from `#/paths//v1/auth/google/token/post(v1.auth.google.token)/responses/401`.
+            ///
+            /// HTTP response code: `401 unauthorized`.
+            case unauthorized(Operations.V1_auth_google_token.Output.Unauthorized)
+            /// The associated value of the enum case if `self` is `.unauthorized`.
+            ///
+            /// - Throws: An error if `self` is not `.unauthorized`.
+            /// - SeeAlso: `.unauthorized`.
+            internal var unauthorized: Operations.V1_auth_google_token.Output.Unauthorized {
+                get throws {
+                    switch self {
+                    case let .unauthorized(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "unauthorized",
+                            response: self
+                        )
+                    }
+                }
+            }
+            internal struct ServiceUnavailable: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/503/content`.
+                internal enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/503/content/json`.
+                    internal struct JsonPayload: Codable, Hashable, Sendable {
+                        /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/503/content/json/value1`.
+                        internal struct Value1Payload: Codable, Hashable, Sendable {
+                            /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/503/content/json/value1/message`.
+                            internal enum MessagePayload: String, Codable, Hashable, Sendable, CaseIterable {
+                                case unableToVerifyGoogleAccessTokenAtThisTime_ = "Unable to verify Google access_token at this time."
+                            }
+                            /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/503/content/json/value1/message`.
+                            internal var message: Operations.V1_auth_google_token.Output.ServiceUnavailable.Body.JsonPayload.Value1Payload.MessagePayload
+                            /// The kind of error, by status. Switch on this, not on `message`.
+                            ///
+                            /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/503/content/json/value1/code`.
+                            internal enum CodePayload: String, Codable, Hashable, Sendable, CaseIterable {
+                                case unavailable = "unavailable"
+                            }
+                            /// The kind of error, by status. Switch on this, not on `message`.
+                            ///
+                            /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/503/content/json/value1/code`.
+                            internal var code: Operations.V1_auth_google_token.Output.ServiceUnavailable.Body.JsonPayload.Value1Payload.CodePayload
+                            /// Creates a new `Value1Payload`.
+                            ///
+                            /// - Parameters:
+                            ///   - message:
+                            ///   - code: The kind of error, by status. Switch on this, not on `message`.
+                            internal init(
+                                message: Operations.V1_auth_google_token.Output.ServiceUnavailable.Body.JsonPayload.Value1Payload.MessagePayload,
+                                code: Operations.V1_auth_google_token.Output.ServiceUnavailable.Body.JsonPayload.Value1Payload.CodePayload
+                            ) {
+                                self.message = message
+                                self.code = code
+                            }
+                            internal enum CodingKeys: String, CodingKey {
+                                case message
+                                case code
+                            }
+                        }
+                        /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/503/content/json/value1`.
+                        internal var value1: Operations.V1_auth_google_token.Output.ServiceUnavailable.Body.JsonPayload.Value1Payload?
+                        /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/503/content/json/value2`.
+                        internal struct Value2Payload: Codable, Hashable, Sendable {
+                            /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/503/content/json/value2/message`.
+                            internal enum MessagePayload: String, Codable, Hashable, Sendable, CaseIterable {
+                                case unableToVerifyGoogleTokenAtThisTime_ = "Unable to verify Google token at this time."
+                            }
+                            /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/503/content/json/value2/message`.
+                            internal var message: Operations.V1_auth_google_token.Output.ServiceUnavailable.Body.JsonPayload.Value2Payload.MessagePayload
+                            /// The kind of error, by status. Switch on this, not on `message`.
+                            ///
+                            /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/503/content/json/value2/code`.
+                            internal enum CodePayload: String, Codable, Hashable, Sendable, CaseIterable {
+                                case unavailable = "unavailable"
+                            }
+                            /// The kind of error, by status. Switch on this, not on `message`.
+                            ///
+                            /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/503/content/json/value2/code`.
+                            internal var code: Operations.V1_auth_google_token.Output.ServiceUnavailable.Body.JsonPayload.Value2Payload.CodePayload
+                            /// Creates a new `Value2Payload`.
+                            ///
+                            /// - Parameters:
+                            ///   - message:
+                            ///   - code: The kind of error, by status. Switch on this, not on `message`.
+                            internal init(
+                                message: Operations.V1_auth_google_token.Output.ServiceUnavailable.Body.JsonPayload.Value2Payload.MessagePayload,
+                                code: Operations.V1_auth_google_token.Output.ServiceUnavailable.Body.JsonPayload.Value2Payload.CodePayload
+                            ) {
+                                self.message = message
+                                self.code = code
+                            }
+                            internal enum CodingKeys: String, CodingKey {
+                                case message
+                                case code
+                            }
+                        }
+                        /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/503/content/json/value2`.
+                        internal var value2: Operations.V1_auth_google_token.Output.ServiceUnavailable.Body.JsonPayload.Value2Payload?
+                        /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/503/content/json/value3`.
+                        internal struct Value3Payload: Codable, Hashable, Sendable {
+                            /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/503/content/json/value3/message`.
+                            internal enum MessagePayload: String, Codable, Hashable, Sendable, CaseIterable {
+                                case googleSignInIsNotConfigured_ = "Google sign-in is not configured."
+                            }
+                            /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/503/content/json/value3/message`.
+                            internal var message: Operations.V1_auth_google_token.Output.ServiceUnavailable.Body.JsonPayload.Value3Payload.MessagePayload
+                            /// The kind of error, by status. Switch on this, not on `message`.
+                            ///
+                            /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/503/content/json/value3/code`.
+                            internal enum CodePayload: String, Codable, Hashable, Sendable, CaseIterable {
+                                case unavailable = "unavailable"
+                            }
+                            /// The kind of error, by status. Switch on this, not on `message`.
+                            ///
+                            /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/503/content/json/value3/code`.
+                            internal var code: Operations.V1_auth_google_token.Output.ServiceUnavailable.Body.JsonPayload.Value3Payload.CodePayload
+                            /// Creates a new `Value3Payload`.
+                            ///
+                            /// - Parameters:
+                            ///   - message:
+                            ///   - code: The kind of error, by status. Switch on this, not on `message`.
+                            internal init(
+                                message: Operations.V1_auth_google_token.Output.ServiceUnavailable.Body.JsonPayload.Value3Payload.MessagePayload,
+                                code: Operations.V1_auth_google_token.Output.ServiceUnavailable.Body.JsonPayload.Value3Payload.CodePayload
+                            ) {
+                                self.message = message
+                                self.code = code
+                            }
+                            internal enum CodingKeys: String, CodingKey {
+                                case message
+                                case code
+                            }
+                        }
+                        /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/503/content/json/value3`.
+                        internal var value3: Operations.V1_auth_google_token.Output.ServiceUnavailable.Body.JsonPayload.Value3Payload?
+                        /// Creates a new `JsonPayload`.
+                        ///
+                        /// - Parameters:
+                        ///   - value1:
+                        ///   - value2:
+                        ///   - value3:
+                        internal init(
+                            value1: Operations.V1_auth_google_token.Output.ServiceUnavailable.Body.JsonPayload.Value1Payload? = nil,
+                            value2: Operations.V1_auth_google_token.Output.ServiceUnavailable.Body.JsonPayload.Value2Payload? = nil,
+                            value3: Operations.V1_auth_google_token.Output.ServiceUnavailable.Body.JsonPayload.Value3Payload? = nil
+                        ) {
+                            self.value1 = value1
+                            self.value2 = value2
+                            self.value3 = value3
+                        }
+                        internal init(from decoder: any Swift.Decoder) throws {
+                            var errors: [any Swift.Error] = []
+                            do {
+                                self.value1 = try .init(from: decoder)
+                            } catch {
+                                errors.append(error)
+                            }
+                            do {
+                                self.value2 = try .init(from: decoder)
+                            } catch {
+                                errors.append(error)
+                            }
+                            do {
+                                self.value3 = try .init(from: decoder)
+                            } catch {
+                                errors.append(error)
+                            }
+                            try Swift.DecodingError.verifyAtLeastOneSchemaIsNotNil(
+                                [
+                                    self.value1,
+                                    self.value2,
+                                    self.value3
+                                ],
+                                type: Self.self,
+                                codingPath: decoder.codingPath,
+                                errors: errors
+                            )
+                        }
+                        internal func encode(to encoder: any Swift.Encoder) throws {
+                            try self.value1?.encode(to: encoder)
+                            try self.value2?.encode(to: encoder)
+                            try self.value3?.encode(to: encoder)
+                        }
+                    }
+                    /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/503/content/application\/json`.
+                    case json(Operations.V1_auth_google_token.Output.ServiceUnavailable.Body.JsonPayload)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    internal var json: Operations.V1_auth_google_token.Output.ServiceUnavailable.Body.JsonPayload {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                internal var body: Operations.V1_auth_google_token.Output.ServiceUnavailable.Body
+                /// Creates a new `ServiceUnavailable`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                internal init(body: Operations.V1_auth_google_token.Output.ServiceUnavailable.Body) {
+                    self.body = body
+                }
+            }
+            ///
+            ///
+            /// - Remark: Generated from `#/paths//v1/auth/google/token/post(v1.auth.google.token)/responses/503`.
+            ///
+            /// HTTP response code: `503 serviceUnavailable`.
+            case serviceUnavailable(Operations.V1_auth_google_token.Output.ServiceUnavailable)
+            /// The associated value of the enum case if `self` is `.serviceUnavailable`.
+            ///
+            /// - Throws: An error if `self` is not `.serviceUnavailable`.
+            /// - SeeAlso: `.serviceUnavailable`.
+            internal var serviceUnavailable: Operations.V1_auth_google_token.Output.ServiceUnavailable {
+                get throws {
+                    switch self {
+                    case let .serviceUnavailable(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "serviceUnavailable",
+                            response: self
+                        )
+                    }
+                }
+            }
+            internal struct TooManyRequests: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/429/content`.
+                internal enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/429/content/json`.
+                    internal struct JsonPayload: Codable, Hashable, Sendable {
+                        /// Error overview.
+                        ///
+                        /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/429/content/json/message`.
+                        internal var message: Swift.String
+                        /// The kind of error, by status. Switch on this, not on `message`.
+                        ///
+                        /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/429/content/json/code`.
+                        internal enum CodePayload: String, Codable, Hashable, Sendable, CaseIterable {
+                            case tooManyRequests = "too_many_requests"
+                        }
+                        /// The kind of error, by status. Switch on this, not on `message`.
+                        ///
+                        /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/429/content/json/code`.
+                        internal var code: Operations.V1_auth_google_token.Output.TooManyRequests.Body.JsonPayload.CodePayload
+                        /// Creates a new `JsonPayload`.
+                        ///
+                        /// - Parameters:
+                        ///   - message: Error overview.
+                        ///   - code: The kind of error, by status. Switch on this, not on `message`.
+                        internal init(
+                            message: Swift.String,
+                            code: Operations.V1_auth_google_token.Output.TooManyRequests.Body.JsonPayload.CodePayload
+                        ) {
+                            self.message = message
+                            self.code = code
+                        }
+                        internal enum CodingKeys: String, CodingKey {
+                            case message
+                            case code
+                        }
+                    }
+                    /// - Remark: Generated from `#/paths/v1/auth/google/token/POST/responses/429/content/application\/json`.
+                    case json(Operations.V1_auth_google_token.Output.TooManyRequests.Body.JsonPayload)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    internal var json: Operations.V1_auth_google_token.Output.TooManyRequests.Body.JsonPayload {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                internal var body: Operations.V1_auth_google_token.Output.TooManyRequests.Body
+                /// Creates a new `TooManyRequests`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                internal init(body: Operations.V1_auth_google_token.Output.TooManyRequests.Body) {
+                    self.body = body
+                }
+            }
+            /// Too many requests
+            ///
+            /// - Remark: Generated from `#/paths//v1/auth/google/token/post(v1.auth.google.token)/responses/429`.
+            ///
+            /// HTTP response code: `429 tooManyRequests`.
+            case tooManyRequests(Operations.V1_auth_google_token.Output.TooManyRequests)
+            /// The associated value of the enum case if `self` is `.tooManyRequests`.
+            ///
+            /// - Throws: An error if `self` is not `.tooManyRequests`.
+            /// - SeeAlso: `.tooManyRequests`.
+            internal var tooManyRequests: Operations.V1_auth_google_token.Output.TooManyRequests {
+                get throws {
+                    switch self {
+                    case let .tooManyRequests(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "tooManyRequests",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Validation error
+            ///
+            /// - Remark: Generated from `#/paths//v1/auth/google/token/post(v1.auth.google.token)/responses/422`.
+            ///
+            /// HTTP response code: `422 unprocessableContent`.
+            case unprocessableContent(Components.Responses.ValidationException)
+            /// The associated value of the enum case if `self` is `.unprocessableContent`.
+            ///
+            /// - Throws: An error if `self` is not `.unprocessableContent`.
+            /// - SeeAlso: `.unprocessableContent`.
+            internal var unprocessableContent: Components.Responses.ValidationException {
+                get throws {
+                    switch self {
+                    case let .unprocessableContent(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "unprocessableContent",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Undocumented response.
+            ///
+            /// A response with a code that is not documented in the OpenAPI document.
+            case undocumented(statusCode: Swift.Int, OpenAPIRuntime.UndocumentedPayload)
+        }
+        internal enum AcceptableContentType: AcceptableProtocol {
+            case json
+            case other(Swift.String)
+            internal init?(rawValue: Swift.String) {
+                switch rawValue.lowercased() {
+                case "application/json":
+                    self = .json
+                default:
+                    self = .other(rawValue)
+                }
+            }
+            internal var rawValue: Swift.String {
+                switch self {
+                case let .other(string):
+                    return string
+                case .json:
+                    return "application/json"
+                }
+            }
+            internal static var allCases: [Self] {
+                [
+                    .json
+                ]
+            }
+        }
+    }
+    /// Revoke the active Sanctum PersonalAccessToken (for mobile / Bearer auth)
+    /// or log out the stateful web session
+    ///
+    /// - Remark: HTTP `POST /v1/auth/logout`.
+    /// - Remark: Generated from `#/paths//v1/auth/logout/post(v1.auth.logout)`.
+    internal enum V1_auth_logout {
+        internal static let id: Swift.String = "v1.auth.logout"
+        internal struct Input: Sendable, Hashable {
+            /// - Remark: Generated from `#/paths/v1/auth/logout/POST/header`.
+            internal struct Headers: Sendable, Hashable {
+                internal var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.V1_auth_logout.AcceptableContentType>]
+                /// Creates a new `Headers`.
+                ///
+                /// - Parameters:
+                ///   - accept:
+                internal init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.V1_auth_logout.AcceptableContentType>] = .defaultValues()) {
+                    self.accept = accept
+                }
+            }
+            internal var headers: Operations.V1_auth_logout.Input.Headers
+            /// Creates a new `Input`.
+            ///
+            /// - Parameters:
+            ///   - headers:
+            internal init(headers: Operations.V1_auth_logout.Input.Headers = .init()) {
+                self.headers = headers
+            }
+        }
+        internal enum Output: Sendable, Hashable {
+            internal struct Ok: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/auth/logout/POST/responses/200/content`.
+                internal enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/auth/logout/POST/responses/200/content/json`.
+                    internal struct JsonPayload: Codable, Hashable, Sendable {
+                        /// Creates a new `JsonPayload`.
+                        internal init() {}
+                    }
+                    /// - Remark: Generated from `#/paths/v1/auth/logout/POST/responses/200/content/application\/json`.
+                    case json(Operations.V1_auth_logout.Output.Ok.Body.JsonPayload)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    internal var json: Operations.V1_auth_logout.Output.Ok.Body.JsonPayload {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                internal var body: Operations.V1_auth_logout.Output.Ok.Body
+                /// Creates a new `Ok`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                internal init(body: Operations.V1_auth_logout.Output.Ok.Body) {
+                    self.body = body
+                }
+            }
+            ///
+            ///
+            /// - Remark: Generated from `#/paths//v1/auth/logout/post(v1.auth.logout)/responses/200`.
+            ///
+            /// HTTP response code: `200 ok`.
+            case ok(Operations.V1_auth_logout.Output.Ok)
+            /// The associated value of the enum case if `self` is `.ok`.
+            ///
+            /// - Throws: An error if `self` is not `.ok`.
+            /// - SeeAlso: `.ok`.
+            internal var ok: Operations.V1_auth_logout.Output.Ok {
+                get throws {
+                    switch self {
+                    case let .ok(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "ok",
+                            response: self
+                        )
+                    }
+                }
+            }
+            internal struct TooManyRequests: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/auth/logout/POST/responses/429/content`.
+                internal enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/auth/logout/POST/responses/429/content/json`.
+                    internal struct JsonPayload: Codable, Hashable, Sendable {
+                        /// Error overview.
+                        ///
+                        /// - Remark: Generated from `#/paths/v1/auth/logout/POST/responses/429/content/json/message`.
+                        internal var message: Swift.String
+                        /// The kind of error, by status. Switch on this, not on `message`.
+                        ///
+                        /// - Remark: Generated from `#/paths/v1/auth/logout/POST/responses/429/content/json/code`.
+                        internal enum CodePayload: String, Codable, Hashable, Sendable, CaseIterable {
+                            case tooManyRequests = "too_many_requests"
+                        }
+                        /// The kind of error, by status. Switch on this, not on `message`.
+                        ///
+                        /// - Remark: Generated from `#/paths/v1/auth/logout/POST/responses/429/content/json/code`.
+                        internal var code: Operations.V1_auth_logout.Output.TooManyRequests.Body.JsonPayload.CodePayload
+                        /// Creates a new `JsonPayload`.
+                        ///
+                        /// - Parameters:
+                        ///   - message: Error overview.
+                        ///   - code: The kind of error, by status. Switch on this, not on `message`.
+                        internal init(
+                            message: Swift.String,
+                            code: Operations.V1_auth_logout.Output.TooManyRequests.Body.JsonPayload.CodePayload
+                        ) {
+                            self.message = message
+                            self.code = code
+                        }
+                        internal enum CodingKeys: String, CodingKey {
+                            case message
+                            case code
+                        }
+                    }
+                    /// - Remark: Generated from `#/paths/v1/auth/logout/POST/responses/429/content/application\/json`.
+                    case json(Operations.V1_auth_logout.Output.TooManyRequests.Body.JsonPayload)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    internal var json: Operations.V1_auth_logout.Output.TooManyRequests.Body.JsonPayload {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                internal var body: Operations.V1_auth_logout.Output.TooManyRequests.Body
+                /// Creates a new `TooManyRequests`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                internal init(body: Operations.V1_auth_logout.Output.TooManyRequests.Body) {
+                    self.body = body
+                }
+            }
+            /// Too many requests
+            ///
+            /// - Remark: Generated from `#/paths//v1/auth/logout/post(v1.auth.logout)/responses/429`.
+            ///
+            /// HTTP response code: `429 tooManyRequests`.
+            case tooManyRequests(Operations.V1_auth_logout.Output.TooManyRequests)
+            /// The associated value of the enum case if `self` is `.tooManyRequests`.
+            ///
+            /// - Throws: An error if `self` is not `.tooManyRequests`.
+            /// - SeeAlso: `.tooManyRequests`.
+            internal var tooManyRequests: Operations.V1_auth_logout.Output.TooManyRequests {
+                get throws {
+                    switch self {
+                    case let .tooManyRequests(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "tooManyRequests",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Unauthenticated
+            ///
+            /// - Remark: Generated from `#/paths//v1/auth/logout/post(v1.auth.logout)/responses/401`.
+            ///
+            /// HTTP response code: `401 unauthorized`.
+            case unauthorized(Components.Responses.AuthenticationException)
+            /// The associated value of the enum case if `self` is `.unauthorized`.
+            ///
+            /// - Throws: An error if `self` is not `.unauthorized`.
+            /// - SeeAlso: `.unauthorized`.
+            internal var unauthorized: Components.Responses.AuthenticationException {
+                get throws {
+                    switch self {
+                    case let .unauthorized(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "unauthorized",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Undocumented response.
+            ///
+            /// A response with a code that is not documented in the OpenAPI document.
+            case undocumented(statusCode: Swift.Int, OpenAPIRuntime.UndocumentedPayload)
+        }
+        internal enum AcceptableContentType: AcceptableProtocol {
+            case json
+            case other(Swift.String)
+            internal init?(rawValue: Swift.String) {
+                switch rawValue.lowercased() {
+                case "application/json":
+                    self = .json
+                default:
+                    self = .other(rawValue)
+                }
+            }
+            internal var rawValue: Swift.String {
+                switch self {
+                case let .other(string):
+                    return string
+                case .json:
+                    return "application/json"
+                }
+            }
+            internal static var allCases: [Self] {
+                [
+                    .json
+                ]
+            }
+        }
+    }
+    /// Revoke every mobile token the user holds, on all their devices.
+    /// `meta.revoked_count` says how many there were
+    ///
+    /// - Remark: HTTP `POST /v1/auth/logout-devices`.
+    /// - Remark: Generated from `#/paths//v1/auth/logout-devices/post(v1.auth.logout-devices)`.
+    internal enum V1_auth_logoutDevices {
+        internal static let id: Swift.String = "v1.auth.logout-devices"
+        internal struct Input: Sendable, Hashable {
+            /// - Remark: Generated from `#/paths/v1/auth/logout-devices/POST/header`.
+            internal struct Headers: Sendable, Hashable {
+                internal var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.V1_auth_logoutDevices.AcceptableContentType>]
+                /// Creates a new `Headers`.
+                ///
+                /// - Parameters:
+                ///   - accept:
+                internal init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.V1_auth_logoutDevices.AcceptableContentType>] = .defaultValues()) {
+                    self.accept = accept
+                }
+            }
+            internal var headers: Operations.V1_auth_logoutDevices.Input.Headers
+            /// Creates a new `Input`.
+            ///
+            /// - Parameters:
+            ///   - headers:
+            internal init(headers: Operations.V1_auth_logoutDevices.Input.Headers = .init()) {
+                self.headers = headers
+            }
+        }
+        internal enum Output: Sendable, Hashable {
+            internal struct Ok: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/auth/logout-devices/POST/responses/200/content`.
+                internal enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/auth/logout-devices/POST/responses/200/content/json`.
+                    internal struct JsonPayload: Codable, Hashable, Sendable {
+                        /// - Remark: Generated from `#/paths/v1/auth/logout-devices/POST/responses/200/content/json/meta`.
+                        internal struct MetaPayload: Codable, Hashable, Sendable {
+                            /// - Remark: Generated from `#/paths/v1/auth/logout-devices/POST/responses/200/content/json/meta/revoked_count`.
+                            internal var revokedCount: Swift.Int
+                            /// Creates a new `MetaPayload`.
+                            ///
+                            /// - Parameters:
+                            ///   - revokedCount:
+                            internal init(revokedCount: Swift.Int) {
+                                self.revokedCount = revokedCount
+                            }
+                            internal enum CodingKeys: String, CodingKey {
+                                case revokedCount = "revoked_count"
+                            }
+                        }
+                        /// - Remark: Generated from `#/paths/v1/auth/logout-devices/POST/responses/200/content/json/meta`.
+                        internal var meta: Operations.V1_auth_logoutDevices.Output.Ok.Body.JsonPayload.MetaPayload?
+                        /// Creates a new `JsonPayload`.
+                        ///
+                        /// - Parameters:
+                        ///   - meta:
+                        internal init(meta: Operations.V1_auth_logoutDevices.Output.Ok.Body.JsonPayload.MetaPayload? = nil) {
+                            self.meta = meta
+                        }
+                        internal enum CodingKeys: String, CodingKey {
+                            case meta
+                        }
+                    }
+                    /// - Remark: Generated from `#/paths/v1/auth/logout-devices/POST/responses/200/content/application\/json`.
+                    case json(Operations.V1_auth_logoutDevices.Output.Ok.Body.JsonPayload)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    internal var json: Operations.V1_auth_logoutDevices.Output.Ok.Body.JsonPayload {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                internal var body: Operations.V1_auth_logoutDevices.Output.Ok.Body
+                /// Creates a new `Ok`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                internal init(body: Operations.V1_auth_logoutDevices.Output.Ok.Body) {
+                    self.body = body
+                }
+            }
+            ///
+            ///
+            /// - Remark: Generated from `#/paths//v1/auth/logout-devices/post(v1.auth.logout-devices)/responses/200`.
+            ///
+            /// HTTP response code: `200 ok`.
+            case ok(Operations.V1_auth_logoutDevices.Output.Ok)
+            /// The associated value of the enum case if `self` is `.ok`.
+            ///
+            /// - Throws: An error if `self` is not `.ok`.
+            /// - SeeAlso: `.ok`.
+            internal var ok: Operations.V1_auth_logoutDevices.Output.Ok {
+                get throws {
+                    switch self {
+                    case let .ok(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "ok",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Unauthenticated
+            ///
+            /// - Remark: Generated from `#/paths//v1/auth/logout-devices/post(v1.auth.logout-devices)/responses/401`.
+            ///
+            /// HTTP response code: `401 unauthorized`.
+            case unauthorized(Components.Responses.AuthenticationException)
+            /// The associated value of the enum case if `self` is `.unauthorized`.
+            ///
+            /// - Throws: An error if `self` is not `.unauthorized`.
+            /// - SeeAlso: `.unauthorized`.
+            internal var unauthorized: Components.Responses.AuthenticationException {
+                get throws {
+                    switch self {
+                    case let .unauthorized(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "unauthorized",
+                            response: self
+                        )
+                    }
+                }
+            }
+            internal struct TooManyRequests: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/auth/logout-devices/POST/responses/429/content`.
+                internal enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/auth/logout-devices/POST/responses/429/content/json`.
+                    internal struct JsonPayload: Codable, Hashable, Sendable {
+                        /// Error overview.
+                        ///
+                        /// - Remark: Generated from `#/paths/v1/auth/logout-devices/POST/responses/429/content/json/message`.
+                        internal var message: Swift.String
+                        /// The kind of error, by status. Switch on this, not on `message`.
+                        ///
+                        /// - Remark: Generated from `#/paths/v1/auth/logout-devices/POST/responses/429/content/json/code`.
+                        internal enum CodePayload: String, Codable, Hashable, Sendable, CaseIterable {
+                            case tooManyRequests = "too_many_requests"
+                        }
+                        /// The kind of error, by status. Switch on this, not on `message`.
+                        ///
+                        /// - Remark: Generated from `#/paths/v1/auth/logout-devices/POST/responses/429/content/json/code`.
+                        internal var code: Operations.V1_auth_logoutDevices.Output.TooManyRequests.Body.JsonPayload.CodePayload
+                        /// Creates a new `JsonPayload`.
+                        ///
+                        /// - Parameters:
+                        ///   - message: Error overview.
+                        ///   - code: The kind of error, by status. Switch on this, not on `message`.
+                        internal init(
+                            message: Swift.String,
+                            code: Operations.V1_auth_logoutDevices.Output.TooManyRequests.Body.JsonPayload.CodePayload
+                        ) {
+                            self.message = message
+                            self.code = code
+                        }
+                        internal enum CodingKeys: String, CodingKey {
+                            case message
+                            case code
+                        }
+                    }
+                    /// - Remark: Generated from `#/paths/v1/auth/logout-devices/POST/responses/429/content/application\/json`.
+                    case json(Operations.V1_auth_logoutDevices.Output.TooManyRequests.Body.JsonPayload)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    internal var json: Operations.V1_auth_logoutDevices.Output.TooManyRequests.Body.JsonPayload {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                internal var body: Operations.V1_auth_logoutDevices.Output.TooManyRequests.Body
+                /// Creates a new `TooManyRequests`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                internal init(body: Operations.V1_auth_logoutDevices.Output.TooManyRequests.Body) {
+                    self.body = body
+                }
+            }
+            /// Too many requests
+            ///
+            /// - Remark: Generated from `#/paths//v1/auth/logout-devices/post(v1.auth.logout-devices)/responses/429`.
+            ///
+            /// HTTP response code: `429 tooManyRequests`.
+            case tooManyRequests(Operations.V1_auth_logoutDevices.Output.TooManyRequests)
+            /// The associated value of the enum case if `self` is `.tooManyRequests`.
+            ///
+            /// - Throws: An error if `self` is not `.tooManyRequests`.
+            /// - SeeAlso: `.tooManyRequests`.
+            internal var tooManyRequests: Operations.V1_auth_logoutDevices.Output.TooManyRequests {
+                get throws {
+                    switch self {
+                    case let .tooManyRequests(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "tooManyRequests",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Undocumented response.
+            ///
+            /// A response with a code that is not documented in the OpenAPI document.
+            case undocumented(statusCode: Swift.Int, OpenAPIRuntime.UndocumentedPayload)
+        }
+        internal enum AcceptableContentType: AcceptableProtocol {
+            case json
+            case other(Swift.String)
+            internal init?(rawValue: Swift.String) {
+                switch rawValue.lowercased() {
+                case "application/json":
+                    self = .json
+                default:
+                    self = .other(rawValue)
+                }
+            }
+            internal var rawValue: Swift.String {
+                switch self {
+                case let .other(string):
+                    return string
+                case .json:
+                    return "application/json"
+                }
+            }
+            internal static var allCases: [Self] {
+                [
+                    .json
+                ]
+            }
+        }
+    }
+    /// Exchange the caller's live mobile token for a fresh one with a new
+    /// expiry. The old token stops working as soon as this returns; the client
+    /// stores the new one. Only mobile tokens can be refreshed: a browser
+    /// session has nothing to rotate, and agent tokens never reach this route
+    ///
+    /// - Remark: HTTP `POST /v1/auth/token/refresh`.
+    /// - Remark: Generated from `#/paths//v1/auth/token/refresh/post(v1.auth.token.refresh)`.
+    internal enum V1_auth_token_refresh {
+        internal static let id: Swift.String = "v1.auth.token.refresh"
+        internal struct Input: Sendable, Hashable {
+            /// - Remark: Generated from `#/paths/v1/auth/token/refresh/POST/header`.
+            internal struct Headers: Sendable, Hashable {
+                internal var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.V1_auth_token_refresh.AcceptableContentType>]
+                /// Creates a new `Headers`.
+                ///
+                /// - Parameters:
+                ///   - accept:
+                internal init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.V1_auth_token_refresh.AcceptableContentType>] = .defaultValues()) {
+                    self.accept = accept
+                }
+            }
+            internal var headers: Operations.V1_auth_token_refresh.Input.Headers
+            /// Creates a new `Input`.
+            ///
+            /// - Parameters:
+            ///   - headers:
+            internal init(headers: Operations.V1_auth_token_refresh.Input.Headers = .init()) {
+                self.headers = headers
+            }
+        }
+        internal enum Output: Sendable, Hashable {
+            internal struct Ok: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/auth/token/refresh/POST/responses/200/content`.
+                internal enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/auth/token/refresh/POST/responses/200/content/json`.
+                    internal struct JsonPayload: Codable, Hashable, Sendable {
+                        /// - Remark: Generated from `#/paths/v1/auth/token/refresh/POST/responses/200/content/json/data`.
+                        internal struct DataPayload: Codable, Hashable, Sendable {
+                            /// - Remark: Generated from `#/paths/v1/auth/token/refresh/POST/responses/200/content/json/data/token`.
+                            internal var token: Swift.String
+                            /// - Remark: Generated from `#/paths/v1/auth/token/refresh/POST/responses/200/content/json/data/token_type`.
+                            internal enum TokenTypePayload: String, Codable, Hashable, Sendable, CaseIterable {
+                                case bearer = "Bearer"
+                            }
+                            /// - Remark: Generated from `#/paths/v1/auth/token/refresh/POST/responses/200/content/json/data/token_type`.
+                            internal var tokenType: Operations.V1_auth_token_refresh.Output.Ok.Body.JsonPayload.DataPayload.TokenTypePayload
+                            /// - Remark: Generated from `#/paths/v1/auth/token/refresh/POST/responses/200/content/json/data/expires_at`.
+                            internal var expiresAt: Swift.String?
+                            /// - Remark: Generated from `#/paths/v1/auth/token/refresh/POST/responses/200/content/json/data/user`.
+                            internal struct UserPayload: Codable, Hashable, Sendable {
+                                /// - Remark: Generated from `#/paths/v1/auth/token/refresh/POST/responses/200/content/json/data/user/id`.
+                                internal var id: Swift.Int
+                                /// - Remark: Generated from `#/paths/v1/auth/token/refresh/POST/responses/200/content/json/data/user/name`.
+                                internal var name: Swift.String
+                                /// - Remark: Generated from `#/paths/v1/auth/token/refresh/POST/responses/200/content/json/data/user/email`.
+                                internal var email: Swift.String
+                                /// - Remark: Generated from `#/paths/v1/auth/token/refresh/POST/responses/200/content/json/data/user/role`.
+                                internal enum RolePayload: String, Codable, Hashable, Sendable, CaseIterable {
+                                    case superadmin = "superadmin"
+                                    case user = "user"
+                                }
+                                /// - Remark: Generated from `#/paths/v1/auth/token/refresh/POST/responses/200/content/json/data/user/role`.
+                                internal var role: Operations.V1_auth_token_refresh.Output.Ok.Body.JsonPayload.DataPayload.UserPayload.RolePayload
+                                /// - Remark: Generated from `#/paths/v1/auth/token/refresh/POST/responses/200/content/json/data/user/is_banned`.
+                                internal var isBanned: Swift.Bool
+                                /// - Remark: Generated from `#/paths/v1/auth/token/refresh/POST/responses/200/content/json/data/user/avatar_url`.
+                                internal var avatarUrl: Swift.String?
+                                /// - Remark: Generated from `#/paths/v1/auth/token/refresh/POST/responses/200/content/json/data/user/permissions`.
+                                internal var permissions: [Swift.String]
+                                /// - Remark: Generated from `#/paths/v1/auth/token/refresh/POST/responses/200/content/json/data/user/effective_permissions`.
+                                internal var effectivePermissions: [Swift.String]
+                                /// - Remark: Generated from `#/paths/v1/auth/token/refresh/POST/responses/200/content/json/data/user/permission_scopes`.
+                                internal struct PermissionScopesPayload: Codable, Hashable, Sendable {
+                                    /// A container of undocumented properties.
+                                    internal var additionalProperties: [String: [Swift.String]]
+                                    /// Creates a new `PermissionScopesPayload`.
+                                    ///
+                                    /// - Parameters:
+                                    ///   - additionalProperties: A container of undocumented properties.
+                                    internal init(additionalProperties: [String: [Swift.String]] = .init()) {
+                                        self.additionalProperties = additionalProperties
+                                    }
+                                    internal init(from decoder: any Swift.Decoder) throws {
+                                        additionalProperties = try decoder.decodeAdditionalProperties(knownKeys: [])
+                                    }
+                                    internal func encode(to encoder: any Swift.Encoder) throws {
+                                        try encoder.encodeAdditionalProperties(additionalProperties)
+                                    }
+                                }
+                                /// - Remark: Generated from `#/paths/v1/auth/token/refresh/POST/responses/200/content/json/data/user/permission_scopes`.
+                                internal var permissionScopes: Operations.V1_auth_token_refresh.Output.Ok.Body.JsonPayload.DataPayload.UserPayload.PermissionScopesPayload
+                                /// - Remark: Generated from `#/paths/v1/auth/token/refresh/POST/responses/200/content/json/data/user/transit_scope`.
+                                internal var transitScope: [Swift.String]?
+                                /// - Remark: Generated from `#/paths/v1/auth/token/refresh/POST/responses/200/content/json/data/user/settings`.
+                                internal struct SettingsPayload: Codable, Hashable, Sendable {
+                                    /// - Remark: Generated from `#/paths/v1/auth/token/refresh/POST/responses/200/content/json/data/user/settings/theme`.
+                                    internal var theme: Swift.String?
+                                    /// - Remark: Generated from `#/paths/v1/auth/token/refresh/POST/responses/200/content/json/data/user/settings/fontFamily`.
+                                    internal enum FontFamilyPayload: String, Codable, Hashable, Sendable, CaseIterable {
+                                        case ibmPlex = "ibm-plex"
+                                        case system = "system"
+                                        case _empty_ = ""
+                                    }
+                                    /// - Remark: Generated from `#/paths/v1/auth/token/refresh/POST/responses/200/content/json/data/user/settings/fontFamily`.
+                                    internal var fontFamily: Operations.V1_auth_token_refresh.Output.Ok.Body.JsonPayload.DataPayload.UserPayload.SettingsPayload.FontFamilyPayload?
+                                    /// - Remark: Generated from `#/paths/v1/auth/token/refresh/POST/responses/200/content/json/data/user/settings/governorate`.
+                                    internal var governorate: Swift.String?
+                                    /// - Remark: Generated from `#/paths/v1/auth/token/refresh/POST/responses/200/content/json/data/user/settings/eventsGovernorate`.
+                                    internal var eventsGovernorate: Swift.String?
+                                    /// - Remark: Generated from `#/paths/v1/auth/token/refresh/POST/responses/200/content/json/data/user/settings/showWeather`.
+                                    internal var showWeather: Swift.Bool?
+                                    /// - Remark: Generated from `#/paths/v1/auth/token/refresh/POST/responses/200/content/json/data/user/settings/showPrayerTimes`.
+                                    internal var showPrayerTimes: Swift.Bool?
+                                    /// - Remark: Generated from `#/paths/v1/auth/token/refresh/POST/responses/200/content/json/data/user/settings/showEvents`.
+                                    internal var showEvents: Swift.Bool?
+                                    /// - Remark: Generated from `#/paths/v1/auth/token/refresh/POST/responses/200/content/json/data/user/settings/useCustomCoords`.
+                                    internal var useCustomCoords: Swift.Bool?
+                                    /// - Remark: Generated from `#/paths/v1/auth/token/refresh/POST/responses/200/content/json/data/user/settings/customLat`.
+                                    internal var customLat: Swift.Double?
+                                    /// - Remark: Generated from `#/paths/v1/auth/token/refresh/POST/responses/200/content/json/data/user/settings/customLon`.
+                                    internal var customLon: Swift.Double?
+                                    /// - Remark: Generated from `#/paths/v1/auth/token/refresh/POST/responses/200/content/json/data/user/settings/muslimCity`.
+                                    internal var muslimCity: Swift.String?
+                                    /// - Remark: Generated from `#/paths/v1/auth/token/refresh/POST/responses/200/content/json/data/user/settings/muslimMethod`.
+                                    internal var muslimMethod: Swift.Int?
+                                    /// - Remark: Generated from `#/paths/v1/auth/token/refresh/POST/responses/200/content/json/data/user/settings/muslimUseCustomCoords`.
+                                    internal var muslimUseCustomCoords: Swift.Bool?
+                                    /// - Remark: Generated from `#/paths/v1/auth/token/refresh/POST/responses/200/content/json/data/user/settings/muslimLat`.
+                                    internal var muslimLat: Swift.Double?
+                                    /// - Remark: Generated from `#/paths/v1/auth/token/refresh/POST/responses/200/content/json/data/user/settings/muslimLon`.
+                                    internal var muslimLon: Swift.Double?
+                                    /// - Remark: Generated from `#/paths/v1/auth/token/refresh/POST/responses/200/content/json/data/user/settings/prayerLog`.
+                                    internal struct PrayerLogPayload: Codable, Hashable, Sendable {
+                                        /// - Remark: Generated from `#/paths/v1/auth/token/refresh/POST/responses/200/content/json/data/user/settings/prayerLog/additionalProperties`.
+                                        internal struct AdditionalPropertiesPayload: Codable, Hashable, Sendable {
+                                            /// A container of undocumented properties.
+                                            internal var additionalProperties: [String: Swift.Bool]
+                                            /// Creates a new `AdditionalPropertiesPayload`.
+                                            ///
+                                            /// - Parameters:
+                                            ///   - additionalProperties: A container of undocumented properties.
+                                            internal init(additionalProperties: [String: Swift.Bool] = .init()) {
+                                                self.additionalProperties = additionalProperties
+                                            }
+                                            internal init(from decoder: any Swift.Decoder) throws {
+                                                additionalProperties = try decoder.decodeAdditionalProperties(knownKeys: [])
+                                            }
+                                            internal func encode(to encoder: any Swift.Encoder) throws {
+                                                try encoder.encodeAdditionalProperties(additionalProperties)
+                                            }
+                                        }
+                                        /// A container of undocumented properties.
+                                        internal var additionalProperties: [String: Operations.V1_auth_token_refresh.Output.Ok.Body.JsonPayload.DataPayload.UserPayload.SettingsPayload.PrayerLogPayload.AdditionalPropertiesPayload?]
+                                        /// Creates a new `PrayerLogPayload`.
+                                        ///
+                                        /// - Parameters:
+                                        ///   - additionalProperties: A container of undocumented properties.
+                                        internal init(additionalProperties: [String: Operations.V1_auth_token_refresh.Output.Ok.Body.JsonPayload.DataPayload.UserPayload.SettingsPayload.PrayerLogPayload.AdditionalPropertiesPayload?] = .init()) {
+                                            self.additionalProperties = additionalProperties
+                                        }
+                                        internal init(from decoder: any Swift.Decoder) throws {
+                                            additionalProperties = try decoder.decodeAdditionalProperties(knownKeys: [])
+                                        }
+                                        internal func encode(to encoder: any Swift.Encoder) throws {
+                                            try encoder.encodeAdditionalProperties(additionalProperties)
+                                        }
+                                    }
+                                    /// - Remark: Generated from `#/paths/v1/auth/token/refresh/POST/responses/200/content/json/data/user/settings/prayerLog`.
+                                    internal var prayerLog: Operations.V1_auth_token_refresh.Output.Ok.Body.JsonPayload.DataPayload.UserPayload.SettingsPayload.PrayerLogPayload?
+                                    /// - Remark: Generated from `#/paths/v1/auth/token/refresh/POST/responses/200/content/json/data/user/settings/quranLastPage`.
+                                    internal var quranLastPage: Swift.Int?
+                                    /// - Remark: Generated from `#/paths/v1/auth/token/refresh/POST/responses/200/content/json/data/user/settings/quranLastJuz`.
+                                    internal var quranLastJuz: Swift.Int?
+                                    /// - Remark: Generated from `#/paths/v1/auth/token/refresh/POST/responses/200/content/json/data/user/settings/quranPageAt`.
+                                    internal var quranPageAt: Swift.Int?
+                                    /// - Remark: Generated from `#/paths/v1/auth/token/refresh/POST/responses/200/content/json/data/user/settings/quranReciterId`.
+                                    internal var quranReciterId: Swift.String?
+                                    /// - Remark: Generated from `#/paths/v1/auth/token/refresh/POST/responses/200/content/json/data/user/settings/quranRadioBytes`.
+                                    internal var quranRadioBytes: Swift.Int?
+                                    /// - Remark: Generated from `#/paths/v1/auth/token/refresh/POST/responses/200/content/json/data/user/settings/quranRadioSeconds`.
+                                    internal var quranRadioSeconds: Swift.Int?
+                                    /// - Remark: Generated from `#/paths/v1/auth/token/refresh/POST/responses/200/content/json/data/user/settings/CustomLinksPayload`.
+                                    internal struct CustomLinksPayloadPayload: Codable, Hashable, Sendable {
+                                        /// - Remark: Generated from `#/paths/v1/auth/token/refresh/POST/responses/200/content/json/data/user/settings/CustomLinksPayload/id`.
+                                        internal var id: Swift.String
+                                        /// - Remark: Generated from `#/paths/v1/auth/token/refresh/POST/responses/200/content/json/data/user/settings/CustomLinksPayload/label`.
+                                        internal var label: Swift.String?
+                                        /// - Remark: Generated from `#/paths/v1/auth/token/refresh/POST/responses/200/content/json/data/user/settings/CustomLinksPayload/name`.
+                                        internal var name: Swift.String?
+                                        /// - Remark: Generated from `#/paths/v1/auth/token/refresh/POST/responses/200/content/json/data/user/settings/CustomLinksPayload/title`.
+                                        internal var title: Swift.String?
+                                        /// - Remark: Generated from `#/paths/v1/auth/token/refresh/POST/responses/200/content/json/data/user/settings/CustomLinksPayload/url`.
+                                        internal var url: Swift.String
+                                        /// Creates a new `CustomLinksPayloadPayload`.
+                                        ///
+                                        /// - Parameters:
+                                        ///   - id:
+                                        ///   - label:
+                                        ///   - name:
+                                        ///   - title:
+                                        ///   - url:
+                                        internal init(
+                                            id: Swift.String,
+                                            label: Swift.String? = nil,
+                                            name: Swift.String? = nil,
+                                            title: Swift.String? = nil,
+                                            url: Swift.String
+                                        ) {
+                                            self.id = id
+                                            self.label = label
+                                            self.name = name
+                                            self.title = title
+                                            self.url = url
+                                        }
+                                        internal enum CodingKeys: String, CodingKey {
+                                            case id
+                                            case label
+                                            case name
+                                            case title
+                                            case url
+                                        }
+                                    }
+                                    /// - Remark: Generated from `#/paths/v1/auth/token/refresh/POST/responses/200/content/json/data/user/settings/customLinks`.
+                                    internal typealias CustomLinksPayload = [Operations.V1_auth_token_refresh.Output.Ok.Body.JsonPayload.DataPayload.UserPayload.SettingsPayload.CustomLinksPayloadPayload]
+                                    /// - Remark: Generated from `#/paths/v1/auth/token/refresh/POST/responses/200/content/json/data/user/settings/customLinks`.
+                                    internal var customLinks: Operations.V1_auth_token_refresh.Output.Ok.Body.JsonPayload.DataPayload.UserPayload.SettingsPayload.CustomLinksPayload?
+                                    /// Creates a new `SettingsPayload`.
+                                    ///
+                                    /// - Parameters:
+                                    ///   - theme:
+                                    ///   - fontFamily:
+                                    ///   - governorate:
+                                    ///   - eventsGovernorate:
+                                    ///   - showWeather:
+                                    ///   - showPrayerTimes:
+                                    ///   - showEvents:
+                                    ///   - useCustomCoords:
+                                    ///   - customLat:
+                                    ///   - customLon:
+                                    ///   - muslimCity:
+                                    ///   - muslimMethod:
+                                    ///   - muslimUseCustomCoords:
+                                    ///   - muslimLat:
+                                    ///   - muslimLon:
+                                    ///   - prayerLog:
+                                    ///   - quranLastPage:
+                                    ///   - quranLastJuz:
+                                    ///   - quranPageAt:
+                                    ///   - quranReciterId:
+                                    ///   - quranRadioBytes:
+                                    ///   - quranRadioSeconds:
+                                    ///   - customLinks:
+                                    internal init(
+                                        theme: Swift.String? = nil,
+                                        fontFamily: Operations.V1_auth_token_refresh.Output.Ok.Body.JsonPayload.DataPayload.UserPayload.SettingsPayload.FontFamilyPayload? = nil,
+                                        governorate: Swift.String? = nil,
+                                        eventsGovernorate: Swift.String? = nil,
+                                        showWeather: Swift.Bool? = nil,
+                                        showPrayerTimes: Swift.Bool? = nil,
+                                        showEvents: Swift.Bool? = nil,
+                                        useCustomCoords: Swift.Bool? = nil,
+                                        customLat: Swift.Double? = nil,
+                                        customLon: Swift.Double? = nil,
+                                        muslimCity: Swift.String? = nil,
+                                        muslimMethod: Swift.Int? = nil,
+                                        muslimUseCustomCoords: Swift.Bool? = nil,
+                                        muslimLat: Swift.Double? = nil,
+                                        muslimLon: Swift.Double? = nil,
+                                        prayerLog: Operations.V1_auth_token_refresh.Output.Ok.Body.JsonPayload.DataPayload.UserPayload.SettingsPayload.PrayerLogPayload? = nil,
+                                        quranLastPage: Swift.Int? = nil,
+                                        quranLastJuz: Swift.Int? = nil,
+                                        quranPageAt: Swift.Int? = nil,
+                                        quranReciterId: Swift.String? = nil,
+                                        quranRadioBytes: Swift.Int? = nil,
+                                        quranRadioSeconds: Swift.Int? = nil,
+                                        customLinks: Operations.V1_auth_token_refresh.Output.Ok.Body.JsonPayload.DataPayload.UserPayload.SettingsPayload.CustomLinksPayload? = nil
+                                    ) {
+                                        self.theme = theme
+                                        self.fontFamily = fontFamily
+                                        self.governorate = governorate
+                                        self.eventsGovernorate = eventsGovernorate
+                                        self.showWeather = showWeather
+                                        self.showPrayerTimes = showPrayerTimes
+                                        self.showEvents = showEvents
+                                        self.useCustomCoords = useCustomCoords
+                                        self.customLat = customLat
+                                        self.customLon = customLon
+                                        self.muslimCity = muslimCity
+                                        self.muslimMethod = muslimMethod
+                                        self.muslimUseCustomCoords = muslimUseCustomCoords
+                                        self.muslimLat = muslimLat
+                                        self.muslimLon = muslimLon
+                                        self.prayerLog = prayerLog
+                                        self.quranLastPage = quranLastPage
+                                        self.quranLastJuz = quranLastJuz
+                                        self.quranPageAt = quranPageAt
+                                        self.quranReciterId = quranReciterId
+                                        self.quranRadioBytes = quranRadioBytes
+                                        self.quranRadioSeconds = quranRadioSeconds
+                                        self.customLinks = customLinks
+                                    }
+                                    internal enum CodingKeys: String, CodingKey {
+                                        case theme
+                                        case fontFamily
+                                        case governorate
+                                        case eventsGovernorate
+                                        case showWeather
+                                        case showPrayerTimes
+                                        case showEvents
+                                        case useCustomCoords
+                                        case customLat
+                                        case customLon
+                                        case muslimCity
+                                        case muslimMethod
+                                        case muslimUseCustomCoords
+                                        case muslimLat
+                                        case muslimLon
+                                        case prayerLog
+                                        case quranLastPage
+                                        case quranLastJuz
+                                        case quranPageAt
+                                        case quranReciterId
+                                        case quranRadioBytes
+                                        case quranRadioSeconds
+                                        case customLinks
+                                    }
+                                }
+                                /// - Remark: Generated from `#/paths/v1/auth/token/refresh/POST/responses/200/content/json/data/user/settings`.
+                                internal var settings: Operations.V1_auth_token_refresh.Output.Ok.Body.JsonPayload.DataPayload.UserPayload.SettingsPayload?
+                                /// Creates a new `UserPayload`.
+                                ///
+                                /// - Parameters:
+                                ///   - id:
+                                ///   - name:
+                                ///   - email:
+                                ///   - role:
+                                ///   - isBanned:
+                                ///   - avatarUrl:
+                                ///   - permissions:
+                                ///   - effectivePermissions:
+                                ///   - permissionScopes:
+                                ///   - transitScope:
+                                ///   - settings:
+                                internal init(
+                                    id: Swift.Int,
+                                    name: Swift.String,
+                                    email: Swift.String,
+                                    role: Operations.V1_auth_token_refresh.Output.Ok.Body.JsonPayload.DataPayload.UserPayload.RolePayload,
+                                    isBanned: Swift.Bool,
+                                    avatarUrl: Swift.String? = nil,
+                                    permissions: [Swift.String],
+                                    effectivePermissions: [Swift.String],
+                                    permissionScopes: Operations.V1_auth_token_refresh.Output.Ok.Body.JsonPayload.DataPayload.UserPayload.PermissionScopesPayload,
+                                    transitScope: [Swift.String]? = nil,
+                                    settings: Operations.V1_auth_token_refresh.Output.Ok.Body.JsonPayload.DataPayload.UserPayload.SettingsPayload? = nil
+                                ) {
+                                    self.id = id
+                                    self.name = name
+                                    self.email = email
+                                    self.role = role
+                                    self.isBanned = isBanned
+                                    self.avatarUrl = avatarUrl
+                                    self.permissions = permissions
+                                    self.effectivePermissions = effectivePermissions
+                                    self.permissionScopes = permissionScopes
+                                    self.transitScope = transitScope
+                                    self.settings = settings
+                                }
+                                internal enum CodingKeys: String, CodingKey {
+                                    case id
+                                    case name
+                                    case email
+                                    case role
+                                    case isBanned = "is_banned"
+                                    case avatarUrl = "avatar_url"
+                                    case permissions
+                                    case effectivePermissions = "effective_permissions"
+                                    case permissionScopes = "permission_scopes"
+                                    case transitScope = "transit_scope"
+                                    case settings
+                                }
+                            }
+                            /// - Remark: Generated from `#/paths/v1/auth/token/refresh/POST/responses/200/content/json/data/user`.
+                            internal var user: Operations.V1_auth_token_refresh.Output.Ok.Body.JsonPayload.DataPayload.UserPayload
+                            /// Creates a new `DataPayload`.
+                            ///
+                            /// - Parameters:
+                            ///   - token:
+                            ///   - tokenType:
+                            ///   - expiresAt:
+                            ///   - user:
+                            internal init(
+                                token: Swift.String,
+                                tokenType: Operations.V1_auth_token_refresh.Output.Ok.Body.JsonPayload.DataPayload.TokenTypePayload,
+                                expiresAt: Swift.String? = nil,
+                                user: Operations.V1_auth_token_refresh.Output.Ok.Body.JsonPayload.DataPayload.UserPayload
+                            ) {
+                                self.token = token
+                                self.tokenType = tokenType
+                                self.expiresAt = expiresAt
+                                self.user = user
+                            }
+                            internal enum CodingKeys: String, CodingKey {
+                                case token
+                                case tokenType = "token_type"
+                                case expiresAt = "expires_at"
+                                case user
+                            }
+                        }
+                        /// - Remark: Generated from `#/paths/v1/auth/token/refresh/POST/responses/200/content/json/data`.
+                        internal var data: Operations.V1_auth_token_refresh.Output.Ok.Body.JsonPayload.DataPayload
+                        /// Creates a new `JsonPayload`.
+                        ///
+                        /// - Parameters:
+                        ///   - data:
+                        internal init(data: Operations.V1_auth_token_refresh.Output.Ok.Body.JsonPayload.DataPayload) {
+                            self.data = data
+                        }
+                        internal enum CodingKeys: String, CodingKey {
+                            case data
+                        }
+                    }
+                    /// - Remark: Generated from `#/paths/v1/auth/token/refresh/POST/responses/200/content/application\/json`.
+                    case json(Operations.V1_auth_token_refresh.Output.Ok.Body.JsonPayload)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    internal var json: Operations.V1_auth_token_refresh.Output.Ok.Body.JsonPayload {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                internal var body: Operations.V1_auth_token_refresh.Output.Ok.Body
+                /// Creates a new `Ok`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                internal init(body: Operations.V1_auth_token_refresh.Output.Ok.Body) {
+                    self.body = body
+                }
+            }
+            ///
+            ///
+            /// - Remark: Generated from `#/paths//v1/auth/token/refresh/post(v1.auth.token.refresh)/responses/200`.
+            ///
+            /// HTTP response code: `200 ok`.
+            case ok(Operations.V1_auth_token_refresh.Output.Ok)
+            /// The associated value of the enum case if `self` is `.ok`.
+            ///
+            /// - Throws: An error if `self` is not `.ok`.
+            /// - SeeAlso: `.ok`.
+            internal var ok: Operations.V1_auth_token_refresh.Output.Ok {
+                get throws {
+                    switch self {
+                    case let .ok(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "ok",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Unauthenticated
+            ///
+            /// - Remark: Generated from `#/paths//v1/auth/token/refresh/post(v1.auth.token.refresh)/responses/401`.
+            ///
+            /// HTTP response code: `401 unauthorized`.
+            case unauthorized(Components.Responses.AuthenticationException)
+            /// The associated value of the enum case if `self` is `.unauthorized`.
+            ///
+            /// - Throws: An error if `self` is not `.unauthorized`.
+            /// - SeeAlso: `.unauthorized`.
+            internal var unauthorized: Components.Responses.AuthenticationException {
+                get throws {
+                    switch self {
+                    case let .unauthorized(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "unauthorized",
+                            response: self
+                        )
+                    }
+                }
+            }
+            internal struct Forbidden: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/auth/token/refresh/POST/responses/403/content`.
+                internal enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/auth/token/refresh/POST/responses/403/content/json`.
+                    internal struct JsonPayload: Codable, Hashable, Sendable {
+                        /// - Remark: Generated from `#/paths/v1/auth/token/refresh/POST/responses/403/content/json/message`.
+                        internal enum MessagePayload: String, Codable, Hashable, Sendable, CaseIterable {
+                            case يمكنتجديدرموزجلساتالتطبيقفقط_ = "يمكن تجديد رموز جلسات التطبيق فقط."
+                        }
+                        /// - Remark: Generated from `#/paths/v1/auth/token/refresh/POST/responses/403/content/json/message`.
+                        internal var message: Operations.V1_auth_token_refresh.Output.Forbidden.Body.JsonPayload.MessagePayload
+                        /// The kind of error, by status. Switch on this, not on `message`.
+                        ///
+                        /// - Remark: Generated from `#/paths/v1/auth/token/refresh/POST/responses/403/content/json/code`.
+                        internal enum CodePayload: String, Codable, Hashable, Sendable, CaseIterable {
+                            case forbidden = "forbidden"
+                        }
+                        /// The kind of error, by status. Switch on this, not on `message`.
+                        ///
+                        /// - Remark: Generated from `#/paths/v1/auth/token/refresh/POST/responses/403/content/json/code`.
+                        internal var code: Operations.V1_auth_token_refresh.Output.Forbidden.Body.JsonPayload.CodePayload
+                        /// Creates a new `JsonPayload`.
+                        ///
+                        /// - Parameters:
+                        ///   - message:
+                        ///   - code: The kind of error, by status. Switch on this, not on `message`.
+                        internal init(
+                            message: Operations.V1_auth_token_refresh.Output.Forbidden.Body.JsonPayload.MessagePayload,
+                            code: Operations.V1_auth_token_refresh.Output.Forbidden.Body.JsonPayload.CodePayload
+                        ) {
+                            self.message = message
+                            self.code = code
+                        }
+                        internal enum CodingKeys: String, CodingKey {
+                            case message
+                            case code
+                        }
+                    }
+                    /// - Remark: Generated from `#/paths/v1/auth/token/refresh/POST/responses/403/content/application\/json`.
+                    case json(Operations.V1_auth_token_refresh.Output.Forbidden.Body.JsonPayload)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    internal var json: Operations.V1_auth_token_refresh.Output.Forbidden.Body.JsonPayload {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                internal var body: Operations.V1_auth_token_refresh.Output.Forbidden.Body
+                /// Creates a new `Forbidden`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                internal init(body: Operations.V1_auth_token_refresh.Output.Forbidden.Body) {
+                    self.body = body
+                }
+            }
+            ///
+            ///
+            /// - Remark: Generated from `#/paths//v1/auth/token/refresh/post(v1.auth.token.refresh)/responses/403`.
+            ///
+            /// HTTP response code: `403 forbidden`.
+            case forbidden(Operations.V1_auth_token_refresh.Output.Forbidden)
+            /// The associated value of the enum case if `self` is `.forbidden`.
+            ///
+            /// - Throws: An error if `self` is not `.forbidden`.
+            /// - SeeAlso: `.forbidden`.
+            internal var forbidden: Operations.V1_auth_token_refresh.Output.Forbidden {
+                get throws {
+                    switch self {
+                    case let .forbidden(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "forbidden",
+                            response: self
+                        )
+                    }
+                }
+            }
+            internal struct TooManyRequests: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/auth/token/refresh/POST/responses/429/content`.
+                internal enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/auth/token/refresh/POST/responses/429/content/json`.
+                    internal struct JsonPayload: Codable, Hashable, Sendable {
+                        /// Error overview.
+                        ///
+                        /// - Remark: Generated from `#/paths/v1/auth/token/refresh/POST/responses/429/content/json/message`.
+                        internal var message: Swift.String
+                        /// The kind of error, by status. Switch on this, not on `message`.
+                        ///
+                        /// - Remark: Generated from `#/paths/v1/auth/token/refresh/POST/responses/429/content/json/code`.
+                        internal enum CodePayload: String, Codable, Hashable, Sendable, CaseIterable {
+                            case tooManyRequests = "too_many_requests"
+                        }
+                        /// The kind of error, by status. Switch on this, not on `message`.
+                        ///
+                        /// - Remark: Generated from `#/paths/v1/auth/token/refresh/POST/responses/429/content/json/code`.
+                        internal var code: Operations.V1_auth_token_refresh.Output.TooManyRequests.Body.JsonPayload.CodePayload
+                        /// Creates a new `JsonPayload`.
+                        ///
+                        /// - Parameters:
+                        ///   - message: Error overview.
+                        ///   - code: The kind of error, by status. Switch on this, not on `message`.
+                        internal init(
+                            message: Swift.String,
+                            code: Operations.V1_auth_token_refresh.Output.TooManyRequests.Body.JsonPayload.CodePayload
+                        ) {
+                            self.message = message
+                            self.code = code
+                        }
+                        internal enum CodingKeys: String, CodingKey {
+                            case message
+                            case code
+                        }
+                    }
+                    /// - Remark: Generated from `#/paths/v1/auth/token/refresh/POST/responses/429/content/application\/json`.
+                    case json(Operations.V1_auth_token_refresh.Output.TooManyRequests.Body.JsonPayload)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    internal var json: Operations.V1_auth_token_refresh.Output.TooManyRequests.Body.JsonPayload {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                internal var body: Operations.V1_auth_token_refresh.Output.TooManyRequests.Body
+                /// Creates a new `TooManyRequests`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                internal init(body: Operations.V1_auth_token_refresh.Output.TooManyRequests.Body) {
+                    self.body = body
+                }
+            }
+            /// Too many requests
+            ///
+            /// - Remark: Generated from `#/paths//v1/auth/token/refresh/post(v1.auth.token.refresh)/responses/429`.
+            ///
+            /// HTTP response code: `429 tooManyRequests`.
+            case tooManyRequests(Operations.V1_auth_token_refresh.Output.TooManyRequests)
+            /// The associated value of the enum case if `self` is `.tooManyRequests`.
+            ///
+            /// - Throws: An error if `self` is not `.tooManyRequests`.
+            /// - SeeAlso: `.tooManyRequests`.
+            internal var tooManyRequests: Operations.V1_auth_token_refresh.Output.TooManyRequests {
+                get throws {
+                    switch self {
+                    case let .tooManyRequests(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "tooManyRequests",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Undocumented response.
+            ///
+            /// A response with a code that is not documented in the OpenAPI document.
+            case undocumented(statusCode: Swift.Int, OpenAPIRuntime.UndocumentedPayload)
+        }
+        internal enum AcceptableContentType: AcceptableProtocol {
+            case json
+            case other(Swift.String)
+            internal init?(rawValue: Swift.String) {
+                switch rawValue.lowercased() {
+                case "application/json":
+                    self = .json
+                default:
+                    self = .other(rawValue)
+                }
+            }
+            internal var rawValue: Swift.String {
+                switch self {
+                case let .other(string):
+                    return string
+                case .json:
+                    return "application/json"
+                }
+            }
+            internal static var allCases: [Self] {
+                [
+                    .json
+                ]
+            }
+        }
+    }
+    /// The signed-in user: `GET /api/v1/user`. A guest never reaches this (the
+    /// route answers 401 first)
+    ///
+    /// - Remark: HTTP `GET /v1/user`.
+    /// - Remark: Generated from `#/paths//v1/user/get(v1.user.show)`.
+    internal enum V1_user_show {
+        internal static let id: Swift.String = "v1.user.show"
+        internal struct Input: Sendable, Hashable {
+            /// - Remark: Generated from `#/paths/v1/user/GET/header`.
+            internal struct Headers: Sendable, Hashable {
+                internal var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.V1_user_show.AcceptableContentType>]
+                /// Creates a new `Headers`.
+                ///
+                /// - Parameters:
+                ///   - accept:
+                internal init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.V1_user_show.AcceptableContentType>] = .defaultValues()) {
+                    self.accept = accept
+                }
+            }
+            internal var headers: Operations.V1_user_show.Input.Headers
+            /// Creates a new `Input`.
+            ///
+            /// - Parameters:
+            ///   - headers:
+            internal init(headers: Operations.V1_user_show.Input.Headers = .init()) {
+                self.headers = headers
+            }
+        }
+        internal enum Output: Sendable, Hashable {
+            internal struct Ok: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/user/GET/responses/200/content`.
+                internal enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/user/GET/responses/200/content/json`.
+                    internal struct JsonPayload: Codable, Hashable, Sendable {
+                        /// - Remark: Generated from `#/paths/v1/user/GET/responses/200/content/json/data`.
+                        internal struct DataPayload: Codable, Hashable, Sendable {
+                            /// - Remark: Generated from `#/paths/v1/user/GET/responses/200/content/json/data/id`.
+                            internal var id: Swift.Int
+                            /// - Remark: Generated from `#/paths/v1/user/GET/responses/200/content/json/data/name`.
+                            internal var name: Swift.String
+                            /// - Remark: Generated from `#/paths/v1/user/GET/responses/200/content/json/data/email`.
+                            internal var email: Swift.String
+                            /// - Remark: Generated from `#/paths/v1/user/GET/responses/200/content/json/data/role`.
+                            internal enum RolePayload: String, Codable, Hashable, Sendable, CaseIterable {
+                                case superadmin = "superadmin"
+                                case user = "user"
+                            }
+                            /// - Remark: Generated from `#/paths/v1/user/GET/responses/200/content/json/data/role`.
+                            internal var role: Operations.V1_user_show.Output.Ok.Body.JsonPayload.DataPayload.RolePayload
+                            /// - Remark: Generated from `#/paths/v1/user/GET/responses/200/content/json/data/is_banned`.
+                            internal var isBanned: Swift.Bool
+                            /// - Remark: Generated from `#/paths/v1/user/GET/responses/200/content/json/data/avatar_url`.
+                            internal var avatarUrl: Swift.String?
+                            /// - Remark: Generated from `#/paths/v1/user/GET/responses/200/content/json/data/permissions`.
+                            internal var permissions: [Swift.String]
+                            /// - Remark: Generated from `#/paths/v1/user/GET/responses/200/content/json/data/effective_permissions`.
+                            internal var effectivePermissions: [Swift.String]
+                            /// - Remark: Generated from `#/paths/v1/user/GET/responses/200/content/json/data/permission_scopes`.
+                            internal struct PermissionScopesPayload: Codable, Hashable, Sendable {
+                                /// A container of undocumented properties.
+                                internal var additionalProperties: [String: [Swift.String]]
+                                /// Creates a new `PermissionScopesPayload`.
+                                ///
+                                /// - Parameters:
+                                ///   - additionalProperties: A container of undocumented properties.
+                                internal init(additionalProperties: [String: [Swift.String]] = .init()) {
+                                    self.additionalProperties = additionalProperties
+                                }
+                                internal init(from decoder: any Swift.Decoder) throws {
+                                    additionalProperties = try decoder.decodeAdditionalProperties(knownKeys: [])
+                                }
+                                internal func encode(to encoder: any Swift.Encoder) throws {
+                                    try encoder.encodeAdditionalProperties(additionalProperties)
+                                }
+                            }
+                            /// - Remark: Generated from `#/paths/v1/user/GET/responses/200/content/json/data/permission_scopes`.
+                            internal var permissionScopes: Operations.V1_user_show.Output.Ok.Body.JsonPayload.DataPayload.PermissionScopesPayload
+                            /// - Remark: Generated from `#/paths/v1/user/GET/responses/200/content/json/data/transit_scope`.
+                            internal var transitScope: [Swift.String]?
+                            /// - Remark: Generated from `#/paths/v1/user/GET/responses/200/content/json/data/settings`.
+                            internal struct SettingsPayload: Codable, Hashable, Sendable {
+                                /// - Remark: Generated from `#/paths/v1/user/GET/responses/200/content/json/data/settings/theme`.
+                                internal var theme: Swift.String?
+                                /// - Remark: Generated from `#/paths/v1/user/GET/responses/200/content/json/data/settings/fontFamily`.
+                                internal enum FontFamilyPayload: String, Codable, Hashable, Sendable, CaseIterable {
+                                    case ibmPlex = "ibm-plex"
+                                    case system = "system"
+                                    case _empty_ = ""
+                                }
+                                /// - Remark: Generated from `#/paths/v1/user/GET/responses/200/content/json/data/settings/fontFamily`.
+                                internal var fontFamily: Operations.V1_user_show.Output.Ok.Body.JsonPayload.DataPayload.SettingsPayload.FontFamilyPayload?
+                                /// - Remark: Generated from `#/paths/v1/user/GET/responses/200/content/json/data/settings/governorate`.
+                                internal var governorate: Swift.String?
+                                /// - Remark: Generated from `#/paths/v1/user/GET/responses/200/content/json/data/settings/eventsGovernorate`.
+                                internal var eventsGovernorate: Swift.String?
+                                /// - Remark: Generated from `#/paths/v1/user/GET/responses/200/content/json/data/settings/showWeather`.
+                                internal var showWeather: Swift.Bool?
+                                /// - Remark: Generated from `#/paths/v1/user/GET/responses/200/content/json/data/settings/showPrayerTimes`.
+                                internal var showPrayerTimes: Swift.Bool?
+                                /// - Remark: Generated from `#/paths/v1/user/GET/responses/200/content/json/data/settings/showEvents`.
+                                internal var showEvents: Swift.Bool?
+                                /// - Remark: Generated from `#/paths/v1/user/GET/responses/200/content/json/data/settings/useCustomCoords`.
+                                internal var useCustomCoords: Swift.Bool?
+                                /// - Remark: Generated from `#/paths/v1/user/GET/responses/200/content/json/data/settings/customLat`.
+                                internal var customLat: Swift.Double?
+                                /// - Remark: Generated from `#/paths/v1/user/GET/responses/200/content/json/data/settings/customLon`.
+                                internal var customLon: Swift.Double?
+                                /// - Remark: Generated from `#/paths/v1/user/GET/responses/200/content/json/data/settings/muslimCity`.
+                                internal var muslimCity: Swift.String?
+                                /// - Remark: Generated from `#/paths/v1/user/GET/responses/200/content/json/data/settings/muslimMethod`.
+                                internal var muslimMethod: Swift.Int?
+                                /// - Remark: Generated from `#/paths/v1/user/GET/responses/200/content/json/data/settings/muslimUseCustomCoords`.
+                                internal var muslimUseCustomCoords: Swift.Bool?
+                                /// - Remark: Generated from `#/paths/v1/user/GET/responses/200/content/json/data/settings/muslimLat`.
+                                internal var muslimLat: Swift.Double?
+                                /// - Remark: Generated from `#/paths/v1/user/GET/responses/200/content/json/data/settings/muslimLon`.
+                                internal var muslimLon: Swift.Double?
+                                /// - Remark: Generated from `#/paths/v1/user/GET/responses/200/content/json/data/settings/prayerLog`.
+                                internal struct PrayerLogPayload: Codable, Hashable, Sendable {
+                                    /// - Remark: Generated from `#/paths/v1/user/GET/responses/200/content/json/data/settings/prayerLog/additionalProperties`.
+                                    internal struct AdditionalPropertiesPayload: Codable, Hashable, Sendable {
+                                        /// A container of undocumented properties.
+                                        internal var additionalProperties: [String: Swift.Bool]
+                                        /// Creates a new `AdditionalPropertiesPayload`.
+                                        ///
+                                        /// - Parameters:
+                                        ///   - additionalProperties: A container of undocumented properties.
+                                        internal init(additionalProperties: [String: Swift.Bool] = .init()) {
+                                            self.additionalProperties = additionalProperties
+                                        }
+                                        internal init(from decoder: any Swift.Decoder) throws {
+                                            additionalProperties = try decoder.decodeAdditionalProperties(knownKeys: [])
+                                        }
+                                        internal func encode(to encoder: any Swift.Encoder) throws {
+                                            try encoder.encodeAdditionalProperties(additionalProperties)
+                                        }
+                                    }
+                                    /// A container of undocumented properties.
+                                    internal var additionalProperties: [String: Operations.V1_user_show.Output.Ok.Body.JsonPayload.DataPayload.SettingsPayload.PrayerLogPayload.AdditionalPropertiesPayload?]
+                                    /// Creates a new `PrayerLogPayload`.
+                                    ///
+                                    /// - Parameters:
+                                    ///   - additionalProperties: A container of undocumented properties.
+                                    internal init(additionalProperties: [String: Operations.V1_user_show.Output.Ok.Body.JsonPayload.DataPayload.SettingsPayload.PrayerLogPayload.AdditionalPropertiesPayload?] = .init()) {
+                                        self.additionalProperties = additionalProperties
+                                    }
+                                    internal init(from decoder: any Swift.Decoder) throws {
+                                        additionalProperties = try decoder.decodeAdditionalProperties(knownKeys: [])
+                                    }
+                                    internal func encode(to encoder: any Swift.Encoder) throws {
+                                        try encoder.encodeAdditionalProperties(additionalProperties)
+                                    }
+                                }
+                                /// - Remark: Generated from `#/paths/v1/user/GET/responses/200/content/json/data/settings/prayerLog`.
+                                internal var prayerLog: Operations.V1_user_show.Output.Ok.Body.JsonPayload.DataPayload.SettingsPayload.PrayerLogPayload?
+                                /// - Remark: Generated from `#/paths/v1/user/GET/responses/200/content/json/data/settings/quranLastPage`.
+                                internal var quranLastPage: Swift.Int?
+                                /// - Remark: Generated from `#/paths/v1/user/GET/responses/200/content/json/data/settings/quranLastJuz`.
+                                internal var quranLastJuz: Swift.Int?
+                                /// - Remark: Generated from `#/paths/v1/user/GET/responses/200/content/json/data/settings/quranPageAt`.
+                                internal var quranPageAt: Swift.Int?
+                                /// - Remark: Generated from `#/paths/v1/user/GET/responses/200/content/json/data/settings/quranReciterId`.
+                                internal var quranReciterId: Swift.String?
+                                /// - Remark: Generated from `#/paths/v1/user/GET/responses/200/content/json/data/settings/quranRadioBytes`.
+                                internal var quranRadioBytes: Swift.Int?
+                                /// - Remark: Generated from `#/paths/v1/user/GET/responses/200/content/json/data/settings/quranRadioSeconds`.
+                                internal var quranRadioSeconds: Swift.Int?
+                                /// - Remark: Generated from `#/paths/v1/user/GET/responses/200/content/json/data/settings/CustomLinksPayload`.
+                                internal struct CustomLinksPayloadPayload: Codable, Hashable, Sendable {
+                                    /// - Remark: Generated from `#/paths/v1/user/GET/responses/200/content/json/data/settings/CustomLinksPayload/id`.
+                                    internal var id: Swift.String
+                                    /// - Remark: Generated from `#/paths/v1/user/GET/responses/200/content/json/data/settings/CustomLinksPayload/label`.
+                                    internal var label: Swift.String?
+                                    /// - Remark: Generated from `#/paths/v1/user/GET/responses/200/content/json/data/settings/CustomLinksPayload/name`.
+                                    internal var name: Swift.String?
+                                    /// - Remark: Generated from `#/paths/v1/user/GET/responses/200/content/json/data/settings/CustomLinksPayload/title`.
+                                    internal var title: Swift.String?
+                                    /// - Remark: Generated from `#/paths/v1/user/GET/responses/200/content/json/data/settings/CustomLinksPayload/url`.
+                                    internal var url: Swift.String
+                                    /// Creates a new `CustomLinksPayloadPayload`.
+                                    ///
+                                    /// - Parameters:
+                                    ///   - id:
+                                    ///   - label:
+                                    ///   - name:
+                                    ///   - title:
+                                    ///   - url:
+                                    internal init(
+                                        id: Swift.String,
+                                        label: Swift.String? = nil,
+                                        name: Swift.String? = nil,
+                                        title: Swift.String? = nil,
+                                        url: Swift.String
+                                    ) {
+                                        self.id = id
+                                        self.label = label
+                                        self.name = name
+                                        self.title = title
+                                        self.url = url
+                                    }
+                                    internal enum CodingKeys: String, CodingKey {
+                                        case id
+                                        case label
+                                        case name
+                                        case title
+                                        case url
+                                    }
+                                }
+                                /// - Remark: Generated from `#/paths/v1/user/GET/responses/200/content/json/data/settings/customLinks`.
+                                internal typealias CustomLinksPayload = [Operations.V1_user_show.Output.Ok.Body.JsonPayload.DataPayload.SettingsPayload.CustomLinksPayloadPayload]
+                                /// - Remark: Generated from `#/paths/v1/user/GET/responses/200/content/json/data/settings/customLinks`.
+                                internal var customLinks: Operations.V1_user_show.Output.Ok.Body.JsonPayload.DataPayload.SettingsPayload.CustomLinksPayload?
+                                /// Creates a new `SettingsPayload`.
+                                ///
+                                /// - Parameters:
+                                ///   - theme:
+                                ///   - fontFamily:
+                                ///   - governorate:
+                                ///   - eventsGovernorate:
+                                ///   - showWeather:
+                                ///   - showPrayerTimes:
+                                ///   - showEvents:
+                                ///   - useCustomCoords:
+                                ///   - customLat:
+                                ///   - customLon:
+                                ///   - muslimCity:
+                                ///   - muslimMethod:
+                                ///   - muslimUseCustomCoords:
+                                ///   - muslimLat:
+                                ///   - muslimLon:
+                                ///   - prayerLog:
+                                ///   - quranLastPage:
+                                ///   - quranLastJuz:
+                                ///   - quranPageAt:
+                                ///   - quranReciterId:
+                                ///   - quranRadioBytes:
+                                ///   - quranRadioSeconds:
+                                ///   - customLinks:
+                                internal init(
+                                    theme: Swift.String? = nil,
+                                    fontFamily: Operations.V1_user_show.Output.Ok.Body.JsonPayload.DataPayload.SettingsPayload.FontFamilyPayload? = nil,
+                                    governorate: Swift.String? = nil,
+                                    eventsGovernorate: Swift.String? = nil,
+                                    showWeather: Swift.Bool? = nil,
+                                    showPrayerTimes: Swift.Bool? = nil,
+                                    showEvents: Swift.Bool? = nil,
+                                    useCustomCoords: Swift.Bool? = nil,
+                                    customLat: Swift.Double? = nil,
+                                    customLon: Swift.Double? = nil,
+                                    muslimCity: Swift.String? = nil,
+                                    muslimMethod: Swift.Int? = nil,
+                                    muslimUseCustomCoords: Swift.Bool? = nil,
+                                    muslimLat: Swift.Double? = nil,
+                                    muslimLon: Swift.Double? = nil,
+                                    prayerLog: Operations.V1_user_show.Output.Ok.Body.JsonPayload.DataPayload.SettingsPayload.PrayerLogPayload? = nil,
+                                    quranLastPage: Swift.Int? = nil,
+                                    quranLastJuz: Swift.Int? = nil,
+                                    quranPageAt: Swift.Int? = nil,
+                                    quranReciterId: Swift.String? = nil,
+                                    quranRadioBytes: Swift.Int? = nil,
+                                    quranRadioSeconds: Swift.Int? = nil,
+                                    customLinks: Operations.V1_user_show.Output.Ok.Body.JsonPayload.DataPayload.SettingsPayload.CustomLinksPayload? = nil
+                                ) {
+                                    self.theme = theme
+                                    self.fontFamily = fontFamily
+                                    self.governorate = governorate
+                                    self.eventsGovernorate = eventsGovernorate
+                                    self.showWeather = showWeather
+                                    self.showPrayerTimes = showPrayerTimes
+                                    self.showEvents = showEvents
+                                    self.useCustomCoords = useCustomCoords
+                                    self.customLat = customLat
+                                    self.customLon = customLon
+                                    self.muslimCity = muslimCity
+                                    self.muslimMethod = muslimMethod
+                                    self.muslimUseCustomCoords = muslimUseCustomCoords
+                                    self.muslimLat = muslimLat
+                                    self.muslimLon = muslimLon
+                                    self.prayerLog = prayerLog
+                                    self.quranLastPage = quranLastPage
+                                    self.quranLastJuz = quranLastJuz
+                                    self.quranPageAt = quranPageAt
+                                    self.quranReciterId = quranReciterId
+                                    self.quranRadioBytes = quranRadioBytes
+                                    self.quranRadioSeconds = quranRadioSeconds
+                                    self.customLinks = customLinks
+                                }
+                                internal enum CodingKeys: String, CodingKey {
+                                    case theme
+                                    case fontFamily
+                                    case governorate
+                                    case eventsGovernorate
+                                    case showWeather
+                                    case showPrayerTimes
+                                    case showEvents
+                                    case useCustomCoords
+                                    case customLat
+                                    case customLon
+                                    case muslimCity
+                                    case muslimMethod
+                                    case muslimUseCustomCoords
+                                    case muslimLat
+                                    case muslimLon
+                                    case prayerLog
+                                    case quranLastPage
+                                    case quranLastJuz
+                                    case quranPageAt
+                                    case quranReciterId
+                                    case quranRadioBytes
+                                    case quranRadioSeconds
+                                    case customLinks
+                                }
+                            }
+                            /// - Remark: Generated from `#/paths/v1/user/GET/responses/200/content/json/data/settings`.
+                            internal var settings: Operations.V1_user_show.Output.Ok.Body.JsonPayload.DataPayload.SettingsPayload?
+                            /// Creates a new `DataPayload`.
+                            ///
+                            /// - Parameters:
+                            ///   - id:
+                            ///   - name:
+                            ///   - email:
+                            ///   - role:
+                            ///   - isBanned:
+                            ///   - avatarUrl:
+                            ///   - permissions:
+                            ///   - effectivePermissions:
+                            ///   - permissionScopes:
+                            ///   - transitScope:
+                            ///   - settings:
+                            internal init(
+                                id: Swift.Int,
+                                name: Swift.String,
+                                email: Swift.String,
+                                role: Operations.V1_user_show.Output.Ok.Body.JsonPayload.DataPayload.RolePayload,
+                                isBanned: Swift.Bool,
+                                avatarUrl: Swift.String? = nil,
+                                permissions: [Swift.String],
+                                effectivePermissions: [Swift.String],
+                                permissionScopes: Operations.V1_user_show.Output.Ok.Body.JsonPayload.DataPayload.PermissionScopesPayload,
+                                transitScope: [Swift.String]? = nil,
+                                settings: Operations.V1_user_show.Output.Ok.Body.JsonPayload.DataPayload.SettingsPayload? = nil
+                            ) {
+                                self.id = id
+                                self.name = name
+                                self.email = email
+                                self.role = role
+                                self.isBanned = isBanned
+                                self.avatarUrl = avatarUrl
+                                self.permissions = permissions
+                                self.effectivePermissions = effectivePermissions
+                                self.permissionScopes = permissionScopes
+                                self.transitScope = transitScope
+                                self.settings = settings
+                            }
+                            internal enum CodingKeys: String, CodingKey {
+                                case id
+                                case name
+                                case email
+                                case role
+                                case isBanned = "is_banned"
+                                case avatarUrl = "avatar_url"
+                                case permissions
+                                case effectivePermissions = "effective_permissions"
+                                case permissionScopes = "permission_scopes"
+                                case transitScope = "transit_scope"
+                                case settings
+                            }
+                        }
+                        /// - Remark: Generated from `#/paths/v1/user/GET/responses/200/content/json/data`.
+                        internal var data: Operations.V1_user_show.Output.Ok.Body.JsonPayload.DataPayload
+                        /// Creates a new `JsonPayload`.
+                        ///
+                        /// - Parameters:
+                        ///   - data:
+                        internal init(data: Operations.V1_user_show.Output.Ok.Body.JsonPayload.DataPayload) {
+                            self.data = data
+                        }
+                        internal enum CodingKeys: String, CodingKey {
+                            case data
+                        }
+                    }
+                    /// - Remark: Generated from `#/paths/v1/user/GET/responses/200/content/application\/json`.
+                    case json(Operations.V1_user_show.Output.Ok.Body.JsonPayload)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    internal var json: Operations.V1_user_show.Output.Ok.Body.JsonPayload {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                internal var body: Operations.V1_user_show.Output.Ok.Body
+                /// Creates a new `Ok`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                internal init(body: Operations.V1_user_show.Output.Ok.Body) {
+                    self.body = body
+                }
+            }
+            ///
+            ///
+            /// - Remark: Generated from `#/paths//v1/user/get(v1.user.show)/responses/200`.
+            ///
+            /// HTTP response code: `200 ok`.
+            case ok(Operations.V1_user_show.Output.Ok)
+            /// The associated value of the enum case if `self` is `.ok`.
+            ///
+            /// - Throws: An error if `self` is not `.ok`.
+            /// - SeeAlso: `.ok`.
+            internal var ok: Operations.V1_user_show.Output.Ok {
+                get throws {
+                    switch self {
+                    case let .ok(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "ok",
+                            response: self
+                        )
+                    }
+                }
+            }
+            internal struct Forbidden: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/user/GET/responses/403/content`.
+                internal enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/user/GET/responses/403/content/json`.
+                    internal struct JsonPayload: Codable, Hashable, Sendable {
+                        /// - Remark: Generated from `#/paths/v1/user/GET/responses/403/content/json/message`.
+                        internal enum MessagePayload: String, Codable, Hashable, Sendable, CaseIterable {
+                            case تمحظرحسابك_ = "تم حظر حسابك."
+                        }
+                        /// - Remark: Generated from `#/paths/v1/user/GET/responses/403/content/json/message`.
+                        internal var message: Operations.V1_user_show.Output.Forbidden.Body.JsonPayload.MessagePayload
+                        /// The kind of error, by status. Switch on this, not on `message`.
+                        ///
+                        /// - Remark: Generated from `#/paths/v1/user/GET/responses/403/content/json/code`.
+                        internal enum CodePayload: String, Codable, Hashable, Sendable, CaseIterable {
+                            case forbidden = "forbidden"
+                        }
+                        /// The kind of error, by status. Switch on this, not on `message`.
+                        ///
+                        /// - Remark: Generated from `#/paths/v1/user/GET/responses/403/content/json/code`.
+                        internal var code: Operations.V1_user_show.Output.Forbidden.Body.JsonPayload.CodePayload
+                        /// Creates a new `JsonPayload`.
+                        ///
+                        /// - Parameters:
+                        ///   - message:
+                        ///   - code: The kind of error, by status. Switch on this, not on `message`.
+                        internal init(
+                            message: Operations.V1_user_show.Output.Forbidden.Body.JsonPayload.MessagePayload,
+                            code: Operations.V1_user_show.Output.Forbidden.Body.JsonPayload.CodePayload
+                        ) {
+                            self.message = message
+                            self.code = code
+                        }
+                        internal enum CodingKeys: String, CodingKey {
+                            case message
+                            case code
+                        }
+                    }
+                    /// - Remark: Generated from `#/paths/v1/user/GET/responses/403/content/application\/json`.
+                    case json(Operations.V1_user_show.Output.Forbidden.Body.JsonPayload)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    internal var json: Operations.V1_user_show.Output.Forbidden.Body.JsonPayload {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                internal var body: Operations.V1_user_show.Output.Forbidden.Body
+                /// Creates a new `Forbidden`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                internal init(body: Operations.V1_user_show.Output.Forbidden.Body) {
+                    self.body = body
+                }
+            }
+            ///
+            ///
+            /// - Remark: Generated from `#/paths//v1/user/get(v1.user.show)/responses/403`.
+            ///
+            /// HTTP response code: `403 forbidden`.
+            case forbidden(Operations.V1_user_show.Output.Forbidden)
+            /// The associated value of the enum case if `self` is `.forbidden`.
+            ///
+            /// - Throws: An error if `self` is not `.forbidden`.
+            /// - SeeAlso: `.forbidden`.
+            internal var forbidden: Operations.V1_user_show.Output.Forbidden {
+                get throws {
+                    switch self {
+                    case let .forbidden(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "forbidden",
+                            response: self
+                        )
+                    }
+                }
+            }
+            internal struct TooManyRequests: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/user/GET/responses/429/content`.
+                internal enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/user/GET/responses/429/content/json`.
+                    internal struct JsonPayload: Codable, Hashable, Sendable {
+                        /// Error overview.
+                        ///
+                        /// - Remark: Generated from `#/paths/v1/user/GET/responses/429/content/json/message`.
+                        internal var message: Swift.String
+                        /// The kind of error, by status. Switch on this, not on `message`.
+                        ///
+                        /// - Remark: Generated from `#/paths/v1/user/GET/responses/429/content/json/code`.
+                        internal enum CodePayload: String, Codable, Hashable, Sendable, CaseIterable {
+                            case tooManyRequests = "too_many_requests"
+                        }
+                        /// The kind of error, by status. Switch on this, not on `message`.
+                        ///
+                        /// - Remark: Generated from `#/paths/v1/user/GET/responses/429/content/json/code`.
+                        internal var code: Operations.V1_user_show.Output.TooManyRequests.Body.JsonPayload.CodePayload
+                        /// Creates a new `JsonPayload`.
+                        ///
+                        /// - Parameters:
+                        ///   - message: Error overview.
+                        ///   - code: The kind of error, by status. Switch on this, not on `message`.
+                        internal init(
+                            message: Swift.String,
+                            code: Operations.V1_user_show.Output.TooManyRequests.Body.JsonPayload.CodePayload
+                        ) {
+                            self.message = message
+                            self.code = code
+                        }
+                        internal enum CodingKeys: String, CodingKey {
+                            case message
+                            case code
+                        }
+                    }
+                    /// - Remark: Generated from `#/paths/v1/user/GET/responses/429/content/application\/json`.
+                    case json(Operations.V1_user_show.Output.TooManyRequests.Body.JsonPayload)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    internal var json: Operations.V1_user_show.Output.TooManyRequests.Body.JsonPayload {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                internal var body: Operations.V1_user_show.Output.TooManyRequests.Body
+                /// Creates a new `TooManyRequests`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                internal init(body: Operations.V1_user_show.Output.TooManyRequests.Body) {
+                    self.body = body
+                }
+            }
+            /// Too many requests
+            ///
+            /// - Remark: Generated from `#/paths//v1/user/get(v1.user.show)/responses/429`.
+            ///
+            /// HTTP response code: `429 tooManyRequests`.
+            case tooManyRequests(Operations.V1_user_show.Output.TooManyRequests)
+            /// The associated value of the enum case if `self` is `.tooManyRequests`.
+            ///
+            /// - Throws: An error if `self` is not `.tooManyRequests`.
+            /// - SeeAlso: `.tooManyRequests`.
+            internal var tooManyRequests: Operations.V1_user_show.Output.TooManyRequests {
+                get throws {
+                    switch self {
+                    case let .tooManyRequests(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "tooManyRequests",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Unauthenticated
+            ///
+            /// - Remark: Generated from `#/paths//v1/user/get(v1.user.show)/responses/401`.
+            ///
+            /// HTTP response code: `401 unauthorized`.
+            case unauthorized(Components.Responses.AuthenticationException)
+            /// The associated value of the enum case if `self` is `.unauthorized`.
+            ///
+            /// - Throws: An error if `self` is not `.unauthorized`.
+            /// - SeeAlso: `.unauthorized`.
+            internal var unauthorized: Components.Responses.AuthenticationException {
+                get throws {
+                    switch self {
+                    case let .unauthorized(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "unauthorized",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Undocumented response.
+            ///
+            /// A response with a code that is not documented in the OpenAPI document.
+            case undocumented(statusCode: Swift.Int, OpenAPIRuntime.UndocumentedPayload)
+        }
+        internal enum AcceptableContentType: AcceptableProtocol {
+            case json
+            case other(Swift.String)
+            internal init?(rawValue: Swift.String) {
+                switch rawValue.lowercased() {
+                case "application/json":
+                    self = .json
+                default:
+                    self = .other(rawValue)
+                }
+            }
+            internal var rawValue: Swift.String {
+                switch self {
+                case let .other(string):
+                    return string
+                case .json:
+                    return "application/json"
+                }
+            }
+            internal static var allCases: [Self] {
+                [
+                    .json
+                ]
+            }
+        }
+    }
     /// - Remark: HTTP `GET /v1/bootstrap`.
     /// - Remark: Generated from `#/paths//v1/bootstrap/get(v1.bootstrap.show)`.
     internal enum V1_bootstrap_show {
@@ -849,6 +5216,1043 @@ internal enum Operations {
             /// - Throws: An error if `self` is not `.tooManyRequests`.
             /// - SeeAlso: `.tooManyRequests`.
             internal var tooManyRequests: Operations.V1_bootstrap_show.Output.TooManyRequests {
+                get throws {
+                    switch self {
+                    case let .tooManyRequests(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "tooManyRequests",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Undocumented response.
+            ///
+            /// A response with a code that is not documented in the OpenAPI document.
+            case undocumented(statusCode: Swift.Int, OpenAPIRuntime.UndocumentedPayload)
+        }
+        internal enum AcceptableContentType: AcceptableProtocol {
+            case json
+            case other(Swift.String)
+            internal init?(rawValue: Swift.String) {
+                switch rawValue.lowercased() {
+                case "application/json":
+                    self = .json
+                default:
+                    self = .other(rawValue)
+                }
+            }
+            internal var rawValue: Swift.String {
+                switch self {
+                case let .other(string):
+                    return string
+                case .json:
+                    return "application/json"
+                }
+            }
+            internal static var allCases: [Self] {
+                [
+                    .json
+                ]
+            }
+        }
+    }
+    /// The reconstruction-priorities simulator: the files to spread `budget`
+    /// points over, their sub-files (at most `max_sub_files` chosen), the
+    /// reference profiles a result is compared with, and the sub-files that
+    /// depend on others. Nothing is submitted: a result is shared as the page's
+    /// `?state=` link
+    ///
+    /// - Remark: HTTP `GET /v1/priorities`.
+    /// - Remark: Generated from `#/paths//v1/priorities/get(v1.priorities.index)`.
+    internal enum V1_priorities_index {
+        internal static let id: Swift.String = "v1.priorities.index"
+        internal struct Input: Sendable, Hashable {
+            /// - Remark: Generated from `#/paths/v1/priorities/GET/header`.
+            internal struct Headers: Sendable, Hashable {
+                internal var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.V1_priorities_index.AcceptableContentType>]
+                /// Creates a new `Headers`.
+                ///
+                /// - Parameters:
+                ///   - accept:
+                internal init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.V1_priorities_index.AcceptableContentType>] = .defaultValues()) {
+                    self.accept = accept
+                }
+            }
+            internal var headers: Operations.V1_priorities_index.Input.Headers
+            /// Creates a new `Input`.
+            ///
+            /// - Parameters:
+            ///   - headers:
+            internal init(headers: Operations.V1_priorities_index.Input.Headers = .init()) {
+                self.headers = headers
+            }
+        }
+        internal enum Output: Sendable, Hashable {
+            internal struct Ok: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/priorities/GET/responses/200/content`.
+                internal enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/priorities/GET/responses/200/content/json`.
+                    internal struct JsonPayload: Codable, Hashable, Sendable {
+                        /// - Remark: Generated from `#/paths/v1/priorities/GET/responses/200/content/json/data`.
+                        internal struct DataPayload: Codable, Hashable, Sendable {
+                            /// - Remark: Generated from `#/paths/v1/priorities/GET/responses/200/content/json/data/budget`.
+                            internal var budget: Swift.Int
+                            /// - Remark: Generated from `#/paths/v1/priorities/GET/responses/200/content/json/data/max_sub_files`.
+                            internal var maxSubFiles: Swift.Int
+                            /// - Remark: Generated from `#/paths/v1/priorities/GET/responses/200/content/json/data/TopicsPayload`.
+                            internal struct TopicsPayloadPayload: Codable, Hashable, Sendable {
+                                /// - Remark: Generated from `#/paths/v1/priorities/GET/responses/200/content/json/data/TopicsPayload/id`.
+                                internal var id: Swift.String
+                                /// - Remark: Generated from `#/paths/v1/priorities/GET/responses/200/content/json/data/TopicsPayload/name`.
+                                internal var name: Swift.String
+                                /// - Remark: Generated from `#/paths/v1/priorities/GET/responses/200/content/json/data/TopicsPayload/short_name`.
+                                internal var shortName: Swift.String
+                                /// - Remark: Generated from `#/paths/v1/priorities/GET/responses/200/content/json/data/TopicsPayload/emoji`.
+                                internal var emoji: Swift.String
+                                /// - Remark: Generated from `#/paths/v1/priorities/GET/responses/200/content/json/data/TopicsPayload/desc`.
+                                internal var desc: Swift.String
+                                /// - Remark: Generated from `#/paths/v1/priorities/GET/responses/200/content/json/data/TopicsPayload/SubFilesPayload`.
+                                internal struct SubFilesPayloadPayload: Codable, Hashable, Sendable {
+                                    /// - Remark: Generated from `#/paths/v1/priorities/GET/responses/200/content/json/data/TopicsPayload/SubFilesPayload/id`.
+                                    internal var id: Swift.String
+                                    /// - Remark: Generated from `#/paths/v1/priorities/GET/responses/200/content/json/data/TopicsPayload/SubFilesPayload/name`.
+                                    internal var name: Swift.String
+                                    /// - Remark: Generated from `#/paths/v1/priorities/GET/responses/200/content/json/data/TopicsPayload/SubFilesPayload/desc`.
+                                    internal var desc: Swift.String
+                                    /// Creates a new `SubFilesPayloadPayload`.
+                                    ///
+                                    /// - Parameters:
+                                    ///   - id:
+                                    ///   - name:
+                                    ///   - desc:
+                                    internal init(
+                                        id: Swift.String,
+                                        name: Swift.String,
+                                        desc: Swift.String
+                                    ) {
+                                        self.id = id
+                                        self.name = name
+                                        self.desc = desc
+                                    }
+                                    internal enum CodingKeys: String, CodingKey {
+                                        case id
+                                        case name
+                                        case desc
+                                    }
+                                }
+                                /// - Remark: Generated from `#/paths/v1/priorities/GET/responses/200/content/json/data/TopicsPayload/sub_files`.
+                                internal typealias SubFilesPayload = [Operations.V1_priorities_index.Output.Ok.Body.JsonPayload.DataPayload.TopicsPayloadPayload.SubFilesPayloadPayload]
+                                /// - Remark: Generated from `#/paths/v1/priorities/GET/responses/200/content/json/data/TopicsPayload/sub_files`.
+                                internal var subFiles: Operations.V1_priorities_index.Output.Ok.Body.JsonPayload.DataPayload.TopicsPayloadPayload.SubFilesPayload
+                                /// - Remark: Generated from `#/paths/v1/priorities/GET/responses/200/content/json/data/TopicsPayload/persona`.
+                                internal struct PersonaPayload: Codable, Hashable, Sendable {
+                                    /// - Remark: Generated from `#/paths/v1/priorities/GET/responses/200/content/json/data/TopicsPayload/persona/emoji`.
+                                    internal var emoji: Swift.String
+                                    /// - Remark: Generated from `#/paths/v1/priorities/GET/responses/200/content/json/data/TopicsPayload/persona/tag`.
+                                    internal var tag: Swift.String
+                                    /// - Remark: Generated from `#/paths/v1/priorities/GET/responses/200/content/json/data/TopicsPayload/persona/title`.
+                                    internal var title: Swift.String
+                                    /// - Remark: Generated from `#/paths/v1/priorities/GET/responses/200/content/json/data/TopicsPayload/persona/desc`.
+                                    internal var desc: Swift.String
+                                    /// Creates a new `PersonaPayload`.
+                                    ///
+                                    /// - Parameters:
+                                    ///   - emoji:
+                                    ///   - tag:
+                                    ///   - title:
+                                    ///   - desc:
+                                    internal init(
+                                        emoji: Swift.String,
+                                        tag: Swift.String,
+                                        title: Swift.String,
+                                        desc: Swift.String
+                                    ) {
+                                        self.emoji = emoji
+                                        self.tag = tag
+                                        self.title = title
+                                        self.desc = desc
+                                    }
+                                    internal enum CodingKeys: String, CodingKey {
+                                        case emoji
+                                        case tag
+                                        case title
+                                        case desc
+                                    }
+                                }
+                                /// - Remark: Generated from `#/paths/v1/priorities/GET/responses/200/content/json/data/TopicsPayload/persona`.
+                                internal var persona: Operations.V1_priorities_index.Output.Ok.Body.JsonPayload.DataPayload.TopicsPayloadPayload.PersonaPayload
+                                /// Creates a new `TopicsPayloadPayload`.
+                                ///
+                                /// - Parameters:
+                                ///   - id:
+                                ///   - name:
+                                ///   - shortName:
+                                ///   - emoji:
+                                ///   - desc:
+                                ///   - subFiles:
+                                ///   - persona:
+                                internal init(
+                                    id: Swift.String,
+                                    name: Swift.String,
+                                    shortName: Swift.String,
+                                    emoji: Swift.String,
+                                    desc: Swift.String,
+                                    subFiles: Operations.V1_priorities_index.Output.Ok.Body.JsonPayload.DataPayload.TopicsPayloadPayload.SubFilesPayload,
+                                    persona: Operations.V1_priorities_index.Output.Ok.Body.JsonPayload.DataPayload.TopicsPayloadPayload.PersonaPayload
+                                ) {
+                                    self.id = id
+                                    self.name = name
+                                    self.shortName = shortName
+                                    self.emoji = emoji
+                                    self.desc = desc
+                                    self.subFiles = subFiles
+                                    self.persona = persona
+                                }
+                                internal enum CodingKeys: String, CodingKey {
+                                    case id
+                                    case name
+                                    case shortName = "short_name"
+                                    case emoji
+                                    case desc
+                                    case subFiles = "sub_files"
+                                    case persona
+                                }
+                            }
+                            /// - Remark: Generated from `#/paths/v1/priorities/GET/responses/200/content/json/data/topics`.
+                            internal typealias TopicsPayload = [Operations.V1_priorities_index.Output.Ok.Body.JsonPayload.DataPayload.TopicsPayloadPayload]
+                            /// - Remark: Generated from `#/paths/v1/priorities/GET/responses/200/content/json/data/topics`.
+                            internal var topics: Operations.V1_priorities_index.Output.Ok.Body.JsonPayload.DataPayload.TopicsPayload
+                            /// - Remark: Generated from `#/paths/v1/priorities/GET/responses/200/content/json/data/ComparisonsPayload`.
+                            internal struct ComparisonsPayloadPayload: Codable, Hashable, Sendable {
+                                /// - Remark: Generated from `#/paths/v1/priorities/GET/responses/200/content/json/data/ComparisonsPayload/id`.
+                                internal var id: Swift.String
+                                /// - Remark: Generated from `#/paths/v1/priorities/GET/responses/200/content/json/data/ComparisonsPayload/title`.
+                                internal var title: Swift.String
+                                /// - Remark: Generated from `#/paths/v1/priorities/GET/responses/200/content/json/data/ComparisonsPayload/points`.
+                                internal struct PointsPayload: Codable, Hashable, Sendable {
+                                    /// A container of undocumented properties.
+                                    internal var additionalProperties: [String: Swift.Int]
+                                    /// Creates a new `PointsPayload`.
+                                    ///
+                                    /// - Parameters:
+                                    ///   - additionalProperties: A container of undocumented properties.
+                                    internal init(additionalProperties: [String: Swift.Int] = .init()) {
+                                        self.additionalProperties = additionalProperties
+                                    }
+                                    internal init(from decoder: any Swift.Decoder) throws {
+                                        additionalProperties = try decoder.decodeAdditionalProperties(knownKeys: [])
+                                    }
+                                    internal func encode(to encoder: any Swift.Encoder) throws {
+                                        try encoder.encodeAdditionalProperties(additionalProperties)
+                                    }
+                                }
+                                /// - Remark: Generated from `#/paths/v1/priorities/GET/responses/200/content/json/data/ComparisonsPayload/points`.
+                                internal var points: Operations.V1_priorities_index.Output.Ok.Body.JsonPayload.DataPayload.ComparisonsPayloadPayload.PointsPayload
+                                /// Creates a new `ComparisonsPayloadPayload`.
+                                ///
+                                /// - Parameters:
+                                ///   - id:
+                                ///   - title:
+                                ///   - points:
+                                internal init(
+                                    id: Swift.String,
+                                    title: Swift.String,
+                                    points: Operations.V1_priorities_index.Output.Ok.Body.JsonPayload.DataPayload.ComparisonsPayloadPayload.PointsPayload
+                                ) {
+                                    self.id = id
+                                    self.title = title
+                                    self.points = points
+                                }
+                                internal enum CodingKeys: String, CodingKey {
+                                    case id
+                                    case title
+                                    case points
+                                }
+                            }
+                            /// - Remark: Generated from `#/paths/v1/priorities/GET/responses/200/content/json/data/comparisons`.
+                            internal typealias ComparisonsPayload = [Operations.V1_priorities_index.Output.Ok.Body.JsonPayload.DataPayload.ComparisonsPayloadPayload]
+                            /// - Remark: Generated from `#/paths/v1/priorities/GET/responses/200/content/json/data/comparisons`.
+                            internal var comparisons: Operations.V1_priorities_index.Output.Ok.Body.JsonPayload.DataPayload.ComparisonsPayload
+                            /// - Remark: Generated from `#/paths/v1/priorities/GET/responses/200/content/json/data/DependenciesPayload`.
+                            internal struct DependenciesPayloadPayload: Codable, Hashable, Sendable {
+                                /// - Remark: Generated from `#/paths/v1/priorities/GET/responses/200/content/json/data/DependenciesPayload/sub_file`.
+                                internal var subFile: Swift.String
+                                /// - Remark: Generated from `#/paths/v1/priorities/GET/responses/200/content/json/data/DependenciesPayload/requires`.
+                                internal var requires: [Swift.String]
+                                /// - Remark: Generated from `#/paths/v1/priorities/GET/responses/200/content/json/data/DependenciesPayload/warning`.
+                                internal var warning: Swift.String
+                                /// Creates a new `DependenciesPayloadPayload`.
+                                ///
+                                /// - Parameters:
+                                ///   - subFile:
+                                ///   - requires:
+                                ///   - warning:
+                                internal init(
+                                    subFile: Swift.String,
+                                    requires: [Swift.String],
+                                    warning: Swift.String
+                                ) {
+                                    self.subFile = subFile
+                                    self.requires = requires
+                                    self.warning = warning
+                                }
+                                internal enum CodingKeys: String, CodingKey {
+                                    case subFile = "sub_file"
+                                    case requires
+                                    case warning
+                                }
+                            }
+                            /// - Remark: Generated from `#/paths/v1/priorities/GET/responses/200/content/json/data/dependencies`.
+                            internal typealias DependenciesPayload = [Operations.V1_priorities_index.Output.Ok.Body.JsonPayload.DataPayload.DependenciesPayloadPayload]
+                            /// - Remark: Generated from `#/paths/v1/priorities/GET/responses/200/content/json/data/dependencies`.
+                            internal var dependencies: Operations.V1_priorities_index.Output.Ok.Body.JsonPayload.DataPayload.DependenciesPayload
+                            /// - Remark: Generated from `#/paths/v1/priorities/GET/responses/200/content/json/data/complexity`.
+                            internal struct ComplexityPayload: Codable, Hashable, Sendable {
+                                /// - Remark: Generated from `#/paths/v1/priorities/GET/responses/200/content/json/data/complexity/base`.
+                                internal var base: Swift.Int
+                                /// - Remark: Generated from `#/paths/v1/priorities/GET/responses/200/content/json/data/complexity/per_sub_file`.
+                                internal var perSubFile: Swift.Int
+                                /// - Remark: Generated from `#/paths/v1/priorities/GET/responses/200/content/json/data/complexity/per_dependency`.
+                                internal var perDependency: Swift.Int
+                                /// - Remark: Generated from `#/paths/v1/priorities/GET/responses/200/content/json/data/complexity/LevelsPayload`.
+                                internal struct LevelsPayloadPayload: Codable, Hashable, Sendable {
+                                    /// - Remark: Generated from `#/paths/v1/priorities/GET/responses/200/content/json/data/complexity/LevelsPayload/min`.
+                                    internal var min: Swift.Int
+                                    /// - Remark: Generated from `#/paths/v1/priorities/GET/responses/200/content/json/data/complexity/LevelsPayload/label`.
+                                    internal var label: Swift.String
+                                    /// - Remark: Generated from `#/paths/v1/priorities/GET/responses/200/content/json/data/complexity/LevelsPayload/explanation`.
+                                    internal var explanation: Swift.String
+                                    /// Creates a new `LevelsPayloadPayload`.
+                                    ///
+                                    /// - Parameters:
+                                    ///   - min:
+                                    ///   - label:
+                                    ///   - explanation:
+                                    internal init(
+                                        min: Swift.Int,
+                                        label: Swift.String,
+                                        explanation: Swift.String
+                                    ) {
+                                        self.min = min
+                                        self.label = label
+                                        self.explanation = explanation
+                                    }
+                                    internal enum CodingKeys: String, CodingKey {
+                                        case min
+                                        case label
+                                        case explanation
+                                    }
+                                }
+                                /// - Remark: Generated from `#/paths/v1/priorities/GET/responses/200/content/json/data/complexity/levels`.
+                                internal typealias LevelsPayload = [Operations.V1_priorities_index.Output.Ok.Body.JsonPayload.DataPayload.ComplexityPayload.LevelsPayloadPayload]
+                                /// - Remark: Generated from `#/paths/v1/priorities/GET/responses/200/content/json/data/complexity/levels`.
+                                internal var levels: Operations.V1_priorities_index.Output.Ok.Body.JsonPayload.DataPayload.ComplexityPayload.LevelsPayload
+                                /// - Remark: Generated from `#/paths/v1/priorities/GET/responses/200/content/json/data/complexity/empty`.
+                                internal struct EmptyPayload: Codable, Hashable, Sendable {
+                                    /// - Remark: Generated from `#/paths/v1/priorities/GET/responses/200/content/json/data/complexity/empty/label`.
+                                    internal var label: Swift.String
+                                    /// - Remark: Generated from `#/paths/v1/priorities/GET/responses/200/content/json/data/complexity/empty/explanation`.
+                                    internal var explanation: Swift.String
+                                    /// Creates a new `EmptyPayload`.
+                                    ///
+                                    /// - Parameters:
+                                    ///   - label:
+                                    ///   - explanation:
+                                    internal init(
+                                        label: Swift.String,
+                                        explanation: Swift.String
+                                    ) {
+                                        self.label = label
+                                        self.explanation = explanation
+                                    }
+                                    internal enum CodingKeys: String, CodingKey {
+                                        case label
+                                        case explanation
+                                    }
+                                }
+                                /// - Remark: Generated from `#/paths/v1/priorities/GET/responses/200/content/json/data/complexity/empty`.
+                                internal var empty: Operations.V1_priorities_index.Output.Ok.Body.JsonPayload.DataPayload.ComplexityPayload.EmptyPayload
+                                /// Creates a new `ComplexityPayload`.
+                                ///
+                                /// - Parameters:
+                                ///   - base:
+                                ///   - perSubFile:
+                                ///   - perDependency:
+                                ///   - levels:
+                                ///   - empty:
+                                internal init(
+                                    base: Swift.Int,
+                                    perSubFile: Swift.Int,
+                                    perDependency: Swift.Int,
+                                    levels: Operations.V1_priorities_index.Output.Ok.Body.JsonPayload.DataPayload.ComplexityPayload.LevelsPayload,
+                                    empty: Operations.V1_priorities_index.Output.Ok.Body.JsonPayload.DataPayload.ComplexityPayload.EmptyPayload
+                                ) {
+                                    self.base = base
+                                    self.perSubFile = perSubFile
+                                    self.perDependency = perDependency
+                                    self.levels = levels
+                                    self.empty = empty
+                                }
+                                internal enum CodingKeys: String, CodingKey {
+                                    case base
+                                    case perSubFile = "per_sub_file"
+                                    case perDependency = "per_dependency"
+                                    case levels
+                                    case empty
+                                }
+                            }
+                            /// - Remark: Generated from `#/paths/v1/priorities/GET/responses/200/content/json/data/complexity`.
+                            internal var complexity: Operations.V1_priorities_index.Output.Ok.Body.JsonPayload.DataPayload.ComplexityPayload
+                            /// Creates a new `DataPayload`.
+                            ///
+                            /// - Parameters:
+                            ///   - budget:
+                            ///   - maxSubFiles:
+                            ///   - topics:
+                            ///   - comparisons:
+                            ///   - dependencies:
+                            ///   - complexity:
+                            internal init(
+                                budget: Swift.Int,
+                                maxSubFiles: Swift.Int,
+                                topics: Operations.V1_priorities_index.Output.Ok.Body.JsonPayload.DataPayload.TopicsPayload,
+                                comparisons: Operations.V1_priorities_index.Output.Ok.Body.JsonPayload.DataPayload.ComparisonsPayload,
+                                dependencies: Operations.V1_priorities_index.Output.Ok.Body.JsonPayload.DataPayload.DependenciesPayload,
+                                complexity: Operations.V1_priorities_index.Output.Ok.Body.JsonPayload.DataPayload.ComplexityPayload
+                            ) {
+                                self.budget = budget
+                                self.maxSubFiles = maxSubFiles
+                                self.topics = topics
+                                self.comparisons = comparisons
+                                self.dependencies = dependencies
+                                self.complexity = complexity
+                            }
+                            internal enum CodingKeys: String, CodingKey {
+                                case budget
+                                case maxSubFiles = "max_sub_files"
+                                case topics
+                                case comparisons
+                                case dependencies
+                                case complexity
+                            }
+                        }
+                        /// - Remark: Generated from `#/paths/v1/priorities/GET/responses/200/content/json/data`.
+                        internal var data: Operations.V1_priorities_index.Output.Ok.Body.JsonPayload.DataPayload
+                        /// Creates a new `JsonPayload`.
+                        ///
+                        /// - Parameters:
+                        ///   - data:
+                        internal init(data: Operations.V1_priorities_index.Output.Ok.Body.JsonPayload.DataPayload) {
+                            self.data = data
+                        }
+                        internal enum CodingKeys: String, CodingKey {
+                            case data
+                        }
+                    }
+                    /// - Remark: Generated from `#/paths/v1/priorities/GET/responses/200/content/application\/json`.
+                    case json(Operations.V1_priorities_index.Output.Ok.Body.JsonPayload)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    internal var json: Operations.V1_priorities_index.Output.Ok.Body.JsonPayload {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                internal var body: Operations.V1_priorities_index.Output.Ok.Body
+                /// Creates a new `Ok`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                internal init(body: Operations.V1_priorities_index.Output.Ok.Body) {
+                    self.body = body
+                }
+            }
+            ///
+            ///
+            /// - Remark: Generated from `#/paths//v1/priorities/get(v1.priorities.index)/responses/200`.
+            ///
+            /// HTTP response code: `200 ok`.
+            case ok(Operations.V1_priorities_index.Output.Ok)
+            /// The associated value of the enum case if `self` is `.ok`.
+            ///
+            /// - Throws: An error if `self` is not `.ok`.
+            /// - SeeAlso: `.ok`.
+            internal var ok: Operations.V1_priorities_index.Output.Ok {
+                get throws {
+                    switch self {
+                    case let .ok(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "ok",
+                            response: self
+                        )
+                    }
+                }
+            }
+            internal struct TooManyRequests: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/priorities/GET/responses/429/content`.
+                internal enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/priorities/GET/responses/429/content/json`.
+                    internal struct JsonPayload: Codable, Hashable, Sendable {
+                        /// Error overview.
+                        ///
+                        /// - Remark: Generated from `#/paths/v1/priorities/GET/responses/429/content/json/message`.
+                        internal var message: Swift.String
+                        /// The kind of error, by status. Switch on this, not on `message`.
+                        ///
+                        /// - Remark: Generated from `#/paths/v1/priorities/GET/responses/429/content/json/code`.
+                        internal enum CodePayload: String, Codable, Hashable, Sendable, CaseIterable {
+                            case tooManyRequests = "too_many_requests"
+                        }
+                        /// The kind of error, by status. Switch on this, not on `message`.
+                        ///
+                        /// - Remark: Generated from `#/paths/v1/priorities/GET/responses/429/content/json/code`.
+                        internal var code: Operations.V1_priorities_index.Output.TooManyRequests.Body.JsonPayload.CodePayload
+                        /// Creates a new `JsonPayload`.
+                        ///
+                        /// - Parameters:
+                        ///   - message: Error overview.
+                        ///   - code: The kind of error, by status. Switch on this, not on `message`.
+                        internal init(
+                            message: Swift.String,
+                            code: Operations.V1_priorities_index.Output.TooManyRequests.Body.JsonPayload.CodePayload
+                        ) {
+                            self.message = message
+                            self.code = code
+                        }
+                        internal enum CodingKeys: String, CodingKey {
+                            case message
+                            case code
+                        }
+                    }
+                    /// - Remark: Generated from `#/paths/v1/priorities/GET/responses/429/content/application\/json`.
+                    case json(Operations.V1_priorities_index.Output.TooManyRequests.Body.JsonPayload)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    internal var json: Operations.V1_priorities_index.Output.TooManyRequests.Body.JsonPayload {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                internal var body: Operations.V1_priorities_index.Output.TooManyRequests.Body
+                /// Creates a new `TooManyRequests`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                internal init(body: Operations.V1_priorities_index.Output.TooManyRequests.Body) {
+                    self.body = body
+                }
+            }
+            /// Too many requests
+            ///
+            /// - Remark: Generated from `#/paths//v1/priorities/get(v1.priorities.index)/responses/429`.
+            ///
+            /// HTTP response code: `429 tooManyRequests`.
+            case tooManyRequests(Operations.V1_priorities_index.Output.TooManyRequests)
+            /// The associated value of the enum case if `self` is `.tooManyRequests`.
+            ///
+            /// - Throws: An error if `self` is not `.tooManyRequests`.
+            /// - SeeAlso: `.tooManyRequests`.
+            internal var tooManyRequests: Operations.V1_priorities_index.Output.TooManyRequests {
+                get throws {
+                    switch self {
+                    case let .tooManyRequests(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "tooManyRequests",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Undocumented response.
+            ///
+            /// A response with a code that is not documented in the OpenAPI document.
+            case undocumented(statusCode: Swift.Int, OpenAPIRuntime.UndocumentedPayload)
+        }
+        internal enum AcceptableContentType: AcceptableProtocol {
+            case json
+            case other(Swift.String)
+            internal init?(rawValue: Swift.String) {
+                switch rawValue.lowercased() {
+                case "application/json":
+                    self = .json
+                default:
+                    self = .other(rawValue)
+                }
+            }
+            internal var rawValue: Swift.String {
+                switch self {
+                case let .other(string):
+                    return string
+                case .json:
+                    return "application/json"
+                }
+            }
+            internal static var allCases: [Self] {
+                [
+                    .json
+                ]
+            }
+        }
+    }
+    /// Transitional justice: the detainees the Ministry of Interior announced,
+    /// counted by rank, the named individuals, and the former regime's chain of
+    /// command with each member marked when they are on that list
+    ///
+    /// - Remark: HTTP `GET /v1/justice`.
+    /// - Remark: Generated from `#/paths//v1/justice/get(v1.justice.index)`.
+    internal enum V1_justice_index {
+        internal static let id: Swift.String = "v1.justice.index"
+        internal struct Input: Sendable, Hashable {
+            /// - Remark: Generated from `#/paths/v1/justice/GET/header`.
+            internal struct Headers: Sendable, Hashable {
+                internal var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.V1_justice_index.AcceptableContentType>]
+                /// Creates a new `Headers`.
+                ///
+                /// - Parameters:
+                ///   - accept:
+                internal init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.V1_justice_index.AcceptableContentType>] = .defaultValues()) {
+                    self.accept = accept
+                }
+            }
+            internal var headers: Operations.V1_justice_index.Input.Headers
+            /// Creates a new `Input`.
+            ///
+            /// - Parameters:
+            ///   - headers:
+            internal init(headers: Operations.V1_justice_index.Input.Headers = .init()) {
+                self.headers = headers
+            }
+        }
+        internal enum Output: Sendable, Hashable {
+            internal struct Ok: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/justice/GET/responses/200/content`.
+                internal enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/justice/GET/responses/200/content/json`.
+                    internal struct JsonPayload: Codable, Hashable, Sendable {
+                        /// - Remark: Generated from `#/paths/v1/justice/GET/responses/200/content/json/data`.
+                        internal struct DataPayload: Codable, Hashable, Sendable {
+                            /// - Remark: Generated from `#/paths/v1/justice/GET/responses/200/content/json/data/meta`.
+                            internal struct MetaPayload: Codable, Hashable, Sendable {
+                                /// - Remark: Generated from `#/paths/v1/justice/GET/responses/200/content/json/data/meta/source`.
+                                internal var source: Swift.String
+                                /// - Remark: Generated from `#/paths/v1/justice/GET/responses/200/content/json/data/meta/source_handle`.
+                                internal var sourceHandle: Swift.String
+                                /// - Remark: Generated from `#/paths/v1/justice/GET/responses/200/content/json/data/meta/source_url`.
+                                internal var sourceUrl: Swift.String
+                                /// - Remark: Generated from `#/paths/v1/justice/GET/responses/200/content/json/data/meta/as_of`.
+                                internal var asOf: Swift.String
+                                /// - Remark: Generated from `#/paths/v1/justice/GET/responses/200/content/json/data/meta/total_detainees`.
+                                internal var totalDetainees: Swift.Int
+                                /// - Remark: Generated from `#/paths/v1/justice/GET/responses/200/content/json/data/meta/ranked_total`.
+                                internal var rankedTotal: Swift.Int
+                                /// Creates a new `MetaPayload`.
+                                ///
+                                /// - Parameters:
+                                ///   - source:
+                                ///   - sourceHandle:
+                                ///   - sourceUrl:
+                                ///   - asOf:
+                                ///   - totalDetainees:
+                                ///   - rankedTotal:
+                                internal init(
+                                    source: Swift.String,
+                                    sourceHandle: Swift.String,
+                                    sourceUrl: Swift.String,
+                                    asOf: Swift.String,
+                                    totalDetainees: Swift.Int,
+                                    rankedTotal: Swift.Int
+                                ) {
+                                    self.source = source
+                                    self.sourceHandle = sourceHandle
+                                    self.sourceUrl = sourceUrl
+                                    self.asOf = asOf
+                                    self.totalDetainees = totalDetainees
+                                    self.rankedTotal = rankedTotal
+                                }
+                                internal enum CodingKeys: String, CodingKey {
+                                    case source
+                                    case sourceHandle = "source_handle"
+                                    case sourceUrl = "source_url"
+                                    case asOf = "as_of"
+                                    case totalDetainees = "total_detainees"
+                                    case rankedTotal = "ranked_total"
+                                }
+                            }
+                            /// - Remark: Generated from `#/paths/v1/justice/GET/responses/200/content/json/data/meta`.
+                            internal var meta: Operations.V1_justice_index.Output.Ok.Body.JsonPayload.DataPayload.MetaPayload
+                            /// - Remark: Generated from `#/paths/v1/justice/GET/responses/200/content/json/data/RanksPayload`.
+                            internal struct RanksPayloadPayload: Codable, Hashable, Sendable {
+                                /// - Remark: Generated from `#/paths/v1/justice/GET/responses/200/content/json/data/RanksPayload/name_ar`.
+                                internal var nameAr: Swift.String
+                                /// - Remark: Generated from `#/paths/v1/justice/GET/responses/200/content/json/data/RanksPayload/count`.
+                                internal var count: Swift.Int
+                                /// Creates a new `RanksPayloadPayload`.
+                                ///
+                                /// - Parameters:
+                                ///   - nameAr:
+                                ///   - count:
+                                internal init(
+                                    nameAr: Swift.String,
+                                    count: Swift.Int
+                                ) {
+                                    self.nameAr = nameAr
+                                    self.count = count
+                                }
+                                internal enum CodingKeys: String, CodingKey {
+                                    case nameAr = "name_ar"
+                                    case count
+                                }
+                            }
+                            /// - Remark: Generated from `#/paths/v1/justice/GET/responses/200/content/json/data/ranks`.
+                            internal typealias RanksPayload = [Operations.V1_justice_index.Output.Ok.Body.JsonPayload.DataPayload.RanksPayloadPayload]
+                            /// - Remark: Generated from `#/paths/v1/justice/GET/responses/200/content/json/data/ranks`.
+                            internal var ranks: Operations.V1_justice_index.Output.Ok.Body.JsonPayload.DataPayload.RanksPayload
+                            /// - Remark: Generated from `#/paths/v1/justice/GET/responses/200/content/json/data/IndividualsPayload`.
+                            internal struct IndividualsPayloadPayload: Codable, Hashable, Sendable {
+                                /// - Remark: Generated from `#/paths/v1/justice/GET/responses/200/content/json/data/IndividualsPayload/name`.
+                                internal var name: Swift.String
+                                /// - Remark: Generated from `#/paths/v1/justice/GET/responses/200/content/json/data/IndividualsPayload/role`.
+                                internal var role: Swift.String
+                                /// - Remark: Generated from `#/paths/v1/justice/GET/responses/200/content/json/data/IndividualsPayload/photo_url`.
+                                internal var photoUrl: Swift.String?
+                                /// Creates a new `IndividualsPayloadPayload`.
+                                ///
+                                /// - Parameters:
+                                ///   - name:
+                                ///   - role:
+                                ///   - photoUrl:
+                                internal init(
+                                    name: Swift.String,
+                                    role: Swift.String,
+                                    photoUrl: Swift.String? = nil
+                                ) {
+                                    self.name = name
+                                    self.role = role
+                                    self.photoUrl = photoUrl
+                                }
+                                internal enum CodingKeys: String, CodingKey {
+                                    case name
+                                    case role
+                                    case photoUrl = "photo_url"
+                                }
+                            }
+                            /// - Remark: Generated from `#/paths/v1/justice/GET/responses/200/content/json/data/individuals`.
+                            internal typealias IndividualsPayload = [Operations.V1_justice_index.Output.Ok.Body.JsonPayload.DataPayload.IndividualsPayloadPayload]
+                            /// - Remark: Generated from `#/paths/v1/justice/GET/responses/200/content/json/data/individuals`.
+                            internal var individuals: Operations.V1_justice_index.Output.Ok.Body.JsonPayload.DataPayload.IndividualsPayload
+                            /// - Remark: Generated from `#/paths/v1/justice/GET/responses/200/content/json/data/hierarchy`.
+                            internal struct HierarchyPayload: Codable, Hashable, Sendable {
+                                /// - Remark: Generated from `#/paths/v1/justice/GET/responses/200/content/json/data/hierarchy/source`.
+                                internal var source: Swift.String
+                                /// - Remark: Generated from `#/paths/v1/justice/GET/responses/200/content/json/data/hierarchy/source_url`.
+                                internal var sourceUrl: Swift.String
+                                /// - Remark: Generated from `#/paths/v1/justice/GET/responses/200/content/json/data/hierarchy/root`.
+                                internal struct RootPayload: Codable, Hashable, Sendable {
+                                    /// - Remark: Generated from `#/paths/v1/justice/GET/responses/200/content/json/data/hierarchy/root/name`.
+                                    internal var name: Swift.String
+                                    /// - Remark: Generated from `#/paths/v1/justice/GET/responses/200/content/json/data/hierarchy/root/role`.
+                                    internal var role: Swift.String?
+                                    /// - Remark: Generated from `#/paths/v1/justice/GET/responses/200/content/json/data/hierarchy/root/photo_url`.
+                                    internal var photoUrl: Swift.String?
+                                    /// - Remark: Generated from `#/paths/v1/justice/GET/responses/200/content/json/data/hierarchy/root/detained`.
+                                    internal var detained: Swift.Bool
+                                    /// Creates a new `RootPayload`.
+                                    ///
+                                    /// - Parameters:
+                                    ///   - name:
+                                    ///   - role:
+                                    ///   - photoUrl:
+                                    ///   - detained:
+                                    internal init(
+                                        name: Swift.String,
+                                        role: Swift.String? = nil,
+                                        photoUrl: Swift.String? = nil,
+                                        detained: Swift.Bool
+                                    ) {
+                                        self.name = name
+                                        self.role = role
+                                        self.photoUrl = photoUrl
+                                        self.detained = detained
+                                    }
+                                    internal enum CodingKeys: String, CodingKey {
+                                        case name
+                                        case role
+                                        case photoUrl = "photo_url"
+                                        case detained
+                                    }
+                                }
+                                /// - Remark: Generated from `#/paths/v1/justice/GET/responses/200/content/json/data/hierarchy/root`.
+                                internal var root: Operations.V1_justice_index.Output.Ok.Body.JsonPayload.DataPayload.HierarchyPayload.RootPayload
+                                /// - Remark: Generated from `#/paths/v1/justice/GET/responses/200/content/json/data/hierarchy/GroupsPayload`.
+                                internal struct GroupsPayloadPayload: Codable, Hashable, Sendable {
+                                    /// - Remark: Generated from `#/paths/v1/justice/GET/responses/200/content/json/data/hierarchy/GroupsPayload/title`.
+                                    internal var title: Swift.String
+                                    /// - Remark: Generated from `#/paths/v1/justice/GET/responses/200/content/json/data/hierarchy/GroupsPayload/MembersPayload`.
+                                    internal struct MembersPayloadPayload: Codable, Hashable, Sendable {
+                                        /// - Remark: Generated from `#/paths/v1/justice/GET/responses/200/content/json/data/hierarchy/GroupsPayload/MembersPayload/name`.
+                                        internal var name: Swift.String
+                                        /// - Remark: Generated from `#/paths/v1/justice/GET/responses/200/content/json/data/hierarchy/GroupsPayload/MembersPayload/role`.
+                                        internal var role: Swift.String?
+                                        /// - Remark: Generated from `#/paths/v1/justice/GET/responses/200/content/json/data/hierarchy/GroupsPayload/MembersPayload/photo_url`.
+                                        internal var photoUrl: Swift.String?
+                                        /// - Remark: Generated from `#/paths/v1/justice/GET/responses/200/content/json/data/hierarchy/GroupsPayload/MembersPayload/detained`.
+                                        internal var detained: Swift.Bool
+                                        /// Creates a new `MembersPayloadPayload`.
+                                        ///
+                                        /// - Parameters:
+                                        ///   - name:
+                                        ///   - role:
+                                        ///   - photoUrl:
+                                        ///   - detained:
+                                        internal init(
+                                            name: Swift.String,
+                                            role: Swift.String? = nil,
+                                            photoUrl: Swift.String? = nil,
+                                            detained: Swift.Bool
+                                        ) {
+                                            self.name = name
+                                            self.role = role
+                                            self.photoUrl = photoUrl
+                                            self.detained = detained
+                                        }
+                                        internal enum CodingKeys: String, CodingKey {
+                                            case name
+                                            case role
+                                            case photoUrl = "photo_url"
+                                            case detained
+                                        }
+                                    }
+                                    /// - Remark: Generated from `#/paths/v1/justice/GET/responses/200/content/json/data/hierarchy/GroupsPayload/members`.
+                                    internal typealias MembersPayload = [Operations.V1_justice_index.Output.Ok.Body.JsonPayload.DataPayload.HierarchyPayload.GroupsPayloadPayload.MembersPayloadPayload]
+                                    /// - Remark: Generated from `#/paths/v1/justice/GET/responses/200/content/json/data/hierarchy/GroupsPayload/members`.
+                                    internal var members: Operations.V1_justice_index.Output.Ok.Body.JsonPayload.DataPayload.HierarchyPayload.GroupsPayloadPayload.MembersPayload
+                                    /// Creates a new `GroupsPayloadPayload`.
+                                    ///
+                                    /// - Parameters:
+                                    ///   - title:
+                                    ///   - members:
+                                    internal init(
+                                        title: Swift.String,
+                                        members: Operations.V1_justice_index.Output.Ok.Body.JsonPayload.DataPayload.HierarchyPayload.GroupsPayloadPayload.MembersPayload
+                                    ) {
+                                        self.title = title
+                                        self.members = members
+                                    }
+                                    internal enum CodingKeys: String, CodingKey {
+                                        case title
+                                        case members
+                                    }
+                                }
+                                /// - Remark: Generated from `#/paths/v1/justice/GET/responses/200/content/json/data/hierarchy/groups`.
+                                internal typealias GroupsPayload = [Operations.V1_justice_index.Output.Ok.Body.JsonPayload.DataPayload.HierarchyPayload.GroupsPayloadPayload]
+                                /// - Remark: Generated from `#/paths/v1/justice/GET/responses/200/content/json/data/hierarchy/groups`.
+                                internal var groups: Operations.V1_justice_index.Output.Ok.Body.JsonPayload.DataPayload.HierarchyPayload.GroupsPayload
+                                /// Creates a new `HierarchyPayload`.
+                                ///
+                                /// - Parameters:
+                                ///   - source:
+                                ///   - sourceUrl:
+                                ///   - root:
+                                ///   - groups:
+                                internal init(
+                                    source: Swift.String,
+                                    sourceUrl: Swift.String,
+                                    root: Operations.V1_justice_index.Output.Ok.Body.JsonPayload.DataPayload.HierarchyPayload.RootPayload,
+                                    groups: Operations.V1_justice_index.Output.Ok.Body.JsonPayload.DataPayload.HierarchyPayload.GroupsPayload
+                                ) {
+                                    self.source = source
+                                    self.sourceUrl = sourceUrl
+                                    self.root = root
+                                    self.groups = groups
+                                }
+                                internal enum CodingKeys: String, CodingKey {
+                                    case source
+                                    case sourceUrl = "source_url"
+                                    case root
+                                    case groups
+                                }
+                            }
+                            /// - Remark: Generated from `#/paths/v1/justice/GET/responses/200/content/json/data/hierarchy`.
+                            internal var hierarchy: Operations.V1_justice_index.Output.Ok.Body.JsonPayload.DataPayload.HierarchyPayload
+                            /// Creates a new `DataPayload`.
+                            ///
+                            /// - Parameters:
+                            ///   - meta:
+                            ///   - ranks:
+                            ///   - individuals:
+                            ///   - hierarchy:
+                            internal init(
+                                meta: Operations.V1_justice_index.Output.Ok.Body.JsonPayload.DataPayload.MetaPayload,
+                                ranks: Operations.V1_justice_index.Output.Ok.Body.JsonPayload.DataPayload.RanksPayload,
+                                individuals: Operations.V1_justice_index.Output.Ok.Body.JsonPayload.DataPayload.IndividualsPayload,
+                                hierarchy: Operations.V1_justice_index.Output.Ok.Body.JsonPayload.DataPayload.HierarchyPayload
+                            ) {
+                                self.meta = meta
+                                self.ranks = ranks
+                                self.individuals = individuals
+                                self.hierarchy = hierarchy
+                            }
+                            internal enum CodingKeys: String, CodingKey {
+                                case meta
+                                case ranks
+                                case individuals
+                                case hierarchy
+                            }
+                        }
+                        /// - Remark: Generated from `#/paths/v1/justice/GET/responses/200/content/json/data`.
+                        internal var data: Operations.V1_justice_index.Output.Ok.Body.JsonPayload.DataPayload
+                        /// Creates a new `JsonPayload`.
+                        ///
+                        /// - Parameters:
+                        ///   - data:
+                        internal init(data: Operations.V1_justice_index.Output.Ok.Body.JsonPayload.DataPayload) {
+                            self.data = data
+                        }
+                        internal enum CodingKeys: String, CodingKey {
+                            case data
+                        }
+                    }
+                    /// - Remark: Generated from `#/paths/v1/justice/GET/responses/200/content/application\/json`.
+                    case json(Operations.V1_justice_index.Output.Ok.Body.JsonPayload)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    internal var json: Operations.V1_justice_index.Output.Ok.Body.JsonPayload {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                internal var body: Operations.V1_justice_index.Output.Ok.Body
+                /// Creates a new `Ok`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                internal init(body: Operations.V1_justice_index.Output.Ok.Body) {
+                    self.body = body
+                }
+            }
+            ///
+            ///
+            /// - Remark: Generated from `#/paths//v1/justice/get(v1.justice.index)/responses/200`.
+            ///
+            /// HTTP response code: `200 ok`.
+            case ok(Operations.V1_justice_index.Output.Ok)
+            /// The associated value of the enum case if `self` is `.ok`.
+            ///
+            /// - Throws: An error if `self` is not `.ok`.
+            /// - SeeAlso: `.ok`.
+            internal var ok: Operations.V1_justice_index.Output.Ok {
+                get throws {
+                    switch self {
+                    case let .ok(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "ok",
+                            response: self
+                        )
+                    }
+                }
+            }
+            internal struct TooManyRequests: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/justice/GET/responses/429/content`.
+                internal enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/justice/GET/responses/429/content/json`.
+                    internal struct JsonPayload: Codable, Hashable, Sendable {
+                        /// Error overview.
+                        ///
+                        /// - Remark: Generated from `#/paths/v1/justice/GET/responses/429/content/json/message`.
+                        internal var message: Swift.String
+                        /// The kind of error, by status. Switch on this, not on `message`.
+                        ///
+                        /// - Remark: Generated from `#/paths/v1/justice/GET/responses/429/content/json/code`.
+                        internal enum CodePayload: String, Codable, Hashable, Sendable, CaseIterable {
+                            case tooManyRequests = "too_many_requests"
+                        }
+                        /// The kind of error, by status. Switch on this, not on `message`.
+                        ///
+                        /// - Remark: Generated from `#/paths/v1/justice/GET/responses/429/content/json/code`.
+                        internal var code: Operations.V1_justice_index.Output.TooManyRequests.Body.JsonPayload.CodePayload
+                        /// Creates a new `JsonPayload`.
+                        ///
+                        /// - Parameters:
+                        ///   - message: Error overview.
+                        ///   - code: The kind of error, by status. Switch on this, not on `message`.
+                        internal init(
+                            message: Swift.String,
+                            code: Operations.V1_justice_index.Output.TooManyRequests.Body.JsonPayload.CodePayload
+                        ) {
+                            self.message = message
+                            self.code = code
+                        }
+                        internal enum CodingKeys: String, CodingKey {
+                            case message
+                            case code
+                        }
+                    }
+                    /// - Remark: Generated from `#/paths/v1/justice/GET/responses/429/content/application\/json`.
+                    case json(Operations.V1_justice_index.Output.TooManyRequests.Body.JsonPayload)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    internal var json: Operations.V1_justice_index.Output.TooManyRequests.Body.JsonPayload {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                internal var body: Operations.V1_justice_index.Output.TooManyRequests.Body
+                /// Creates a new `TooManyRequests`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                internal init(body: Operations.V1_justice_index.Output.TooManyRequests.Body) {
+                    self.body = body
+                }
+            }
+            /// Too many requests
+            ///
+            /// - Remark: Generated from `#/paths//v1/justice/get(v1.justice.index)/responses/429`.
+            ///
+            /// HTTP response code: `429 tooManyRequests`.
+            case tooManyRequests(Operations.V1_justice_index.Output.TooManyRequests)
+            /// The associated value of the enum case if `self` is `.tooManyRequests`.
+            ///
+            /// - Throws: An error if `self` is not `.tooManyRequests`.
+            /// - SeeAlso: `.tooManyRequests`.
+            internal var tooManyRequests: Operations.V1_justice_index.Output.TooManyRequests {
                 get throws {
                     switch self {
                     case let .tooManyRequests(response):
@@ -2588,6 +7992,745 @@ internal enum Operations {
             }
         }
     }
+    /// The contributors, most contributions first, 20 to a page
+    ///
+    /// - Remark: HTTP `GET /v1/contributors`.
+    /// - Remark: Generated from `#/paths//v1/contributors/get(v1.contributors.index)`.
+    internal enum V1_contributors_index {
+        internal static let id: Swift.String = "v1.contributors.index"
+        internal struct Input: Sendable, Hashable {
+            /// - Remark: Generated from `#/paths/v1/contributors/GET/query`.
+            internal struct Query: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/contributors/GET/query/page`.
+                internal var page: Swift.Int?
+                /// Creates a new `Query`.
+                ///
+                /// - Parameters:
+                ///   - page:
+                internal init(page: Swift.Int? = nil) {
+                    self.page = page
+                }
+            }
+            internal var query: Operations.V1_contributors_index.Input.Query
+            /// - Remark: Generated from `#/paths/v1/contributors/GET/header`.
+            internal struct Headers: Sendable, Hashable {
+                internal var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.V1_contributors_index.AcceptableContentType>]
+                /// Creates a new `Headers`.
+                ///
+                /// - Parameters:
+                ///   - accept:
+                internal init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.V1_contributors_index.AcceptableContentType>] = .defaultValues()) {
+                    self.accept = accept
+                }
+            }
+            internal var headers: Operations.V1_contributors_index.Input.Headers
+            /// Creates a new `Input`.
+            ///
+            /// - Parameters:
+            ///   - query:
+            ///   - headers:
+            internal init(
+                query: Operations.V1_contributors_index.Input.Query = .init(),
+                headers: Operations.V1_contributors_index.Input.Headers = .init()
+            ) {
+                self.query = query
+                self.headers = headers
+            }
+        }
+        internal enum Output: Sendable, Hashable {
+            internal struct Ok: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/contributors/GET/responses/200/content`.
+                internal enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/contributors/GET/responses/200/content/json`.
+                    internal struct JsonPayload: Codable, Hashable, Sendable {
+                        /// - Remark: Generated from `#/paths/v1/contributors/GET/responses/200/content/json/DataPayload`.
+                        internal struct DataPayloadPayload: Codable, Hashable, Sendable {
+                            /// - Remark: Generated from `#/paths/v1/contributors/GET/responses/200/content/json/DataPayload/id`.
+                            internal var id: Swift.Int
+                            /// - Remark: Generated from `#/paths/v1/contributors/GET/responses/200/content/json/DataPayload/name`.
+                            internal var name: Swift.String
+                            /// - Remark: Generated from `#/paths/v1/contributors/GET/responses/200/content/json/DataPayload/avatar_url`.
+                            internal var avatarUrl: Swift.String?
+                            /// - Remark: Generated from `#/paths/v1/contributors/GET/responses/200/content/json/DataPayload/profile_url`.
+                            internal var profileUrl: Swift.String?
+                            /// - Remark: Generated from `#/paths/v1/contributors/GET/responses/200/content/json/DataPayload/total_contributions`.
+                            internal var totalContributions: Swift.Int
+                            /// - Remark: Generated from `#/paths/v1/contributors/GET/responses/200/content/json/DataPayload/created_at`.
+                            internal var createdAt: Swift.String?
+                            /// - Remark: Generated from `#/paths/v1/contributors/GET/responses/200/content/json/DataPayload/updated_at`.
+                            internal var updatedAt: Swift.String?
+                            /// Creates a new `DataPayloadPayload`.
+                            ///
+                            /// - Parameters:
+                            ///   - id:
+                            ///   - name:
+                            ///   - avatarUrl:
+                            ///   - profileUrl:
+                            ///   - totalContributions:
+                            ///   - createdAt:
+                            ///   - updatedAt:
+                            internal init(
+                                id: Swift.Int,
+                                name: Swift.String,
+                                avatarUrl: Swift.String? = nil,
+                                profileUrl: Swift.String? = nil,
+                                totalContributions: Swift.Int,
+                                createdAt: Swift.String? = nil,
+                                updatedAt: Swift.String? = nil
+                            ) {
+                                self.id = id
+                                self.name = name
+                                self.avatarUrl = avatarUrl
+                                self.profileUrl = profileUrl
+                                self.totalContributions = totalContributions
+                                self.createdAt = createdAt
+                                self.updatedAt = updatedAt
+                            }
+                            internal enum CodingKeys: String, CodingKey {
+                                case id
+                                case name
+                                case avatarUrl = "avatar_url"
+                                case profileUrl = "profile_url"
+                                case totalContributions = "total_contributions"
+                                case createdAt = "created_at"
+                                case updatedAt = "updated_at"
+                            }
+                        }
+                        /// - Remark: Generated from `#/paths/v1/contributors/GET/responses/200/content/json/data`.
+                        internal typealias DataPayload = [Operations.V1_contributors_index.Output.Ok.Body.JsonPayload.DataPayloadPayload]
+                        /// - Remark: Generated from `#/paths/v1/contributors/GET/responses/200/content/json/data`.
+                        internal var data: Operations.V1_contributors_index.Output.Ok.Body.JsonPayload.DataPayload
+                        /// - Remark: Generated from `#/paths/v1/contributors/GET/responses/200/content/json/meta`.
+                        internal struct MetaPayload: Codable, Hashable, Sendable {
+                            /// - Remark: Generated from `#/paths/v1/contributors/GET/responses/200/content/json/meta/pagination`.
+                            internal struct PaginationPayload: Codable, Hashable, Sendable {
+                                /// - Remark: Generated from `#/paths/v1/contributors/GET/responses/200/content/json/meta/pagination/current_page`.
+                                internal var currentPage: Swift.Int
+                                /// - Remark: Generated from `#/paths/v1/contributors/GET/responses/200/content/json/meta/pagination/last_page`.
+                                internal var lastPage: Swift.Int
+                                /// - Remark: Generated from `#/paths/v1/contributors/GET/responses/200/content/json/meta/pagination/per_page`.
+                                internal var perPage: Swift.Int
+                                /// - Remark: Generated from `#/paths/v1/contributors/GET/responses/200/content/json/meta/pagination/total`.
+                                internal var total: Swift.Int
+                                /// Creates a new `PaginationPayload`.
+                                ///
+                                /// - Parameters:
+                                ///   - currentPage:
+                                ///   - lastPage:
+                                ///   - perPage:
+                                ///   - total:
+                                internal init(
+                                    currentPage: Swift.Int,
+                                    lastPage: Swift.Int,
+                                    perPage: Swift.Int,
+                                    total: Swift.Int
+                                ) {
+                                    self.currentPage = currentPage
+                                    self.lastPage = lastPage
+                                    self.perPage = perPage
+                                    self.total = total
+                                }
+                                internal enum CodingKeys: String, CodingKey {
+                                    case currentPage = "current_page"
+                                    case lastPage = "last_page"
+                                    case perPage = "per_page"
+                                    case total
+                                }
+                            }
+                            /// - Remark: Generated from `#/paths/v1/contributors/GET/responses/200/content/json/meta/pagination`.
+                            internal var pagination: Operations.V1_contributors_index.Output.Ok.Body.JsonPayload.MetaPayload.PaginationPayload
+                            /// Creates a new `MetaPayload`.
+                            ///
+                            /// - Parameters:
+                            ///   - pagination:
+                            internal init(pagination: Operations.V1_contributors_index.Output.Ok.Body.JsonPayload.MetaPayload.PaginationPayload) {
+                                self.pagination = pagination
+                            }
+                            internal enum CodingKeys: String, CodingKey {
+                                case pagination
+                            }
+                        }
+                        /// - Remark: Generated from `#/paths/v1/contributors/GET/responses/200/content/json/meta`.
+                        internal var meta: Operations.V1_contributors_index.Output.Ok.Body.JsonPayload.MetaPayload
+                        /// Creates a new `JsonPayload`.
+                        ///
+                        /// - Parameters:
+                        ///   - data:
+                        ///   - meta:
+                        internal init(
+                            data: Operations.V1_contributors_index.Output.Ok.Body.JsonPayload.DataPayload,
+                            meta: Operations.V1_contributors_index.Output.Ok.Body.JsonPayload.MetaPayload
+                        ) {
+                            self.data = data
+                            self.meta = meta
+                        }
+                        internal enum CodingKeys: String, CodingKey {
+                            case data
+                            case meta
+                        }
+                    }
+                    /// - Remark: Generated from `#/paths/v1/contributors/GET/responses/200/content/application\/json`.
+                    case json(Operations.V1_contributors_index.Output.Ok.Body.JsonPayload)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    internal var json: Operations.V1_contributors_index.Output.Ok.Body.JsonPayload {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                internal var body: Operations.V1_contributors_index.Output.Ok.Body
+                /// Creates a new `Ok`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                internal init(body: Operations.V1_contributors_index.Output.Ok.Body) {
+                    self.body = body
+                }
+            }
+            ///
+            ///
+            /// - Remark: Generated from `#/paths//v1/contributors/get(v1.contributors.index)/responses/200`.
+            ///
+            /// HTTP response code: `200 ok`.
+            case ok(Operations.V1_contributors_index.Output.Ok)
+            /// The associated value of the enum case if `self` is `.ok`.
+            ///
+            /// - Throws: An error if `self` is not `.ok`.
+            /// - SeeAlso: `.ok`.
+            internal var ok: Operations.V1_contributors_index.Output.Ok {
+                get throws {
+                    switch self {
+                    case let .ok(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "ok",
+                            response: self
+                        )
+                    }
+                }
+            }
+            internal struct TooManyRequests: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/contributors/GET/responses/429/content`.
+                internal enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/contributors/GET/responses/429/content/json`.
+                    internal struct JsonPayload: Codable, Hashable, Sendable {
+                        /// Error overview.
+                        ///
+                        /// - Remark: Generated from `#/paths/v1/contributors/GET/responses/429/content/json/message`.
+                        internal var message: Swift.String
+                        /// The kind of error, by status. Switch on this, not on `message`.
+                        ///
+                        /// - Remark: Generated from `#/paths/v1/contributors/GET/responses/429/content/json/code`.
+                        internal enum CodePayload: String, Codable, Hashable, Sendable, CaseIterable {
+                            case tooManyRequests = "too_many_requests"
+                        }
+                        /// The kind of error, by status. Switch on this, not on `message`.
+                        ///
+                        /// - Remark: Generated from `#/paths/v1/contributors/GET/responses/429/content/json/code`.
+                        internal var code: Operations.V1_contributors_index.Output.TooManyRequests.Body.JsonPayload.CodePayload
+                        /// Creates a new `JsonPayload`.
+                        ///
+                        /// - Parameters:
+                        ///   - message: Error overview.
+                        ///   - code: The kind of error, by status. Switch on this, not on `message`.
+                        internal init(
+                            message: Swift.String,
+                            code: Operations.V1_contributors_index.Output.TooManyRequests.Body.JsonPayload.CodePayload
+                        ) {
+                            self.message = message
+                            self.code = code
+                        }
+                        internal enum CodingKeys: String, CodingKey {
+                            case message
+                            case code
+                        }
+                    }
+                    /// - Remark: Generated from `#/paths/v1/contributors/GET/responses/429/content/application\/json`.
+                    case json(Operations.V1_contributors_index.Output.TooManyRequests.Body.JsonPayload)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    internal var json: Operations.V1_contributors_index.Output.TooManyRequests.Body.JsonPayload {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                internal var body: Operations.V1_contributors_index.Output.TooManyRequests.Body
+                /// Creates a new `TooManyRequests`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                internal init(body: Operations.V1_contributors_index.Output.TooManyRequests.Body) {
+                    self.body = body
+                }
+            }
+            /// Too many requests
+            ///
+            /// - Remark: Generated from `#/paths//v1/contributors/get(v1.contributors.index)/responses/429`.
+            ///
+            /// HTTP response code: `429 tooManyRequests`.
+            case tooManyRequests(Operations.V1_contributors_index.Output.TooManyRequests)
+            /// The associated value of the enum case if `self` is `.tooManyRequests`.
+            ///
+            /// - Throws: An error if `self` is not `.tooManyRequests`.
+            /// - SeeAlso: `.tooManyRequests`.
+            internal var tooManyRequests: Operations.V1_contributors_index.Output.TooManyRequests {
+                get throws {
+                    switch self {
+                    case let .tooManyRequests(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "tooManyRequests",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Validation error
+            ///
+            /// - Remark: Generated from `#/paths//v1/contributors/get(v1.contributors.index)/responses/422`.
+            ///
+            /// HTTP response code: `422 unprocessableContent`.
+            case unprocessableContent(Components.Responses.ValidationException)
+            /// The associated value of the enum case if `self` is `.unprocessableContent`.
+            ///
+            /// - Throws: An error if `self` is not `.unprocessableContent`.
+            /// - SeeAlso: `.unprocessableContent`.
+            internal var unprocessableContent: Components.Responses.ValidationException {
+                get throws {
+                    switch self {
+                    case let .unprocessableContent(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "unprocessableContent",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Undocumented response.
+            ///
+            /// A response with a code that is not documented in the OpenAPI document.
+            case undocumented(statusCode: Swift.Int, OpenAPIRuntime.UndocumentedPayload)
+        }
+        internal enum AcceptableContentType: AcceptableProtocol {
+            case json
+            case other(Swift.String)
+            internal init?(rawValue: Swift.String) {
+                switch rawValue.lowercased() {
+                case "application/json":
+                    self = .json
+                default:
+                    self = .other(rawValue)
+                }
+            }
+            internal var rawValue: Swift.String {
+                switch self {
+                case let .other(string):
+                    return string
+                case .json:
+                    return "application/json"
+                }
+            }
+            internal static var allCases: [Self] {
+                [
+                    .json
+                ]
+            }
+        }
+    }
+    /// One contributor with their contributions
+    ///
+    /// - Remark: HTTP `GET /v1/contributors/{contributor}`.
+    /// - Remark: Generated from `#/paths//v1/contributors/{contributor}/get(v1.contributors.show)`.
+    internal enum V1_contributors_show {
+        internal static let id: Swift.String = "v1.contributors.show"
+        internal struct Input: Sendable, Hashable {
+            /// - Remark: Generated from `#/paths/v1/contributors/{contributor}/GET/path`.
+            internal struct Path: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/contributors/{contributor}/GET/path/contributor`.
+                internal var contributor: Swift.String
+                /// Creates a new `Path`.
+                ///
+                /// - Parameters:
+                ///   - contributor:
+                internal init(contributor: Swift.String) {
+                    self.contributor = contributor
+                }
+            }
+            internal var path: Operations.V1_contributors_show.Input.Path
+            /// - Remark: Generated from `#/paths/v1/contributors/{contributor}/GET/header`.
+            internal struct Headers: Sendable, Hashable {
+                internal var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.V1_contributors_show.AcceptableContentType>]
+                /// Creates a new `Headers`.
+                ///
+                /// - Parameters:
+                ///   - accept:
+                internal init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.V1_contributors_show.AcceptableContentType>] = .defaultValues()) {
+                    self.accept = accept
+                }
+            }
+            internal var headers: Operations.V1_contributors_show.Input.Headers
+            /// Creates a new `Input`.
+            ///
+            /// - Parameters:
+            ///   - path:
+            ///   - headers:
+            internal init(
+                path: Operations.V1_contributors_show.Input.Path,
+                headers: Operations.V1_contributors_show.Input.Headers = .init()
+            ) {
+                self.path = path
+                self.headers = headers
+            }
+        }
+        internal enum Output: Sendable, Hashable {
+            internal struct Ok: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/contributors/{contributor}/GET/responses/200/content`.
+                internal enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/contributors/{contributor}/GET/responses/200/content/json`.
+                    internal struct JsonPayload: Codable, Hashable, Sendable {
+                        /// - Remark: Generated from `#/paths/v1/contributors/{contributor}/GET/responses/200/content/json/data`.
+                        internal struct DataPayload: Codable, Hashable, Sendable {
+                            /// - Remark: Generated from `#/paths/v1/contributors/{contributor}/GET/responses/200/content/json/data/id`.
+                            internal var id: Swift.Int
+                            /// - Remark: Generated from `#/paths/v1/contributors/{contributor}/GET/responses/200/content/json/data/name`.
+                            internal var name: Swift.String
+                            /// - Remark: Generated from `#/paths/v1/contributors/{contributor}/GET/responses/200/content/json/data/avatar_url`.
+                            internal var avatarUrl: Swift.String?
+                            /// - Remark: Generated from `#/paths/v1/contributors/{contributor}/GET/responses/200/content/json/data/profile_url`.
+                            internal var profileUrl: Swift.String?
+                            /// - Remark: Generated from `#/paths/v1/contributors/{contributor}/GET/responses/200/content/json/data/total_contributions`.
+                            internal var totalContributions: Swift.Int
+                            /// - Remark: Generated from `#/paths/v1/contributors/{contributor}/GET/responses/200/content/json/data/created_at`.
+                            internal var createdAt: Swift.String?
+                            /// - Remark: Generated from `#/paths/v1/contributors/{contributor}/GET/responses/200/content/json/data/updated_at`.
+                            internal var updatedAt: Swift.String?
+                            /// - Remark: Generated from `#/paths/v1/contributors/{contributor}/GET/responses/200/content/json/data/ContributionsPayload`.
+                            internal struct ContributionsPayloadPayload: Codable, Hashable, Sendable {
+                                /// - Remark: Generated from `#/paths/v1/contributors/{contributor}/GET/responses/200/content/json/data/ContributionsPayload/id`.
+                                internal var id: Swift.Int
+                                /// - Remark: Generated from `#/paths/v1/contributors/{contributor}/GET/responses/200/content/json/data/ContributionsPayload/contributor_id`.
+                                internal var contributorId: Swift.Int
+                                /// - Remark: Generated from `#/paths/v1/contributors/{contributor}/GET/responses/200/content/json/data/ContributionsPayload/type`.
+                                internal var _type: Swift.String
+                                /// - Remark: Generated from `#/paths/v1/contributors/{contributor}/GET/responses/200/content/json/data/ContributionsPayload/description`.
+                                internal var description: Swift.String?
+                                /// - Remark: Generated from `#/paths/v1/contributors/{contributor}/GET/responses/200/content/json/data/ContributionsPayload/repository`.
+                                internal var repository: Swift.String
+                                /// - Remark: Generated from `#/paths/v1/contributors/{contributor}/GET/responses/200/content/json/data/ContributionsPayload/url`.
+                                internal var url: Swift.String?
+                                /// - Remark: Generated from `#/paths/v1/contributors/{contributor}/GET/responses/200/content/json/data/ContributionsPayload/date`.
+                                internal var date: Swift.String
+                                /// - Remark: Generated from `#/paths/v1/contributors/{contributor}/GET/responses/200/content/json/data/ContributionsPayload/created_at`.
+                                internal var createdAt: Swift.String?
+                                /// - Remark: Generated from `#/paths/v1/contributors/{contributor}/GET/responses/200/content/json/data/ContributionsPayload/updated_at`.
+                                internal var updatedAt: Swift.String?
+                                /// Creates a new `ContributionsPayloadPayload`.
+                                ///
+                                /// - Parameters:
+                                ///   - id:
+                                ///   - contributorId:
+                                ///   - _type:
+                                ///   - description:
+                                ///   - repository:
+                                ///   - url:
+                                ///   - date:
+                                ///   - createdAt:
+                                ///   - updatedAt:
+                                internal init(
+                                    id: Swift.Int,
+                                    contributorId: Swift.Int,
+                                    _type: Swift.String,
+                                    description: Swift.String? = nil,
+                                    repository: Swift.String,
+                                    url: Swift.String? = nil,
+                                    date: Swift.String,
+                                    createdAt: Swift.String? = nil,
+                                    updatedAt: Swift.String? = nil
+                                ) {
+                                    self.id = id
+                                    self.contributorId = contributorId
+                                    self._type = _type
+                                    self.description = description
+                                    self.repository = repository
+                                    self.url = url
+                                    self.date = date
+                                    self.createdAt = createdAt
+                                    self.updatedAt = updatedAt
+                                }
+                                internal enum CodingKeys: String, CodingKey {
+                                    case id
+                                    case contributorId = "contributor_id"
+                                    case _type = "type"
+                                    case description
+                                    case repository
+                                    case url
+                                    case date
+                                    case createdAt = "created_at"
+                                    case updatedAt = "updated_at"
+                                }
+                            }
+                            /// - Remark: Generated from `#/paths/v1/contributors/{contributor}/GET/responses/200/content/json/data/contributions`.
+                            internal typealias ContributionsPayload = [Operations.V1_contributors_show.Output.Ok.Body.JsonPayload.DataPayload.ContributionsPayloadPayload]
+                            /// - Remark: Generated from `#/paths/v1/contributors/{contributor}/GET/responses/200/content/json/data/contributions`.
+                            internal var contributions: Operations.V1_contributors_show.Output.Ok.Body.JsonPayload.DataPayload.ContributionsPayload
+                            /// Creates a new `DataPayload`.
+                            ///
+                            /// - Parameters:
+                            ///   - id:
+                            ///   - name:
+                            ///   - avatarUrl:
+                            ///   - profileUrl:
+                            ///   - totalContributions:
+                            ///   - createdAt:
+                            ///   - updatedAt:
+                            ///   - contributions:
+                            internal init(
+                                id: Swift.Int,
+                                name: Swift.String,
+                                avatarUrl: Swift.String? = nil,
+                                profileUrl: Swift.String? = nil,
+                                totalContributions: Swift.Int,
+                                createdAt: Swift.String? = nil,
+                                updatedAt: Swift.String? = nil,
+                                contributions: Operations.V1_contributors_show.Output.Ok.Body.JsonPayload.DataPayload.ContributionsPayload
+                            ) {
+                                self.id = id
+                                self.name = name
+                                self.avatarUrl = avatarUrl
+                                self.profileUrl = profileUrl
+                                self.totalContributions = totalContributions
+                                self.createdAt = createdAt
+                                self.updatedAt = updatedAt
+                                self.contributions = contributions
+                            }
+                            internal enum CodingKeys: String, CodingKey {
+                                case id
+                                case name
+                                case avatarUrl = "avatar_url"
+                                case profileUrl = "profile_url"
+                                case totalContributions = "total_contributions"
+                                case createdAt = "created_at"
+                                case updatedAt = "updated_at"
+                                case contributions
+                            }
+                        }
+                        /// - Remark: Generated from `#/paths/v1/contributors/{contributor}/GET/responses/200/content/json/data`.
+                        internal var data: Operations.V1_contributors_show.Output.Ok.Body.JsonPayload.DataPayload
+                        /// Creates a new `JsonPayload`.
+                        ///
+                        /// - Parameters:
+                        ///   - data:
+                        internal init(data: Operations.V1_contributors_show.Output.Ok.Body.JsonPayload.DataPayload) {
+                            self.data = data
+                        }
+                        internal enum CodingKeys: String, CodingKey {
+                            case data
+                        }
+                    }
+                    /// - Remark: Generated from `#/paths/v1/contributors/{contributor}/GET/responses/200/content/application\/json`.
+                    case json(Operations.V1_contributors_show.Output.Ok.Body.JsonPayload)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    internal var json: Operations.V1_contributors_show.Output.Ok.Body.JsonPayload {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                internal var body: Operations.V1_contributors_show.Output.Ok.Body
+                /// Creates a new `Ok`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                internal init(body: Operations.V1_contributors_show.Output.Ok.Body) {
+                    self.body = body
+                }
+            }
+            ///
+            ///
+            /// - Remark: Generated from `#/paths//v1/contributors/{contributor}/get(v1.contributors.show)/responses/200`.
+            ///
+            /// HTTP response code: `200 ok`.
+            case ok(Operations.V1_contributors_show.Output.Ok)
+            /// The associated value of the enum case if `self` is `.ok`.
+            ///
+            /// - Throws: An error if `self` is not `.ok`.
+            /// - SeeAlso: `.ok`.
+            internal var ok: Operations.V1_contributors_show.Output.Ok {
+                get throws {
+                    switch self {
+                    case let .ok(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "ok",
+                            response: self
+                        )
+                    }
+                }
+            }
+            internal struct TooManyRequests: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/contributors/{contributor}/GET/responses/429/content`.
+                internal enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/contributors/{contributor}/GET/responses/429/content/json`.
+                    internal struct JsonPayload: Codable, Hashable, Sendable {
+                        /// Error overview.
+                        ///
+                        /// - Remark: Generated from `#/paths/v1/contributors/{contributor}/GET/responses/429/content/json/message`.
+                        internal var message: Swift.String
+                        /// The kind of error, by status. Switch on this, not on `message`.
+                        ///
+                        /// - Remark: Generated from `#/paths/v1/contributors/{contributor}/GET/responses/429/content/json/code`.
+                        internal enum CodePayload: String, Codable, Hashable, Sendable, CaseIterable {
+                            case tooManyRequests = "too_many_requests"
+                        }
+                        /// The kind of error, by status. Switch on this, not on `message`.
+                        ///
+                        /// - Remark: Generated from `#/paths/v1/contributors/{contributor}/GET/responses/429/content/json/code`.
+                        internal var code: Operations.V1_contributors_show.Output.TooManyRequests.Body.JsonPayload.CodePayload
+                        /// Creates a new `JsonPayload`.
+                        ///
+                        /// - Parameters:
+                        ///   - message: Error overview.
+                        ///   - code: The kind of error, by status. Switch on this, not on `message`.
+                        internal init(
+                            message: Swift.String,
+                            code: Operations.V1_contributors_show.Output.TooManyRequests.Body.JsonPayload.CodePayload
+                        ) {
+                            self.message = message
+                            self.code = code
+                        }
+                        internal enum CodingKeys: String, CodingKey {
+                            case message
+                            case code
+                        }
+                    }
+                    /// - Remark: Generated from `#/paths/v1/contributors/{contributor}/GET/responses/429/content/application\/json`.
+                    case json(Operations.V1_contributors_show.Output.TooManyRequests.Body.JsonPayload)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    internal var json: Operations.V1_contributors_show.Output.TooManyRequests.Body.JsonPayload {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                internal var body: Operations.V1_contributors_show.Output.TooManyRequests.Body
+                /// Creates a new `TooManyRequests`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                internal init(body: Operations.V1_contributors_show.Output.TooManyRequests.Body) {
+                    self.body = body
+                }
+            }
+            /// Too many requests
+            ///
+            /// - Remark: Generated from `#/paths//v1/contributors/{contributor}/get(v1.contributors.show)/responses/429`.
+            ///
+            /// HTTP response code: `429 tooManyRequests`.
+            case tooManyRequests(Operations.V1_contributors_show.Output.TooManyRequests)
+            /// The associated value of the enum case if `self` is `.tooManyRequests`.
+            ///
+            /// - Throws: An error if `self` is not `.tooManyRequests`.
+            /// - SeeAlso: `.tooManyRequests`.
+            internal var tooManyRequests: Operations.V1_contributors_show.Output.TooManyRequests {
+                get throws {
+                    switch self {
+                    case let .tooManyRequests(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "tooManyRequests",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Not found
+            ///
+            /// - Remark: Generated from `#/paths//v1/contributors/{contributor}/get(v1.contributors.show)/responses/404`.
+            ///
+            /// HTTP response code: `404 notFound`.
+            case notFound(Components.Responses.ModelNotFoundException)
+            /// The associated value of the enum case if `self` is `.notFound`.
+            ///
+            /// - Throws: An error if `self` is not `.notFound`.
+            /// - SeeAlso: `.notFound`.
+            internal var notFound: Components.Responses.ModelNotFoundException {
+                get throws {
+                    switch self {
+                    case let .notFound(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "notFound",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Undocumented response.
+            ///
+            /// A response with a code that is not documented in the OpenAPI document.
+            case undocumented(statusCode: Swift.Int, OpenAPIRuntime.UndocumentedPayload)
+        }
+        internal enum AcceptableContentType: AcceptableProtocol {
+            case json
+            case other(Swift.String)
+            internal init?(rawValue: Swift.String) {
+                switch rawValue.lowercased() {
+                case "application/json":
+                    self = .json
+                default:
+                    self = .other(rawValue)
+                }
+            }
+            internal var rawValue: Swift.String {
+                switch self {
+                case let .other(string):
+                    return string
+                case .json:
+                    return "application/json"
+                }
+            }
+            internal static var allCases: [Self] {
+                [
+                    .json
+                ]
+            }
+        }
+    }
     /// Active border crossings and ports, filtered by the query
     ///
     /// - Remark: HTTP `GET /v1/crossings`.
@@ -3540,6 +9683,1056 @@ internal enum Operations {
             /// Validation error
             ///
             /// - Remark: Generated from `#/paths//v1/events/today/get(v1.events.today)/responses/422`.
+            ///
+            /// HTTP response code: `422 unprocessableContent`.
+            case unprocessableContent(Components.Responses.ValidationException)
+            /// The associated value of the enum case if `self` is `.unprocessableContent`.
+            ///
+            /// - Throws: An error if `self` is not `.unprocessableContent`.
+            /// - SeeAlso: `.unprocessableContent`.
+            internal var unprocessableContent: Components.Responses.ValidationException {
+                get throws {
+                    switch self {
+                    case let .unprocessableContent(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "unprocessableContent",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Undocumented response.
+            ///
+            /// A response with a code that is not documented in the OpenAPI document.
+            case undocumented(statusCode: Swift.Int, OpenAPIRuntime.UndocumentedPayload)
+        }
+        internal enum AcceptableContentType: AcceptableProtocol {
+            case json
+            case other(Swift.String)
+            internal init?(rawValue: Swift.String) {
+                switch rawValue.lowercased() {
+                case "application/json":
+                    self = .json
+                default:
+                    self = .other(rawValue)
+                }
+            }
+            internal var rawValue: Swift.String {
+                switch self {
+                case let .other(string):
+                    return string
+                case .json:
+                    return "application/json"
+                }
+            }
+            internal static var allCases: [Self] {
+                [
+                    .json
+                ]
+            }
+        }
+    }
+    /// The game's anonymous counters
+    ///
+    /// - Remark: HTTP `GET /v1/fakenews/stats`.
+    /// - Remark: Generated from `#/paths//v1/fakenews/stats/get(v1.fakenews.stats)`.
+    internal enum V1_fakenews_stats {
+        internal static let id: Swift.String = "v1.fakenews.stats"
+        internal struct Input: Sendable, Hashable {
+            /// - Remark: Generated from `#/paths/v1/fakenews/stats/GET/header`.
+            internal struct Headers: Sendable, Hashable {
+                internal var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.V1_fakenews_stats.AcceptableContentType>]
+                /// Creates a new `Headers`.
+                ///
+                /// - Parameters:
+                ///   - accept:
+                internal init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.V1_fakenews_stats.AcceptableContentType>] = .defaultValues()) {
+                    self.accept = accept
+                }
+            }
+            internal var headers: Operations.V1_fakenews_stats.Input.Headers
+            /// Creates a new `Input`.
+            ///
+            /// - Parameters:
+            ///   - headers:
+            internal init(headers: Operations.V1_fakenews_stats.Input.Headers = .init()) {
+                self.headers = headers
+            }
+        }
+        internal enum Output: Sendable, Hashable {
+            internal struct Ok: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/fakenews/stats/GET/responses/200/content`.
+                internal enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/fakenews/stats/GET/responses/200/content/json`.
+                    internal struct JsonPayload: Codable, Hashable, Sendable {
+                        /// - Remark: Generated from `#/paths/v1/fakenews/stats/GET/responses/200/content/json/data`.
+                        internal struct DataPayload: Codable, Hashable, Sendable {
+                            /// - Remark: Generated from `#/paths/v1/fakenews/stats/GET/responses/200/content/json/data/claims`.
+                            internal struct ClaimsPayload: Codable, Hashable, Sendable {
+                                /// - Remark: Generated from `#/paths/v1/fakenews/stats/GET/responses/200/content/json/data/claims/additionalProperties`.
+                                internal struct AdditionalPropertiesPayload: Codable, Hashable, Sendable {
+                                    /// - Remark: Generated from `#/paths/v1/fakenews/stats/GET/responses/200/content/json/data/claims/additionalProperties/true`.
+                                    internal var _true: Swift.Int
+                                    /// - Remark: Generated from `#/paths/v1/fakenews/stats/GET/responses/200/content/json/data/claims/additionalProperties/false`.
+                                    internal var _false: Swift.Int
+                                    /// Creates a new `AdditionalPropertiesPayload`.
+                                    ///
+                                    /// - Parameters:
+                                    ///   - _true:
+                                    ///   - _false:
+                                    internal init(
+                                        _true: Swift.Int,
+                                        _false: Swift.Int
+                                    ) {
+                                        self._true = _true
+                                        self._false = _false
+                                    }
+                                    internal enum CodingKeys: String, CodingKey {
+                                        case _true = "true"
+                                        case _false = "false"
+                                    }
+                                }
+                                /// A container of undocumented properties.
+                                internal var additionalProperties: [String: Operations.V1_fakenews_stats.Output.Ok.Body.JsonPayload.DataPayload.ClaimsPayload.AdditionalPropertiesPayload]
+                                /// Creates a new `ClaimsPayload`.
+                                ///
+                                /// - Parameters:
+                                ///   - additionalProperties: A container of undocumented properties.
+                                internal init(additionalProperties: [String: Operations.V1_fakenews_stats.Output.Ok.Body.JsonPayload.DataPayload.ClaimsPayload.AdditionalPropertiesPayload] = .init()) {
+                                    self.additionalProperties = additionalProperties
+                                }
+                                internal init(from decoder: any Swift.Decoder) throws {
+                                    additionalProperties = try decoder.decodeAdditionalProperties(knownKeys: [])
+                                }
+                                internal func encode(to encoder: any Swift.Encoder) throws {
+                                    try encoder.encodeAdditionalProperties(additionalProperties)
+                                }
+                            }
+                            /// - Remark: Generated from `#/paths/v1/fakenews/stats/GET/responses/200/content/json/data/claims`.
+                            internal var claims: Operations.V1_fakenews_stats.Output.Ok.Body.JsonPayload.DataPayload.ClaimsPayload
+                            /// - Remark: Generated from `#/paths/v1/fakenews/stats/GET/responses/200/content/json/data/scores`.
+                            internal struct ScoresPayload: Codable, Hashable, Sendable {
+                                /// A container of undocumented properties.
+                                internal var additionalProperties: [String: Swift.Int]
+                                /// Creates a new `ScoresPayload`.
+                                ///
+                                /// - Parameters:
+                                ///   - additionalProperties: A container of undocumented properties.
+                                internal init(additionalProperties: [String: Swift.Int] = .init()) {
+                                    self.additionalProperties = additionalProperties
+                                }
+                                internal init(from decoder: any Swift.Decoder) throws {
+                                    additionalProperties = try decoder.decodeAdditionalProperties(knownKeys: [])
+                                }
+                                internal func encode(to encoder: any Swift.Encoder) throws {
+                                    try encoder.encodeAdditionalProperties(additionalProperties)
+                                }
+                            }
+                            /// - Remark: Generated from `#/paths/v1/fakenews/stats/GET/responses/200/content/json/data/scores`.
+                            internal var scores: Operations.V1_fakenews_stats.Output.Ok.Body.JsonPayload.DataPayload.ScoresPayload
+                            /// - Remark: Generated from `#/paths/v1/fakenews/stats/GET/responses/200/content/json/data/total_runs`.
+                            internal var totalRuns: Swift.Int
+                            /// - Remark: Generated from `#/paths/v1/fakenews/stats/GET/responses/200/content/json/data/average_score`.
+                            internal var averageScore: Swift.Double?
+                            /// Creates a new `DataPayload`.
+                            ///
+                            /// - Parameters:
+                            ///   - claims:
+                            ///   - scores:
+                            ///   - totalRuns:
+                            ///   - averageScore:
+                            internal init(
+                                claims: Operations.V1_fakenews_stats.Output.Ok.Body.JsonPayload.DataPayload.ClaimsPayload,
+                                scores: Operations.V1_fakenews_stats.Output.Ok.Body.JsonPayload.DataPayload.ScoresPayload,
+                                totalRuns: Swift.Int,
+                                averageScore: Swift.Double? = nil
+                            ) {
+                                self.claims = claims
+                                self.scores = scores
+                                self.totalRuns = totalRuns
+                                self.averageScore = averageScore
+                            }
+                            internal enum CodingKeys: String, CodingKey {
+                                case claims
+                                case scores
+                                case totalRuns = "total_runs"
+                                case averageScore = "average_score"
+                            }
+                        }
+                        /// - Remark: Generated from `#/paths/v1/fakenews/stats/GET/responses/200/content/json/data`.
+                        internal var data: Operations.V1_fakenews_stats.Output.Ok.Body.JsonPayload.DataPayload
+                        /// Creates a new `JsonPayload`.
+                        ///
+                        /// - Parameters:
+                        ///   - data:
+                        internal init(data: Operations.V1_fakenews_stats.Output.Ok.Body.JsonPayload.DataPayload) {
+                            self.data = data
+                        }
+                        internal enum CodingKeys: String, CodingKey {
+                            case data
+                        }
+                    }
+                    /// - Remark: Generated from `#/paths/v1/fakenews/stats/GET/responses/200/content/application\/json`.
+                    case json(Operations.V1_fakenews_stats.Output.Ok.Body.JsonPayload)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    internal var json: Operations.V1_fakenews_stats.Output.Ok.Body.JsonPayload {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                internal var body: Operations.V1_fakenews_stats.Output.Ok.Body
+                /// Creates a new `Ok`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                internal init(body: Operations.V1_fakenews_stats.Output.Ok.Body) {
+                    self.body = body
+                }
+            }
+            ///
+            ///
+            /// - Remark: Generated from `#/paths//v1/fakenews/stats/get(v1.fakenews.stats)/responses/200`.
+            ///
+            /// HTTP response code: `200 ok`.
+            case ok(Operations.V1_fakenews_stats.Output.Ok)
+            /// The associated value of the enum case if `self` is `.ok`.
+            ///
+            /// - Throws: An error if `self` is not `.ok`.
+            /// - SeeAlso: `.ok`.
+            internal var ok: Operations.V1_fakenews_stats.Output.Ok {
+                get throws {
+                    switch self {
+                    case let .ok(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "ok",
+                            response: self
+                        )
+                    }
+                }
+            }
+            internal struct TooManyRequests: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/fakenews/stats/GET/responses/429/content`.
+                internal enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/fakenews/stats/GET/responses/429/content/json`.
+                    internal struct JsonPayload: Codable, Hashable, Sendable {
+                        /// Error overview.
+                        ///
+                        /// - Remark: Generated from `#/paths/v1/fakenews/stats/GET/responses/429/content/json/message`.
+                        internal var message: Swift.String
+                        /// The kind of error, by status. Switch on this, not on `message`.
+                        ///
+                        /// - Remark: Generated from `#/paths/v1/fakenews/stats/GET/responses/429/content/json/code`.
+                        internal enum CodePayload: String, Codable, Hashable, Sendable, CaseIterable {
+                            case tooManyRequests = "too_many_requests"
+                        }
+                        /// The kind of error, by status. Switch on this, not on `message`.
+                        ///
+                        /// - Remark: Generated from `#/paths/v1/fakenews/stats/GET/responses/429/content/json/code`.
+                        internal var code: Operations.V1_fakenews_stats.Output.TooManyRequests.Body.JsonPayload.CodePayload
+                        /// Creates a new `JsonPayload`.
+                        ///
+                        /// - Parameters:
+                        ///   - message: Error overview.
+                        ///   - code: The kind of error, by status. Switch on this, not on `message`.
+                        internal init(
+                            message: Swift.String,
+                            code: Operations.V1_fakenews_stats.Output.TooManyRequests.Body.JsonPayload.CodePayload
+                        ) {
+                            self.message = message
+                            self.code = code
+                        }
+                        internal enum CodingKeys: String, CodingKey {
+                            case message
+                            case code
+                        }
+                    }
+                    /// - Remark: Generated from `#/paths/v1/fakenews/stats/GET/responses/429/content/application\/json`.
+                    case json(Operations.V1_fakenews_stats.Output.TooManyRequests.Body.JsonPayload)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    internal var json: Operations.V1_fakenews_stats.Output.TooManyRequests.Body.JsonPayload {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                internal var body: Operations.V1_fakenews_stats.Output.TooManyRequests.Body
+                /// Creates a new `TooManyRequests`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                internal init(body: Operations.V1_fakenews_stats.Output.TooManyRequests.Body) {
+                    self.body = body
+                }
+            }
+            /// Too many requests
+            ///
+            /// - Remark: Generated from `#/paths//v1/fakenews/stats/get(v1.fakenews.stats)/responses/429`.
+            ///
+            /// HTTP response code: `429 tooManyRequests`.
+            case tooManyRequests(Operations.V1_fakenews_stats.Output.TooManyRequests)
+            /// The associated value of the enum case if `self` is `.tooManyRequests`.
+            ///
+            /// - Throws: An error if `self` is not `.tooManyRequests`.
+            /// - SeeAlso: `.tooManyRequests`.
+            internal var tooManyRequests: Operations.V1_fakenews_stats.Output.TooManyRequests {
+                get throws {
+                    switch self {
+                    case let .tooManyRequests(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "tooManyRequests",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Undocumented response.
+            ///
+            /// A response with a code that is not documented in the OpenAPI document.
+            case undocumented(statusCode: Swift.Int, OpenAPIRuntime.UndocumentedPayload)
+        }
+        internal enum AcceptableContentType: AcceptableProtocol {
+            case json
+            case other(Swift.String)
+            internal init?(rawValue: Swift.String) {
+                switch rawValue.lowercased() {
+                case "application/json":
+                    self = .json
+                default:
+                    self = .other(rawValue)
+                }
+            }
+            internal var rawValue: Swift.String {
+                switch self {
+                case let .other(string):
+                    return string
+                case .json:
+                    return "application/json"
+                }
+            }
+            internal static var allCases: [Self] {
+                [
+                    .json
+                ]
+            }
+        }
+    }
+    /// Count one answer to a claim; answers with the refreshed counters
+    ///
+    /// - Remark: HTTP `POST /v1/fakenews/answer`.
+    /// - Remark: Generated from `#/paths//v1/fakenews/answer/post(v1.fakenews.answer)`.
+    internal enum V1_fakenews_answer {
+        internal static let id: Swift.String = "v1.fakenews.answer"
+        internal struct Input: Sendable, Hashable {
+            /// - Remark: Generated from `#/paths/v1/fakenews/answer/POST/header`.
+            internal struct Headers: Sendable, Hashable {
+                internal var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.V1_fakenews_answer.AcceptableContentType>]
+                /// Creates a new `Headers`.
+                ///
+                /// - Parameters:
+                ///   - accept:
+                internal init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.V1_fakenews_answer.AcceptableContentType>] = .defaultValues()) {
+                    self.accept = accept
+                }
+            }
+            internal var headers: Operations.V1_fakenews_answer.Input.Headers
+            /// - Remark: Generated from `#/paths/v1/fakenews/answer/POST/requestBody`.
+            internal enum Body: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/fakenews/answer/POST/requestBody/json`.
+                internal struct JsonPayload: Codable, Hashable, Sendable {
+                    /// - Remark: Generated from `#/paths/v1/fakenews/answer/POST/requestBody/json/claim_id`.
+                    internal enum ClaimIdPayload: String, Codable, Hashable, Sendable, CaseIterable {
+                        case s01 = "s01"
+                        case s02 = "s02"
+                        case s03 = "s03"
+                        case s04 = "s04"
+                        case s05 = "s05"
+                        case s06 = "s06"
+                        case s16 = "s16"
+                        case s17 = "s17"
+                        case s18 = "s18"
+                        case s19 = "s19"
+                        case s07 = "s07"
+                        case s08 = "s08"
+                        case s09 = "s09"
+                        case s10 = "s10"
+                        case s11 = "s11"
+                        case s12 = "s12"
+                        case s20 = "s20"
+                        case s21 = "s21"
+                        case s22 = "s22"
+                        case s23 = "s23"
+                        case s24 = "s24"
+                        case s13 = "s13"
+                        case s14 = "s14"
+                        case s25 = "s25"
+                        case s26 = "s26"
+                        case s27 = "s27"
+                        case s28 = "s28"
+                        case s15 = "s15"
+                        case s29 = "s29"
+                        case s30 = "s30"
+                        case s31 = "s31"
+                        case s32 = "s32"
+                    }
+                    /// - Remark: Generated from `#/paths/v1/fakenews/answer/POST/requestBody/json/claim_id`.
+                    internal var claimId: Operations.V1_fakenews_answer.Input.Body.JsonPayload.ClaimIdPayload
+                    /// - Remark: Generated from `#/paths/v1/fakenews/answer/POST/requestBody/json/answer`.
+                    internal var answer: Swift.Bool
+                    /// Creates a new `JsonPayload`.
+                    ///
+                    /// - Parameters:
+                    ///   - claimId:
+                    ///   - answer:
+                    internal init(
+                        claimId: Operations.V1_fakenews_answer.Input.Body.JsonPayload.ClaimIdPayload,
+                        answer: Swift.Bool
+                    ) {
+                        self.claimId = claimId
+                        self.answer = answer
+                    }
+                    internal enum CodingKeys: String, CodingKey {
+                        case claimId = "claim_id"
+                        case answer
+                    }
+                }
+                /// - Remark: Generated from `#/paths/v1/fakenews/answer/POST/requestBody/content/application\/json`.
+                case json(Operations.V1_fakenews_answer.Input.Body.JsonPayload)
+            }
+            internal var body: Operations.V1_fakenews_answer.Input.Body
+            /// Creates a new `Input`.
+            ///
+            /// - Parameters:
+            ///   - headers:
+            ///   - body:
+            internal init(
+                headers: Operations.V1_fakenews_answer.Input.Headers = .init(),
+                body: Operations.V1_fakenews_answer.Input.Body
+            ) {
+                self.headers = headers
+                self.body = body
+            }
+        }
+        internal enum Output: Sendable, Hashable {
+            internal struct Ok: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/fakenews/answer/POST/responses/200/content`.
+                internal enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/fakenews/answer/POST/responses/200/content/json`.
+                    internal struct JsonPayload: Codable, Hashable, Sendable {
+                        /// - Remark: Generated from `#/paths/v1/fakenews/answer/POST/responses/200/content/json/data`.
+                        internal struct DataPayload: Codable, Hashable, Sendable {
+                            /// - Remark: Generated from `#/paths/v1/fakenews/answer/POST/responses/200/content/json/data/claims`.
+                            internal struct ClaimsPayload: Codable, Hashable, Sendable {
+                                /// - Remark: Generated from `#/paths/v1/fakenews/answer/POST/responses/200/content/json/data/claims/additionalProperties`.
+                                internal struct AdditionalPropertiesPayload: Codable, Hashable, Sendable {
+                                    /// - Remark: Generated from `#/paths/v1/fakenews/answer/POST/responses/200/content/json/data/claims/additionalProperties/true`.
+                                    internal var _true: Swift.Int
+                                    /// - Remark: Generated from `#/paths/v1/fakenews/answer/POST/responses/200/content/json/data/claims/additionalProperties/false`.
+                                    internal var _false: Swift.Int
+                                    /// Creates a new `AdditionalPropertiesPayload`.
+                                    ///
+                                    /// - Parameters:
+                                    ///   - _true:
+                                    ///   - _false:
+                                    internal init(
+                                        _true: Swift.Int,
+                                        _false: Swift.Int
+                                    ) {
+                                        self._true = _true
+                                        self._false = _false
+                                    }
+                                    internal enum CodingKeys: String, CodingKey {
+                                        case _true = "true"
+                                        case _false = "false"
+                                    }
+                                }
+                                /// A container of undocumented properties.
+                                internal var additionalProperties: [String: Operations.V1_fakenews_answer.Output.Ok.Body.JsonPayload.DataPayload.ClaimsPayload.AdditionalPropertiesPayload]
+                                /// Creates a new `ClaimsPayload`.
+                                ///
+                                /// - Parameters:
+                                ///   - additionalProperties: A container of undocumented properties.
+                                internal init(additionalProperties: [String: Operations.V1_fakenews_answer.Output.Ok.Body.JsonPayload.DataPayload.ClaimsPayload.AdditionalPropertiesPayload] = .init()) {
+                                    self.additionalProperties = additionalProperties
+                                }
+                                internal init(from decoder: any Swift.Decoder) throws {
+                                    additionalProperties = try decoder.decodeAdditionalProperties(knownKeys: [])
+                                }
+                                internal func encode(to encoder: any Swift.Encoder) throws {
+                                    try encoder.encodeAdditionalProperties(additionalProperties)
+                                }
+                            }
+                            /// - Remark: Generated from `#/paths/v1/fakenews/answer/POST/responses/200/content/json/data/claims`.
+                            internal var claims: Operations.V1_fakenews_answer.Output.Ok.Body.JsonPayload.DataPayload.ClaimsPayload
+                            /// - Remark: Generated from `#/paths/v1/fakenews/answer/POST/responses/200/content/json/data/scores`.
+                            internal struct ScoresPayload: Codable, Hashable, Sendable {
+                                /// A container of undocumented properties.
+                                internal var additionalProperties: [String: Swift.Int]
+                                /// Creates a new `ScoresPayload`.
+                                ///
+                                /// - Parameters:
+                                ///   - additionalProperties: A container of undocumented properties.
+                                internal init(additionalProperties: [String: Swift.Int] = .init()) {
+                                    self.additionalProperties = additionalProperties
+                                }
+                                internal init(from decoder: any Swift.Decoder) throws {
+                                    additionalProperties = try decoder.decodeAdditionalProperties(knownKeys: [])
+                                }
+                                internal func encode(to encoder: any Swift.Encoder) throws {
+                                    try encoder.encodeAdditionalProperties(additionalProperties)
+                                }
+                            }
+                            /// - Remark: Generated from `#/paths/v1/fakenews/answer/POST/responses/200/content/json/data/scores`.
+                            internal var scores: Operations.V1_fakenews_answer.Output.Ok.Body.JsonPayload.DataPayload.ScoresPayload
+                            /// - Remark: Generated from `#/paths/v1/fakenews/answer/POST/responses/200/content/json/data/total_runs`.
+                            internal var totalRuns: Swift.Int
+                            /// - Remark: Generated from `#/paths/v1/fakenews/answer/POST/responses/200/content/json/data/average_score`.
+                            internal var averageScore: Swift.Double?
+                            /// Creates a new `DataPayload`.
+                            ///
+                            /// - Parameters:
+                            ///   - claims:
+                            ///   - scores:
+                            ///   - totalRuns:
+                            ///   - averageScore:
+                            internal init(
+                                claims: Operations.V1_fakenews_answer.Output.Ok.Body.JsonPayload.DataPayload.ClaimsPayload,
+                                scores: Operations.V1_fakenews_answer.Output.Ok.Body.JsonPayload.DataPayload.ScoresPayload,
+                                totalRuns: Swift.Int,
+                                averageScore: Swift.Double? = nil
+                            ) {
+                                self.claims = claims
+                                self.scores = scores
+                                self.totalRuns = totalRuns
+                                self.averageScore = averageScore
+                            }
+                            internal enum CodingKeys: String, CodingKey {
+                                case claims
+                                case scores
+                                case totalRuns = "total_runs"
+                                case averageScore = "average_score"
+                            }
+                        }
+                        /// - Remark: Generated from `#/paths/v1/fakenews/answer/POST/responses/200/content/json/data`.
+                        internal var data: Operations.V1_fakenews_answer.Output.Ok.Body.JsonPayload.DataPayload
+                        /// Creates a new `JsonPayload`.
+                        ///
+                        /// - Parameters:
+                        ///   - data:
+                        internal init(data: Operations.V1_fakenews_answer.Output.Ok.Body.JsonPayload.DataPayload) {
+                            self.data = data
+                        }
+                        internal enum CodingKeys: String, CodingKey {
+                            case data
+                        }
+                    }
+                    /// - Remark: Generated from `#/paths/v1/fakenews/answer/POST/responses/200/content/application\/json`.
+                    case json(Operations.V1_fakenews_answer.Output.Ok.Body.JsonPayload)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    internal var json: Operations.V1_fakenews_answer.Output.Ok.Body.JsonPayload {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                internal var body: Operations.V1_fakenews_answer.Output.Ok.Body
+                /// Creates a new `Ok`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                internal init(body: Operations.V1_fakenews_answer.Output.Ok.Body) {
+                    self.body = body
+                }
+            }
+            ///
+            ///
+            /// - Remark: Generated from `#/paths//v1/fakenews/answer/post(v1.fakenews.answer)/responses/200`.
+            ///
+            /// HTTP response code: `200 ok`.
+            case ok(Operations.V1_fakenews_answer.Output.Ok)
+            /// The associated value of the enum case if `self` is `.ok`.
+            ///
+            /// - Throws: An error if `self` is not `.ok`.
+            /// - SeeAlso: `.ok`.
+            internal var ok: Operations.V1_fakenews_answer.Output.Ok {
+                get throws {
+                    switch self {
+                    case let .ok(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "ok",
+                            response: self
+                        )
+                    }
+                }
+            }
+            internal struct TooManyRequests: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/fakenews/answer/POST/responses/429/content`.
+                internal enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/fakenews/answer/POST/responses/429/content/json`.
+                    internal struct JsonPayload: Codable, Hashable, Sendable {
+                        /// Error overview.
+                        ///
+                        /// - Remark: Generated from `#/paths/v1/fakenews/answer/POST/responses/429/content/json/message`.
+                        internal var message: Swift.String
+                        /// The kind of error, by status. Switch on this, not on `message`.
+                        ///
+                        /// - Remark: Generated from `#/paths/v1/fakenews/answer/POST/responses/429/content/json/code`.
+                        internal enum CodePayload: String, Codable, Hashable, Sendable, CaseIterable {
+                            case tooManyRequests = "too_many_requests"
+                        }
+                        /// The kind of error, by status. Switch on this, not on `message`.
+                        ///
+                        /// - Remark: Generated from `#/paths/v1/fakenews/answer/POST/responses/429/content/json/code`.
+                        internal var code: Operations.V1_fakenews_answer.Output.TooManyRequests.Body.JsonPayload.CodePayload
+                        /// Creates a new `JsonPayload`.
+                        ///
+                        /// - Parameters:
+                        ///   - message: Error overview.
+                        ///   - code: The kind of error, by status. Switch on this, not on `message`.
+                        internal init(
+                            message: Swift.String,
+                            code: Operations.V1_fakenews_answer.Output.TooManyRequests.Body.JsonPayload.CodePayload
+                        ) {
+                            self.message = message
+                            self.code = code
+                        }
+                        internal enum CodingKeys: String, CodingKey {
+                            case message
+                            case code
+                        }
+                    }
+                    /// - Remark: Generated from `#/paths/v1/fakenews/answer/POST/responses/429/content/application\/json`.
+                    case json(Operations.V1_fakenews_answer.Output.TooManyRequests.Body.JsonPayload)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    internal var json: Operations.V1_fakenews_answer.Output.TooManyRequests.Body.JsonPayload {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                internal var body: Operations.V1_fakenews_answer.Output.TooManyRequests.Body
+                /// Creates a new `TooManyRequests`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                internal init(body: Operations.V1_fakenews_answer.Output.TooManyRequests.Body) {
+                    self.body = body
+                }
+            }
+            /// Too many requests
+            ///
+            /// - Remark: Generated from `#/paths//v1/fakenews/answer/post(v1.fakenews.answer)/responses/429`.
+            ///
+            /// HTTP response code: `429 tooManyRequests`.
+            case tooManyRequests(Operations.V1_fakenews_answer.Output.TooManyRequests)
+            /// The associated value of the enum case if `self` is `.tooManyRequests`.
+            ///
+            /// - Throws: An error if `self` is not `.tooManyRequests`.
+            /// - SeeAlso: `.tooManyRequests`.
+            internal var tooManyRequests: Operations.V1_fakenews_answer.Output.TooManyRequests {
+                get throws {
+                    switch self {
+                    case let .tooManyRequests(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "tooManyRequests",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Validation error
+            ///
+            /// - Remark: Generated from `#/paths//v1/fakenews/answer/post(v1.fakenews.answer)/responses/422`.
+            ///
+            /// HTTP response code: `422 unprocessableContent`.
+            case unprocessableContent(Components.Responses.ValidationException)
+            /// The associated value of the enum case if `self` is `.unprocessableContent`.
+            ///
+            /// - Throws: An error if `self` is not `.unprocessableContent`.
+            /// - SeeAlso: `.unprocessableContent`.
+            internal var unprocessableContent: Components.Responses.ValidationException {
+                get throws {
+                    switch self {
+                    case let .unprocessableContent(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "unprocessableContent",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Undocumented response.
+            ///
+            /// A response with a code that is not documented in the OpenAPI document.
+            case undocumented(statusCode: Swift.Int, OpenAPIRuntime.UndocumentedPayload)
+        }
+        internal enum AcceptableContentType: AcceptableProtocol {
+            case json
+            case other(Swift.String)
+            internal init?(rawValue: Swift.String) {
+                switch rawValue.lowercased() {
+                case "application/json":
+                    self = .json
+                default:
+                    self = .other(rawValue)
+                }
+            }
+            internal var rawValue: Swift.String {
+                switch self {
+                case let .other(string):
+                    return string
+                case .json:
+                    return "application/json"
+                }
+            }
+            internal static var allCases: [Self] {
+                [
+                    .json
+                ]
+            }
+        }
+    }
+    /// Count one finished round; answers with the refreshed counters
+    ///
+    /// - Remark: HTTP `POST /v1/fakenews/result`.
+    /// - Remark: Generated from `#/paths//v1/fakenews/result/post(v1.fakenews.result)`.
+    internal enum V1_fakenews_result {
+        internal static let id: Swift.String = "v1.fakenews.result"
+        internal struct Input: Sendable, Hashable {
+            /// - Remark: Generated from `#/paths/v1/fakenews/result/POST/header`.
+            internal struct Headers: Sendable, Hashable {
+                internal var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.V1_fakenews_result.AcceptableContentType>]
+                /// Creates a new `Headers`.
+                ///
+                /// - Parameters:
+                ///   - accept:
+                internal init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.V1_fakenews_result.AcceptableContentType>] = .defaultValues()) {
+                    self.accept = accept
+                }
+            }
+            internal var headers: Operations.V1_fakenews_result.Input.Headers
+            /// - Remark: Generated from `#/paths/v1/fakenews/result/POST/requestBody`.
+            internal enum Body: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/fakenews/result/POST/requestBody/json`.
+                internal struct JsonPayload: Codable, Hashable, Sendable {
+                    /// - Remark: Generated from `#/paths/v1/fakenews/result/POST/requestBody/json/score`.
+                    internal var score: Swift.Int
+                    /// Creates a new `JsonPayload`.
+                    ///
+                    /// - Parameters:
+                    ///   - score:
+                    internal init(score: Swift.Int) {
+                        self.score = score
+                    }
+                    internal enum CodingKeys: String, CodingKey {
+                        case score
+                    }
+                }
+                /// - Remark: Generated from `#/paths/v1/fakenews/result/POST/requestBody/content/application\/json`.
+                case json(Operations.V1_fakenews_result.Input.Body.JsonPayload)
+            }
+            internal var body: Operations.V1_fakenews_result.Input.Body
+            /// Creates a new `Input`.
+            ///
+            /// - Parameters:
+            ///   - headers:
+            ///   - body:
+            internal init(
+                headers: Operations.V1_fakenews_result.Input.Headers = .init(),
+                body: Operations.V1_fakenews_result.Input.Body
+            ) {
+                self.headers = headers
+                self.body = body
+            }
+        }
+        internal enum Output: Sendable, Hashable {
+            internal struct Ok: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/fakenews/result/POST/responses/200/content`.
+                internal enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/fakenews/result/POST/responses/200/content/json`.
+                    internal struct JsonPayload: Codable, Hashable, Sendable {
+                        /// - Remark: Generated from `#/paths/v1/fakenews/result/POST/responses/200/content/json/data`.
+                        internal struct DataPayload: Codable, Hashable, Sendable {
+                            /// - Remark: Generated from `#/paths/v1/fakenews/result/POST/responses/200/content/json/data/claims`.
+                            internal struct ClaimsPayload: Codable, Hashable, Sendable {
+                                /// - Remark: Generated from `#/paths/v1/fakenews/result/POST/responses/200/content/json/data/claims/additionalProperties`.
+                                internal struct AdditionalPropertiesPayload: Codable, Hashable, Sendable {
+                                    /// - Remark: Generated from `#/paths/v1/fakenews/result/POST/responses/200/content/json/data/claims/additionalProperties/true`.
+                                    internal var _true: Swift.Int
+                                    /// - Remark: Generated from `#/paths/v1/fakenews/result/POST/responses/200/content/json/data/claims/additionalProperties/false`.
+                                    internal var _false: Swift.Int
+                                    /// Creates a new `AdditionalPropertiesPayload`.
+                                    ///
+                                    /// - Parameters:
+                                    ///   - _true:
+                                    ///   - _false:
+                                    internal init(
+                                        _true: Swift.Int,
+                                        _false: Swift.Int
+                                    ) {
+                                        self._true = _true
+                                        self._false = _false
+                                    }
+                                    internal enum CodingKeys: String, CodingKey {
+                                        case _true = "true"
+                                        case _false = "false"
+                                    }
+                                }
+                                /// A container of undocumented properties.
+                                internal var additionalProperties: [String: Operations.V1_fakenews_result.Output.Ok.Body.JsonPayload.DataPayload.ClaimsPayload.AdditionalPropertiesPayload]
+                                /// Creates a new `ClaimsPayload`.
+                                ///
+                                /// - Parameters:
+                                ///   - additionalProperties: A container of undocumented properties.
+                                internal init(additionalProperties: [String: Operations.V1_fakenews_result.Output.Ok.Body.JsonPayload.DataPayload.ClaimsPayload.AdditionalPropertiesPayload] = .init()) {
+                                    self.additionalProperties = additionalProperties
+                                }
+                                internal init(from decoder: any Swift.Decoder) throws {
+                                    additionalProperties = try decoder.decodeAdditionalProperties(knownKeys: [])
+                                }
+                                internal func encode(to encoder: any Swift.Encoder) throws {
+                                    try encoder.encodeAdditionalProperties(additionalProperties)
+                                }
+                            }
+                            /// - Remark: Generated from `#/paths/v1/fakenews/result/POST/responses/200/content/json/data/claims`.
+                            internal var claims: Operations.V1_fakenews_result.Output.Ok.Body.JsonPayload.DataPayload.ClaimsPayload
+                            /// - Remark: Generated from `#/paths/v1/fakenews/result/POST/responses/200/content/json/data/scores`.
+                            internal struct ScoresPayload: Codable, Hashable, Sendable {
+                                /// A container of undocumented properties.
+                                internal var additionalProperties: [String: Swift.Int]
+                                /// Creates a new `ScoresPayload`.
+                                ///
+                                /// - Parameters:
+                                ///   - additionalProperties: A container of undocumented properties.
+                                internal init(additionalProperties: [String: Swift.Int] = .init()) {
+                                    self.additionalProperties = additionalProperties
+                                }
+                                internal init(from decoder: any Swift.Decoder) throws {
+                                    additionalProperties = try decoder.decodeAdditionalProperties(knownKeys: [])
+                                }
+                                internal func encode(to encoder: any Swift.Encoder) throws {
+                                    try encoder.encodeAdditionalProperties(additionalProperties)
+                                }
+                            }
+                            /// - Remark: Generated from `#/paths/v1/fakenews/result/POST/responses/200/content/json/data/scores`.
+                            internal var scores: Operations.V1_fakenews_result.Output.Ok.Body.JsonPayload.DataPayload.ScoresPayload
+                            /// - Remark: Generated from `#/paths/v1/fakenews/result/POST/responses/200/content/json/data/total_runs`.
+                            internal var totalRuns: Swift.Int
+                            /// - Remark: Generated from `#/paths/v1/fakenews/result/POST/responses/200/content/json/data/average_score`.
+                            internal var averageScore: Swift.Double?
+                            /// Creates a new `DataPayload`.
+                            ///
+                            /// - Parameters:
+                            ///   - claims:
+                            ///   - scores:
+                            ///   - totalRuns:
+                            ///   - averageScore:
+                            internal init(
+                                claims: Operations.V1_fakenews_result.Output.Ok.Body.JsonPayload.DataPayload.ClaimsPayload,
+                                scores: Operations.V1_fakenews_result.Output.Ok.Body.JsonPayload.DataPayload.ScoresPayload,
+                                totalRuns: Swift.Int,
+                                averageScore: Swift.Double? = nil
+                            ) {
+                                self.claims = claims
+                                self.scores = scores
+                                self.totalRuns = totalRuns
+                                self.averageScore = averageScore
+                            }
+                            internal enum CodingKeys: String, CodingKey {
+                                case claims
+                                case scores
+                                case totalRuns = "total_runs"
+                                case averageScore = "average_score"
+                            }
+                        }
+                        /// - Remark: Generated from `#/paths/v1/fakenews/result/POST/responses/200/content/json/data`.
+                        internal var data: Operations.V1_fakenews_result.Output.Ok.Body.JsonPayload.DataPayload
+                        /// Creates a new `JsonPayload`.
+                        ///
+                        /// - Parameters:
+                        ///   - data:
+                        internal init(data: Operations.V1_fakenews_result.Output.Ok.Body.JsonPayload.DataPayload) {
+                            self.data = data
+                        }
+                        internal enum CodingKeys: String, CodingKey {
+                            case data
+                        }
+                    }
+                    /// - Remark: Generated from `#/paths/v1/fakenews/result/POST/responses/200/content/application\/json`.
+                    case json(Operations.V1_fakenews_result.Output.Ok.Body.JsonPayload)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    internal var json: Operations.V1_fakenews_result.Output.Ok.Body.JsonPayload {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                internal var body: Operations.V1_fakenews_result.Output.Ok.Body
+                /// Creates a new `Ok`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                internal init(body: Operations.V1_fakenews_result.Output.Ok.Body) {
+                    self.body = body
+                }
+            }
+            ///
+            ///
+            /// - Remark: Generated from `#/paths//v1/fakenews/result/post(v1.fakenews.result)/responses/200`.
+            ///
+            /// HTTP response code: `200 ok`.
+            case ok(Operations.V1_fakenews_result.Output.Ok)
+            /// The associated value of the enum case if `self` is `.ok`.
+            ///
+            /// - Throws: An error if `self` is not `.ok`.
+            /// - SeeAlso: `.ok`.
+            internal var ok: Operations.V1_fakenews_result.Output.Ok {
+                get throws {
+                    switch self {
+                    case let .ok(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "ok",
+                            response: self
+                        )
+                    }
+                }
+            }
+            internal struct TooManyRequests: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/fakenews/result/POST/responses/429/content`.
+                internal enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/fakenews/result/POST/responses/429/content/json`.
+                    internal struct JsonPayload: Codable, Hashable, Sendable {
+                        /// Error overview.
+                        ///
+                        /// - Remark: Generated from `#/paths/v1/fakenews/result/POST/responses/429/content/json/message`.
+                        internal var message: Swift.String
+                        /// The kind of error, by status. Switch on this, not on `message`.
+                        ///
+                        /// - Remark: Generated from `#/paths/v1/fakenews/result/POST/responses/429/content/json/code`.
+                        internal enum CodePayload: String, Codable, Hashable, Sendable, CaseIterable {
+                            case tooManyRequests = "too_many_requests"
+                        }
+                        /// The kind of error, by status. Switch on this, not on `message`.
+                        ///
+                        /// - Remark: Generated from `#/paths/v1/fakenews/result/POST/responses/429/content/json/code`.
+                        internal var code: Operations.V1_fakenews_result.Output.TooManyRequests.Body.JsonPayload.CodePayload
+                        /// Creates a new `JsonPayload`.
+                        ///
+                        /// - Parameters:
+                        ///   - message: Error overview.
+                        ///   - code: The kind of error, by status. Switch on this, not on `message`.
+                        internal init(
+                            message: Swift.String,
+                            code: Operations.V1_fakenews_result.Output.TooManyRequests.Body.JsonPayload.CodePayload
+                        ) {
+                            self.message = message
+                            self.code = code
+                        }
+                        internal enum CodingKeys: String, CodingKey {
+                            case message
+                            case code
+                        }
+                    }
+                    /// - Remark: Generated from `#/paths/v1/fakenews/result/POST/responses/429/content/application\/json`.
+                    case json(Operations.V1_fakenews_result.Output.TooManyRequests.Body.JsonPayload)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    internal var json: Operations.V1_fakenews_result.Output.TooManyRequests.Body.JsonPayload {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                internal var body: Operations.V1_fakenews_result.Output.TooManyRequests.Body
+                /// Creates a new `TooManyRequests`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                internal init(body: Operations.V1_fakenews_result.Output.TooManyRequests.Body) {
+                    self.body = body
+                }
+            }
+            /// Too many requests
+            ///
+            /// - Remark: Generated from `#/paths//v1/fakenews/result/post(v1.fakenews.result)/responses/429`.
+            ///
+            /// HTTP response code: `429 tooManyRequests`.
+            case tooManyRequests(Operations.V1_fakenews_result.Output.TooManyRequests)
+            /// The associated value of the enum case if `self` is `.tooManyRequests`.
+            ///
+            /// - Throws: An error if `self` is not `.tooManyRequests`.
+            /// - SeeAlso: `.tooManyRequests`.
+            internal var tooManyRequests: Operations.V1_fakenews_result.Output.TooManyRequests {
+                get throws {
+                    switch self {
+                    case let .tooManyRequests(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "tooManyRequests",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Validation error
+            ///
+            /// - Remark: Generated from `#/paths//v1/fakenews/result/post(v1.fakenews.result)/responses/422`.
             ///
             /// HTTP response code: `422 unprocessableContent`.
             case unprocessableContent(Components.Responses.ValidationException)
@@ -9188,6 +16381,1973 @@ internal enum Operations {
             }
         }
     }
+    /// - Remark: HTTP `GET /v1/govtcvs/movements`.
+    /// - Remark: Generated from `#/paths//v1/govtcvs/movements/get(v1.govtcvs.movements)`.
+    internal enum V1_govtcvs_movements {
+        internal static let id: Swift.String = "v1.govtcvs.movements"
+        internal struct Input: Sendable, Hashable {
+            /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/header`.
+            internal struct Headers: Sendable, Hashable {
+                internal var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.V1_govtcvs_movements.AcceptableContentType>]
+                /// Creates a new `Headers`.
+                ///
+                /// - Parameters:
+                ///   - accept:
+                internal init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.V1_govtcvs_movements.AcceptableContentType>] = .defaultValues()) {
+                    self.accept = accept
+                }
+            }
+            internal var headers: Operations.V1_govtcvs_movements.Input.Headers
+            /// Creates a new `Input`.
+            ///
+            /// - Parameters:
+            ///   - headers:
+            internal init(headers: Operations.V1_govtcvs_movements.Input.Headers = .init()) {
+                self.headers = headers
+            }
+        }
+        internal enum Output: Sendable, Hashable {
+            internal struct Ok: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content`.
+                internal enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json`.
+                    internal struct JsonPayload: Codable, Hashable, Sendable {
+                        /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/DataPayload`.
+                        internal struct DataPayloadPayload: Codable, Hashable, Sendable {
+                            /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/DataPayload/value1`.
+                            internal struct Value1Payload: Codable, Hashable, Sendable {
+                                /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/DataPayload/value1/id`.
+                                internal var id: Swift.String
+                                /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/DataPayload/value1/tenure_id`.
+                                internal var tenureId: Swift.String
+                                /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/DataPayload/value1/event_kind`.
+                                internal enum EventKindPayload: String, Codable, Hashable, Sendable, CaseIterable {
+                                    case appointed = "appointed"
+                                    case ended = "ended"
+                                }
+                                /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/DataPayload/value1/event_kind`.
+                                internal var eventKind: Operations.V1_govtcvs_movements.Output.Ok.Body.JsonPayload.DataPayloadPayload.Value1Payload.EventKindPayload
+                                /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/DataPayload/value1/movement_kind`.
+                                internal enum MovementKindPayload: String, Codable, Hashable, Sendable, CaseIterable {
+                                    case appointment = "appointment"
+                                    case transition = "transition"
+                                    case exit = "exit"
+                                }
+                                /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/DataPayload/value1/movement_kind`.
+                                internal var movementKind: Operations.V1_govtcvs_movements.Output.Ok.Body.JsonPayload.DataPayloadPayload.Value1Payload.MovementKindPayload
+                                /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/DataPayload/value1/event_date`.
+                                internal var eventDate: Swift.String?
+                                /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/DataPayload/value1/date`.
+                                internal var date: Swift.String?
+                                /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/DataPayload/value1/event_precision`.
+                                internal var eventPrecision: Swift.String?
+                                /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/DataPayload/value1/date_precision`.
+                                internal var datePrecision: Swift.String?
+                                /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/DataPayload/value1/decree_ref`.
+                                internal var decreeRef: Swift.String?
+                                /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/DataPayload/value1/end_reason`.
+                                internal var endReason: Swift.String?
+                                /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/DataPayload/value1/end_reason_label`.
+                                internal var endReasonLabel: Swift.String?
+                                /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/DataPayload/value1/role_title_ar`.
+                                internal var roleTitleAr: Swift.String
+                                /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/DataPayload/value1/tier`.
+                                internal var tier: Swift.String
+                                /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/DataPayload/value1/tier_label`.
+                                internal var tierLabel: Swift.String?
+                                /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/DataPayload/value1/government_phase`.
+                                internal var governmentPhase: Swift.String?
+                                /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/DataPayload/value1/government_phase_label`.
+                                internal var governmentPhaseLabel: Swift.String?
+                                /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/DataPayload/value1/status`.
+                                internal var status: Swift.String
+                                /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/DataPayload/value1/status_label`.
+                                internal var statusLabel: Swift.String?
+                                /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/DataPayload/value1/is_acting`.
+                                internal var isActing: Swift.Bool
+                                /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/DataPayload/value1/started_at`.
+                                internal var startedAt: Swift.String?
+                                /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/DataPayload/value1/ended_at`.
+                                internal var endedAt: Swift.String?
+                                /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/DataPayload/value1/institution_id`.
+                                internal var institutionId: Swift.String?
+                                /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/DataPayload/value1/institution_name_ar`.
+                                internal var institutionNameAr: Swift.String?
+                                /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/DataPayload/value1/office_slot_id`.
+                                internal var officeSlotId: Swift.String?
+                                /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/DataPayload/value1/office_slot_slug`.
+                                internal var officeSlotSlug: Swift.String?
+                                /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/DataPayload/value1/office_slot_title_ar`.
+                                internal var officeSlotTitleAr: Swift.String?
+                                /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/DataPayload/value1/notes_ar`.
+                                internal var notesAr: Swift.String?
+                                /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/DataPayload/value1/official_slug`.
+                                internal var officialSlug: Swift.String
+                                /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/DataPayload/value1/official_name_ar`.
+                                internal var officialNameAr: Swift.String
+                                /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/DataPayload/value1/official_honorific_ar`.
+                                internal var officialHonorificAr: Swift.String?
+                                /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/DataPayload/value1/official_portrait_url`.
+                                internal var officialPortraitUrl: Swift.String?
+                                /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/DataPayload/value1/official_office_status`.
+                                internal var officialOfficeStatus: Swift.String
+                                /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/DataPayload/value1/source_url`.
+                                internal var sourceUrl: Swift.String?
+                                /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/DataPayload/value1/official`.
+                                internal struct OfficialPayload: Codable, Hashable, Sendable {
+                                    /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/DataPayload/value1/official/id`.
+                                    internal var id: Swift.String
+                                    /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/DataPayload/value1/official/slug`.
+                                    internal var slug: Swift.String
+                                    /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/DataPayload/value1/official/full_name_ar`.
+                                    internal var fullNameAr: Swift.String
+                                    /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/DataPayload/value1/official/display_name_ar`.
+                                    internal var displayNameAr: Swift.String
+                                    /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/DataPayload/value1/official/honorific_ar`.
+                                    internal var honorificAr: Swift.String?
+                                    /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/DataPayload/value1/official/office_status`.
+                                    internal var officeStatus: Swift.String
+                                    /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/DataPayload/value1/official/portrait_url`.
+                                    internal var portraitUrl: Swift.String?
+                                    /// Creates a new `OfficialPayload`.
+                                    ///
+                                    /// - Parameters:
+                                    ///   - id:
+                                    ///   - slug:
+                                    ///   - fullNameAr:
+                                    ///   - displayNameAr:
+                                    ///   - honorificAr:
+                                    ///   - officeStatus:
+                                    ///   - portraitUrl:
+                                    internal init(
+                                        id: Swift.String,
+                                        slug: Swift.String,
+                                        fullNameAr: Swift.String,
+                                        displayNameAr: Swift.String,
+                                        honorificAr: Swift.String? = nil,
+                                        officeStatus: Swift.String,
+                                        portraitUrl: Swift.String? = nil
+                                    ) {
+                                        self.id = id
+                                        self.slug = slug
+                                        self.fullNameAr = fullNameAr
+                                        self.displayNameAr = displayNameAr
+                                        self.honorificAr = honorificAr
+                                        self.officeStatus = officeStatus
+                                        self.portraitUrl = portraitUrl
+                                    }
+                                    internal enum CodingKeys: String, CodingKey {
+                                        case id
+                                        case slug
+                                        case fullNameAr = "full_name_ar"
+                                        case displayNameAr = "display_name_ar"
+                                        case honorificAr = "honorific_ar"
+                                        case officeStatus = "office_status"
+                                        case portraitUrl = "portrait_url"
+                                    }
+                                }
+                                /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/DataPayload/value1/official`.
+                                internal var official: Operations.V1_govtcvs_movements.Output.Ok.Body.JsonPayload.DataPayloadPayload.Value1Payload.OfficialPayload?
+                                /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/DataPayload/value1/predecessor`.
+                                internal struct PredecessorPayload: Codable, Hashable, Sendable {
+                                    /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/DataPayload/value1/predecessor/tenure_id`.
+                                    internal var tenureId: Swift.String
+                                    /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/DataPayload/value1/predecessor/official_id`.
+                                    internal var officialId: Swift.String
+                                    /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/DataPayload/value1/predecessor/slug`.
+                                    internal var slug: Swift.String
+                                    /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/DataPayload/value1/predecessor/official_slug`.
+                                    internal var officialSlug: Swift.String
+                                    /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/DataPayload/value1/predecessor/display_name_ar`.
+                                    internal var displayNameAr: Swift.String
+                                    /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/DataPayload/value1/predecessor/official_name_ar`.
+                                    internal var officialNameAr: Swift.String
+                                    /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/DataPayload/value1/predecessor/role_title_ar`.
+                                    internal var roleTitleAr: Swift.String?
+                                    /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/DataPayload/value1/predecessor/started_at`.
+                                    internal var startedAt: Swift.String?
+                                    /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/DataPayload/value1/predecessor/ended_at`.
+                                    internal var endedAt: Swift.String?
+                                    /// Creates a new `PredecessorPayload`.
+                                    ///
+                                    /// - Parameters:
+                                    ///   - tenureId:
+                                    ///   - officialId:
+                                    ///   - slug:
+                                    ///   - officialSlug:
+                                    ///   - displayNameAr:
+                                    ///   - officialNameAr:
+                                    ///   - roleTitleAr:
+                                    ///   - startedAt:
+                                    ///   - endedAt:
+                                    internal init(
+                                        tenureId: Swift.String,
+                                        officialId: Swift.String,
+                                        slug: Swift.String,
+                                        officialSlug: Swift.String,
+                                        displayNameAr: Swift.String,
+                                        officialNameAr: Swift.String,
+                                        roleTitleAr: Swift.String? = nil,
+                                        startedAt: Swift.String? = nil,
+                                        endedAt: Swift.String? = nil
+                                    ) {
+                                        self.tenureId = tenureId
+                                        self.officialId = officialId
+                                        self.slug = slug
+                                        self.officialSlug = officialSlug
+                                        self.displayNameAr = displayNameAr
+                                        self.officialNameAr = officialNameAr
+                                        self.roleTitleAr = roleTitleAr
+                                        self.startedAt = startedAt
+                                        self.endedAt = endedAt
+                                    }
+                                    internal enum CodingKeys: String, CodingKey {
+                                        case tenureId = "tenure_id"
+                                        case officialId = "official_id"
+                                        case slug
+                                        case officialSlug = "official_slug"
+                                        case displayNameAr = "display_name_ar"
+                                        case officialNameAr = "official_name_ar"
+                                        case roleTitleAr = "role_title_ar"
+                                        case startedAt = "started_at"
+                                        case endedAt = "ended_at"
+                                    }
+                                }
+                                /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/DataPayload/value1/predecessor`.
+                                internal var predecessor: Operations.V1_govtcvs_movements.Output.Ok.Body.JsonPayload.DataPayloadPayload.Value1Payload.PredecessorPayload?
+                                /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/DataPayload/value1/successor`.
+                                internal struct SuccessorPayload: Codable, Hashable, Sendable {
+                                    /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/DataPayload/value1/successor/tenure_id`.
+                                    internal var tenureId: Swift.String
+                                    /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/DataPayload/value1/successor/official_id`.
+                                    internal var officialId: Swift.String
+                                    /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/DataPayload/value1/successor/slug`.
+                                    internal var slug: Swift.String
+                                    /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/DataPayload/value1/successor/official_slug`.
+                                    internal var officialSlug: Swift.String
+                                    /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/DataPayload/value1/successor/display_name_ar`.
+                                    internal var displayNameAr: Swift.String
+                                    /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/DataPayload/value1/successor/official_name_ar`.
+                                    internal var officialNameAr: Swift.String
+                                    /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/DataPayload/value1/successor/role_title_ar`.
+                                    internal var roleTitleAr: Swift.String?
+                                    /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/DataPayload/value1/successor/started_at`.
+                                    internal var startedAt: Swift.String?
+                                    /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/DataPayload/value1/successor/ended_at`.
+                                    internal var endedAt: Swift.String?
+                                    /// Creates a new `SuccessorPayload`.
+                                    ///
+                                    /// - Parameters:
+                                    ///   - tenureId:
+                                    ///   - officialId:
+                                    ///   - slug:
+                                    ///   - officialSlug:
+                                    ///   - displayNameAr:
+                                    ///   - officialNameAr:
+                                    ///   - roleTitleAr:
+                                    ///   - startedAt:
+                                    ///   - endedAt:
+                                    internal init(
+                                        tenureId: Swift.String,
+                                        officialId: Swift.String,
+                                        slug: Swift.String,
+                                        officialSlug: Swift.String,
+                                        displayNameAr: Swift.String,
+                                        officialNameAr: Swift.String,
+                                        roleTitleAr: Swift.String? = nil,
+                                        startedAt: Swift.String? = nil,
+                                        endedAt: Swift.String? = nil
+                                    ) {
+                                        self.tenureId = tenureId
+                                        self.officialId = officialId
+                                        self.slug = slug
+                                        self.officialSlug = officialSlug
+                                        self.displayNameAr = displayNameAr
+                                        self.officialNameAr = officialNameAr
+                                        self.roleTitleAr = roleTitleAr
+                                        self.startedAt = startedAt
+                                        self.endedAt = endedAt
+                                    }
+                                    internal enum CodingKeys: String, CodingKey {
+                                        case tenureId = "tenure_id"
+                                        case officialId = "official_id"
+                                        case slug
+                                        case officialSlug = "official_slug"
+                                        case displayNameAr = "display_name_ar"
+                                        case officialNameAr = "official_name_ar"
+                                        case roleTitleAr = "role_title_ar"
+                                        case startedAt = "started_at"
+                                        case endedAt = "ended_at"
+                                    }
+                                }
+                                /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/DataPayload/value1/successor`.
+                                internal var successor: Operations.V1_govtcvs_movements.Output.Ok.Body.JsonPayload.DataPayloadPayload.Value1Payload.SuccessorPayload?
+                                /// Creates a new `Value1Payload`.
+                                ///
+                                /// - Parameters:
+                                ///   - id:
+                                ///   - tenureId:
+                                ///   - eventKind:
+                                ///   - movementKind:
+                                ///   - eventDate:
+                                ///   - date:
+                                ///   - eventPrecision:
+                                ///   - datePrecision:
+                                ///   - decreeRef:
+                                ///   - endReason:
+                                ///   - endReasonLabel:
+                                ///   - roleTitleAr:
+                                ///   - tier:
+                                ///   - tierLabel:
+                                ///   - governmentPhase:
+                                ///   - governmentPhaseLabel:
+                                ///   - status:
+                                ///   - statusLabel:
+                                ///   - isActing:
+                                ///   - startedAt:
+                                ///   - endedAt:
+                                ///   - institutionId:
+                                ///   - institutionNameAr:
+                                ///   - officeSlotId:
+                                ///   - officeSlotSlug:
+                                ///   - officeSlotTitleAr:
+                                ///   - notesAr:
+                                ///   - officialSlug:
+                                ///   - officialNameAr:
+                                ///   - officialHonorificAr:
+                                ///   - officialPortraitUrl:
+                                ///   - officialOfficeStatus:
+                                ///   - sourceUrl:
+                                ///   - official:
+                                ///   - predecessor:
+                                ///   - successor:
+                                internal init(
+                                    id: Swift.String,
+                                    tenureId: Swift.String,
+                                    eventKind: Operations.V1_govtcvs_movements.Output.Ok.Body.JsonPayload.DataPayloadPayload.Value1Payload.EventKindPayload,
+                                    movementKind: Operations.V1_govtcvs_movements.Output.Ok.Body.JsonPayload.DataPayloadPayload.Value1Payload.MovementKindPayload,
+                                    eventDate: Swift.String? = nil,
+                                    date: Swift.String? = nil,
+                                    eventPrecision: Swift.String? = nil,
+                                    datePrecision: Swift.String? = nil,
+                                    decreeRef: Swift.String? = nil,
+                                    endReason: Swift.String? = nil,
+                                    endReasonLabel: Swift.String? = nil,
+                                    roleTitleAr: Swift.String,
+                                    tier: Swift.String,
+                                    tierLabel: Swift.String? = nil,
+                                    governmentPhase: Swift.String? = nil,
+                                    governmentPhaseLabel: Swift.String? = nil,
+                                    status: Swift.String,
+                                    statusLabel: Swift.String? = nil,
+                                    isActing: Swift.Bool,
+                                    startedAt: Swift.String? = nil,
+                                    endedAt: Swift.String? = nil,
+                                    institutionId: Swift.String? = nil,
+                                    institutionNameAr: Swift.String? = nil,
+                                    officeSlotId: Swift.String? = nil,
+                                    officeSlotSlug: Swift.String? = nil,
+                                    officeSlotTitleAr: Swift.String? = nil,
+                                    notesAr: Swift.String? = nil,
+                                    officialSlug: Swift.String,
+                                    officialNameAr: Swift.String,
+                                    officialHonorificAr: Swift.String? = nil,
+                                    officialPortraitUrl: Swift.String? = nil,
+                                    officialOfficeStatus: Swift.String,
+                                    sourceUrl: Swift.String? = nil,
+                                    official: Operations.V1_govtcvs_movements.Output.Ok.Body.JsonPayload.DataPayloadPayload.Value1Payload.OfficialPayload? = nil,
+                                    predecessor: Operations.V1_govtcvs_movements.Output.Ok.Body.JsonPayload.DataPayloadPayload.Value1Payload.PredecessorPayload? = nil,
+                                    successor: Operations.V1_govtcvs_movements.Output.Ok.Body.JsonPayload.DataPayloadPayload.Value1Payload.SuccessorPayload? = nil
+                                ) {
+                                    self.id = id
+                                    self.tenureId = tenureId
+                                    self.eventKind = eventKind
+                                    self.movementKind = movementKind
+                                    self.eventDate = eventDate
+                                    self.date = date
+                                    self.eventPrecision = eventPrecision
+                                    self.datePrecision = datePrecision
+                                    self.decreeRef = decreeRef
+                                    self.endReason = endReason
+                                    self.endReasonLabel = endReasonLabel
+                                    self.roleTitleAr = roleTitleAr
+                                    self.tier = tier
+                                    self.tierLabel = tierLabel
+                                    self.governmentPhase = governmentPhase
+                                    self.governmentPhaseLabel = governmentPhaseLabel
+                                    self.status = status
+                                    self.statusLabel = statusLabel
+                                    self.isActing = isActing
+                                    self.startedAt = startedAt
+                                    self.endedAt = endedAt
+                                    self.institutionId = institutionId
+                                    self.institutionNameAr = institutionNameAr
+                                    self.officeSlotId = officeSlotId
+                                    self.officeSlotSlug = officeSlotSlug
+                                    self.officeSlotTitleAr = officeSlotTitleAr
+                                    self.notesAr = notesAr
+                                    self.officialSlug = officialSlug
+                                    self.officialNameAr = officialNameAr
+                                    self.officialHonorificAr = officialHonorificAr
+                                    self.officialPortraitUrl = officialPortraitUrl
+                                    self.officialOfficeStatus = officialOfficeStatus
+                                    self.sourceUrl = sourceUrl
+                                    self.official = official
+                                    self.predecessor = predecessor
+                                    self.successor = successor
+                                }
+                                internal enum CodingKeys: String, CodingKey {
+                                    case id
+                                    case tenureId = "tenure_id"
+                                    case eventKind = "event_kind"
+                                    case movementKind = "movement_kind"
+                                    case eventDate = "event_date"
+                                    case date
+                                    case eventPrecision = "event_precision"
+                                    case datePrecision = "date_precision"
+                                    case decreeRef = "decree_ref"
+                                    case endReason = "end_reason"
+                                    case endReasonLabel = "end_reason_label"
+                                    case roleTitleAr = "role_title_ar"
+                                    case tier
+                                    case tierLabel = "tier_label"
+                                    case governmentPhase = "government_phase"
+                                    case governmentPhaseLabel = "government_phase_label"
+                                    case status
+                                    case statusLabel = "status_label"
+                                    case isActing = "is_acting"
+                                    case startedAt = "started_at"
+                                    case endedAt = "ended_at"
+                                    case institutionId = "institution_id"
+                                    case institutionNameAr = "institution_name_ar"
+                                    case officeSlotId = "office_slot_id"
+                                    case officeSlotSlug = "office_slot_slug"
+                                    case officeSlotTitleAr = "office_slot_title_ar"
+                                    case notesAr = "notes_ar"
+                                    case officialSlug = "official_slug"
+                                    case officialNameAr = "official_name_ar"
+                                    case officialHonorificAr = "official_honorific_ar"
+                                    case officialPortraitUrl = "official_portrait_url"
+                                    case officialOfficeStatus = "official_office_status"
+                                    case sourceUrl = "source_url"
+                                    case official
+                                    case predecessor
+                                    case successor
+                                }
+                            }
+                            /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/DataPayload/value1`.
+                            internal var value1: Operations.V1_govtcvs_movements.Output.Ok.Body.JsonPayload.DataPayloadPayload.Value1Payload?
+                            /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/DataPayload/value2`.
+                            internal struct Value2Payload: Codable, Hashable, Sendable {
+                                /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/DataPayload/value2/id`.
+                                internal var id: Swift.String
+                                /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/DataPayload/value2/tenure_id`.
+                                internal var tenureId: Swift.String
+                                /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/DataPayload/value2/movement_kind`.
+                                internal enum MovementKindPayload: String, Codable, Hashable, Sendable, CaseIterable {
+                                    case appointment = "appointment"
+                                    case transition = "transition"
+                                    case exit = "exit"
+                                }
+                                /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/DataPayload/value2/movement_kind`.
+                                internal var movementKind: Operations.V1_govtcvs_movements.Output.Ok.Body.JsonPayload.DataPayloadPayload.Value2Payload.MovementKindPayload
+                                /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/DataPayload/value2/date`.
+                                internal var date: Swift.String?
+                                /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/DataPayload/value2/date_precision`.
+                                internal var datePrecision: Swift.String?
+                                /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/DataPayload/value2/decree_ref`.
+                                internal var decreeRef: Swift.String?
+                                /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/DataPayload/value2/end_reason`.
+                                internal var endReason: Swift.String?
+                                /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/DataPayload/value2/role_title_ar`.
+                                internal var roleTitleAr: Swift.String
+                                /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/DataPayload/value2/tier`.
+                                internal var tier: Swift.String
+                                /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/DataPayload/value2/government_phase`.
+                                internal var governmentPhase: Swift.String?
+                                /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/DataPayload/value2/institution_id`.
+                                internal var institutionId: Swift.String?
+                                /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/DataPayload/value2/institution_name_ar`.
+                                internal var institutionNameAr: Swift.String?
+                                /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/DataPayload/value2/official_slug`.
+                                internal var officialSlug: Swift.String
+                                /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/DataPayload/value2/official_name_ar`.
+                                internal var officialNameAr: Swift.String
+                                /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/DataPayload/value2/official_honorific_ar`.
+                                internal var officialHonorificAr: Swift.String?
+                                /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/DataPayload/value2/official_portrait_url`.
+                                internal var officialPortraitUrl: Swift.String?
+                                /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/DataPayload/value2/official_office_status`.
+                                internal var officialOfficeStatus: Swift.String
+                                /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/DataPayload/value2/source_url`.
+                                internal var sourceUrl: Swift.String?
+                                /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/DataPayload/value2/predecessor`.
+                                internal struct PredecessorPayload: Codable, Hashable, Sendable {
+                                    /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/DataPayload/value2/predecessor/official_slug`.
+                                    internal var officialSlug: Swift.String
+                                    /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/DataPayload/value2/predecessor/official_name_ar`.
+                                    internal var officialNameAr: Swift.String
+                                    /// Creates a new `PredecessorPayload`.
+                                    ///
+                                    /// - Parameters:
+                                    ///   - officialSlug:
+                                    ///   - officialNameAr:
+                                    internal init(
+                                        officialSlug: Swift.String,
+                                        officialNameAr: Swift.String
+                                    ) {
+                                        self.officialSlug = officialSlug
+                                        self.officialNameAr = officialNameAr
+                                    }
+                                    internal enum CodingKeys: String, CodingKey {
+                                        case officialSlug = "official_slug"
+                                        case officialNameAr = "official_name_ar"
+                                    }
+                                }
+                                /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/DataPayload/value2/predecessor`.
+                                internal var predecessor: Operations.V1_govtcvs_movements.Output.Ok.Body.JsonPayload.DataPayloadPayload.Value2Payload.PredecessorPayload?
+                                /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/DataPayload/value2/successor`.
+                                internal struct SuccessorPayload: Codable, Hashable, Sendable {
+                                    /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/DataPayload/value2/successor/official_slug`.
+                                    internal var officialSlug: Swift.String
+                                    /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/DataPayload/value2/successor/official_name_ar`.
+                                    internal var officialNameAr: Swift.String
+                                    /// Creates a new `SuccessorPayload`.
+                                    ///
+                                    /// - Parameters:
+                                    ///   - officialSlug:
+                                    ///   - officialNameAr:
+                                    internal init(
+                                        officialSlug: Swift.String,
+                                        officialNameAr: Swift.String
+                                    ) {
+                                        self.officialSlug = officialSlug
+                                        self.officialNameAr = officialNameAr
+                                    }
+                                    internal enum CodingKeys: String, CodingKey {
+                                        case officialSlug = "official_slug"
+                                        case officialNameAr = "official_name_ar"
+                                    }
+                                }
+                                /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/DataPayload/value2/successor`.
+                                internal var successor: Operations.V1_govtcvs_movements.Output.Ok.Body.JsonPayload.DataPayloadPayload.Value2Payload.SuccessorPayload?
+                                /// Creates a new `Value2Payload`.
+                                ///
+                                /// - Parameters:
+                                ///   - id:
+                                ///   - tenureId:
+                                ///   - movementKind:
+                                ///   - date:
+                                ///   - datePrecision:
+                                ///   - decreeRef:
+                                ///   - endReason:
+                                ///   - roleTitleAr:
+                                ///   - tier:
+                                ///   - governmentPhase:
+                                ///   - institutionId:
+                                ///   - institutionNameAr:
+                                ///   - officialSlug:
+                                ///   - officialNameAr:
+                                ///   - officialHonorificAr:
+                                ///   - officialPortraitUrl:
+                                ///   - officialOfficeStatus:
+                                ///   - sourceUrl:
+                                ///   - predecessor:
+                                ///   - successor:
+                                internal init(
+                                    id: Swift.String,
+                                    tenureId: Swift.String,
+                                    movementKind: Operations.V1_govtcvs_movements.Output.Ok.Body.JsonPayload.DataPayloadPayload.Value2Payload.MovementKindPayload,
+                                    date: Swift.String? = nil,
+                                    datePrecision: Swift.String? = nil,
+                                    decreeRef: Swift.String? = nil,
+                                    endReason: Swift.String? = nil,
+                                    roleTitleAr: Swift.String,
+                                    tier: Swift.String,
+                                    governmentPhase: Swift.String? = nil,
+                                    institutionId: Swift.String? = nil,
+                                    institutionNameAr: Swift.String? = nil,
+                                    officialSlug: Swift.String,
+                                    officialNameAr: Swift.String,
+                                    officialHonorificAr: Swift.String? = nil,
+                                    officialPortraitUrl: Swift.String? = nil,
+                                    officialOfficeStatus: Swift.String,
+                                    sourceUrl: Swift.String? = nil,
+                                    predecessor: Operations.V1_govtcvs_movements.Output.Ok.Body.JsonPayload.DataPayloadPayload.Value2Payload.PredecessorPayload? = nil,
+                                    successor: Operations.V1_govtcvs_movements.Output.Ok.Body.JsonPayload.DataPayloadPayload.Value2Payload.SuccessorPayload? = nil
+                                ) {
+                                    self.id = id
+                                    self.tenureId = tenureId
+                                    self.movementKind = movementKind
+                                    self.date = date
+                                    self.datePrecision = datePrecision
+                                    self.decreeRef = decreeRef
+                                    self.endReason = endReason
+                                    self.roleTitleAr = roleTitleAr
+                                    self.tier = tier
+                                    self.governmentPhase = governmentPhase
+                                    self.institutionId = institutionId
+                                    self.institutionNameAr = institutionNameAr
+                                    self.officialSlug = officialSlug
+                                    self.officialNameAr = officialNameAr
+                                    self.officialHonorificAr = officialHonorificAr
+                                    self.officialPortraitUrl = officialPortraitUrl
+                                    self.officialOfficeStatus = officialOfficeStatus
+                                    self.sourceUrl = sourceUrl
+                                    self.predecessor = predecessor
+                                    self.successor = successor
+                                }
+                                internal enum CodingKeys: String, CodingKey {
+                                    case id
+                                    case tenureId = "tenure_id"
+                                    case movementKind = "movement_kind"
+                                    case date
+                                    case datePrecision = "date_precision"
+                                    case decreeRef = "decree_ref"
+                                    case endReason = "end_reason"
+                                    case roleTitleAr = "role_title_ar"
+                                    case tier
+                                    case governmentPhase = "government_phase"
+                                    case institutionId = "institution_id"
+                                    case institutionNameAr = "institution_name_ar"
+                                    case officialSlug = "official_slug"
+                                    case officialNameAr = "official_name_ar"
+                                    case officialHonorificAr = "official_honorific_ar"
+                                    case officialPortraitUrl = "official_portrait_url"
+                                    case officialOfficeStatus = "official_office_status"
+                                    case sourceUrl = "source_url"
+                                    case predecessor
+                                    case successor
+                                }
+                            }
+                            /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/DataPayload/value2`.
+                            internal var value2: Operations.V1_govtcvs_movements.Output.Ok.Body.JsonPayload.DataPayloadPayload.Value2Payload?
+                            /// Creates a new `DataPayloadPayload`.
+                            ///
+                            /// - Parameters:
+                            ///   - value1:
+                            ///   - value2:
+                            internal init(
+                                value1: Operations.V1_govtcvs_movements.Output.Ok.Body.JsonPayload.DataPayloadPayload.Value1Payload? = nil,
+                                value2: Operations.V1_govtcvs_movements.Output.Ok.Body.JsonPayload.DataPayloadPayload.Value2Payload? = nil
+                            ) {
+                                self.value1 = value1
+                                self.value2 = value2
+                            }
+                            internal init(from decoder: any Swift.Decoder) throws {
+                                var errors: [any Swift.Error] = []
+                                do {
+                                    self.value1 = try .init(from: decoder)
+                                } catch {
+                                    errors.append(error)
+                                }
+                                do {
+                                    self.value2 = try .init(from: decoder)
+                                } catch {
+                                    errors.append(error)
+                                }
+                                try Swift.DecodingError.verifyAtLeastOneSchemaIsNotNil(
+                                    [
+                                        self.value1,
+                                        self.value2
+                                    ],
+                                    type: Self.self,
+                                    codingPath: decoder.codingPath,
+                                    errors: errors
+                                )
+                            }
+                            internal func encode(to encoder: any Swift.Encoder) throws {
+                                try self.value1?.encode(to: encoder)
+                                try self.value2?.encode(to: encoder)
+                            }
+                        }
+                        /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/data`.
+                        internal typealias DataPayload = [Operations.V1_govtcvs_movements.Output.Ok.Body.JsonPayload.DataPayloadPayload]
+                        /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/data`.
+                        internal var data: Operations.V1_govtcvs_movements.Output.Ok.Body.JsonPayload.DataPayload
+                        /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/included`.
+                        internal struct IncludedPayload: Codable, Hashable, Sendable {
+                            /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/included/InstitutionsPayload`.
+                            internal struct InstitutionsPayloadPayload: Codable, Hashable, Sendable {
+                                /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/included/InstitutionsPayload/id`.
+                                internal var id: Swift.String
+                                /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/included/InstitutionsPayload/name_ar`.
+                                internal var nameAr: Swift.String
+                                /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/included/InstitutionsPayload/category_id`.
+                                internal var categoryId: Swift.String?
+                                /// Creates a new `InstitutionsPayloadPayload`.
+                                ///
+                                /// - Parameters:
+                                ///   - id:
+                                ///   - nameAr:
+                                ///   - categoryId:
+                                internal init(
+                                    id: Swift.String,
+                                    nameAr: Swift.String,
+                                    categoryId: Swift.String? = nil
+                                ) {
+                                    self.id = id
+                                    self.nameAr = nameAr
+                                    self.categoryId = categoryId
+                                }
+                                internal enum CodingKeys: String, CodingKey {
+                                    case id
+                                    case nameAr = "name_ar"
+                                    case categoryId = "category_id"
+                                }
+                            }
+                            /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/included/institutions`.
+                            internal typealias InstitutionsPayload = [Operations.V1_govtcvs_movements.Output.Ok.Body.JsonPayload.IncludedPayload.InstitutionsPayloadPayload]
+                            /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/included/institutions`.
+                            internal var institutions: Operations.V1_govtcvs_movements.Output.Ok.Body.JsonPayload.IncludedPayload.InstitutionsPayload
+                            /// Creates a new `IncludedPayload`.
+                            ///
+                            /// - Parameters:
+                            ///   - institutions:
+                            internal init(institutions: Operations.V1_govtcvs_movements.Output.Ok.Body.JsonPayload.IncludedPayload.InstitutionsPayload) {
+                                self.institutions = institutions
+                            }
+                            internal enum CodingKeys: String, CodingKey {
+                                case institutions
+                            }
+                        }
+                        /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/included`.
+                        internal var included: Operations.V1_govtcvs_movements.Output.Ok.Body.JsonPayload.IncludedPayload?
+                        /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta`.
+                        internal struct MetaPayload: Codable, Hashable, Sendable {
+                            /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/stats`.
+                            internal struct StatsPayload: Codable, Hashable, Sendable {
+                                /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/stats/total`.
+                                internal var total: Swift.Int
+                                /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/stats/in_office`.
+                                internal var inOffice: Swift.Int
+                                /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/stats/out_of_office`.
+                                internal var outOfOffice: Swift.Int
+                                /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/stats/uncertain`.
+                                internal var uncertain: Swift.Int
+                                /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/stats/full_cv`.
+                                internal var fullCv: Swift.Int
+                                /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/stats/total_movements`.
+                                internal var totalMovements: Swift.Int
+                                /// Creates a new `StatsPayload`.
+                                ///
+                                /// - Parameters:
+                                ///   - total:
+                                ///   - inOffice:
+                                ///   - outOfOffice:
+                                ///   - uncertain:
+                                ///   - fullCv:
+                                ///   - totalMovements:
+                                internal init(
+                                    total: Swift.Int,
+                                    inOffice: Swift.Int,
+                                    outOfOffice: Swift.Int,
+                                    uncertain: Swift.Int,
+                                    fullCv: Swift.Int,
+                                    totalMovements: Swift.Int
+                                ) {
+                                    self.total = total
+                                    self.inOffice = inOffice
+                                    self.outOfOffice = outOfOffice
+                                    self.uncertain = uncertain
+                                    self.fullCv = fullCv
+                                    self.totalMovements = totalMovements
+                                }
+                                internal enum CodingKeys: String, CodingKey {
+                                    case total
+                                    case inOffice = "in_office"
+                                    case outOfOffice = "out_of_office"
+                                    case uncertain
+                                    case fullCv = "full_cv"
+                                    case totalMovements = "total_movements"
+                                }
+                            }
+                            /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/stats`.
+                            internal var stats: Operations.V1_govtcvs_movements.Output.Ok.Body.JsonPayload.MetaPayload.StatsPayload
+                            /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/filters`.
+                            internal struct FiltersPayload: Codable, Hashable, Sendable {
+                                /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/filters/q`.
+                                internal var q: Swift.String?
+                                /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/filters/status`.
+                                internal var status: Swift.String?
+                                /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/filters/tier`.
+                                internal var tier: Swift.String?
+                                /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/filters/institution_id`.
+                                internal var institutionId: Swift.String?
+                                /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/filters/phase`.
+                                internal var phase: Swift.String?
+                                /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/filters/cv_completeness`.
+                                internal var cvCompleteness: Swift.String?
+                                /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/filters/end_reason`.
+                                internal var endReason: Swift.String?
+                                /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/filters/event_kind`.
+                                internal var eventKind: Swift.String?
+                                /// Creates a new `FiltersPayload`.
+                                ///
+                                /// - Parameters:
+                                ///   - q:
+                                ///   - status:
+                                ///   - tier:
+                                ///   - institutionId:
+                                ///   - phase:
+                                ///   - cvCompleteness:
+                                ///   - endReason:
+                                ///   - eventKind:
+                                internal init(
+                                    q: Swift.String? = nil,
+                                    status: Swift.String? = nil,
+                                    tier: Swift.String? = nil,
+                                    institutionId: Swift.String? = nil,
+                                    phase: Swift.String? = nil,
+                                    cvCompleteness: Swift.String? = nil,
+                                    endReason: Swift.String? = nil,
+                                    eventKind: Swift.String? = nil
+                                ) {
+                                    self.q = q
+                                    self.status = status
+                                    self.tier = tier
+                                    self.institutionId = institutionId
+                                    self.phase = phase
+                                    self.cvCompleteness = cvCompleteness
+                                    self.endReason = endReason
+                                    self.eventKind = eventKind
+                                }
+                                internal enum CodingKeys: String, CodingKey {
+                                    case q
+                                    case status
+                                    case tier
+                                    case institutionId = "institution_id"
+                                    case phase
+                                    case cvCompleteness = "cv_completeness"
+                                    case endReason = "end_reason"
+                                    case eventKind = "event_kind"
+                                }
+                            }
+                            /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/filters`.
+                            internal var filters: Operations.V1_govtcvs_movements.Output.Ok.Body.JsonPayload.MetaPayload.FiltersPayload
+                            /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/options`.
+                            internal struct OptionsPayload: Codable, Hashable, Sendable {
+                                /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/options/cutoff_date`.
+                                internal var cutoffDate: Swift.String
+                                /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/options/OfficeStatusesPayload`.
+                                internal struct OfficeStatusesPayloadPayload: Codable, Hashable, Sendable {
+                                    /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/options/OfficeStatusesPayload/key`.
+                                    internal var key: Swift.String
+                                    /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/options/OfficeStatusesPayload/label`.
+                                    internal var label: Swift.String
+                                    /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/options/OfficeStatusesPayload/glyph`.
+                                    internal var glyph: Swift.String?
+                                    /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/options/OfficeStatusesPayload/rank`.
+                                    internal var rank: Swift.Int?
+                                    /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/options/OfficeStatusesPayload/badge_variant`.
+                                    internal var badgeVariant: Swift.String?
+                                    /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/options/OfficeStatusesPayload/card_tone`.
+                                    internal var cardTone: Swift.String?
+                                    /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/options/OfficeStatusesPayload/tone`.
+                                    internal var tone: Swift.String?
+                                    /// Creates a new `OfficeStatusesPayloadPayload`.
+                                    ///
+                                    /// - Parameters:
+                                    ///   - key:
+                                    ///   - label:
+                                    ///   - glyph:
+                                    ///   - rank:
+                                    ///   - badgeVariant:
+                                    ///   - cardTone:
+                                    ///   - tone:
+                                    internal init(
+                                        key: Swift.String,
+                                        label: Swift.String,
+                                        glyph: Swift.String? = nil,
+                                        rank: Swift.Int? = nil,
+                                        badgeVariant: Swift.String? = nil,
+                                        cardTone: Swift.String? = nil,
+                                        tone: Swift.String? = nil
+                                    ) {
+                                        self.key = key
+                                        self.label = label
+                                        self.glyph = glyph
+                                        self.rank = rank
+                                        self.badgeVariant = badgeVariant
+                                        self.cardTone = cardTone
+                                        self.tone = tone
+                                    }
+                                    internal enum CodingKeys: String, CodingKey {
+                                        case key
+                                        case label
+                                        case glyph
+                                        case rank
+                                        case badgeVariant = "badge_variant"
+                                        case cardTone = "card_tone"
+                                        case tone
+                                    }
+                                }
+                                /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/options/office_statuses`.
+                                internal typealias OfficeStatusesPayload = [Operations.V1_govtcvs_movements.Output.Ok.Body.JsonPayload.MetaPayload.OptionsPayload.OfficeStatusesPayloadPayload]
+                                /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/options/office_statuses`.
+                                internal var officeStatuses: Operations.V1_govtcvs_movements.Output.Ok.Body.JsonPayload.MetaPayload.OptionsPayload.OfficeStatusesPayload
+                                /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/options/TiersPayload`.
+                                internal struct TiersPayloadPayload: Codable, Hashable, Sendable {
+                                    /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/options/TiersPayload/key`.
+                                    internal var key: Swift.String
+                                    /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/options/TiersPayload/label`.
+                                    internal var label: Swift.String
+                                    /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/options/TiersPayload/glyph`.
+                                    internal var glyph: Swift.String?
+                                    /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/options/TiersPayload/rank`.
+                                    internal var rank: Swift.Int?
+                                    /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/options/TiersPayload/badge_variant`.
+                                    internal var badgeVariant: Swift.String?
+                                    /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/options/TiersPayload/card_tone`.
+                                    internal var cardTone: Swift.String?
+                                    /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/options/TiersPayload/tone`.
+                                    internal var tone: Swift.String?
+                                    /// Creates a new `TiersPayloadPayload`.
+                                    ///
+                                    /// - Parameters:
+                                    ///   - key:
+                                    ///   - label:
+                                    ///   - glyph:
+                                    ///   - rank:
+                                    ///   - badgeVariant:
+                                    ///   - cardTone:
+                                    ///   - tone:
+                                    internal init(
+                                        key: Swift.String,
+                                        label: Swift.String,
+                                        glyph: Swift.String? = nil,
+                                        rank: Swift.Int? = nil,
+                                        badgeVariant: Swift.String? = nil,
+                                        cardTone: Swift.String? = nil,
+                                        tone: Swift.String? = nil
+                                    ) {
+                                        self.key = key
+                                        self.label = label
+                                        self.glyph = glyph
+                                        self.rank = rank
+                                        self.badgeVariant = badgeVariant
+                                        self.cardTone = cardTone
+                                        self.tone = tone
+                                    }
+                                    internal enum CodingKeys: String, CodingKey {
+                                        case key
+                                        case label
+                                        case glyph
+                                        case rank
+                                        case badgeVariant = "badge_variant"
+                                        case cardTone = "card_tone"
+                                        case tone
+                                    }
+                                }
+                                /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/options/tiers`.
+                                internal typealias TiersPayload = [Operations.V1_govtcvs_movements.Output.Ok.Body.JsonPayload.MetaPayload.OptionsPayload.TiersPayloadPayload]
+                                /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/options/tiers`.
+                                internal var tiers: Operations.V1_govtcvs_movements.Output.Ok.Body.JsonPayload.MetaPayload.OptionsPayload.TiersPayload
+                                /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/options/GovernmentPhasesPayload`.
+                                internal struct GovernmentPhasesPayloadPayload: Codable, Hashable, Sendable {
+                                    /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/options/GovernmentPhasesPayload/key`.
+                                    internal var key: Swift.String
+                                    /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/options/GovernmentPhasesPayload/label`.
+                                    internal var label: Swift.String
+                                    /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/options/GovernmentPhasesPayload/glyph`.
+                                    internal var glyph: Swift.String?
+                                    /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/options/GovernmentPhasesPayload/rank`.
+                                    internal var rank: Swift.Int?
+                                    /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/options/GovernmentPhasesPayload/badge_variant`.
+                                    internal var badgeVariant: Swift.String?
+                                    /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/options/GovernmentPhasesPayload/card_tone`.
+                                    internal var cardTone: Swift.String?
+                                    /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/options/GovernmentPhasesPayload/tone`.
+                                    internal var tone: Swift.String?
+                                    /// Creates a new `GovernmentPhasesPayloadPayload`.
+                                    ///
+                                    /// - Parameters:
+                                    ///   - key:
+                                    ///   - label:
+                                    ///   - glyph:
+                                    ///   - rank:
+                                    ///   - badgeVariant:
+                                    ///   - cardTone:
+                                    ///   - tone:
+                                    internal init(
+                                        key: Swift.String,
+                                        label: Swift.String,
+                                        glyph: Swift.String? = nil,
+                                        rank: Swift.Int? = nil,
+                                        badgeVariant: Swift.String? = nil,
+                                        cardTone: Swift.String? = nil,
+                                        tone: Swift.String? = nil
+                                    ) {
+                                        self.key = key
+                                        self.label = label
+                                        self.glyph = glyph
+                                        self.rank = rank
+                                        self.badgeVariant = badgeVariant
+                                        self.cardTone = cardTone
+                                        self.tone = tone
+                                    }
+                                    internal enum CodingKeys: String, CodingKey {
+                                        case key
+                                        case label
+                                        case glyph
+                                        case rank
+                                        case badgeVariant = "badge_variant"
+                                        case cardTone = "card_tone"
+                                        case tone
+                                    }
+                                }
+                                /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/options/government_phases`.
+                                internal typealias GovernmentPhasesPayload = [Operations.V1_govtcvs_movements.Output.Ok.Body.JsonPayload.MetaPayload.OptionsPayload.GovernmentPhasesPayloadPayload]
+                                /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/options/government_phases`.
+                                internal var governmentPhases: Operations.V1_govtcvs_movements.Output.Ok.Body.JsonPayload.MetaPayload.OptionsPayload.GovernmentPhasesPayload
+                                /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/options/TenureStatusesPayload`.
+                                internal struct TenureStatusesPayloadPayload: Codable, Hashable, Sendable {
+                                    /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/options/TenureStatusesPayload/key`.
+                                    internal var key: Swift.String
+                                    /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/options/TenureStatusesPayload/label`.
+                                    internal var label: Swift.String
+                                    /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/options/TenureStatusesPayload/glyph`.
+                                    internal var glyph: Swift.String?
+                                    /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/options/TenureStatusesPayload/rank`.
+                                    internal var rank: Swift.Int?
+                                    /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/options/TenureStatusesPayload/badge_variant`.
+                                    internal var badgeVariant: Swift.String?
+                                    /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/options/TenureStatusesPayload/card_tone`.
+                                    internal var cardTone: Swift.String?
+                                    /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/options/TenureStatusesPayload/tone`.
+                                    internal var tone: Swift.String?
+                                    /// Creates a new `TenureStatusesPayloadPayload`.
+                                    ///
+                                    /// - Parameters:
+                                    ///   - key:
+                                    ///   - label:
+                                    ///   - glyph:
+                                    ///   - rank:
+                                    ///   - badgeVariant:
+                                    ///   - cardTone:
+                                    ///   - tone:
+                                    internal init(
+                                        key: Swift.String,
+                                        label: Swift.String,
+                                        glyph: Swift.String? = nil,
+                                        rank: Swift.Int? = nil,
+                                        badgeVariant: Swift.String? = nil,
+                                        cardTone: Swift.String? = nil,
+                                        tone: Swift.String? = nil
+                                    ) {
+                                        self.key = key
+                                        self.label = label
+                                        self.glyph = glyph
+                                        self.rank = rank
+                                        self.badgeVariant = badgeVariant
+                                        self.cardTone = cardTone
+                                        self.tone = tone
+                                    }
+                                    internal enum CodingKeys: String, CodingKey {
+                                        case key
+                                        case label
+                                        case glyph
+                                        case rank
+                                        case badgeVariant = "badge_variant"
+                                        case cardTone = "card_tone"
+                                        case tone
+                                    }
+                                }
+                                /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/options/tenure_statuses`.
+                                internal typealias TenureStatusesPayload = [Operations.V1_govtcvs_movements.Output.Ok.Body.JsonPayload.MetaPayload.OptionsPayload.TenureStatusesPayloadPayload]
+                                /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/options/tenure_statuses`.
+                                internal var tenureStatuses: Operations.V1_govtcvs_movements.Output.Ok.Body.JsonPayload.MetaPayload.OptionsPayload.TenureStatusesPayload
+                                /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/options/EndReasonsPayload`.
+                                internal struct EndReasonsPayloadPayload: Codable, Hashable, Sendable {
+                                    /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/options/EndReasonsPayload/key`.
+                                    internal var key: Swift.String
+                                    /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/options/EndReasonsPayload/label`.
+                                    internal var label: Swift.String
+                                    /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/options/EndReasonsPayload/glyph`.
+                                    internal var glyph: Swift.String?
+                                    /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/options/EndReasonsPayload/rank`.
+                                    internal var rank: Swift.Int?
+                                    /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/options/EndReasonsPayload/badge_variant`.
+                                    internal var badgeVariant: Swift.String?
+                                    /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/options/EndReasonsPayload/card_tone`.
+                                    internal var cardTone: Swift.String?
+                                    /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/options/EndReasonsPayload/tone`.
+                                    internal var tone: Swift.String?
+                                    /// Creates a new `EndReasonsPayloadPayload`.
+                                    ///
+                                    /// - Parameters:
+                                    ///   - key:
+                                    ///   - label:
+                                    ///   - glyph:
+                                    ///   - rank:
+                                    ///   - badgeVariant:
+                                    ///   - cardTone:
+                                    ///   - tone:
+                                    internal init(
+                                        key: Swift.String,
+                                        label: Swift.String,
+                                        glyph: Swift.String? = nil,
+                                        rank: Swift.Int? = nil,
+                                        badgeVariant: Swift.String? = nil,
+                                        cardTone: Swift.String? = nil,
+                                        tone: Swift.String? = nil
+                                    ) {
+                                        self.key = key
+                                        self.label = label
+                                        self.glyph = glyph
+                                        self.rank = rank
+                                        self.badgeVariant = badgeVariant
+                                        self.cardTone = cardTone
+                                        self.tone = tone
+                                    }
+                                    internal enum CodingKeys: String, CodingKey {
+                                        case key
+                                        case label
+                                        case glyph
+                                        case rank
+                                        case badgeVariant = "badge_variant"
+                                        case cardTone = "card_tone"
+                                        case tone
+                                    }
+                                }
+                                /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/options/end_reasons`.
+                                internal typealias EndReasonsPayload = [Operations.V1_govtcvs_movements.Output.Ok.Body.JsonPayload.MetaPayload.OptionsPayload.EndReasonsPayloadPayload]
+                                /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/options/end_reasons`.
+                                internal var endReasons: Operations.V1_govtcvs_movements.Output.Ok.Body.JsonPayload.MetaPayload.OptionsPayload.EndReasonsPayload
+                                /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/options/CvSectionsPayload`.
+                                internal struct CvSectionsPayloadPayload: Codable, Hashable, Sendable {
+                                    /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/options/CvSectionsPayload/key`.
+                                    internal var key: Swift.String
+                                    /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/options/CvSectionsPayload/label`.
+                                    internal var label: Swift.String
+                                    /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/options/CvSectionsPayload/glyph`.
+                                    internal var glyph: Swift.String?
+                                    /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/options/CvSectionsPayload/rank`.
+                                    internal var rank: Swift.Int?
+                                    /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/options/CvSectionsPayload/badge_variant`.
+                                    internal var badgeVariant: Swift.String?
+                                    /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/options/CvSectionsPayload/card_tone`.
+                                    internal var cardTone: Swift.String?
+                                    /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/options/CvSectionsPayload/tone`.
+                                    internal var tone: Swift.String?
+                                    /// Creates a new `CvSectionsPayloadPayload`.
+                                    ///
+                                    /// - Parameters:
+                                    ///   - key:
+                                    ///   - label:
+                                    ///   - glyph:
+                                    ///   - rank:
+                                    ///   - badgeVariant:
+                                    ///   - cardTone:
+                                    ///   - tone:
+                                    internal init(
+                                        key: Swift.String,
+                                        label: Swift.String,
+                                        glyph: Swift.String? = nil,
+                                        rank: Swift.Int? = nil,
+                                        badgeVariant: Swift.String? = nil,
+                                        cardTone: Swift.String? = nil,
+                                        tone: Swift.String? = nil
+                                    ) {
+                                        self.key = key
+                                        self.label = label
+                                        self.glyph = glyph
+                                        self.rank = rank
+                                        self.badgeVariant = badgeVariant
+                                        self.cardTone = cardTone
+                                        self.tone = tone
+                                    }
+                                    internal enum CodingKeys: String, CodingKey {
+                                        case key
+                                        case label
+                                        case glyph
+                                        case rank
+                                        case badgeVariant = "badge_variant"
+                                        case cardTone = "card_tone"
+                                        case tone
+                                    }
+                                }
+                                /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/options/cv_sections`.
+                                internal typealias CvSectionsPayload = [Operations.V1_govtcvs_movements.Output.Ok.Body.JsonPayload.MetaPayload.OptionsPayload.CvSectionsPayloadPayload]
+                                /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/options/cv_sections`.
+                                internal var cvSections: Operations.V1_govtcvs_movements.Output.Ok.Body.JsonPayload.MetaPayload.OptionsPayload.CvSectionsPayload
+                                /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/options/CvCompletenessPayload`.
+                                internal struct CvCompletenessPayloadPayload: Codable, Hashable, Sendable {
+                                    /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/options/CvCompletenessPayload/key`.
+                                    internal var key: Swift.String
+                                    /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/options/CvCompletenessPayload/label`.
+                                    internal var label: Swift.String
+                                    /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/options/CvCompletenessPayload/glyph`.
+                                    internal var glyph: Swift.String?
+                                    /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/options/CvCompletenessPayload/rank`.
+                                    internal var rank: Swift.Int?
+                                    /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/options/CvCompletenessPayload/badge_variant`.
+                                    internal var badgeVariant: Swift.String?
+                                    /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/options/CvCompletenessPayload/card_tone`.
+                                    internal var cardTone: Swift.String?
+                                    /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/options/CvCompletenessPayload/tone`.
+                                    internal var tone: Swift.String?
+                                    /// Creates a new `CvCompletenessPayloadPayload`.
+                                    ///
+                                    /// - Parameters:
+                                    ///   - key:
+                                    ///   - label:
+                                    ///   - glyph:
+                                    ///   - rank:
+                                    ///   - badgeVariant:
+                                    ///   - cardTone:
+                                    ///   - tone:
+                                    internal init(
+                                        key: Swift.String,
+                                        label: Swift.String,
+                                        glyph: Swift.String? = nil,
+                                        rank: Swift.Int? = nil,
+                                        badgeVariant: Swift.String? = nil,
+                                        cardTone: Swift.String? = nil,
+                                        tone: Swift.String? = nil
+                                    ) {
+                                        self.key = key
+                                        self.label = label
+                                        self.glyph = glyph
+                                        self.rank = rank
+                                        self.badgeVariant = badgeVariant
+                                        self.cardTone = cardTone
+                                        self.tone = tone
+                                    }
+                                    internal enum CodingKeys: String, CodingKey {
+                                        case key
+                                        case label
+                                        case glyph
+                                        case rank
+                                        case badgeVariant = "badge_variant"
+                                        case cardTone = "card_tone"
+                                        case tone
+                                    }
+                                }
+                                /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/options/cv_completeness`.
+                                internal typealias CvCompletenessPayload = [Operations.V1_govtcvs_movements.Output.Ok.Body.JsonPayload.MetaPayload.OptionsPayload.CvCompletenessPayloadPayload]
+                                /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/options/cv_completeness`.
+                                internal var cvCompleteness: Operations.V1_govtcvs_movements.Output.Ok.Body.JsonPayload.MetaPayload.OptionsPayload.CvCompletenessPayload
+                                /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/options/EvidenceTypesPayload`.
+                                internal struct EvidenceTypesPayloadPayload: Codable, Hashable, Sendable {
+                                    /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/options/EvidenceTypesPayload/key`.
+                                    internal var key: Swift.String
+                                    /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/options/EvidenceTypesPayload/label`.
+                                    internal var label: Swift.String
+                                    /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/options/EvidenceTypesPayload/glyph`.
+                                    internal var glyph: Swift.String?
+                                    /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/options/EvidenceTypesPayload/rank`.
+                                    internal var rank: Swift.Int?
+                                    /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/options/EvidenceTypesPayload/badge_variant`.
+                                    internal var badgeVariant: Swift.String?
+                                    /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/options/EvidenceTypesPayload/card_tone`.
+                                    internal var cardTone: Swift.String?
+                                    /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/options/EvidenceTypesPayload/tone`.
+                                    internal var tone: Swift.String?
+                                    /// Creates a new `EvidenceTypesPayloadPayload`.
+                                    ///
+                                    /// - Parameters:
+                                    ///   - key:
+                                    ///   - label:
+                                    ///   - glyph:
+                                    ///   - rank:
+                                    ///   - badgeVariant:
+                                    ///   - cardTone:
+                                    ///   - tone:
+                                    internal init(
+                                        key: Swift.String,
+                                        label: Swift.String,
+                                        glyph: Swift.String? = nil,
+                                        rank: Swift.Int? = nil,
+                                        badgeVariant: Swift.String? = nil,
+                                        cardTone: Swift.String? = nil,
+                                        tone: Swift.String? = nil
+                                    ) {
+                                        self.key = key
+                                        self.label = label
+                                        self.glyph = glyph
+                                        self.rank = rank
+                                        self.badgeVariant = badgeVariant
+                                        self.cardTone = cardTone
+                                        self.tone = tone
+                                    }
+                                    internal enum CodingKeys: String, CodingKey {
+                                        case key
+                                        case label
+                                        case glyph
+                                        case rank
+                                        case badgeVariant = "badge_variant"
+                                        case cardTone = "card_tone"
+                                        case tone
+                                    }
+                                }
+                                /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/options/evidence_types`.
+                                internal typealias EvidenceTypesPayload = [Operations.V1_govtcvs_movements.Output.Ok.Body.JsonPayload.MetaPayload.OptionsPayload.EvidenceTypesPayloadPayload]
+                                /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/options/evidence_types`.
+                                internal var evidenceTypes: Operations.V1_govtcvs_movements.Output.Ok.Body.JsonPayload.MetaPayload.OptionsPayload.EvidenceTypesPayload
+                                /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/options/PublishStatusesPayload`.
+                                internal struct PublishStatusesPayloadPayload: Codable, Hashable, Sendable {
+                                    /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/options/PublishStatusesPayload/key`.
+                                    internal var key: Swift.String
+                                    /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/options/PublishStatusesPayload/label`.
+                                    internal var label: Swift.String
+                                    /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/options/PublishStatusesPayload/glyph`.
+                                    internal var glyph: Swift.String?
+                                    /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/options/PublishStatusesPayload/rank`.
+                                    internal var rank: Swift.Int?
+                                    /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/options/PublishStatusesPayload/badge_variant`.
+                                    internal var badgeVariant: Swift.String?
+                                    /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/options/PublishStatusesPayload/card_tone`.
+                                    internal var cardTone: Swift.String?
+                                    /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/options/PublishStatusesPayload/tone`.
+                                    internal var tone: Swift.String?
+                                    /// Creates a new `PublishStatusesPayloadPayload`.
+                                    ///
+                                    /// - Parameters:
+                                    ///   - key:
+                                    ///   - label:
+                                    ///   - glyph:
+                                    ///   - rank:
+                                    ///   - badgeVariant:
+                                    ///   - cardTone:
+                                    ///   - tone:
+                                    internal init(
+                                        key: Swift.String,
+                                        label: Swift.String,
+                                        glyph: Swift.String? = nil,
+                                        rank: Swift.Int? = nil,
+                                        badgeVariant: Swift.String? = nil,
+                                        cardTone: Swift.String? = nil,
+                                        tone: Swift.String? = nil
+                                    ) {
+                                        self.key = key
+                                        self.label = label
+                                        self.glyph = glyph
+                                        self.rank = rank
+                                        self.badgeVariant = badgeVariant
+                                        self.cardTone = cardTone
+                                        self.tone = tone
+                                    }
+                                    internal enum CodingKeys: String, CodingKey {
+                                        case key
+                                        case label
+                                        case glyph
+                                        case rank
+                                        case badgeVariant = "badge_variant"
+                                        case cardTone = "card_tone"
+                                        case tone
+                                    }
+                                }
+                                /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/options/publish_statuses`.
+                                internal typealias PublishStatusesPayload = [Operations.V1_govtcvs_movements.Output.Ok.Body.JsonPayload.MetaPayload.OptionsPayload.PublishStatusesPayloadPayload]
+                                /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/options/publish_statuses`.
+                                internal var publishStatuses: Operations.V1_govtcvs_movements.Output.Ok.Body.JsonPayload.MetaPayload.OptionsPayload.PublishStatusesPayload
+                                /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/options/VerificationLevelsPayload`.
+                                internal struct VerificationLevelsPayloadPayload: Codable, Hashable, Sendable {
+                                    /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/options/VerificationLevelsPayload/key`.
+                                    internal var key: Swift.String
+                                    /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/options/VerificationLevelsPayload/label`.
+                                    internal var label: Swift.String
+                                    /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/options/VerificationLevelsPayload/glyph`.
+                                    internal var glyph: Swift.String?
+                                    /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/options/VerificationLevelsPayload/rank`.
+                                    internal var rank: Swift.Int?
+                                    /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/options/VerificationLevelsPayload/badge_variant`.
+                                    internal var badgeVariant: Swift.String?
+                                    /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/options/VerificationLevelsPayload/card_tone`.
+                                    internal var cardTone: Swift.String?
+                                    /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/options/VerificationLevelsPayload/tone`.
+                                    internal var tone: Swift.String?
+                                    /// Creates a new `VerificationLevelsPayloadPayload`.
+                                    ///
+                                    /// - Parameters:
+                                    ///   - key:
+                                    ///   - label:
+                                    ///   - glyph:
+                                    ///   - rank:
+                                    ///   - badgeVariant:
+                                    ///   - cardTone:
+                                    ///   - tone:
+                                    internal init(
+                                        key: Swift.String,
+                                        label: Swift.String,
+                                        glyph: Swift.String? = nil,
+                                        rank: Swift.Int? = nil,
+                                        badgeVariant: Swift.String? = nil,
+                                        cardTone: Swift.String? = nil,
+                                        tone: Swift.String? = nil
+                                    ) {
+                                        self.key = key
+                                        self.label = label
+                                        self.glyph = glyph
+                                        self.rank = rank
+                                        self.badgeVariant = badgeVariant
+                                        self.cardTone = cardTone
+                                        self.tone = tone
+                                    }
+                                    internal enum CodingKeys: String, CodingKey {
+                                        case key
+                                        case label
+                                        case glyph
+                                        case rank
+                                        case badgeVariant = "badge_variant"
+                                        case cardTone = "card_tone"
+                                        case tone
+                                    }
+                                }
+                                /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/options/verification_levels`.
+                                internal typealias VerificationLevelsPayload = [Operations.V1_govtcvs_movements.Output.Ok.Body.JsonPayload.MetaPayload.OptionsPayload.VerificationLevelsPayloadPayload]
+                                /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/options/verification_levels`.
+                                internal var verificationLevels: Operations.V1_govtcvs_movements.Output.Ok.Body.JsonPayload.MetaPayload.OptionsPayload.VerificationLevelsPayload
+                                /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/options/AliasTypesPayload`.
+                                internal struct AliasTypesPayloadPayload: Codable, Hashable, Sendable {
+                                    /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/options/AliasTypesPayload/key`.
+                                    internal var key: Swift.String
+                                    /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/options/AliasTypesPayload/label`.
+                                    internal var label: Swift.String
+                                    /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/options/AliasTypesPayload/glyph`.
+                                    internal var glyph: Swift.String?
+                                    /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/options/AliasTypesPayload/rank`.
+                                    internal var rank: Swift.Int?
+                                    /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/options/AliasTypesPayload/badge_variant`.
+                                    internal var badgeVariant: Swift.String?
+                                    /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/options/AliasTypesPayload/card_tone`.
+                                    internal var cardTone: Swift.String?
+                                    /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/options/AliasTypesPayload/tone`.
+                                    internal var tone: Swift.String?
+                                    /// Creates a new `AliasTypesPayloadPayload`.
+                                    ///
+                                    /// - Parameters:
+                                    ///   - key:
+                                    ///   - label:
+                                    ///   - glyph:
+                                    ///   - rank:
+                                    ///   - badgeVariant:
+                                    ///   - cardTone:
+                                    ///   - tone:
+                                    internal init(
+                                        key: Swift.String,
+                                        label: Swift.String,
+                                        glyph: Swift.String? = nil,
+                                        rank: Swift.Int? = nil,
+                                        badgeVariant: Swift.String? = nil,
+                                        cardTone: Swift.String? = nil,
+                                        tone: Swift.String? = nil
+                                    ) {
+                                        self.key = key
+                                        self.label = label
+                                        self.glyph = glyph
+                                        self.rank = rank
+                                        self.badgeVariant = badgeVariant
+                                        self.cardTone = cardTone
+                                        self.tone = tone
+                                    }
+                                    internal enum CodingKeys: String, CodingKey {
+                                        case key
+                                        case label
+                                        case glyph
+                                        case rank
+                                        case badgeVariant = "badge_variant"
+                                        case cardTone = "card_tone"
+                                        case tone
+                                    }
+                                }
+                                /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/options/alias_types`.
+                                internal typealias AliasTypesPayload = [Operations.V1_govtcvs_movements.Output.Ok.Body.JsonPayload.MetaPayload.OptionsPayload.AliasTypesPayloadPayload]
+                                /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/options/alias_types`.
+                                internal var aliasTypes: Operations.V1_govtcvs_movements.Output.Ok.Body.JsonPayload.MetaPayload.OptionsPayload.AliasTypesPayload
+                                /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/options/DatePrecisionsPayload`.
+                                internal struct DatePrecisionsPayloadPayload: Codable, Hashable, Sendable {
+                                    /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/options/DatePrecisionsPayload/key`.
+                                    internal var key: Swift.String
+                                    /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/options/DatePrecisionsPayload/label`.
+                                    internal var label: Swift.String
+                                    /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/options/DatePrecisionsPayload/glyph`.
+                                    internal var glyph: Swift.String?
+                                    /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/options/DatePrecisionsPayload/rank`.
+                                    internal var rank: Swift.Int?
+                                    /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/options/DatePrecisionsPayload/badge_variant`.
+                                    internal var badgeVariant: Swift.String?
+                                    /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/options/DatePrecisionsPayload/card_tone`.
+                                    internal var cardTone: Swift.String?
+                                    /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/options/DatePrecisionsPayload/tone`.
+                                    internal var tone: Swift.String?
+                                    /// Creates a new `DatePrecisionsPayloadPayload`.
+                                    ///
+                                    /// - Parameters:
+                                    ///   - key:
+                                    ///   - label:
+                                    ///   - glyph:
+                                    ///   - rank:
+                                    ///   - badgeVariant:
+                                    ///   - cardTone:
+                                    ///   - tone:
+                                    internal init(
+                                        key: Swift.String,
+                                        label: Swift.String,
+                                        glyph: Swift.String? = nil,
+                                        rank: Swift.Int? = nil,
+                                        badgeVariant: Swift.String? = nil,
+                                        cardTone: Swift.String? = nil,
+                                        tone: Swift.String? = nil
+                                    ) {
+                                        self.key = key
+                                        self.label = label
+                                        self.glyph = glyph
+                                        self.rank = rank
+                                        self.badgeVariant = badgeVariant
+                                        self.cardTone = cardTone
+                                        self.tone = tone
+                                    }
+                                    internal enum CodingKeys: String, CodingKey {
+                                        case key
+                                        case label
+                                        case glyph
+                                        case rank
+                                        case badgeVariant = "badge_variant"
+                                        case cardTone = "card_tone"
+                                        case tone
+                                    }
+                                }
+                                /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/options/date_precisions`.
+                                internal typealias DatePrecisionsPayload = [Operations.V1_govtcvs_movements.Output.Ok.Body.JsonPayload.MetaPayload.OptionsPayload.DatePrecisionsPayloadPayload]
+                                /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/options/date_precisions`.
+                                internal var datePrecisions: Operations.V1_govtcvs_movements.Output.Ok.Body.JsonPayload.MetaPayload.OptionsPayload.DatePrecisionsPayload
+                                /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/options/SlotStatusesPayload`.
+                                internal struct SlotStatusesPayloadPayload: Codable, Hashable, Sendable {
+                                    /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/options/SlotStatusesPayload/key`.
+                                    internal var key: Swift.String
+                                    /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/options/SlotStatusesPayload/label`.
+                                    internal var label: Swift.String
+                                    /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/options/SlotStatusesPayload/glyph`.
+                                    internal var glyph: Swift.String?
+                                    /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/options/SlotStatusesPayload/rank`.
+                                    internal var rank: Swift.Int?
+                                    /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/options/SlotStatusesPayload/badge_variant`.
+                                    internal var badgeVariant: Swift.String?
+                                    /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/options/SlotStatusesPayload/card_tone`.
+                                    internal var cardTone: Swift.String?
+                                    /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/options/SlotStatusesPayload/tone`.
+                                    internal var tone: Swift.String?
+                                    /// Creates a new `SlotStatusesPayloadPayload`.
+                                    ///
+                                    /// - Parameters:
+                                    ///   - key:
+                                    ///   - label:
+                                    ///   - glyph:
+                                    ///   - rank:
+                                    ///   - badgeVariant:
+                                    ///   - cardTone:
+                                    ///   - tone:
+                                    internal init(
+                                        key: Swift.String,
+                                        label: Swift.String,
+                                        glyph: Swift.String? = nil,
+                                        rank: Swift.Int? = nil,
+                                        badgeVariant: Swift.String? = nil,
+                                        cardTone: Swift.String? = nil,
+                                        tone: Swift.String? = nil
+                                    ) {
+                                        self.key = key
+                                        self.label = label
+                                        self.glyph = glyph
+                                        self.rank = rank
+                                        self.badgeVariant = badgeVariant
+                                        self.cardTone = cardTone
+                                        self.tone = tone
+                                    }
+                                    internal enum CodingKeys: String, CodingKey {
+                                        case key
+                                        case label
+                                        case glyph
+                                        case rank
+                                        case badgeVariant = "badge_variant"
+                                        case cardTone = "card_tone"
+                                        case tone
+                                    }
+                                }
+                                /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/options/slot_statuses`.
+                                internal typealias SlotStatusesPayload = [Operations.V1_govtcvs_movements.Output.Ok.Body.JsonPayload.MetaPayload.OptionsPayload.SlotStatusesPayloadPayload]
+                                /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/options/slot_statuses`.
+                                internal var slotStatuses: Operations.V1_govtcvs_movements.Output.Ok.Body.JsonPayload.MetaPayload.OptionsPayload.SlotStatusesPayload
+                                /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/options/InstitutionsPayload`.
+                                internal struct InstitutionsPayloadPayload: Codable, Hashable, Sendable {
+                                    /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/options/InstitutionsPayload/id`.
+                                    internal var id: Swift.String
+                                    /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/options/InstitutionsPayload/name_ar`.
+                                    internal var nameAr: Swift.String
+                                    /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/options/InstitutionsPayload/category_id`.
+                                    internal var categoryId: Swift.String?
+                                    /// Creates a new `InstitutionsPayloadPayload`.
+                                    ///
+                                    /// - Parameters:
+                                    ///   - id:
+                                    ///   - nameAr:
+                                    ///   - categoryId:
+                                    internal init(
+                                        id: Swift.String,
+                                        nameAr: Swift.String,
+                                        categoryId: Swift.String? = nil
+                                    ) {
+                                        self.id = id
+                                        self.nameAr = nameAr
+                                        self.categoryId = categoryId
+                                    }
+                                    internal enum CodingKeys: String, CodingKey {
+                                        case id
+                                        case nameAr = "name_ar"
+                                        case categoryId = "category_id"
+                                    }
+                                }
+                                /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/options/institutions`.
+                                internal typealias InstitutionsPayload = [Operations.V1_govtcvs_movements.Output.Ok.Body.JsonPayload.MetaPayload.OptionsPayload.InstitutionsPayloadPayload]
+                                /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/options/institutions`.
+                                internal var institutions: Operations.V1_govtcvs_movements.Output.Ok.Body.JsonPayload.MetaPayload.OptionsPayload.InstitutionsPayload
+                                /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/options/OfficeSlotsPayload`.
+                                internal struct OfficeSlotsPayloadPayload: Codable, Hashable, Sendable {
+                                    /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/options/OfficeSlotsPayload/id`.
+                                    internal var id: Swift.String
+                                    /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/options/OfficeSlotsPayload/slug`.
+                                    internal var slug: Swift.String
+                                    /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/options/OfficeSlotsPayload/title_ar`.
+                                    internal var titleAr: Swift.String
+                                    /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/options/OfficeSlotsPayload/institution_id`.
+                                    internal var institutionId: Swift.String?
+                                    /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/options/OfficeSlotsPayload/institution_name_ar`.
+                                    internal var institutionNameAr: Swift.String?
+                                    /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/options/OfficeSlotsPayload/tier`.
+                                    internal var tier: Swift.String
+                                    /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/options/OfficeSlotsPayload/is_single_seat`.
+                                    internal var isSingleSeat: Swift.Bool
+                                    /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/options/OfficeSlotsPayload/status`.
+                                    internal var status: Swift.String
+                                    /// Creates a new `OfficeSlotsPayloadPayload`.
+                                    ///
+                                    /// - Parameters:
+                                    ///   - id:
+                                    ///   - slug:
+                                    ///   - titleAr:
+                                    ///   - institutionId:
+                                    ///   - institutionNameAr:
+                                    ///   - tier:
+                                    ///   - isSingleSeat:
+                                    ///   - status:
+                                    internal init(
+                                        id: Swift.String,
+                                        slug: Swift.String,
+                                        titleAr: Swift.String,
+                                        institutionId: Swift.String? = nil,
+                                        institutionNameAr: Swift.String? = nil,
+                                        tier: Swift.String,
+                                        isSingleSeat: Swift.Bool,
+                                        status: Swift.String
+                                    ) {
+                                        self.id = id
+                                        self.slug = slug
+                                        self.titleAr = titleAr
+                                        self.institutionId = institutionId
+                                        self.institutionNameAr = institutionNameAr
+                                        self.tier = tier
+                                        self.isSingleSeat = isSingleSeat
+                                        self.status = status
+                                    }
+                                    internal enum CodingKeys: String, CodingKey {
+                                        case id
+                                        case slug
+                                        case titleAr = "title_ar"
+                                        case institutionId = "institution_id"
+                                        case institutionNameAr = "institution_name_ar"
+                                        case tier
+                                        case isSingleSeat = "is_single_seat"
+                                        case status
+                                    }
+                                }
+                                /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/options/office_slots`.
+                                internal typealias OfficeSlotsPayload = [Operations.V1_govtcvs_movements.Output.Ok.Body.JsonPayload.MetaPayload.OptionsPayload.OfficeSlotsPayloadPayload]
+                                /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/options/office_slots`.
+                                internal var officeSlots: Operations.V1_govtcvs_movements.Output.Ok.Body.JsonPayload.MetaPayload.OptionsPayload.OfficeSlotsPayload
+                                /// Creates a new `OptionsPayload`.
+                                ///
+                                /// - Parameters:
+                                ///   - cutoffDate:
+                                ///   - officeStatuses:
+                                ///   - tiers:
+                                ///   - governmentPhases:
+                                ///   - tenureStatuses:
+                                ///   - endReasons:
+                                ///   - cvSections:
+                                ///   - cvCompleteness:
+                                ///   - evidenceTypes:
+                                ///   - publishStatuses:
+                                ///   - verificationLevels:
+                                ///   - aliasTypes:
+                                ///   - datePrecisions:
+                                ///   - slotStatuses:
+                                ///   - institutions:
+                                ///   - officeSlots:
+                                internal init(
+                                    cutoffDate: Swift.String,
+                                    officeStatuses: Operations.V1_govtcvs_movements.Output.Ok.Body.JsonPayload.MetaPayload.OptionsPayload.OfficeStatusesPayload,
+                                    tiers: Operations.V1_govtcvs_movements.Output.Ok.Body.JsonPayload.MetaPayload.OptionsPayload.TiersPayload,
+                                    governmentPhases: Operations.V1_govtcvs_movements.Output.Ok.Body.JsonPayload.MetaPayload.OptionsPayload.GovernmentPhasesPayload,
+                                    tenureStatuses: Operations.V1_govtcvs_movements.Output.Ok.Body.JsonPayload.MetaPayload.OptionsPayload.TenureStatusesPayload,
+                                    endReasons: Operations.V1_govtcvs_movements.Output.Ok.Body.JsonPayload.MetaPayload.OptionsPayload.EndReasonsPayload,
+                                    cvSections: Operations.V1_govtcvs_movements.Output.Ok.Body.JsonPayload.MetaPayload.OptionsPayload.CvSectionsPayload,
+                                    cvCompleteness: Operations.V1_govtcvs_movements.Output.Ok.Body.JsonPayload.MetaPayload.OptionsPayload.CvCompletenessPayload,
+                                    evidenceTypes: Operations.V1_govtcvs_movements.Output.Ok.Body.JsonPayload.MetaPayload.OptionsPayload.EvidenceTypesPayload,
+                                    publishStatuses: Operations.V1_govtcvs_movements.Output.Ok.Body.JsonPayload.MetaPayload.OptionsPayload.PublishStatusesPayload,
+                                    verificationLevels: Operations.V1_govtcvs_movements.Output.Ok.Body.JsonPayload.MetaPayload.OptionsPayload.VerificationLevelsPayload,
+                                    aliasTypes: Operations.V1_govtcvs_movements.Output.Ok.Body.JsonPayload.MetaPayload.OptionsPayload.AliasTypesPayload,
+                                    datePrecisions: Operations.V1_govtcvs_movements.Output.Ok.Body.JsonPayload.MetaPayload.OptionsPayload.DatePrecisionsPayload,
+                                    slotStatuses: Operations.V1_govtcvs_movements.Output.Ok.Body.JsonPayload.MetaPayload.OptionsPayload.SlotStatusesPayload,
+                                    institutions: Operations.V1_govtcvs_movements.Output.Ok.Body.JsonPayload.MetaPayload.OptionsPayload.InstitutionsPayload,
+                                    officeSlots: Operations.V1_govtcvs_movements.Output.Ok.Body.JsonPayload.MetaPayload.OptionsPayload.OfficeSlotsPayload
+                                ) {
+                                    self.cutoffDate = cutoffDate
+                                    self.officeStatuses = officeStatuses
+                                    self.tiers = tiers
+                                    self.governmentPhases = governmentPhases
+                                    self.tenureStatuses = tenureStatuses
+                                    self.endReasons = endReasons
+                                    self.cvSections = cvSections
+                                    self.cvCompleteness = cvCompleteness
+                                    self.evidenceTypes = evidenceTypes
+                                    self.publishStatuses = publishStatuses
+                                    self.verificationLevels = verificationLevels
+                                    self.aliasTypes = aliasTypes
+                                    self.datePrecisions = datePrecisions
+                                    self.slotStatuses = slotStatuses
+                                    self.institutions = institutions
+                                    self.officeSlots = officeSlots
+                                }
+                                internal enum CodingKeys: String, CodingKey {
+                                    case cutoffDate = "cutoff_date"
+                                    case officeStatuses = "office_statuses"
+                                    case tiers
+                                    case governmentPhases = "government_phases"
+                                    case tenureStatuses = "tenure_statuses"
+                                    case endReasons = "end_reasons"
+                                    case cvSections = "cv_sections"
+                                    case cvCompleteness = "cv_completeness"
+                                    case evidenceTypes = "evidence_types"
+                                    case publishStatuses = "publish_statuses"
+                                    case verificationLevels = "verification_levels"
+                                    case aliasTypes = "alias_types"
+                                    case datePrecisions = "date_precisions"
+                                    case slotStatuses = "slot_statuses"
+                                    case institutions
+                                    case officeSlots = "office_slots"
+                                }
+                            }
+                            /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta/options`.
+                            internal var options: Operations.V1_govtcvs_movements.Output.Ok.Body.JsonPayload.MetaPayload.OptionsPayload
+                            /// Creates a new `MetaPayload`.
+                            ///
+                            /// - Parameters:
+                            ///   - stats:
+                            ///   - filters:
+                            ///   - options:
+                            internal init(
+                                stats: Operations.V1_govtcvs_movements.Output.Ok.Body.JsonPayload.MetaPayload.StatsPayload,
+                                filters: Operations.V1_govtcvs_movements.Output.Ok.Body.JsonPayload.MetaPayload.FiltersPayload,
+                                options: Operations.V1_govtcvs_movements.Output.Ok.Body.JsonPayload.MetaPayload.OptionsPayload
+                            ) {
+                                self.stats = stats
+                                self.filters = filters
+                                self.options = options
+                            }
+                            internal enum CodingKeys: String, CodingKey {
+                                case stats
+                                case filters
+                                case options
+                            }
+                        }
+                        /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/json/meta`.
+                        internal var meta: Operations.V1_govtcvs_movements.Output.Ok.Body.JsonPayload.MetaPayload?
+                        /// Creates a new `JsonPayload`.
+                        ///
+                        /// - Parameters:
+                        ///   - data:
+                        ///   - included:
+                        ///   - meta:
+                        internal init(
+                            data: Operations.V1_govtcvs_movements.Output.Ok.Body.JsonPayload.DataPayload,
+                            included: Operations.V1_govtcvs_movements.Output.Ok.Body.JsonPayload.IncludedPayload? = nil,
+                            meta: Operations.V1_govtcvs_movements.Output.Ok.Body.JsonPayload.MetaPayload? = nil
+                        ) {
+                            self.data = data
+                            self.included = included
+                            self.meta = meta
+                        }
+                        internal enum CodingKeys: String, CodingKey {
+                            case data
+                            case included
+                            case meta
+                        }
+                    }
+                    /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/200/content/application\/json`.
+                    case json(Operations.V1_govtcvs_movements.Output.Ok.Body.JsonPayload)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    internal var json: Operations.V1_govtcvs_movements.Output.Ok.Body.JsonPayload {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                internal var body: Operations.V1_govtcvs_movements.Output.Ok.Body
+                /// Creates a new `Ok`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                internal init(body: Operations.V1_govtcvs_movements.Output.Ok.Body) {
+                    self.body = body
+                }
+            }
+            ///
+            ///
+            /// - Remark: Generated from `#/paths//v1/govtcvs/movements/get(v1.govtcvs.movements)/responses/200`.
+            ///
+            /// HTTP response code: `200 ok`.
+            case ok(Operations.V1_govtcvs_movements.Output.Ok)
+            /// The associated value of the enum case if `self` is `.ok`.
+            ///
+            /// - Throws: An error if `self` is not `.ok`.
+            /// - SeeAlso: `.ok`.
+            internal var ok: Operations.V1_govtcvs_movements.Output.Ok {
+                get throws {
+                    switch self {
+                    case let .ok(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "ok",
+                            response: self
+                        )
+                    }
+                }
+            }
+            internal struct TooManyRequests: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/429/content`.
+                internal enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/429/content/json`.
+                    internal struct JsonPayload: Codable, Hashable, Sendable {
+                        /// Error overview.
+                        ///
+                        /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/429/content/json/message`.
+                        internal var message: Swift.String
+                        /// The kind of error, by status. Switch on this, not on `message`.
+                        ///
+                        /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/429/content/json/code`.
+                        internal enum CodePayload: String, Codable, Hashable, Sendable, CaseIterable {
+                            case tooManyRequests = "too_many_requests"
+                        }
+                        /// The kind of error, by status. Switch on this, not on `message`.
+                        ///
+                        /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/429/content/json/code`.
+                        internal var code: Operations.V1_govtcvs_movements.Output.TooManyRequests.Body.JsonPayload.CodePayload
+                        /// Creates a new `JsonPayload`.
+                        ///
+                        /// - Parameters:
+                        ///   - message: Error overview.
+                        ///   - code: The kind of error, by status. Switch on this, not on `message`.
+                        internal init(
+                            message: Swift.String,
+                            code: Operations.V1_govtcvs_movements.Output.TooManyRequests.Body.JsonPayload.CodePayload
+                        ) {
+                            self.message = message
+                            self.code = code
+                        }
+                        internal enum CodingKeys: String, CodingKey {
+                            case message
+                            case code
+                        }
+                    }
+                    /// - Remark: Generated from `#/paths/v1/govtcvs/movements/GET/responses/429/content/application\/json`.
+                    case json(Operations.V1_govtcvs_movements.Output.TooManyRequests.Body.JsonPayload)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    internal var json: Operations.V1_govtcvs_movements.Output.TooManyRequests.Body.JsonPayload {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                internal var body: Operations.V1_govtcvs_movements.Output.TooManyRequests.Body
+                /// Creates a new `TooManyRequests`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                internal init(body: Operations.V1_govtcvs_movements.Output.TooManyRequests.Body) {
+                    self.body = body
+                }
+            }
+            /// Too many requests
+            ///
+            /// - Remark: Generated from `#/paths//v1/govtcvs/movements/get(v1.govtcvs.movements)/responses/429`.
+            ///
+            /// HTTP response code: `429 tooManyRequests`.
+            case tooManyRequests(Operations.V1_govtcvs_movements.Output.TooManyRequests)
+            /// The associated value of the enum case if `self` is `.tooManyRequests`.
+            ///
+            /// - Throws: An error if `self` is not `.tooManyRequests`.
+            /// - SeeAlso: `.tooManyRequests`.
+            internal var tooManyRequests: Operations.V1_govtcvs_movements.Output.TooManyRequests {
+                get throws {
+                    switch self {
+                    case let .tooManyRequests(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "tooManyRequests",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Undocumented response.
+            ///
+            /// A response with a code that is not documented in the OpenAPI document.
+            case undocumented(statusCode: Swift.Int, OpenAPIRuntime.UndocumentedPayload)
+        }
+        internal enum AcceptableContentType: AcceptableProtocol {
+            case json
+            case other(Swift.String)
+            internal init?(rawValue: Swift.String) {
+                switch rawValue.lowercased() {
+                case "application/json":
+                    self = .json
+                default:
+                    self = .other(rawValue)
+                }
+            }
+            internal var rawValue: Swift.String {
+                switch self {
+                case let .other(string):
+                    return string
+                case .json:
+                    return "application/json"
+                }
+            }
+            internal static var allCases: [Self] {
+                [
+                    .json
+                ]
+            }
+        }
+    }
     /// - Remark: HTTP `GET /v1/govtcvs/{slug}`.
     /// - Remark: Generated from `#/paths//v1/govtcvs/{slug}/get(v1.govtcvs.show)`.
     internal enum V1_govtcvs_show {
@@ -11309,6 +20469,812 @@ internal enum Operations {
                     default:
                         try throwUnexpectedResponseStatus(
                             expectedStatus: "tooManyRequests",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Undocumented response.
+            ///
+            /// A response with a code that is not documented in the OpenAPI document.
+            case undocumented(statusCode: Swift.Int, OpenAPIRuntime.UndocumentedPayload)
+        }
+        internal enum AcceptableContentType: AcceptableProtocol {
+            case json
+            case other(Swift.String)
+            internal init?(rawValue: Swift.String) {
+                switch rawValue.lowercased() {
+                case "application/json":
+                    self = .json
+                default:
+                    self = .other(rawValue)
+                }
+            }
+            internal var rawValue: Swift.String {
+                switch self {
+                case let .other(string):
+                    return string
+                case .json:
+                    return "application/json"
+                }
+            }
+            internal static var allCases: [Self] {
+                [
+                    .json
+                ]
+            }
+        }
+    }
+    /// Every hotel as map pins: a GeoJSON FeatureCollection
+    ///
+    /// The body is the GeoJSON document itself (`{type, features}`, RFC 7946),
+    /// not the `{data}` envelope: map libraries read it as it is.
+    ///
+    /// - Remark: HTTP `GET /v1/hotels/map`.
+    /// - Remark: Generated from `#/paths//v1/hotels/map/get(v1.hotels.map)`.
+    internal enum V1_hotels_map {
+        internal static let id: Swift.String = "v1.hotels.map"
+        internal struct Input: Sendable, Hashable {
+            /// - Remark: Generated from `#/paths/v1/hotels/map/GET/header`.
+            internal struct Headers: Sendable, Hashable {
+                internal var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.V1_hotels_map.AcceptableContentType>]
+                /// Creates a new `Headers`.
+                ///
+                /// - Parameters:
+                ///   - accept:
+                internal init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.V1_hotels_map.AcceptableContentType>] = .defaultValues()) {
+                    self.accept = accept
+                }
+            }
+            internal var headers: Operations.V1_hotels_map.Input.Headers
+            /// Creates a new `Input`.
+            ///
+            /// - Parameters:
+            ///   - headers:
+            internal init(headers: Operations.V1_hotels_map.Input.Headers = .init()) {
+                self.headers = headers
+            }
+        }
+        internal enum Output: Sendable, Hashable {
+            internal struct Ok: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/hotels/map/GET/responses/200/content`.
+                internal enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/hotels/map/GET/responses/200/content/json`.
+                    internal struct JsonPayload: Codable, Hashable, Sendable {
+                        /// - Remark: Generated from `#/paths/v1/hotels/map/GET/responses/200/content/json/type`.
+                        internal enum _TypePayload: String, Codable, Hashable, Sendable, CaseIterable {
+                            case featureCollection = "FeatureCollection"
+                        }
+                        /// - Remark: Generated from `#/paths/v1/hotels/map/GET/responses/200/content/json/type`.
+                        internal var _type: Operations.V1_hotels_map.Output.Ok.Body.JsonPayload._TypePayload
+                        /// - Remark: Generated from `#/paths/v1/hotels/map/GET/responses/200/content/json/FeaturesPayload`.
+                        internal struct FeaturesPayloadPayload: Codable, Hashable, Sendable {
+                            /// - Remark: Generated from `#/paths/v1/hotels/map/GET/responses/200/content/json/FeaturesPayload/type`.
+                            internal enum _TypePayload: String, Codable, Hashable, Sendable, CaseIterable {
+                                case feature = "Feature"
+                            }
+                            /// - Remark: Generated from `#/paths/v1/hotels/map/GET/responses/200/content/json/FeaturesPayload/type`.
+                            internal var _type: Operations.V1_hotels_map.Output.Ok.Body.JsonPayload.FeaturesPayloadPayload._TypePayload
+                            /// - Remark: Generated from `#/paths/v1/hotels/map/GET/responses/200/content/json/FeaturesPayload/geometry`.
+                            internal struct GeometryPayload: Codable, Hashable, Sendable {
+                                /// - Remark: Generated from `#/paths/v1/hotels/map/GET/responses/200/content/json/FeaturesPayload/geometry/type`.
+                                internal enum _TypePayload: String, Codable, Hashable, Sendable, CaseIterable {
+                                    case point = "Point"
+                                }
+                                /// - Remark: Generated from `#/paths/v1/hotels/map/GET/responses/200/content/json/FeaturesPayload/geometry/type`.
+                                internal var _type: Operations.V1_hotels_map.Output.Ok.Body.JsonPayload.FeaturesPayloadPayload.GeometryPayload._TypePayload
+                                /// - Remark: Generated from `#/paths/v1/hotels/map/GET/responses/200/content/json/FeaturesPayload/geometry/coordinates`.
+                                internal var coordinates: OpenAPIRuntime.OpenAPIArrayContainer
+                                /// Creates a new `GeometryPayload`.
+                                ///
+                                /// - Parameters:
+                                ///   - _type:
+                                ///   - coordinates:
+                                internal init(
+                                    _type: Operations.V1_hotels_map.Output.Ok.Body.JsonPayload.FeaturesPayloadPayload.GeometryPayload._TypePayload,
+                                    coordinates: OpenAPIRuntime.OpenAPIArrayContainer
+                                ) {
+                                    self._type = _type
+                                    self.coordinates = coordinates
+                                }
+                                internal enum CodingKeys: String, CodingKey {
+                                    case _type = "type"
+                                    case coordinates
+                                }
+                            }
+                            /// - Remark: Generated from `#/paths/v1/hotels/map/GET/responses/200/content/json/FeaturesPayload/geometry`.
+                            internal var geometry: Operations.V1_hotels_map.Output.Ok.Body.JsonPayload.FeaturesPayloadPayload.GeometryPayload
+                            /// - Remark: Generated from `#/paths/v1/hotels/map/GET/responses/200/content/json/FeaturesPayload/properties`.
+                            internal struct PropertiesPayload: Codable, Hashable, Sendable {
+                                /// - Remark: Generated from `#/paths/v1/hotels/map/GET/responses/200/content/json/FeaturesPayload/properties/id`.
+                                internal var id: Swift.Int
+                                /// - Remark: Generated from `#/paths/v1/hotels/map/GET/responses/200/content/json/FeaturesPayload/properties/name`.
+                                internal var name: Swift.String
+                                /// - Remark: Generated from `#/paths/v1/hotels/map/GET/responses/200/content/json/FeaturesPayload/properties/name_ar`.
+                                internal var nameAr: Swift.String?
+                                /// - Remark: Generated from `#/paths/v1/hotels/map/GET/responses/200/content/json/FeaturesPayload/properties/type`.
+                                internal enum _TypePayload: String, Codable, Hashable, Sendable, CaseIterable {
+                                    case hotel = "hotel"
+                                }
+                                /// - Remark: Generated from `#/paths/v1/hotels/map/GET/responses/200/content/json/FeaturesPayload/properties/type`.
+                                internal var _type: Operations.V1_hotels_map.Output.Ok.Body.JsonPayload.FeaturesPayloadPayload.PropertiesPayload._TypePayload
+                                /// - Remark: Generated from `#/paths/v1/hotels/map/GET/responses/200/content/json/FeaturesPayload/properties/star_rating`.
+                                internal var starRating: Swift.Int?
+                                /// - Remark: Generated from `#/paths/v1/hotels/map/GET/responses/200/content/json/FeaturesPayload/properties/now_show_rate`.
+                                internal var nowShowRate: Swift.Double?
+                                /// - Remark: Generated from `#/paths/v1/hotels/map/GET/responses/200/content/json/FeaturesPayload/properties/city`.
+                                internal var city: Swift.String
+                                /// - Remark: Generated from `#/paths/v1/hotels/map/GET/responses/200/content/json/FeaturesPayload/properties/city_ar`.
+                                internal var cityAr: Swift.String?
+                                /// - Remark: Generated from `#/paths/v1/hotels/map/GET/responses/200/content/json/FeaturesPayload/properties/thumb_url`.
+                                internal var thumbUrl: Swift.String?
+                                /// - Remark: Generated from `#/paths/v1/hotels/map/GET/responses/200/content/json/FeaturesPayload/properties/slug`.
+                                internal var slug: Swift.String
+                                /// Creates a new `PropertiesPayload`.
+                                ///
+                                /// - Parameters:
+                                ///   - id:
+                                ///   - name:
+                                ///   - nameAr:
+                                ///   - _type:
+                                ///   - starRating:
+                                ///   - nowShowRate:
+                                ///   - city:
+                                ///   - cityAr:
+                                ///   - thumbUrl:
+                                ///   - slug:
+                                internal init(
+                                    id: Swift.Int,
+                                    name: Swift.String,
+                                    nameAr: Swift.String? = nil,
+                                    _type: Operations.V1_hotels_map.Output.Ok.Body.JsonPayload.FeaturesPayloadPayload.PropertiesPayload._TypePayload,
+                                    starRating: Swift.Int? = nil,
+                                    nowShowRate: Swift.Double? = nil,
+                                    city: Swift.String,
+                                    cityAr: Swift.String? = nil,
+                                    thumbUrl: Swift.String? = nil,
+                                    slug: Swift.String
+                                ) {
+                                    self.id = id
+                                    self.name = name
+                                    self.nameAr = nameAr
+                                    self._type = _type
+                                    self.starRating = starRating
+                                    self.nowShowRate = nowShowRate
+                                    self.city = city
+                                    self.cityAr = cityAr
+                                    self.thumbUrl = thumbUrl
+                                    self.slug = slug
+                                }
+                                internal enum CodingKeys: String, CodingKey {
+                                    case id
+                                    case name
+                                    case nameAr = "name_ar"
+                                    case _type = "type"
+                                    case starRating = "star_rating"
+                                    case nowShowRate = "now_show_rate"
+                                    case city
+                                    case cityAr = "city_ar"
+                                    case thumbUrl = "thumb_url"
+                                    case slug
+                                }
+                            }
+                            /// - Remark: Generated from `#/paths/v1/hotels/map/GET/responses/200/content/json/FeaturesPayload/properties`.
+                            internal var properties: Operations.V1_hotels_map.Output.Ok.Body.JsonPayload.FeaturesPayloadPayload.PropertiesPayload
+                            /// Creates a new `FeaturesPayloadPayload`.
+                            ///
+                            /// - Parameters:
+                            ///   - _type:
+                            ///   - geometry:
+                            ///   - properties:
+                            internal init(
+                                _type: Operations.V1_hotels_map.Output.Ok.Body.JsonPayload.FeaturesPayloadPayload._TypePayload,
+                                geometry: Operations.V1_hotels_map.Output.Ok.Body.JsonPayload.FeaturesPayloadPayload.GeometryPayload,
+                                properties: Operations.V1_hotels_map.Output.Ok.Body.JsonPayload.FeaturesPayloadPayload.PropertiesPayload
+                            ) {
+                                self._type = _type
+                                self.geometry = geometry
+                                self.properties = properties
+                            }
+                            internal enum CodingKeys: String, CodingKey {
+                                case _type = "type"
+                                case geometry
+                                case properties
+                            }
+                        }
+                        /// - Remark: Generated from `#/paths/v1/hotels/map/GET/responses/200/content/json/features`.
+                        internal typealias FeaturesPayload = [Operations.V1_hotels_map.Output.Ok.Body.JsonPayload.FeaturesPayloadPayload]
+                        /// - Remark: Generated from `#/paths/v1/hotels/map/GET/responses/200/content/json/features`.
+                        internal var features: Operations.V1_hotels_map.Output.Ok.Body.JsonPayload.FeaturesPayload
+                        /// Creates a new `JsonPayload`.
+                        ///
+                        /// - Parameters:
+                        ///   - _type:
+                        ///   - features:
+                        internal init(
+                            _type: Operations.V1_hotels_map.Output.Ok.Body.JsonPayload._TypePayload,
+                            features: Operations.V1_hotels_map.Output.Ok.Body.JsonPayload.FeaturesPayload
+                        ) {
+                            self._type = _type
+                            self.features = features
+                        }
+                        internal enum CodingKeys: String, CodingKey {
+                            case _type = "type"
+                            case features
+                        }
+                    }
+                    /// - Remark: Generated from `#/paths/v1/hotels/map/GET/responses/200/content/application\/json`.
+                    case json(Operations.V1_hotels_map.Output.Ok.Body.JsonPayload)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    internal var json: Operations.V1_hotels_map.Output.Ok.Body.JsonPayload {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                internal var body: Operations.V1_hotels_map.Output.Ok.Body
+                /// Creates a new `Ok`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                internal init(body: Operations.V1_hotels_map.Output.Ok.Body) {
+                    self.body = body
+                }
+            }
+            ///
+            ///
+            /// - Remark: Generated from `#/paths//v1/hotels/map/get(v1.hotels.map)/responses/200`.
+            ///
+            /// HTTP response code: `200 ok`.
+            case ok(Operations.V1_hotels_map.Output.Ok)
+            /// The associated value of the enum case if `self` is `.ok`.
+            ///
+            /// - Throws: An error if `self` is not `.ok`.
+            /// - SeeAlso: `.ok`.
+            internal var ok: Operations.V1_hotels_map.Output.Ok {
+                get throws {
+                    switch self {
+                    case let .ok(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "ok",
+                            response: self
+                        )
+                    }
+                }
+            }
+            internal struct TooManyRequests: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/hotels/map/GET/responses/429/content`.
+                internal enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/hotels/map/GET/responses/429/content/json`.
+                    internal struct JsonPayload: Codable, Hashable, Sendable {
+                        /// Error overview.
+                        ///
+                        /// - Remark: Generated from `#/paths/v1/hotels/map/GET/responses/429/content/json/message`.
+                        internal var message: Swift.String
+                        /// The kind of error, by status. Switch on this, not on `message`.
+                        ///
+                        /// - Remark: Generated from `#/paths/v1/hotels/map/GET/responses/429/content/json/code`.
+                        internal enum CodePayload: String, Codable, Hashable, Sendable, CaseIterable {
+                            case tooManyRequests = "too_many_requests"
+                        }
+                        /// The kind of error, by status. Switch on this, not on `message`.
+                        ///
+                        /// - Remark: Generated from `#/paths/v1/hotels/map/GET/responses/429/content/json/code`.
+                        internal var code: Operations.V1_hotels_map.Output.TooManyRequests.Body.JsonPayload.CodePayload
+                        /// Creates a new `JsonPayload`.
+                        ///
+                        /// - Parameters:
+                        ///   - message: Error overview.
+                        ///   - code: The kind of error, by status. Switch on this, not on `message`.
+                        internal init(
+                            message: Swift.String,
+                            code: Operations.V1_hotels_map.Output.TooManyRequests.Body.JsonPayload.CodePayload
+                        ) {
+                            self.message = message
+                            self.code = code
+                        }
+                        internal enum CodingKeys: String, CodingKey {
+                            case message
+                            case code
+                        }
+                    }
+                    /// - Remark: Generated from `#/paths/v1/hotels/map/GET/responses/429/content/application\/json`.
+                    case json(Operations.V1_hotels_map.Output.TooManyRequests.Body.JsonPayload)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    internal var json: Operations.V1_hotels_map.Output.TooManyRequests.Body.JsonPayload {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                internal var body: Operations.V1_hotels_map.Output.TooManyRequests.Body
+                /// Creates a new `TooManyRequests`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                internal init(body: Operations.V1_hotels_map.Output.TooManyRequests.Body) {
+                    self.body = body
+                }
+            }
+            /// Too many requests
+            ///
+            /// - Remark: Generated from `#/paths//v1/hotels/map/get(v1.hotels.map)/responses/429`.
+            ///
+            /// HTTP response code: `429 tooManyRequests`.
+            case tooManyRequests(Operations.V1_hotels_map.Output.TooManyRequests)
+            /// The associated value of the enum case if `self` is `.tooManyRequests`.
+            ///
+            /// - Throws: An error if `self` is not `.tooManyRequests`.
+            /// - SeeAlso: `.tooManyRequests`.
+            internal var tooManyRequests: Operations.V1_hotels_map.Output.TooManyRequests {
+                get throws {
+                    switch self {
+                    case let .tooManyRequests(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "tooManyRequests",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Undocumented response.
+            ///
+            /// A response with a code that is not documented in the OpenAPI document.
+            case undocumented(statusCode: Swift.Int, OpenAPIRuntime.UndocumentedPayload)
+        }
+        internal enum AcceptableContentType: AcceptableProtocol {
+            case json
+            case other(Swift.String)
+            internal init?(rawValue: Swift.String) {
+                switch rawValue.lowercased() {
+                case "application/json":
+                    self = .json
+                default:
+                    self = .other(rawValue)
+                }
+            }
+            internal var rawValue: Swift.String {
+                switch self {
+                case let .other(string):
+                    return string
+                case .json:
+                    return "application/json"
+                }
+            }
+            internal static var allCases: [Self] {
+                [
+                    .json
+                ]
+            }
+        }
+    }
+    /// - Remark: HTTP `GET /v1/hotels/{id}`.
+    /// - Remark: Generated from `#/paths//v1/hotels/{id}/get(v1.hotels.show)`.
+    internal enum V1_hotels_show {
+        internal static let id: Swift.String = "v1.hotels.show"
+        internal struct Input: Sendable, Hashable {
+            /// - Remark: Generated from `#/paths/v1/hotels/{id}/GET/path`.
+            internal struct Path: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/hotels/{id}/GET/path/id`.
+                internal var id: Swift.Int
+                /// Creates a new `Path`.
+                ///
+                /// - Parameters:
+                ///   - id:
+                internal init(id: Swift.Int) {
+                    self.id = id
+                }
+            }
+            internal var path: Operations.V1_hotels_show.Input.Path
+            /// - Remark: Generated from `#/paths/v1/hotels/{id}/GET/header`.
+            internal struct Headers: Sendable, Hashable {
+                internal var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.V1_hotels_show.AcceptableContentType>]
+                /// Creates a new `Headers`.
+                ///
+                /// - Parameters:
+                ///   - accept:
+                internal init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.V1_hotels_show.AcceptableContentType>] = .defaultValues()) {
+                    self.accept = accept
+                }
+            }
+            internal var headers: Operations.V1_hotels_show.Input.Headers
+            /// Creates a new `Input`.
+            ///
+            /// - Parameters:
+            ///   - path:
+            ///   - headers:
+            internal init(
+                path: Operations.V1_hotels_show.Input.Path,
+                headers: Operations.V1_hotels_show.Input.Headers = .init()
+            ) {
+                self.path = path
+                self.headers = headers
+            }
+        }
+        internal enum Output: Sendable, Hashable {
+            internal struct Ok: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/hotels/{id}/GET/responses/200/content`.
+                internal enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/hotels/{id}/GET/responses/200/content/json`.
+                    internal struct JsonPayload: Codable, Hashable, Sendable {
+                        /// - Remark: Generated from `#/paths/v1/hotels/{id}/GET/responses/200/content/json/data`.
+                        internal struct DataPayload: Codable, Hashable, Sendable {
+                            /// - Remark: Generated from `#/paths/v1/hotels/{id}/GET/responses/200/content/json/data/id`.
+                            internal var id: Swift.Int
+                            /// - Remark: Generated from `#/paths/v1/hotels/{id}/GET/responses/200/content/json/data/name`.
+                            internal var name: Swift.String
+                            /// - Remark: Generated from `#/paths/v1/hotels/{id}/GET/responses/200/content/json/data/name_ar`.
+                            internal var nameAr: Swift.String?
+                            /// - Remark: Generated from `#/paths/v1/hotels/{id}/GET/responses/200/content/json/data/city`.
+                            internal var city: Swift.String
+                            /// - Remark: Generated from `#/paths/v1/hotels/{id}/GET/responses/200/content/json/data/city_ar`.
+                            internal var cityAr: Swift.String?
+                            /// - Remark: Generated from `#/paths/v1/hotels/{id}/GET/responses/200/content/json/data/slug`.
+                            internal var slug: Swift.String
+                            /// - Remark: Generated from `#/paths/v1/hotels/{id}/GET/responses/200/content/json/data/lat`.
+                            internal var lat: Swift.Double
+                            /// - Remark: Generated from `#/paths/v1/hotels/{id}/GET/responses/200/content/json/data/lng`.
+                            internal var lng: Swift.Double
+                            /// - Remark: Generated from `#/paths/v1/hotels/{id}/GET/responses/200/content/json/data/star_rating`.
+                            internal var starRating: Swift.Int?
+                            /// - Remark: Generated from `#/paths/v1/hotels/{id}/GET/responses/200/content/json/data/now_show_rate`.
+                            internal var nowShowRate: Swift.Double?
+                            /// - Remark: Generated from `#/paths/v1/hotels/{id}/GET/responses/200/content/json/data/currency`.
+                            internal var currency: Swift.String
+                            /// - Remark: Generated from `#/paths/v1/hotels/{id}/GET/responses/200/content/json/data/thumb_url`.
+                            internal var thumbUrl: Swift.String?
+                            /// - Remark: Generated from `#/paths/v1/hotels/{id}/GET/responses/200/content/json/data/source_url`.
+                            internal var sourceUrl: Swift.String
+                            /// - Remark: Generated from `#/paths/v1/hotels/{id}/GET/responses/200/content/json/data/city_slug`.
+                            internal var citySlug: Swift.String
+                            /// - Remark: Generated from `#/paths/v1/hotels/{id}/GET/responses/200/content/json/data/rating`.
+                            internal var rating: Swift.Double?
+                            /// - Remark: Generated from `#/paths/v1/hotels/{id}/GET/responses/200/content/json/data/review_count`.
+                            internal var reviewCount: Swift.Int
+                            /// - Remark: Generated from `#/paths/v1/hotels/{id}/GET/responses/200/content/json/data/address`.
+                            internal var address: Swift.String?
+                            /// - Remark: Generated from `#/paths/v1/hotels/{id}/GET/responses/200/content/json/data/address_ar`.
+                            internal var addressAr: Swift.String?
+                            /// - Remark: Generated from `#/paths/v1/hotels/{id}/GET/responses/200/content/json/data/phone`.
+                            internal var phone: Swift.String?
+                            /// - Remark: Generated from `#/paths/v1/hotels/{id}/GET/responses/200/content/json/data/email`.
+                            internal var email: Swift.String?
+                            /// - Remark: Generated from `#/paths/v1/hotels/{id}/GET/responses/200/content/json/data/description`.
+                            internal var description: Swift.String?
+                            /// - Remark: Generated from `#/paths/v1/hotels/{id}/GET/responses/200/content/json/data/description_ar`.
+                            internal var descriptionAr: Swift.String?
+                            /// - Remark: Generated from `#/paths/v1/hotels/{id}/GET/responses/200/content/json/data/images`.
+                            internal var images: [Swift.String]
+                            /// - Remark: Generated from `#/paths/v1/hotels/{id}/GET/responses/200/content/json/data/has_restaurant`.
+                            internal var hasRestaurant: Swift.Bool
+                            /// - Remark: Generated from `#/paths/v1/hotels/{id}/GET/responses/200/content/json/data/has_swimming_pool`.
+                            internal var hasSwimmingPool: Swift.Bool
+                            /// - Remark: Generated from `#/paths/v1/hotels/{id}/GET/responses/200/content/json/data/has_spa`.
+                            internal var hasSpa: Swift.Bool
+                            /// - Remark: Generated from `#/paths/v1/hotels/{id}/GET/responses/200/content/json/data/has_fitness_center`.
+                            internal var hasFitnessCenter: Swift.Bool
+                            /// - Remark: Generated from `#/paths/v1/hotels/{id}/GET/responses/200/content/json/data/has_parking`.
+                            internal var hasParking: Swift.Bool
+                            /// - Remark: Generated from `#/paths/v1/hotels/{id}/GET/responses/200/content/json/data/has_airport_shuttle`.
+                            internal var hasAirportShuttle: Swift.Bool
+                            /// - Remark: Generated from `#/paths/v1/hotels/{id}/GET/responses/200/content/json/data/has_bar`.
+                            internal var hasBar: Swift.Bool
+                            /// - Remark: Generated from `#/paths/v1/hotels/{id}/GET/responses/200/content/json/data/has_room_service`.
+                            internal var hasRoomService: Swift.Bool
+                            /// Creates a new `DataPayload`.
+                            ///
+                            /// - Parameters:
+                            ///   - id:
+                            ///   - name:
+                            ///   - nameAr:
+                            ///   - city:
+                            ///   - cityAr:
+                            ///   - slug:
+                            ///   - lat:
+                            ///   - lng:
+                            ///   - starRating:
+                            ///   - nowShowRate:
+                            ///   - currency:
+                            ///   - thumbUrl:
+                            ///   - sourceUrl:
+                            ///   - citySlug:
+                            ///   - rating:
+                            ///   - reviewCount:
+                            ///   - address:
+                            ///   - addressAr:
+                            ///   - phone:
+                            ///   - email:
+                            ///   - description:
+                            ///   - descriptionAr:
+                            ///   - images:
+                            ///   - hasRestaurant:
+                            ///   - hasSwimmingPool:
+                            ///   - hasSpa:
+                            ///   - hasFitnessCenter:
+                            ///   - hasParking:
+                            ///   - hasAirportShuttle:
+                            ///   - hasBar:
+                            ///   - hasRoomService:
+                            internal init(
+                                id: Swift.Int,
+                                name: Swift.String,
+                                nameAr: Swift.String? = nil,
+                                city: Swift.String,
+                                cityAr: Swift.String? = nil,
+                                slug: Swift.String,
+                                lat: Swift.Double,
+                                lng: Swift.Double,
+                                starRating: Swift.Int? = nil,
+                                nowShowRate: Swift.Double? = nil,
+                                currency: Swift.String,
+                                thumbUrl: Swift.String? = nil,
+                                sourceUrl: Swift.String,
+                                citySlug: Swift.String,
+                                rating: Swift.Double? = nil,
+                                reviewCount: Swift.Int,
+                                address: Swift.String? = nil,
+                                addressAr: Swift.String? = nil,
+                                phone: Swift.String? = nil,
+                                email: Swift.String? = nil,
+                                description: Swift.String? = nil,
+                                descriptionAr: Swift.String? = nil,
+                                images: [Swift.String],
+                                hasRestaurant: Swift.Bool,
+                                hasSwimmingPool: Swift.Bool,
+                                hasSpa: Swift.Bool,
+                                hasFitnessCenter: Swift.Bool,
+                                hasParking: Swift.Bool,
+                                hasAirportShuttle: Swift.Bool,
+                                hasBar: Swift.Bool,
+                                hasRoomService: Swift.Bool
+                            ) {
+                                self.id = id
+                                self.name = name
+                                self.nameAr = nameAr
+                                self.city = city
+                                self.cityAr = cityAr
+                                self.slug = slug
+                                self.lat = lat
+                                self.lng = lng
+                                self.starRating = starRating
+                                self.nowShowRate = nowShowRate
+                                self.currency = currency
+                                self.thumbUrl = thumbUrl
+                                self.sourceUrl = sourceUrl
+                                self.citySlug = citySlug
+                                self.rating = rating
+                                self.reviewCount = reviewCount
+                                self.address = address
+                                self.addressAr = addressAr
+                                self.phone = phone
+                                self.email = email
+                                self.description = description
+                                self.descriptionAr = descriptionAr
+                                self.images = images
+                                self.hasRestaurant = hasRestaurant
+                                self.hasSwimmingPool = hasSwimmingPool
+                                self.hasSpa = hasSpa
+                                self.hasFitnessCenter = hasFitnessCenter
+                                self.hasParking = hasParking
+                                self.hasAirportShuttle = hasAirportShuttle
+                                self.hasBar = hasBar
+                                self.hasRoomService = hasRoomService
+                            }
+                            internal enum CodingKeys: String, CodingKey {
+                                case id
+                                case name
+                                case nameAr = "name_ar"
+                                case city
+                                case cityAr = "city_ar"
+                                case slug
+                                case lat
+                                case lng
+                                case starRating = "star_rating"
+                                case nowShowRate = "now_show_rate"
+                                case currency
+                                case thumbUrl = "thumb_url"
+                                case sourceUrl = "source_url"
+                                case citySlug = "city_slug"
+                                case rating
+                                case reviewCount = "review_count"
+                                case address
+                                case addressAr = "address_ar"
+                                case phone
+                                case email
+                                case description
+                                case descriptionAr = "description_ar"
+                                case images
+                                case hasRestaurant = "has_restaurant"
+                                case hasSwimmingPool = "has_swimming_pool"
+                                case hasSpa = "has_spa"
+                                case hasFitnessCenter = "has_fitness_center"
+                                case hasParking = "has_parking"
+                                case hasAirportShuttle = "has_airport_shuttle"
+                                case hasBar = "has_bar"
+                                case hasRoomService = "has_room_service"
+                            }
+                        }
+                        /// - Remark: Generated from `#/paths/v1/hotels/{id}/GET/responses/200/content/json/data`.
+                        internal var data: Operations.V1_hotels_show.Output.Ok.Body.JsonPayload.DataPayload
+                        /// Creates a new `JsonPayload`.
+                        ///
+                        /// - Parameters:
+                        ///   - data:
+                        internal init(data: Operations.V1_hotels_show.Output.Ok.Body.JsonPayload.DataPayload) {
+                            self.data = data
+                        }
+                        internal enum CodingKeys: String, CodingKey {
+                            case data
+                        }
+                    }
+                    /// - Remark: Generated from `#/paths/v1/hotels/{id}/GET/responses/200/content/application\/json`.
+                    case json(Operations.V1_hotels_show.Output.Ok.Body.JsonPayload)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    internal var json: Operations.V1_hotels_show.Output.Ok.Body.JsonPayload {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                internal var body: Operations.V1_hotels_show.Output.Ok.Body
+                /// Creates a new `Ok`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                internal init(body: Operations.V1_hotels_show.Output.Ok.Body) {
+                    self.body = body
+                }
+            }
+            ///
+            ///
+            /// - Remark: Generated from `#/paths//v1/hotels/{id}/get(v1.hotels.show)/responses/200`.
+            ///
+            /// HTTP response code: `200 ok`.
+            case ok(Operations.V1_hotels_show.Output.Ok)
+            /// The associated value of the enum case if `self` is `.ok`.
+            ///
+            /// - Throws: An error if `self` is not `.ok`.
+            /// - SeeAlso: `.ok`.
+            internal var ok: Operations.V1_hotels_show.Output.Ok {
+                get throws {
+                    switch self {
+                    case let .ok(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "ok",
+                            response: self
+                        )
+                    }
+                }
+            }
+            internal struct TooManyRequests: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/hotels/{id}/GET/responses/429/content`.
+                internal enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/hotels/{id}/GET/responses/429/content/json`.
+                    internal struct JsonPayload: Codable, Hashable, Sendable {
+                        /// Error overview.
+                        ///
+                        /// - Remark: Generated from `#/paths/v1/hotels/{id}/GET/responses/429/content/json/message`.
+                        internal var message: Swift.String
+                        /// The kind of error, by status. Switch on this, not on `message`.
+                        ///
+                        /// - Remark: Generated from `#/paths/v1/hotels/{id}/GET/responses/429/content/json/code`.
+                        internal enum CodePayload: String, Codable, Hashable, Sendable, CaseIterable {
+                            case tooManyRequests = "too_many_requests"
+                        }
+                        /// The kind of error, by status. Switch on this, not on `message`.
+                        ///
+                        /// - Remark: Generated from `#/paths/v1/hotels/{id}/GET/responses/429/content/json/code`.
+                        internal var code: Operations.V1_hotels_show.Output.TooManyRequests.Body.JsonPayload.CodePayload
+                        /// Creates a new `JsonPayload`.
+                        ///
+                        /// - Parameters:
+                        ///   - message: Error overview.
+                        ///   - code: The kind of error, by status. Switch on this, not on `message`.
+                        internal init(
+                            message: Swift.String,
+                            code: Operations.V1_hotels_show.Output.TooManyRequests.Body.JsonPayload.CodePayload
+                        ) {
+                            self.message = message
+                            self.code = code
+                        }
+                        internal enum CodingKeys: String, CodingKey {
+                            case message
+                            case code
+                        }
+                    }
+                    /// - Remark: Generated from `#/paths/v1/hotels/{id}/GET/responses/429/content/application\/json`.
+                    case json(Operations.V1_hotels_show.Output.TooManyRequests.Body.JsonPayload)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    internal var json: Operations.V1_hotels_show.Output.TooManyRequests.Body.JsonPayload {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                internal var body: Operations.V1_hotels_show.Output.TooManyRequests.Body
+                /// Creates a new `TooManyRequests`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                internal init(body: Operations.V1_hotels_show.Output.TooManyRequests.Body) {
+                    self.body = body
+                }
+            }
+            /// Too many requests
+            ///
+            /// - Remark: Generated from `#/paths//v1/hotels/{id}/get(v1.hotels.show)/responses/429`.
+            ///
+            /// HTTP response code: `429 tooManyRequests`.
+            case tooManyRequests(Operations.V1_hotels_show.Output.TooManyRequests)
+            /// The associated value of the enum case if `self` is `.tooManyRequests`.
+            ///
+            /// - Throws: An error if `self` is not `.tooManyRequests`.
+            /// - SeeAlso: `.tooManyRequests`.
+            internal var tooManyRequests: Operations.V1_hotels_show.Output.TooManyRequests {
+                get throws {
+                    switch self {
+                    case let .tooManyRequests(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "tooManyRequests",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Not found
+            ///
+            /// - Remark: Generated from `#/paths//v1/hotels/{id}/get(v1.hotels.show)/responses/404`.
+            ///
+            /// HTTP response code: `404 notFound`.
+            case notFound(Components.Responses.ModelNotFoundException)
+            /// The associated value of the enum case if `self` is `.notFound`.
+            ///
+            /// - Throws: An error if `self` is not `.notFound`.
+            /// - SeeAlso: `.notFound`.
+            internal var notFound: Components.Responses.ModelNotFoundException {
+                get throws {
+                    switch self {
+                    case let .notFound(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "notFound",
                             response: self
                         )
                     }
@@ -14752,6 +24718,680 @@ internal enum Operations {
             }
         }
     }
+    /// Every approved place as map pins: a GeoJSON FeatureCollection
+    ///
+    /// The body is the GeoJSON document itself (`{type, features}`, RFC 7946),
+    /// not the `{data}` envelope: map libraries read it as it is.
+    ///
+    /// - Remark: HTTP `GET /v1/places/map`.
+    /// - Remark: Generated from `#/paths//v1/places/map/get(v1.places.map)`.
+    internal enum V1_places_map {
+        internal static let id: Swift.String = "v1.places.map"
+        internal struct Input: Sendable, Hashable {
+            /// - Remark: Generated from `#/paths/v1/places/map/GET/header`.
+            internal struct Headers: Sendable, Hashable {
+                internal var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.V1_places_map.AcceptableContentType>]
+                /// Creates a new `Headers`.
+                ///
+                /// - Parameters:
+                ///   - accept:
+                internal init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.V1_places_map.AcceptableContentType>] = .defaultValues()) {
+                    self.accept = accept
+                }
+            }
+            internal var headers: Operations.V1_places_map.Input.Headers
+            /// Creates a new `Input`.
+            ///
+            /// - Parameters:
+            ///   - headers:
+            internal init(headers: Operations.V1_places_map.Input.Headers = .init()) {
+                self.headers = headers
+            }
+        }
+        internal enum Output: Sendable, Hashable {
+            internal struct Ok: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/places/map/GET/responses/200/content`.
+                internal enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/places/map/GET/responses/200/content/json`.
+                    internal struct JsonPayload: Codable, Hashable, Sendable {
+                        /// - Remark: Generated from `#/paths/v1/places/map/GET/responses/200/content/json/type`.
+                        internal enum _TypePayload: String, Codable, Hashable, Sendable, CaseIterable {
+                            case featureCollection = "FeatureCollection"
+                        }
+                        /// - Remark: Generated from `#/paths/v1/places/map/GET/responses/200/content/json/type`.
+                        internal var _type: Operations.V1_places_map.Output.Ok.Body.JsonPayload._TypePayload
+                        /// - Remark: Generated from `#/paths/v1/places/map/GET/responses/200/content/json/FeaturesPayload`.
+                        internal struct FeaturesPayloadPayload: Codable, Hashable, Sendable {
+                            /// - Remark: Generated from `#/paths/v1/places/map/GET/responses/200/content/json/FeaturesPayload/type`.
+                            internal enum _TypePayload: String, Codable, Hashable, Sendable, CaseIterable {
+                                case feature = "Feature"
+                            }
+                            /// - Remark: Generated from `#/paths/v1/places/map/GET/responses/200/content/json/FeaturesPayload/type`.
+                            internal var _type: Operations.V1_places_map.Output.Ok.Body.JsonPayload.FeaturesPayloadPayload._TypePayload
+                            /// - Remark: Generated from `#/paths/v1/places/map/GET/responses/200/content/json/FeaturesPayload/geometry`.
+                            internal struct GeometryPayload: Codable, Hashable, Sendable {
+                                /// - Remark: Generated from `#/paths/v1/places/map/GET/responses/200/content/json/FeaturesPayload/geometry/type`.
+                                internal enum _TypePayload: String, Codable, Hashable, Sendable, CaseIterable {
+                                    case point = "Point"
+                                }
+                                /// - Remark: Generated from `#/paths/v1/places/map/GET/responses/200/content/json/FeaturesPayload/geometry/type`.
+                                internal var _type: Operations.V1_places_map.Output.Ok.Body.JsonPayload.FeaturesPayloadPayload.GeometryPayload._TypePayload
+                                /// - Remark: Generated from `#/paths/v1/places/map/GET/responses/200/content/json/FeaturesPayload/geometry/coordinates`.
+                                internal var coordinates: OpenAPIRuntime.OpenAPIArrayContainer
+                                /// Creates a new `GeometryPayload`.
+                                ///
+                                /// - Parameters:
+                                ///   - _type:
+                                ///   - coordinates:
+                                internal init(
+                                    _type: Operations.V1_places_map.Output.Ok.Body.JsonPayload.FeaturesPayloadPayload.GeometryPayload._TypePayload,
+                                    coordinates: OpenAPIRuntime.OpenAPIArrayContainer
+                                ) {
+                                    self._type = _type
+                                    self.coordinates = coordinates
+                                }
+                                internal enum CodingKeys: String, CodingKey {
+                                    case _type = "type"
+                                    case coordinates
+                                }
+                            }
+                            /// - Remark: Generated from `#/paths/v1/places/map/GET/responses/200/content/json/FeaturesPayload/geometry`.
+                            internal var geometry: Operations.V1_places_map.Output.Ok.Body.JsonPayload.FeaturesPayloadPayload.GeometryPayload
+                            /// - Remark: Generated from `#/paths/v1/places/map/GET/responses/200/content/json/FeaturesPayload/properties`.
+                            internal struct PropertiesPayload: Codable, Hashable, Sendable {
+                                /// - Remark: Generated from `#/paths/v1/places/map/GET/responses/200/content/json/FeaturesPayload/properties/id`.
+                                internal var id: Swift.Int
+                                /// - Remark: Generated from `#/paths/v1/places/map/GET/responses/200/content/json/FeaturesPayload/properties/name`.
+                                internal var name: Swift.String
+                                /// - Remark: Generated from `#/paths/v1/places/map/GET/responses/200/content/json/FeaturesPayload/properties/category`.
+                                internal var category: Swift.String
+                                /// - Remark: Generated from `#/paths/v1/places/map/GET/responses/200/content/json/FeaturesPayload/properties/user_id`.
+                                internal var userId: Swift.Int
+                                /// - Remark: Generated from `#/paths/v1/places/map/GET/responses/200/content/json/FeaturesPayload/properties/thumb_url`.
+                                internal var thumbUrl: Swift.String?
+                                /// Creates a new `PropertiesPayload`.
+                                ///
+                                /// - Parameters:
+                                ///   - id:
+                                ///   - name:
+                                ///   - category:
+                                ///   - userId:
+                                ///   - thumbUrl:
+                                internal init(
+                                    id: Swift.Int,
+                                    name: Swift.String,
+                                    category: Swift.String,
+                                    userId: Swift.Int,
+                                    thumbUrl: Swift.String? = nil
+                                ) {
+                                    self.id = id
+                                    self.name = name
+                                    self.category = category
+                                    self.userId = userId
+                                    self.thumbUrl = thumbUrl
+                                }
+                                internal enum CodingKeys: String, CodingKey {
+                                    case id
+                                    case name
+                                    case category
+                                    case userId = "user_id"
+                                    case thumbUrl = "thumb_url"
+                                }
+                            }
+                            /// - Remark: Generated from `#/paths/v1/places/map/GET/responses/200/content/json/FeaturesPayload/properties`.
+                            internal var properties: Operations.V1_places_map.Output.Ok.Body.JsonPayload.FeaturesPayloadPayload.PropertiesPayload
+                            /// Creates a new `FeaturesPayloadPayload`.
+                            ///
+                            /// - Parameters:
+                            ///   - _type:
+                            ///   - geometry:
+                            ///   - properties:
+                            internal init(
+                                _type: Operations.V1_places_map.Output.Ok.Body.JsonPayload.FeaturesPayloadPayload._TypePayload,
+                                geometry: Operations.V1_places_map.Output.Ok.Body.JsonPayload.FeaturesPayloadPayload.GeometryPayload,
+                                properties: Operations.V1_places_map.Output.Ok.Body.JsonPayload.FeaturesPayloadPayload.PropertiesPayload
+                            ) {
+                                self._type = _type
+                                self.geometry = geometry
+                                self.properties = properties
+                            }
+                            internal enum CodingKeys: String, CodingKey {
+                                case _type = "type"
+                                case geometry
+                                case properties
+                            }
+                        }
+                        /// - Remark: Generated from `#/paths/v1/places/map/GET/responses/200/content/json/features`.
+                        internal typealias FeaturesPayload = [Operations.V1_places_map.Output.Ok.Body.JsonPayload.FeaturesPayloadPayload]
+                        /// - Remark: Generated from `#/paths/v1/places/map/GET/responses/200/content/json/features`.
+                        internal var features: Operations.V1_places_map.Output.Ok.Body.JsonPayload.FeaturesPayload
+                        /// Creates a new `JsonPayload`.
+                        ///
+                        /// - Parameters:
+                        ///   - _type:
+                        ///   - features:
+                        internal init(
+                            _type: Operations.V1_places_map.Output.Ok.Body.JsonPayload._TypePayload,
+                            features: Operations.V1_places_map.Output.Ok.Body.JsonPayload.FeaturesPayload
+                        ) {
+                            self._type = _type
+                            self.features = features
+                        }
+                        internal enum CodingKeys: String, CodingKey {
+                            case _type = "type"
+                            case features
+                        }
+                    }
+                    /// - Remark: Generated from `#/paths/v1/places/map/GET/responses/200/content/application\/json`.
+                    case json(Operations.V1_places_map.Output.Ok.Body.JsonPayload)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    internal var json: Operations.V1_places_map.Output.Ok.Body.JsonPayload {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                internal var body: Operations.V1_places_map.Output.Ok.Body
+                /// Creates a new `Ok`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                internal init(body: Operations.V1_places_map.Output.Ok.Body) {
+                    self.body = body
+                }
+            }
+            ///
+            ///
+            /// - Remark: Generated from `#/paths//v1/places/map/get(v1.places.map)/responses/200`.
+            ///
+            /// HTTP response code: `200 ok`.
+            case ok(Operations.V1_places_map.Output.Ok)
+            /// The associated value of the enum case if `self` is `.ok`.
+            ///
+            /// - Throws: An error if `self` is not `.ok`.
+            /// - SeeAlso: `.ok`.
+            internal var ok: Operations.V1_places_map.Output.Ok {
+                get throws {
+                    switch self {
+                    case let .ok(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "ok",
+                            response: self
+                        )
+                    }
+                }
+            }
+            internal struct TooManyRequests: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/places/map/GET/responses/429/content`.
+                internal enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/places/map/GET/responses/429/content/json`.
+                    internal struct JsonPayload: Codable, Hashable, Sendable {
+                        /// Error overview.
+                        ///
+                        /// - Remark: Generated from `#/paths/v1/places/map/GET/responses/429/content/json/message`.
+                        internal var message: Swift.String
+                        /// The kind of error, by status. Switch on this, not on `message`.
+                        ///
+                        /// - Remark: Generated from `#/paths/v1/places/map/GET/responses/429/content/json/code`.
+                        internal enum CodePayload: String, Codable, Hashable, Sendable, CaseIterable {
+                            case tooManyRequests = "too_many_requests"
+                        }
+                        /// The kind of error, by status. Switch on this, not on `message`.
+                        ///
+                        /// - Remark: Generated from `#/paths/v1/places/map/GET/responses/429/content/json/code`.
+                        internal var code: Operations.V1_places_map.Output.TooManyRequests.Body.JsonPayload.CodePayload
+                        /// Creates a new `JsonPayload`.
+                        ///
+                        /// - Parameters:
+                        ///   - message: Error overview.
+                        ///   - code: The kind of error, by status. Switch on this, not on `message`.
+                        internal init(
+                            message: Swift.String,
+                            code: Operations.V1_places_map.Output.TooManyRequests.Body.JsonPayload.CodePayload
+                        ) {
+                            self.message = message
+                            self.code = code
+                        }
+                        internal enum CodingKeys: String, CodingKey {
+                            case message
+                            case code
+                        }
+                    }
+                    /// - Remark: Generated from `#/paths/v1/places/map/GET/responses/429/content/application\/json`.
+                    case json(Operations.V1_places_map.Output.TooManyRequests.Body.JsonPayload)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    internal var json: Operations.V1_places_map.Output.TooManyRequests.Body.JsonPayload {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                internal var body: Operations.V1_places_map.Output.TooManyRequests.Body
+                /// Creates a new `TooManyRequests`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                internal init(body: Operations.V1_places_map.Output.TooManyRequests.Body) {
+                    self.body = body
+                }
+            }
+            /// Too many requests
+            ///
+            /// - Remark: Generated from `#/paths//v1/places/map/get(v1.places.map)/responses/429`.
+            ///
+            /// HTTP response code: `429 tooManyRequests`.
+            case tooManyRequests(Operations.V1_places_map.Output.TooManyRequests)
+            /// The associated value of the enum case if `self` is `.tooManyRequests`.
+            ///
+            /// - Throws: An error if `self` is not `.tooManyRequests`.
+            /// - SeeAlso: `.tooManyRequests`.
+            internal var tooManyRequests: Operations.V1_places_map.Output.TooManyRequests {
+                get throws {
+                    switch self {
+                    case let .tooManyRequests(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "tooManyRequests",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Undocumented response.
+            ///
+            /// A response with a code that is not documented in the OpenAPI document.
+            case undocumented(statusCode: Swift.Int, OpenAPIRuntime.UndocumentedPayload)
+        }
+        internal enum AcceptableContentType: AcceptableProtocol {
+            case json
+            case other(Swift.String)
+            internal init?(rawValue: Swift.String) {
+                switch rawValue.lowercased() {
+                case "application/json":
+                    self = .json
+                default:
+                    self = .other(rawValue)
+                }
+            }
+            internal var rawValue: Swift.String {
+                switch self {
+                case let .other(string):
+                    return string
+                case .json:
+                    return "application/json"
+                }
+            }
+            internal static var allCases: [Self] {
+                [
+                    .json
+                ]
+            }
+        }
+    }
+    /// - Remark: HTTP `GET /v1/places/nearby`.
+    /// - Remark: Generated from `#/paths//v1/places/nearby/get(v1.places.nearby)`.
+    internal enum V1_places_nearby {
+        internal static let id: Swift.String = "v1.places.nearby"
+        internal struct Input: Sendable, Hashable {
+            /// - Remark: Generated from `#/paths/v1/places/nearby/GET/query`.
+            internal struct Query: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/places/nearby/GET/query/lat`.
+                internal var lat: Swift.Double
+                /// - Remark: Generated from `#/paths/v1/places/nearby/GET/query/lng`.
+                internal var lng: Swift.Double
+                /// - Remark: Generated from `#/paths/v1/places/nearby/GET/query/radius_km`.
+                internal var radiusKm: Swift.Double?
+                /// - Remark: Generated from `#/paths/v1/places/nearby/GET/query/include_pending`.
+                internal enum IncludePendingPayload: String, Codable, Hashable, Sendable, CaseIterable {
+                    case _0 = "0"
+                    case _1 = "1"
+                    case _true = "true"
+                    case _false = "false"
+                }
+                /// Strict boolean rule rejects the "true"/"false" strings axios puts in query params.
+                ///
+                /// - Remark: Generated from `#/paths/v1/places/nearby/GET/query/include_pending`.
+                internal var includePending: Operations.V1_places_nearby.Input.Query.IncludePendingPayload?
+                /// Creates a new `Query`.
+                ///
+                /// - Parameters:
+                ///   - lat:
+                ///   - lng:
+                ///   - radiusKm:
+                ///   - includePending: Strict boolean rule rejects the "true"/"false" strings axios puts in query params.
+                internal init(
+                    lat: Swift.Double,
+                    lng: Swift.Double,
+                    radiusKm: Swift.Double? = nil,
+                    includePending: Operations.V1_places_nearby.Input.Query.IncludePendingPayload? = nil
+                ) {
+                    self.lat = lat
+                    self.lng = lng
+                    self.radiusKm = radiusKm
+                    self.includePending = includePending
+                }
+            }
+            internal var query: Operations.V1_places_nearby.Input.Query
+            /// - Remark: Generated from `#/paths/v1/places/nearby/GET/header`.
+            internal struct Headers: Sendable, Hashable {
+                internal var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.V1_places_nearby.AcceptableContentType>]
+                /// Creates a new `Headers`.
+                ///
+                /// - Parameters:
+                ///   - accept:
+                internal init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.V1_places_nearby.AcceptableContentType>] = .defaultValues()) {
+                    self.accept = accept
+                }
+            }
+            internal var headers: Operations.V1_places_nearby.Input.Headers
+            /// Creates a new `Input`.
+            ///
+            /// - Parameters:
+            ///   - query:
+            ///   - headers:
+            internal init(
+                query: Operations.V1_places_nearby.Input.Query,
+                headers: Operations.V1_places_nearby.Input.Headers = .init()
+            ) {
+                self.query = query
+                self.headers = headers
+            }
+        }
+        internal enum Output: Sendable, Hashable {
+            internal struct Ok: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/places/nearby/GET/responses/200/content`.
+                internal enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/places/nearby/GET/responses/200/content/json`.
+                    internal struct JsonPayload: Codable, Hashable, Sendable {
+                        /// - Remark: Generated from `#/paths/v1/places/nearby/GET/responses/200/content/json/DataPayload`.
+                        internal struct DataPayloadPayload: Codable, Hashable, Sendable {
+                            /// - Remark: Generated from `#/paths/v1/places/nearby/GET/responses/200/content/json/DataPayload/id`.
+                            internal var id: Swift.Int
+                            /// - Remark: Generated from `#/paths/v1/places/nearby/GET/responses/200/content/json/DataPayload/name`.
+                            internal var name: Swift.String
+                            /// - Remark: Generated from `#/paths/v1/places/nearby/GET/responses/200/content/json/DataPayload/category`.
+                            internal var category: Swift.String
+                            /// - Remark: Generated from `#/paths/v1/places/nearby/GET/responses/200/content/json/DataPayload/description`.
+                            internal var description: Swift.String
+                            /// - Remark: Generated from `#/paths/v1/places/nearby/GET/responses/200/content/json/DataPayload/lat`.
+                            internal var lat: Swift.Double
+                            /// - Remark: Generated from `#/paths/v1/places/nearby/GET/responses/200/content/json/DataPayload/lng`.
+                            internal var lng: Swift.Double
+                            /// - Remark: Generated from `#/paths/v1/places/nearby/GET/responses/200/content/json/DataPayload/thumb_url`.
+                            internal var thumbUrl: Swift.String?
+                            /// - Remark: Generated from `#/paths/v1/places/nearby/GET/responses/200/content/json/DataPayload/saves_count`.
+                            internal var savesCount: Swift.Int
+                            /// - Remark: Generated from `#/paths/v1/places/nearby/GET/responses/200/content/json/DataPayload/url`.
+                            internal var url: Swift.String
+                            /// - Remark: Generated from `#/paths/v1/places/nearby/GET/responses/200/content/json/DataPayload/distance_m`.
+                            internal var distanceM: Swift.Int
+                            /// Creates a new `DataPayloadPayload`.
+                            ///
+                            /// - Parameters:
+                            ///   - id:
+                            ///   - name:
+                            ///   - category:
+                            ///   - description:
+                            ///   - lat:
+                            ///   - lng:
+                            ///   - thumbUrl:
+                            ///   - savesCount:
+                            ///   - url:
+                            ///   - distanceM:
+                            internal init(
+                                id: Swift.Int,
+                                name: Swift.String,
+                                category: Swift.String,
+                                description: Swift.String,
+                                lat: Swift.Double,
+                                lng: Swift.Double,
+                                thumbUrl: Swift.String? = nil,
+                                savesCount: Swift.Int,
+                                url: Swift.String,
+                                distanceM: Swift.Int
+                            ) {
+                                self.id = id
+                                self.name = name
+                                self.category = category
+                                self.description = description
+                                self.lat = lat
+                                self.lng = lng
+                                self.thumbUrl = thumbUrl
+                                self.savesCount = savesCount
+                                self.url = url
+                                self.distanceM = distanceM
+                            }
+                            internal enum CodingKeys: String, CodingKey {
+                                case id
+                                case name
+                                case category
+                                case description
+                                case lat
+                                case lng
+                                case thumbUrl = "thumb_url"
+                                case savesCount = "saves_count"
+                                case url
+                                case distanceM = "distance_m"
+                            }
+                        }
+                        /// - Remark: Generated from `#/paths/v1/places/nearby/GET/responses/200/content/json/data`.
+                        internal typealias DataPayload = [Operations.V1_places_nearby.Output.Ok.Body.JsonPayload.DataPayloadPayload]
+                        /// - Remark: Generated from `#/paths/v1/places/nearby/GET/responses/200/content/json/data`.
+                        internal var data: Operations.V1_places_nearby.Output.Ok.Body.JsonPayload.DataPayload
+                        /// Creates a new `JsonPayload`.
+                        ///
+                        /// - Parameters:
+                        ///   - data:
+                        internal init(data: Operations.V1_places_nearby.Output.Ok.Body.JsonPayload.DataPayload) {
+                            self.data = data
+                        }
+                        internal enum CodingKeys: String, CodingKey {
+                            case data
+                        }
+                    }
+                    /// - Remark: Generated from `#/paths/v1/places/nearby/GET/responses/200/content/application\/json`.
+                    case json(Operations.V1_places_nearby.Output.Ok.Body.JsonPayload)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    internal var json: Operations.V1_places_nearby.Output.Ok.Body.JsonPayload {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                internal var body: Operations.V1_places_nearby.Output.Ok.Body
+                /// Creates a new `Ok`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                internal init(body: Operations.V1_places_nearby.Output.Ok.Body) {
+                    self.body = body
+                }
+            }
+            ///
+            ///
+            /// - Remark: Generated from `#/paths//v1/places/nearby/get(v1.places.nearby)/responses/200`.
+            ///
+            /// HTTP response code: `200 ok`.
+            case ok(Operations.V1_places_nearby.Output.Ok)
+            /// The associated value of the enum case if `self` is `.ok`.
+            ///
+            /// - Throws: An error if `self` is not `.ok`.
+            /// - SeeAlso: `.ok`.
+            internal var ok: Operations.V1_places_nearby.Output.Ok {
+                get throws {
+                    switch self {
+                    case let .ok(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "ok",
+                            response: self
+                        )
+                    }
+                }
+            }
+            internal struct TooManyRequests: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/places/nearby/GET/responses/429/content`.
+                internal enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/places/nearby/GET/responses/429/content/json`.
+                    internal struct JsonPayload: Codable, Hashable, Sendable {
+                        /// Error overview.
+                        ///
+                        /// - Remark: Generated from `#/paths/v1/places/nearby/GET/responses/429/content/json/message`.
+                        internal var message: Swift.String
+                        /// The kind of error, by status. Switch on this, not on `message`.
+                        ///
+                        /// - Remark: Generated from `#/paths/v1/places/nearby/GET/responses/429/content/json/code`.
+                        internal enum CodePayload: String, Codable, Hashable, Sendable, CaseIterable {
+                            case tooManyRequests = "too_many_requests"
+                        }
+                        /// The kind of error, by status. Switch on this, not on `message`.
+                        ///
+                        /// - Remark: Generated from `#/paths/v1/places/nearby/GET/responses/429/content/json/code`.
+                        internal var code: Operations.V1_places_nearby.Output.TooManyRequests.Body.JsonPayload.CodePayload
+                        /// Creates a new `JsonPayload`.
+                        ///
+                        /// - Parameters:
+                        ///   - message: Error overview.
+                        ///   - code: The kind of error, by status. Switch on this, not on `message`.
+                        internal init(
+                            message: Swift.String,
+                            code: Operations.V1_places_nearby.Output.TooManyRequests.Body.JsonPayload.CodePayload
+                        ) {
+                            self.message = message
+                            self.code = code
+                        }
+                        internal enum CodingKeys: String, CodingKey {
+                            case message
+                            case code
+                        }
+                    }
+                    /// - Remark: Generated from `#/paths/v1/places/nearby/GET/responses/429/content/application\/json`.
+                    case json(Operations.V1_places_nearby.Output.TooManyRequests.Body.JsonPayload)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    internal var json: Operations.V1_places_nearby.Output.TooManyRequests.Body.JsonPayload {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                internal var body: Operations.V1_places_nearby.Output.TooManyRequests.Body
+                /// Creates a new `TooManyRequests`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                internal init(body: Operations.V1_places_nearby.Output.TooManyRequests.Body) {
+                    self.body = body
+                }
+            }
+            /// Too many requests
+            ///
+            /// - Remark: Generated from `#/paths//v1/places/nearby/get(v1.places.nearby)/responses/429`.
+            ///
+            /// HTTP response code: `429 tooManyRequests`.
+            case tooManyRequests(Operations.V1_places_nearby.Output.TooManyRequests)
+            /// The associated value of the enum case if `self` is `.tooManyRequests`.
+            ///
+            /// - Throws: An error if `self` is not `.tooManyRequests`.
+            /// - SeeAlso: `.tooManyRequests`.
+            internal var tooManyRequests: Operations.V1_places_nearby.Output.TooManyRequests {
+                get throws {
+                    switch self {
+                    case let .tooManyRequests(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "tooManyRequests",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Validation error
+            ///
+            /// - Remark: Generated from `#/paths//v1/places/nearby/get(v1.places.nearby)/responses/422`.
+            ///
+            /// HTTP response code: `422 unprocessableContent`.
+            case unprocessableContent(Components.Responses.ValidationException)
+            /// The associated value of the enum case if `self` is `.unprocessableContent`.
+            ///
+            /// - Throws: An error if `self` is not `.unprocessableContent`.
+            /// - SeeAlso: `.unprocessableContent`.
+            internal var unprocessableContent: Components.Responses.ValidationException {
+                get throws {
+                    switch self {
+                    case let .unprocessableContent(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "unprocessableContent",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Undocumented response.
+            ///
+            /// A response with a code that is not documented in the OpenAPI document.
+            case undocumented(statusCode: Swift.Int, OpenAPIRuntime.UndocumentedPayload)
+        }
+        internal enum AcceptableContentType: AcceptableProtocol {
+            case json
+            case other(Swift.String)
+            internal init?(rawValue: Swift.String) {
+                switch rawValue.lowercased() {
+                case "application/json":
+                    self = .json
+                default:
+                    self = .other(rawValue)
+                }
+            }
+            internal var rawValue: Swift.String {
+                switch self {
+                case let .other(string):
+                    return string
+                case .json:
+                    return "application/json"
+                }
+            }
+            internal static var allCases: [Self] {
+                [
+                    .json
+                ]
+            }
+        }
+    }
     /// - Remark: HTTP `GET /v1/places`.
     /// - Remark: Generated from `#/paths//v1/places/get(v1.places.index)`.
     internal enum V1_places_index {
@@ -14784,6 +25424,27 @@ internal enum Operations {
                 internal var sort: Operations.V1_places_index.Input.Query.SortPayload?
                 /// - Remark: Generated from `#/paths/v1/places/GET/query/user_id`.
                 internal var userId: Swift.Int?
+                /// - Remark: Generated from `#/paths/v1/places/GET/query/governorate`.
+                internal enum GovernoratePayload: String, Codable, Hashable, Sendable, CaseIterable {
+                    case damascus = "damascus"
+                    case aleppo = "aleppo"
+                    case homs = "homs"
+                    case hama = "hama"
+                    case latakia = "latakia"
+                    case tartus = "tartus"
+                    case deirEzZor = "deir-ez-zor"
+                    case idlib = "idlib"
+                    case daraa = "daraa"
+                    case quneitra = "quneitra"
+                    case sweida = "sweida"
+                    case ruralDamascus = "rural-damascus"
+                    case hasakah = "hasakah"
+                    case raqqa = "raqqa"
+                }
+                /// A governorate id (`damascus`, `rural-damascus`, …), as the hubs use.
+                ///
+                /// - Remark: Generated from `#/paths/v1/places/GET/query/governorate`.
+                internal var governorate: Operations.V1_places_index.Input.Query.GovernoratePayload?
                 /// - Remark: Generated from `#/paths/v1/places/GET/query/page`.
                 internal var page: Swift.Int?
                 /// Creates a new `Query`.
@@ -14793,18 +25454,21 @@ internal enum Operations {
                 ///   - q:
                 ///   - sort:
                 ///   - userId:
+                ///   - governorate: A governorate id (`damascus`, `rural-damascus`, …), as the hubs use.
                 ///   - page:
                 internal init(
                     category: Operations.V1_places_index.Input.Query.CategoryPayload? = nil,
                     q: Swift.String? = nil,
                     sort: Operations.V1_places_index.Input.Query.SortPayload? = nil,
                     userId: Swift.Int? = nil,
+                    governorate: Operations.V1_places_index.Input.Query.GovernoratePayload? = nil,
                     page: Swift.Int? = nil
                 ) {
                     self.category = category
                     self.q = q
                     self.sort = sort
                     self.userId = userId
+                    self.governorate = governorate
                     self.page = page
                 }
             }
@@ -15549,6 +26213,1903 @@ internal enum Operations {
                     default:
                         try throwUnexpectedResponseStatus(
                             expectedStatus: "tooManyRequests",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Undocumented response.
+            ///
+            /// A response with a code that is not documented in the OpenAPI document.
+            case undocumented(statusCode: Swift.Int, OpenAPIRuntime.UndocumentedPayload)
+        }
+        internal enum AcceptableContentType: AcceptableProtocol {
+            case json
+            case other(Swift.String)
+            internal init?(rawValue: Swift.String) {
+                switch rawValue.lowercased() {
+                case "application/json":
+                    self = .json
+                default:
+                    self = .other(rawValue)
+                }
+            }
+            internal var rawValue: Swift.String {
+                switch self {
+                case let .other(string):
+                    return string
+                case .json:
+                    return "application/json"
+                }
+            }
+            internal static var allCases: [Self] {
+                [
+                    .json
+                ]
+            }
+        }
+    }
+    /// - Remark: HTTP `GET /v1/places/photos`.
+    /// - Remark: Generated from `#/paths//v1/places/photos/get(v1.places.photos)`.
+    internal enum V1_places_photos {
+        internal static let id: Swift.String = "v1.places.photos"
+        internal struct Input: Sendable, Hashable {
+            /// - Remark: Generated from `#/paths/v1/places/photos/GET/query`.
+            internal struct Query: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/places/photos/GET/query/user_id`.
+                internal var userId: Swift.Int?
+                /// - Remark: Generated from `#/paths/v1/places/photos/GET/query/page`.
+                internal var page: Swift.Int?
+                /// Creates a new `Query`.
+                ///
+                /// - Parameters:
+                ///   - userId:
+                ///   - page:
+                internal init(
+                    userId: Swift.Int? = nil,
+                    page: Swift.Int? = nil
+                ) {
+                    self.userId = userId
+                    self.page = page
+                }
+            }
+            internal var query: Operations.V1_places_photos.Input.Query
+            /// - Remark: Generated from `#/paths/v1/places/photos/GET/header`.
+            internal struct Headers: Sendable, Hashable {
+                internal var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.V1_places_photos.AcceptableContentType>]
+                /// Creates a new `Headers`.
+                ///
+                /// - Parameters:
+                ///   - accept:
+                internal init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.V1_places_photos.AcceptableContentType>] = .defaultValues()) {
+                    self.accept = accept
+                }
+            }
+            internal var headers: Operations.V1_places_photos.Input.Headers
+            /// Creates a new `Input`.
+            ///
+            /// - Parameters:
+            ///   - query:
+            ///   - headers:
+            internal init(
+                query: Operations.V1_places_photos.Input.Query = .init(),
+                headers: Operations.V1_places_photos.Input.Headers = .init()
+            ) {
+                self.query = query
+                self.headers = headers
+            }
+        }
+        internal enum Output: Sendable, Hashable {
+            internal struct Ok: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/places/photos/GET/responses/200/content`.
+                internal enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/places/photos/GET/responses/200/content/json`.
+                    internal struct JsonPayload: Codable, Hashable, Sendable {
+                        /// - Remark: Generated from `#/paths/v1/places/photos/GET/responses/200/content/json/DataPayload`.
+                        internal struct DataPayloadPayload: Codable, Hashable, Sendable {
+                            /// - Remark: Generated from `#/paths/v1/places/photos/GET/responses/200/content/json/DataPayload/id`.
+                            internal var id: Swift.Int
+                            /// - Remark: Generated from `#/paths/v1/places/photos/GET/responses/200/content/json/DataPayload/thumb_url`.
+                            internal var thumbUrl: Swift.String
+                            /// - Remark: Generated from `#/paths/v1/places/photos/GET/responses/200/content/json/DataPayload/display_url`.
+                            internal var displayUrl: Swift.String
+                            /// - Remark: Generated from `#/paths/v1/places/photos/GET/responses/200/content/json/DataPayload/place`.
+                            internal struct PlacePayload: Codable, Hashable, Sendable {
+                                /// - Remark: Generated from `#/paths/v1/places/photos/GET/responses/200/content/json/DataPayload/place/id`.
+                                internal var id: Swift.Int
+                                /// - Remark: Generated from `#/paths/v1/places/photos/GET/responses/200/content/json/DataPayload/place/name`.
+                                internal var name: Swift.String
+                                /// - Remark: Generated from `#/paths/v1/places/photos/GET/responses/200/content/json/DataPayload/place/category`.
+                                internal var category: Swift.String
+                                /// - Remark: Generated from `#/paths/v1/places/photos/GET/responses/200/content/json/DataPayload/place/lat`.
+                                internal var lat: Swift.Double
+                                /// - Remark: Generated from `#/paths/v1/places/photos/GET/responses/200/content/json/DataPayload/place/lng`.
+                                internal var lng: Swift.Double
+                                /// Creates a new `PlacePayload`.
+                                ///
+                                /// - Parameters:
+                                ///   - id:
+                                ///   - name:
+                                ///   - category:
+                                ///   - lat:
+                                ///   - lng:
+                                internal init(
+                                    id: Swift.Int,
+                                    name: Swift.String,
+                                    category: Swift.String,
+                                    lat: Swift.Double,
+                                    lng: Swift.Double
+                                ) {
+                                    self.id = id
+                                    self.name = name
+                                    self.category = category
+                                    self.lat = lat
+                                    self.lng = lng
+                                }
+                                internal enum CodingKeys: String, CodingKey {
+                                    case id
+                                    case name
+                                    case category
+                                    case lat
+                                    case lng
+                                }
+                            }
+                            /// - Remark: Generated from `#/paths/v1/places/photos/GET/responses/200/content/json/DataPayload/place`.
+                            internal var place: Operations.V1_places_photos.Output.Ok.Body.JsonPayload.DataPayloadPayload.PlacePayload
+                            /// Creates a new `DataPayloadPayload`.
+                            ///
+                            /// - Parameters:
+                            ///   - id:
+                            ///   - thumbUrl:
+                            ///   - displayUrl:
+                            ///   - place:
+                            internal init(
+                                id: Swift.Int,
+                                thumbUrl: Swift.String,
+                                displayUrl: Swift.String,
+                                place: Operations.V1_places_photos.Output.Ok.Body.JsonPayload.DataPayloadPayload.PlacePayload
+                            ) {
+                                self.id = id
+                                self.thumbUrl = thumbUrl
+                                self.displayUrl = displayUrl
+                                self.place = place
+                            }
+                            internal enum CodingKeys: String, CodingKey {
+                                case id
+                                case thumbUrl = "thumb_url"
+                                case displayUrl = "display_url"
+                                case place
+                            }
+                        }
+                        /// - Remark: Generated from `#/paths/v1/places/photos/GET/responses/200/content/json/data`.
+                        internal typealias DataPayload = [Operations.V1_places_photos.Output.Ok.Body.JsonPayload.DataPayloadPayload]
+                        /// - Remark: Generated from `#/paths/v1/places/photos/GET/responses/200/content/json/data`.
+                        internal var data: Operations.V1_places_photos.Output.Ok.Body.JsonPayload.DataPayload
+                        /// - Remark: Generated from `#/paths/v1/places/photos/GET/responses/200/content/json/meta`.
+                        internal struct MetaPayload: Codable, Hashable, Sendable {
+                            /// - Remark: Generated from `#/paths/v1/places/photos/GET/responses/200/content/json/meta/pagination`.
+                            internal struct PaginationPayload: Codable, Hashable, Sendable {
+                                /// - Remark: Generated from `#/paths/v1/places/photos/GET/responses/200/content/json/meta/pagination/current_page`.
+                                internal var currentPage: Swift.Int
+                                /// - Remark: Generated from `#/paths/v1/places/photos/GET/responses/200/content/json/meta/pagination/last_page`.
+                                internal var lastPage: Swift.Int
+                                /// - Remark: Generated from `#/paths/v1/places/photos/GET/responses/200/content/json/meta/pagination/per_page`.
+                                internal var perPage: Swift.Int
+                                /// - Remark: Generated from `#/paths/v1/places/photos/GET/responses/200/content/json/meta/pagination/total`.
+                                internal var total: Swift.Int
+                                /// Creates a new `PaginationPayload`.
+                                ///
+                                /// - Parameters:
+                                ///   - currentPage:
+                                ///   - lastPage:
+                                ///   - perPage:
+                                ///   - total:
+                                internal init(
+                                    currentPage: Swift.Int,
+                                    lastPage: Swift.Int,
+                                    perPage: Swift.Int,
+                                    total: Swift.Int
+                                ) {
+                                    self.currentPage = currentPage
+                                    self.lastPage = lastPage
+                                    self.perPage = perPage
+                                    self.total = total
+                                }
+                                internal enum CodingKeys: String, CodingKey {
+                                    case currentPage = "current_page"
+                                    case lastPage = "last_page"
+                                    case perPage = "per_page"
+                                    case total
+                                }
+                            }
+                            /// - Remark: Generated from `#/paths/v1/places/photos/GET/responses/200/content/json/meta/pagination`.
+                            internal var pagination: Operations.V1_places_photos.Output.Ok.Body.JsonPayload.MetaPayload.PaginationPayload
+                            /// Creates a new `MetaPayload`.
+                            ///
+                            /// - Parameters:
+                            ///   - pagination:
+                            internal init(pagination: Operations.V1_places_photos.Output.Ok.Body.JsonPayload.MetaPayload.PaginationPayload) {
+                                self.pagination = pagination
+                            }
+                            internal enum CodingKeys: String, CodingKey {
+                                case pagination
+                            }
+                        }
+                        /// - Remark: Generated from `#/paths/v1/places/photos/GET/responses/200/content/json/meta`.
+                        internal var meta: Operations.V1_places_photos.Output.Ok.Body.JsonPayload.MetaPayload
+                        /// Creates a new `JsonPayload`.
+                        ///
+                        /// - Parameters:
+                        ///   - data:
+                        ///   - meta:
+                        internal init(
+                            data: Operations.V1_places_photos.Output.Ok.Body.JsonPayload.DataPayload,
+                            meta: Operations.V1_places_photos.Output.Ok.Body.JsonPayload.MetaPayload
+                        ) {
+                            self.data = data
+                            self.meta = meta
+                        }
+                        internal enum CodingKeys: String, CodingKey {
+                            case data
+                            case meta
+                        }
+                    }
+                    /// - Remark: Generated from `#/paths/v1/places/photos/GET/responses/200/content/application\/json`.
+                    case json(Operations.V1_places_photos.Output.Ok.Body.JsonPayload)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    internal var json: Operations.V1_places_photos.Output.Ok.Body.JsonPayload {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                internal var body: Operations.V1_places_photos.Output.Ok.Body
+                /// Creates a new `Ok`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                internal init(body: Operations.V1_places_photos.Output.Ok.Body) {
+                    self.body = body
+                }
+            }
+            ///
+            ///
+            /// - Remark: Generated from `#/paths//v1/places/photos/get(v1.places.photos)/responses/200`.
+            ///
+            /// HTTP response code: `200 ok`.
+            case ok(Operations.V1_places_photos.Output.Ok)
+            /// The associated value of the enum case if `self` is `.ok`.
+            ///
+            /// - Throws: An error if `self` is not `.ok`.
+            /// - SeeAlso: `.ok`.
+            internal var ok: Operations.V1_places_photos.Output.Ok {
+                get throws {
+                    switch self {
+                    case let .ok(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "ok",
+                            response: self
+                        )
+                    }
+                }
+            }
+            internal struct TooManyRequests: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/places/photos/GET/responses/429/content`.
+                internal enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/places/photos/GET/responses/429/content/json`.
+                    internal struct JsonPayload: Codable, Hashable, Sendable {
+                        /// Error overview.
+                        ///
+                        /// - Remark: Generated from `#/paths/v1/places/photos/GET/responses/429/content/json/message`.
+                        internal var message: Swift.String
+                        /// The kind of error, by status. Switch on this, not on `message`.
+                        ///
+                        /// - Remark: Generated from `#/paths/v1/places/photos/GET/responses/429/content/json/code`.
+                        internal enum CodePayload: String, Codable, Hashable, Sendable, CaseIterable {
+                            case tooManyRequests = "too_many_requests"
+                        }
+                        /// The kind of error, by status. Switch on this, not on `message`.
+                        ///
+                        /// - Remark: Generated from `#/paths/v1/places/photos/GET/responses/429/content/json/code`.
+                        internal var code: Operations.V1_places_photos.Output.TooManyRequests.Body.JsonPayload.CodePayload
+                        /// Creates a new `JsonPayload`.
+                        ///
+                        /// - Parameters:
+                        ///   - message: Error overview.
+                        ///   - code: The kind of error, by status. Switch on this, not on `message`.
+                        internal init(
+                            message: Swift.String,
+                            code: Operations.V1_places_photos.Output.TooManyRequests.Body.JsonPayload.CodePayload
+                        ) {
+                            self.message = message
+                            self.code = code
+                        }
+                        internal enum CodingKeys: String, CodingKey {
+                            case message
+                            case code
+                        }
+                    }
+                    /// - Remark: Generated from `#/paths/v1/places/photos/GET/responses/429/content/application\/json`.
+                    case json(Operations.V1_places_photos.Output.TooManyRequests.Body.JsonPayload)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    internal var json: Operations.V1_places_photos.Output.TooManyRequests.Body.JsonPayload {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                internal var body: Operations.V1_places_photos.Output.TooManyRequests.Body
+                /// Creates a new `TooManyRequests`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                internal init(body: Operations.V1_places_photos.Output.TooManyRequests.Body) {
+                    self.body = body
+                }
+            }
+            /// Too many requests
+            ///
+            /// - Remark: Generated from `#/paths//v1/places/photos/get(v1.places.photos)/responses/429`.
+            ///
+            /// HTTP response code: `429 tooManyRequests`.
+            case tooManyRequests(Operations.V1_places_photos.Output.TooManyRequests)
+            /// The associated value of the enum case if `self` is `.tooManyRequests`.
+            ///
+            /// - Throws: An error if `self` is not `.tooManyRequests`.
+            /// - SeeAlso: `.tooManyRequests`.
+            internal var tooManyRequests: Operations.V1_places_photos.Output.TooManyRequests {
+                get throws {
+                    switch self {
+                    case let .tooManyRequests(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "tooManyRequests",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Validation error
+            ///
+            /// - Remark: Generated from `#/paths//v1/places/photos/get(v1.places.photos)/responses/422`.
+            ///
+            /// HTTP response code: `422 unprocessableContent`.
+            case unprocessableContent(Components.Responses.ValidationException)
+            /// The associated value of the enum case if `self` is `.unprocessableContent`.
+            ///
+            /// - Throws: An error if `self` is not `.unprocessableContent`.
+            /// - SeeAlso: `.unprocessableContent`.
+            internal var unprocessableContent: Components.Responses.ValidationException {
+                get throws {
+                    switch self {
+                    case let .unprocessableContent(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "unprocessableContent",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Undocumented response.
+            ///
+            /// A response with a code that is not documented in the OpenAPI document.
+            case undocumented(statusCode: Swift.Int, OpenAPIRuntime.UndocumentedPayload)
+        }
+        internal enum AcceptableContentType: AcceptableProtocol {
+            case json
+            case other(Swift.String)
+            internal init?(rawValue: Swift.String) {
+                switch rawValue.lowercased() {
+                case "application/json":
+                    self = .json
+                default:
+                    self = .other(rawValue)
+                }
+            }
+            internal var rawValue: Swift.String {
+                switch self {
+                case let .other(string):
+                    return string
+                case .json:
+                    return "application/json"
+                }
+            }
+            internal static var allCases: [Self] {
+                [
+                    .json
+                ]
+            }
+        }
+    }
+    /// - Remark: HTTP `GET /v1/guides`.
+    /// - Remark: Generated from `#/paths//v1/guides/get(v1.guides.index)`.
+    internal enum V1_guides_index {
+        internal static let id: Swift.String = "v1.guides.index"
+        internal struct Input: Sendable, Hashable {
+            /// - Remark: Generated from `#/paths/v1/guides/GET/query`.
+            internal struct Query: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/guides/GET/query/sort`.
+                internal enum SortPayload: String, Codable, Hashable, Sendable, CaseIterable {
+                    case points = "points"
+                    case submissions = "submissions"
+                    case saves = "saves"
+                    case recent = "recent"
+                }
+                /// - Remark: Generated from `#/paths/v1/guides/GET/query/sort`.
+                internal var sort: Operations.V1_guides_index.Input.Query.SortPayload?
+                /// Creates a new `Query`.
+                ///
+                /// - Parameters:
+                ///   - sort:
+                internal init(sort: Operations.V1_guides_index.Input.Query.SortPayload? = nil) {
+                    self.sort = sort
+                }
+            }
+            internal var query: Operations.V1_guides_index.Input.Query
+            /// - Remark: Generated from `#/paths/v1/guides/GET/header`.
+            internal struct Headers: Sendable, Hashable {
+                internal var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.V1_guides_index.AcceptableContentType>]
+                /// Creates a new `Headers`.
+                ///
+                /// - Parameters:
+                ///   - accept:
+                internal init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.V1_guides_index.AcceptableContentType>] = .defaultValues()) {
+                    self.accept = accept
+                }
+            }
+            internal var headers: Operations.V1_guides_index.Input.Headers
+            /// Creates a new `Input`.
+            ///
+            /// - Parameters:
+            ///   - query:
+            ///   - headers:
+            internal init(
+                query: Operations.V1_guides_index.Input.Query = .init(),
+                headers: Operations.V1_guides_index.Input.Headers = .init()
+            ) {
+                self.query = query
+                self.headers = headers
+            }
+        }
+        internal enum Output: Sendable, Hashable {
+            internal struct Ok: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/guides/GET/responses/200/content`.
+                internal enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/guides/GET/responses/200/content/json`.
+                    internal struct JsonPayload: Codable, Hashable, Sendable {
+                        /// - Remark: Generated from `#/paths/v1/guides/GET/responses/200/content/json/DataPayload`.
+                        internal struct DataPayloadPayload: Codable, Hashable, Sendable {
+                            /// - Remark: Generated from `#/paths/v1/guides/GET/responses/200/content/json/DataPayload/rank`.
+                            internal var rank: Swift.Int
+                            /// - Remark: Generated from `#/paths/v1/guides/GET/responses/200/content/json/DataPayload/user_id`.
+                            internal var userId: Swift.Int
+                            /// - Remark: Generated from `#/paths/v1/guides/GET/responses/200/content/json/DataPayload/name`.
+                            internal var name: Swift.String
+                            /// - Remark: Generated from `#/paths/v1/guides/GET/responses/200/content/json/DataPayload/avatar_url`.
+                            internal var avatarUrl: Swift.String?
+                            /// - Remark: Generated from `#/paths/v1/guides/GET/responses/200/content/json/DataPayload/approved_count`.
+                            internal var approvedCount: Swift.Int
+                            /// - Remark: Generated from `#/paths/v1/guides/GET/responses/200/content/json/DataPayload/saves_total`.
+                            internal var savesTotal: Swift.Int
+                            /// - Remark: Generated from `#/paths/v1/guides/GET/responses/200/content/json/DataPayload/recent_count`.
+                            internal var recentCount: Swift.Int
+                            /// - Remark: Generated from `#/paths/v1/guides/GET/responses/200/content/json/DataPayload/points`.
+                            internal var points: Swift.Int
+                            /// - Remark: Generated from `#/paths/v1/guides/GET/responses/200/content/json/DataPayload/level`.
+                            internal var level: Swift.Int
+                            /// Creates a new `DataPayloadPayload`.
+                            ///
+                            /// - Parameters:
+                            ///   - rank:
+                            ///   - userId:
+                            ///   - name:
+                            ///   - avatarUrl:
+                            ///   - approvedCount:
+                            ///   - savesTotal:
+                            ///   - recentCount:
+                            ///   - points:
+                            ///   - level:
+                            internal init(
+                                rank: Swift.Int,
+                                userId: Swift.Int,
+                                name: Swift.String,
+                                avatarUrl: Swift.String? = nil,
+                                approvedCount: Swift.Int,
+                                savesTotal: Swift.Int,
+                                recentCount: Swift.Int,
+                                points: Swift.Int,
+                                level: Swift.Int
+                            ) {
+                                self.rank = rank
+                                self.userId = userId
+                                self.name = name
+                                self.avatarUrl = avatarUrl
+                                self.approvedCount = approvedCount
+                                self.savesTotal = savesTotal
+                                self.recentCount = recentCount
+                                self.points = points
+                                self.level = level
+                            }
+                            internal enum CodingKeys: String, CodingKey {
+                                case rank
+                                case userId = "user_id"
+                                case name
+                                case avatarUrl = "avatar_url"
+                                case approvedCount = "approved_count"
+                                case savesTotal = "saves_total"
+                                case recentCount = "recent_count"
+                                case points
+                                case level
+                            }
+                        }
+                        /// - Remark: Generated from `#/paths/v1/guides/GET/responses/200/content/json/data`.
+                        internal typealias DataPayload = [Operations.V1_guides_index.Output.Ok.Body.JsonPayload.DataPayloadPayload]
+                        /// - Remark: Generated from `#/paths/v1/guides/GET/responses/200/content/json/data`.
+                        internal var data: Operations.V1_guides_index.Output.Ok.Body.JsonPayload.DataPayload
+                        /// - Remark: Generated from `#/paths/v1/guides/GET/responses/200/content/json/meta`.
+                        internal struct MetaPayload: Codable, Hashable, Sendable {
+                            /// - Remark: Generated from `#/paths/v1/guides/GET/responses/200/content/json/meta/sort`.
+                            internal struct SortPayload: Codable, Hashable, Sendable {
+                                /// - Remark: Generated from `#/paths/v1/guides/GET/responses/200/content/json/meta/sort/value1`.
+                                internal var value1: Swift.String?
+                                /// - Remark: Generated from `#/paths/v1/guides/GET/responses/200/content/json/meta/sort/value2`.
+                                internal enum Value2Payload: String, Codable, Hashable, Sendable, CaseIterable {
+                                    case points = "points"
+                                }
+                                /// - Remark: Generated from `#/paths/v1/guides/GET/responses/200/content/json/meta/sort/value2`.
+                                internal var value2: Operations.V1_guides_index.Output.Ok.Body.JsonPayload.MetaPayload.SortPayload.Value2Payload?
+                                /// Creates a new `SortPayload`.
+                                ///
+                                /// - Parameters:
+                                ///   - value1:
+                                ///   - value2:
+                                internal init(
+                                    value1: Swift.String? = nil,
+                                    value2: Operations.V1_guides_index.Output.Ok.Body.JsonPayload.MetaPayload.SortPayload.Value2Payload? = nil
+                                ) {
+                                    self.value1 = value1
+                                    self.value2 = value2
+                                }
+                                internal init(from decoder: any Swift.Decoder) throws {
+                                    var errors: [any Swift.Error] = []
+                                    do {
+                                        self.value1 = try decoder.decodeFromSingleValueContainer()
+                                    } catch {
+                                        errors.append(error)
+                                    }
+                                    do {
+                                        self.value2 = try decoder.decodeFromSingleValueContainer()
+                                    } catch {
+                                        errors.append(error)
+                                    }
+                                    try Swift.DecodingError.verifyAtLeastOneSchemaIsNotNil(
+                                        [
+                                            self.value1,
+                                            self.value2
+                                        ],
+                                        type: Self.self,
+                                        codingPath: decoder.codingPath,
+                                        errors: errors
+                                    )
+                                }
+                                internal func encode(to encoder: any Swift.Encoder) throws {
+                                    try encoder.encodeFirstNonNilValueToSingleValueContainer([
+                                        self.value1,
+                                        self.value2
+                                    ])
+                                }
+                            }
+                            /// - Remark: Generated from `#/paths/v1/guides/GET/responses/200/content/json/meta/sort`.
+                            internal var sort: Operations.V1_guides_index.Output.Ok.Body.JsonPayload.MetaPayload.SortPayload
+                            /// Creates a new `MetaPayload`.
+                            ///
+                            /// - Parameters:
+                            ///   - sort:
+                            internal init(sort: Operations.V1_guides_index.Output.Ok.Body.JsonPayload.MetaPayload.SortPayload) {
+                                self.sort = sort
+                            }
+                            internal enum CodingKeys: String, CodingKey {
+                                case sort
+                            }
+                        }
+                        /// - Remark: Generated from `#/paths/v1/guides/GET/responses/200/content/json/meta`.
+                        internal var meta: Operations.V1_guides_index.Output.Ok.Body.JsonPayload.MetaPayload?
+                        /// Creates a new `JsonPayload`.
+                        ///
+                        /// - Parameters:
+                        ///   - data:
+                        ///   - meta:
+                        internal init(
+                            data: Operations.V1_guides_index.Output.Ok.Body.JsonPayload.DataPayload,
+                            meta: Operations.V1_guides_index.Output.Ok.Body.JsonPayload.MetaPayload? = nil
+                        ) {
+                            self.data = data
+                            self.meta = meta
+                        }
+                        internal enum CodingKeys: String, CodingKey {
+                            case data
+                            case meta
+                        }
+                    }
+                    /// - Remark: Generated from `#/paths/v1/guides/GET/responses/200/content/application\/json`.
+                    case json(Operations.V1_guides_index.Output.Ok.Body.JsonPayload)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    internal var json: Operations.V1_guides_index.Output.Ok.Body.JsonPayload {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                internal var body: Operations.V1_guides_index.Output.Ok.Body
+                /// Creates a new `Ok`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                internal init(body: Operations.V1_guides_index.Output.Ok.Body) {
+                    self.body = body
+                }
+            }
+            ///
+            ///
+            /// - Remark: Generated from `#/paths//v1/guides/get(v1.guides.index)/responses/200`.
+            ///
+            /// HTTP response code: `200 ok`.
+            case ok(Operations.V1_guides_index.Output.Ok)
+            /// The associated value of the enum case if `self` is `.ok`.
+            ///
+            /// - Throws: An error if `self` is not `.ok`.
+            /// - SeeAlso: `.ok`.
+            internal var ok: Operations.V1_guides_index.Output.Ok {
+                get throws {
+                    switch self {
+                    case let .ok(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "ok",
+                            response: self
+                        )
+                    }
+                }
+            }
+            internal struct TooManyRequests: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/guides/GET/responses/429/content`.
+                internal enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/guides/GET/responses/429/content/json`.
+                    internal struct JsonPayload: Codable, Hashable, Sendable {
+                        /// Error overview.
+                        ///
+                        /// - Remark: Generated from `#/paths/v1/guides/GET/responses/429/content/json/message`.
+                        internal var message: Swift.String
+                        /// The kind of error, by status. Switch on this, not on `message`.
+                        ///
+                        /// - Remark: Generated from `#/paths/v1/guides/GET/responses/429/content/json/code`.
+                        internal enum CodePayload: String, Codable, Hashable, Sendable, CaseIterable {
+                            case tooManyRequests = "too_many_requests"
+                        }
+                        /// The kind of error, by status. Switch on this, not on `message`.
+                        ///
+                        /// - Remark: Generated from `#/paths/v1/guides/GET/responses/429/content/json/code`.
+                        internal var code: Operations.V1_guides_index.Output.TooManyRequests.Body.JsonPayload.CodePayload
+                        /// Creates a new `JsonPayload`.
+                        ///
+                        /// - Parameters:
+                        ///   - message: Error overview.
+                        ///   - code: The kind of error, by status. Switch on this, not on `message`.
+                        internal init(
+                            message: Swift.String,
+                            code: Operations.V1_guides_index.Output.TooManyRequests.Body.JsonPayload.CodePayload
+                        ) {
+                            self.message = message
+                            self.code = code
+                        }
+                        internal enum CodingKeys: String, CodingKey {
+                            case message
+                            case code
+                        }
+                    }
+                    /// - Remark: Generated from `#/paths/v1/guides/GET/responses/429/content/application\/json`.
+                    case json(Operations.V1_guides_index.Output.TooManyRequests.Body.JsonPayload)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    internal var json: Operations.V1_guides_index.Output.TooManyRequests.Body.JsonPayload {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                internal var body: Operations.V1_guides_index.Output.TooManyRequests.Body
+                /// Creates a new `TooManyRequests`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                internal init(body: Operations.V1_guides_index.Output.TooManyRequests.Body) {
+                    self.body = body
+                }
+            }
+            /// Too many requests
+            ///
+            /// - Remark: Generated from `#/paths//v1/guides/get(v1.guides.index)/responses/429`.
+            ///
+            /// HTTP response code: `429 tooManyRequests`.
+            case tooManyRequests(Operations.V1_guides_index.Output.TooManyRequests)
+            /// The associated value of the enum case if `self` is `.tooManyRequests`.
+            ///
+            /// - Throws: An error if `self` is not `.tooManyRequests`.
+            /// - SeeAlso: `.tooManyRequests`.
+            internal var tooManyRequests: Operations.V1_guides_index.Output.TooManyRequests {
+                get throws {
+                    switch self {
+                    case let .tooManyRequests(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "tooManyRequests",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Validation error
+            ///
+            /// - Remark: Generated from `#/paths//v1/guides/get(v1.guides.index)/responses/422`.
+            ///
+            /// HTTP response code: `422 unprocessableContent`.
+            case unprocessableContent(Components.Responses.ValidationException)
+            /// The associated value of the enum case if `self` is `.unprocessableContent`.
+            ///
+            /// - Throws: An error if `self` is not `.unprocessableContent`.
+            /// - SeeAlso: `.unprocessableContent`.
+            internal var unprocessableContent: Components.Responses.ValidationException {
+                get throws {
+                    switch self {
+                    case let .unprocessableContent(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "unprocessableContent",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Undocumented response.
+            ///
+            /// A response with a code that is not documented in the OpenAPI document.
+            case undocumented(statusCode: Swift.Int, OpenAPIRuntime.UndocumentedPayload)
+        }
+        internal enum AcceptableContentType: AcceptableProtocol {
+            case json
+            case other(Swift.String)
+            internal init?(rawValue: Swift.String) {
+                switch rawValue.lowercased() {
+                case "application/json":
+                    self = .json
+                default:
+                    self = .other(rawValue)
+                }
+            }
+            internal var rawValue: Swift.String {
+                switch self {
+                case let .other(string):
+                    return string
+                case .json:
+                    return "application/json"
+                }
+            }
+            internal static var allCases: [Self] {
+                [
+                    .json
+                ]
+            }
+        }
+    }
+    /// - Remark: HTTP `GET /v1/my/saves`.
+    /// - Remark: Generated from `#/paths//v1/my/saves/get(v1.my.saves.index)`.
+    internal enum V1_my_saves_index {
+        internal static let id: Swift.String = "v1.my.saves.index"
+        internal struct Input: Sendable, Hashable {
+            /// - Remark: Generated from `#/paths/v1/my/saves/GET/query`.
+            internal struct Query: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/my/saves/GET/query/page`.
+                internal var page: Swift.Int?
+                /// Creates a new `Query`.
+                ///
+                /// - Parameters:
+                ///   - page:
+                internal init(page: Swift.Int? = nil) {
+                    self.page = page
+                }
+            }
+            internal var query: Operations.V1_my_saves_index.Input.Query
+            /// - Remark: Generated from `#/paths/v1/my/saves/GET/header`.
+            internal struct Headers: Sendable, Hashable {
+                internal var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.V1_my_saves_index.AcceptableContentType>]
+                /// Creates a new `Headers`.
+                ///
+                /// - Parameters:
+                ///   - accept:
+                internal init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.V1_my_saves_index.AcceptableContentType>] = .defaultValues()) {
+                    self.accept = accept
+                }
+            }
+            internal var headers: Operations.V1_my_saves_index.Input.Headers
+            /// Creates a new `Input`.
+            ///
+            /// - Parameters:
+            ///   - query:
+            ///   - headers:
+            internal init(
+                query: Operations.V1_my_saves_index.Input.Query = .init(),
+                headers: Operations.V1_my_saves_index.Input.Headers = .init()
+            ) {
+                self.query = query
+                self.headers = headers
+            }
+        }
+        internal enum Output: Sendable, Hashable {
+            internal struct Ok: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/my/saves/GET/responses/200/content`.
+                internal enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/my/saves/GET/responses/200/content/json`.
+                    internal struct JsonPayload: Codable, Hashable, Sendable {
+                        /// - Remark: Generated from `#/paths/v1/my/saves/GET/responses/200/content/json/DataPayload`.
+                        internal struct DataPayloadPayload: Codable, Hashable, Sendable {
+                            /// - Remark: Generated from `#/paths/v1/my/saves/GET/responses/200/content/json/DataPayload/id`.
+                            internal var id: Swift.Int
+                            /// - Remark: Generated from `#/paths/v1/my/saves/GET/responses/200/content/json/DataPayload/name`.
+                            internal var name: Swift.String
+                            /// - Remark: Generated from `#/paths/v1/my/saves/GET/responses/200/content/json/DataPayload/category`.
+                            internal var category: Swift.String
+                            /// - Remark: Generated from `#/paths/v1/my/saves/GET/responses/200/content/json/DataPayload/description`.
+                            internal var description: Swift.String
+                            /// - Remark: Generated from `#/paths/v1/my/saves/GET/responses/200/content/json/DataPayload/lat`.
+                            internal var lat: Swift.Double
+                            /// - Remark: Generated from `#/paths/v1/my/saves/GET/responses/200/content/json/DataPayload/lng`.
+                            internal var lng: Swift.Double
+                            /// - Remark: Generated from `#/paths/v1/my/saves/GET/responses/200/content/json/DataPayload/thumb_url`.
+                            internal var thumbUrl: Swift.String?
+                            /// - Remark: Generated from `#/paths/v1/my/saves/GET/responses/200/content/json/DataPayload/saves_count`.
+                            internal var savesCount: Swift.Int
+                            /// - Remark: Generated from `#/paths/v1/my/saves/GET/responses/200/content/json/DataPayload/url`.
+                            internal var url: Swift.String
+                            /// Creates a new `DataPayloadPayload`.
+                            ///
+                            /// - Parameters:
+                            ///   - id:
+                            ///   - name:
+                            ///   - category:
+                            ///   - description:
+                            ///   - lat:
+                            ///   - lng:
+                            ///   - thumbUrl:
+                            ///   - savesCount:
+                            ///   - url:
+                            internal init(
+                                id: Swift.Int,
+                                name: Swift.String,
+                                category: Swift.String,
+                                description: Swift.String,
+                                lat: Swift.Double,
+                                lng: Swift.Double,
+                                thumbUrl: Swift.String? = nil,
+                                savesCount: Swift.Int,
+                                url: Swift.String
+                            ) {
+                                self.id = id
+                                self.name = name
+                                self.category = category
+                                self.description = description
+                                self.lat = lat
+                                self.lng = lng
+                                self.thumbUrl = thumbUrl
+                                self.savesCount = savesCount
+                                self.url = url
+                            }
+                            internal enum CodingKeys: String, CodingKey {
+                                case id
+                                case name
+                                case category
+                                case description
+                                case lat
+                                case lng
+                                case thumbUrl = "thumb_url"
+                                case savesCount = "saves_count"
+                                case url
+                            }
+                        }
+                        /// - Remark: Generated from `#/paths/v1/my/saves/GET/responses/200/content/json/data`.
+                        internal typealias DataPayload = [Operations.V1_my_saves_index.Output.Ok.Body.JsonPayload.DataPayloadPayload]
+                        /// - Remark: Generated from `#/paths/v1/my/saves/GET/responses/200/content/json/data`.
+                        internal var data: Operations.V1_my_saves_index.Output.Ok.Body.JsonPayload.DataPayload
+                        /// - Remark: Generated from `#/paths/v1/my/saves/GET/responses/200/content/json/meta`.
+                        internal struct MetaPayload: Codable, Hashable, Sendable {
+                            /// - Remark: Generated from `#/paths/v1/my/saves/GET/responses/200/content/json/meta/pagination`.
+                            internal struct PaginationPayload: Codable, Hashable, Sendable {
+                                /// - Remark: Generated from `#/paths/v1/my/saves/GET/responses/200/content/json/meta/pagination/current_page`.
+                                internal var currentPage: Swift.Int
+                                /// - Remark: Generated from `#/paths/v1/my/saves/GET/responses/200/content/json/meta/pagination/last_page`.
+                                internal var lastPage: Swift.Int
+                                /// - Remark: Generated from `#/paths/v1/my/saves/GET/responses/200/content/json/meta/pagination/per_page`.
+                                internal var perPage: Swift.Int
+                                /// - Remark: Generated from `#/paths/v1/my/saves/GET/responses/200/content/json/meta/pagination/total`.
+                                internal var total: Swift.Int
+                                /// Creates a new `PaginationPayload`.
+                                ///
+                                /// - Parameters:
+                                ///   - currentPage:
+                                ///   - lastPage:
+                                ///   - perPage:
+                                ///   - total:
+                                internal init(
+                                    currentPage: Swift.Int,
+                                    lastPage: Swift.Int,
+                                    perPage: Swift.Int,
+                                    total: Swift.Int
+                                ) {
+                                    self.currentPage = currentPage
+                                    self.lastPage = lastPage
+                                    self.perPage = perPage
+                                    self.total = total
+                                }
+                                internal enum CodingKeys: String, CodingKey {
+                                    case currentPage = "current_page"
+                                    case lastPage = "last_page"
+                                    case perPage = "per_page"
+                                    case total
+                                }
+                            }
+                            /// - Remark: Generated from `#/paths/v1/my/saves/GET/responses/200/content/json/meta/pagination`.
+                            internal var pagination: Operations.V1_my_saves_index.Output.Ok.Body.JsonPayload.MetaPayload.PaginationPayload
+                            /// Creates a new `MetaPayload`.
+                            ///
+                            /// - Parameters:
+                            ///   - pagination:
+                            internal init(pagination: Operations.V1_my_saves_index.Output.Ok.Body.JsonPayload.MetaPayload.PaginationPayload) {
+                                self.pagination = pagination
+                            }
+                            internal enum CodingKeys: String, CodingKey {
+                                case pagination
+                            }
+                        }
+                        /// - Remark: Generated from `#/paths/v1/my/saves/GET/responses/200/content/json/meta`.
+                        internal var meta: Operations.V1_my_saves_index.Output.Ok.Body.JsonPayload.MetaPayload
+                        /// Creates a new `JsonPayload`.
+                        ///
+                        /// - Parameters:
+                        ///   - data:
+                        ///   - meta:
+                        internal init(
+                            data: Operations.V1_my_saves_index.Output.Ok.Body.JsonPayload.DataPayload,
+                            meta: Operations.V1_my_saves_index.Output.Ok.Body.JsonPayload.MetaPayload
+                        ) {
+                            self.data = data
+                            self.meta = meta
+                        }
+                        internal enum CodingKeys: String, CodingKey {
+                            case data
+                            case meta
+                        }
+                    }
+                    /// - Remark: Generated from `#/paths/v1/my/saves/GET/responses/200/content/application\/json`.
+                    case json(Operations.V1_my_saves_index.Output.Ok.Body.JsonPayload)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    internal var json: Operations.V1_my_saves_index.Output.Ok.Body.JsonPayload {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                internal var body: Operations.V1_my_saves_index.Output.Ok.Body
+                /// Creates a new `Ok`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                internal init(body: Operations.V1_my_saves_index.Output.Ok.Body) {
+                    self.body = body
+                }
+            }
+            ///
+            ///
+            /// - Remark: Generated from `#/paths//v1/my/saves/get(v1.my.saves.index)/responses/200`.
+            ///
+            /// HTTP response code: `200 ok`.
+            case ok(Operations.V1_my_saves_index.Output.Ok)
+            /// The associated value of the enum case if `self` is `.ok`.
+            ///
+            /// - Throws: An error if `self` is not `.ok`.
+            /// - SeeAlso: `.ok`.
+            internal var ok: Operations.V1_my_saves_index.Output.Ok {
+                get throws {
+                    switch self {
+                    case let .ok(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "ok",
+                            response: self
+                        )
+                    }
+                }
+            }
+            internal struct TooManyRequests: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/my/saves/GET/responses/429/content`.
+                internal enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/my/saves/GET/responses/429/content/json`.
+                    internal struct JsonPayload: Codable, Hashable, Sendable {
+                        /// Error overview.
+                        ///
+                        /// - Remark: Generated from `#/paths/v1/my/saves/GET/responses/429/content/json/message`.
+                        internal var message: Swift.String
+                        /// The kind of error, by status. Switch on this, not on `message`.
+                        ///
+                        /// - Remark: Generated from `#/paths/v1/my/saves/GET/responses/429/content/json/code`.
+                        internal enum CodePayload: String, Codable, Hashable, Sendable, CaseIterable {
+                            case tooManyRequests = "too_many_requests"
+                        }
+                        /// The kind of error, by status. Switch on this, not on `message`.
+                        ///
+                        /// - Remark: Generated from `#/paths/v1/my/saves/GET/responses/429/content/json/code`.
+                        internal var code: Operations.V1_my_saves_index.Output.TooManyRequests.Body.JsonPayload.CodePayload
+                        /// Creates a new `JsonPayload`.
+                        ///
+                        /// - Parameters:
+                        ///   - message: Error overview.
+                        ///   - code: The kind of error, by status. Switch on this, not on `message`.
+                        internal init(
+                            message: Swift.String,
+                            code: Operations.V1_my_saves_index.Output.TooManyRequests.Body.JsonPayload.CodePayload
+                        ) {
+                            self.message = message
+                            self.code = code
+                        }
+                        internal enum CodingKeys: String, CodingKey {
+                            case message
+                            case code
+                        }
+                    }
+                    /// - Remark: Generated from `#/paths/v1/my/saves/GET/responses/429/content/application\/json`.
+                    case json(Operations.V1_my_saves_index.Output.TooManyRequests.Body.JsonPayload)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    internal var json: Operations.V1_my_saves_index.Output.TooManyRequests.Body.JsonPayload {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                internal var body: Operations.V1_my_saves_index.Output.TooManyRequests.Body
+                /// Creates a new `TooManyRequests`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                internal init(body: Operations.V1_my_saves_index.Output.TooManyRequests.Body) {
+                    self.body = body
+                }
+            }
+            /// Too many requests
+            ///
+            /// - Remark: Generated from `#/paths//v1/my/saves/get(v1.my.saves.index)/responses/429`.
+            ///
+            /// HTTP response code: `429 tooManyRequests`.
+            case tooManyRequests(Operations.V1_my_saves_index.Output.TooManyRequests)
+            /// The associated value of the enum case if `self` is `.tooManyRequests`.
+            ///
+            /// - Throws: An error if `self` is not `.tooManyRequests`.
+            /// - SeeAlso: `.tooManyRequests`.
+            internal var tooManyRequests: Operations.V1_my_saves_index.Output.TooManyRequests {
+                get throws {
+                    switch self {
+                    case let .tooManyRequests(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "tooManyRequests",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Validation error
+            ///
+            /// - Remark: Generated from `#/paths//v1/my/saves/get(v1.my.saves.index)/responses/422`.
+            ///
+            /// HTTP response code: `422 unprocessableContent`.
+            case unprocessableContent(Components.Responses.ValidationException)
+            /// The associated value of the enum case if `self` is `.unprocessableContent`.
+            ///
+            /// - Throws: An error if `self` is not `.unprocessableContent`.
+            /// - SeeAlso: `.unprocessableContent`.
+            internal var unprocessableContent: Components.Responses.ValidationException {
+                get throws {
+                    switch self {
+                    case let .unprocessableContent(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "unprocessableContent",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Unauthenticated
+            ///
+            /// - Remark: Generated from `#/paths//v1/my/saves/get(v1.my.saves.index)/responses/401`.
+            ///
+            /// HTTP response code: `401 unauthorized`.
+            case unauthorized(Components.Responses.AuthenticationException)
+            /// The associated value of the enum case if `self` is `.unauthorized`.
+            ///
+            /// - Throws: An error if `self` is not `.unauthorized`.
+            /// - SeeAlso: `.unauthorized`.
+            internal var unauthorized: Components.Responses.AuthenticationException {
+                get throws {
+                    switch self {
+                    case let .unauthorized(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "unauthorized",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Undocumented response.
+            ///
+            /// A response with a code that is not documented in the OpenAPI document.
+            case undocumented(statusCode: Swift.Int, OpenAPIRuntime.UndocumentedPayload)
+        }
+        internal enum AcceptableContentType: AcceptableProtocol {
+            case json
+            case other(Swift.String)
+            internal init?(rawValue: Swift.String) {
+                switch rawValue.lowercased() {
+                case "application/json":
+                    self = .json
+                default:
+                    self = .other(rawValue)
+                }
+            }
+            internal var rawValue: Swift.String {
+                switch self {
+                case let .other(string):
+                    return string
+                case .json:
+                    return "application/json"
+                }
+            }
+            internal static var allCases: [Self] {
+                [
+                    .json
+                ]
+            }
+        }
+    }
+    /// - Remark: HTTP `POST /v1/places/{id}/save`.
+    /// - Remark: Generated from `#/paths//v1/places/{id}/save/post(v1.places.save.store)`.
+    internal enum V1_places_save_store {
+        internal static let id: Swift.String = "v1.places.save.store"
+        internal struct Input: Sendable, Hashable {
+            /// - Remark: Generated from `#/paths/v1/places/{id}/save/POST/path`.
+            internal struct Path: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/places/{id}/save/POST/path/id`.
+                internal var id: Swift.Int
+                /// Creates a new `Path`.
+                ///
+                /// - Parameters:
+                ///   - id:
+                internal init(id: Swift.Int) {
+                    self.id = id
+                }
+            }
+            internal var path: Operations.V1_places_save_store.Input.Path
+            /// - Remark: Generated from `#/paths/v1/places/{id}/save/POST/header`.
+            internal struct Headers: Sendable, Hashable {
+                internal var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.V1_places_save_store.AcceptableContentType>]
+                /// Creates a new `Headers`.
+                ///
+                /// - Parameters:
+                ///   - accept:
+                internal init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.V1_places_save_store.AcceptableContentType>] = .defaultValues()) {
+                    self.accept = accept
+                }
+            }
+            internal var headers: Operations.V1_places_save_store.Input.Headers
+            /// Creates a new `Input`.
+            ///
+            /// - Parameters:
+            ///   - path:
+            ///   - headers:
+            internal init(
+                path: Operations.V1_places_save_store.Input.Path,
+                headers: Operations.V1_places_save_store.Input.Headers = .init()
+            ) {
+                self.path = path
+                self.headers = headers
+            }
+        }
+        internal enum Output: Sendable, Hashable {
+            internal struct Ok: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/places/{id}/save/POST/responses/200/content`.
+                internal enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/places/{id}/save/POST/responses/200/content/json`.
+                    internal struct JsonPayload: Codable, Hashable, Sendable {
+                        /// - Remark: Generated from `#/paths/v1/places/{id}/save/POST/responses/200/content/json/data`.
+                        internal struct DataPayload: Codable, Hashable, Sendable {
+                            /// - Remark: Generated from `#/paths/v1/places/{id}/save/POST/responses/200/content/json/data/saved`.
+                            internal var saved: Swift.Bool
+                            /// - Remark: Generated from `#/paths/v1/places/{id}/save/POST/responses/200/content/json/data/saves_count`.
+                            internal var savesCount: Swift.Int
+                            /// Creates a new `DataPayload`.
+                            ///
+                            /// - Parameters:
+                            ///   - saved:
+                            ///   - savesCount:
+                            internal init(
+                                saved: Swift.Bool,
+                                savesCount: Swift.Int
+                            ) {
+                                self.saved = saved
+                                self.savesCount = savesCount
+                            }
+                            internal enum CodingKeys: String, CodingKey {
+                                case saved
+                                case savesCount = "saves_count"
+                            }
+                        }
+                        /// - Remark: Generated from `#/paths/v1/places/{id}/save/POST/responses/200/content/json/data`.
+                        internal var data: Operations.V1_places_save_store.Output.Ok.Body.JsonPayload.DataPayload
+                        /// Creates a new `JsonPayload`.
+                        ///
+                        /// - Parameters:
+                        ///   - data:
+                        internal init(data: Operations.V1_places_save_store.Output.Ok.Body.JsonPayload.DataPayload) {
+                            self.data = data
+                        }
+                        internal enum CodingKeys: String, CodingKey {
+                            case data
+                        }
+                    }
+                    /// - Remark: Generated from `#/paths/v1/places/{id}/save/POST/responses/200/content/application\/json`.
+                    case json(Operations.V1_places_save_store.Output.Ok.Body.JsonPayload)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    internal var json: Operations.V1_places_save_store.Output.Ok.Body.JsonPayload {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                internal var body: Operations.V1_places_save_store.Output.Ok.Body
+                /// Creates a new `Ok`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                internal init(body: Operations.V1_places_save_store.Output.Ok.Body) {
+                    self.body = body
+                }
+            }
+            ///
+            ///
+            /// - Remark: Generated from `#/paths//v1/places/{id}/save/post(v1.places.save.store)/responses/200`.
+            ///
+            /// HTTP response code: `200 ok`.
+            case ok(Operations.V1_places_save_store.Output.Ok)
+            /// The associated value of the enum case if `self` is `.ok`.
+            ///
+            /// - Throws: An error if `self` is not `.ok`.
+            /// - SeeAlso: `.ok`.
+            internal var ok: Operations.V1_places_save_store.Output.Ok {
+                get throws {
+                    switch self {
+                    case let .ok(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "ok",
+                            response: self
+                        )
+                    }
+                }
+            }
+            internal struct NotFound: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/places/{id}/save/POST/responses/404/content`.
+                internal enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/places/{id}/save/POST/responses/404/content/json`.
+                    internal struct JsonPayload: Codable, Hashable, Sendable {
+                        /// - Remark: Generated from `#/paths/v1/places/{id}/save/POST/responses/404/content/json/message`.
+                        internal enum MessagePayload: String, Codable, Hashable, Sendable, CaseIterable {
+                            case العنصرغيرموجود_ = "العنصر غير موجود."
+                        }
+                        /// - Remark: Generated from `#/paths/v1/places/{id}/save/POST/responses/404/content/json/message`.
+                        internal var message: Operations.V1_places_save_store.Output.NotFound.Body.JsonPayload.MessagePayload
+                        /// The kind of error, by status. Switch on this, not on `message`.
+                        ///
+                        /// - Remark: Generated from `#/paths/v1/places/{id}/save/POST/responses/404/content/json/code`.
+                        internal enum CodePayload: String, Codable, Hashable, Sendable, CaseIterable {
+                            case notFound = "not_found"
+                        }
+                        /// The kind of error, by status. Switch on this, not on `message`.
+                        ///
+                        /// - Remark: Generated from `#/paths/v1/places/{id}/save/POST/responses/404/content/json/code`.
+                        internal var code: Operations.V1_places_save_store.Output.NotFound.Body.JsonPayload.CodePayload
+                        /// Creates a new `JsonPayload`.
+                        ///
+                        /// - Parameters:
+                        ///   - message:
+                        ///   - code: The kind of error, by status. Switch on this, not on `message`.
+                        internal init(
+                            message: Operations.V1_places_save_store.Output.NotFound.Body.JsonPayload.MessagePayload,
+                            code: Operations.V1_places_save_store.Output.NotFound.Body.JsonPayload.CodePayload
+                        ) {
+                            self.message = message
+                            self.code = code
+                        }
+                        internal enum CodingKeys: String, CodingKey {
+                            case message
+                            case code
+                        }
+                    }
+                    /// - Remark: Generated from `#/paths/v1/places/{id}/save/POST/responses/404/content/application\/json`.
+                    case json(Operations.V1_places_save_store.Output.NotFound.Body.JsonPayload)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    internal var json: Operations.V1_places_save_store.Output.NotFound.Body.JsonPayload {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                internal var body: Operations.V1_places_save_store.Output.NotFound.Body
+                /// Creates a new `NotFound`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                internal init(body: Operations.V1_places_save_store.Output.NotFound.Body) {
+                    self.body = body
+                }
+            }
+            ///
+            ///
+            /// - Remark: Generated from `#/paths//v1/places/{id}/save/post(v1.places.save.store)/responses/404`.
+            ///
+            /// HTTP response code: `404 notFound`.
+            case notFound(Operations.V1_places_save_store.Output.NotFound)
+            /// The associated value of the enum case if `self` is `.notFound`.
+            ///
+            /// - Throws: An error if `self` is not `.notFound`.
+            /// - SeeAlso: `.notFound`.
+            internal var notFound: Operations.V1_places_save_store.Output.NotFound {
+                get throws {
+                    switch self {
+                    case let .notFound(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "notFound",
+                            response: self
+                        )
+                    }
+                }
+            }
+            internal struct TooManyRequests: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/places/{id}/save/POST/responses/429/content`.
+                internal enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/places/{id}/save/POST/responses/429/content/json`.
+                    internal struct JsonPayload: Codable, Hashable, Sendable {
+                        /// Error overview.
+                        ///
+                        /// - Remark: Generated from `#/paths/v1/places/{id}/save/POST/responses/429/content/json/message`.
+                        internal var message: Swift.String
+                        /// The kind of error, by status. Switch on this, not on `message`.
+                        ///
+                        /// - Remark: Generated from `#/paths/v1/places/{id}/save/POST/responses/429/content/json/code`.
+                        internal enum CodePayload: String, Codable, Hashable, Sendable, CaseIterable {
+                            case tooManyRequests = "too_many_requests"
+                        }
+                        /// The kind of error, by status. Switch on this, not on `message`.
+                        ///
+                        /// - Remark: Generated from `#/paths/v1/places/{id}/save/POST/responses/429/content/json/code`.
+                        internal var code: Operations.V1_places_save_store.Output.TooManyRequests.Body.JsonPayload.CodePayload
+                        /// Creates a new `JsonPayload`.
+                        ///
+                        /// - Parameters:
+                        ///   - message: Error overview.
+                        ///   - code: The kind of error, by status. Switch on this, not on `message`.
+                        internal init(
+                            message: Swift.String,
+                            code: Operations.V1_places_save_store.Output.TooManyRequests.Body.JsonPayload.CodePayload
+                        ) {
+                            self.message = message
+                            self.code = code
+                        }
+                        internal enum CodingKeys: String, CodingKey {
+                            case message
+                            case code
+                        }
+                    }
+                    /// - Remark: Generated from `#/paths/v1/places/{id}/save/POST/responses/429/content/application\/json`.
+                    case json(Operations.V1_places_save_store.Output.TooManyRequests.Body.JsonPayload)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    internal var json: Operations.V1_places_save_store.Output.TooManyRequests.Body.JsonPayload {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                internal var body: Operations.V1_places_save_store.Output.TooManyRequests.Body
+                /// Creates a new `TooManyRequests`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                internal init(body: Operations.V1_places_save_store.Output.TooManyRequests.Body) {
+                    self.body = body
+                }
+            }
+            /// Too many requests
+            ///
+            /// - Remark: Generated from `#/paths//v1/places/{id}/save/post(v1.places.save.store)/responses/429`.
+            ///
+            /// HTTP response code: `429 tooManyRequests`.
+            case tooManyRequests(Operations.V1_places_save_store.Output.TooManyRequests)
+            /// The associated value of the enum case if `self` is `.tooManyRequests`.
+            ///
+            /// - Throws: An error if `self` is not `.tooManyRequests`.
+            /// - SeeAlso: `.tooManyRequests`.
+            internal var tooManyRequests: Operations.V1_places_save_store.Output.TooManyRequests {
+                get throws {
+                    switch self {
+                    case let .tooManyRequests(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "tooManyRequests",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Unauthenticated
+            ///
+            /// - Remark: Generated from `#/paths//v1/places/{id}/save/post(v1.places.save.store)/responses/401`.
+            ///
+            /// HTTP response code: `401 unauthorized`.
+            case unauthorized(Components.Responses.AuthenticationException)
+            /// The associated value of the enum case if `self` is `.unauthorized`.
+            ///
+            /// - Throws: An error if `self` is not `.unauthorized`.
+            /// - SeeAlso: `.unauthorized`.
+            internal var unauthorized: Components.Responses.AuthenticationException {
+                get throws {
+                    switch self {
+                    case let .unauthorized(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "unauthorized",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Undocumented response.
+            ///
+            /// A response with a code that is not documented in the OpenAPI document.
+            case undocumented(statusCode: Swift.Int, OpenAPIRuntime.UndocumentedPayload)
+        }
+        internal enum AcceptableContentType: AcceptableProtocol {
+            case json
+            case other(Swift.String)
+            internal init?(rawValue: Swift.String) {
+                switch rawValue.lowercased() {
+                case "application/json":
+                    self = .json
+                default:
+                    self = .other(rawValue)
+                }
+            }
+            internal var rawValue: Swift.String {
+                switch self {
+                case let .other(string):
+                    return string
+                case .json:
+                    return "application/json"
+                }
+            }
+            internal static var allCases: [Self] {
+                [
+                    .json
+                ]
+            }
+        }
+    }
+    /// - Remark: HTTP `DELETE /v1/places/{id}/save`.
+    /// - Remark: Generated from `#/paths//v1/places/{id}/save/delete(v1.places.save.destroy)`.
+    internal enum V1_places_save_destroy {
+        internal static let id: Swift.String = "v1.places.save.destroy"
+        internal struct Input: Sendable, Hashable {
+            /// - Remark: Generated from `#/paths/v1/places/{id}/save/DELETE/path`.
+            internal struct Path: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/places/{id}/save/DELETE/path/id`.
+                internal var id: Swift.Int
+                /// Creates a new `Path`.
+                ///
+                /// - Parameters:
+                ///   - id:
+                internal init(id: Swift.Int) {
+                    self.id = id
+                }
+            }
+            internal var path: Operations.V1_places_save_destroy.Input.Path
+            /// - Remark: Generated from `#/paths/v1/places/{id}/save/DELETE/header`.
+            internal struct Headers: Sendable, Hashable {
+                internal var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.V1_places_save_destroy.AcceptableContentType>]
+                /// Creates a new `Headers`.
+                ///
+                /// - Parameters:
+                ///   - accept:
+                internal init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.V1_places_save_destroy.AcceptableContentType>] = .defaultValues()) {
+                    self.accept = accept
+                }
+            }
+            internal var headers: Operations.V1_places_save_destroy.Input.Headers
+            /// Creates a new `Input`.
+            ///
+            /// - Parameters:
+            ///   - path:
+            ///   - headers:
+            internal init(
+                path: Operations.V1_places_save_destroy.Input.Path,
+                headers: Operations.V1_places_save_destroy.Input.Headers = .init()
+            ) {
+                self.path = path
+                self.headers = headers
+            }
+        }
+        internal enum Output: Sendable, Hashable {
+            internal struct Ok: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/places/{id}/save/DELETE/responses/200/content`.
+                internal enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/places/{id}/save/DELETE/responses/200/content/json`.
+                    internal struct JsonPayload: Codable, Hashable, Sendable {
+                        /// - Remark: Generated from `#/paths/v1/places/{id}/save/DELETE/responses/200/content/json/data`.
+                        internal struct DataPayload: Codable, Hashable, Sendable {
+                            /// - Remark: Generated from `#/paths/v1/places/{id}/save/DELETE/responses/200/content/json/data/saved`.
+                            internal var saved: Swift.Bool
+                            /// - Remark: Generated from `#/paths/v1/places/{id}/save/DELETE/responses/200/content/json/data/saves_count`.
+                            internal var savesCount: Swift.Int
+                            /// Creates a new `DataPayload`.
+                            ///
+                            /// - Parameters:
+                            ///   - saved:
+                            ///   - savesCount:
+                            internal init(
+                                saved: Swift.Bool,
+                                savesCount: Swift.Int
+                            ) {
+                                self.saved = saved
+                                self.savesCount = savesCount
+                            }
+                            internal enum CodingKeys: String, CodingKey {
+                                case saved
+                                case savesCount = "saves_count"
+                            }
+                        }
+                        /// - Remark: Generated from `#/paths/v1/places/{id}/save/DELETE/responses/200/content/json/data`.
+                        internal var data: Operations.V1_places_save_destroy.Output.Ok.Body.JsonPayload.DataPayload
+                        /// Creates a new `JsonPayload`.
+                        ///
+                        /// - Parameters:
+                        ///   - data:
+                        internal init(data: Operations.V1_places_save_destroy.Output.Ok.Body.JsonPayload.DataPayload) {
+                            self.data = data
+                        }
+                        internal enum CodingKeys: String, CodingKey {
+                            case data
+                        }
+                    }
+                    /// - Remark: Generated from `#/paths/v1/places/{id}/save/DELETE/responses/200/content/application\/json`.
+                    case json(Operations.V1_places_save_destroy.Output.Ok.Body.JsonPayload)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    internal var json: Operations.V1_places_save_destroy.Output.Ok.Body.JsonPayload {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                internal var body: Operations.V1_places_save_destroy.Output.Ok.Body
+                /// Creates a new `Ok`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                internal init(body: Operations.V1_places_save_destroy.Output.Ok.Body) {
+                    self.body = body
+                }
+            }
+            ///
+            ///
+            /// - Remark: Generated from `#/paths//v1/places/{id}/save/delete(v1.places.save.destroy)/responses/200`.
+            ///
+            /// HTTP response code: `200 ok`.
+            case ok(Operations.V1_places_save_destroy.Output.Ok)
+            /// The associated value of the enum case if `self` is `.ok`.
+            ///
+            /// - Throws: An error if `self` is not `.ok`.
+            /// - SeeAlso: `.ok`.
+            internal var ok: Operations.V1_places_save_destroy.Output.Ok {
+                get throws {
+                    switch self {
+                    case let .ok(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "ok",
+                            response: self
+                        )
+                    }
+                }
+            }
+            internal struct NotFound: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/places/{id}/save/DELETE/responses/404/content`.
+                internal enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/places/{id}/save/DELETE/responses/404/content/json`.
+                    internal struct JsonPayload: Codable, Hashable, Sendable {
+                        /// - Remark: Generated from `#/paths/v1/places/{id}/save/DELETE/responses/404/content/json/message`.
+                        internal enum MessagePayload: String, Codable, Hashable, Sendable, CaseIterable {
+                            case العنصرغيرموجود_ = "العنصر غير موجود."
+                        }
+                        /// - Remark: Generated from `#/paths/v1/places/{id}/save/DELETE/responses/404/content/json/message`.
+                        internal var message: Operations.V1_places_save_destroy.Output.NotFound.Body.JsonPayload.MessagePayload
+                        /// The kind of error, by status. Switch on this, not on `message`.
+                        ///
+                        /// - Remark: Generated from `#/paths/v1/places/{id}/save/DELETE/responses/404/content/json/code`.
+                        internal enum CodePayload: String, Codable, Hashable, Sendable, CaseIterable {
+                            case notFound = "not_found"
+                        }
+                        /// The kind of error, by status. Switch on this, not on `message`.
+                        ///
+                        /// - Remark: Generated from `#/paths/v1/places/{id}/save/DELETE/responses/404/content/json/code`.
+                        internal var code: Operations.V1_places_save_destroy.Output.NotFound.Body.JsonPayload.CodePayload
+                        /// Creates a new `JsonPayload`.
+                        ///
+                        /// - Parameters:
+                        ///   - message:
+                        ///   - code: The kind of error, by status. Switch on this, not on `message`.
+                        internal init(
+                            message: Operations.V1_places_save_destroy.Output.NotFound.Body.JsonPayload.MessagePayload,
+                            code: Operations.V1_places_save_destroy.Output.NotFound.Body.JsonPayload.CodePayload
+                        ) {
+                            self.message = message
+                            self.code = code
+                        }
+                        internal enum CodingKeys: String, CodingKey {
+                            case message
+                            case code
+                        }
+                    }
+                    /// - Remark: Generated from `#/paths/v1/places/{id}/save/DELETE/responses/404/content/application\/json`.
+                    case json(Operations.V1_places_save_destroy.Output.NotFound.Body.JsonPayload)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    internal var json: Operations.V1_places_save_destroy.Output.NotFound.Body.JsonPayload {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                internal var body: Operations.V1_places_save_destroy.Output.NotFound.Body
+                /// Creates a new `NotFound`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                internal init(body: Operations.V1_places_save_destroy.Output.NotFound.Body) {
+                    self.body = body
+                }
+            }
+            ///
+            ///
+            /// - Remark: Generated from `#/paths//v1/places/{id}/save/delete(v1.places.save.destroy)/responses/404`.
+            ///
+            /// HTTP response code: `404 notFound`.
+            case notFound(Operations.V1_places_save_destroy.Output.NotFound)
+            /// The associated value of the enum case if `self` is `.notFound`.
+            ///
+            /// - Throws: An error if `self` is not `.notFound`.
+            /// - SeeAlso: `.notFound`.
+            internal var notFound: Operations.V1_places_save_destroy.Output.NotFound {
+                get throws {
+                    switch self {
+                    case let .notFound(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "notFound",
+                            response: self
+                        )
+                    }
+                }
+            }
+            internal struct TooManyRequests: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/places/{id}/save/DELETE/responses/429/content`.
+                internal enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/places/{id}/save/DELETE/responses/429/content/json`.
+                    internal struct JsonPayload: Codable, Hashable, Sendable {
+                        /// Error overview.
+                        ///
+                        /// - Remark: Generated from `#/paths/v1/places/{id}/save/DELETE/responses/429/content/json/message`.
+                        internal var message: Swift.String
+                        /// The kind of error, by status. Switch on this, not on `message`.
+                        ///
+                        /// - Remark: Generated from `#/paths/v1/places/{id}/save/DELETE/responses/429/content/json/code`.
+                        internal enum CodePayload: String, Codable, Hashable, Sendable, CaseIterable {
+                            case tooManyRequests = "too_many_requests"
+                        }
+                        /// The kind of error, by status. Switch on this, not on `message`.
+                        ///
+                        /// - Remark: Generated from `#/paths/v1/places/{id}/save/DELETE/responses/429/content/json/code`.
+                        internal var code: Operations.V1_places_save_destroy.Output.TooManyRequests.Body.JsonPayload.CodePayload
+                        /// Creates a new `JsonPayload`.
+                        ///
+                        /// - Parameters:
+                        ///   - message: Error overview.
+                        ///   - code: The kind of error, by status. Switch on this, not on `message`.
+                        internal init(
+                            message: Swift.String,
+                            code: Operations.V1_places_save_destroy.Output.TooManyRequests.Body.JsonPayload.CodePayload
+                        ) {
+                            self.message = message
+                            self.code = code
+                        }
+                        internal enum CodingKeys: String, CodingKey {
+                            case message
+                            case code
+                        }
+                    }
+                    /// - Remark: Generated from `#/paths/v1/places/{id}/save/DELETE/responses/429/content/application\/json`.
+                    case json(Operations.V1_places_save_destroy.Output.TooManyRequests.Body.JsonPayload)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    internal var json: Operations.V1_places_save_destroy.Output.TooManyRequests.Body.JsonPayload {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                internal var body: Operations.V1_places_save_destroy.Output.TooManyRequests.Body
+                /// Creates a new `TooManyRequests`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                internal init(body: Operations.V1_places_save_destroy.Output.TooManyRequests.Body) {
+                    self.body = body
+                }
+            }
+            /// Too many requests
+            ///
+            /// - Remark: Generated from `#/paths//v1/places/{id}/save/delete(v1.places.save.destroy)/responses/429`.
+            ///
+            /// HTTP response code: `429 tooManyRequests`.
+            case tooManyRequests(Operations.V1_places_save_destroy.Output.TooManyRequests)
+            /// The associated value of the enum case if `self` is `.tooManyRequests`.
+            ///
+            /// - Throws: An error if `self` is not `.tooManyRequests`.
+            /// - SeeAlso: `.tooManyRequests`.
+            internal var tooManyRequests: Operations.V1_places_save_destroy.Output.TooManyRequests {
+                get throws {
+                    switch self {
+                    case let .tooManyRequests(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "tooManyRequests",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Unauthenticated
+            ///
+            /// - Remark: Generated from `#/paths//v1/places/{id}/save/delete(v1.places.save.destroy)/responses/401`.
+            ///
+            /// HTTP response code: `401 unauthorized`.
+            case unauthorized(Components.Responses.AuthenticationException)
+            /// The associated value of the enum case if `self` is `.unauthorized`.
+            ///
+            /// - Throws: An error if `self` is not `.unauthorized`.
+            /// - SeeAlso: `.unauthorized`.
+            internal var unauthorized: Components.Responses.AuthenticationException {
+                get throws {
+                    switch self {
+                    case let .unauthorized(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "unauthorized",
                             response: self
                         )
                     }
@@ -17144,6 +29705,1164 @@ internal enum Operations {
                     default:
                         try throwUnexpectedResponseStatus(
                             expectedStatus: "notFound",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Undocumented response.
+            ///
+            /// A response with a code that is not documented in the OpenAPI document.
+            case undocumented(statusCode: Swift.Int, OpenAPIRuntime.UndocumentedPayload)
+        }
+        internal enum AcceptableContentType: AcceptableProtocol {
+            case json
+            case other(Swift.String)
+            internal init?(rawValue: Swift.String) {
+                switch rawValue.lowercased() {
+                case "application/json":
+                    self = .json
+                default:
+                    self = .other(rawValue)
+                }
+            }
+            internal var rawValue: Swift.String {
+                switch self {
+                case let .other(string):
+                    return string
+                case .json:
+                    return "application/json"
+                }
+            }
+            internal static var allCases: [Self] {
+                [
+                    .json
+                ]
+            }
+        }
+    }
+    /// The atlas's master data: demographic figures by source, and rainfall
+    ///
+    /// - Remark: HTTP `GET /v1/atlas`.
+    /// - Remark: Generated from `#/paths//v1/atlas/get(v1.atlas.index)`.
+    internal enum V1_atlas_index {
+        internal static let id: Swift.String = "v1.atlas.index"
+        internal struct Input: Sendable, Hashable {
+            /// - Remark: Generated from `#/paths/v1/atlas/GET/header`.
+            internal struct Headers: Sendable, Hashable {
+                internal var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.V1_atlas_index.AcceptableContentType>]
+                /// Creates a new `Headers`.
+                ///
+                /// - Parameters:
+                ///   - accept:
+                internal init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.V1_atlas_index.AcceptableContentType>] = .defaultValues()) {
+                    self.accept = accept
+                }
+            }
+            internal var headers: Operations.V1_atlas_index.Input.Headers
+            /// Creates a new `Input`.
+            ///
+            /// - Parameters:
+            ///   - headers:
+            internal init(headers: Operations.V1_atlas_index.Input.Headers = .init()) {
+                self.headers = headers
+            }
+        }
+        internal enum Output: Sendable, Hashable {
+            internal struct Ok: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/atlas/GET/responses/200/content`.
+                internal enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/atlas/GET/responses/200/content/json`.
+                    internal struct JsonPayload: Codable, Hashable, Sendable {
+                        /// - Remark: Generated from `#/paths/v1/atlas/GET/responses/200/content/json/data`.
+                        internal struct DataPayload: Codable, Hashable, Sendable {
+                            /// - Remark: Generated from `#/paths/v1/atlas/GET/responses/200/content/json/data/groups`.
+                            internal struct GroupsPayload: Codable, Hashable, Sendable {
+                                /// - Remark: Generated from `#/paths/v1/atlas/GET/responses/200/content/json/data/groups/AdditionalPropertiesPayload`.
+                                internal struct AdditionalPropertiesPayloadPayload: Codable, Hashable, Sendable {
+                                    /// - Remark: Generated from `#/paths/v1/atlas/GET/responses/200/content/json/data/groups/AdditionalPropertiesPayload/source_id`.
+                                    internal var sourceId: Swift.Int
+                                    /// - Remark: Generated from `#/paths/v1/atlas/GET/responses/200/content/json/data/groups/AdditionalPropertiesPayload/note`.
+                                    internal var note: Swift.String?
+                                    /// - Remark: Generated from `#/paths/v1/atlas/GET/responses/200/content/json/data/groups/AdditionalPropertiesPayload/date`.
+                                    internal var date: Swift.String?
+                                    /// - Remark: Generated from `#/paths/v1/atlas/GET/responses/200/content/json/data/groups/AdditionalPropertiesPayload/source_url`.
+                                    internal var sourceUrl: Swift.String?
+                                    /// - Remark: Generated from `#/paths/v1/atlas/GET/responses/200/content/json/data/groups/AdditionalPropertiesPayload/cities`.
+                                    internal struct CitiesPayload: Codable, Hashable, Sendable {
+                                        /// A container of undocumented properties.
+                                        internal var additionalProperties: [String: Swift.Int]
+                                        /// Creates a new `CitiesPayload`.
+                                        ///
+                                        /// - Parameters:
+                                        ///   - additionalProperties: A container of undocumented properties.
+                                        internal init(additionalProperties: [String: Swift.Int] = .init()) {
+                                            self.additionalProperties = additionalProperties
+                                        }
+                                        internal init(from decoder: any Swift.Decoder) throws {
+                                            additionalProperties = try decoder.decodeAdditionalProperties(knownKeys: [])
+                                        }
+                                        internal func encode(to encoder: any Swift.Encoder) throws {
+                                            try encoder.encodeAdditionalProperties(additionalProperties)
+                                        }
+                                    }
+                                    /// - Remark: Generated from `#/paths/v1/atlas/GET/responses/200/content/json/data/groups/AdditionalPropertiesPayload/cities`.
+                                    internal var cities: Operations.V1_atlas_index.Output.Ok.Body.JsonPayload.DataPayload.GroupsPayload.AdditionalPropertiesPayloadPayload.CitiesPayload
+                                    /// Creates a new `AdditionalPropertiesPayloadPayload`.
+                                    ///
+                                    /// - Parameters:
+                                    ///   - sourceId:
+                                    ///   - note:
+                                    ///   - date:
+                                    ///   - sourceUrl:
+                                    ///   - cities:
+                                    internal init(
+                                        sourceId: Swift.Int,
+                                        note: Swift.String? = nil,
+                                        date: Swift.String? = nil,
+                                        sourceUrl: Swift.String? = nil,
+                                        cities: Operations.V1_atlas_index.Output.Ok.Body.JsonPayload.DataPayload.GroupsPayload.AdditionalPropertiesPayloadPayload.CitiesPayload
+                                    ) {
+                                        self.sourceId = sourceId
+                                        self.note = note
+                                        self.date = date
+                                        self.sourceUrl = sourceUrl
+                                        self.cities = cities
+                                    }
+                                    internal enum CodingKeys: String, CodingKey {
+                                        case sourceId = "source_id"
+                                        case note
+                                        case date
+                                        case sourceUrl = "source_url"
+                                        case cities
+                                    }
+                                }
+                                /// - Remark: Generated from `#/paths/v1/atlas/GET/responses/200/content/json/data/groups/additionalProperties`.
+                                internal typealias AdditionalPropertiesPayload = [Operations.V1_atlas_index.Output.Ok.Body.JsonPayload.DataPayload.GroupsPayload.AdditionalPropertiesPayloadPayload]
+                                /// A container of undocumented properties.
+                                internal var additionalProperties: [String: Operations.V1_atlas_index.Output.Ok.Body.JsonPayload.DataPayload.GroupsPayload.AdditionalPropertiesPayload]
+                                /// Creates a new `GroupsPayload`.
+                                ///
+                                /// - Parameters:
+                                ///   - additionalProperties: A container of undocumented properties.
+                                internal init(additionalProperties: [String: Operations.V1_atlas_index.Output.Ok.Body.JsonPayload.DataPayload.GroupsPayload.AdditionalPropertiesPayload] = .init()) {
+                                    self.additionalProperties = additionalProperties
+                                }
+                                internal init(from decoder: any Swift.Decoder) throws {
+                                    additionalProperties = try decoder.decodeAdditionalProperties(knownKeys: [])
+                                }
+                                internal func encode(to encoder: any Swift.Encoder) throws {
+                                    try encoder.encodeAdditionalProperties(additionalProperties)
+                                }
+                            }
+                            /// - Remark: Generated from `#/paths/v1/atlas/GET/responses/200/content/json/data/groups`.
+                            internal var groups: Operations.V1_atlas_index.Output.Ok.Body.JsonPayload.DataPayload.GroupsPayload
+                            /// - Remark: Generated from `#/paths/v1/atlas/GET/responses/200/content/json/data/rainfall_data`.
+                            internal struct RainfallDataPayload: Codable, Hashable, Sendable {
+                                /// - Remark: Generated from `#/paths/v1/atlas/GET/responses/200/content/json/data/rainfall_data/AdditionalPropertiesPayload`.
+                                internal struct AdditionalPropertiesPayloadPayload: Codable, Hashable, Sendable {
+                                    /// - Remark: Generated from `#/paths/v1/atlas/GET/responses/200/content/json/data/rainfall_data/AdditionalPropertiesPayload/year`.
+                                    internal var year: Swift.Int
+                                    /// - Remark: Generated from `#/paths/v1/atlas/GET/responses/200/content/json/data/rainfall_data/AdditionalPropertiesPayload/rainfall`.
+                                    internal var rainfall: Swift.Double
+                                    /// - Remark: Generated from `#/paths/v1/atlas/GET/responses/200/content/json/data/rainfall_data/AdditionalPropertiesPayload/rainfall_avg`.
+                                    internal var rainfallAvg: Swift.Double
+                                    /// Creates a new `AdditionalPropertiesPayloadPayload`.
+                                    ///
+                                    /// - Parameters:
+                                    ///   - year:
+                                    ///   - rainfall:
+                                    ///   - rainfallAvg:
+                                    internal init(
+                                        year: Swift.Int,
+                                        rainfall: Swift.Double,
+                                        rainfallAvg: Swift.Double
+                                    ) {
+                                        self.year = year
+                                        self.rainfall = rainfall
+                                        self.rainfallAvg = rainfallAvg
+                                    }
+                                    internal enum CodingKeys: String, CodingKey {
+                                        case year
+                                        case rainfall
+                                        case rainfallAvg = "rainfall_avg"
+                                    }
+                                }
+                                /// - Remark: Generated from `#/paths/v1/atlas/GET/responses/200/content/json/data/rainfall_data/additionalProperties`.
+                                internal typealias AdditionalPropertiesPayload = [Operations.V1_atlas_index.Output.Ok.Body.JsonPayload.DataPayload.RainfallDataPayload.AdditionalPropertiesPayloadPayload]
+                                /// A container of undocumented properties.
+                                internal var additionalProperties: [String: Operations.V1_atlas_index.Output.Ok.Body.JsonPayload.DataPayload.RainfallDataPayload.AdditionalPropertiesPayload]
+                                /// Creates a new `RainfallDataPayload`.
+                                ///
+                                /// - Parameters:
+                                ///   - additionalProperties: A container of undocumented properties.
+                                internal init(additionalProperties: [String: Operations.V1_atlas_index.Output.Ok.Body.JsonPayload.DataPayload.RainfallDataPayload.AdditionalPropertiesPayload] = .init()) {
+                                    self.additionalProperties = additionalProperties
+                                }
+                                internal init(from decoder: any Swift.Decoder) throws {
+                                    additionalProperties = try decoder.decodeAdditionalProperties(knownKeys: [])
+                                }
+                                internal func encode(to encoder: any Swift.Encoder) throws {
+                                    try encoder.encodeAdditionalProperties(additionalProperties)
+                                }
+                            }
+                            /// - Remark: Generated from `#/paths/v1/atlas/GET/responses/200/content/json/data/rainfall_data`.
+                            internal var rainfallData: Operations.V1_atlas_index.Output.Ok.Body.JsonPayload.DataPayload.RainfallDataPayload
+                            /// Creates a new `DataPayload`.
+                            ///
+                            /// - Parameters:
+                            ///   - groups:
+                            ///   - rainfallData:
+                            internal init(
+                                groups: Operations.V1_atlas_index.Output.Ok.Body.JsonPayload.DataPayload.GroupsPayload,
+                                rainfallData: Operations.V1_atlas_index.Output.Ok.Body.JsonPayload.DataPayload.RainfallDataPayload
+                            ) {
+                                self.groups = groups
+                                self.rainfallData = rainfallData
+                            }
+                            internal enum CodingKeys: String, CodingKey {
+                                case groups
+                                case rainfallData = "rainfall_data"
+                            }
+                        }
+                        /// - Remark: Generated from `#/paths/v1/atlas/GET/responses/200/content/json/data`.
+                        internal var data: Operations.V1_atlas_index.Output.Ok.Body.JsonPayload.DataPayload
+                        /// Creates a new `JsonPayload`.
+                        ///
+                        /// - Parameters:
+                        ///   - data:
+                        internal init(data: Operations.V1_atlas_index.Output.Ok.Body.JsonPayload.DataPayload) {
+                            self.data = data
+                        }
+                        internal enum CodingKeys: String, CodingKey {
+                            case data
+                        }
+                    }
+                    /// - Remark: Generated from `#/paths/v1/atlas/GET/responses/200/content/application\/json`.
+                    case json(Operations.V1_atlas_index.Output.Ok.Body.JsonPayload)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    internal var json: Operations.V1_atlas_index.Output.Ok.Body.JsonPayload {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                internal var body: Operations.V1_atlas_index.Output.Ok.Body
+                /// Creates a new `Ok`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                internal init(body: Operations.V1_atlas_index.Output.Ok.Body) {
+                    self.body = body
+                }
+            }
+            ///
+            ///
+            /// - Remark: Generated from `#/paths//v1/atlas/get(v1.atlas.index)/responses/200`.
+            ///
+            /// HTTP response code: `200 ok`.
+            case ok(Operations.V1_atlas_index.Output.Ok)
+            /// The associated value of the enum case if `self` is `.ok`.
+            ///
+            /// - Throws: An error if `self` is not `.ok`.
+            /// - SeeAlso: `.ok`.
+            internal var ok: Operations.V1_atlas_index.Output.Ok {
+                get throws {
+                    switch self {
+                    case let .ok(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "ok",
+                            response: self
+                        )
+                    }
+                }
+            }
+            internal struct TooManyRequests: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/atlas/GET/responses/429/content`.
+                internal enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/atlas/GET/responses/429/content/json`.
+                    internal struct JsonPayload: Codable, Hashable, Sendable {
+                        /// Error overview.
+                        ///
+                        /// - Remark: Generated from `#/paths/v1/atlas/GET/responses/429/content/json/message`.
+                        internal var message: Swift.String
+                        /// The kind of error, by status. Switch on this, not on `message`.
+                        ///
+                        /// - Remark: Generated from `#/paths/v1/atlas/GET/responses/429/content/json/code`.
+                        internal enum CodePayload: String, Codable, Hashable, Sendable, CaseIterable {
+                            case tooManyRequests = "too_many_requests"
+                        }
+                        /// The kind of error, by status. Switch on this, not on `message`.
+                        ///
+                        /// - Remark: Generated from `#/paths/v1/atlas/GET/responses/429/content/json/code`.
+                        internal var code: Operations.V1_atlas_index.Output.TooManyRequests.Body.JsonPayload.CodePayload
+                        /// Creates a new `JsonPayload`.
+                        ///
+                        /// - Parameters:
+                        ///   - message: Error overview.
+                        ///   - code: The kind of error, by status. Switch on this, not on `message`.
+                        internal init(
+                            message: Swift.String,
+                            code: Operations.V1_atlas_index.Output.TooManyRequests.Body.JsonPayload.CodePayload
+                        ) {
+                            self.message = message
+                            self.code = code
+                        }
+                        internal enum CodingKeys: String, CodingKey {
+                            case message
+                            case code
+                        }
+                    }
+                    /// - Remark: Generated from `#/paths/v1/atlas/GET/responses/429/content/application\/json`.
+                    case json(Operations.V1_atlas_index.Output.TooManyRequests.Body.JsonPayload)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    internal var json: Operations.V1_atlas_index.Output.TooManyRequests.Body.JsonPayload {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                internal var body: Operations.V1_atlas_index.Output.TooManyRequests.Body
+                /// Creates a new `TooManyRequests`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                internal init(body: Operations.V1_atlas_index.Output.TooManyRequests.Body) {
+                    self.body = body
+                }
+            }
+            /// Too many requests
+            ///
+            /// - Remark: Generated from `#/paths//v1/atlas/get(v1.atlas.index)/responses/429`.
+            ///
+            /// HTTP response code: `429 tooManyRequests`.
+            case tooManyRequests(Operations.V1_atlas_index.Output.TooManyRequests)
+            /// The associated value of the enum case if `self` is `.tooManyRequests`.
+            ///
+            /// - Throws: An error if `self` is not `.tooManyRequests`.
+            /// - SeeAlso: `.tooManyRequests`.
+            internal var tooManyRequests: Operations.V1_atlas_index.Output.TooManyRequests {
+                get throws {
+                    switch self {
+                    case let .tooManyRequests(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "tooManyRequests",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Undocumented response.
+            ///
+            /// A response with a code that is not documented in the OpenAPI document.
+            case undocumented(statusCode: Swift.Int, OpenAPIRuntime.UndocumentedPayload)
+        }
+        internal enum AcceptableContentType: AcceptableProtocol {
+            case json
+            case other(Swift.String)
+            internal init?(rawValue: Swift.String) {
+                switch rawValue.lowercased() {
+                case "application/json":
+                    self = .json
+                default:
+                    self = .other(rawValue)
+                }
+            }
+            internal var rawValue: Swift.String {
+                switch self {
+                case let .other(string):
+                    return string
+                case .json:
+                    return "application/json"
+                }
+            }
+            internal static var allCases: [Self] {
+                [
+                    .json
+                ]
+            }
+        }
+    }
+    /// The environmental report: weather and climate readings per city
+    ///
+    /// - Remark: HTTP `GET /v1/atlas/environment`.
+    /// - Remark: Generated from `#/paths//v1/atlas/environment/get(v1.atlas.environment)`.
+    internal enum V1_atlas_environment {
+        internal static let id: Swift.String = "v1.atlas.environment"
+        internal struct Input: Sendable, Hashable {
+            /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/header`.
+            internal struct Headers: Sendable, Hashable {
+                internal var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.V1_atlas_environment.AcceptableContentType>]
+                /// Creates a new `Headers`.
+                ///
+                /// - Parameters:
+                ///   - accept:
+                internal init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.V1_atlas_environment.AcceptableContentType>] = .defaultValues()) {
+                    self.accept = accept
+                }
+            }
+            internal var headers: Operations.V1_atlas_environment.Input.Headers
+            /// Creates a new `Input`.
+            ///
+            /// - Parameters:
+            ///   - headers:
+            internal init(headers: Operations.V1_atlas_environment.Input.Headers = .init()) {
+                self.headers = headers
+            }
+        }
+        internal enum Output: Sendable, Hashable {
+            internal struct Ok: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content`.
+                internal enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json`.
+                    internal struct JsonPayload: Codable, Hashable, Sendable {
+                        /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data`.
+                        internal struct DataPayload: Codable, Hashable, Sendable {
+                            /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/metadata`.
+                            internal struct MetadataPayload: Codable, Hashable, Sendable {
+                                /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/metadata/country`.
+                                internal var country: Swift.String
+                                /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/metadata/report_date`.
+                                internal var reportDate: Swift.String
+                                /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/metadata/data_sources`.
+                                internal var dataSources: [Swift.String]
+                                /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/metadata/cities_analyzed`.
+                                internal var citiesAnalyzed: Swift.Int
+                                /// Creates a new `MetadataPayload`.
+                                ///
+                                /// - Parameters:
+                                ///   - country:
+                                ///   - reportDate:
+                                ///   - dataSources:
+                                ///   - citiesAnalyzed:
+                                internal init(
+                                    country: Swift.String,
+                                    reportDate: Swift.String,
+                                    dataSources: [Swift.String],
+                                    citiesAnalyzed: Swift.Int
+                                ) {
+                                    self.country = country
+                                    self.reportDate = reportDate
+                                    self.dataSources = dataSources
+                                    self.citiesAnalyzed = citiesAnalyzed
+                                }
+                                internal enum CodingKeys: String, CodingKey {
+                                    case country
+                                    case reportDate = "report_date"
+                                    case dataSources = "data_sources"
+                                    case citiesAnalyzed = "cities_analyzed"
+                                }
+                            }
+                            /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/metadata`.
+                            internal var metadata: Operations.V1_atlas_environment.Output.Ok.Body.JsonPayload.DataPayload.MetadataPayload
+                            /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/cities`.
+                            internal struct CitiesPayload: Codable, Hashable, Sendable {
+                                /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/cities/additionalProperties`.
+                                internal struct AdditionalPropertiesPayload: Codable, Hashable, Sendable {
+                                    /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/cities/additionalProperties/coordinates`.
+                                    internal struct CoordinatesPayload: Codable, Hashable, Sendable {
+                                        /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/cities/additionalProperties/coordinates/latitude`.
+                                        internal var latitude: Swift.Double
+                                        /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/cities/additionalProperties/coordinates/longitude`.
+                                        internal var longitude: Swift.Double
+                                        /// Creates a new `CoordinatesPayload`.
+                                        ///
+                                        /// - Parameters:
+                                        ///   - latitude:
+                                        ///   - longitude:
+                                        internal init(
+                                            latitude: Swift.Double,
+                                            longitude: Swift.Double
+                                        ) {
+                                            self.latitude = latitude
+                                            self.longitude = longitude
+                                        }
+                                        internal enum CodingKeys: String, CodingKey {
+                                            case latitude
+                                            case longitude
+                                        }
+                                    }
+                                    /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/cities/additionalProperties/coordinates`.
+                                    internal var coordinates: Operations.V1_atlas_environment.Output.Ok.Body.JsonPayload.DataPayload.CitiesPayload.AdditionalPropertiesPayload.CoordinatesPayload
+                                    /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/cities/additionalProperties/population`.
+                                    internal var population: Swift.Int?
+                                    /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/cities/additionalProperties/current_conditions`.
+                                    internal struct CurrentConditionsPayload: Codable, Hashable, Sendable {
+                                        /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/cities/additionalProperties/current_conditions/temperature_celsius`.
+                                        internal var temperatureCelsius: Swift.Double?
+                                        /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/cities/additionalProperties/current_conditions/feels_like_celsius`.
+                                        internal var feelsLikeCelsius: Swift.Double?
+                                        /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/cities/additionalProperties/current_conditions/humidity_percent`.
+                                        internal var humidityPercent: Swift.Double?
+                                        /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/cities/additionalProperties/current_conditions/precipitation_mm`.
+                                        internal var precipitationMm: Swift.Double?
+                                        /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/cities/additionalProperties/current_conditions/wind_speed_kmh`.
+                                        internal var windSpeedKmh: Swift.Double?
+                                        /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/cities/additionalProperties/current_conditions/wind_direction_degrees`.
+                                        internal var windDirectionDegrees: Swift.Double?
+                                        /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/cities/additionalProperties/current_conditions/pressure_msl_hpa`.
+                                        internal var pressureMslHpa: Swift.Double?
+                                        /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/cities/additionalProperties/current_conditions/pressure_surface_hpa`.
+                                        internal var pressureSurfaceHpa: Swift.Double?
+                                        /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/cities/additionalProperties/current_conditions/cloud_cover_percent`.
+                                        internal var cloudCoverPercent: Swift.Double?
+                                        /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/cities/additionalProperties/current_conditions/weather_description`.
+                                        internal var weatherDescription: Swift.String?
+                                        /// Creates a new `CurrentConditionsPayload`.
+                                        ///
+                                        /// - Parameters:
+                                        ///   - temperatureCelsius:
+                                        ///   - feelsLikeCelsius:
+                                        ///   - humidityPercent:
+                                        ///   - precipitationMm:
+                                        ///   - windSpeedKmh:
+                                        ///   - windDirectionDegrees:
+                                        ///   - pressureMslHpa:
+                                        ///   - pressureSurfaceHpa:
+                                        ///   - cloudCoverPercent:
+                                        ///   - weatherDescription:
+                                        internal init(
+                                            temperatureCelsius: Swift.Double? = nil,
+                                            feelsLikeCelsius: Swift.Double? = nil,
+                                            humidityPercent: Swift.Double? = nil,
+                                            precipitationMm: Swift.Double? = nil,
+                                            windSpeedKmh: Swift.Double? = nil,
+                                            windDirectionDegrees: Swift.Double? = nil,
+                                            pressureMslHpa: Swift.Double? = nil,
+                                            pressureSurfaceHpa: Swift.Double? = nil,
+                                            cloudCoverPercent: Swift.Double? = nil,
+                                            weatherDescription: Swift.String? = nil
+                                        ) {
+                                            self.temperatureCelsius = temperatureCelsius
+                                            self.feelsLikeCelsius = feelsLikeCelsius
+                                            self.humidityPercent = humidityPercent
+                                            self.precipitationMm = precipitationMm
+                                            self.windSpeedKmh = windSpeedKmh
+                                            self.windDirectionDegrees = windDirectionDegrees
+                                            self.pressureMslHpa = pressureMslHpa
+                                            self.pressureSurfaceHpa = pressureSurfaceHpa
+                                            self.cloudCoverPercent = cloudCoverPercent
+                                            self.weatherDescription = weatherDescription
+                                        }
+                                        internal enum CodingKeys: String, CodingKey {
+                                            case temperatureCelsius = "temperature_celsius"
+                                            case feelsLikeCelsius = "feels_like_celsius"
+                                            case humidityPercent = "humidity_percent"
+                                            case precipitationMm = "precipitation_mm"
+                                            case windSpeedKmh = "wind_speed_kmh"
+                                            case windDirectionDegrees = "wind_direction_degrees"
+                                            case pressureMslHpa = "pressure_msl_hpa"
+                                            case pressureSurfaceHpa = "pressure_surface_hpa"
+                                            case cloudCoverPercent = "cloud_cover_percent"
+                                            case weatherDescription = "weather_description"
+                                        }
+                                    }
+                                    /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/cities/additionalProperties/current_conditions`.
+                                    internal var currentConditions: Operations.V1_atlas_environment.Output.Ok.Body.JsonPayload.DataPayload.CitiesPayload.AdditionalPropertiesPayload.CurrentConditionsPayload
+                                    /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/cities/additionalProperties/daily_forecast_summary`.
+                                    internal struct DailyForecastSummaryPayload: Codable, Hashable, Sendable {
+                                        /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/cities/additionalProperties/daily_forecast_summary/tomorrow_max_temp_c`.
+                                        internal var tomorrowMaxTempC: Swift.Double?
+                                        /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/cities/additionalProperties/daily_forecast_summary/tomorrow_min_temp_c`.
+                                        internal var tomorrowMinTempC: Swift.Double?
+                                        /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/cities/additionalProperties/daily_forecast_summary/tomorrow_precipitation_mm`.
+                                        internal var tomorrowPrecipitationMm: Swift.Double?
+                                        /// Creates a new `DailyForecastSummaryPayload`.
+                                        ///
+                                        /// - Parameters:
+                                        ///   - tomorrowMaxTempC:
+                                        ///   - tomorrowMinTempC:
+                                        ///   - tomorrowPrecipitationMm:
+                                        internal init(
+                                            tomorrowMaxTempC: Swift.Double? = nil,
+                                            tomorrowMinTempC: Swift.Double? = nil,
+                                            tomorrowPrecipitationMm: Swift.Double? = nil
+                                        ) {
+                                            self.tomorrowMaxTempC = tomorrowMaxTempC
+                                            self.tomorrowMinTempC = tomorrowMinTempC
+                                            self.tomorrowPrecipitationMm = tomorrowPrecipitationMm
+                                        }
+                                        internal enum CodingKeys: String, CodingKey {
+                                            case tomorrowMaxTempC = "tomorrow_max_temp_c"
+                                            case tomorrowMinTempC = "tomorrow_min_temp_c"
+                                            case tomorrowPrecipitationMm = "tomorrow_precipitation_mm"
+                                        }
+                                    }
+                                    /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/cities/additionalProperties/daily_forecast_summary`.
+                                    internal var dailyForecastSummary: Operations.V1_atlas_environment.Output.Ok.Body.JsonPayload.DataPayload.CitiesPayload.AdditionalPropertiesPayload.DailyForecastSummaryPayload
+                                    /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/cities/additionalProperties/climate_trends`.
+                                    internal struct ClimateTrendsPayload: Codable, Hashable, Sendable {
+                                        /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/cities/additionalProperties/climate_trends/temperature_trend_celsius`.
+                                        internal var temperatureTrendCelsius: Swift.Double?
+                                        /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/cities/additionalProperties/climate_trends/temperature_change_rate_per_year`.
+                                        internal var temperatureChangeRatePerYear: Swift.Double?
+                                        /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/cities/additionalProperties/climate_trends/rainfall_trend_mm`.
+                                        internal var rainfallTrendMm: Swift.Double?
+                                        /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/cities/additionalProperties/climate_trends/average_annual_rainfall_mm`.
+                                        internal var averageAnnualRainfallMm: Swift.Double?
+                                        /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/cities/additionalProperties/climate_trends/avg_surface_pressure_hpa`.
+                                        internal var avgSurfacePressureHpa: Swift.Double?
+                                        /// Creates a new `ClimateTrendsPayload`.
+                                        ///
+                                        /// - Parameters:
+                                        ///   - temperatureTrendCelsius:
+                                        ///   - temperatureChangeRatePerYear:
+                                        ///   - rainfallTrendMm:
+                                        ///   - averageAnnualRainfallMm:
+                                        ///   - avgSurfacePressureHpa:
+                                        internal init(
+                                            temperatureTrendCelsius: Swift.Double? = nil,
+                                            temperatureChangeRatePerYear: Swift.Double? = nil,
+                                            rainfallTrendMm: Swift.Double? = nil,
+                                            averageAnnualRainfallMm: Swift.Double? = nil,
+                                            avgSurfacePressureHpa: Swift.Double? = nil
+                                        ) {
+                                            self.temperatureTrendCelsius = temperatureTrendCelsius
+                                            self.temperatureChangeRatePerYear = temperatureChangeRatePerYear
+                                            self.rainfallTrendMm = rainfallTrendMm
+                                            self.averageAnnualRainfallMm = averageAnnualRainfallMm
+                                            self.avgSurfacePressureHpa = avgSurfacePressureHpa
+                                        }
+                                        internal enum CodingKeys: String, CodingKey {
+                                            case temperatureTrendCelsius = "temperature_trend_celsius"
+                                            case temperatureChangeRatePerYear = "temperature_change_rate_per_year"
+                                            case rainfallTrendMm = "rainfall_trend_mm"
+                                            case averageAnnualRainfallMm = "average_annual_rainfall_mm"
+                                            case avgSurfacePressureHpa = "avg_surface_pressure_hpa"
+                                        }
+                                    }
+                                    /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/cities/additionalProperties/climate_trends`.
+                                    internal var climateTrends: Operations.V1_atlas_environment.Output.Ok.Body.JsonPayload.DataPayload.CitiesPayload.AdditionalPropertiesPayload.ClimateTrendsPayload
+                                    /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/cities/additionalProperties/air_quality`.
+                                    internal struct AirQualityPayload: Codable, Hashable, Sendable {
+                                        /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/cities/additionalProperties/air_quality/estimated`.
+                                        internal var estimated: Swift.Bool?
+                                        /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/cities/additionalProperties/air_quality/method`.
+                                        internal var method: Swift.String?
+                                        /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/cities/additionalProperties/air_quality/factors`.
+                                        internal struct FactorsPayload: Codable, Hashable, Sendable {
+                                            /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/cities/additionalProperties/air_quality/factors/wind_speed_m_s`.
+                                            internal var windSpeedMS: Swift.Double
+                                            /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/cities/additionalProperties/air_quality/factors/humidity_percent`.
+                                            internal var humidityPercent: Swift.Double
+                                            /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/cities/additionalProperties/air_quality/factors/cloud_cover_percent`.
+                                            internal var cloudCoverPercent: Swift.Double
+                                            /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/cities/additionalProperties/air_quality/factors/pressure_msl_hpa`.
+                                            internal var pressureMslHpa: Swift.Double
+                                            /// Creates a new `FactorsPayload`.
+                                            ///
+                                            /// - Parameters:
+                                            ///   - windSpeedMS:
+                                            ///   - humidityPercent:
+                                            ///   - cloudCoverPercent:
+                                            ///   - pressureMslHpa:
+                                            internal init(
+                                                windSpeedMS: Swift.Double,
+                                                humidityPercent: Swift.Double,
+                                                cloudCoverPercent: Swift.Double,
+                                                pressureMslHpa: Swift.Double
+                                            ) {
+                                                self.windSpeedMS = windSpeedMS
+                                                self.humidityPercent = humidityPercent
+                                                self.cloudCoverPercent = cloudCoverPercent
+                                                self.pressureMslHpa = pressureMslHpa
+                                            }
+                                            internal enum CodingKeys: String, CodingKey {
+                                                case windSpeedMS = "wind_speed_m_s"
+                                                case humidityPercent = "humidity_percent"
+                                                case cloudCoverPercent = "cloud_cover_percent"
+                                                case pressureMslHpa = "pressure_msl_hpa"
+                                            }
+                                        }
+                                        /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/cities/additionalProperties/air_quality/factors`.
+                                        internal var factors: Operations.V1_atlas_environment.Output.Ok.Body.JsonPayload.DataPayload.CitiesPayload.AdditionalPropertiesPayload.AirQualityPayload.FactorsPayload?
+                                        /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/cities/additionalProperties/air_quality/estimated_aqi`.
+                                        internal var estimatedAqi: Swift.Int?
+                                        /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/cities/additionalProperties/air_quality/category`.
+                                        internal var category: Swift.String?
+                                        /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/cities/additionalProperties/air_quality/health_recommendation`.
+                                        internal var healthRecommendation: Swift.String?
+                                        /// Creates a new `AirQualityPayload`.
+                                        ///
+                                        /// - Parameters:
+                                        ///   - estimated:
+                                        ///   - method:
+                                        ///   - factors:
+                                        ///   - estimatedAqi:
+                                        ///   - category:
+                                        ///   - healthRecommendation:
+                                        internal init(
+                                            estimated: Swift.Bool? = nil,
+                                            method: Swift.String? = nil,
+                                            factors: Operations.V1_atlas_environment.Output.Ok.Body.JsonPayload.DataPayload.CitiesPayload.AdditionalPropertiesPayload.AirQualityPayload.FactorsPayload? = nil,
+                                            estimatedAqi: Swift.Int? = nil,
+                                            category: Swift.String? = nil,
+                                            healthRecommendation: Swift.String? = nil
+                                        ) {
+                                            self.estimated = estimated
+                                            self.method = method
+                                            self.factors = factors
+                                            self.estimatedAqi = estimatedAqi
+                                            self.category = category
+                                            self.healthRecommendation = healthRecommendation
+                                        }
+                                        internal enum CodingKeys: String, CodingKey {
+                                            case estimated
+                                            case method
+                                            case factors
+                                            case estimatedAqi = "estimated_aqi"
+                                            case category
+                                            case healthRecommendation = "health_recommendation"
+                                        }
+                                    }
+                                    /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/cities/additionalProperties/air_quality`.
+                                    internal var airQuality: Operations.V1_atlas_environment.Output.Ok.Body.JsonPayload.DataPayload.CitiesPayload.AdditionalPropertiesPayload.AirQualityPayload
+                                    /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/cities/additionalProperties/drought_risk`.
+                                    internal struct DroughtRiskPayload: Codable, Hashable, Sendable {
+                                        /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/cities/additionalProperties/drought_risk/dry_season_months`.
+                                        internal var drySeasonMonths: [Swift.Int]?
+                                        /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/cities/additionalProperties/drought_risk/wet_season_months`.
+                                        internal var wetSeasonMonths: [Swift.Int]?
+                                        /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/cities/additionalProperties/drought_risk/annual_precipitation_mm`.
+                                        internal var annualPrecipitationMm: Swift.Double?
+                                        /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/cities/additionalProperties/drought_risk/drought_risk`.
+                                        internal var droughtRisk: Swift.String?
+                                        /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/cities/additionalProperties/drought_risk/classification`.
+                                        internal var classification: Swift.String?
+                                        /// Creates a new `DroughtRiskPayload`.
+                                        ///
+                                        /// - Parameters:
+                                        ///   - drySeasonMonths:
+                                        ///   - wetSeasonMonths:
+                                        ///   - annualPrecipitationMm:
+                                        ///   - droughtRisk:
+                                        ///   - classification:
+                                        internal init(
+                                            drySeasonMonths: [Swift.Int]? = nil,
+                                            wetSeasonMonths: [Swift.Int]? = nil,
+                                            annualPrecipitationMm: Swift.Double? = nil,
+                                            droughtRisk: Swift.String? = nil,
+                                            classification: Swift.String? = nil
+                                        ) {
+                                            self.drySeasonMonths = drySeasonMonths
+                                            self.wetSeasonMonths = wetSeasonMonths
+                                            self.annualPrecipitationMm = annualPrecipitationMm
+                                            self.droughtRisk = droughtRisk
+                                            self.classification = classification
+                                        }
+                                        internal enum CodingKeys: String, CodingKey {
+                                            case drySeasonMonths = "dry_season_months"
+                                            case wetSeasonMonths = "wet_season_months"
+                                            case annualPrecipitationMm = "annual_precipitation_mm"
+                                            case droughtRisk = "drought_risk"
+                                            case classification
+                                        }
+                                    }
+                                    /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/cities/additionalProperties/drought_risk`.
+                                    internal var droughtRisk: Operations.V1_atlas_environment.Output.Ok.Body.JsonPayload.DataPayload.CitiesPayload.AdditionalPropertiesPayload.DroughtRiskPayload
+                                    /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/cities/additionalProperties/historical_summary`.
+                                    internal struct HistoricalSummaryPayload: Codable, Hashable, Sendable {
+                                        /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/cities/additionalProperties/historical_summary/period_start`.
+                                        internal var periodStart: Swift.String?
+                                        /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/cities/additionalProperties/historical_summary/period_end`.
+                                        internal var periodEnd: Swift.String?
+                                        /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/cities/additionalProperties/historical_summary/avg_max_temp_c`.
+                                        internal var avgMaxTempC: Swift.Double?
+                                        /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/cities/additionalProperties/historical_summary/avg_min_temp_c`.
+                                        internal var avgMinTempC: Swift.Double?
+                                        /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/cities/additionalProperties/historical_summary/total_precipitation_mm`.
+                                        internal var totalPrecipitationMm: Swift.Double?
+                                        /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/cities/additionalProperties/historical_summary/max_wind_speed_kmh`.
+                                        internal var maxWindSpeedKmh: Swift.Double?
+                                        /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/cities/additionalProperties/historical_summary/avg_surface_pressure_hpa`.
+                                        internal var avgSurfacePressureHpa: Swift.Double?
+                                        /// Creates a new `HistoricalSummaryPayload`.
+                                        ///
+                                        /// - Parameters:
+                                        ///   - periodStart:
+                                        ///   - periodEnd:
+                                        ///   - avgMaxTempC:
+                                        ///   - avgMinTempC:
+                                        ///   - totalPrecipitationMm:
+                                        ///   - maxWindSpeedKmh:
+                                        ///   - avgSurfacePressureHpa:
+                                        internal init(
+                                            periodStart: Swift.String? = nil,
+                                            periodEnd: Swift.String? = nil,
+                                            avgMaxTempC: Swift.Double? = nil,
+                                            avgMinTempC: Swift.Double? = nil,
+                                            totalPrecipitationMm: Swift.Double? = nil,
+                                            maxWindSpeedKmh: Swift.Double? = nil,
+                                            avgSurfacePressureHpa: Swift.Double? = nil
+                                        ) {
+                                            self.periodStart = periodStart
+                                            self.periodEnd = periodEnd
+                                            self.avgMaxTempC = avgMaxTempC
+                                            self.avgMinTempC = avgMinTempC
+                                            self.totalPrecipitationMm = totalPrecipitationMm
+                                            self.maxWindSpeedKmh = maxWindSpeedKmh
+                                            self.avgSurfacePressureHpa = avgSurfacePressureHpa
+                                        }
+                                        internal enum CodingKeys: String, CodingKey {
+                                            case periodStart = "period_start"
+                                            case periodEnd = "period_end"
+                                            case avgMaxTempC = "avg_max_temp_c"
+                                            case avgMinTempC = "avg_min_temp_c"
+                                            case totalPrecipitationMm = "total_precipitation_mm"
+                                            case maxWindSpeedKmh = "max_wind_speed_kmh"
+                                            case avgSurfacePressureHpa = "avg_surface_pressure_hpa"
+                                        }
+                                    }
+                                    /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/cities/additionalProperties/historical_summary`.
+                                    internal var historicalSummary: Operations.V1_atlas_environment.Output.Ok.Body.JsonPayload.DataPayload.CitiesPayload.AdditionalPropertiesPayload.HistoricalSummaryPayload
+                                    /// Creates a new `AdditionalPropertiesPayload`.
+                                    ///
+                                    /// - Parameters:
+                                    ///   - coordinates:
+                                    ///   - population:
+                                    ///   - currentConditions:
+                                    ///   - dailyForecastSummary:
+                                    ///   - climateTrends:
+                                    ///   - airQuality:
+                                    ///   - droughtRisk:
+                                    ///   - historicalSummary:
+                                    internal init(
+                                        coordinates: Operations.V1_atlas_environment.Output.Ok.Body.JsonPayload.DataPayload.CitiesPayload.AdditionalPropertiesPayload.CoordinatesPayload,
+                                        population: Swift.Int? = nil,
+                                        currentConditions: Operations.V1_atlas_environment.Output.Ok.Body.JsonPayload.DataPayload.CitiesPayload.AdditionalPropertiesPayload.CurrentConditionsPayload,
+                                        dailyForecastSummary: Operations.V1_atlas_environment.Output.Ok.Body.JsonPayload.DataPayload.CitiesPayload.AdditionalPropertiesPayload.DailyForecastSummaryPayload,
+                                        climateTrends: Operations.V1_atlas_environment.Output.Ok.Body.JsonPayload.DataPayload.CitiesPayload.AdditionalPropertiesPayload.ClimateTrendsPayload,
+                                        airQuality: Operations.V1_atlas_environment.Output.Ok.Body.JsonPayload.DataPayload.CitiesPayload.AdditionalPropertiesPayload.AirQualityPayload,
+                                        droughtRisk: Operations.V1_atlas_environment.Output.Ok.Body.JsonPayload.DataPayload.CitiesPayload.AdditionalPropertiesPayload.DroughtRiskPayload,
+                                        historicalSummary: Operations.V1_atlas_environment.Output.Ok.Body.JsonPayload.DataPayload.CitiesPayload.AdditionalPropertiesPayload.HistoricalSummaryPayload
+                                    ) {
+                                        self.coordinates = coordinates
+                                        self.population = population
+                                        self.currentConditions = currentConditions
+                                        self.dailyForecastSummary = dailyForecastSummary
+                                        self.climateTrends = climateTrends
+                                        self.airQuality = airQuality
+                                        self.droughtRisk = droughtRisk
+                                        self.historicalSummary = historicalSummary
+                                    }
+                                    internal enum CodingKeys: String, CodingKey {
+                                        case coordinates
+                                        case population
+                                        case currentConditions = "current_conditions"
+                                        case dailyForecastSummary = "daily_forecast_summary"
+                                        case climateTrends = "climate_trends"
+                                        case airQuality = "air_quality"
+                                        case droughtRisk = "drought_risk"
+                                        case historicalSummary = "historical_summary"
+                                    }
+                                }
+                                /// A container of undocumented properties.
+                                internal var additionalProperties: [String: Operations.V1_atlas_environment.Output.Ok.Body.JsonPayload.DataPayload.CitiesPayload.AdditionalPropertiesPayload]
+                                /// Creates a new `CitiesPayload`.
+                                ///
+                                /// - Parameters:
+                                ///   - additionalProperties: A container of undocumented properties.
+                                internal init(additionalProperties: [String: Operations.V1_atlas_environment.Output.Ok.Body.JsonPayload.DataPayload.CitiesPayload.AdditionalPropertiesPayload] = .init()) {
+                                    self.additionalProperties = additionalProperties
+                                }
+                                internal init(from decoder: any Swift.Decoder) throws {
+                                    additionalProperties = try decoder.decodeAdditionalProperties(knownKeys: [])
+                                }
+                                internal func encode(to encoder: any Swift.Encoder) throws {
+                                    try encoder.encodeAdditionalProperties(additionalProperties)
+                                }
+                            }
+                            /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/cities`.
+                            internal var cities: Operations.V1_atlas_environment.Output.Ok.Body.JsonPayload.DataPayload.CitiesPayload
+                            /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/country_level`.
+                            internal struct CountryLevelPayload: Codable, Hashable, Sendable {
+                                /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/country_level/world_bank_climate_data`.
+                                internal struct WorldBankClimateDataPayload: Codable, Hashable, Sendable {
+                                    /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/country_level/world_bank_climate_data/status`.
+                                    internal var status: Swift.String
+                                    /// Creates a new `WorldBankClimateDataPayload`.
+                                    ///
+                                    /// - Parameters:
+                                    ///   - status:
+                                    internal init(status: Swift.String) {
+                                        self.status = status
+                                    }
+                                    internal enum CodingKeys: String, CodingKey {
+                                        case status
+                                    }
+                                }
+                                /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/country_level/world_bank_climate_data`.
+                                internal var worldBankClimateData: Operations.V1_atlas_environment.Output.Ok.Body.JsonPayload.DataPayload.CountryLevelPayload.WorldBankClimateDataPayload
+                                /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/country_level/climate_context`.
+                                internal struct ClimateContextPayload: Codable, Hashable, Sendable {
+                                    /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/country_level/climate_context/classification`.
+                                    internal var classification: Swift.String
+                                    /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/country_level/climate_context/main_climate_challenges`.
+                                    internal var mainClimateChallenges: [Swift.String]
+                                    /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/country_level/climate_context/key_water_basins`.
+                                    internal var keyWaterBasins: [Swift.String]
+                                    /// Creates a new `ClimateContextPayload`.
+                                    ///
+                                    /// - Parameters:
+                                    ///   - classification:
+                                    ///   - mainClimateChallenges:
+                                    ///   - keyWaterBasins:
+                                    internal init(
+                                        classification: Swift.String,
+                                        mainClimateChallenges: [Swift.String],
+                                        keyWaterBasins: [Swift.String]
+                                    ) {
+                                        self.classification = classification
+                                        self.mainClimateChallenges = mainClimateChallenges
+                                        self.keyWaterBasins = keyWaterBasins
+                                    }
+                                    internal enum CodingKeys: String, CodingKey {
+                                        case classification
+                                        case mainClimateChallenges = "main_climate_challenges"
+                                        case keyWaterBasins = "key_water_basins"
+                                    }
+                                }
+                                /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/country_level/climate_context`.
+                                internal var climateContext: Operations.V1_atlas_environment.Output.Ok.Body.JsonPayload.DataPayload.CountryLevelPayload.ClimateContextPayload
+                                /// Creates a new `CountryLevelPayload`.
+                                ///
+                                /// - Parameters:
+                                ///   - worldBankClimateData:
+                                ///   - climateContext:
+                                internal init(
+                                    worldBankClimateData: Operations.V1_atlas_environment.Output.Ok.Body.JsonPayload.DataPayload.CountryLevelPayload.WorldBankClimateDataPayload,
+                                    climateContext: Operations.V1_atlas_environment.Output.Ok.Body.JsonPayload.DataPayload.CountryLevelPayload.ClimateContextPayload
+                                ) {
+                                    self.worldBankClimateData = worldBankClimateData
+                                    self.climateContext = climateContext
+                                }
+                                internal enum CodingKeys: String, CodingKey {
+                                    case worldBankClimateData = "world_bank_climate_data"
+                                    case climateContext = "climate_context"
+                                }
+                            }
+                            /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/country_level`.
+                            internal var countryLevel: Operations.V1_atlas_environment.Output.Ok.Body.JsonPayload.DataPayload.CountryLevelPayload
+                            /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/summary`.
+                            internal struct SummaryPayload: Codable, Hashable, Sendable {
+                                /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/summary/total_cities_analyzed`.
+                                internal var totalCitiesAnalyzed: Swift.Int
+                                /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/summary/data_collection_date`.
+                                internal var dataCollectionDate: Swift.String
+                                /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/summary/key_findings`.
+                                internal var keyFindings: [Swift.String]
+                                /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/summary/recommendations`.
+                                internal var recommendations: [Swift.String]
+                                /// Creates a new `SummaryPayload`.
+                                ///
+                                /// - Parameters:
+                                ///   - totalCitiesAnalyzed:
+                                ///   - dataCollectionDate:
+                                ///   - keyFindings:
+                                ///   - recommendations:
+                                internal init(
+                                    totalCitiesAnalyzed: Swift.Int,
+                                    dataCollectionDate: Swift.String,
+                                    keyFindings: [Swift.String],
+                                    recommendations: [Swift.String]
+                                ) {
+                                    self.totalCitiesAnalyzed = totalCitiesAnalyzed
+                                    self.dataCollectionDate = dataCollectionDate
+                                    self.keyFindings = keyFindings
+                                    self.recommendations = recommendations
+                                }
+                                internal enum CodingKeys: String, CodingKey {
+                                    case totalCitiesAnalyzed = "total_cities_analyzed"
+                                    case dataCollectionDate = "data_collection_date"
+                                    case keyFindings = "key_findings"
+                                    case recommendations
+                                }
+                            }
+                            /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data/summary`.
+                            internal var summary: Operations.V1_atlas_environment.Output.Ok.Body.JsonPayload.DataPayload.SummaryPayload
+                            /// Creates a new `DataPayload`.
+                            ///
+                            /// - Parameters:
+                            ///   - metadata:
+                            ///   - cities:
+                            ///   - countryLevel:
+                            ///   - summary:
+                            internal init(
+                                metadata: Operations.V1_atlas_environment.Output.Ok.Body.JsonPayload.DataPayload.MetadataPayload,
+                                cities: Operations.V1_atlas_environment.Output.Ok.Body.JsonPayload.DataPayload.CitiesPayload,
+                                countryLevel: Operations.V1_atlas_environment.Output.Ok.Body.JsonPayload.DataPayload.CountryLevelPayload,
+                                summary: Operations.V1_atlas_environment.Output.Ok.Body.JsonPayload.DataPayload.SummaryPayload
+                            ) {
+                                self.metadata = metadata
+                                self.cities = cities
+                                self.countryLevel = countryLevel
+                                self.summary = summary
+                            }
+                            internal enum CodingKeys: String, CodingKey {
+                                case metadata
+                                case cities
+                                case countryLevel = "country_level"
+                                case summary
+                            }
+                        }
+                        /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/json/data`.
+                        internal var data: Operations.V1_atlas_environment.Output.Ok.Body.JsonPayload.DataPayload
+                        /// Creates a new `JsonPayload`.
+                        ///
+                        /// - Parameters:
+                        ///   - data:
+                        internal init(data: Operations.V1_atlas_environment.Output.Ok.Body.JsonPayload.DataPayload) {
+                            self.data = data
+                        }
+                        internal enum CodingKeys: String, CodingKey {
+                            case data
+                        }
+                    }
+                    /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/200/content/application\/json`.
+                    case json(Operations.V1_atlas_environment.Output.Ok.Body.JsonPayload)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    internal var json: Operations.V1_atlas_environment.Output.Ok.Body.JsonPayload {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                internal var body: Operations.V1_atlas_environment.Output.Ok.Body
+                /// Creates a new `Ok`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                internal init(body: Operations.V1_atlas_environment.Output.Ok.Body) {
+                    self.body = body
+                }
+            }
+            ///
+            ///
+            /// - Remark: Generated from `#/paths//v1/atlas/environment/get(v1.atlas.environment)/responses/200`.
+            ///
+            /// HTTP response code: `200 ok`.
+            case ok(Operations.V1_atlas_environment.Output.Ok)
+            /// The associated value of the enum case if `self` is `.ok`.
+            ///
+            /// - Throws: An error if `self` is not `.ok`.
+            /// - SeeAlso: `.ok`.
+            internal var ok: Operations.V1_atlas_environment.Output.Ok {
+                get throws {
+                    switch self {
+                    case let .ok(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "ok",
+                            response: self
+                        )
+                    }
+                }
+            }
+            internal struct TooManyRequests: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/429/content`.
+                internal enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/429/content/json`.
+                    internal struct JsonPayload: Codable, Hashable, Sendable {
+                        /// Error overview.
+                        ///
+                        /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/429/content/json/message`.
+                        internal var message: Swift.String
+                        /// The kind of error, by status. Switch on this, not on `message`.
+                        ///
+                        /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/429/content/json/code`.
+                        internal enum CodePayload: String, Codable, Hashable, Sendable, CaseIterable {
+                            case tooManyRequests = "too_many_requests"
+                        }
+                        /// The kind of error, by status. Switch on this, not on `message`.
+                        ///
+                        /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/429/content/json/code`.
+                        internal var code: Operations.V1_atlas_environment.Output.TooManyRequests.Body.JsonPayload.CodePayload
+                        /// Creates a new `JsonPayload`.
+                        ///
+                        /// - Parameters:
+                        ///   - message: Error overview.
+                        ///   - code: The kind of error, by status. Switch on this, not on `message`.
+                        internal init(
+                            message: Swift.String,
+                            code: Operations.V1_atlas_environment.Output.TooManyRequests.Body.JsonPayload.CodePayload
+                        ) {
+                            self.message = message
+                            self.code = code
+                        }
+                        internal enum CodingKeys: String, CodingKey {
+                            case message
+                            case code
+                        }
+                    }
+                    /// - Remark: Generated from `#/paths/v1/atlas/environment/GET/responses/429/content/application\/json`.
+                    case json(Operations.V1_atlas_environment.Output.TooManyRequests.Body.JsonPayload)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    internal var json: Operations.V1_atlas_environment.Output.TooManyRequests.Body.JsonPayload {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                internal var body: Operations.V1_atlas_environment.Output.TooManyRequests.Body
+                /// Creates a new `TooManyRequests`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                internal init(body: Operations.V1_atlas_environment.Output.TooManyRequests.Body) {
+                    self.body = body
+                }
+            }
+            /// Too many requests
+            ///
+            /// - Remark: Generated from `#/paths//v1/atlas/environment/get(v1.atlas.environment)/responses/429`.
+            ///
+            /// HTTP response code: `429 tooManyRequests`.
+            case tooManyRequests(Operations.V1_atlas_environment.Output.TooManyRequests)
+            /// The associated value of the enum case if `self` is `.tooManyRequests`.
+            ///
+            /// - Throws: An error if `self` is not `.tooManyRequests`.
+            /// - SeeAlso: `.tooManyRequests`.
+            internal var tooManyRequests: Operations.V1_atlas_environment.Output.TooManyRequests {
+                get throws {
+                    switch self {
+                    case let .tooManyRequests(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "tooManyRequests",
                             response: self
                         )
                     }
@@ -20086,6 +33805,685 @@ internal enum Operations {
             }
         }
     }
+    /// Active Syrian sites, filtered by the query
+    ///
+    /// - Remark: HTTP `GET /v1/sites`.
+    /// - Remark: Generated from `#/paths//v1/sites/get(v1.sites.index)`.
+    internal enum V1_sites_index {
+        internal static let id: Swift.String = "v1.sites.index"
+        internal struct Input: Sendable, Hashable {
+            /// - Remark: Generated from `#/paths/v1/sites/GET/query`.
+            internal struct Query: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/sites/GET/query/category`.
+                internal var category: Swift.String?
+                /// - Remark: Generated from `#/paths/v1/sites/GET/query/tag`.
+                internal var tag: Swift.String?
+                /// - Remark: Generated from `#/paths/v1/sites/GET/query/q`.
+                internal var q: Swift.String?
+                /// Creates a new `Query`.
+                ///
+                /// - Parameters:
+                ///   - category:
+                ///   - tag:
+                ///   - q:
+                internal init(
+                    category: Swift.String? = nil,
+                    tag: Swift.String? = nil,
+                    q: Swift.String? = nil
+                ) {
+                    self.category = category
+                    self.tag = tag
+                    self.q = q
+                }
+            }
+            internal var query: Operations.V1_sites_index.Input.Query
+            /// - Remark: Generated from `#/paths/v1/sites/GET/header`.
+            internal struct Headers: Sendable, Hashable {
+                internal var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.V1_sites_index.AcceptableContentType>]
+                /// Creates a new `Headers`.
+                ///
+                /// - Parameters:
+                ///   - accept:
+                internal init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.V1_sites_index.AcceptableContentType>] = .defaultValues()) {
+                    self.accept = accept
+                }
+            }
+            internal var headers: Operations.V1_sites_index.Input.Headers
+            /// Creates a new `Input`.
+            ///
+            /// - Parameters:
+            ///   - query:
+            ///   - headers:
+            internal init(
+                query: Operations.V1_sites_index.Input.Query = .init(),
+                headers: Operations.V1_sites_index.Input.Headers = .init()
+            ) {
+                self.query = query
+                self.headers = headers
+            }
+        }
+        internal enum Output: Sendable, Hashable {
+            internal struct Ok: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/sites/GET/responses/200/content`.
+                internal enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/sites/GET/responses/200/content/json`.
+                    internal struct JsonPayload: Codable, Hashable, Sendable {
+                        /// - Remark: Generated from `#/paths/v1/sites/GET/responses/200/content/json/DataPayload`.
+                        internal struct DataPayloadPayload: Codable, Hashable, Sendable {
+                            /// - Remark: Generated from `#/paths/v1/sites/GET/responses/200/content/json/DataPayload/id`.
+                            internal var id: Swift.Int
+                            /// - Remark: Generated from `#/paths/v1/sites/GET/responses/200/content/json/DataPayload/slug`.
+                            internal var slug: Swift.String
+                            /// - Remark: Generated from `#/paths/v1/sites/GET/responses/200/content/json/DataPayload/name`.
+                            internal var name: Swift.String
+                            /// - Remark: Generated from `#/paths/v1/sites/GET/responses/200/content/json/DataPayload/description`.
+                            internal var description: Swift.String?
+                            /// - Remark: Generated from `#/paths/v1/sites/GET/responses/200/content/json/DataPayload/url`.
+                            internal var url: Swift.String
+                            /// - Remark: Generated from `#/paths/v1/sites/GET/responses/200/content/json/DataPayload/category`.
+                            internal var category: Swift.String?
+                            /// - Remark: Generated from `#/paths/v1/sites/GET/responses/200/content/json/DataPayload/type`.
+                            internal var _type: Swift.String?
+                            /// - Remark: Generated from `#/paths/v1/sites/GET/responses/200/content/json/DataPayload/tags`.
+                            internal var tags: [Swift.String]
+                            /// - Remark: Generated from `#/paths/v1/sites/GET/responses/200/content/json/DataPayload/icon_url`.
+                            internal var iconUrl: Swift.String?
+                            /// - Remark: Generated from `#/paths/v1/sites/GET/responses/200/content/json/DataPayload/sort_order`.
+                            internal var sortOrder: Swift.Int
+                            /// Creates a new `DataPayloadPayload`.
+                            ///
+                            /// - Parameters:
+                            ///   - id:
+                            ///   - slug:
+                            ///   - name:
+                            ///   - description:
+                            ///   - url:
+                            ///   - category:
+                            ///   - _type:
+                            ///   - tags:
+                            ///   - iconUrl:
+                            ///   - sortOrder:
+                            internal init(
+                                id: Swift.Int,
+                                slug: Swift.String,
+                                name: Swift.String,
+                                description: Swift.String? = nil,
+                                url: Swift.String,
+                                category: Swift.String? = nil,
+                                _type: Swift.String? = nil,
+                                tags: [Swift.String],
+                                iconUrl: Swift.String? = nil,
+                                sortOrder: Swift.Int
+                            ) {
+                                self.id = id
+                                self.slug = slug
+                                self.name = name
+                                self.description = description
+                                self.url = url
+                                self.category = category
+                                self._type = _type
+                                self.tags = tags
+                                self.iconUrl = iconUrl
+                                self.sortOrder = sortOrder
+                            }
+                            internal enum CodingKeys: String, CodingKey {
+                                case id
+                                case slug
+                                case name
+                                case description
+                                case url
+                                case category
+                                case _type = "type"
+                                case tags
+                                case iconUrl = "icon_url"
+                                case sortOrder = "sort_order"
+                            }
+                        }
+                        /// - Remark: Generated from `#/paths/v1/sites/GET/responses/200/content/json/data`.
+                        internal typealias DataPayload = [Operations.V1_sites_index.Output.Ok.Body.JsonPayload.DataPayloadPayload]
+                        /// - Remark: Generated from `#/paths/v1/sites/GET/responses/200/content/json/data`.
+                        internal var data: Operations.V1_sites_index.Output.Ok.Body.JsonPayload.DataPayload
+                        /// - Remark: Generated from `#/paths/v1/sites/GET/responses/200/content/json/meta`.
+                        internal struct MetaPayload: Codable, Hashable, Sendable {
+                            /// - Remark: Generated from `#/paths/v1/sites/GET/responses/200/content/json/meta/total`.
+                            internal var total: Swift.Int
+                            /// Creates a new `MetaPayload`.
+                            ///
+                            /// - Parameters:
+                            ///   - total:
+                            internal init(total: Swift.Int) {
+                                self.total = total
+                            }
+                            internal enum CodingKeys: String, CodingKey {
+                                case total
+                            }
+                        }
+                        /// - Remark: Generated from `#/paths/v1/sites/GET/responses/200/content/json/meta`.
+                        internal var meta: Operations.V1_sites_index.Output.Ok.Body.JsonPayload.MetaPayload
+                        /// Creates a new `JsonPayload`.
+                        ///
+                        /// - Parameters:
+                        ///   - data:
+                        ///   - meta:
+                        internal init(
+                            data: Operations.V1_sites_index.Output.Ok.Body.JsonPayload.DataPayload,
+                            meta: Operations.V1_sites_index.Output.Ok.Body.JsonPayload.MetaPayload
+                        ) {
+                            self.data = data
+                            self.meta = meta
+                        }
+                        internal enum CodingKeys: String, CodingKey {
+                            case data
+                            case meta
+                        }
+                    }
+                    /// - Remark: Generated from `#/paths/v1/sites/GET/responses/200/content/application\/json`.
+                    case json(Operations.V1_sites_index.Output.Ok.Body.JsonPayload)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    internal var json: Operations.V1_sites_index.Output.Ok.Body.JsonPayload {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                internal var body: Operations.V1_sites_index.Output.Ok.Body
+                /// Creates a new `Ok`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                internal init(body: Operations.V1_sites_index.Output.Ok.Body) {
+                    self.body = body
+                }
+            }
+            ///
+            ///
+            /// - Remark: Generated from `#/paths//v1/sites/get(v1.sites.index)/responses/200`.
+            ///
+            /// HTTP response code: `200 ok`.
+            case ok(Operations.V1_sites_index.Output.Ok)
+            /// The associated value of the enum case if `self` is `.ok`.
+            ///
+            /// - Throws: An error if `self` is not `.ok`.
+            /// - SeeAlso: `.ok`.
+            internal var ok: Operations.V1_sites_index.Output.Ok {
+                get throws {
+                    switch self {
+                    case let .ok(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "ok",
+                            response: self
+                        )
+                    }
+                }
+            }
+            internal struct TooManyRequests: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/sites/GET/responses/429/content`.
+                internal enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/sites/GET/responses/429/content/json`.
+                    internal struct JsonPayload: Codable, Hashable, Sendable {
+                        /// Error overview.
+                        ///
+                        /// - Remark: Generated from `#/paths/v1/sites/GET/responses/429/content/json/message`.
+                        internal var message: Swift.String
+                        /// The kind of error, by status. Switch on this, not on `message`.
+                        ///
+                        /// - Remark: Generated from `#/paths/v1/sites/GET/responses/429/content/json/code`.
+                        internal enum CodePayload: String, Codable, Hashable, Sendable, CaseIterable {
+                            case tooManyRequests = "too_many_requests"
+                        }
+                        /// The kind of error, by status. Switch on this, not on `message`.
+                        ///
+                        /// - Remark: Generated from `#/paths/v1/sites/GET/responses/429/content/json/code`.
+                        internal var code: Operations.V1_sites_index.Output.TooManyRequests.Body.JsonPayload.CodePayload
+                        /// Creates a new `JsonPayload`.
+                        ///
+                        /// - Parameters:
+                        ///   - message: Error overview.
+                        ///   - code: The kind of error, by status. Switch on this, not on `message`.
+                        internal init(
+                            message: Swift.String,
+                            code: Operations.V1_sites_index.Output.TooManyRequests.Body.JsonPayload.CodePayload
+                        ) {
+                            self.message = message
+                            self.code = code
+                        }
+                        internal enum CodingKeys: String, CodingKey {
+                            case message
+                            case code
+                        }
+                    }
+                    /// - Remark: Generated from `#/paths/v1/sites/GET/responses/429/content/application\/json`.
+                    case json(Operations.V1_sites_index.Output.TooManyRequests.Body.JsonPayload)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    internal var json: Operations.V1_sites_index.Output.TooManyRequests.Body.JsonPayload {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                internal var body: Operations.V1_sites_index.Output.TooManyRequests.Body
+                /// Creates a new `TooManyRequests`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                internal init(body: Operations.V1_sites_index.Output.TooManyRequests.Body) {
+                    self.body = body
+                }
+            }
+            /// Too many requests
+            ///
+            /// - Remark: Generated from `#/paths//v1/sites/get(v1.sites.index)/responses/429`.
+            ///
+            /// HTTP response code: `429 tooManyRequests`.
+            case tooManyRequests(Operations.V1_sites_index.Output.TooManyRequests)
+            /// The associated value of the enum case if `self` is `.tooManyRequests`.
+            ///
+            /// - Throws: An error if `self` is not `.tooManyRequests`.
+            /// - SeeAlso: `.tooManyRequests`.
+            internal var tooManyRequests: Operations.V1_sites_index.Output.TooManyRequests {
+                get throws {
+                    switch self {
+                    case let .tooManyRequests(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "tooManyRequests",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Validation error
+            ///
+            /// - Remark: Generated from `#/paths//v1/sites/get(v1.sites.index)/responses/422`.
+            ///
+            /// HTTP response code: `422 unprocessableContent`.
+            case unprocessableContent(Components.Responses.ValidationException)
+            /// The associated value of the enum case if `self` is `.unprocessableContent`.
+            ///
+            /// - Throws: An error if `self` is not `.unprocessableContent`.
+            /// - SeeAlso: `.unprocessableContent`.
+            internal var unprocessableContent: Components.Responses.ValidationException {
+                get throws {
+                    switch self {
+                    case let .unprocessableContent(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "unprocessableContent",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Undocumented response.
+            ///
+            /// A response with a code that is not documented in the OpenAPI document.
+            case undocumented(statusCode: Swift.Int, OpenAPIRuntime.UndocumentedPayload)
+        }
+        internal enum AcceptableContentType: AcceptableProtocol {
+            case json
+            case other(Swift.String)
+            internal init?(rawValue: Swift.String) {
+                switch rawValue.lowercased() {
+                case "application/json":
+                    self = .json
+                default:
+                    self = .other(rawValue)
+                }
+            }
+            internal var rawValue: Swift.String {
+                switch self {
+                case let .other(string):
+                    return string
+                case .json:
+                    return "application/json"
+                }
+            }
+            internal static var allCases: [Self] {
+                [
+                    .json
+                ]
+            }
+        }
+    }
+    /// One active site by its slug
+    ///
+    /// - Remark: HTTP `GET /v1/sites/{slug}`.
+    /// - Remark: Generated from `#/paths//v1/sites/{slug}/get(v1.sites.show)`.
+    internal enum V1_sites_show {
+        internal static let id: Swift.String = "v1.sites.show"
+        internal struct Input: Sendable, Hashable {
+            /// - Remark: Generated from `#/paths/v1/sites/{slug}/GET/path`.
+            internal struct Path: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/sites/{slug}/GET/path/slug`.
+                internal var slug: Swift.String
+                /// Creates a new `Path`.
+                ///
+                /// - Parameters:
+                ///   - slug:
+                internal init(slug: Swift.String) {
+                    self.slug = slug
+                }
+            }
+            internal var path: Operations.V1_sites_show.Input.Path
+            /// - Remark: Generated from `#/paths/v1/sites/{slug}/GET/header`.
+            internal struct Headers: Sendable, Hashable {
+                internal var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.V1_sites_show.AcceptableContentType>]
+                /// Creates a new `Headers`.
+                ///
+                /// - Parameters:
+                ///   - accept:
+                internal init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.V1_sites_show.AcceptableContentType>] = .defaultValues()) {
+                    self.accept = accept
+                }
+            }
+            internal var headers: Operations.V1_sites_show.Input.Headers
+            /// Creates a new `Input`.
+            ///
+            /// - Parameters:
+            ///   - path:
+            ///   - headers:
+            internal init(
+                path: Operations.V1_sites_show.Input.Path,
+                headers: Operations.V1_sites_show.Input.Headers = .init()
+            ) {
+                self.path = path
+                self.headers = headers
+            }
+        }
+        internal enum Output: Sendable, Hashable {
+            internal struct Ok: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/sites/{slug}/GET/responses/200/content`.
+                internal enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/sites/{slug}/GET/responses/200/content/json`.
+                    internal struct JsonPayload: Codable, Hashable, Sendable {
+                        /// - Remark: Generated from `#/paths/v1/sites/{slug}/GET/responses/200/content/json/data`.
+                        internal struct DataPayload: Codable, Hashable, Sendable {
+                            /// - Remark: Generated from `#/paths/v1/sites/{slug}/GET/responses/200/content/json/data/id`.
+                            internal var id: Swift.Int
+                            /// - Remark: Generated from `#/paths/v1/sites/{slug}/GET/responses/200/content/json/data/slug`.
+                            internal var slug: Swift.String
+                            /// - Remark: Generated from `#/paths/v1/sites/{slug}/GET/responses/200/content/json/data/name`.
+                            internal var name: Swift.String
+                            /// - Remark: Generated from `#/paths/v1/sites/{slug}/GET/responses/200/content/json/data/description`.
+                            internal var description: Swift.String?
+                            /// - Remark: Generated from `#/paths/v1/sites/{slug}/GET/responses/200/content/json/data/url`.
+                            internal var url: Swift.String
+                            /// - Remark: Generated from `#/paths/v1/sites/{slug}/GET/responses/200/content/json/data/category`.
+                            internal var category: Swift.String?
+                            /// - Remark: Generated from `#/paths/v1/sites/{slug}/GET/responses/200/content/json/data/type`.
+                            internal var _type: Swift.String?
+                            /// - Remark: Generated from `#/paths/v1/sites/{slug}/GET/responses/200/content/json/data/tags`.
+                            internal var tags: [Swift.String]
+                            /// - Remark: Generated from `#/paths/v1/sites/{slug}/GET/responses/200/content/json/data/icon_url`.
+                            internal var iconUrl: Swift.String?
+                            /// - Remark: Generated from `#/paths/v1/sites/{slug}/GET/responses/200/content/json/data/sort_order`.
+                            internal var sortOrder: Swift.Int
+                            /// Creates a new `DataPayload`.
+                            ///
+                            /// - Parameters:
+                            ///   - id:
+                            ///   - slug:
+                            ///   - name:
+                            ///   - description:
+                            ///   - url:
+                            ///   - category:
+                            ///   - _type:
+                            ///   - tags:
+                            ///   - iconUrl:
+                            ///   - sortOrder:
+                            internal init(
+                                id: Swift.Int,
+                                slug: Swift.String,
+                                name: Swift.String,
+                                description: Swift.String? = nil,
+                                url: Swift.String,
+                                category: Swift.String? = nil,
+                                _type: Swift.String? = nil,
+                                tags: [Swift.String],
+                                iconUrl: Swift.String? = nil,
+                                sortOrder: Swift.Int
+                            ) {
+                                self.id = id
+                                self.slug = slug
+                                self.name = name
+                                self.description = description
+                                self.url = url
+                                self.category = category
+                                self._type = _type
+                                self.tags = tags
+                                self.iconUrl = iconUrl
+                                self.sortOrder = sortOrder
+                            }
+                            internal enum CodingKeys: String, CodingKey {
+                                case id
+                                case slug
+                                case name
+                                case description
+                                case url
+                                case category
+                                case _type = "type"
+                                case tags
+                                case iconUrl = "icon_url"
+                                case sortOrder = "sort_order"
+                            }
+                        }
+                        /// - Remark: Generated from `#/paths/v1/sites/{slug}/GET/responses/200/content/json/data`.
+                        internal var data: Operations.V1_sites_show.Output.Ok.Body.JsonPayload.DataPayload
+                        /// Creates a new `JsonPayload`.
+                        ///
+                        /// - Parameters:
+                        ///   - data:
+                        internal init(data: Operations.V1_sites_show.Output.Ok.Body.JsonPayload.DataPayload) {
+                            self.data = data
+                        }
+                        internal enum CodingKeys: String, CodingKey {
+                            case data
+                        }
+                    }
+                    /// - Remark: Generated from `#/paths/v1/sites/{slug}/GET/responses/200/content/application\/json`.
+                    case json(Operations.V1_sites_show.Output.Ok.Body.JsonPayload)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    internal var json: Operations.V1_sites_show.Output.Ok.Body.JsonPayload {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                internal var body: Operations.V1_sites_show.Output.Ok.Body
+                /// Creates a new `Ok`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                internal init(body: Operations.V1_sites_show.Output.Ok.Body) {
+                    self.body = body
+                }
+            }
+            ///
+            ///
+            /// - Remark: Generated from `#/paths//v1/sites/{slug}/get(v1.sites.show)/responses/200`.
+            ///
+            /// HTTP response code: `200 ok`.
+            case ok(Operations.V1_sites_show.Output.Ok)
+            /// The associated value of the enum case if `self` is `.ok`.
+            ///
+            /// - Throws: An error if `self` is not `.ok`.
+            /// - SeeAlso: `.ok`.
+            internal var ok: Operations.V1_sites_show.Output.Ok {
+                get throws {
+                    switch self {
+                    case let .ok(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "ok",
+                            response: self
+                        )
+                    }
+                }
+            }
+            internal struct TooManyRequests: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/sites/{slug}/GET/responses/429/content`.
+                internal enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/sites/{slug}/GET/responses/429/content/json`.
+                    internal struct JsonPayload: Codable, Hashable, Sendable {
+                        /// Error overview.
+                        ///
+                        /// - Remark: Generated from `#/paths/v1/sites/{slug}/GET/responses/429/content/json/message`.
+                        internal var message: Swift.String
+                        /// The kind of error, by status. Switch on this, not on `message`.
+                        ///
+                        /// - Remark: Generated from `#/paths/v1/sites/{slug}/GET/responses/429/content/json/code`.
+                        internal enum CodePayload: String, Codable, Hashable, Sendable, CaseIterable {
+                            case tooManyRequests = "too_many_requests"
+                        }
+                        /// The kind of error, by status. Switch on this, not on `message`.
+                        ///
+                        /// - Remark: Generated from `#/paths/v1/sites/{slug}/GET/responses/429/content/json/code`.
+                        internal var code: Operations.V1_sites_show.Output.TooManyRequests.Body.JsonPayload.CodePayload
+                        /// Creates a new `JsonPayload`.
+                        ///
+                        /// - Parameters:
+                        ///   - message: Error overview.
+                        ///   - code: The kind of error, by status. Switch on this, not on `message`.
+                        internal init(
+                            message: Swift.String,
+                            code: Operations.V1_sites_show.Output.TooManyRequests.Body.JsonPayload.CodePayload
+                        ) {
+                            self.message = message
+                            self.code = code
+                        }
+                        internal enum CodingKeys: String, CodingKey {
+                            case message
+                            case code
+                        }
+                    }
+                    /// - Remark: Generated from `#/paths/v1/sites/{slug}/GET/responses/429/content/application\/json`.
+                    case json(Operations.V1_sites_show.Output.TooManyRequests.Body.JsonPayload)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    internal var json: Operations.V1_sites_show.Output.TooManyRequests.Body.JsonPayload {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                internal var body: Operations.V1_sites_show.Output.TooManyRequests.Body
+                /// Creates a new `TooManyRequests`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                internal init(body: Operations.V1_sites_show.Output.TooManyRequests.Body) {
+                    self.body = body
+                }
+            }
+            /// Too many requests
+            ///
+            /// - Remark: Generated from `#/paths//v1/sites/{slug}/get(v1.sites.show)/responses/429`.
+            ///
+            /// HTTP response code: `429 tooManyRequests`.
+            case tooManyRequests(Operations.V1_sites_show.Output.TooManyRequests)
+            /// The associated value of the enum case if `self` is `.tooManyRequests`.
+            ///
+            /// - Throws: An error if `self` is not `.tooManyRequests`.
+            /// - SeeAlso: `.tooManyRequests`.
+            internal var tooManyRequests: Operations.V1_sites_show.Output.TooManyRequests {
+                get throws {
+                    switch self {
+                    case let .tooManyRequests(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "tooManyRequests",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Not found
+            ///
+            /// - Remark: Generated from `#/paths//v1/sites/{slug}/get(v1.sites.show)/responses/404`.
+            ///
+            /// HTTP response code: `404 notFound`.
+            case notFound(Components.Responses.ModelNotFoundException)
+            /// The associated value of the enum case if `self` is `.notFound`.
+            ///
+            /// - Throws: An error if `self` is not `.notFound`.
+            /// - SeeAlso: `.notFound`.
+            internal var notFound: Components.Responses.ModelNotFoundException {
+                get throws {
+                    switch self {
+                    case let .notFound(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "notFound",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Undocumented response.
+            ///
+            /// A response with a code that is not documented in the OpenAPI document.
+            case undocumented(statusCode: Swift.Int, OpenAPIRuntime.UndocumentedPayload)
+        }
+        internal enum AcceptableContentType: AcceptableProtocol {
+            case json
+            case other(Swift.String)
+            internal init?(rawValue: Swift.String) {
+                switch rawValue.lowercased() {
+                case "application/json":
+                    self = .json
+                default:
+                    self = .other(rawValue)
+                }
+            }
+            internal var rawValue: Swift.String {
+                switch self {
+                case let .other(string):
+                    return string
+                case .json:
+                    return "application/json"
+                }
+            }
+            internal static var allCases: [Self] {
+                [
+                    .json
+                ]
+            }
+        }
+    }
     /// - Remark: HTTP `GET /v1/transit/cities`.
     /// - Remark: Generated from `#/paths//v1/transit/cities/get(v1.transit.cities.index)`.
     internal enum V1_transit_cities_index {
@@ -20638,6 +35036,559 @@ internal enum Operations {
             /// - Throws: An error if `self` is not `.tooManyRequests`.
             /// - SeeAlso: `.tooManyRequests`.
             internal var tooManyRequests: Operations.V1_transit_cities_routes_index.Output.TooManyRequests {
+                get throws {
+                    switch self {
+                    case let .tooManyRequests(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "tooManyRequests",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Undocumented response.
+            ///
+            /// A response with a code that is not documented in the OpenAPI document.
+            case undocumented(statusCode: Swift.Int, OpenAPIRuntime.UndocumentedPayload)
+        }
+        internal enum AcceptableContentType: AcceptableProtocol {
+            case json
+            case other(Swift.String)
+            internal init?(rawValue: Swift.String) {
+                switch rawValue.lowercased() {
+                case "application/json":
+                    self = .json
+                default:
+                    self = .other(rawValue)
+                }
+            }
+            internal var rawValue: Swift.String {
+                switch self {
+                case let .other(string):
+                    return string
+                case .json:
+                    return "application/json"
+                }
+            }
+            internal static var allCases: [Self] {
+                [
+                    .json
+                ]
+            }
+        }
+    }
+    /// - Remark: HTTP `GET /v1/transit/cities/{id}/map-data`.
+    /// - Remark: Generated from `#/paths//v1/transit/cities/{id}/map-data/get(v1.transit.cities.map-data)`.
+    internal enum V1_transit_cities_mapData {
+        internal static let id: Swift.String = "v1.transit.cities.map-data"
+        internal struct Input: Sendable, Hashable {
+            /// - Remark: Generated from `#/paths/v1/transit/cities/{id}/map-data/GET/path`.
+            internal struct Path: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/transit/cities/{id}/map-data/GET/path/id`.
+                internal var id: Swift.String
+                /// Creates a new `Path`.
+                ///
+                /// - Parameters:
+                ///   - id:
+                internal init(id: Swift.String) {
+                    self.id = id
+                }
+            }
+            internal var path: Operations.V1_transit_cities_mapData.Input.Path
+            /// - Remark: Generated from `#/paths/v1/transit/cities/{id}/map-data/GET/header`.
+            internal struct Headers: Sendable, Hashable {
+                internal var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.V1_transit_cities_mapData.AcceptableContentType>]
+                /// Creates a new `Headers`.
+                ///
+                /// - Parameters:
+                ///   - accept:
+                internal init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.V1_transit_cities_mapData.AcceptableContentType>] = .defaultValues()) {
+                    self.accept = accept
+                }
+            }
+            internal var headers: Operations.V1_transit_cities_mapData.Input.Headers
+            /// Creates a new `Input`.
+            ///
+            /// - Parameters:
+            ///   - path:
+            ///   - headers:
+            internal init(
+                path: Operations.V1_transit_cities_mapData.Input.Path,
+                headers: Operations.V1_transit_cities_mapData.Input.Headers = .init()
+            ) {
+                self.path = path
+                self.headers = headers
+            }
+        }
+        internal enum Output: Sendable, Hashable {
+            internal struct Ok: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/transit/cities/{id}/map-data/GET/responses/200/content`.
+                internal enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/transit/cities/{id}/map-data/GET/responses/200/content/json`.
+                    internal struct JsonPayload: Codable, Hashable, Sendable {
+                        /// - Remark: Generated from `#/paths/v1/transit/cities/{id}/map-data/GET/responses/200/content/json/data`.
+                        internal struct DataPayload: Codable, Hashable, Sendable {
+                            /// - Remark: Generated from `#/paths/v1/transit/cities/{id}/map-data/GET/responses/200/content/json/data/routes`.
+                            internal struct RoutesPayload: Codable, Hashable, Sendable {
+                                /// - Remark: Generated from `#/paths/v1/transit/cities/{id}/map-data/GET/responses/200/content/json/data/routes/type`.
+                                internal enum _TypePayload: String, Codable, Hashable, Sendable, CaseIterable {
+                                    case featureCollection = "FeatureCollection"
+                                }
+                                /// - Remark: Generated from `#/paths/v1/transit/cities/{id}/map-data/GET/responses/200/content/json/data/routes/type`.
+                                internal var _type: Operations.V1_transit_cities_mapData.Output.Ok.Body.JsonPayload.DataPayload.RoutesPayload._TypePayload
+                                /// - Remark: Generated from `#/paths/v1/transit/cities/{id}/map-data/GET/responses/200/content/json/data/routes/FeaturesPayload`.
+                                internal struct FeaturesPayloadPayload: Codable, Hashable, Sendable {
+                                    /// - Remark: Generated from `#/paths/v1/transit/cities/{id}/map-data/GET/responses/200/content/json/data/routes/FeaturesPayload/type`.
+                                    internal enum _TypePayload: String, Codable, Hashable, Sendable, CaseIterable {
+                                        case feature = "Feature"
+                                    }
+                                    /// - Remark: Generated from `#/paths/v1/transit/cities/{id}/map-data/GET/responses/200/content/json/data/routes/FeaturesPayload/type`.
+                                    internal var _type: Operations.V1_transit_cities_mapData.Output.Ok.Body.JsonPayload.DataPayload.RoutesPayload.FeaturesPayloadPayload._TypePayload
+                                    /// - Remark: Generated from `#/paths/v1/transit/cities/{id}/map-data/GET/responses/200/content/json/data/routes/FeaturesPayload/geometry`.
+                                    internal struct GeometryPayload: Codable, Hashable, Sendable {
+                                        /// - Remark: Generated from `#/paths/v1/transit/cities/{id}/map-data/GET/responses/200/content/json/data/routes/FeaturesPayload/geometry/type`.
+                                        internal var _type: Swift.String
+                                        /// - Remark: Generated from `#/paths/v1/transit/cities/{id}/map-data/GET/responses/200/content/json/data/routes/FeaturesPayload/geometry/coordinates`.
+                                        internal struct CoordinatesPayload: Codable, Hashable, Sendable {
+                                            /// - Remark: Generated from `#/paths/v1/transit/cities/{id}/map-data/GET/responses/200/content/json/data/routes/FeaturesPayload/geometry/coordinates/value1`.
+                                            internal var value1: [Swift.Double]?
+                                            /// - Remark: Generated from `#/paths/v1/transit/cities/{id}/map-data/GET/responses/200/content/json/data/routes/FeaturesPayload/geometry/coordinates/value2`.
+                                            internal var value2: [[Swift.Double]]?
+                                            /// - Remark: Generated from `#/paths/v1/transit/cities/{id}/map-data/GET/responses/200/content/json/data/routes/FeaturesPayload/geometry/coordinates/value3`.
+                                            internal var value3: [[[Swift.Double]]]?
+                                            /// Creates a new `CoordinatesPayload`.
+                                            ///
+                                            /// - Parameters:
+                                            ///   - value1:
+                                            ///   - value2:
+                                            ///   - value3:
+                                            internal init(
+                                                value1: [Swift.Double]? = nil,
+                                                value2: [[Swift.Double]]? = nil,
+                                                value3: [[[Swift.Double]]]? = nil
+                                            ) {
+                                                self.value1 = value1
+                                                self.value2 = value2
+                                                self.value3 = value3
+                                            }
+                                            internal init(from decoder: any Swift.Decoder) throws {
+                                                var errors: [any Swift.Error] = []
+                                                do {
+                                                    self.value1 = try decoder.decodeFromSingleValueContainer()
+                                                } catch {
+                                                    errors.append(error)
+                                                }
+                                                do {
+                                                    self.value2 = try decoder.decodeFromSingleValueContainer()
+                                                } catch {
+                                                    errors.append(error)
+                                                }
+                                                do {
+                                                    self.value3 = try decoder.decodeFromSingleValueContainer()
+                                                } catch {
+                                                    errors.append(error)
+                                                }
+                                                try Swift.DecodingError.verifyAtLeastOneSchemaIsNotNil(
+                                                    [
+                                                        self.value1,
+                                                        self.value2,
+                                                        self.value3
+                                                    ],
+                                                    type: Self.self,
+                                                    codingPath: decoder.codingPath,
+                                                    errors: errors
+                                                )
+                                            }
+                                            internal func encode(to encoder: any Swift.Encoder) throws {
+                                                try encoder.encodeFirstNonNilValueToSingleValueContainer([
+                                                    self.value1,
+                                                    self.value2,
+                                                    self.value3
+                                                ])
+                                            }
+                                        }
+                                        /// - Remark: Generated from `#/paths/v1/transit/cities/{id}/map-data/GET/responses/200/content/json/data/routes/FeaturesPayload/geometry/coordinates`.
+                                        internal var coordinates: Operations.V1_transit_cities_mapData.Output.Ok.Body.JsonPayload.DataPayload.RoutesPayload.FeaturesPayloadPayload.GeometryPayload.CoordinatesPayload
+                                        /// Creates a new `GeometryPayload`.
+                                        ///
+                                        /// - Parameters:
+                                        ///   - _type:
+                                        ///   - coordinates:
+                                        internal init(
+                                            _type: Swift.String,
+                                            coordinates: Operations.V1_transit_cities_mapData.Output.Ok.Body.JsonPayload.DataPayload.RoutesPayload.FeaturesPayloadPayload.GeometryPayload.CoordinatesPayload
+                                        ) {
+                                            self._type = _type
+                                            self.coordinates = coordinates
+                                        }
+                                        internal enum CodingKeys: String, CodingKey {
+                                            case _type = "type"
+                                            case coordinates
+                                        }
+                                    }
+                                    /// - Remark: Generated from `#/paths/v1/transit/cities/{id}/map-data/GET/responses/200/content/json/data/routes/FeaturesPayload/geometry`.
+                                    internal var geometry: Operations.V1_transit_cities_mapData.Output.Ok.Body.JsonPayload.DataPayload.RoutesPayload.FeaturesPayloadPayload.GeometryPayload
+                                    /// - Remark: Generated from `#/paths/v1/transit/cities/{id}/map-data/GET/responses/200/content/json/data/routes/FeaturesPayload/properties`.
+                                    internal struct PropertiesPayload: Codable, Hashable, Sendable {
+                                        /// - Remark: Generated from `#/paths/v1/transit/cities/{id}/map-data/GET/responses/200/content/json/data/routes/FeaturesPayload/properties/id`.
+                                        internal var id: Swift.String
+                                        /// - Remark: Generated from `#/paths/v1/transit/cities/{id}/map-data/GET/responses/200/content/json/data/routes/FeaturesPayload/properties/nameAr`.
+                                        internal var nameAr: Swift.String
+                                        /// - Remark: Generated from `#/paths/v1/transit/cities/{id}/map-data/GET/responses/200/content/json/data/routes/FeaturesPayload/properties/nameEn`.
+                                        internal var nameEn: Swift.String?
+                                        /// - Remark: Generated from `#/paths/v1/transit/cities/{id}/map-data/GET/responses/200/content/json/data/routes/FeaturesPayload/properties/colorIndex`.
+                                        internal var colorIndex: Swift.Int
+                                        /// - Remark: Generated from `#/paths/v1/transit/cities/{id}/map-data/GET/responses/200/content/json/data/routes/FeaturesPayload/properties/priceOld`.
+                                        internal var priceOld: Swift.Int?
+                                        /// - Remark: Generated from `#/paths/v1/transit/cities/{id}/map-data/GET/responses/200/content/json/data/routes/FeaturesPayload/properties/priceNew`.
+                                        internal var priceNew: Swift.Int?
+                                        /// Creates a new `PropertiesPayload`.
+                                        ///
+                                        /// - Parameters:
+                                        ///   - id:
+                                        ///   - nameAr:
+                                        ///   - nameEn:
+                                        ///   - colorIndex:
+                                        ///   - priceOld:
+                                        ///   - priceNew:
+                                        internal init(
+                                            id: Swift.String,
+                                            nameAr: Swift.String,
+                                            nameEn: Swift.String? = nil,
+                                            colorIndex: Swift.Int,
+                                            priceOld: Swift.Int? = nil,
+                                            priceNew: Swift.Int? = nil
+                                        ) {
+                                            self.id = id
+                                            self.nameAr = nameAr
+                                            self.nameEn = nameEn
+                                            self.colorIndex = colorIndex
+                                            self.priceOld = priceOld
+                                            self.priceNew = priceNew
+                                        }
+                                        internal enum CodingKeys: String, CodingKey {
+                                            case id
+                                            case nameAr
+                                            case nameEn
+                                            case colorIndex
+                                            case priceOld
+                                            case priceNew
+                                        }
+                                    }
+                                    /// - Remark: Generated from `#/paths/v1/transit/cities/{id}/map-data/GET/responses/200/content/json/data/routes/FeaturesPayload/properties`.
+                                    internal var properties: Operations.V1_transit_cities_mapData.Output.Ok.Body.JsonPayload.DataPayload.RoutesPayload.FeaturesPayloadPayload.PropertiesPayload
+                                    /// Creates a new `FeaturesPayloadPayload`.
+                                    ///
+                                    /// - Parameters:
+                                    ///   - _type:
+                                    ///   - geometry:
+                                    ///   - properties:
+                                    internal init(
+                                        _type: Operations.V1_transit_cities_mapData.Output.Ok.Body.JsonPayload.DataPayload.RoutesPayload.FeaturesPayloadPayload._TypePayload,
+                                        geometry: Operations.V1_transit_cities_mapData.Output.Ok.Body.JsonPayload.DataPayload.RoutesPayload.FeaturesPayloadPayload.GeometryPayload,
+                                        properties: Operations.V1_transit_cities_mapData.Output.Ok.Body.JsonPayload.DataPayload.RoutesPayload.FeaturesPayloadPayload.PropertiesPayload
+                                    ) {
+                                        self._type = _type
+                                        self.geometry = geometry
+                                        self.properties = properties
+                                    }
+                                    internal enum CodingKeys: String, CodingKey {
+                                        case _type = "type"
+                                        case geometry
+                                        case properties
+                                    }
+                                }
+                                /// - Remark: Generated from `#/paths/v1/transit/cities/{id}/map-data/GET/responses/200/content/json/data/routes/features`.
+                                internal typealias FeaturesPayload = [Operations.V1_transit_cities_mapData.Output.Ok.Body.JsonPayload.DataPayload.RoutesPayload.FeaturesPayloadPayload]
+                                /// - Remark: Generated from `#/paths/v1/transit/cities/{id}/map-data/GET/responses/200/content/json/data/routes/features`.
+                                internal var features: Operations.V1_transit_cities_mapData.Output.Ok.Body.JsonPayload.DataPayload.RoutesPayload.FeaturesPayload
+                                /// Creates a new `RoutesPayload`.
+                                ///
+                                /// - Parameters:
+                                ///   - _type:
+                                ///   - features:
+                                internal init(
+                                    _type: Operations.V1_transit_cities_mapData.Output.Ok.Body.JsonPayload.DataPayload.RoutesPayload._TypePayload,
+                                    features: Operations.V1_transit_cities_mapData.Output.Ok.Body.JsonPayload.DataPayload.RoutesPayload.FeaturesPayload
+                                ) {
+                                    self._type = _type
+                                    self.features = features
+                                }
+                                internal enum CodingKeys: String, CodingKey {
+                                    case _type = "type"
+                                    case features
+                                }
+                            }
+                            /// - Remark: Generated from `#/paths/v1/transit/cities/{id}/map-data/GET/responses/200/content/json/data/routes`.
+                            internal var routes: Operations.V1_transit_cities_mapData.Output.Ok.Body.JsonPayload.DataPayload.RoutesPayload
+                            /// - Remark: Generated from `#/paths/v1/transit/cities/{id}/map-data/GET/responses/200/content/json/data/stops`.
+                            internal struct StopsPayload: Codable, Hashable, Sendable {
+                                /// - Remark: Generated from `#/paths/v1/transit/cities/{id}/map-data/GET/responses/200/content/json/data/stops/type`.
+                                internal enum _TypePayload: String, Codable, Hashable, Sendable, CaseIterable {
+                                    case featureCollection = "FeatureCollection"
+                                }
+                                /// - Remark: Generated from `#/paths/v1/transit/cities/{id}/map-data/GET/responses/200/content/json/data/stops/type`.
+                                internal var _type: Operations.V1_transit_cities_mapData.Output.Ok.Body.JsonPayload.DataPayload.StopsPayload._TypePayload
+                                /// - Remark: Generated from `#/paths/v1/transit/cities/{id}/map-data/GET/responses/200/content/json/data/stops/FeaturesPayload`.
+                                internal struct FeaturesPayloadPayload: Codable, Hashable, Sendable {
+                                    /// - Remark: Generated from `#/paths/v1/transit/cities/{id}/map-data/GET/responses/200/content/json/data/stops/FeaturesPayload/type`.
+                                    internal enum _TypePayload: String, Codable, Hashable, Sendable, CaseIterable {
+                                        case feature = "Feature"
+                                    }
+                                    /// - Remark: Generated from `#/paths/v1/transit/cities/{id}/map-data/GET/responses/200/content/json/data/stops/FeaturesPayload/type`.
+                                    internal var _type: Operations.V1_transit_cities_mapData.Output.Ok.Body.JsonPayload.DataPayload.StopsPayload.FeaturesPayloadPayload._TypePayload
+                                    /// - Remark: Generated from `#/paths/v1/transit/cities/{id}/map-data/GET/responses/200/content/json/data/stops/FeaturesPayload/geometry`.
+                                    internal struct GeometryPayload: Codable, Hashable, Sendable {
+                                        /// - Remark: Generated from `#/paths/v1/transit/cities/{id}/map-data/GET/responses/200/content/json/data/stops/FeaturesPayload/geometry/type`.
+                                        internal var _type: Swift.String
+                                        /// - Remark: Generated from `#/paths/v1/transit/cities/{id}/map-data/GET/responses/200/content/json/data/stops/FeaturesPayload/geometry/coordinates`.
+                                        internal var coordinates: [Swift.Double]
+                                        /// Creates a new `GeometryPayload`.
+                                        ///
+                                        /// - Parameters:
+                                        ///   - _type:
+                                        ///   - coordinates:
+                                        internal init(
+                                            _type: Swift.String,
+                                            coordinates: [Swift.Double]
+                                        ) {
+                                            self._type = _type
+                                            self.coordinates = coordinates
+                                        }
+                                        internal enum CodingKeys: String, CodingKey {
+                                            case _type = "type"
+                                            case coordinates
+                                        }
+                                    }
+                                    /// - Remark: Generated from `#/paths/v1/transit/cities/{id}/map-data/GET/responses/200/content/json/data/stops/FeaturesPayload/geometry`.
+                                    internal var geometry: Operations.V1_transit_cities_mapData.Output.Ok.Body.JsonPayload.DataPayload.StopsPayload.FeaturesPayloadPayload.GeometryPayload
+                                    /// - Remark: Generated from `#/paths/v1/transit/cities/{id}/map-data/GET/responses/200/content/json/data/stops/FeaturesPayload/properties`.
+                                    internal struct PropertiesPayload: Codable, Hashable, Sendable {
+                                        /// - Remark: Generated from `#/paths/v1/transit/cities/{id}/map-data/GET/responses/200/content/json/data/stops/FeaturesPayload/properties/id`.
+                                        internal var id: Swift.String
+                                        /// - Remark: Generated from `#/paths/v1/transit/cities/{id}/map-data/GET/responses/200/content/json/data/stops/FeaturesPayload/properties/nameAr`.
+                                        internal var nameAr: Swift.String
+                                        /// - Remark: Generated from `#/paths/v1/transit/cities/{id}/map-data/GET/responses/200/content/json/data/stops/FeaturesPayload/properties/routeIds`.
+                                        internal var routeIds: [Swift.String]?
+                                        /// Creates a new `PropertiesPayload`.
+                                        ///
+                                        /// - Parameters:
+                                        ///   - id:
+                                        ///   - nameAr:
+                                        ///   - routeIds:
+                                        internal init(
+                                            id: Swift.String,
+                                            nameAr: Swift.String,
+                                            routeIds: [Swift.String]? = nil
+                                        ) {
+                                            self.id = id
+                                            self.nameAr = nameAr
+                                            self.routeIds = routeIds
+                                        }
+                                        internal enum CodingKeys: String, CodingKey {
+                                            case id
+                                            case nameAr
+                                            case routeIds
+                                        }
+                                    }
+                                    /// - Remark: Generated from `#/paths/v1/transit/cities/{id}/map-data/GET/responses/200/content/json/data/stops/FeaturesPayload/properties`.
+                                    internal var properties: Operations.V1_transit_cities_mapData.Output.Ok.Body.JsonPayload.DataPayload.StopsPayload.FeaturesPayloadPayload.PropertiesPayload
+                                    /// Creates a new `FeaturesPayloadPayload`.
+                                    ///
+                                    /// - Parameters:
+                                    ///   - _type:
+                                    ///   - geometry:
+                                    ///   - properties:
+                                    internal init(
+                                        _type: Operations.V1_transit_cities_mapData.Output.Ok.Body.JsonPayload.DataPayload.StopsPayload.FeaturesPayloadPayload._TypePayload,
+                                        geometry: Operations.V1_transit_cities_mapData.Output.Ok.Body.JsonPayload.DataPayload.StopsPayload.FeaturesPayloadPayload.GeometryPayload,
+                                        properties: Operations.V1_transit_cities_mapData.Output.Ok.Body.JsonPayload.DataPayload.StopsPayload.FeaturesPayloadPayload.PropertiesPayload
+                                    ) {
+                                        self._type = _type
+                                        self.geometry = geometry
+                                        self.properties = properties
+                                    }
+                                    internal enum CodingKeys: String, CodingKey {
+                                        case _type = "type"
+                                        case geometry
+                                        case properties
+                                    }
+                                }
+                                /// - Remark: Generated from `#/paths/v1/transit/cities/{id}/map-data/GET/responses/200/content/json/data/stops/features`.
+                                internal typealias FeaturesPayload = [Operations.V1_transit_cities_mapData.Output.Ok.Body.JsonPayload.DataPayload.StopsPayload.FeaturesPayloadPayload]
+                                /// - Remark: Generated from `#/paths/v1/transit/cities/{id}/map-data/GET/responses/200/content/json/data/stops/features`.
+                                internal var features: Operations.V1_transit_cities_mapData.Output.Ok.Body.JsonPayload.DataPayload.StopsPayload.FeaturesPayload
+                                /// Creates a new `StopsPayload`.
+                                ///
+                                /// - Parameters:
+                                ///   - _type:
+                                ///   - features:
+                                internal init(
+                                    _type: Operations.V1_transit_cities_mapData.Output.Ok.Body.JsonPayload.DataPayload.StopsPayload._TypePayload,
+                                    features: Operations.V1_transit_cities_mapData.Output.Ok.Body.JsonPayload.DataPayload.StopsPayload.FeaturesPayload
+                                ) {
+                                    self._type = _type
+                                    self.features = features
+                                }
+                                internal enum CodingKeys: String, CodingKey {
+                                    case _type = "type"
+                                    case features
+                                }
+                            }
+                            /// - Remark: Generated from `#/paths/v1/transit/cities/{id}/map-data/GET/responses/200/content/json/data/stops`.
+                            internal var stops: Operations.V1_transit_cities_mapData.Output.Ok.Body.JsonPayload.DataPayload.StopsPayload
+                            /// Creates a new `DataPayload`.
+                            ///
+                            /// - Parameters:
+                            ///   - routes:
+                            ///   - stops:
+                            internal init(
+                                routes: Operations.V1_transit_cities_mapData.Output.Ok.Body.JsonPayload.DataPayload.RoutesPayload,
+                                stops: Operations.V1_transit_cities_mapData.Output.Ok.Body.JsonPayload.DataPayload.StopsPayload
+                            ) {
+                                self.routes = routes
+                                self.stops = stops
+                            }
+                            internal enum CodingKeys: String, CodingKey {
+                                case routes
+                                case stops
+                            }
+                        }
+                        /// - Remark: Generated from `#/paths/v1/transit/cities/{id}/map-data/GET/responses/200/content/json/data`.
+                        internal var data: Operations.V1_transit_cities_mapData.Output.Ok.Body.JsonPayload.DataPayload
+                        /// Creates a new `JsonPayload`.
+                        ///
+                        /// - Parameters:
+                        ///   - data:
+                        internal init(data: Operations.V1_transit_cities_mapData.Output.Ok.Body.JsonPayload.DataPayload) {
+                            self.data = data
+                        }
+                        internal enum CodingKeys: String, CodingKey {
+                            case data
+                        }
+                    }
+                    /// - Remark: Generated from `#/paths/v1/transit/cities/{id}/map-data/GET/responses/200/content/application\/json`.
+                    case json(Operations.V1_transit_cities_mapData.Output.Ok.Body.JsonPayload)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    internal var json: Operations.V1_transit_cities_mapData.Output.Ok.Body.JsonPayload {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                internal var body: Operations.V1_transit_cities_mapData.Output.Ok.Body
+                /// Creates a new `Ok`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                internal init(body: Operations.V1_transit_cities_mapData.Output.Ok.Body) {
+                    self.body = body
+                }
+            }
+            ///
+            ///
+            /// - Remark: Generated from `#/paths//v1/transit/cities/{id}/map-data/get(v1.transit.cities.map-data)/responses/200`.
+            ///
+            /// HTTP response code: `200 ok`.
+            case ok(Operations.V1_transit_cities_mapData.Output.Ok)
+            /// The associated value of the enum case if `self` is `.ok`.
+            ///
+            /// - Throws: An error if `self` is not `.ok`.
+            /// - SeeAlso: `.ok`.
+            internal var ok: Operations.V1_transit_cities_mapData.Output.Ok {
+                get throws {
+                    switch self {
+                    case let .ok(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "ok",
+                            response: self
+                        )
+                    }
+                }
+            }
+            internal struct TooManyRequests: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/transit/cities/{id}/map-data/GET/responses/429/content`.
+                internal enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/transit/cities/{id}/map-data/GET/responses/429/content/json`.
+                    internal struct JsonPayload: Codable, Hashable, Sendable {
+                        /// Error overview.
+                        ///
+                        /// - Remark: Generated from `#/paths/v1/transit/cities/{id}/map-data/GET/responses/429/content/json/message`.
+                        internal var message: Swift.String
+                        /// The kind of error, by status. Switch on this, not on `message`.
+                        ///
+                        /// - Remark: Generated from `#/paths/v1/transit/cities/{id}/map-data/GET/responses/429/content/json/code`.
+                        internal enum CodePayload: String, Codable, Hashable, Sendable, CaseIterable {
+                            case tooManyRequests = "too_many_requests"
+                        }
+                        /// The kind of error, by status. Switch on this, not on `message`.
+                        ///
+                        /// - Remark: Generated from `#/paths/v1/transit/cities/{id}/map-data/GET/responses/429/content/json/code`.
+                        internal var code: Operations.V1_transit_cities_mapData.Output.TooManyRequests.Body.JsonPayload.CodePayload
+                        /// Creates a new `JsonPayload`.
+                        ///
+                        /// - Parameters:
+                        ///   - message: Error overview.
+                        ///   - code: The kind of error, by status. Switch on this, not on `message`.
+                        internal init(
+                            message: Swift.String,
+                            code: Operations.V1_transit_cities_mapData.Output.TooManyRequests.Body.JsonPayload.CodePayload
+                        ) {
+                            self.message = message
+                            self.code = code
+                        }
+                        internal enum CodingKeys: String, CodingKey {
+                            case message
+                            case code
+                        }
+                    }
+                    /// - Remark: Generated from `#/paths/v1/transit/cities/{id}/map-data/GET/responses/429/content/application\/json`.
+                    case json(Operations.V1_transit_cities_mapData.Output.TooManyRequests.Body.JsonPayload)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    internal var json: Operations.V1_transit_cities_mapData.Output.TooManyRequests.Body.JsonPayload {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                internal var body: Operations.V1_transit_cities_mapData.Output.TooManyRequests.Body
+                /// Creates a new `TooManyRequests`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                internal init(body: Operations.V1_transit_cities_mapData.Output.TooManyRequests.Body) {
+                    self.body = body
+                }
+            }
+            /// Too many requests
+            ///
+            /// - Remark: Generated from `#/paths//v1/transit/cities/{id}/map-data/get(v1.transit.cities.map-data)/responses/429`.
+            ///
+            /// HTTP response code: `429 tooManyRequests`.
+            case tooManyRequests(Operations.V1_transit_cities_mapData.Output.TooManyRequests)
+            /// The associated value of the enum case if `self` is `.tooManyRequests`.
+            ///
+            /// - Throws: An error if `self` is not `.tooManyRequests`.
+            /// - SeeAlso: `.tooManyRequests`.
+            internal var tooManyRequests: Operations.V1_transit_cities_mapData.Output.TooManyRequests {
                 get throws {
                     switch self {
                     case let .tooManyRequests(response):

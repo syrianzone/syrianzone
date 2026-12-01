@@ -357,3 +357,25 @@ test('mishwar map passes initialBounds only for a valid ?gov= id and keeps canon
             ->component('Places/Index')
             ->missing('initialBounds'));
 });
+
+test('the places API filters by governorate, as the hubs do', function () {
+    $hama = createHamaPlace(['name' => 'نواعير حماة', 'category' => 'historical']);
+    $hamaFood = createHamaPlace(['name' => 'حلويات حماة', 'category' => 'food']);
+    $aleppo = Place::factory()->approved()->create(['name' => 'قلعة حلب', 'lat' => 36.2021, 'lng' => 37.1343]);
+    // Pending places stay out of the public list, whatever their governorate.
+    Place::factory()->create(['lat' => 35.1318, 'lng' => 36.7578, 'status' => 'pending']);
+
+    $ids = fn ($response) => collect($response->json('data'))->pluck('id')->sort()->values()->all();
+
+    $all = $this->getJson('/api/v1/places?governorate=hama')->assertOk();
+    expect($ids($all))->toBe(collect([$hama->id, $hamaFood->id])->sort()->values()->all())
+        ->and($all->json('meta.pagination.total'))->toBe(2);
+
+    $food = $this->getJson('/api/v1/places?governorate=hama&category=food')->assertOk();
+    expect($ids($food))->toBe([$hamaFood->id]);
+
+    expect($ids($this->getJson('/api/v1/places?governorate=aleppo')->assertOk()))->toBe([$aleppo->id]);
+    expect($this->getJson('/api/v1/places?governorate=idlib')->assertOk()->json('data'))->toBe([]);
+
+    $this->getJson('/api/v1/places?governorate=atlantis')->assertStatus(422);
+});

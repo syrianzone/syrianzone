@@ -45,7 +45,7 @@ struct CVDetailFeature: Sendable {
         return load(&state)
 
       case .retryTapped:
-        return load(&state)
+        return load(&state, force: true)
 
       case .loaded(let detail):
         state.loading = .idle
@@ -60,12 +60,14 @@ struct CVDetailFeature: Sendable {
     }
   }
 
-  private func load(_ state: inout State) -> Effect<Action> {
+  private func load(_ state: inout State, force: Bool = false) -> Effect<Action> {
     state.loading = .loading
-    return .run { [apiClient, slug = state.slug] send in
-      try await send(.loaded(apiClient.official(slug)))
-    } catch: { _, send in
-      await send(.failed)
+    return .cached("govtcvs/\(state.slug)", policy: .daily, force: force) { [apiClient, slug = state.slug] in
+      try await apiClient.official(slug)
+    } loaded: {
+      .loaded($0)
+    } failed: {
+      .failed
     }
   }
 }

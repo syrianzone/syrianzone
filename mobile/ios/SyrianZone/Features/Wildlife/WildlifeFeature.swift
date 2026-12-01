@@ -64,7 +64,7 @@ struct WildlifeFeature: Sendable {
         return load(&state)
 
       case .retryTapped:
-        return load(&state)
+        return load(&state, force: true)
 
       case .loaded(let index):
         state.loading = .idle
@@ -78,12 +78,14 @@ struct WildlifeFeature: Sendable {
     }
   }
 
-  private func load(_ state: inout State) -> Effect<Action> {
+  private func load(_ state: inout State, force: Bool = false) -> Effect<Action> {
     state.loading = .loading
-    return .run { [apiClient] send in
-      try await send(.loaded(apiClient.wildlife()))
-    } catch: { _, send in
-      await send(.failed)
+    return .cached("wildlife", policy: .daily, force: force) { [apiClient] in
+      try await apiClient.wildlife()
+    } loaded: {
+      .loaded($0)
+    } failed: {
+      .failed
     }
   }
 }
@@ -130,6 +132,7 @@ struct WildlifeView: View {
       .refreshable { await store.send(.retryTapped).finish() }
     }
     .navigationTitle("الحياة البرية")
+    .freshness("wildlife")
     .task { await store.send(.task).finish() }
   }
 }

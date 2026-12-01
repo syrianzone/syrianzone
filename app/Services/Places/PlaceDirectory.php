@@ -80,10 +80,10 @@ class PlaceDirectory
 
     /**
      * Published places matching the list filters: one author, a category, a
-     * folded Arabic search over the name and description, newest or most
-     * saved first.
+     * governorate (the one its pin falls in), a folded Arabic search over the
+     * name and description, newest or most saved first.
      *
-     * @param  array{user_id?: int|string|null, category?: string|null, q?: string|null, sort?: string|null}  $filters
+     * @param  array{user_id?: int|string|null, category?: string|null, governorate?: string|null, q?: string|null, sort?: string|null}  $filters
      * @return LengthAwarePaginator<int, Place>
      */
     public function search(array $filters): LengthAwarePaginator
@@ -95,6 +95,11 @@ class PlaceDirectory
         }
         if (! empty($filters['category'])) {
             $query->where('category', $filters['category']);
+        }
+        if (! empty($filters['governorate'])) {
+            $governorate = $filters['governorate'];
+            $map = app(PlaceGovernorates::class)->map();
+            $query->whereIn('id', array_keys(array_filter($map, fn (string $gov): bool => $gov === $governorate)));
         }
         if (! empty($filters['q'])) {
             $q = $filters['q'];

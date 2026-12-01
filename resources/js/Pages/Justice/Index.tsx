@@ -6,7 +6,7 @@ import { cn } from '@/Lib/utils';
 import { formatGregorianSyrianShort } from '@/Lib/syrian-date';
 import MainLayout from '@/Layouts/MainLayout';
 import { PageBody, PageHeader } from '@/Components/layout';
-import data from './_data/detainees.json';
+import data from '../../../data/justice.json';
 
 type Rank = { ar: string; count: number };
 type Individual = { name: string; role: string; photo: string | null };

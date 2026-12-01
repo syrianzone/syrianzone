@@ -15,7 +15,10 @@ struct HouseFeature: Sendable {
     var members: [HouseMember] = []
     var loading: LoadingState = .idle
     var query = ""
-    var governorateFilter: String?
+    /// How the hemicycle groups the seats, and the group the list is
+    /// narrowed to (a chip under the chart, or the toolbar's governorate).
+    var dimension: HouseDimension = .selection
+    var selectedGroup: String?
 
     /// Every governorate that has members, in Arabic alphabetical order.
     var governorates: [String] {
@@ -25,7 +28,7 @@ struct HouseFeature: Sendable {
     /// The filtered members, one section per governorate.
     var sections: [MemberSection] {
       let matching = members.filter { member in
-        (governorateFilter == nil || member.governorateName == governorateFilter)
+        (selectedGroup == nil || dimension.group(of: member) == selectedGroup)
           && (member.nameAr.matches(query)
             || member.governorateName.matches(query)
             || (member.district ?? "").matches(query)
@@ -66,7 +69,7 @@ struct HouseFeature: Sendable {
         return load(&state)
 
       case .retryTapped:
-        return load(&state)
+        return load(&state, force: true)
 
       case .loaded(let members):
         state.loading = .idle
@@ -80,12 +83,14 @@ struct HouseFeature: Sendable {
     }
   }
 
-  private func load(_ state: inout State) -> Effect<Action> {
+  private func load(_ state: inout State, force: Bool = false) -> Effect<Action> {
     state.loading = .loading
-    return .run { [apiClient] send in
-      try await send(.loaded(apiClient.houseMembers()))
-    } catch: { _, send in
-      await send(.failed)
+    return .cached("house/members", policy: .daily, force: force) { [apiClient] in
+      try await apiClient.houseMembers()
+    } loaded: {
+      .loaded($0)
+    } failed: {
+      .failed
     }
   }
 }
@@ -104,8 +109,12 @@ struct HouseView: View {
       store.send(.retryTapped)
     } content: {
       List {
-        if store.query.isEmpty, store.governorateFilter == nil {
+        if store.query.isEmpty {
           Section { HouseSummaryView(members: store.members) }
+          Section {
+            HouseHemicycle(members: store.members, dimension: $store.dimension, selectedGroup: $store.selectedGroup)
+              .padding(.vertical, 6)
+          }
         }
         ForEach(store.sections, id: \.governorate) { section in
           Section("\(section.governorate) (\(section.members.count))") {
@@ -132,9 +141,16 @@ struct HouseView: View {
       .refreshable { await store.send(.retryTapped).finish() }
     }
     .navigationTitle("مجلس الشعب 2026")
+    .freshness("house/members")
     .toolbar {
       Menu {
-        Picker("المحافظة", selection: $store.governorateFilter) {
+        Picker("المحافظة", selection: Binding(
+          get: { store.dimension == .governorate ? store.selectedGroup : nil },
+          set: { governorate in
+            store.dimension = .governorate
+            store.selectedGroup = governorate
+          }
+        )) {
           Text("كل المحافظات").tag(String?.none)
           ForEach(store.governorates, id: \.self) { governorate in
             Text(governorate).tag(Optional(governorate))

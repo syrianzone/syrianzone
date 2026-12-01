@@ -10,27 +10,53 @@ struct LoadingContainer<Content: View>: View {
   var emptyTitle = "لا توجد نتائج"
   let retry: () -> Void
   @ViewBuilder let content: () -> Content
+  @State private var connectivity = Connectivity.shared
 
   var body: some View {
-    if isEmpty {
-      switch state {
-      case .idle:
-        ContentUnavailableView(emptyTitle, systemImage: "tray")
-      case .loading:
-        ProgressView()
-          .frame(maxWidth: .infinity, maxHeight: .infinity)
-      case .failed:
-        ContentUnavailableView {
-          Label("تعذّر التحميل", systemImage: "wifi.exclamationmark")
-        } description: {
-          Text("تحقّق من اتصالك بالإنترنت ثم أعد المحاولة.")
-        } actions: {
-          Button("إعادة المحاولة", action: retry)
-            .buttonStyle(.borderedProminent)
+    Group {
+      if isEmpty {
+        switch state {
+        case .idle:
+          ContentUnavailableView(emptyTitle, systemImage: "tray")
+        case .loading:
+          ProgressView()
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+        case .failed:
+          failure
         }
+      } else {
+        content()
+      }
+    }
+    // A screen that failed for want of a connection loads by itself when
+    // the connection comes back.
+    .onChange(of: connectivity.isOnline) { _, online in
+      if online, state == .failed {
+        retry()
+      }
+    }
+  }
+
+  /// Offline and a server that didn't answer are different problems with
+  /// different advice.
+  @ViewBuilder
+  private var failure: some View {
+    if connectivity.isOnline {
+      ContentUnavailableView {
+        Label("تعذّر الوصول إلى الخادم", systemImage: "exclamationmark.icloud")
+      } description: {
+        Text("قد يكون الاتصال بطيئاً أو الخادم مشغولاً. أعد المحاولة بعد قليل.")
+      } actions: {
+        Button("إعادة المحاولة", systemImage: "arrow.clockwise", action: retry)
+          .buttonStyle(.borderedProminent)
+          .labelStyle(.titleAndIcon)
       }
     } else {
-      content()
+      ContentUnavailableView {
+        Label("لا يوجد اتصال", systemImage: "wifi.slash")
+      } description: {
+        Text("لم تُفتح هذه الصفحة من قبل على هذا الجهاز، فلا نسخة محفوظة منها. ستُحمَّل وحدها حين يعود الاتصال.")
+      }
     }
   }
 }
@@ -165,5 +191,47 @@ struct CategoryChip: View {
     .buttonStyle(.plain)
     .hoverEffect(.highlight)
     .accessibilityAddTraits(selected ? .isSelected : [])
+  }
+}
+
+// MARK: - Chip rows
+
+extension View {
+  /// A List section holding a horizontal row of chips: edge to edge on the
+  /// plain background, so chips scroll to the screen's edge instead of being
+  /// cut at a card's padding, starting in line with the cards' content.
+  func chipRowSection() -> some View {
+    listRowInsets(EdgeInsets(top: 2, leading: 0, bottom: 2, trailing: 0))
+      .listRowBackground(Color.clear)
+      .contentMargins(.horizontal, 20, for: .scrollContent)
+  }
+
+  /// A horizontal chip row inside padded content (a card, a padded screen):
+  /// reaches out over the `padding` so chips scroll to the container's edge
+  /// while still starting in line with the content.
+  func chipRowBleed(_ padding: CGFloat) -> some View {
+    contentMargins(.horizontal, padding, for: .scrollContent)
+      .padding(.horizontal, -padding)
+  }
+}
+
+// MARK: - Tinted glyphs
+
+/// A small glyph in the accent colour, a little lighter in dark mode: the
+/// accents are tuned for buttons and text on light backgrounds, and a dark
+/// green glyph on a dark grey circle is hard to see.
+struct LegibleTint: ViewModifier {
+  @Environment(\.colorScheme) private var colorScheme
+
+  func body(content: Content) -> some View {
+    content
+      .foregroundStyle(.tint)
+      .brightness(colorScheme == .dark ? 0.22 : 0)
+  }
+}
+
+extension View {
+  func legibleTint() -> some View {
+    modifier(LegibleTint())
   }
 }

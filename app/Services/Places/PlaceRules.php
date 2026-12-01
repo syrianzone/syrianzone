@@ -163,8 +163,20 @@ final class PlaceRules
             'q' => ['sometimes', 'string', 'max:100'],
             'sort' => ['sometimes', Rule::in(['newest', 'popular'])],
             'user_id' => ['sometimes', 'integer', 'min:1'],
+            // A governorate id (`damascus`, `rural-damascus`, …), as the hubs use.
+            'governorate' => ['sometimes', 'string', Rule::in(array_column(Facts::governorates(), 'id'))],
             'page' => ['sometimes', 'integer', 'min:1'],
         ];
+    }
+
+    /**
+     * The page of the account's saved places.
+     *
+     * @return array<string, mixed>
+     */
+    public function savesPage(): array
+    {
+        return ['page' => ['sometimes', 'integer', 'min:1']];
     }
 
     /**
@@ -174,7 +186,10 @@ final class PlaceRules
      */
     public function photoGridFilters(): array
     {
-        return ['user_id' => ['sometimes', 'integer', 'min:1']];
+        return [
+            'user_id' => ['sometimes', 'integer', 'min:1'],
+            'page' => ['sometimes', 'integer', 'min:1'],
+        ];
     }
 
     /**

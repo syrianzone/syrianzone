@@ -40,3 +40,33 @@ filter:
     - v1.events.today
     - v1.prayer-times.show
     - v1.weather.show
+    - v1.abroad.countries.index
+    - v1.abroad.countries.show
+    - v1.abroad.resources.index
+    - v1.atlas.index
+    - v1.atlas.environment
+    - v1.sites.index
+    - v1.sites.show
+    - v1.contributors.index
+    - v1.contributors.show
+    - v1.govtcvs.movements
+    - v1.transit.cities.map-data
+    - v1.hotels.show
+    - v1.hotels.map
+    - v1.places.map
+    - v1.places.nearby
+    - v1.places.photos
+    - v1.guides.index
+    - v1.priorities.index
+    - v1.justice.index
+    - v1.auth.google.token
+    - v1.auth.token.refresh
+    - v1.auth.logout
+    - v1.auth.logout-devices
+    - v1.user.show
+    - v1.my.saves.index
+    - v1.places.save.store
+    - v1.places.save.destroy
+    - v1.fakenews.stats
+    - v1.fakenews.answer
+    - v1.fakenews.result

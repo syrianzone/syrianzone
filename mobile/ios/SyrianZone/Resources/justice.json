@@ -1,0 +1,915 @@
+{
+ "meta": {
+  "source": "وزارة الداخلية السورية",
+  "source_handle": "syrianmoi",
+  "source_url": "https://x.com/syrianmoi",
+  "as_of": "2025-06-15",
+  "total_detainees": 5989,
+  "ranked_total": 3696
+ },
+ "ranks": [
+  {
+   "name_ar": "عماد",
+   "count": 1
+  },
+  {
+   "name_ar": "لواء",
+   "count": 42
+  },
+  {
+   "name_ar": "عميد",
+   "count": 172
+  },
+  {
+   "name_ar": "عقيد",
+   "count": 218
+  },
+  {
+   "name_ar": "مقدم",
+   "count": 112
+  },
+  {
+   "name_ar": "رائد",
+   "count": 73
+  },
+  {
+   "name_ar": "نقيب",
+   "count": 160
+  },
+  {
+   "name_ar": "ملازم أول",
+   "count": 126
+  },
+  {
+   "name_ar": "ملازم",
+   "count": 32
+  },
+  {
+   "name_ar": "مساعد أول",
+   "count": 435
+  },
+  {
+   "name_ar": "مساعد",
+   "count": 268
+  },
+  {
+   "name_ar": "رقيب أول",
+   "count": 174
+  },
+  {
+   "name_ar": "رقيب",
+   "count": 285
+  },
+  {
+   "name_ar": "عريف",
+   "count": 160
+  },
+  {
+   "name_ar": "عنصر",
+   "count": 1438
+  }
+ ],
+ "individuals": [
+  {
+   "name": "عاطف نجيب",
+   "role": "رئيس فرع الأمن السياسي في درعا",
+   "photo_url": "https://syrian.zone/assets/justice/26.webp"
+  },
+  {
+   "name": "أمجد يوسف",
+   "role": "المتهم الأول بارتكاب مجزرة التضامن",
+   "photo_url": "https://syrian.zone/assets/justice/23.webp"
+  },
+  {
+   "name": "محمد الشعار",
+   "role": "شغل منصب وزير الداخلية في عهد النظام السابق",
+   "photo_url": "https://syrian.zone/assets/justice/22.webp"
+  },
+  {
+   "name": "وسيم الأسد",
+   "role": "ارتبط اسمه باتهامات بالفساد وتجارة المخدرات",
+   "photo_url": "https://syrian.zone/assets/justice/24.webp"
+  },
+  {
+   "name": "موفق نظير حيدر",
+   "role": "لواء سابق وقائد الفرقة الثالثة دبابات، ارتبط اسمه بحجز الغوطة وعمليات الاقتحام",
+   "photo_url": "https://syrian.zone/assets/justice/1.webp"
+  },
+  {
+   "name": "عامر إبراهيم العشي",
+   "role": "لواء، شغل منصب مسؤول فرع المعلومات في المخابرات خلال عهد النظام السابق",
+   "photo_url": "https://syrian.zone/assets/justice/2.webp"
+  },
+  {
+   "name": "راتب علي غانم",
+   "role": "عميد سابق ومعاون رئيس فرع سعسع",
+   "photo_url": "https://syrian.zone/assets/justice/3.webp"
+  },
+  {
+   "name": "غيث سليمان شاهين",
+   "role": "عميد ركن، ارتبط اسمه بأحداث القصف على مدينة القصير",
+   "photo_url": "https://syrian.zone/assets/justice/4.webp"
+  },
+  {
+   "name": "طلال محسن علي",
+   "role": "عميد ركن، شغل منصب رئيس فرع سعسع",
+   "photo_url": "https://syrian.zone/assets/justice/5.webp"
+  },
+  {
+   "name": "محمد محسن نيوف",
+   "role": "رئيس أركان الفرقة 11 عام 2020 وقائد الفرقة 18 دبابات",
+   "photo_url": "https://syrian.zone/assets/justice/6.webp"
+  },
+  {
+   "name": "عبد الوهاب عثمان",
+   "role": "القوى الجوية، قائد المقر الموحد الشمالي",
+   "photo_url": "https://syrian.zone/assets/justice/7.webp"
+  },
+  {
+   "name": "نائف صالح درغام",
+   "role": "لواء، شغل منصب النائب العام العسكري خلال عهد النظام السابق",
+   "photo_url": "https://syrian.zone/assets/justice/8.webp"
+  },
+  {
+   "name": "جايز حمود الموسى",
+   "role": "تولى قيادة أركان القوات الجوية",
+   "photo_url": "https://syrian.zone/assets/justice/9.webp"
+  },
+  {
+   "name": "أكرم سلوم العبد الله",
+   "role": "شغل منصب قائد الشرطة العسكرية",
+   "photo_url": "https://syrian.zone/assets/justice/10.webp"
+  },
+  {
+   "name": "آصف رفعت سالم",
+   "role": "متورط في جرائم حرب ارتكبت في الزبداني ومضايا",
+   "photo_url": "https://syrian.zone/assets/justice/11.webp"
+  },
+  {
+   "name": "سهيل فجر حسن",
+   "role": "قيادة كتيبة في الحرس الجمهوري",
+   "photo_url": "https://syrian.zone/assets/justice/12.webp"
+  },
+  {
+   "name": "واصل العويد",
+   "role": "عمل نائبا لرئيس الأركان",
+   "photo_url": "https://syrian.zone/assets/justice/13.webp"
+  },
+  {
+   "name": "إبراهيم محلا",
+   "role": "رئيس أركان الفرقة 22",
+   "photo_url": "https://syrian.zone/assets/justice/14.webp"
+  },
+  {
+   "name": "خردل أحمد ديوب",
+   "role": "متورط في الهجوم الكيميائي على الغوطة الشرقية",
+   "photo_url": "https://syrian.zone/assets/justice/15.webp"
+  },
+  {
+   "name": "ميزر صوان",
+   "role": "لواء طيار سابق متورط في إصدار أوامر بقصف مناطق الغوطتين",
+   "photo_url": "https://syrian.zone/assets/justice/16.webp"
+  },
+  {
+   "name": "حمزة محمد الياسين",
+   "role": "عميد طيار سابق وارتبط اسمه بمجازر بحق السوريين",
+   "photo_url": "https://syrian.zone/assets/justice/17.webp"
+  },
+  {
+   "name": "راتب فهد الحسين",
+   "role": "شغل منصب رئيس مفرزة الأمن العسكري في محردة",
+   "photo_url": "https://syrian.zone/assets/justice/18.webp"
+  },
+  {
+   "name": "بشار ميهوب",
+   "role": "متورط في تنفيذ عمليات اغتيال استهدفت عناصر من قوى الأمن الداخلي",
+   "photo_url": "https://syrian.zone/assets/justice/19.webp"
+  },
+  {
+   "name": "عماد نفوري",
+   "role": "قائد اللواء الجوي 17 ومدير إدارة العمليات الجوية",
+   "photo_url": "https://syrian.zone/assets/justice/20.webp"
+  },
+  {
+   "name": "تيسير عبد الحميد",
+   "role": "عميد سابق في المخابرات الجوية",
+   "photo_url": "https://syrian.zone/assets/justice/21.webp"
+  },
+  {
+   "name": "عدنان عبود حلوة",
+   "role": "أبرز المسؤولين عن الهجوم الكيميائي على الغوطة الشرقية",
+   "photo_url": "https://syrian.zone/assets/justice/25.webp"
+  },
+  {
+   "name": "وجيه علي العبد الله",
+   "role": "لواء سابق ومدير مكتب الشؤون العسكرية لدى بشار الأسد",
+   "photo_url": "https://syrian.zone/assets/justice/27.webp"
+  },
+  {
+   "name": "تركي مخلف العمر",
+   "role": "قوات مقاتلي العشائر التابعة للأمن العسكري",
+   "photo_url": "https://syrian.zone/assets/justice/28.webp"
+  },
+  {
+   "name": "رياض عبد الله يوسف",
+   "role": "لواء طيار سابق وقائد مطار الضمير العسكري",
+   "photo_url": "https://syrian.zone/assets/justice/29.webp"
+  },
+  {
+   "name": "سامي أوبري",
+   "role": "أحد قادة ميليشيا الدفاع الوطني في حلب",
+   "photo_url": "https://syrian.zone/assets/justice/30.webp"
+  },
+  {
+   "name": "شجاع إبراهيم",
+   "role": "ارتبط اسمه بجرائم قتل واعتقال تعسفي",
+   "photo_url": "https://syrian.zone/assets/justice/31.webp"
+  },
+  {
+   "name": "الوضاح سميل إسماعيل",
+   "role": "أحد قادة المجموعات الخارجة عن القانون",
+   "photo_url": "https://syrian.zone/assets/justice/32.webp"
+  },
+  {
+   "name": "رامي منير إسماعيل",
+   "role": "عميد سابق ورئيس فرع المخابرات الجوية",
+   "photo_url": "https://syrian.zone/assets/justice/33.webp"
+  },
+  {
+   "name": "رياض حمدو الشحادة",
+   "role": "عميد سابق في جهاز الأمن السياسي",
+   "photo_url": "https://syrian.zone/assets/justice/34.webp"
+  },
+  {
+   "name": "منذر الجزائري",
+   "role": "تثبت تورطه في مجزرة التضامن التي وقعت خلال عهد النظام السابق",
+   "photo_url": "https://syrian.zone/assets/justice/35.webp"
+  },
+  {
+   "name": "أسعد شريف عباس",
+   "role": "ارتبط اسمه بمجزرة التضامن خلال عهد النظام السابق",
+   "photo_url": "https://syrian.zone/assets/justice/36.webp"
+  },
+  {
+   "name": "نمير بديع الأسد",
+   "role": "متورط في جرائم قتل وخطف وابتزاز وسلب مسلح",
+   "photo_url": "https://syrian.zone/assets/justice/37.webp"
+  },
+  {
+   "name": "فياض الغانم",
+   "role": "قائد ميليشيا صقور الرقة خلال عهد النظام السابق",
+   "photo_url": "https://syrian.zone/assets/justice/38.webp"
+  },
+  {
+   "name": "خالد عثمان",
+   "role": "مجرم حرب وعضو في خلية للخطف والسلب نشطت بعد سقوط البلاد",
+   "photo_url": "https://syrian.zone/assets/justice/39.webp"
+  },
+  {
+   "name": "قصي وجيه إبراهيم",
+   "role": "عقيد سابق وقائد كتيبة الجبل",
+   "photo_url": "https://syrian.zone/assets/justice/40.webp"
+  },
+  {
+   "name": "بشار محفوض",
+   "role": "متورط في جرائم حرب وتشكيل عصابة للخطف والسلب عقب سقوط النظام",
+   "photo_url": "https://syrian.zone/assets/justice/41.webp"
+  },
+  {
+   "name": "سالم اسكندر",
+   "role": "شغل منصب مسؤول فرع أمن الدولة في مدينة الصنمين خلال عهد النظام السابق",
+   "photo_url": "https://syrian.zone/assets/justice/42.webp"
+  },
+  {
+   "name": "تيسير عثمان محفوظ",
+   "role": "عميد، رئيس مفرزة في الفرع 215 التابع للاستخبارات العسكرية",
+   "photo_url": "https://syrian.zone/assets/justice/43.webp"
+  },
+  {
+   "name": "أمر يوسف الحسن",
+   "role": "عميد سابق في فرع أمن الدولة باللاذقية",
+   "photo_url": "https://syrian.zone/assets/justice/44.webp"
+  },
+  {
+   "name": "نزار شاهين شاهين",
+   "role": "عميد ركن، ارتبط اسمه بأحداث وانتهاكات وقعت في القصير",
+   "photo_url": "https://syrian.zone/assets/justice/45.webp"
+  },
+  {
+   "name": "سالم نورس داغستاني",
+   "role": "عميد ركن، رئيس فرع التحقيق في المخابرات الجوية خلال عهد النظام السابق",
+   "photo_url": "https://syrian.zone/assets/justice/46.webp"
+  },
+  {
+   "name": "دعاس حسين علي",
+   "role": "عميد سابق، شغل منصب رئيس فرع أمن الدولة في دير الزور",
+   "photo_url": "https://syrian.zone/assets/justice/47.webp"
+  },
+  {
+   "name": "محمد عماد محرز",
+   "role": "عمل سجانا في سجن صيدنايا العسكري",
+   "photo_url": "https://syrian.zone/assets/justice/48.webp"
+  },
+  {
+   "name": "رفيق أحمد كلثوم",
+   "role": "لواء سابق في قوات النظام السابق",
+   "photo_url": "https://syrian.zone/assets/justice/49.webp"
+  },
+  {
+   "name": "عيسى غنام",
+   "role": "متورط في تسريب إحداثيات معسكر للثوار في كفرتخاريم عام 2020",
+   "photo_url": "https://syrian.zone/assets/justice/50.webp"
+  },
+  {
+   "name": "فادي معروف",
+   "role": "متورط في تسريب إحداثيات معسكر للثوار في كفرتخاريم عام 2020",
+   "photo_url": "https://syrian.zone/assets/justice/51.webp"
+  },
+  {
+   "name": "عبد الإله إسماعيل الحمد",
+   "role": "قائد تشكيل في ميليشيا لواء القدس، متورط بجرائم حرب وخطف وتعذيب",
+   "photo_url": "https://syrian.zone/assets/justice/52.webp"
+  },
+  {
+   "name": "رأفت أنور العامودي",
+   "role": "من أبرز المطلوبين، عمل لصالح ميليشيا اللجان الشعبية في درعا",
+   "photo_url": "https://syrian.zone/assets/justice/53.webp"
+  },
+  {
+   "name": "قيس حسان العبد الرجب",
+   "role": "لواء، معاون مدير إدارة المخابرات العامة (أمن الدولة)",
+   "photo_url": "https://syrian.zone/assets/justice/54.webp"
+  },
+  {
+   "name": "ساري مؤيد مخلوف",
+   "role": "متورط في مجزرة البيضا في بانياس وجرائم سلب وخطف",
+   "photo_url": "https://syrian.zone/assets/justice/55.webp"
+  }
+ ],
+ "hierarchy": {
+  "source": "القائمة السوداء - منظمة مع العدالة (Pro-Justice)",
+  "source_url": "https://blacklist.pro-justice.org/ar/",
+  "root": {
+   "name": "بشار الأسد",
+   "role": "رئيس النظام ولاجئ في موسكو",
+   "photo_url": "https://syrian.zone/assets/justice/tree/bashar.webp",
+   "detained": false
+  },
+  "groups": [
+   {
+    "title": "المخابرات والأمن",
+    "members": [
+     {
+      "name": "علي مملوك",
+      "role": "مدير مكتب الأمن الوطني",
+      "photo_url": "https://syrian.zone/assets/justice/tree/p1.webp",
+      "detained": false
+     },
+     {
+      "name": "جميل حسن",
+      "role": "مدير إدارة المخابرات الجوية",
+      "photo_url": "https://syrian.zone/assets/justice/tree/p2.webp",
+      "detained": false
+     },
+     {
+      "name": "محمد ديب زيتون",
+      "role": "مدير إدارة أمن الدولة",
+      "photo_url": null,
+      "detained": false
+     },
+     {
+      "name": "عبدالفتاح سليمان قدسية",
+      "role": "نائب مدير مكتب الأمن الوطني",
+      "photo_url": null,
+      "detained": false
+     },
+     {
+      "name": "غسان جودت اسماعيل",
+      "role": "نائب مدير إدارة المخابرات الجوية",
+      "photo_url": "https://syrian.zone/assets/justice/tree/p5.webp",
+      "detained": false
+     },
+     {
+      "name": "أديب نمر سلامة",
+      "role": "معاون مدير إدارة المخابرات الجوية",
+      "photo_url": "https://syrian.zone/assets/justice/tree/p6.webp",
+      "detained": false
+     },
+     {
+      "name": "نزيه حسون",
+      "role": "تم تسريحه من رئاسة شعبة الأمن السياسي",
+      "photo_url": null,
+      "detained": false
+     },
+     {
+      "name": "توفيق يونس",
+      "role": "متقاعد",
+      "photo_url": null,
+      "detained": false
+     },
+     {
+      "name": "محمد محمود محلا",
+      "role": "رئيس شعبة المخابرات العسكرية",
+      "photo_url": "https://syrian.zone/assets/justice/tree/p9.webp",
+      "detained": false
+     },
+     {
+      "name": "علي ونوس",
+      "role": "قائد الوحدة 450",
+      "photo_url": null,
+      "detained": false
+     },
+     {
+      "name": "رياض حبيب عباس",
+      "role": "قائد الشرطة العسكرية",
+      "photo_url": "https://syrian.zone/assets/justice/tree/p11.webp",
+      "detained": false
+     },
+     {
+      "name": "غسان خليل",
+      "role": "معاون مدير إدارة أمن الدولة",
+      "photo_url": null,
+      "detained": false
+     },
+     {
+      "name": "كفاح ملحم",
+      "role": "معاون رئيس شعبة المخابرات العسكرية",
+      "photo_url": null,
+      "detained": false
+     },
+     {
+      "name": "جودت إبراهيم الصافي",
+      "role": "رئيس فرع الأمن السياسي - ريف دمشق",
+      "photo_url": null,
+      "detained": false
+     },
+     {
+      "name": "جودت الأحمد",
+      "role": "إدارة المخابرات الجوية",
+      "photo_url": null,
+      "detained": false
+     },
+     {
+      "name": "حافظ محمد مخلوف",
+      "role": "ضابط في إدارة المخابرات العامة",
+      "photo_url": "https://syrian.zone/assets/justice/tree/p16.webp",
+      "detained": false
+     },
+     {
+      "name": "قصي إبراهيم ميهوب",
+      "role": "ضابط في إدارة المخابرات الجوية",
+      "photo_url": "https://syrian.zone/assets/justice/tree/p17.webp",
+      "detained": false
+     },
+     {
+      "name": "لؤي العلي",
+      "role": "رئيس فرع الأمن العسكري في السويداء",
+      "photo_url": "https://syrian.zone/assets/justice/tree/p18.webp",
+      "detained": false
+     },
+     {
+      "name": "مازن هواش الكنج",
+      "role": "رئيس فرع الأمن العسكري في حلب",
+      "photo_url": "https://syrian.zone/assets/justice/tree/p19.webp",
+      "detained": false
+     },
+     {
+      "name": "محمد زمريني",
+      "role": "رئيس فرع الدوريات - شعبة المخابرات العسكرية",
+      "photo_url": null,
+      "detained": false
+     },
+     {
+      "name": "وفيق ناصر",
+      "role": "رئيس الفرع 219 - فرع المخابرات العسكرية في حماه",
+      "photo_url": "https://syrian.zone/assets/justice/tree/p21.webp",
+      "detained": false
+     },
+     {
+      "name": "مفيد وردة",
+      "role": "نائب رئيس فرع الأمن العسكري في حمص",
+      "photo_url": "https://syrian.zone/assets/justice/tree/p22.webp",
+      "detained": false
+     },
+     {
+      "name": "سهيل الحسن",
+      "role": "رئيس فرع المخابرات الجوية في المنطقة الشمالية",
+      "photo_url": "https://syrian.zone/assets/justice/tree/p23.webp",
+      "detained": false
+     },
+     {
+      "name": "ياسين أحمد ضاحي",
+      "role": "رئيس فرع المخابرات العسكرية في دير الزور",
+      "photo_url": "https://syrian.zone/assets/justice/tree/p24.webp",
+      "detained": false
+     },
+     {
+      "name": "عبد السلام فجر محمود",
+      "role": "رئيس فرع",
+      "photo_url": null,
+      "detained": false
+     },
+     {
+      "name": "محمد خلوف",
+      "role": "شعبة المخابرات العسكرية",
+      "photo_url": "https://syrian.zone/assets/justice/tree/p26.webp",
+      "detained": false
+     },
+     {
+      "name": "شفيق مصة",
+      "role": "رئيس فرع المداهمة والاقتحام، الفرع 215 - شعبة المخابرات العسكرية",
+      "photo_url": "https://syrian.zone/assets/justice/tree/p27.webp",
+      "detained": false
+     },
+     {
+      "name": "نوفل الحسين",
+      "role": "متقاعد عن الخدمة",
+      "photo_url": null,
+      "detained": false
+     },
+     {
+      "name": "فراس غسان جزعة",
+      "role": "قائد قوات درع القلمون",
+      "photo_url": "https://syrian.zone/assets/justice/tree/p29.webp",
+      "detained": false
+     },
+     {
+      "name": "محمد ابراهيم الشعار",
+      "role": "وزير الداخلية السابق في حكومة النظام",
+      "photo_url": "https://syrian.zone/assets/justice/tree/p30.webp",
+      "detained": false
+     },
+     {
+      "name": "ناصر ديب",
+      "role": "رئيس شعبة الأمن السياسي",
+      "photo_url": "https://syrian.zone/assets/justice/tree/p31.webp",
+      "detained": false
+     },
+     {
+      "name": "اللواء أكرم محمد",
+      "role": "رئيس فرع أمن الدولة في طرطوس إدارة المخابرات العامة",
+      "photo_url": "https://syrian.zone/assets/justice/tree/p32.webp",
+      "detained": false
+     },
+     {
+      "name": "العميد ابراهيم الوعري",
+      "role": "رئيس فرع الأمن العسكري في حمص",
+      "photo_url": null,
+      "detained": false
+     },
+     {
+      "name": "العميد إياد اسكندر مندو",
+      "role": "الجيش والقوات والمسلحة-إدارة المخابرات الجوية",
+      "photo_url": null,
+      "detained": false
+     },
+     {
+      "name": "العميد المهندس سليمان التيناوي",
+      "role": "رئيس فرع المعلومات إدارة المخابرات الجوية",
+      "photo_url": "https://syrian.zone/assets/justice/tree/p35.webp",
+      "detained": false
+     },
+     {
+      "name": "العميد عدنان الأحمد",
+      "role": "رئيس فرع الدوريات الفرع 216 شعبة المخابرات العسكرية",
+      "photo_url": null,
+      "detained": false
+     },
+     {
+      "name": "حسام لوقا",
+      "role": "مديـر إدارة المخابرات العامة",
+      "photo_url": "https://syrian.zone/assets/justice/tree/p37.webp",
+      "detained": false
+     }
+    ]
+   },
+   {
+    "title": "الجيش والقوات المسلحة",
+    "members": [
+     {
+      "name": "ماهر الأسد",
+      "role": "قائد الفرقة الرابعة المدرعة",
+      "photo_url": "https://syrian.zone/assets/justice/tree/maher.webp",
+      "detained": false
+     },
+     {
+      "name": "فهد جاسم الفريج",
+      "role": "متقاعد",
+      "photo_url": "https://syrian.zone/assets/justice/tree/fahd.webp",
+      "detained": false
+     },
+     {
+      "name": "علي عبد الله أيوب",
+      "role": "نائب القائد العام - وزير الدفاع",
+      "photo_url": "https://syrian.zone/assets/justice/tree/ayyoub.webp",
+      "detained": false
+     },
+     {
+      "name": "طلال شفيق مخلوف",
+      "role": "قائد الحرس الجمهوري",
+      "photo_url": "https://syrian.zone/assets/justice/tree/p38.webp",
+      "detained": false
+     },
+     {
+      "name": "جمال محمود يونس",
+      "role": "رئيس اللجنة الأمنية والعسكرية في المنطقة الشرقية",
+      "photo_url": "https://syrian.zone/assets/justice/tree/p39.webp",
+      "detained": false
+     },
+     {
+      "name": "رفيق محمود شحادة",
+      "role": "تحت تصرف القائد العام للجيش والقوات المسلحة",
+      "photo_url": "https://syrian.zone/assets/justice/tree/p40.webp",
+      "detained": false
+     },
+     {
+      "name": "وجيه يحيى محمود",
+      "role": "تم تسريحه مؤخراً",
+      "photo_url": "https://syrian.zone/assets/justice/tree/p41.webp",
+      "detained": false
+     },
+     {
+      "name": "زيد صالح",
+      "role": "نائب قائد الحرس الجمهوري - قائد الفيلق الخامس",
+      "photo_url": "https://syrian.zone/assets/justice/tree/p42.webp",
+      "detained": false
+     },
+     {
+      "name": "رمضان الرمضان",
+      "role": "قائد الفرقة التاسعة دبابات",
+      "photo_url": "https://syrian.zone/assets/justice/tree/p43.webp",
+      "detained": false
+     },
+     {
+      "name": "موفق محمد أسعد",
+      "role": "مستشار في وزارة الدفاع",
+      "photo_url": "https://syrian.zone/assets/justice/tree/p44.webp",
+      "detained": false
+     },
+     {
+      "name": "أوس علي أصلان",
+      "role": "قائد الفيلق الثاني في الجيش العربي السوري",
+      "photo_url": "https://syrian.zone/assets/justice/tree/p45.webp",
+      "detained": false
+     },
+     {
+      "name": "جودت صليبي مواس",
+      "role": "ضابط في إدارة المدفعية والصواريخ",
+      "photo_url": null,
+      "detained": false
+     },
+     {
+      "name": "محمد ابراهيم خضور",
+      "role": "قائد الفيلق الثالث - رئيس الجنة الأمنية في حمص وريفها",
+      "photo_url": "https://syrian.zone/assets/justice/tree/p47.webp",
+      "detained": false
+     },
+     {
+      "name": "محمد خالد رحمون",
+      "role": "وزير الداخلية السورية",
+      "photo_url": "https://syrian.zone/assets/justice/tree/p48.webp",
+      "detained": false
+     },
+     {
+      "name": "بسام حيدر",
+      "role": "قائد الفرقة 20 قوى جوية",
+      "photo_url": "https://syrian.zone/assets/justice/tree/p49.webp",
+      "detained": false
+     },
+     {
+      "name": "أحمد محمد بللول",
+      "role": "قائد القوى الجوية والدفاع الجوي",
+      "photo_url": "https://syrian.zone/assets/justice/tree/p50.webp",
+      "detained": false
+     },
+     {
+      "name": "بسام مرهج الحسن",
+      "role": "مدير المكتب الأمني والعسكري في القصر الجمهوري",
+      "photo_url": "https://syrian.zone/assets/justice/tree/p51.webp",
+      "detained": false
+     },
+     {
+      "name": "جمعة محمد الجاسم",
+      "role": "تمت إقالته بنهاية شهر آب من عام 2018 بعد تمديد",
+      "photo_url": "https://syrian.zone/assets/justice/tree/p52.webp",
+      "detained": false
+     },
+     {
+      "name": "حسن مرهج مرهج",
+      "role": "قائد الفيلق الرابع - اقتحام",
+      "photo_url": "https://syrian.zone/assets/justice/tree/p53.webp",
+      "detained": false
+     },
+     {
+      "name": "علي أحمد أسعد",
+      "role": "قائد الفرقة 15 قوات خاصة",
+      "photo_url": "https://syrian.zone/assets/justice/tree/p54.webp",
+      "detained": false
+     },
+     {
+      "name": "محمد كنجو حسن",
+      "role": "مدير إدارة القضاء العسكري",
+      "photo_url": null,
+      "detained": false
+     },
+     {
+      "name": "مالك عليا",
+      "role": "رئيس اللجنة الأمنية والعسكرية في حلب قائد الفرقة 30 حرس جمهوري",
+      "photo_url": "https://syrian.zone/assets/justice/tree/p56.webp",
+      "detained": false
+     },
+     {
+      "name": "غسان علي بلال",
+      "role": "مدير مكتب الأمن في الفرقة الرابعة قائد الفوج 555 مظلي",
+      "photo_url": null,
+      "detained": false
+     },
+     {
+      "name": "الدكتور غسان حداد",
+      "role": "مدير مشفى الشهيد يوسف العظمة (المشفى 601 العسكري) ويعرف أيضاً باسم مشفى المزة العسكري",
+      "photo_url": "https://syrian.zone/assets/justice/tree/p58.webp",
+      "detained": false
+     },
+     {
+      "name": "فايز بدور",
+      "role": "ضابط في الوحدات الخاصة",
+      "photo_url": null,
+      "detained": false
+     },
+     {
+      "name": "أكثم محمود",
+      "role": "رئيس أركان فوج المهام الخاصة في الفيلق الخامس",
+      "photo_url": "https://syrian.zone/assets/justice/tree/p60.webp",
+      "detained": false
+     },
+     {
+      "name": "نزار علي فندي",
+      "role": "قائد الكتيبة 103 - الفرقة التاسعة",
+      "photo_url": "https://syrian.zone/assets/justice/tree/p61.webp",
+      "detained": false
+     },
+     {
+      "name": "غياث سليمان دلّا",
+      "role": "قائد قوات الغيث في الفرقة الرابعة",
+      "photo_url": "https://syrian.zone/assets/justice/tree/p62.webp",
+      "detained": false
+     },
+     {
+      "name": "دريد إسماعيل عوض",
+      "role": "قائد قوات المدفعية في قوات",
+      "photo_url": "https://syrian.zone/assets/justice/tree/p63.webp",
+      "detained": false
+     },
+     {
+      "name": "واصل خالد السمير العويد",
+      "role": "نائب رئيس هيئة الأركان العامة مكلف بتسيير أمور هيئة الأركان العامة",
+      "photo_url": "https://syrian.zone/assets/justice/tree/p64.webp",
+      "detained": false
+     },
+     {
+      "name": "سليم حربا",
+      "role": "نائب رئيس هيئة الأركان العامة رئيس اللجنة الأمنية والعسكرية في حلب",
+      "photo_url": "https://syrian.zone/assets/justice/tree/p65.webp",
+      "detained": false
+     },
+     {
+      "name": "شوقي أحمد يوسف",
+      "role": "نائب رئيس هيئة العمليات قائد المنطقة الشرقية",
+      "photo_url": "https://syrian.zone/assets/justice/tree/p66.webp",
+      "detained": false
+     },
+     {
+      "name": "مالك حسن",
+      "role": "ضابط في قيادة القوى الجوية",
+      "photo_url": null,
+      "detained": false
+     },
+     {
+      "name": "اللواء المظلي فؤاد أحمد حمودة",
+      "role": "ضابط في الجيش السوري-القوات الخاصة",
+      "photo_url": null,
+      "detained": false
+     },
+     {
+      "name": "اللواء عدنان جميل اسماعيل",
+      "role": "قائد الفرقة الثالثة",
+      "photo_url": "https://syrian.zone/assets/justice/tree/p69.webp",
+      "detained": false
+     },
+     {
+      "name": "اللواء حكمت موسى سلمان",
+      "role": "قائد الفرقة السابعة ميكا",
+      "photo_url": "https://syrian.zone/assets/justice/tree/p70.webp",
+      "detained": false
+     },
+     {
+      "name": "اللواء حسن محمد محمد",
+      "role": "قائد الفيلق الثالث رئيس اللجنة الأمنية والعسكرية في حمص",
+      "photo_url": "https://syrian.zone/assets/justice/tree/p71.webp",
+      "detained": false
+     },
+     {
+      "name": "العميد محمد يوسف الحاصوري",
+      "role": "نائب قائد اللواء 50 - الفرقة 22",
+      "photo_url": "https://syrian.zone/assets/justice/tree/p72.webp",
+      "detained": false
+     },
+     {
+      "name": "اللواء حسان بديع علي",
+      "role": "قائد القوى الجوية والدفاع الجوي",
+      "photo_url": "https://syrian.zone/assets/justice/tree/p73.webp",
+      "detained": false
+     }
+    ]
+   },
+   {
+    "title": "الميليشيات والشبيحة",
+    "members": [
+     {
+      "name": "زهير الأسد",
+      "role": "لواء، خدم في سرايا الدفاع سابقاً",
+      "photo_url": "https://syrian.zone/assets/justice/tree/p74.webp",
+      "detained": false
+     },
+     {
+      "name": "صايل أسعد داوود",
+      "role": "مشرف على الدفاع الوطني في حمص",
+      "photo_url": null,
+      "detained": false
+     },
+     {
+      "name": "صالح العبدالله",
+      "role": "ضابط العمليات في قوات النمر",
+      "photo_url": "https://syrian.zone/assets/justice/tree/p76.webp",
+      "detained": false
+     },
+     {
+      "name": "صالح صقر",
+      "role": "مشرف على الدفاع وطني في حماه وحمص",
+      "photo_url": null,
+      "detained": false
+     },
+     {
+      "name": "صقر رستم",
+      "role": "أمين عام الدفاع الوطني",
+      "photo_url": "https://syrian.zone/assets/justice/tree/p78.webp",
+      "detained": false
+     },
+     {
+      "name": "المهندس محمد أحمد السعيد",
+      "role": "قائد لواء القدس الفلسطيني ميليشيات",
+      "photo_url": "https://syrian.zone/assets/justice/tree/p79.webp",
+      "detained": false
+     },
+     {
+      "name": "فادي الملاح",
+      "role": "قائد قوات الجليل (ميليشيا فلسطينية تقاتل إلى جانب قوات النظام السوري)",
+      "photo_url": "https://syrian.zone/assets/justice/tree/p80.webp",
+      "detained": false
+     },
+     {
+      "name": "الشبيح علي الشلي",
+      "role": "قائد مجموعة الصقر في قوات النمر متعاقد مع المخابرات الجوية",
+      "photo_url": "https://syrian.zone/assets/justice/tree/p81.webp",
+      "detained": false
+     },
+     {
+      "name": "مصيب نمر سلامة",
+      "role": "قائد مجموعة شبيحة في السلمية",
+      "photo_url": "https://syrian.zone/assets/justice/tree/p82.webp",
+      "detained": false
+     }
+    ]
+   },
+   {
+    "title": "رجال الأعمال وتمويل النظام",
+    "members": [
+     {
+      "name": "رامي محمد مخلوف",
+      "role": "رجل أعمال",
+      "photo_url": "https://syrian.zone/assets/justice/tree/p83.webp",
+      "detained": false
+     },
+     {
+      "name": "حسام أحمد قاطرجي",
+      "role": "رجل أعمال",
+      "photo_url": "https://syrian.zone/assets/justice/tree/p84.webp",
+      "detained": false
+     },
+     {
+      "name": "فادي صقر",
+      "role": "رجل أعمال",
+      "photo_url": "https://syrian.zone/assets/justice/tree/fadi_saqr.webp",
+      "detained": false
+     },
+     {
+      "name": "محمد حمشو",
+      "role": "رجل أعمال وحرامي حديد",
+      "photo_url": "https://syrian.zone/assets/justice/tree/hamsho.webp",
+      "detained": false
+     }
+    ]
+   }
+  ]
+ }
+}

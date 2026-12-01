@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\AbroadApiController;
+use App\Http\Controllers\Api\CivicContentApiController;
 use App\Http\Controllers\Api\CompassPublicApiController;
 use App\Http\Controllers\Api\GovAppsApiController;
 use App\Http\Controllers\Api\GovernoratesApiController;
@@ -69,6 +70,12 @@ Route::middleware('throttle:public-api')->group(function () {
         ->name('api.v1.abroad.countries.show');
     Route::get('/abroad/resources', [AbroadApiController::class, 'resources'])
         ->name('api.v1.abroad.resources.index');
+
+    // Content that ships with the site: the priorities simulator and justice.
+    Route::get('/priorities', [CivicContentApiController::class, 'priorities'])
+        ->name('api.v1.priorities.index');
+    Route::get('/justice', [CivicContentApiController::class, 'justice'])
+        ->name('api.v1.justice.index');
 
     Route::get('/compass/stats', [CompassPublicApiController::class, 'stats'])
         ->name('api.v1.compass.stats.index');

@@ -50,7 +50,7 @@ struct PromisesFeature: Sendable {
         return load(&state)
 
       case .retryTapped:
-        return load(&state)
+        return load(&state, force: true)
 
       case .loaded(let index):
         state.loading = .idle
@@ -65,12 +65,14 @@ struct PromisesFeature: Sendable {
     }
   }
 
-  private func load(_ state: inout State) -> Effect<Action> {
+  private func load(_ state: inout State, force: Bool = false) -> Effect<Action> {
     state.loading = .loading
-    return .run { [apiClient] send in
-      try await send(.loaded(apiClient.promises()))
-    } catch: { _, send in
-      await send(.failed)
+    return .cached("promises", policy: .hourly, force: force) { [apiClient] in
+      try await apiClient.promises()
+    } loaded: {
+      .loaded($0)
+    } failed: {
+      .failed
     }
   }
 }
@@ -96,6 +98,7 @@ struct PromisesView: View {
       .refreshable { await store.send(.retryTapped).finish() }
     }
     .navigationTitle("عداد الوعود")
+    .freshness("promises")
     .toolbar {
       Menu {
         Picker("الحالة", selection: $store.stateFilter) {

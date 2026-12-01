@@ -44,7 +44,7 @@ struct GovernorateDetailFeature: Sendable {
         return load(&state)
 
       case .retryTapped:
-        return load(&state)
+        return load(&state, force: true)
 
       case .loaded(let detail):
         state.loading = .idle
@@ -59,12 +59,14 @@ struct GovernorateDetailFeature: Sendable {
     }
   }
 
-  private func load(_ state: inout State) -> Effect<Action> {
+  private func load(_ state: inout State, force: Bool = false) -> Effect<Action> {
     state.loading = .loading
-    return .run { [apiClient, id = state.id] send in
-      try await send(.loaded(apiClient.governorate(id)))
-    } catch: { _, send in
-      await send(.failed)
+    return .cached("governorates/\(state.id)", policy: .daily, force: force) { [apiClient, id = state.id] in
+      try await apiClient.governorate(id)
+    } loaded: {
+      .loaded($0)
+    } failed: {
+      .failed
     }
   }
 }
@@ -112,6 +114,9 @@ struct GovernorateDetailView: View {
           population.value.westernGrouped + (population.year.map { " (\($0))" } ?? "")
         })
         InfoRow("المعلم", governorate.landmarkAr)
+        RouteLink(state: .atlas(AtlasFeature.State())) {
+          Label("السكان والنزوح والمناخ في الأطلس", systemImage: "map.fill")
+        }
       }
 
       let officials = detail.officials

@@ -54,7 +54,7 @@ struct PhonebookFeature: Sendable {
         return load(&state)
 
       case .retryTapped:
-        return load(&state)
+        return load(&state, force: true)
 
       case .loaded(let phonebook):
         state.loading = .idle
@@ -68,12 +68,14 @@ struct PhonebookFeature: Sendable {
     }
   }
 
-  private func load(_ state: inout State) -> Effect<Action> {
+  private func load(_ state: inout State, force: Bool = false) -> Effect<Action> {
     state.loading = .loading
-    return .run { [apiClient] send in
-      try await send(.loaded(apiClient.phonebook()))
-    } catch: { _, send in
-      await send(.failed)
+    return .cached("phonebook", policy: .daily, force: force) { [apiClient] in
+      try await apiClient.phonebook()
+    } loaded: {
+      .loaded($0)
+    } failed: {
+      .failed
     }
   }
 }
@@ -105,6 +107,7 @@ struct PhonebookView: View {
       .refreshable { await store.send(.retryTapped).finish() }
     }
     .navigationTitle("دليل الهاتف")
+    .freshness("phonebook")
     .task { await store.send(.task).finish() }
   }
 }
@@ -125,8 +128,9 @@ private struct PhonebookRow: View {
       if let url = entry.callURL {
         Link(destination: url) {
           Image(systemName: entry.isWhatsapp ? "message.fill" : "phone.fill")
+            .legibleTint()
             .padding(10)
-            .background(.tint.opacity(0.15), in: Circle())
+            .background(.tint.opacity(0.18), in: Circle())
         }
         .accessibilityLabel(entry.isWhatsapp ? "مراسلة \(entry.nameAr) عبر واتساب" : "اتصال بـ \(entry.nameAr)")
       }

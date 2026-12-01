@@ -43,7 +43,7 @@ struct PromiseDetailFeature: Sendable {
         return load(&state)
 
       case .retryTapped:
-        return load(&state)
+        return load(&state, force: true)
 
       case .loaded(let promise):
         state.loading = .idle
@@ -58,12 +58,14 @@ struct PromiseDetailFeature: Sendable {
     }
   }
 
-  private func load(_ state: inout State) -> Effect<Action> {
+  private func load(_ state: inout State, force: Bool = false) -> Effect<Action> {
     state.loading = .loading
-    return .run { [apiClient, number = state.number] send in
-      try await send(.loaded(apiClient.promise(number)))
-    } catch: { _, send in
-      await send(.failed)
+    return .cached("promises/\(state.number)", policy: .hourly, force: force) { [apiClient, number = state.number] in
+      try await apiClient.promise(number)
+    } loaded: {
+      .loaded($0)
+    } failed: {
+      .failed
     }
   }
 }

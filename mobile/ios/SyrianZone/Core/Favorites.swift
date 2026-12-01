@@ -55,6 +55,9 @@ struct SavedItem: Codable, Equatable, Identifiable, Sendable {
     case official(slug: String)
     case officialAccount(OfficialAccount)
     case place(id: Int)
+    case hotel(id: Int)
+    case abroadCountry(slug: String)
+    case site(slug: String)
   }
 
   var kind: Kind
@@ -76,6 +79,9 @@ struct SavedItem: Codable, Equatable, Identifiable, Sendable {
     case .official(let slug): "cv:\(slug)"
     case .officialAccount(let account): "account:\(account.id)"
     case .place(let id): "place:\(id)"
+    case .hotel(let id): "hotel:\(id)"
+    case .abroadCountry(let slug): "abroad:\(slug)"
+    case .site(let slug): "site:\(slug)"
     }
   }
 
@@ -94,6 +100,9 @@ struct SavedItem: Codable, Equatable, Identifiable, Sendable {
     case .official(let slug): .cv(CVDetailFeature.State(slug: slug, name: title))
     case .officialAccount(let account): .officialAccount(OfficialAccountFeature.State(account: account, categoryLabel: nil))
     case .place(let id): .place(PlaceDetailFeature.State(id: id, name: title))
+    case .hotel(let id): .hotel(HotelDetailFeature.State(id: id, name: title))
+    case .abroadCountry(let slug): .abroadCountry(AbroadCountryFeature.State(slug: slug, name: title))
+    case .site(let slug): .site(SiteDetailFeature.State(slug: slug, name: title))
     }
   }
 
@@ -111,6 +120,9 @@ struct SavedItem: Codable, Equatable, Identifiable, Sendable {
     case .official: "person.text.rectangle.fill"
     case .officialAccount: "checkmark.seal.fill"
     case .place: "mappin.and.ellipse"
+    case .hotel: "bed.double.fill"
+    case .abroadCountry: "globe.europe.africa.fill"
+    case .site: "globe"
     }
   }
 }
@@ -151,6 +163,8 @@ struct SaveItemButton: View {
   /// toolbar last rendered; reading it at tap time saves the real title.
   var latest: (() -> SavedItem?)?
   @Shared(.savedItems) private var savedItems
+  @Shared(.account) private var account
+  @Dependency(\.accountClient) private var accountClient
 
   var body: some View {
     let isSaved = savedItems.contains { $0.id == item.id }
@@ -161,6 +175,14 @@ struct SaveItemButton: View {
           items.removeAll { $0.id == item.id }
         } else {
           items.insert(current, at: 0)
+        }
+      }
+      // A Mishwar place is also saved on the account, as on the website. If
+      // this fails (offline), the next sync uploads a save; an unsave made
+      // offline comes back from the account.
+      if account != nil, case .place(let id) = item.kind {
+        Task { [accountClient, saved = !isSaved] in
+          try? await accountClient.setPlaceSaved(id, saved)
         }
       }
     } label: {

@@ -117,7 +117,7 @@ struct TierListFeature: Sendable {
         return .none
 
       case .retryTapped:
-        return load(&state)
+        return load(&state, force: true)
 
       case .loaded(let board):
         state.loading = .idle
@@ -204,12 +204,14 @@ struct TierListFeature: Sendable {
     state.voteDay = TierList.voteDay(now: now, timeZone: board.poll.timezone)
   }
 
-  private func load(_ state: inout State) -> Effect<Action> {
+  private func load(_ state: inout State, force: Bool = false) -> Effect<Action> {
     state.loading = .loading
-    return .run { [apiClient] send in
-      try await send(.loaded(apiClient.poll(TierList.pollSlug)))
-    } catch: { _, send in
-      await send(.failed)
+    return .cached("polls/\(TierList.pollSlug)", policy: .daily, force: force) { [apiClient] in
+      try await apiClient.poll(TierList.pollSlug)
+    } loaded: {
+      .loaded($0)
+    } failed: {
+      .failed
     }
   }
 }

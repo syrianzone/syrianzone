@@ -128,4 +128,10 @@ struct TierListLogicTests {
     #expect(auckland.component(.month, from: plotted) == 11)
     #expect(TierChart.noon("2026-11") == nil)
   }
+
+  @Test
+  func officialsWhoShareANameGetTheirOwnLine() {
+    let names = TierChart.seriesNames([("a", "أحمد", 2), ("b", "سلمى", 3), ("c", "أحمد", 7)])
+    #expect(names == ["a": "أحمد #2", "b": "سلمى", "c": "أحمد #7"])
+  }
 }

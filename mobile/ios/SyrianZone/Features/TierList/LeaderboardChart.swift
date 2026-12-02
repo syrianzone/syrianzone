@@ -24,6 +24,8 @@ struct LeaderboardChartSection: View {
 
   private struct Plot: Identifiable {
     let id: String
+    let candidateID: String
+    /// The legend name, unique among the drawn lines.
     let name: String
     let date: Date
     let value: Int
@@ -90,21 +92,23 @@ struct LeaderboardChartSection: View {
   }
 
   private func lines(_ shown: [LeaderboardEntry], _ series: [TierChart.Row]) -> some View {
+    let names = TierChart.seriesNames(shown.map { ($0.candidateId, $0.name, $0.rank) })
     // Each day is plotted at noon in the device's calendar, so the axis
     // shows the day the server counted in every time zone.
     let plots = shown.flatMap { row in
       series.compactMap { point in
         TierChart.noon(point.day, in: .current).map {
-          Plot(id: row.candidateId + point.day, name: row.name, date: $0, value: point.values[row.candidateId] ?? 0)
+          Plot(id: row.candidateId + point.day, candidateID: row.candidateId, name: names[row.candidateId] ?? row.name, date: $0, value: point.values[row.candidateId] ?? 0)
         }
       }
     }
     return Chart(plots) { plot in
-      LineMark(x: .value("التاريخ", plot.date), y: .value(metric.label, plot.value))
+      // One line per official's record: two officials can share a name.
+      LineMark(x: .value("التاريخ", plot.date), y: .value(metric.label, plot.value), series: .value("المسؤول", plot.candidateID))
         .foregroundStyle(by: .value("المسؤول", plot.name))
         .interpolationMethod(.monotone)
     }
-    .chartForegroundStyleScale(domain: shown.map(\.name), range: shown.map { color(of: $0.candidateId) })
+    .chartForegroundStyleScale(domain: shown.map { names[$0.candidateId] ?? $0.name }, range: shown.map { color(of: $0.candidateId) })
     .chartLegend(position: .bottom, alignment: .leading)
     // Time runs left to right, as on the web chart.
     .environment(\.layoutDirection, .leftToRight)

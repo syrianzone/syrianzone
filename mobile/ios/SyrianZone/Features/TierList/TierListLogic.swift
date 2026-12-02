@@ -212,6 +212,16 @@ enum TierChart {
     return calendar.date(from: DateComponents(year: parts[0], month: parts[1], day: parts[2], hour: 12))
   }
 
+  /// Each drawn official's legend name: the name, with the rank added when
+  /// two drawn officials share it, so their lines and legend stay apart.
+  static func seriesNames(_ officials: [(id: String, name: String, rank: Int)]) -> [String: String] {
+    let counts = Dictionary(officials.map { ($0.name, 1) }, uniquingKeysWith: +)
+    return Dictionary(
+      officials.map { ($0.id, counts[$0.name, default: 0] > 1 ? "\($0.name) #\($0.rank)" : $0.name) },
+      uniquingKeysWith: { first, _ in first }
+    )
+  }
+
   private static func period(of day: String, _ timeframe: Timeframe) -> String? {
     switch timeframe {
     case .day:

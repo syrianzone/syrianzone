@@ -23,8 +23,9 @@ struct BoardClient: Sendable {
   /// one takes its place first (that call throws `CancellationError`). The
   /// send goes on when the caller stops waiting: the person left the board.
   var saveAccountBoard: @Sendable (_ document: BoardDocument, _ account: Int, _ delay: Duration) async throws -> Void
-  /// Drops a document still waiting to be sent.
-  var cancelSave: @Sendable () async -> Void
+  /// Takes back a document still waiting to be sent, and returns when one on
+  /// its way has landed: after it nothing waits and nothing is in flight.
+  var settleSaves: @Sendable () async -> Void
 }
 
 extension DependencyValues {
@@ -83,7 +84,7 @@ extension BoardClient: DependencyKey {
         }
       }
     },
-    cancelSave: {
+    settleSaves: {
       await BoardClient.saver.settle()
     }
   )

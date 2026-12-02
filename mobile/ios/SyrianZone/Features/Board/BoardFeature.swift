@@ -172,7 +172,7 @@ struct BoardFeature: Sendable {
             state.$previous.withLock { $0 = replaced }
           }
           state.$stored.withLock { $0 = document }
-          return .run { [boardClient] _ in await boardClient.cancelSave() }
+          return .none
         case .upload:
           return save(&state, after: .zero)
         case .nothing:
@@ -306,6 +306,10 @@ struct BoardFeature: Sendable {
     state.reading = account
     let local = state.stored
     return .run { [boardClient] send in
+      // A document that waits to be sent comes back unsent, and one on its
+      // way lands first. The answer then shows all the account holds, and
+      // only the board that wins the merge is sent.
+      await boardClient.settleSaves()
       try await send(.accountBoardLoaded(boardClient.accountBoard(), account: account, local: local))
     } catch: { error, send in
       guard !(error is CancellationError) else { return }
@@ -356,7 +360,7 @@ struct BoardFeature: Sendable {
     return .merge(
       .cancel(id: CancelID.read),
       .cancel(id: CancelID.save),
-      .run { [boardClient] _ in await boardClient.cancelSave() }
+      .run { [boardClient] _ in await boardClient.settleSaves() }
     )
   }
 

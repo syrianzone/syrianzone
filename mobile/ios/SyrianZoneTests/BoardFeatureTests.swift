@@ -21,9 +21,9 @@ struct BoardFeatureTests {
     )
   }
 
-  /// The account's side: what the app asked of it, and what it answers. A
-  /// read waits for its answer, so a test can act while it is on its way.
+  /// The account's side: what the app asked of it, and what it answers.
   final class Account: Sendable {
+    /// A read waits for its answer, so a test can act while it is on its way.
     actor Answers {
       private var waiting: [CheckedContinuation<Result<BoardDocument?, URLError>, Never>] = []
       private var ready: [Result<BoardDocument?, URLError>] = []
@@ -44,11 +44,50 @@ struct BoardFeatureTests {
       }
     }
 
+    /// The saver as the reducer meets it: a document with a pause waits
+    /// until the pause ends, a newer one replaces it, or it is taken back.
+    actor Saves {
+      private(set) var sent: [BoardDocument] = []
+      private(set) var delays: [Duration] = []
+      private(set) var settles = 0
+      private var waiting: CheckedContinuation<Bool, Never>?
+
+      func save(_ document: BoardDocument, after delay: Duration) async throws {
+        delays.append(delay)
+        if delay != .zero {
+          waiting?.resume(returning: false)
+          let goes = await withCheckedContinuation { waiting = $0 }
+          guard goes else { throw CancellationError() }
+        }
+        sent.append(document)
+      }
+
+      func settle() {
+        settles += 1
+        waiting?.resume(returning: false)
+        waiting = nil
+      }
+
+      /// Returns when a document waits for its pause to end.
+      func untilOneWaits() async {
+        var tries = 0
+        while waiting == nil, tries < 3000 {
+          tries += 1
+          try? await Task.sleep(for: .milliseconds(1))
+        }
+      }
+
+      /// The pause is over: the document that waits is sent.
+      func pauseEnds() async {
+        await untilOneWaits()
+        waiting?.resume(returning: true)
+        waiting = nil
+      }
+    }
+
     let answers = Answers()
+    let saves = Saves()
     let reads = LockIsolated(0)
-    let saves = LockIsolated<[BoardDocument]>([])
-    let delays = LockIsolated<[Duration]>([])
-    let cancels = LockIsolated(0)
 
     var client: BoardClient {
       var client = BoardClient()
@@ -57,11 +96,10 @@ struct BoardFeatureTests {
         return try await answers.next().get()
       }
       client.saveAccountBoard = { [self] document, _, delay in
-        saves.withValue { $0.append(document) }
-        delays.withValue { $0.append(delay) }
+        try await saves.save(document, after: delay)
       }
-      client.cancelSave = { [self] in
-        cancels.withValue { $0 += 1 }
+      client.settleSaves = { [self] in
+        await saves.settle()
       }
       return client
     }
@@ -102,7 +140,7 @@ struct BoardFeatureTests {
     document?.dashboards[0].widgets.first(where: { $0.d == "notes" })?.c["text"]
   }
 
-  // MARK: - An edit before the account answered (A)
+  // MARK: - An edit before the account answered
 
   @Test
   func anEditMadeWhileTheAccountIsReadDoesNotReplaceTheAccountsBoard() async {
@@ -117,8 +155,9 @@ struct BoardFeatureTests {
     await store.receive(\.accountBoardLoaded)
     await store.finish()
 
+    let sent = await account.saves.sent
+    #expect(sent.isEmpty)
     #expect(store.state.stored == theirs)
-    #expect(account.saves.value.isEmpty)
     // The edit is not lost: it waits behind the restore banner.
     #expect(Self.note(in: store.state.previous) == .string("حرف"))
   }
@@ -136,8 +175,9 @@ struct BoardFeatureTests {
     await store.receive(\.accountBoardLoaded)
     await store.finish()
 
+    let sent = await account.saves.sent
+    #expect(sent.isEmpty)
     #expect(store.state.stored == theirs)
-    #expect(account.saves.value.isEmpty)
     #expect(store.state.previous?.dashboards.count == 2)
   }
 
@@ -148,20 +188,19 @@ struct BoardFeatureTests {
 
     await store.send(.task)
     await store.send(.widgetConfigured("w_notes", ["text": .string("حرف")]))
-    // Nothing is sent before the account has answered.
-    #expect(account.saves.value.isEmpty)
     await account.answer(nil)
     await store.receive(\.accountBoardLoaded)
     await store.finish()
 
-    #expect(account.saves.value.count == 1)
-    #expect(account.saves.value.first == store.state.stored)
+    let sent = await account.saves.sent
+    #expect(sent.count == 1)
+    #expect(sent.first == store.state.stored)
     #expect(Self.note(in: store.state.stored) == .string("حرف"))
     #expect(store.state.stored?.updatedAt == BoardDocument.stamp(Self.now))
     #expect(store.state.previous == nil)
   }
 
-  // MARK: - A read that failed (A, F)
+  // MARK: - A read that failed
 
   @Test
   func aFailedReadSaysSoAndItsRetryReadsBeforeAnythingIsSent() async {
@@ -176,7 +215,6 @@ struct BoardFeatureTests {
 
     // An edit stays on the device, and does not make the seeded board the newer one.
     await store.send(.widgetConfigured("w_notes", ["text": .string("حرف")]))
-    #expect(account.saves.value.isEmpty)
     #expect(store.state.stored?.updatedAt == BoardWidgets.seeded.updatedAt)
 
     await store.send(.retrySaveTapped)
@@ -184,11 +222,12 @@ struct BoardFeatureTests {
     await store.receive(\.accountBoardLoaded)
     await store.finish()
 
+    let sent = await account.saves.sent
+    #expect(sent.isEmpty)
     #expect(account.reads.value == 2)
     #expect(store.state.unsaved == nil)
     #expect(store.state.stored == theirs)
     #expect(Self.note(in: store.state.previous) == .string("حرف"))
-    #expect(account.saves.value.isEmpty)
   }
 
   @Test
@@ -201,19 +240,20 @@ struct BoardFeatureTests {
     await account.fail()
     await store.receive(\.readFailed)
     await store.send(.widgetConfigured("w_n", ["text": .string("كُتب دون اتصال")]))
-    #expect(account.saves.value.isEmpty)
 
     await store.send(.refresh)
     await account.answer(mine)
     await store.receive(\.accountBoardLoaded)
     await store.finish()
 
+    let sent = await account.saves.sent
+    #expect(sent.count == 1)
+    #expect(Self.note(in: sent.last) == .string("كُتب دون اتصال"))
     #expect(account.reads.value == 2)
     #expect(store.state.unsaved == nil)
-    #expect(Self.note(in: account.saves.value.last) == .string("كُتب دون اتصال"))
   }
 
-  // MARK: - Another account on the same phone (B)
+  // MARK: - Another account on the same phone
 
   @Test
   func anotherAccountsBoardIsNeverShownSentOrOfferedToThisOne() async {
@@ -229,10 +269,11 @@ struct BoardFeatureTests {
     await store.receive(\.accountBoardLoaded)
     await store.finish()
 
+    let sent = await account.saves.sent
+    #expect(sent.isEmpty)
     #expect(store.state.stored == theirs)
     #expect(store.state.previous == nil)
     #expect(store.state.owner == 7)
-    #expect(account.saves.value.isEmpty)
   }
 
   @Test
@@ -246,8 +287,9 @@ struct BoardFeatureTests {
     await store.receive(\.accountBoardLoaded)
     await store.finish()
 
+    let sent = await account.saves.sent
+    #expect(sent.isEmpty)
     #expect(store.state.stored == nil)
-    #expect(account.saves.value.isEmpty)
   }
 
   @Test
@@ -261,8 +303,10 @@ struct BoardFeatureTests {
     await store.receive(\.accountBoardLoaded)
     await store.finish()
 
-    #expect(account.saves.value == [mine])
-    #expect(account.delays.value == [.zero])
+    let sent = await account.saves.sent
+    let delays = await account.saves.delays
+    #expect(sent == [mine])
+    #expect(delays == [.zero])
     #expect(store.state.owner == 7)
   }
 
@@ -276,14 +320,18 @@ struct BoardFeatureTests {
     await store.send(.widgetConfigured("w_n", ["text": .string("ضيف")]))
     await store.finish()
 
+    let delays = await account.saves.delays
+    let settles = await account.saves.settles
     #expect(account.reads.value == 0)
-    #expect(account.saves.value.isEmpty)
-    // A document that waited to be sent is dropped.
-    #expect(account.cancels.value == 1)
+    #expect(delays.isEmpty)
+    // A document that waited to be sent is taken back.
+    #expect(settles == 1)
     #expect(Self.note(in: store.state.stored) == .string("ضيف"))
+    // A guest's edit does not change whose board it is.
+    #expect(store.state.owner == 7)
   }
 
-  // MARK: - A board left open (C)
+  // MARK: - A board left open
 
   @Test
   func everyReturnToTheBoardReadsTheAccountBeforeAnEditCanGoOverIt() async {
@@ -300,21 +348,22 @@ struct BoardFeatureTests {
     await store.send(.becameActive)
     await account.answer(theirs)
     await store.receive(\.accountBoardLoaded)
-    await store.finish()
 
     #expect(account.reads.value == 2)
     #expect(store.state.stored == theirs)
     #expect(store.state.previous == mine)
-    #expect(account.saves.value.isEmpty)
 
     // An edit now goes to the account, after the pause, over the website's work.
     await store.send(.widgetAdded("clock"))
+    await account.saves.pauseEnds()
     await store.finish()
 
-    #expect(account.saves.value.count == 1)
-    #expect(account.delays.value == [.milliseconds(1500)])
-    #expect(Self.note(in: account.saves.value.first) == .string("الثلاثاء، من الموقع"))
-    #expect(account.saves.value.first?.dashboards[0].widgets.count == 2)
+    let sent = await account.saves.sent
+    let delays = await account.saves.delays
+    #expect(sent.count == 1)
+    #expect(delays == [.milliseconds(1500)])
+    #expect(Self.note(in: sent.first) == .string("الثلاثاء، من الموقع"))
+    #expect(sent.first?.dashboards[0].widgets.count == 2)
   }
 
   @Test
@@ -332,8 +381,62 @@ struct BoardFeatureTests {
     await store.receive(\.accountBoardLoaded)
     await store.finish()
 
+    let sent = await account.saves.sent
+    #expect(sent.isEmpty)
     #expect(account.reads.value == 1)
     #expect(store.state.stored == theirs)
-    #expect(account.saves.value.isEmpty)
+  }
+
+  // MARK: - A read while a save waits
+
+  @Test
+  func aRefreshTakesBackTheDocumentThatWaitsAndTheReadDecides() async {
+    let account = Account()
+    let mine = Self.board("2026-06-01T10:00:00.000Z", note: "على الجهاز")
+    // Saved by another device after this one's edit, before this one's save went.
+    let theirs = Self.board("2026-12-25T10:00:00.000Z", note: "من جهاز آخر")
+    let store = screen(stored: mine, owner: 7, account)
+
+    await store.send(.task)
+    await account.answer(mine)
+    await store.receive(\.accountBoardLoaded)
+
+    await store.send(.widgetConfigured("w_n", ["text": .string("تعديل")]))
+    await account.saves.untilOneWaits()
+    await store.send(.refresh)
+    await account.answer(theirs)
+    await store.receive(\.accountBoardLoaded)
+    await store.finish()
+
+    // The edit never went over the newer board: it waits behind the banner.
+    let sent = await account.saves.sent
+    #expect(sent.isEmpty)
+    #expect(store.state.stored == theirs)
+    #expect(Self.note(in: store.state.previous) == .string("تعديل"))
+  }
+
+  @Test
+  func afterARefreshOnlyTheWinnerIsSentAndOnlyOnce() async {
+    let account = Account()
+    let mine = Self.board("2026-06-01T10:00:00.000Z", note: "على الجهاز")
+    let store = screen(stored: mine, owner: 7, account)
+
+    await store.send(.task)
+    await account.answer(mine)
+    await store.receive(\.accountBoardLoaded)
+
+    await store.send(.widgetConfigured("w_n", ["text": .string("تعديل")]))
+    await account.saves.untilOneWaits()
+    await store.send(.refresh)
+    // The account still holds the older board: the device's wins.
+    await account.answer(mine)
+    await store.receive(\.accountBoardLoaded)
+    await store.finish()
+
+    let sent = await account.saves.sent
+    let delays = await account.saves.delays
+    #expect(sent.count == 1)
+    #expect(Self.note(in: sent.first) == .string("تعديل"))
+    #expect(delays == [.milliseconds(1500), .zero])
   }
 }

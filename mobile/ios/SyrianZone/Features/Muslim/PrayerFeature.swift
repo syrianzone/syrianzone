@@ -210,6 +210,7 @@ struct PrayerFeature: Sendable {
     if state.loadedKey != key {
       // Another day's or place's timings must not stand under this one's name.
       state.prayer = nil
+      state.loadedKey = nil
     }
     state.loading = .loading
     return Effect.cached(key, policy: .weekly, force: force) { [apiClient, prayerClient] in

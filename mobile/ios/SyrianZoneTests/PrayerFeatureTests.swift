@@ -1,0 +1,65 @@
+@testable import SyrianZone
+import ComposableArchitecture
+import CoreLocation
+import Foundation
+import Testing
+
+/// The prayer page's reducer where it meets what other screens and requests
+/// share with it: the governorate, the method, and a position fix on its way.
+@MainActor
+@Suite(.serialized)
+struct PrayerFeatureTests {
+  static let now = Date(timeIntervalSince1970: 1_796_000_000)
+
+  nonisolated static func times(_ governorate: SyrianGovernorate, _ method: Int) -> PrayerTimes {
+    PrayerTimes(
+      governorate: governorate.rawValue,
+      latitude: 33.5,
+      longitude: 36.3,
+      method: method,
+      timings: .init(additionalProperties: PrayerScheduleTests.timings)
+    )
+  }
+
+  /// The keys are shared by every test: each one starts from Damascus and
+  /// the Muslim World League.
+  static func reset() {
+    Shared(.roznamaGovernorate).withLock { $0 = .damascus }
+    Shared(.prayerMethod).withLock { $0 = 3 }
+  }
+
+  /// A prayer page on an API where only the `reachable` governorates answer.
+  func page(
+    reachable: Set<SyrianGovernorate> = Set(SyrianGovernorate.allCases),
+    locate: @escaping @Sendable (CLLocationAccuracy) async throws -> CLLocationCoordinate2D = { _ in throw LocationError.unavailable }
+  ) -> TestStoreOf<PrayerFeature> {
+    Self.reset()
+    let store = TestStore(initialState: PrayerFeature.State()) {
+      PrayerFeature()
+    } withDependencies: {
+      $0.date.now = Self.now
+      $0.apiClient.prayerTimes = { governorate, method in
+        guard reachable.contains(governorate) else { throw URLError(.timedOut) }
+        return Self.times(governorate, method)
+      }
+      $0.location.current = locate
+    }
+    store.exhaustivity = .off
+    return store
+  }
+
+  @Test
+  func goingBackAfterAFailedLoadLoadsTheFirstPlaceAgain() async {
+    let store = page(reachable: [.damascus])
+    await store.send(.tick)
+    await store.receive(\.loaded)
+    await store.send(.governorateSelected(.aleppo))
+    await store.receive(\.failed)
+    #expect(store.state.prayer == nil)
+
+    await store.send(.governorateSelected(.damascus))
+    await store.receive(\.loaded)
+    #expect(store.state.prayer?.governorate == "damascus")
+    #expect(store.state.loading == .idle)
+  }
+}

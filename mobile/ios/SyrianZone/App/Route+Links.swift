@@ -133,11 +133,12 @@ extension Route.State {
       self = .currency(CurrencyFeature.State())
     case "atlas", "population":
       // `?layer=` and `?governorate=` are the app's own: the website keeps
-      // the layer and the pick in the page.
+      // the layer and the pick in the page. Any spelling of a governorate
+      // names it ("Hama", "rif-dimashq"); an unknown one names none.
       let query = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems
       self = .atlas(AtlasFeature.State(
         layer: query?.first { $0.name == "layer" }?.value.flatMap(AtlasLayer.init(rawValue:)) ?? .population,
-        selected: query?.first { $0.name == "governorate" }?.value
+        selected: query?.first { $0.name == "governorate" }?.value.flatMap { GovernorateFacts.matching($0)?.id }
       ))
     case "crossings":
       // `/crossings?c=17` is the website's link to a crossing on its map.

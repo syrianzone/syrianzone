@@ -198,7 +198,8 @@ struct DetaineesTab: View {
 struct StatsCard: View {
   let meta: Justice.MetaPayload
   let ranks: [Justice.RanksPayloadPayload]
-  private let columns = [GridItem(.adaptive(minimum: 88), spacing: 8)]
+  /// Grows with the text, so large sizes get fewer, wider tiles.
+  @ScaledMetric(relativeTo: .title2) private var tileWidth = 88.0
 
   var body: some View {
     VStack(alignment: .leading, spacing: 12) {
@@ -215,13 +216,23 @@ struct StatsCard: View {
       Text("أصحاب الرتب العسكرية من الموقوفين")
         .font(.subheadline.weight(.semibold))
         .foregroundStyle(.secondary)
-      LazyVGrid(columns: columns, spacing: 8) {
+      LazyVGrid(columns: [GridItem(.adaptive(minimum: tileWidth), spacing: 8)], spacing: 8) {
         ForEach(ranks, id: \.nameAr) { rank in
           VStack(spacing: 4) {
-            Text(JusticeRules.count(rank.count)).font(.title2.weight(.heavy).monospacedDigit())
-            Text(rank.nameAr).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+            // Never broken in two: "1,438" on two lines reads as two numbers.
+            Text(JusticeRules.count(rank.count))
+              .font(.title2.weight(.heavy).monospacedDigit())
+              .lineLimit(1)
+              .minimumScaleFactor(0.5)
+            // Whole: "ملازم أول" cut to "ملازم…" reads as the next tile.
+            Text(rank.nameAr)
+              .font(.caption)
+              .foregroundStyle(.secondary)
+              .multilineTextAlignment(.center)
+              .fixedSize(horizontal: false, vertical: true)
           }
           .frame(maxWidth: .infinity)
+          .padding(.horizontal, 4)
           .padding(.vertical, 12)
           .background(Color(.tertiarySystemFill), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
           .accessibilityElement(children: .combine)

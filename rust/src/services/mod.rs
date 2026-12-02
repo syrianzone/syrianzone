@@ -5,6 +5,7 @@ pub mod contributors;
 pub mod directories;
 pub mod governorates;
 pub mod govt_cvs;
+pub mod index_now;
 pub mod phonebook;
 pub mod places;
 pub mod polls;

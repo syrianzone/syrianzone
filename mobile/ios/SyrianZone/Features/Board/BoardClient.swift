@@ -126,8 +126,10 @@ extension BoardQuery {
   var policy: CachePolicy {
     switch self {
     case .answers, .feed: .live
-    case .weather, .events, .guides, .nearby: .hourly
-    case .transit, .recipe: .daily
+    // The server's day changes three hours after Damascus's: a recipe read in
+    // between is yesterday's, and must not be kept for the whole day.
+    case .weather, .events, .guides, .nearby, .recipe: .hourly
+    case .transit: .daily
     case .prayer: .weekly
     }
   }

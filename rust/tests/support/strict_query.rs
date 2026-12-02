@@ -1,5 +1,3 @@
-use std::io::Write;
-
 use laravel::testing::TestResponse;
 use laravel::testing::prelude::*;
 
@@ -15,24 +13,53 @@ async fn a_query_string_is_read_as_php_reads_it(app: Application) {
     r#"200 {"q":"دمشق","limit":10,"sort":null,"tags":["a"]}"#
   );
 
-  // TODO: observations for now. They become assertions once CI has shown the answers.
-  for query in [
-    "q[]=x",
-    "q[a]=x",
-    "sort[]=votes",
-    "limit=5&limit=70",
-    "limit=70&limit=5",
-    "tags[0]=a&tags[1]=b",
-    "tags[1]=a&tags[0]=b",
-    "tags=a",
-    "tags[]=a&tags[]=b&tags[]=c",
-    "q=+x+",
-    "q=",
-    "limit=",
-    "limit=%205",
-    "unknown[]=1",
-  ] {
-    let answer = wire(&app.get(format!("/api/probe/v1/strict-search?{query}")).await);
-    let _ = writeln!(std::io::stderr(), "OBSERVE strict_query {query} => {answer}");
-  }
+  // A bracket key makes an array, as in PHP, so a text rule refuses it.
+  assert_eq!(
+    wire(&app.get("/api/probe/v1/strict-search?q[]=x").await),
+    r#"422 {"message":"The البحث field must be a string.","errors":{"q":["The البحث field must be a string."]}}"#
+  );
+  assert_eq!(
+    wire(&app.get("/api/probe/v1/strict-search?q[a]=x").await),
+    r#"422 {"message":"The البحث field must be a string.","errors":{"q":["The البحث field must be a string."]}}"#
+  );
+  assert_eq!(
+    wire(&app.get("/api/probe/v1/strict-search?sort[]=votes").await),
+    concat!(
+      r#"422 {"message":"The sort field must be a string. (and 1 more error)","#,
+      r#""errors":{"sort":["The sort field must be a string.","The selected sort is invalid."]}}"#
+    )
+  );
+  // A list field needs the brackets, with or without an index. The index does not order the list.
+  assert_eq!(
+    wire(&app.get("/api/probe/v1/strict-search?tags=a").await),
+    r#"422 {"message":"The tags field must be an array.","errors":{"tags":["The tags field must be an array."]}}"#
+  );
+  assert_eq!(
+    wire(&app.get("/api/probe/v1/strict-search?tags[0]=a&tags[1]=b").await),
+    r#"200 {"q":null,"limit":10,"sort":null,"tags":["a","b"]}"#
+  );
+  assert_eq!(
+    wire(&app.get("/api/probe/v1/strict-search?tags[1]=a&tags[0]=b").await),
+    r#"200 {"q":null,"limit":10,"sort":null,"tags":["b","a"]}"#
+  );
+
+  // The last value of a repeated key wins, for the rules and for the decoded struct.
+  assert_eq!(
+    wire(&app.get("/api/probe/v1/strict-search?limit=5&limit=70").await),
+    r#"422 {"message":"The limit field must not be greater than 50.","errors":{"limit":["The limit field must not be greater than 50."]}}"#
+  );
+  assert_eq!(
+    wire(&app.get("/api/probe/v1/strict-search?limit=70&limit=5").await),
+    r#"200 {"q":null,"limit":5,"sort":null,"tags":[]}"#
+  );
+
+  // Text is trimmed, an empty value is no value, a number may have a space before it, and an unknown key is ignored.
+  assert_eq!(
+    wire(&app.get("/api/probe/v1/strict-search?q=+x+&limit=%205&unknown[]=1").await),
+    r#"200 {"q":"x","limit":5,"sort":null,"tags":[]}"#
+  );
+  assert_eq!(
+    wire(&app.get("/api/probe/v1/strict-search?q=&limit=").await),
+    r#"200 {"q":null,"limit":10,"sort":null,"tags":[]}"#
+  );
 }

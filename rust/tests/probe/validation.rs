@@ -529,20 +529,22 @@ async fn a_query_string_validated_strictly(app: Application) {
   );
 }
 
-/// `request.parse::<Map<String, Value>>()` is PHP `$request->all()` for the body.
+/// `request.parse::<Map<String, Value>>()` is PHP `$request->all()` for the body: every key, with the types of a
+/// JSON body, or the strings and the bracket keys of a form. An empty string is `null`, as in PHP.
 #[laravel::test]
 async fn the_whole_body_as_a_map(app: Application) {
-  use std::io::Write;
-
   let json = app
     .post("/api/probe/raw-body")
     .json(json!({ "a": 1, "b": { "c": [1, 2, "x"] }, "d": "text", "e": null, "f": true, "g": 1.5, "h": "" }))
     .await;
+  assert_eq!(
+    wire(&json),
+    r#"200 {"a":1,"b":{"c":[1,2,"x"]},"d":"text","e":null,"f":true,"g":1.5,"h":null}"#
+  );
+
   let form = app
     .post("/api/probe/raw-body")
     .form([("a", "1"), ("b[c]", "x"), ("tags[]", "p"), ("tags[]", "q"), ("empty", ""), ("d", "نص")])
     .await;
-  // TODO: observations for now. They become assertions once CI has shown the answers.
-  let _ = writeln!(std::io::stderr(), "OBSERVE raw_body json => {}", wire(&json));
-  let _ = writeln!(std::io::stderr(), "OBSERVE raw_body form => {}", wire(&form));
+  assert_eq!(wire(&form), r#"200 {"a":"1","b":{"c":"x"},"tags":["p","q"],"empty":null,"d":"نص"}"#);
 }

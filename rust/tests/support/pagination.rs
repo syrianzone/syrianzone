@@ -1,5 +1,3 @@
-use std::io::Write;
-
 use laravel::db::{self, values};
 use laravel::testing::prelude::*;
 use serde_json::Value;
@@ -55,20 +53,19 @@ async fn a_page_of_a_real_query_prints_what_laravel_php_prints(app: Application)
       rows = count;
     }
 
-    if case["fn"] == "paginate" {
-      let json = page(&app, "/api/probe/people", scenario).await;
-      assert_eq!(&json, php, "{scenario}");
-      assert_eq!(keys(&json), keys(php), "{scenario}");
-      checked += 1;
+    // `paginate()` goes through `LengthAwarePaginator`. `simplePaginate()` is the framework's own JSON, which already
+    // is the PHP JSON: the app has no caller, and this pins it for the day it gets one.
+    let base = if case["fn"] == "paginate" {
+      "/api/probe/people"
     } else {
-      // TODO: an observation for now. It becomes an assertion once CI has shown the framework's JSON.
-      let json = page(&app, "/api/probe/people/simple", scenario).await;
-      if &json != php || keys(&json) != keys(php) {
-        let _ = writeln!(std::io::stderr(), "OBSERVE simple_paginate {scenario}\n  rust {json}\n  php  {php}");
-      }
-    }
+      "/api/probe/people/simple"
+    };
+    let json = page(&app, base, scenario).await;
+    assert_eq!(&json, php, "{} {scenario}", case["fn"]);
+    assert_eq!(keys(&json), keys(php), "{} {scenario}", case["fn"]);
+    checked += 1;
   }
-  assert_eq!(checked, 30);
+  assert_eq!(checked, 60);
 
   Ok(())
 }

@@ -16,6 +16,7 @@ struct HomeFeature: Sendable {
   // MARK: - Dependencies
 
   @Dependency(\.announcementClient) private var announcementClient
+  @Dependency(\.continuousClock) private var clock
 
   // MARK: - State
 
@@ -64,6 +65,8 @@ struct HomeFeature: Sendable {
     case path(StackActionOf<Route>)
     case destination(PresentationAction<Destination.Action>)
     case task
+    /// The app came back to the front.
+    case becameActive
     case announcementLoaded(SiteAnnouncement)
     case editFavoritesTapped
     case settingsTapped
@@ -73,7 +76,7 @@ struct HomeFeature: Sendable {
 
   // MARK: - Logic
 
-  private enum CancelID { case announcement }
+  private enum CancelID { case announcement, announcementNow }
 
   var body: some ReducerOf<Self> {
     Reduce<State, Action> { state, action in
@@ -81,16 +84,24 @@ struct HomeFeature: Sendable {
       case .task:
         // Asked again once the saved copy is ten minutes old: an admin who
         // turns the popup off or corrects its link must reach the app about
-        // as fast as the website, which takes five. The saved copy still
-        // shows at once, so the notice is there offline too.
-        return .run { [announcementClient] send in
-          for try await announcement in CachedLoad.values("announcement", policy: .live, fetch: announcementClient.current) {
-            await send(.announcementLoaded(announcement))
+        // as fast as the website, which takes five. Home can stay on screen
+        // for hours, so it asks again every ten minutes while it is there.
+        // The saved copy still shows at once, so the notice is there offline.
+        return .run { [announcementClient, clock] send in
+          while true {
+            await Self.loadAnnouncement(announcementClient, send: send)
+            try await clock.sleep(for: .seconds(CachePolicy.live.maxAge))
           }
-        } catch: { _, _ in
-          // Without an answer Home shows no announcement: nothing to report.
         }
         .cancellable(id: CancelID.announcement, cancelInFlight: true)
+
+      case .becameActive:
+        // Back from the background, the notice on screen can be hours old.
+        // The cache's age check spares the request when it is not.
+        return .run { [announcementClient] send in
+          await Self.loadAnnouncement(announcementClient, send: send)
+        }
+        .cancellable(id: CancelID.announcementNow, cancelInFlight: true)
 
       case .announcementLoaded(let announcement):
         state.announcement = announcement
@@ -131,11 +142,25 @@ struct HomeFeature: Sendable {
   }
 }
 
+extension HomeFeature {
+  /// The saved announcement, then the server's when the saved one is due.
+  fileprivate static func loadAnnouncement(_ client: AnnouncementClient, send: Send<Action>) async {
+    do {
+      for try await announcement in CachedLoad.values("announcement", policy: .live, fetch: client.current) {
+        await send(.announcementLoaded(announcement))
+      }
+    } catch {
+      // Without an answer Home shows no announcement: nothing to report.
+    }
+  }
+}
+
 extension HomeFeature.Destination.State: Equatable {}
 
 struct HomeView: View {
   @Bindable var store: StoreOf<HomeFeature>
   @Environment(\.openSection) private var openSection
+  @Environment(\.scenePhase) private var scenePhase
 
   private let columns = [GridItem(.adaptive(minimum: 84, maximum: 120), spacing: 12)]
 
@@ -168,6 +193,11 @@ struct HomeView: View {
       }
       .readableWidth()
       .task { await store.send(.task).finish() }
+      .onChange(of: scenePhase) { _, phase in
+        if phase == .active {
+          store.send(.becameActive)
+        }
+      }
       .navigationTitle("المساحة السورية")
       .toolbar {
         ToolbarItem(placement: .primaryAction) {

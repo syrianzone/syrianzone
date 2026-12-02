@@ -84,6 +84,11 @@ struct MyPlacesFeature: Sendable {
 
       case .resubmitted(let id):
         state.resubmitting = nil
+        // The row leaves the rejected state at once, so its button cannot send twice.
+        if let index = state.places.firstIndex(where: { $0.id == id }) {
+          state.places[index].status = "pending"
+          state.places[index].rejectionReason = nil
+        }
         state.notice = Notice(placeID: id, text: "تمت إعادة الإرسال وستتم مراجعتها من المشرفين")
         return load(&state)
 

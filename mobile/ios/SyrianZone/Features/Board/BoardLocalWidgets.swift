@@ -182,8 +182,11 @@ struct BoardTodoWidget: View {
   private func add() {
     let id = String(UUID().uuidString.prefix(6)).lowercased()
     guard let patch = BoardTodoItem.adding(draft, id: id, to: widget.c) else { return }
-    draft = ""
     store.send(.widgetConfigured(widget.i, patch))
+    // The board is at the size an account stores: the task was not taken,
+    // and its text stays in the field.
+    guard !store.isFull else { return }
+    draft = ""
     // The next task is usually typed straight after this one.
     isAdding = true
   }

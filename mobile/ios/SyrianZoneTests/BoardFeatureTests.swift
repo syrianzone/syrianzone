@@ -467,4 +467,24 @@ struct BoardFeatureTests {
     #expect(Self.note(in: sent.first) == .string("تعديل"))
     #expect(delays == [.milliseconds(1500), .zero])
   }
+
+  // MARK: - A board at the size an account stores
+
+  @Test
+  func anEditTheBoardHasNoRoomForIsRefusedAndSaysSo() async {
+    // The notes and to-do widgets read `isFull` after their edit, and keep
+    // the typed text when it is set.
+    let account = Account()
+    let mine = Self.board("2026-06-01T10:00:00.000Z", note: String(repeating: "ا", count: 32000))
+    let store = screen(stored: mine, signedIn: false, account)
+
+    await store.send(.widgetConfigured("w_n", ["more": .string(String(repeating: "ا", count: 1000))]))
+    #expect(store.state.isFull)
+    #expect(store.state.stored == mine)
+
+    await store.send(.widgetConfigured("w_n", ["text": .string("قصير")]))
+    await store.finish()
+    #expect(!store.state.isFull)
+    #expect(Self.note(in: store.state.stored) == .string("قصير"))
+  }
 }

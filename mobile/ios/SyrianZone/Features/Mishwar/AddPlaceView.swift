@@ -213,8 +213,10 @@ struct AddPlaceView: View {
           .padding(.vertical, 4)
         }
       }
+      // The picker's label is a Sendable closure: it cannot read the store.
+      let pickTitle = store.photos.isEmpty ? "اختر الصور" : "أضف صوراً أخرى"
       PhotosPicker(selection: $picked, maxSelectionCount: max(1, 10 - store.photos.count), matching: .images) {
-        Label(store.photos.isEmpty ? "اختر الصور" : "أضف صوراً أخرى", systemImage: "photo.on.rectangle.angled")
+        Label(pickTitle, systemImage: "photo.on.rectangle.angled")
       }
       .disabled(store.photos.count >= 10)
       if let note = store.photoNote {

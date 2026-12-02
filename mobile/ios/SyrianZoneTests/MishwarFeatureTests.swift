@@ -25,7 +25,8 @@ struct MishwarFeatureTests {
 
   @Test
   func addPlaceSendsTheTrimmedForm() async throws {
-    let store = try TestStore(initialState: Self.filledForm()) {
+    let form = try Self.filledForm()
+    let store = TestStore(initialState: form) {
       AddPlaceFeature()
     } withDependencies: {
       $0.mishwarClient.submit = { place in
@@ -46,7 +47,7 @@ struct MishwarFeatureTests {
 
   @Test
   func refusedSessionForgetsTheAccount() async throws {
-    var state = try Self.filledForm()
+    let state = try Self.filledForm()
     state.$account.withLock { $0 = AccountUser(id: 1, name: "زائر", email: "visitor@example.com") }
     let store = TestStore(initialState: state) {
       AddPlaceFeature()

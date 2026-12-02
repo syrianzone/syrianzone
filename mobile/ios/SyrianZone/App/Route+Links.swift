@@ -143,6 +143,21 @@ extension Route.State {
       }
     case "roznama": self = .roznama(RoznamaFeature.State())
     case "board": self = .board(BoardFeature.State())
+    case "muslim":
+      // `/muslim/prayer/{city}` and `/muslim/ramadan/{city}` are a
+      // governorate's pages. A tool without a native screen yet
+      // (`/muslim/quran`) stays a web page.
+      switch parts.dropFirst().first {
+      case nil: self = .muslim(PrayerFeature.State())
+      case "prayer", "ramadan":
+        var city: SyrianGovernorate?
+        if parts.count > 2 {
+          guard let named = SyrianGovernorate(rawValue: parts[2]) else { return nil }
+          city = named
+        }
+        self = parts[1] == "prayer" ? .prayer(PrayerFeature.State(city: city)) : .ramadan(RamadanFeature.State(city: city))
+      default: return nil
+      }
     case "phonebook": self = .phonebook(PhonebookFeature.State())
     // Member pages need the whole record, so their links open the list.
     case "house": self = .house(HouseFeature.State())
@@ -182,6 +197,9 @@ extension Route.State {
     case .syOfficial(let state): state.query.isEmpty ? "/syofficial" : "/syofficial?q=\(state.query.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? "")"
     case .officialAccount(let state): "/syofficial?q=\(state.account.nameAr.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? "")"
     case .roznama: "/roznama"
+    case .muslim: "/muslim"
+    case .prayer(let state): "/muslim/prayer/\(state.governorate.rawValue)"
+    case .ramadan(let state): "/muslim/ramadan/\(state.governorate.rawValue)"
     // The server's canonical link carries the slug; the id alone also resolves.
     case .place(let state): state.detail?.url ?? "/mishwar/\(state.id)"
     case .places(let state):

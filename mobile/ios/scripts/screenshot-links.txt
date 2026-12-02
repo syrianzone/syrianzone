@@ -21,6 +21,9 @@ govtcvs
 govtcvs/movements
 syofficial
 roznama
+muslim
+muslim/prayer
+muslim/ramadan
 mishwar
 syrian-contributors
 atlas

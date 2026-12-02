@@ -33,6 +33,9 @@ enum Route {
   case syOfficial(SyOfficialFeature)
   case officialAccount(OfficialAccountFeature)
   case roznama(RoznamaFeature)
+  case muslim(PrayerFeature)
+  case prayer(PrayerFeature)
+  case ramadan(RamadanFeature)
   case places(PlacesFeature)
   case place(PlaceDetailFeature)
   case mishwarMap(MishwarMapFeature)
@@ -79,6 +82,7 @@ extension Route.State {
     case .cvs: "govtcvs"
     case .syOfficial: "syofficial"
     case .roznama: "roznama"
+    case .muslim: "muslim"
     case .places: "mishwar"
     case .abroad: "abroad"
     case .sites: "sites"
@@ -113,6 +117,7 @@ extension Route.State {
     case .site: "sites"
     case .contributor: "contributors"
     case .cvMovements: "govtcvs"
+    case .prayer, .ramadan: "muslim"
     default: nil
     }
   }
@@ -172,6 +177,8 @@ extension Route.State {
       state.prayerLoading.abandonInFlight()
       state.eventsLoading.abandonInFlight()
       route = .roznama(state)
+    case .muslim(var state): state.abandonInFlight(); route = .muslim(state)
+    case .prayer(var state): state.abandonInFlight(); route = .prayer(state)
     case .compass(var state):
       state.loadingShared = false
       route = .compass(state)
@@ -206,6 +213,9 @@ extension Route.State {
       // Shown from data the list already had, or shipped with the app: nothing to load.
       break
     case .board(var state): state.abandonInFlight(); route = .board(state)
+    case .ramadan:
+      // Its tables ship with the app.
+      break
     }
     return route
   }

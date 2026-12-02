@@ -1,6 +1,8 @@
 # Appendix: models
 
-Eloquent models, casts, relationships, scopes, model events, observers, factories and seeders. Read `PORTING.md` first. Section 3 fixes names that other units call. Use them exactly. Every row assumes the recommended option of each decision in section 13.
+Eloquent models, casts, relationships, scopes, model events, observers, factories and seeders. Read `PORTING.md`, `DECISIONS.md` and `verified.md` sections 0, 11, 16, 17 and 18 first. Section 3 is the naming contract that `DECISIONS.md` refers to: other units call these names, so use them exactly. Section 13 lists the decisions that every row applies.
+
+Module paths: `modgen.py` writes every `mod.rs` with `pub mod` lines only, no re-exports. Name a model by its file: `crate::models::poll::Poll`, `crate::models::route::RouteStop`, `crate::models::population::population_rainfall::PopulationRainfall`. Never `crate::models::Poll`.
 
 Citations: `docs/` is the docs folder of the `laravel-rust-0.1.3` crate. `fw/` is `laravel-rust-0.1.3/src/` and `fwt/` is `laravel-rust-0.1.3/tests/`. `mm/` is `laravel-rust-model-macros-0.1.3/src/`. `db/` is `laravel-rust-database-0.1.3/src/`. `dm/` is `laravel-rust-database-macros-0.1.3/src/`. `core/` is `laravel-rust-core-0.1.3/src/`. `ev/` is `laravel-rust-events-0.1.3/src/`. `sqlx/` is `sqlx-mysql-0.9.1/src/`. `php/` is `vendor/laravel/framework/src/Illuminate/Database/Eloquent/` of the checkout. In table cells `\|` stands for `|`. In code cells `{ .. }` and `(..)` elide fields or arguments. Never copy them: a literal bare `..` compiles in `create!`, skips the compile-time check for required columns (`mm/write.rs:308` to 330), and fails at run time. The only literal bare `..` in this appendix is the one that `first_or_create` and `update_or_create` need (section 6).
 
@@ -39,7 +41,7 @@ Citations: `docs/` is the docs folder of the `laravel-rust-0.1.3` crate. `fw/` i
 | `saving`, `saved`, `restored`, observer classes, dirty tracking outside a write | Hooks `creating`, `updating`, `deleting`. Events `Created`, `Updated`, `Deleted`. `Changes` exists only in the hook and the event | db/model/lifecycle.rs:59 to 95, 168 to 398 |
 | Factory `configure()`, `make()`, seeder console output, spatial column as a field | NO EQUIVALENT. Sections 9 and 4 | mm/factory.rs:42 to 111, dm/seeder.rs:47 to 52, sqlx/types/bytes.rs:17 to 31 |
 
-## 3. Shared contract (hand-written, same names everywhere)
+## 3. Naming contract (hand-written, same names everywhere)
 
 | Item | Rule |
 |---|---|
@@ -49,24 +51,24 @@ Citations: `docs/` is the docs folder of the `laravel-rust-0.1.3` crate. `fw/` i
 | Relation with `orderBy` in its PHP definition (15) | Also `pub fn <relation>_order(query: Builder<Related>) -> Builder<Related>` on the parent model, for example `Poll::groups_order` |
 | Model method that reads a relation | Stays a plain `fn` and reads the field. Doc line: `/// Needs: candidate, official_entity.` |
 | Soft deletes on `User`, `Promise`, `GovApp` (M3) | `not_trashed() -> Condition`, `trashed(&self) -> bool`, `async fn trash(&mut self)`, `async fn restore(&mut self)`. Section 7 |
-| Join row of `route_stop` | `crate::models::RouteStop`, declared in `models/route.rs` |
+| Join row of `route_stop` | `crate::models::route::RouteStop`, declared in `models/route.rs` |
 | Eloquent helpers (M1, M2) | `crate::support::eloquent`, a new file `rust/src/support/eloquent.rs`: |
 
 ```rust
 // `HasUuids`: sets a v7 UUID (`laravel::str::uuid7().to_string()`) when `draft.get(key)` is `None`.
 pub fn uuid_key<M>(draft: &mut Draft<M>, key: Column<M, String>);
 // The rest are `#[serde(serialize_with = "crate::support::eloquent::<name>")]` targets. `S: serde::Serializer`.
-pub fn datetime<S>(value: &Timestamp, serializer: S) -> Result<S::Ok, S::Error>; // "2026-11-10T09:00:00.000000Z"
-pub fn datetime_opt<S>(value: &Option<Timestamp>, serializer: S) -> Result<S::Ok, S::Error>; // the same, or null
+pub fn timestamp<S>(value: &Timestamp, serializer: S) -> Result<S::Ok, S::Error>; // "2026-11-10T09:00:00.000000Z"
+pub fn timestamp_opt<S>(value: &Option<Timestamp>, serializer: S) -> Result<S::Ok, S::Error>; // the same, or null
 pub fn date<S>(value: &Date, serializer: S) -> Result<S::Ok, S::Error>; // "2026-11-10T00:00:00.000000Z"
 pub fn date_opt<S>(value: &Option<Date>, serializer: S) -> Result<S::Ok, S::Error>;
-pub fn float<S>(value: &Decimal, serializer: S) -> Result<S::Ok, S::Error>; // a JSON number, from `to_f64()`
+pub fn float<S>(value: &Decimal, serializer: S) -> Result<S::Ok, S::Error>; // a JSON number: 36 for 36.00, 12.5 for 12.50
 pub fn float_opt<S>(value: &Option<Decimal>, serializer: S) -> Result<S::Ok, S::Error>;
 ```
 
-Why the key hook: a `String` key is never generated (db/model/mod.rs:315), and PHP fills it at insert (php/Model.php:1582). The `creating` hook runs before the check for required columns (db/model/create.rs:423), and typed columns are `Copy` (db/model/column.rs:115). Why the JSON helpers: Eloquent prints each timestamp and each `datetime` or `date` cast with `Carbon::toJSON()`: six fraction digits and `Z` (php/Concerns/HasAttributes.php:329, 1649, `vendor/nesbot/carbon/src/Carbon/Traits/Converter.php:442`). `Timestamp` prints `2026-11-10T09:00:00Z` and `Decimal` prints a string. The docs allow serde attributes on columns (docs/models.md#serializing-models). UNVERIFIED by a test: no framework test puts `serialize_with` on a model column.
+The names follow `DECISIONS.md` (wire format: `eloquent::timestamp`, `eloquent::float`). The foundation unit writes this file. Model units only call it. Why the key hook: a `String` key is never generated (db/model/mod.rs:315), and PHP fills it at insert (php/Model.php:1582). The `creating` hook runs before the insert (db/model/create.rs:423), a `hooks` model has no compile-time check of required columns (mm/model.rs:361 to 366), and typed columns are `Copy` (db/model/column.rs:115). Why the JSON helpers: Eloquent prints each timestamp and each `datetime` or `date` cast with `Carbon::toJSON()`: six fraction digits and `Z` (php/Concerns/HasAttributes.php:329, 1649, `vendor/nesbot/carbon/src/Carbon/Traits/Converter.php:442`). `Timestamp` prints `2026-11-10T09:00:00Z` and `Decimal` prints a string. The docs allow serde attributes on columns (docs/models.md#serializing-models). UNVERIFIED by a test: no framework test puts `serialize_with` on a model column.
 
-Bodies of the JSON helpers (UNVERIFIED by a compile): `datetime` is `serializer.collect_str(&value.strftime("%Y-%m-%dT%H:%M:%S.%6fZ"))` (`jiff-1.0.3/src/timestamp.rs:2183`, `%6f` in `jiff-1.0.3/src/fmt/strtime/mod.rs:235`). `date` is `serializer.serialize_str(&format!("{value}T00:00:00.000000Z"))`. `float` is `serializer.serialize_f64(value.to_f64().unwrap_or_default())`. The `_opt` forms call these, or `serialize_none`.
+Bodies of the JSON helpers (UNVERIFIED by a compile): `timestamp` is `serializer.collect_str(&value.strftime("%Y-%m-%dT%H:%M:%S.%6fZ"))` (`jiff-1.0.3/src/timestamp.rs:2183`, `%6f` in `jiff-1.0.3/src/fmt/strtime/mod.rs:235`). `date` is `serializer.serialize_str(&format!("{value}T00:00:00.000000Z"))`. `float` takes `let f = value.to_f64().unwrap_or_default();` and calls `serializer.serialize_i64(f as i64)` when `f.fract() == 0.0 && f.abs() < 1e15`, else `serializer.serialize_f64(f)`: serde_json prints `36.0` for an f64, PHP prints `36` (`DECISIONS.md`, wire format). The `_opt` forms call these, or `serialize_none`. The model derives `Serialize` through `laravel::model::__serde`, which is `pub use serde` (db/model/mod.rs:104), so `S: serde::Serializer` is the same trait.
 
 ## 4. Declaring a model
 
@@ -75,7 +77,7 @@ Imports, take only the ones the file uses: `use laravel::db::{self, Builder, Con
 | PHP | Rust | Source |
 |---|---|---|
 | `class Promise extends Model`, `protected $table` | `#[model(table = "promises")] pub struct Promise { .. }`. Always write `table`. The names are in section 12 | docs/models.md#table-and-column-names |
-| Every `#[model(..)]` option | `table`, `hooks` (section 8), `searchable` (section 10), and with 0 uses here: `connection` (`$connection`), `route_key` (`getRouteKeyName`), `morph`. Field attributes: `#[key]`, `#[column("..")]`, `#[default]`, `#[embed]`, `#[search]`. `$with` has no counterpart | mm/model.rs:12 to 24, 1007 to 1044 |
+| Every `#[model(..)]` option | `table` and `hooks` (section 8), in any order. Not used here: `connection`, `route_key`, `morph`, `searchable` (M6). Field attributes: `#[key]`, `#[column("..")]`, `#[default]`. `$with` has no counterpart | mm/model.rs:12 to 24, 1007 to 1044 |
 | A column | One `pub` field, in the table's column order: the `Schema::create` order, with each later `->after('x')` column in its place. Field order is JSON key order | docs/models.md#serializing-models |
 | `->nullable()` | `Option<T>`. A NULL in a field that is not `Option` fails the whole query | db/db/neutral/row.rs:205 to 207 |
 | `->default(..)`, `->useCurrent()` on a NOT NULL column | `#[default]` above the field. `create!` may then leave it out | docs/models.md#defining-fields |
@@ -92,12 +94,12 @@ Field type by migration column. The PHP cast only decides the last column of thi
 
 | Migration column | PHP cast | Rust field type | Direct JSON against PHP |
 |---|---|---|---|
-| `id`, `foreignId`, every integer kind, `year` | `integer` or none | `i64`. It decodes every MySQL width, signed or not (db/db/neutral/row.rs:348 to 384) | same |
+| `id`, `foreignId`, every integer kind, `year` | `integer` or none | `i64`. It decodes every MySQL width, signed or not (db/db/neutral/row.rs:348 to 384). verified.md 11.2 also ran `i32` on `integer`. Give an integer literal its type in `create!`, `update!` and a factory: `sort_order: 0_i64`, `fake.number(1..=20_i64)` (verified.md 11.3 writes `rating: 4_i16`) | same |
 | `boolean` | `boolean` (all 37 are cast) | `bool` | same |
 | `string`, `char`, `text`, `longText`, `enum` | none, `hashed` | `String`. Keep `enum` columns as strings: the app has no enum, `encrypted` or `collection` cast, so do not add `#[derive(Enum)]` or `Encrypted<T>` (docs/models.md#enum-columns). `password`: `#[serde(skip)] pub password: PasswordHash` (`auth.md`) | same |
 | `json`, or `text` with an `array` cast | `array` | `serde_json::Value` or `Option<serde_json::Value>`. It decodes a JSON or a text column (db/db/neutral/row.rs:494, sqlx/types/json.rs:18 to 22). `db::Json<Vec<String>>` only when every stored row has that shape (`Json` in the prelude is the HTTP type). A `String` field fails on a MySQL JSON column (sqlx/types/str.rs:25 to 44) | same. PHP stores an empty array as `[]`, also for a map: keep `[]` |
 | `json` | `AsJsonMap::class` (2) | `Option<serde_json::Value>` plus `serialize_with` that applies the port of `JsonMap::of` | by hand |
-| `timestamp`, `dateTime`, `softDeletes` | `datetime`, or a framework timestamp | `Timestamp` | DIFFERS. Add `eloquent::datetime` or `datetime_opt` |
+| `timestamp`, `dateTime`, `softDeletes` | `datetime`, or a framework timestamp | `Timestamp` | DIFFERS (verified.md 17). Add `eloquent::timestamp` or `timestamp_opt` |
 | `date` | `date:Y-m-d` (14), or none (1) | `Date` | same: `2026-11-10` |
 | `date` | `date` (6) | `Date` | DIFFERS. Add `eloquent::date` or `date_opt` |
 | `decimal` | `float` (15) | `Decimal`. `f64` does not decode a MySQL DECIMAL (sqlx/types/float.rs:10 to 13). In code: `value.to_f64()` returns `Option<f64>`, `None` only on overflow (core/numeric.rs:234): write `.to_f64().unwrap_or_default()` | DIFFERS. Add `eloquent::float` or `float_opt` |
@@ -111,7 +113,7 @@ Field type by migration column. The PHP cast only decides the last column of thi
 | `Model::create(['a' => 1, 'b' => $b])` | `create!(Model { a: 1, b }).await?` | docs/models.md#creating-models |
 | `Model::create($attributes)`, `$m->update($changes)`, `$m->fill($x)->save()` | The array becomes a struct with `#[derive(Fill)] #[fills(Model)]` (`laravel::model::Fill`). A key the array may omit is `Sometimes<T>` (`laravel::validation::Sometimes`). Then `create!(Model { ..attributes })`, `update!(m { ..&changes })`. A field with no column gets `#[fill(skip)]`. Request input: `#[laravel::input(fills = Model)]`, see `validation.md` | mm/fill.rs:63 to 108, fwt/model_lifecycle.rs:47 to 80 |
 | `$hidden` | `#[serde(skip)]` on the field | docs/models.md#serializing-models |
-| `getThumbUrlAttribute()`, `$appends` | Method `thumb_url()`. The key is not in the model's JSON. Where PHP serializes the model, return a `#[derive(Serialize)]` struct: the model's keys, then the appended key | |
+| `getThumbUrlAttribute()`, `$appends` | Method `thumb_url()`. The key is not in the model's JSON. Where PHP serializes the model, return a wrapper: `#[derive(Serialize)] struct XResource { #[serde(flatten)] x: X, thumb_url: String }`. The model's keys come first, then the wrapper's | verified.md 11.3 (`PostResource`), 16 |
 | `Attribute::make(set: ..)` (`Candidate::xHandle`), `attributesToArray()` override (`RouteDraft`) | The mutator: `#[model(hooks)]`, normalize in `creating` and in `updating` (section 8). The override: `#[serde(serialize_with = "..")]` on `geojson`, with the function in the model file | |
 | `$m->toArray()`, `response()->json($m)`, `toPayload()` style methods (14 in `app/Models`) | `serde_json::to_value(&m)?`, `Json(m)`. Keys: columns in field order, then loaded relations and their aggregates in field order. A payload method returns a `#[derive(Serialize)]` struct from the model file, fields in the PHP key order (`PORTING.md` rule 4) | docs/model-relationships.md#serializing-relationships |
 
@@ -140,7 +142,7 @@ Field type by migration column. The PHP cast only decides the last column of thi
 | `->withCount('promises')`, `$m->promises_count`, `$m->loadCount('promises')` | `.with_count(M::promises)`, `m.promises.count()` (`u64`), `m.load_count(M::promises).await?`. JSON key `promises_count`. With a closure: `.with_count(M::promises.query(\|q\| q.filter(..)))` | #counting-related-rows |
 | `->withCount(['routes as routeCount' => ..])`, `->withExists(['saves as saved_by_me' => ..])` (4) | NO EQUIVALENT for the alias. Count the same way, read `.count()` or `.exists()`, and write the alias key in a response struct | |
 | `array_key_exists('promises_count', $m->getAttributes())` then `loadCount` (`PromisePresenter::adminSpeaker`), `$model->getRelation($name)?->{$attr}` with a dynamic name (`TransitPresenter::loaded`) | No test for "was this counted", and no relation by string name. First: `m.load_count(M::promises).await?` always, `PERF(port)`. Second: `m.<rel>.try_loaded().map(\|x\| x.attr.clone())` per call site, or `TODO(port)` when the name is a variable | docs/model-relationships.md#reading-loaded-relationships |
-| `->whereHas('route', fn ($r) => $r->whereIn('city_id', $ids))` (30), `->has('x')`, `->whereDoesntHave('x', fn ..)` | `.has_where(TransitRouteLog::route, Route::city_id.is_in(ids))`, `.has(M::x)`, `.doesnt_have_where(M::x, condition)`. Inside `orWhere` or a scope: `M::x.exists()` and `M::x.exists_where(condition)` are `Condition` values. `->where(a)->orWhereHas('x', fn)` (10): `.filter(a \| M::x.exists_where(condition))`. `whereDoesntHave` has 0 uses | #filtering-by-related-rows, docs/model-relationships.md (`exists_where`) |
+| `->whereHas('route', fn ($r) => $r->whereIn('city_id', $ids))` (30), `->has('x')`, `->whereDoesntHave('x', fn ..)` | `.has_where(TransitRouteLog::route, Route::city_id.is_in(ids))`, `.has(M::x)`, `.doesnt_have_where(M::x, condition)` (db/model/relation.rs:827 to 879). Inside `orWhere` or a scope: `M::x.exists()` and `M::x.exists_where(condition)` are `Condition` values (db/model/relation.rs:162, 175). `->where(a)->orWhereHas('x', fn)` (10): `.filter(a \| M::x.exists_where(condition))`. `whereDoesntHave` (1, `database/seeders/PhonebookSeeder.php:128`): `.doesnt_have_where(PhonebookCategory::entries, PhonebookEntry::is_active.eq(true))` | #filtering-by-related-rows, docs/model-relationships.md (`exists_where`) |
 
 The no-lazy-loading rule:
 
@@ -154,11 +156,13 @@ The no-lazy-loading rule:
 | PHP | Rust | Source |
 |---|---|---|
 | `Model::query()`, `Model::where('a', $b)`, `Model::all()`, `Model::count()` | `Model::query()`, `Model::query().filter(Model::a.eq(b))`, `Model::all().await?`, `Model::query().count().await?` (`u64`). Conditions and ordering: `queries.md` | docs/models.md#retrieving-models |
-| `->pluck('id')`, `->value('c')` on a model query or a relation (`$poll->groups()->pluck('id')`) | `.pluck(Model::id).await?` gives `Vec<T>` typed by the column, `.value(Model::c).await?` gives `Option<T>`. The keyed form `pluck('v', 'k')`: `queries.md` | db/model/query.rs:423, docs/models.md#retrieving-models |
+| `->pluck('id')`, `->value('c')` on a model query or a relation (`$poll->groups()->pluck('id')`) | `.pluck(Model::id).await?` gives `Vec<T>` typed by the column, `.value(Model::c).await?` gives `Option<T>`: on an `Option` column that is `Option<Option<U>>` (db/model/query.rs:437 to 455). The keyed form `pluck('v', 'k')`: `queries.md` | db/model/query.rs:423, docs/models.md#retrieving-models |
 | `Model::find($id)`, `Model::where(..)->first()`, `->whereKey($id)` | `Model::find(id).await?`, `Model::first_where(condition).await?` (both give `Option<Model>`), `.filter(Model::id.eq(id))` | mm/model.rs:663 to 695 |
-| `findOrFail($id)`, `->firstOrFail()` | `Model::find_or_fail(id).await?`, `.first_or_fail().await?`. `ModelNotFound` answers 404. Its message differs from PHP: `core.md` owns the body | db/model/mod.rs:321 to 362 |
+| `findOrFail($id)`, `->firstOrFail()` | `Model::find_or_fail(id).await?`, `.first_or_fail().await?`. `ModelNotFound` answers 404. Its message differs from PHP (verified.md 11.5, 17): `core.md` owns the body | db/model/mod.rs:321 to 362 |
+| `->sole()` (31, all in `tests/`) | `.sole().await?` on a model query: 404 for no row, 500 (`MultipleRecordsFound`) for several | db/model/query.rs:456 to 466 |
 | `->get(['id', 'name'])`, `->first([..])`, `->select(..)` on a model | The code then uses model methods, relations or writes: `.get()`, `.first()` load whole rows, write `PERF(port)`. The rows are only read or serialized: `db::table` with a row struct of exactly those columns (`queries.md` section 3), and on a soft-delete model its filter by hand | docs/models.md#retrieving-models |
-| `Model::create([..])`, then often `->fresh()` | `create!(Model { a, b: 1 }).await?`. It returns the stored row with the database defaults, so drop the `fresh()` | db/model/create.rs:811 to 816 |
+| `Model::create([..])`, then often `->fresh()` | `create!(Model { a, b: 1 }).await?`. It returns the stored row with the database defaults, so drop the `fresh()`. A relation given as a model (`poll: &poll`) or a factory stays loaded and prints in the JSON: pass the key (`poll_id: poll.id.clone()`) or call `.without_relations()` before serializing (verified.md 0 trap 11, 11.3) | db/model/create.rs:811 to 816 |
+| `->lockForUpdate()` | `queries.md` (`.lock_for_update()`) | |
 | `$parent->children()->create([..])` (17) | `create!(parent.children() { a }).await?` | docs/model-relationships.md#creating-related-models |
 | `$m->update(['a' => 1])`, `$m->a = 1; $m->save();`, `forceFill([..])->save()`, `Model::where(..)->update([..])` | `update!(m { a: 1 }).await?`. Assignments in branches before one `save()`: `let mut update = m.update().a(1); if c { update = update.b(2); } update.await?;` A query: `update!(Model::query().filter(..) { a: 1 }).await?` gives the row count | docs/models.md#updating-models, #building-an-update-in-steps, #updating-many-rows |
 | `$m->x = $v` or `$m->setAttribute('x', $v)` with no write after it, `syncOriginalAttribute('x')` (`TransitAdminService.php:106`, `PlaceImageService.php:97`) | `m.x = v;` in memory. Nothing to sync. Never assign a field and then call `update!` or `.update()` for that column: the update diffs against a clone taken when it is awaited, so the assigned value is never written. Put the value in the `update!` | db/model/update.rs:235, 465 |
@@ -224,12 +228,12 @@ impl GovApp {
 | `$m->getAttribute('x')` in `saving`, on a create | `draft.get(M::x)` gives `Option<&T>`, `None` when the create does not set the column. On a nullable column `T` is `Option<String>`: `draft.get(Place::description).and_then(Option::as_deref)` gives `Option<&str>`. Write with `draft.set(M::x_fold, value)`, where `value` has the column's exact type (`Option<String>` for a fold) | db/model/lifecycle.rs:112 to 122 |
 | `$m->isDirty('status')` in `saving` | Create: `draft.get(M::status).is_some()`. Update: `changes.has(M::status)` | db/model/lifecycle.rs:245 |
 | `$m->x = ..` in `saving`, on an update | `self.x = ..;` The update writes it | db/model/lifecycle.rs:74 to 82 |
-| `Model::observe(XObserver::class)` (9) | `services.md` section 6 owns the shape: `rust/src/observers/index_now/x_observer.rs` with three `#[listener]` functions `created`, `updated`, `deleted`, such as `pub async fn updated(event: Event<Updated<Promise>>, index_now: Inject<IndexNow>) -> laravel::Result<()>`. Five of them need `#[listener(at_dispatch)]`: see below | docs/models.md#events, fwt/model_lifecycle.rs:206 |
+| `Model::observe(XObserver::class)` (9) | `services.md` section 6 owns the file shape: `rust/src/observers/index_now/x_observer.rs` with three functions `created`, `updated`, `deleted`. Each is `#[listener(at_dispatch)]` (`DECISIONS.md`: all nine), such as `#[listener(at_dispatch)] pub async fn updated(event: Event<Updated<Promise>>, index_now: Inject<IndexNow>) -> laravel::Result<()>` | ev/event/mod.rs:24 to 45, verified.md 11.13 (plain `#[listener]`) |
 | `$model`, `$model->getOriginal('slug')` (21) in an observer | `&event.model`, `event.changes.old(M::slug)`. `old` reads any column, changed or not. `event.changes.has(M::slug)` | db/model/lifecycle.rs:270, 374 to 398 |
 | `Model::saved(fn)` (5 models) | Two listeners: `Event<Created<M>>` and `Event<Updated<M>>`, as `events.listen` closures in `rust/src/app.rs` (`services.md` section 6) | |
 | `Model::deleted(fn)`, observer `deleted` | `Event<Deleted<M>>`. On `Promise` and `GovApp` it runs on a soft delete too: `trash()` dispatches it | section 7 |
 
-`at_dispatch` (M5): PHP runs an observer inside the write. A plain `#[listener]` waits for the commit of an open transaction and is dropped on rollback (ev/event/mod.rs:480 to 517). Five observers query the database, so they must run inside the write: `CityObserver` (`City`, asks for published routes), `GovtTenureObserver` (`GovtTenure`, reads the official), `PlaceObserver` (`Place`, counts photos), `PlacePhotoObserver` (`PlacePhoto`, counts the photos that remain), `TransitRouteObserver` (`Route`, reads the cities). Four read only the event and stay plain: `GovAppObserver` (`GovApp`), `GovtOfficialObserver` (`GovtOfficial`), `PollObserver` (`Poll`), `PromiseObserver` (`Promise`). `saved` and `deleted` closures: `Promise`, `PromiseUpdate`, `PromiseSpeaker`, `PromiseSector`, `HouseMember2026`. Imports: `use laravel::event::{Event, listener}; use laravel::model::{Changes, Created, Deleted, Draft, Hooks, Updated};`.
+`at_dispatch` (M5): PHP runs an observer inside the write. A plain `#[listener]` waits for the commit of an open transaction and is dropped on rollback (ev/event/mod.rs:480 to 517). So all nine observers are `#[listener(at_dispatch)]`: `CityObserver`, `GovAppObserver`, `GovtOfficialObserver`, `GovtTenureObserver`, `PlaceObserver`, `PlacePhotoObserver`, `PollObserver`, `PromiseObserver`, `TransitRouteObserver` (`Route`). The `saved` and `deleted` closures (`Promise`, `PromiseUpdate`, `PromiseSpeaker`, `PromiseSector`, `HouseMember2026`) stay `events.listen` closures as `services.md` section 6 says: they flush a cache, so after the commit is fine. Imports: `use laravel::event::{Event, listener}; use laravel::model::{Changes, Created, Deleted, Draft, Hooks, Updated};`. `Changes::old` panics in a queued listener only (db/model/lifecycle.rs:262 to 272).
 
 ```rust
 use crate::support::{arabic_search, eloquent}; // `arabic_search` is the port of `App\Support\ArabicSearch`
@@ -263,18 +267,18 @@ A nullable source column (`Option<String>`): `draft.get(M::x).and_then(Option::a
 | `'user_id' => User::factory()` | `user: User::factory()` (the relation field) | docs/factories.md#parents-in-a-definition |
 | `'user_id' => User::factory()->create(['role' => 'user'])->id` (`BoardFactory`) | `user: create!(User::factory() { role: "user" })` | mm/model.rs:1226 to 1230 |
 | `fn approved() { return $this->state(fn () => [..]); }` | `pub fn approved(self) -> Self { self.state(\|place, _\| place.status("approved").approved_at(laravel::now())) }`. With an argument, own the value and pass a reference: `let c = json!(capabilities); self.state(move \|user, _\| user.permissions(&c))` | docs/factories.md#factory-states |
-| `configure()` with `afterCreating` (`PromiseFactory`) | NO EQUIVALENT for a default callback: `after_creating` is a method of a factory value (docs/factories.md#after-creating-callbacks). Put the child rows in the definition as a nested create: `sources: [PromiseSource { url, r#type: "news_article", is_primary: true }]`. The callback reads the key: make it in the definition (`let id = laravel::str::uuid7().to_string();`) and set `id` in the `create!` | docs/models.md#creating-related-models-together |
-| A state that runs a query (`PromiseFactory::published` calls `nextNumber`, 100 uses in tests, which read `->number` to build `/promises/{number}` URLs) | NO EQUIVALENT for the query: a state closure is a sync `Fn` (mm/factory.rs:46 to 54). `after_creating` is async but runs after the insert, and the caller gets the model as created (mm/factory.rs:89 to 97). Decision M10: a private `fn next_number() -> i64` in `models/promise.rs` over `static NEXT: AtomicI64`, and `self.state(\|promise, _\| promise.review_status("published").number(next_number()).published_at(laravel::now()))`. Write `// PORT NOTE: PHP also takes max(withTrashed number); the counter does not query.` | mm/factory.rs:46 to 54 |
-| `Place::factory()->create()`, `->create(['a' => 1])`, `->approved()->count(3)->create()` | `Place::factory().create().await?`, `create!(Place::factory() { a: 1 }).await?`, and in the same order: states, `.count(3)`, `.create().await?`, which gives `Vec<Place>` | docs/factories.md#overriding-columns |
+| `configure()` with `afterCreating` (`PromiseFactory`) | NO EQUIVALENT for a default callback: `after_creating` is a method of a factory value (docs/factories.md#after-creating-callbacks). Put the child rows in the definition as a nested create: `sources: [PromiseSource { url, r#type: "news_article", is_primary: true }]`. The callback reads the key: make it in the definition (`let id = laravel::str::uuid7().to_string();`) and set `id` in the `create!`. The nested create leaves `sources` loaded on the returned model, so its JSON prints them: a test that serializes a factory promise calls `.without_relations()` | docs/models.md#creating-related-models-together. UNVERIFIED: no probe nests a `has_many` create in a factory |
+| A state that runs a query (`PromiseFactory::published` calls `nextNumber`, 100 uses in tests, which read `->number` to build `/promises/{number}` URLs) | NO EQUIVALENT for the query: a state closure is a sync `Fn` (mm/factory.rs:46 to 54). `after_creating` is async but runs after the insert, and the caller gets the model as created (mm/factory.rs:89 to 97). M10 (section 13): a private `fn next_number() -> i64` in `models/promise.rs` over `static NEXT: AtomicI64`, with the `Facts` loop, and `self.state(\|promise, _\| promise.review_status("published").number(next_number()).published_at(laravel::now()))`. Write `// PORT NOTE: PHP also takes max(withTrashed number); the counter does not query.` | mm/factory.rs:46 to 54, `database/factories/PromiseFactory.php:49` to `70` |
+| `Place::factory()->create()`, `->create(['a' => 1])`, `->approved()->count(3)->create()` | `Place::factory().create().await?`, `create!(Place::factory() { a: 1 }).await?`, and in the same order: custom states first, then `.count(3)`, `.create().await?`, which gives `Vec<Place>`. A custom state after `count` does not compile: `count` returns the generic `Many<Place>` | verified.md 0 trap 18, 11.9, mm/factory.rs:100 |
 | `->count(10)->sequence(fn ($seq) => ['sort' => $seq->index])->create(['place_id' => $p->id])` | `.count(10).sequence(\|photo, _, index\| photo.sort(index as i64)).for_(PlacePhoto::place, &place).create().await?` | docs/factories.md#sequences |
-| `name()`, `word()`, `words(2, true)`, `sentence(6)`, `paragraph()`, `slug(2)`, `company()`, `city()`, `url()`, `safeEmail()`, `numberBetween(1, 20)`, `randomElement([..])`, `randomFloat(7, $a, $b)` | `fake.name()`, `fake.word()`, `fake.words(2)`, `fake.sentence()`, `fake.paragraph()`, `fake.slug()`, `fake.company()`, `fake.city()`, `fake.url()`, `fake.email()`, `fake.number(1..=20)`, `*fake.pick(&["a", "b"])` (`pick` returns `&T`, and a `&&str` fills no column, db/model/write.rs:154 to 170). With `null` in the list, on an `Option<String>` column: `*fake.pick(&[Some("a"), None])`. `randomFloat(7, $a, $b)` on a DECIMAL column: `fake.decimal(a..=b, 7)` takes only `i64` bounds (faker.rs:244), so with fractional bounds (`PlaceFactory`, the Syria box) write `format!("{:.7}", fake.float(a..=b)).parse::<Decimal>().expect("a formatted float parses")` (core/numeric.rs:268). `unique()` stays: `fake.unique().slug()`. `jobTitle()`, `imageUrl()`: NO EQUIVALENT, use `fake.sentence()`, `fake.url()` with a `PORT NOTE` | db/model/faker.rs:164 to 523 |
-| `class XSeeder extends Seeder`, `run()`, `DatabaseSeeder` | `#[seeder] pub async fn x_seeder() -> laravel::Result<()>` in `rust/database/seeders/x_seeder.rs` (`use laravel::db::seeder;`). `database/seeders/Staging/XSeeder.php` goes to `rust/database/seeders/staging/x_seeder.rs`. `Staging/StagingSeed.php` is a helper, not a seeder: a plain module with no `#[seeder]`. Each seeder file needs a `mod` line and a `pub use` of its function (docs/seeding.md#where-seeders-live): record them for the coordinator. No parameters. The function name is the CLI name: `db:seed x_seeder`. `DatabaseSeeder` gets `#[seeder(default)]`. No `without_events`: the PHP seeders do not mute model events | docs/seeding.md#writing-seeders, dm/seeder.rs:17 to 52 |
+| `name()`, `word()`, `words(2, true)`, `sentence(6)`, `paragraph()`, `slug(2)`, `company()`, `city()`, `url()`, `safeEmail()`, `numberBetween(1, 20)`, `randomElement([..])`, `randomFloat(7, $a, $b)` | `fake.name()`, `fake.word()`, `fake.words(2)`, `fake.sentence()`, `fake.paragraph()`, `fake.slug()`, `fake.company()`, `fake.city()`, `fake.url()`, `fake.email()`, `fake.number(1..=20_i64)`, `*fake.pick(&["a", "b"])` (`pick` returns `&T`, and a `&&str` fills no column, db/model/write.rs:154 to 170). With `null` in the list, on an `Option<String>` column: `*fake.pick(&[Some("a"), None])`. `randomFloat(7, $a, $b)` on a DECIMAL column: `fake.decimal(a..=b, 7)` takes only `i64` bounds (faker.rs:244), so with fractional bounds (`PlaceFactory`, the Syria box) write `format!("{:.7}", fake.float(a..=b)).parse::<Decimal>().expect("a formatted float parses")` (core/numeric.rs:268). `unique()` stays: `fake.unique().slug()`. `jobTitle()`, `imageUrl()`: NO EQUIVALENT, use `fake.sentence()`, `fake.url()` with a `PORT NOTE` | db/model/faker.rs:164 to 523 |
+| `class XSeeder extends Seeder`, `run()`, `DatabaseSeeder` | `#[seeder] pub async fn x_seeder() -> laravel::Result<()>` in `rust/database/seeders/x_seeder.rs` (`use laravel::db::seeder;`). `database/seeders/Staging/XSeeder.php` goes to `rust/database/seeders/staging/x_seeder.rs`. `Staging/StagingSeed.php` is a helper, not a seeder: a plain module with no `#[seeder]`. Each seeder file needs a `mod` line and a `pub use` of its function (docs/seeding.md#where-seeders-live): record them for the coordinator. No parameters. The function name is the CLI name: `db:seed x_seeder`. `DatabaseSeeder` is `#[seeder(default)] pub async fn database_seeder()` (`DECISIONS.md`), and the skeleton's `#[seeder(default, without_events)] database()` in `rust/database/seeders/mod.rs` goes: record it for the coordinator. No `without_events`: the PHP seeders do not mute model events | docs/seeding.md#writing-seeders, dm/seeder.rs:17 to 52 |
 | `$this->command->warn(..)`, `Model::unguard()`, `Route::withoutSyncingToSearch(fn)` | NO EQUIVALENT for console output: `tracing::warn!(..)`. Nothing for `unguard`. Run the body of the closure | section 10 |
 | `$this->call([A::class, B::class])`, `try { $this->call($m) } catch` (`StagingSeeder`) | `super::a_seeder().await?; super::b_seeder().await?;` A staging module from `StagingSeeder`: `super::staging::staging_users_seeder().await`. A seeder runs once in one `db:seed` run. `if let Err(error) = super::m().await { .. }`. NOTE: one `db:seed` run is one transaction, so the writes of a failed module stay in it | docs/seeding.md#calling-additional-seeders, #running-seeders |
 
 ## 10. Scout
 
-`Route` and `Stop` use `Laravel\Scout\Searchable` with `toSearchableArray()`. The app never calls `search()` on a model (`app/Services/Transit/TransitNetwork.php:183` explains why), and `SCOUT_DRIVER` defaults to `collection`, which keeps no index. Do not port the trait (M6). If the coordinator wants it: the `search` Cargo feature, `#[model(searchable)]`, `#[search]` on `name_ar` and `name_en`, `#[search(filterable)]` on `city_id`, `impl Searchable for Route {}`. The key cannot be a text field, and the `database` engine keeps no index to sync (docs/search.md#marking-fields, #keeping-the-index-in-sync).
+`Route` and `Stop` use `Laravel\Scout\Searchable` with `toSearchableArray()`. The app never calls `search()` on a model (`app/Services/Transit/TransitNetwork.php:183` explains why), and `SCOUT_DRIVER` defaults to `collection`, which keeps no index. Decided (M6): drop the trait and `toSearchableArray()`. Write `// PORT NOTE: Scout dropped, nothing calls search().` on each struct. No `searchable` option, no `#[search]` field. `Route::withoutSyncingToSearch(fn)` runs the body of the closure.
 
 ## 11. Gotchas that break silently
 
@@ -286,7 +290,7 @@ A nullable source column (`Option<String>`): `draft.get(M::x).and_then(Option::a
 6. Without the section 3 helpers, every timestamp, every `date` cast and every DECIMAL float prints differently from PHP. The helpers are for serialized models only: a hand-built payload uses the format of its PHP call (`toIso8601String()`, `format(..)`: see `php-to-rust.md`). A model that derives `Deserialize` cannot read back a field printed by `eloquent::date` (`jiff-1.0.3/src/fmt/temporal/parser.rs:150`): cache plain structs.
 7. PHP `Model::create([..])` returns only the attributes it set, in the order: set attributes, `updated_at`, `created_at`, `id`. `create!` returns the stored row. If PHP serializes that model with no `fresh()` or `refresh()`, shape the response by hand or write `TODO(port)`.
 8. On MySQL `create!` reads the new row back by its key (db/model/create.rs:846 to 869). On a model whose `#[key]` is not unique (M4) it returns another row. SQLite uses RETURNING, so the tests pass. On those models use only reads, `insert`, `upsert` and query writes.
-9. `#[model]` on `Promise` makes a builder type named `PromiseUpdate` (mm/model.rs:367 to 371). `use crate::models::PromiseUpdate;` in `models/promise.rs` does not compile. Write `HasMany<crate::models::promise_update::PromiseUpdate>`. `models/mod.rs` re-exports `promise::{Promise, PromiseFactory}` by name, never `promise::*`, or the builder hides the model. Record this for the coordinator.
+9. `#[model]` on `Promise` makes a builder type named `PromiseUpdate` in `models/promise.rs` (mm/model.rs:367 to 371). There, `use crate::models::promise_update::PromiseUpdate;` clashes with it. Write the full path in the field: `HasMany<crate::models::promise_update::PromiseUpdate>`. Elsewhere import the model as `crate::models::promise_update::PromiseUpdate`, never `crate::models::promise::*`. The same holds for every `<Model>Create`, `<Model>Row`, `<Model>Update` and `<Model>MassUpdate` name.
 10. A function cannot share its name with a column constant of the same model. Scopes keep `scope_`. `CandidateGroup::isActive()` has no function: callers read the field. A field cannot have the name of a generated method (`query`, `find`, `create`, `update`, `delete`, `load`, `fill`, `fresh`, `is` and more: mm/model.rs:79 to 114). `PromiseSpeaker::ref()` is a keyword: `pub fn r#ref(&self)`.
 11. A field named `created_at` or `updated_at` is set by the framework, whatever `$timestamps` says in PHP.
 12. An `update!` that changes nothing runs no query, no hook and no event (db/model/update.rs:466 to 468). PHP still fires `saving` and `saved`, so a clean `save()` repairs a stale `*_fold` column and Rust does not. `update!(m { n += 1 })` fires `Updated`. PHP `increment` fires `updated` but not `saved` (php/Model.php:1129 to 1140). In this app both only add or drop a cache flush.
@@ -345,20 +349,22 @@ Key: `i64` is `$table->id()`. `uuid` is a `String` key with the `HasUuids` hook 
 | `Concerns/FoldsSearchColumns.php` | | No Rust trait. Each of the 10 models writes its hook with its columns from `SearchFold::COLUMNS` (`app/Support/SearchFold.php:26`) |
 | `Concerns/HasUniqueSlug.php` | | The two static functions, with `db::is_unique_violation(&error)` for the retry (docs/database.md#metadata-errors-and-escaping) |
 
-## 13. Decisions for the coordinator
+## 13. Decisions
 
-| Id | Decision | Options |
+Settled by `DECISIONS.md` (database section) unless the row says otherwise. Each row is the code shape to write.
+
+| Id | Decision | Consequence |
 |---|---|---|
-| M1 | Key type of the 16 `HasUuids` models and of their foreign keys | (a) `String` plus the `creating` hook, recommended: ids stay strings at every boundary as in PHP, and a row with a malformed id still loads. Cost: these models lose the compile-time check of `create!`. (b) `laravel::str::Uuid`: `create!` makes the key (db/model/mod.rs:302 to 307), but typed columns reject `&str` (db/model/column.rs:612 to 664), so each route and JSON id is parsed first. `core.md` types a `whereUuid` route parameter as `Uuid`: with (a) the handler passes `id.to_string()`. Not an option: `String` with `id` in every `create!`, because `update_or_create` would then rewrite the key of a found row |
-| M2 | JSON of dates and of DECIMAL floats | (a) `serialize_with` on each field, with the helpers of `rust/src/support/eloquent.rs`, recommended. That new file has no PHP source and needs a unit. (b) Accept `2026-11-10T09:00:00Z` and decimal strings on every endpoint that returns a model |
-| M3 | Soft deletes | (a) Section 7 on the three models, recommended. (b) One shared trait. See also D4 of `auth.md` |
-| M4 | `PromiseTag`, `PromiseGovernorate`, `DailyScore` | (a) `#[model]` with `#[key]` on one column and the limits of gotcha 8, recommended. (b) No model: `db::table` rows, and `Promise::tag_rows` becomes a query |
-| M5 | Observer timing | (a) `#[listener(at_dispatch)]` on the 5 observers that query the database, plain listeners for the rest, as `services.md` section 6 says, recommended. (b) `at_dispatch` on all 9 and on the closures: the PHP timing also when the transaction rolls back |
-| M6 | Scout on `Route` and `Stop` | (a) Drop the trait and `toSearchableArray()` with a `PORT NOTE`, recommended. (b) Enable the `search` feature |
-| M7 | `Question` | Its table was dropped (`database/migrations/2025_12_17_183437_create_poll_tables.php:20`) and one command reads it behind `Schema::hasTable`. (a) Port the struct. (b) Drop the file |
-| M8 | Default seeder | `DatabaseSeeder` becomes the `#[seeder(default)]`. Remove the skeleton's `database()` from `rust/database/seeders/mod.rs` |
-| M9 | MySQL session time zone | The framework connects with `time_zone = '+00:00'` (sqlx/options/mod.rs:129). PHP uses the server default. Check `SELECT @@global.time_zone, @@system_time_zone` on production. If it is not UTC, every TIMESTAMP column reads shifted |
-| M10 | `PromiseFactory::nextNumber` (unique `promises.number`) | (a) `static NEXT: AtomicI64 = AtomicI64::new(1000)`, `NEXT.fetch_add(1, Ordering::Relaxed) + 1`, and loop while the port of `Facts::promiseSearchOverride` returns `Some`, recommended. 1000 sits above every fixed number the tests write (`'number' =>` in `tests/`: 41 to 999) and above the one override (40), so parallel tests cannot collide. If that `Facts` port is async, drop the loop and write `TODO(port)`. No test asserts a factory number: the 3 `->number)->toBe(1)` reads come from the publish service. (b) Counter from 0, as PHP: collides with a fixed number in the same test when the counter reaches it. (c) Leave `number` NULL with `TODO(port)`: every test that opens `/promises/{number}` fails |
+| M1 | `HasUuids` key (16 models) | `pub id: String`, `String` foreign keys, `#[model(hooks)]`, `eloquent::uuid_key(draft, Self::id)` in `creating`. A `whereUuid` route parameter is `Uuid`, the handler passes `id.to_string()`. Never `laravel::str::Uuid` as the key |
+| M2 | JSON of dates and DECIMAL floats | `#[serde(serialize_with = "crate::support::eloquent::<helper>")]` on each such field (section 3). Never `Json(model)` for a model whose date fields lack the helper |
+| M3 | Soft deletes | Section 7, hand-written on `User`, `Promise`, `GovApp`. Every read adds `not_trashed()` |
+| M4 | `PromiseTag`, `PromiseGovernorate`, `DailyScore` | `#[model]` with `#[key]` on one column. Reads, `insert` and query writes only (gotcha 8) |
+| M5 | Observer timing | All nine observers are `#[listener(at_dispatch)]` (section 8) |
+| M6 | Scout on `Route`, `Stop` | Dropped, with a `PORT NOTE` (section 10) |
+| M7 | `Question` | Ported as it is. Its table was dropped (`database/migrations/2025_12_17_183437_create_poll_tables.php:20`) and one command reads it behind a table check |
+| M8 | Default seeder | `#[seeder(default)] pub async fn database_seeder()`. The skeleton's `database()` goes |
+| M9 | MySQL session time zone | Out of this port (`DECISIONS.md`, "Not in this port"): the framework connects with `time_zone = '+00:00'` (sqlx/options/mod.rs:129), so production must run UTC at cutover |
+| M10 | `PromiseFactory::nextNumber` | NOT in `DECISIONS.md`: this appendix's choice until the coordinator overrides it. `static NEXT: AtomicI64 = AtomicI64::new(1000);` and `fn next_number() -> i64 { loop { let n = NEXT.fetch_add(1, Ordering::Relaxed) + 1; if <facts port>::promise_search_override(n).is_none() { return n; } } }`. 1000 sits above every fixed number the tests write (`'number' =>` in `tests/`: 2 to 999) and above the one override (40, `resources/data/promises.json:179`). If the `Facts` port is async, drop the loop and write `TODO(port)`. No test asserts a factory number |
 
 ## 14. Worked example: `app/Models/CandidateGroup.php` and its factory to `rust/src/models/candidate_group.rs`
 
@@ -367,7 +373,8 @@ use laravel::db::Condition;
 use laravel::model::{BelongsTo, Draft, Faker, HasMany, Hooks, IntoCreate, create, factory, model};
 use laravel::time::Timestamp;
 
-use crate::models::{Candidate, Poll};
+use crate::models::candidate::Candidate;
+use crate::models::poll::Poll;
 use crate::support::eloquent;
 
 #[model(hooks, table = "candidate_groups")]
@@ -382,9 +389,9 @@ pub struct CandidateGroup {
   pub is_default: bool,
   #[default]
   pub is_active: bool,
-  #[serde(serialize_with = "crate::support::eloquent::datetime_opt")]
+  #[serde(serialize_with = "crate::support::eloquent::timestamp_opt")]
   pub created_at: Option<Timestamp>,
-  #[serde(serialize_with = "crate::support::eloquent::datetime_opt")]
+  #[serde(serialize_with = "crate::support::eloquent::timestamp_opt")]
   pub updated_at: Option<Timestamp>,
 
   #[belongs_to]
@@ -427,7 +434,7 @@ impl CandidateGroupFactory {
       poll: Poll::factory(),
       name: fake.word(),
       key: fake.unique().slug(),
-      sort_order: 0,
+      sort_order: 0_i64,
       is_default: false,
     })
   }
@@ -440,4 +447,4 @@ impl CandidateGroupFactory {
 //   notes:      needs crate::support::eloquent (models.md section 3). isActive() is the field is_active.
 ```
 
-Column order and defaults come from `2025_12_18_093131_create_candidate_groups_table.php`, `2025_12_18_103603_add_is_default_to_candidate_groups_table.php` and `2026_10_19_000000_add_is_active_to_candidate_groups_table.php`. `rustfmt` accepts the file. Callers: `$poll->groups()->disabled()->pluck('id')` becomes `poll.groups().filter(CandidateGroup::scope_disabled()).scope(Poll::groups_order).pluck(CandidateGroup::id).await?`, and `$group->isActive()` becomes `group.is_active`.
+Column order and defaults come from `2025_12_18_093131_create_candidate_groups_table.php`, `2025_12_18_103603_add_is_default_to_candidate_groups_table.php` and `2026_10_19_000000_add_is_active_to_candidate_groups_table.php` (`is_active` goes `->after('is_default')`). `rustfmt --check` accepts the file. The factory gives `poll` a factory, so the created group has `poll` loaded and its JSON prints it (verified.md 0 trap 11). Callers: `$poll->groups()->disabled()->pluck('id')` (`app/Services/Polls/PollDirectory.php:95`) becomes `poll.groups().filter(CandidateGroup::scope_disabled()).scope(Poll::groups_order).pluck(CandidateGroup::id).await?`, and `$group->isActive()` becomes `group.is_active`.

@@ -1,174 +1,193 @@
 # Appendix: queries
 
-Query builder, raw SQL, pagination, transactions, MySQL and SQLite differences, spatial columns. Read `PORTING.md` first. Model declarations, relationships, scopes and `create`/`update` of one model are in `models.md`. This file covers the queries.
+Query builder, raw SQL, pagination, transactions, MySQL and SQLite differences, spatial columns. Read `PORTING.md` first. Model declarations, relationships, scopes, soft deletes and writes of one model are in `models.md`. This file covers the queries. `verified.md` 11.4 to 11.11 hold the forms that compiled: when a row names a section, copy the form from there.
 
-Citations: `docs/` is the docs folder of the `laravel-rust-0.1.3` crate. `db/` is `laravel-rust-database-0.1.3/src/`. `dbm/` is `laravel-rust-database-macros-0.1.3/src/`. `fw/` is `laravel-rust-0.1.3/src/`. PHP paginator facts come from `laravel/framework` 12.64 (the only vendor copy on the machine; the app pins 13.29, re-check before you rely on a byte). In a table cell, `\|` stands for `|`.
+Proof column: `V 11.5` is a `verified.md` section (compiled and run in CI). `S:` is the 0.1.3 source or docs only. `T:` is one of the framework's own tests (`laravel-rust-0.1.3/tests/`). This port has not compiled the `S` and `T` forms yet. `UNVERIFIED` means: write `TODO(port)` at the use site. Paths: `docs/` is the docs folder of `laravel-rust-0.1.3` and `fw/` its `src/`, `db/` is `laravel-rust-database-0.1.3/src/`, `dbm/` is `laravel-rust-database-macros-0.1.3/src/`, `mm/` is `laravel-rust-model-macros-0.1.3/src/`, `core/` is `laravel-rust-core-0.1.3/src/`, `php/` is `vendor/laravel/framework/src/Illuminate/` (13.29.0, the version the app pins). In a table cell, `\|` stands for `|`.
 
-Imports for every row below: `use laravel::db::{self, col, values};` (fw/db/mod.rs:48 to 57). Streams also need `use laravel::stream::TryStreamExt;` (docs/queries.md#chunking-and-streaming).
+CI runs every test twice: on SQLite in memory, then on MySQL 8.4 (`.github/workflows/rust.yml`, `app::testing::on_mysql()` in `rust/src/testing.rs`). `verified.md` ran on SQLite only, so a MySQL claim in this file comes from source until that job has run it.
+
+Imports. Always: `use laravel::db::{self, col, values};` (fw/db/mod.rs:43 to 58, V 11.7). When the code needs them: `use laravel::prelude::*;` (`.or_abort(404)`, relation conditions such as `M::rel.exists_where(..)`), `use laravel::stream::TryStreamExt;` (`try_next` on a stream), `use laravel::db::Driver;`, `use laravel::db::sqlx::AssertSqlSafe;`, `use laravel::pagination::Paginator;`, `use laravel::time::{Timestamp, civil::Date};`.
 
 ## 1. What the app uses (measured in `app/`)
 
 | PHP idiom | Count | Evidence |
 |---|---|---|
-| `where` (all forms) / `orWhere` | 546 / 49 | `app/Services/Users/UserAdminService.php:55` |
-| `get` / `first` / `find` / `findOrFail` / `firstOrFail` | 305 / 95 / 101 / 55 / 8 | |
+| `where(` / every `where*` / `orWhere(` / every `orWhere*` | 546 / 743 / 49 / 68 | `app/Services/Users/UserAdminService.php:55` |
+| `$query->where(..);` as a statement (the PHP builder mutates) / `(clone $query)` | 117 / 6 | `app/Services/Hotels/HotelDirectory.php:72` |
+| `->get(` / `first` / `find` / `findOrFail` / `firstOrFail` (collection calls included) | 274 / 95 / 101 / 55 / 8 | |
+| Column lists: `get([..])` / `first([..])` / `select(` / `with('rel:id,name')` | 59 / 10 / 38 / 26 | `app/Services/Users/UserAdminService.php:74` |
 | `orderBy` / `orderByDesc` / `latest` / `orderByRaw` / `reorder` / `inRandomOrder` | 166 / 30 / 25 / 6 / 1 / 1 | `app/Services/GuessWho/GuessWhoRooms.php:57` |
-| `count` / `exists` / `pluck` (keyed form) / `value` / `sum` / `max` | 130 / 67 / 74 (16) / 18 / 1 / few | `app/Services/Compass/CompassAdminStats.php:108` |
-| `DB::transaction` / `lockForUpdate` / `DB::beginTransaction` / `DB::afterCommit` | 71 / 40 / 3 / 1 | `app/Services/Transit/TransitImports.php:64` |
+| `count()` / `exists()` / `pluck` (keyed form) / `value` / `max('c')` / `min` / `sum` (collection calls included) | 129 / 54 / 73 (16) / 18 / 35 / 1 / 1 | `app/Services/GovApps/GovAppService.php:165` |
+| `'like'` | 65 | `app/Services/Search/GlobalSearch.php:131` |
 | `whereIn` / `whereNotNull` / `whereNull` / `whereNotIn` / `whereKey` / `whereKeyNot` | 53 / 21 / 18 / 8 / 38 / 11 | |
-| `when` / `whereHas` / `orWhereHas` / `has` / `withCount` / `with` | 51 / 32 / 10 / 24 / 20 / 83 | `models.md` owns `with` and the relation rows |
-| `select` / `selectRaw` / `DB::raw` / `whereRaw` / `selectSub` | 38 / 25 / 15 / 8 / 1 | `app/Services/Transit/TransitNetwork.php:136` |
-| `join` / `groupBy` / `limit`+`take` / `offset` | 15 / 14 / 53 / 1 | `app/Services/Places/GuideLeaderboard.php:65` |
-| `DB::table(...)` | 57 in 13 tables, 3 with a variable table | `app/Services/VotingService.php:286` |
-| `update` / `delete` / `insert` / `insertOrIgnore` / `upsert` / `increment` / `decrement` | 120 / 97 / 6 / 4 / 2 / 8 / 1 | `app/Services/FakeNews/FakeNewsStats.php:35` |
-| `paginate` (always `LengthAwarePaginator`) | 17 | `app/Services/Hotels/HotelDirectory.php:88` |
+| `when` / `whereHas` / `orWhereHas` / `withCount` / `with` | 50 / 32 / 10 / 20 / 83 | `models.md` owns `with` and the relation rows |
+| `withTrashed` / `onlyTrashed` | 18 / 3 | `models.md` section 7 |
+| `select` / `selectRaw` / `DB::raw` / `whereRaw` and `orWhereRaw` / `selectSub` | 38 / 25 / 15 / 8 / 1 | `app/Services/Transit/TransitNetwork.php:135` |
+| `join` / `groupBy` / `limit` and `take` / `offset` | 13 / 14 / 53 / 1 | `app/Services/Places/GuideLeaderboard.php:65` |
+| `DB::table(..)` | 57: 54 on 12 tables (`route_stop` 16, `stops` 6, `route_geometries` 6, `cities` 6), 3 with a variable | `app/Support/SearchFold.php:98` |
+| `Schema::hasTable`, `Schema::hasColumn` in app code | 17 | `app/Services/Account/AccountHub.php:51` |
+| `update` / `delete` / `insert` / `insertOrIgnore` / `upsert` / `increment` / `decrement` | 118 / 96 / 6 / 4 / 2 / 7 / 1 | `app/Services/FakeNews/FakeNewsStats.php:35` |
+| `DB::transaction` / `lockForUpdate` / `DB::beginTransaction` / `DB::afterCommit` | 71 / 40 / 3 / 1 | `app/Services/Transit/TransitImports.php:64` |
+| `paginate` on a builder (always `LengthAwarePaginator`) / with an explicit page | 14 / 2 | `app/Services/Hotels/HotelDirectory.php:88`, `app/Services/Places/PlacePresenter.php:45` |
 | `cursor` / `chunkById` / `lazyById` / `toBase` | 5 / 1 / 1 / 6 | `app/Support/SearchFold.php:101` |
-| `DB::statement` (all spatial inserts and updates) | 6 | `app/Services/Transit/TransitRouteComposer.php:261` |
-| `getDriverName()` branches | 3 | `app/Services/VotingService.php:282` |
-| `whereColumn` / `whereExists` / `whereBetween` / `whereDate` / `orWhereJsonLength` | 4 / 2 / 2 / 2 / 1 | |
-| `simplePaginate`, `cursorPaginate`, `union`, `distinct`, `having`, `GROUP_CONCAT`, `RAND()`, `MATCH AGAINST`, Redis | 0 | Do not port what the app does not use |
+| `DB::statement` (all spatial writes) / `ST_AsGeoJSON` / `ST_GeomFromGeoJSON` | 6 / 22 / 12 | `app/Services/Transit/TransitRouteComposer.php:261` |
+| `getDriverName()` | 3 | `app/Services/VotingService.php:282` |
+| `whereColumn` / `whereExists` / `orWhereNotExists` / `whereBetween` / `whereDate` / `orWhereJsonLength` | 4 / 2 / 1 / 2 / 2 / 1 | |
+| `simplePaginate`, `cursorPaginate`, `union`, `distinct`, `having`, `insertGetId`, `updateOrInsert`, `sharedLock`, `DB::select`, JSON `->` paths, `GROUP_CONCAT`, `MATCH AGAINST`, `DB::transaction(fn, attempts)`, a sort column or direction taken from the request | 0 | Do not port what the app does not use |
 
-## 2. Typed columns and dynamic columns
+## 2. Two builders, typed columns, run-time names
 
-| Case | Write | Source |
+`Model::query()` and `db::table("t")` are two types with different methods. A reader with no compiler must pick the column of the builder in hand.
+
+| Need | `Model::query()`, a `db::Builder<Model>` | `db::table("t")`, a `db::Builder` | Proof |
+|---|---|---|---|
+| Start | `Model::query()`. The only read statics are `all`, `find`, `find_or_fail`, `find_many` and `first_where`. PHP `Model::where(..)`, `Model::count()`, `Model::max(..)`, `Model::orderBy(..)` all start with `Model::query()` | `db::table("t")`, `db::table("t as x")`, `db::table(name)` with a `&str` or a `String` | S: mm/model.rs:652 to 748, db/db/builder.rs:54 |
+| Rows | `.get().await?` is `Vec<Model>`. `.first().await?` is `Option<Model>`. `.first_or_fail().await?` is a 404 error when empty | `.get::<Row>().await?`, `.first::<Row>().await?` then `.or_abort(404)?`. `Row` derives `db::FromRow`, or is a tuple of 1 to 16 values by position, or one value | V 11.5, V 11.7, S: db/db/neutral/row.rs:88 to 135 |
+| By key | `.find(id)`, `.find_or_fail(id)`, `.find_many(ids)` | `.find::<Row>(id)` filters on the column `id` | V 11.5, V 11.12, S: db/db/builder/execute.rs:176 |
+| One column | `.pluck(Model::c)`, `.value(Model::c)`: a typed column only. The result has the field's type, so `value` of an `Option<T>` field is `Option<Option<T>>` | `.pluck::<T>("c")`, `.value::<T>("c")` (`None` for no row and for NULL). For a nullable column: `pluck::<Option<T>>` | V 11.5, V 11.7, S: db/model/query.rs:423 to 455, execute.rs:225 to 287 |
+| Column list | NONE: no `select`, no `add_select`. `.select_column(Model::c)` turns the query into a table builder, for a subquery | `.select(["a", "b as x"])`, `.select(("a", expr.alias("x")))`, `.add_select([..])` | V 11.5, S: db/db/builder.rs:306 to 343, db/model/query.rs:488 |
+| Aggregates (both builders) | `.count()` is `u64`. `.exists()`. `.max::<T>(c)`, `.min`, `.sum` are `Option<T>`. `.avg(c)` is `Option<f64>`. `c` is `Model::c` or `"c"` | the same | V 11.5, S: execute.rs:343 to 423 |
+| Newest first | `.latest(Model::created_at)`. A column name does NOT compile here | `.latest("created_at")` | V 11.5, S: db/db/builder/expr.rs:1700 to 1727 |
+| Update many | `update!(query { c: v })` (V 11.4) or `.update_values(values! {..})`. Both set `updated_at` | `.update(values! {..})` | S: db/model/update.rs:582, execute.rs:1363, V 11.7 |
+| Counter | `.increment(Model::c, 1)`, `.decrement(Model::c, 2)`: the amount has the field's type | `.increment("c", 1)`, `.decrement("c", 2)`: a `&str`, so a run-time column works | S: update.rs:624, execute.rs:1372 |
+| Delete many | `.delete()`. A join, an order and a limit are allowed | `.delete()`. It fails at run time with a join, `order_by`, `limit`, `offset` or `having` | V 11.5, S: update.rs:613, db/db/builder/compile.rs:1590 |
+| Insert | `create!`, `Model::insert`, `Model::upsert`: `models.md` | `.insert(..)`, `.insert_or_ignore(..)`, `.upsert(..)` (section 3) | V 11.7, S: execute.rs:695 to 759 |
+| Streams | `.cursor()` (fails with `.with(..)`), `.chunk_by_id(500)`, `.lazy_by_id(200)`: an integer key only | `.cursor::<Row>()`, `.chunk_by_id::<Row>(500, "id")`, `.lazy_by_id::<Row>(200, "id")`: an integer key that the query selects | S: db/model/query.rs:526 to 596, execute.rs:466 to 672 |
+| Page | `.paginate(20)` | `.paginate::<Row>(20)` | V 11.10, S: db/pagination/query.rs:43 |
+| Relations | `with`, `with_count`, `has`, `has_where`, `doesnt_have`: `models.md`, V 11.6 | none | |
+| Timestamps, hooks, events | A query write (`update!` of a query, `update_values`, `increment`) sets `updated_at`. It runs no hook and no event, and neither does a query `delete` | No timestamps, no hooks, no events. Set `created_at` and `updated_at` in `values!`, as the PHP code does | S: db/model/update.rs:522 to 613, db/db/builder/model.rs:212, V 11.13 |
+
+| Case | Write | Proof |
 |---|---|---|
-| Model query, column is a field of the model | `Post::query().filter(Post::votes.ge(10))`. The type of the value is checked when it compiles | docs/models.md#filtering-with-typed-columns |
-| Column is not a field (joined table, alias, raw select) | `col("users.deleted_at").is_null()`. Works on model queries too, `filter` takes any `Condition` | db/db/builder.rs:511 |
-| `db::table` query | Always `col("name")`. Nothing is checked when it compiles. A wrong name fails when the query runs | docs/database.md#raw-queries |
-| User-chosen sort column (`Rule::in(...)`, `SORTS`) | Keep the PHP allow-list check, then `match` to an `Order`: `let order = match sort { "name" => User::name.asc(), "newest" => User::created_at.desc(), _ => User::id.asc() };` or, on `db::table`, `order_by(col(sort).desc())` after the check | docs/queries.md#select-statements (warning) |
-| Dynamic column for a write (`increment($column)`) | `increment(column, 1)` takes `&str`. Names are always quoted, so no injection, but keep the PHP check | db/db/builder/execute.rs:1372 |
-| Dynamic table (`DB::table($table)`) | `db::table(table)` takes `&str` or `String` | db/db/builder.rs:54 |
+| A column that is a field of the model | `Post::votes.ge(10)`. The value type is checked. `is_null()` exists only on an `Option` field, `like` only on a text field, `date()` only on a date field | V 11.5, S: db/model/column.rs:288 to 470 |
+| A column that is not a field (joined table, alias), or a value of another type than the field (a float against a `Decimal` field) | `col("users.deleted_at").is_null()`, `col("lat").between(a, b)`. `filter` takes it on both builders. Nothing is checked: a wrong name fails when the query runs | S: db/db/builder.rs:511 |
+| A run-time table (`DB::table($table)`, 3) | `db::table(table)` | S: db/db/builder.rs:54 |
+| A run-time column in a condition or an order | `col(name)`. Names are always quoted, so no injection. Keep the PHP allow-list check | docs/queries.md#select-statements |
+| A write with run-time keys (`->update($folds)`, `SearchFold.php:121`) | `let mut changes = db::Values::new(); for (name, value) in folds { changes = changes.set(name, value); }` then `.update(changes)` | S: db/db/builder/expr.rs:2050 |
 
 ## 3. Builder rows
 
-`q` is a `db::Builder` (`db::table("t")`) or a `db::Builder<Model>` (`Model::query()`). Each `filter` call is wrapped in its own parentheses (docs/queries.md#combining-conditions). Operators: `&` is `and`, `|` is `or`, `!` is `not`. Rust gives `&` a higher precedence than `|`, the same as SQL.
+Each `filter` call is ANDed and gets its own parentheses. `&` is `and`, `|` is `or`, `!` is `not`. Rust gives `&` a higher precedence than `|`, the same as SQL. For the typed forms on a model, V 11.5 has the complete table. On `db::table`, write the same methods on `col("a")`.
 
-| PHP | Laravel Rust | Source |
+| PHP | Laravel Rust | Proof |
 |---|---|---|
-| `where('a', $v)`, `where('a', '>=', $v)` | `filter(col("a").eq(v))`, `.ge(v)`. Ops: `eq ne lt le gt ge` | docs/queries.md#comparing-columns-and-values |
-| `where('a', null)` | `filter(col("a").eq(None::<i64>))` writes `is null`, or `is_null()` | same |
-| `where('a', 'like', $p)` | `filter(col("a").like(p))` | same |
-| `where('a', false)` on a boolean | `filter(col("a").eq(false))` | |
-| `where(x)->where(a)->orWhere(b)` at top level | ONE filter with SQL precedence: `.filter(x & a \| b)`. Never put the `orWhere` in its own `filter`, that changes the meaning | docs/queries.md#combining-conditions |
-| `where(fn ($w) => $w->where(a)->orWhere(b))` | `.filter(a \| b)` | same |
-| `orWhere` with closures, nested | Parenthesize in Rust exactly as the PHP closures nest | |
-| `whereIn('a', $ids)` / `whereNotIn` / `orWhereIn` | `col("a").is_in(&ids)` / `is_not_in` / `\| col("a").is_in(..)`. Empty `is_in` matches nothing, empty `is_not_in` matches all, as in PHP | docs/queries.md#lists-and-ranges |
-| `whereIn('a', $subquery)` | `col("a").is_in(db::table("x").select(["id"]).filter(..))` | docs/queries.md#subqueries-and-exists |
-| `whereNull` / `whereNotNull` / `orWhereNull` | `is_null()` / `is_not_null()` / `\| col("a").is_null()` | |
-| `whereBetween('lat', [$a, $b])` | `col("lat").between(a, b)` | docs/queries.md#lists-and-ranges |
-| `whereColumn('a', 'b')` | `col("a").eq(col("b"))` | |
-| `whereDate('c', $d)` | `col("c").date().eq(d)`, `d: laravel::time::civil::Date` | docs/queries.md#dates |
-| `whereKey($id)` / `whereKeyNot` | `Model::id.eq(id)` / `.ne(id)`; `whereKey($ids)` is `is_in` | |
-| `whereExists(fn)` / `orWhereNotExists(fn)` | `db::exists(db::table("route_stop").filter(col("route_stop.stop_id").eq(col("stops.id"))))` / `\| !db::exists(..)`. Drop `select(DB::raw(1))`, the result is the same | db/db/builder/expr.rs:290 |
-| `whereHas('rel', fn)` / `whereDoesntHave` / `orWhereHas` / `has('rel')` | `has_where(M::rel, cond)` / `doesnt_have_where` / `\| M::rel.exists_where(cond)` / `has(M::rel)` | docs/model-relationships.md#filtering-by-related-rows |
-| `whereRaw('x = ?', [$v])` | `filter(db::raw!("x = {v}"))`. See section 4 for the template rules | docs/queries.md#raw-expressions |
-| `orWhereJsonLength('permissions', '>', 0)` | `\| col("permissions").json_length().gt(0)` (on a column with no `->` path: UNVERIFIED) | docs/queries.md#json-columns |
-| `when($cond, fn ($q) => ...)` | `.when(cond, \|q\| q.filter(..))`. PHP truthiness: `0`, `""`, `"0"`, `[]` are false. Write `!s.is_empty()`, `n != 0` | db/db/builder.rs:717 |
-| `when($value, fn ($q, $value) => ...)` | `.when_some(opt, \|q, v\| ..)` only when PHP `null` was the only false case | db/db/builder.rs:729 |
-| `select('a', 'b')` / `get(['a', 'b'])` | `db::table("t").select(["a", "b"])`. Model queries have NO `select` (docs/models.md#retrieving-models, note): use `db::table` with a `FromRow` struct | docs/queries.md#select-statements |
-| `select('id', DB::raw('ST_AsGeoJSON(g) as geojson'))` | `.select(("id", db::raw!("ST_AsGeoJSON(g)").alias("geojson")))`. A tuple mixes names and expressions (1 to 12 items) | db/db/builder/expr.rs:1877 |
-| `selectRaw('place_id, count(*) as c')` | `.select(("place_id", col("*").count().alias("c")))`, or `db::raw!("...")` with `.alias` | docs/queries.md#aggregates |
-| `selectRaw('..., sum(case when x >= ? ...)', [$since])` | `let since = ...;` then `db::raw!("... >= {since} ...")` | |
-| `selectSub($q, 'n')` / `addSelect` | `.add_select([sub.alias("n")])` | db/db/builder.rs:430 |
-| `join('u', 'u.id', '=', 'p.user_id')` / `leftJoin` | `.join("u", col("u.id").eq(col("p.user_id")))` / `.left_join(..)` | db/db/builder.rs:471 |
-| `orderBy('a')` / `orderBy('a', 'desc')` / `orderByDesc('a')` | `.order_by("a")` / `.order_by(col("a").desc())` | db/db/builder.rs:532 |
-| `orderByRaw("CASE WHEN status = 'x' THEN 0 ELSE 1 END")` | `.order_by(db::raw!("CASE WHEN status = 'x' THEN 0 ELSE 1 END"))`. For DESC chain `.desc()`, never write it in the SQL | docs/queries.md#raw-expressions |
-| `latest()` / `latest('c')` / `oldest()` | `.latest("created_at")` (the argument is required) / `.latest(Model::created_at)` / `.oldest(..)` | db/db/builder.rs:551 |
-| `inRandomOrder()` | `.order_by(db::random())`: `rand()` on MySQL, `random()` on SQLite | db/db/builder/compile.rs:694 |
-| `reorder()` | `.unordered()` | db/db/builder.rs:594 |
-| `groupBy('a', 'b')` / `having` | `.group_by(["a", "b"])` / `.having(col("*").count().gt(1))` | db/db/builder.rs:517 |
-| `limit($n)`, `take($n)` / `offset($n)` | `.limit(n)` / `.offset(n)`. Both take `u64`; cast with `u64::try_from` | db/db/builder.rs:600 |
-| `get()` | `.get().await?` on a model; `.get::<Row>().await?` on `db::table` with `#[derive(db::FromRow)] struct Row` | db/db/builder/execute.rs:145 |
-| `first()` / `firstOrFail()` | `.first().await?` gives `Option` / `.first_or_fail().await?` (model, 404). On `db::table`: `.first::<Row>().await?.or_abort(404)?` | db/model/query.rs:341 |
-| `find($id)` / `findOrFail` | `Model::find(id)` / `Model::find_or_fail(id)`. `db::table(..).find::<Row>(id)` uses the `id` column | db/db/builder/execute.rs:176 |
-| `value('c')` | `.value::<T>("c").await?` gives `Option<T>`; `None` for no row and for NULL | db/db/builder/execute.rs:225 |
-| `pluck('c')` | `.pluck::<T>("c").await?`; use `Option<T>` for a nullable column | db/db/builder/execute.rs:256 |
-| `pluck('v', 'k')` | NO EQUIVALENT. `.select(["k", "v"]).get::<(K, V)>().await?` then collect: `HashMap` for lookups, `serde_json::Map` or `Vec<(K, V)>` when the order reaches the output | docs/queries.md#retrieving-rows |
-| `->get()->keyBy('k')` | `get` then `.into_iter().map(\|r\| (r.k.clone(), r)).collect::<HashMap<_, _>>()` | |
-| `count()` / `exists()` / `doesntExist()` | `.count().await?` is `u64` (cast before `i64` math) / `.exists().await?` / `!q.exists().await?` | db/db/builder/execute.rs:343, 360 |
-| `max('c')` / `min` / `sum` / `avg` | `.max::<i64>("c").await?` is `Option`; PHP `(int) null` is `.unwrap_or(0)`. `avg` returns `Option<f64>` | db/db/builder/execute.rs:371 to 421 |
-| `cursor()` | model: `Model::query().cursor()`; table: `.cursor::<Row>()`; loop `while let Some(r) = s.try_next().await?` | db/model/query.rs:526 |
-| `chunkById(500, fn)` / `lazyById(200)` | `.chunk_by_id::<Row>(500, "id")` / model `.lazy_by_id(200)`. The query must select the key | docs/queries.md#chunking-and-streaming |
-| `toBase()` | `db::table("t")` plus the model's global filters written out (soft deletes: `col("deleted_at").is_null()`) | |
-| `insert([...])` | `.insert(values! { a: x, b: y }).await?`; many rows: a `Vec<Values>` | docs/queries.md#inserts |
-| `insertGetId([...])` | `.insert_get_id(values! {..}, "id").await?` (the key name is required) | db/db/builder/execute.rs:843 |
-| `insertOrIgnore` | `.insert_or_ignore(values! {..}).await?` | db/db/builder/execute.rs:705 |
-| `upsert($rows, $unique, $update)` | `.upsert(rows, ["k1", "k2"], ["c"])`; computed: `values! { votes: col("daily_scores.votes") + db::excluded("votes") }` | docs/queries.md#upserts |
-| `updateOrInsert($attrs, $values)` | `.update_or_insert(values! {..}, values! {..})` | db/db/builder/execute.rs:879 |
-| `update([...])` | table: `.update(values! {..})`; model: `.update_values(values! {..})` (sets `updated_at`, as Eloquent does) | db/model/update.rs:582 |
-| `increment('c')` / `decrement('c', 2)` | `.increment("c", 1)` (amount required) / `.decrement("c", 2)`. Model: `increment(Model::c, 1)` | db/db/builder/execute.rs:1372 |
-| `delete()` | `.delete().await?` returns the row count | db/db/builder/execute.rs:1391 |
-| `lockForUpdate()` | `.lock_for_update()`; left out on SQLite | db/db/builder.rs:620 |
-| `DB::connection('x')->table(..)` | `db::table("t").connection("x")` | docs/queries.md#connections-and-transactions |
-| `union` / `distinct` (unused) | `db::union([a, b])` / `.distinct()` | db/db/builder.rs:93, 455 |
+| `$q = Hotel::query(); if (..) { $q->where(..); }` (117) | `let mut q = Hotel::query(); if .. { q = q.filter(..); }`. Each clause takes the query by value and returns it. One optional clause: `.when(cond, \|q\| ..)` or `.filter(opt.map(\|v\| ..))` | V 11.10, S: db/db/builder.rs:150 |
+| `(clone $q)->count()` (6) | The run methods borrow: `q.count().await?` then `q.get().await?`. To branch into two queries: `q.clone().filter(..)` | docs/queries.md#introduction |
+| `where('a', $v)`, `where('a', '>=', $v)`, `where('a', '!=', $v)` | `.filter(Model::a.eq(v))`, `.ge(v)`, `.ne(v)`. Operators: `eq ne lt le gt ge` | V 11.5, V 11.7 |
+| `where('a', null)`, `where('a', $nullable)` | `eq` of a `None` writes `is null`, `ne` writes `is not null`, as in PHP | S: db/db/builder/expr.rs:720 |
+| `where('a', 'like', $p)` (65) | `.filter(Model::a.like(p))`. Build `p` exactly as PHP does (`'%'.addcslashes($q, '%_\\').'%'` too). Do NOT switch to `contains`: it escapes for you and adds `escape '\'` on SQLite, PHP did neither | V 11.5, S: compile.rs:532 to 566 |
+| `where(x)->where(a)->orWhere(b)` at the top level | ONE filter: `.filter(x & a \| b)`. An `orWhere` in a `filter` of its own is ANDed, which changes the result | docs/queries.md#combining-conditions |
+| `where(fn ($w) => $w->where(a)->orWhere(b))` | `.filter(a \| b)`. Nest Rust parentheses as the PHP closures nest | V 11.5 |
+| `whereIn('a', $ids)`, `whereNotIn`, `orWhereIn` | `.is_in(&ids)`, `.is_not_in(&ids)`, `\| col("a").is_in(&ids)`. An empty list matches nothing (`is_in`) or everything (`is_not_in`), as in PHP | V 11.5, docs/queries.md#lists-and-ranges |
+| `whereIn('a', $subquery)` | `col("a").is_in(db::table("x").select(["id"]).filter(..))`. A model subquery: `Other::query().filter(..).select_column(Other::id)` | V 11.5 |
+| `whereNull`, `whereNotNull`, `orWhereNull` | `.is_null()`, `.is_not_null()`, `\| col("a").is_null()` | V 11.5, V 11.7 |
+| `whereBetween('a', [$x, $y])` | `.between(x, y)` | V 11.5 |
+| `whereColumn('a', 'b')` | `col("a").eq(col("b"))`. Typed: `Author::id.eq(Post::author_id)` | V 11.5, V 11.7 |
+| `whereDate('c', $d)` | `col("c").date().eq(d)` with `d: Date` (`"2026-01-31".parse::<Date>()?`) | S: docs/queries.md#dates, compile.rs:756 |
+| `whereKey($id)`, `whereKey($ids)`, `whereKeyNot($id)` | `Model::id.eq(id)`, `.is_in(&ids)`, `.ne(id)`, on the key field of the model | V 11.5 |
+| `whereExists(fn)`, `orWhereNotExists(fn)` | `db::exists(db::table("route_stop").filter(col("route_stop.stop_id").eq(col("stops.id"))))`, `\| !db::exists(..)`. Drop `select(DB::raw(1))`. A join goes on the inner builder | S: expr.rs:290, docs/queries.md#subqueries-and-exists |
+| `whereHas`, `orWhereHas`, `has`, `withCount` | `.has_where(M::rel, cond)`, `\| M::rel.exists_where(cond)`, `.has(M::rel)`, `.with_count(M::rel)`: `models.md` | V 11.5, V 11.6, S: db/model/relation.rs:162 to 879 |
+| A read of `User`, `Promise` or `GovApp`, `withTrashed()`, `onlyTrashed()` | `models.md` section 7: every read adds `.filter(Model::not_trashed())`. In a join, in `db::table` and in raw SQL write it by hand: `col("users.deleted_at").is_null()` | DECISIONS.md (Database), V 11.4 |
+| `whereRaw('x = ?', [$v])`, `orWhereRaw` | `.filter(db::raw!("x = {v}"))`, `\| db::raw!(..)`. Two raws: `db::raw!(..) \| db::raw!(..)`. Section 4 has the template rules | S: docs/queries.md#raw-expressions, expr.rs:1423 to 1476 |
+| `orWhereJsonLength('permissions', '>', 0)` | `\| User::permissions.json_length().gt(0)` on a JSON field, or `col("permissions").json_length().gt(0)`. It writes `json_length(..)` on MySQL and `json_array_length(..)` on SQLite, as PHP does | S: column.rs:523, compile.rs:1095 |
+| `when($cond, fn ($q) => ..)` (50) | `.when(cond, \|q\| q.filter(..))` with a real `bool`. PHP truthiness: `0`, `""`, `"0"`, `[]` and `null` are false. Write `!s.is_empty()`, `n != 0` | S: db/db/builder.rs:717 |
+| `when($value, fn ($q, $value) => ..)` | `.when_some(opt, \|q, v\| ..)` or `.filter(opt.map(\|v\| ..))`, only when `null` was the only false case | V 11.10, S: db/db/builder.rs:729 |
+| `get(['a', 'b'])` (59), `first([..])`, `select(..)` on a model, `with('rel:id,name')` | DECISION. The rows are only printed: `db::table` and a `FromRow` struct with exactly those fields, in that order, plus the soft-delete filter by hand. The code calls model methods, relations or writes: load the model with `.get()` and write `PERF(port): column list dropped` | DECISIONS.md (Database), `models.md` |
+| `select('id', DB::raw('ST_AsGeoJSON(g) as geojson'))` | `.select(("id", db::raw!("ST_AsGeoJSON(g)").alias("geojson")))`. An array holds one item type, a tuple mixes names and expressions (1 to 12 items). Put the alias in `.alias(..)`, not in the SQL | S: expr.rs:1826 to 1890, execute.rs:289 |
+| `selectRaw('k, count(*) as c')->groupBy('k')->pluck('c', 'k')` (4) | `.select(("k", col("*").count().alias("c"))).group_by(["k"]).get::<(K, i64)>().await?`, then collect into an `IndexMap` | S: docs/queries.md#ordering-grouping-limit-and-offset, T: tests/database_writes.rs:43 |
+| `selectRaw('COUNT(*) as cnt, MAX(updated_at) as m')->first()` | `.select((col("*").count().alias("cnt"), col("updated_at").max().alias("m"))).first::<(i64, Option<Timestamp>)>()`. For `avg(x)` write `col("x").avg()`: it decodes as `Option<f64>` on both drivers | S: expr.rs:1092 to 1130, compile.rs:653 |
+| `selectRaw('a, sum(case when x >= ? then 1 else 0 end) as n', [$since])`, `selectRaw(self::TALLY_SQL)` | One raw item keeps the PHP text: `.select([db::raw!("a, sum(case when x >= {since} then 1 else 0 end) as n")])`. A `const TALLY_SQL: &str` goes in as `db::raw!(TALLY_SQL)`, and `'promise_id, '.self::TALLY_SQL` is `.select(("promise_id", db::raw!(TALLY_SQL)))`. The row struct maps by the SQL aliases | S: dbm/query.rs:106 to 114, `sqlx-core-0.9.1/src/sql_str.rs:52` |
+| `selectSub($q, 'n')` (1, `Route::scopeWithStopsCount`) | Table only: `.add_select([sub.alias("n")])`. On a model: `models.md` (`with_count`) | S: db/db/builder.rs:329, 430 |
+| `join('u', 'u.id', '=', 'p.user_id')` (13) | `.join("u", col("u.id").eq(col("p.user_id")))`, `.left_join(..)`. A model query with a join still returns only the model's own columns | V 11.5, V 11.7, S: db/model/query.rs:507 |
+| `orderBy('a')`, `orderBy('a', 'desc')`, `orderByDesc('a')` | `.order_by(Model::a)`, `.order_by(Model::a.desc())`. Table: `.order_by("a")`, `.order_by(col("a").desc())` | V 11.5, V 11.7 |
+| `orderByRaw("CASE WHEN status = 'x' THEN 0 ELSE 1 END")`, `orderByRaw('(lat - ?) * (lat - ?)', [$lat, $lat])` | `.order_by(db::raw!("CASE WHEN status = 'x' THEN 0 ELSE 1 END"))`, on both builders. A value bound twice is captured twice: `db::raw!("(lat - {lat}) * (lat - {lat})")`. The builder adds `asc`: for descending chain `.desc()`, never write `DESC` in the SQL | S: docs/queries.md#raw-expressions, expr.rs:1954 |
+| `latest()`, `latest('c')` (25) | Model: `.latest(Model::created_at)`, `.latest(Model::c)`. Table: `.latest("created_at")`. The argument is required | V 11.5, S: expr.rs:1700 to 1727 |
+| `inRandomOrder()` | `.order_by(db::random())` | S: compile.rs:694, T: tests/pagination.rs:785 |
+| `reorder()` | `.unordered()` | S: db/db/builder.rs:594 |
+| `groupBy('a', 'b')` | `.group_by(["a", "b"])`. `.max(..)`, `.sum(..)` and the like fail on a grouped query: select the aggregate | S: db/db/builder.rs:517, execute.rs:433 |
+| `limit($n)`, `take($n)`, `offset($n)` | `.limit(n)`, `.offset(n)`, both `u64`. From an `i64`: `u64::try_from(n)?` | V 11.5 |
+| `find($id)`, `findOrFail`, `first()`, `firstOrFail()`, `Model::where('a', $b)->first()` | `Model::find(id)`, `Model::find_or_fail(id)`, `.first()`, `.first_or_fail()`, `Model::first_where(Model::a.eq(b))`. The 404 text differs from PHP (V 17) | V 11.5 |
+| `firstOrCreate`, `updateOrCreate` (14) | `Model::first_or_create(cond, create!(Model { .. }))`, `Model::update_or_create(..)`: `models.md` | V 11.5, V 11.9 |
+| `pluck('v', 'k')` (16) | NO EQUIVALENT. `db::table("t").select(["k", "v"]).get::<(K, V)>().await?` then `.into_iter().collect::<IndexMap<_, _>>()` | S: docs/queries.md#retrieving-rows |
+| `->get()->keyBy('k')` | `get`, then `.into_iter().map(\|r\| (r.k.clone(), r)).collect::<IndexMap<_, _>>()` | `php-to-rust.md` (collections) |
+| `(int) (Model::max('c') ?? 0) + 1` (35 `max`) | `Model::query().max::<i64>(Model::c).await?.unwrap_or(0) + 1` | V 11.5 |
+| `cursor()` (5) | `let mut rows = Model::query().cursor();` or `db::table(..).cursor::<Row>()`, then `while let Some(row) = rows.try_next().await? { .. }` | S: db/model/query.rs:526, T: tests/database_query_builder.rs:1760 |
+| `lazyById(200)` (`PlacePhoto`, an integer key) | `.lazy_by_id(200)`, the same loop. The key must be an integer: not for a `HasUuids` model or another string key | S: db/model/query.rs:573 to 596, T: tests/model_relations.rs:1034 |
+| `chunkById(500, fn)` in `SearchFold::backfillTable`: run-time columns, and `routes` and `stops` have string keys | NO EQUIVALENT: `chunk_by_id` reads the key as `i64`, and `FromRow` needs fixed fields. Page by hand: `db::table(table).select(columns.clone()).order_by("id").for_page(page, 500).into_query().select().await?` is a `Vec<AnyRow>`. Read `row.try_get::<Option<String>>(name.as_str())?`. Stop after a page with fewer than 500 rows. Write `PORT NOTE: chunkById became offset pages, the loop does not change the row set` | S: execute.rs:620, 1069, db/db/builder.rs:613, db/db/neutral/row.rs:198 |
+| `toBase()` (6) | `db::table("t")`, with the model's filters written out, then the table column of section 2 | |
+| `DB::table('t')->insert([.., 'created_at' => now(), 'updated_at' => now()])` (6) | `db::table("t").insert(values! { route_id: route_id, stop_id: stop_id, order: order, created_at: now, updated_at: now }).await?` after `let now = laravel::now().timestamp();`. A `Timestamp` is `Copy`. `laravel::now()` itself is not: a second use of it in one `values!` does not compile. Several rows: an array or a `Vec` of `values!` with the same columns. It returns the row count | V 11.7, V 11.8, S: `jiff-1.0.3/src/zoned.rs:321`, `1953` |
+| `insertOrIgnore([..])` (4) | `.insert_or_ignore(values! {..}).await?`: one row, an array or a `Vec`. It returns the number of inserted rows | S: execute.rs:705, T: tests/database_query_builder.rs:1061 |
+| `DB::table('t')->upsert($rows, ['k1', 'k2'], ['c'])` | `.upsert(rows, ["k1", "k2"], ["c"]).await?`. Computed updates: a `values!` map as the third argument (section 7, `VotingService`). Do not alias the table | S: docs/queries.md#upserts, T: tests/database_writes.rs:83 |
+| `Model::insert($rows)` (3), `Model::upsert(..)` (1) | `models.md` section on writes | |
+| `Model::where(..)->update([..])`, `DB::table('t')->where(..)->update([..])`, `->delete()`, `value('c')`, `pluck('c')`, `count()`, `exists()` | Section 2: "Update many", "Delete many", "One column", "Aggregates". Each returns a value only after `.await?` | V 11.4, V 11.5, V 11.7 |
+| `increment('c')`, `decrement('c', 2)`, `$model->increment('c')` | Section 2 "Counter". The amount is required. On one loaded model: `update!(post { votes += 1 })` | V 11.4 |
+| `->lockForUpdate()->first()`, `->find($id)`, `->value('id')` (40) | `.lock_for_update()` before the run method, inside `db::transaction`. The clause is left out on SQLite. With `max`: gotcha 9 | S: db/db/builder.rs:620, compile.rs:318, T: tests/database_writes.rs:44 |
+| `DB::connection($name)->table('t')` (1, sessions) | `db::table("t").connection(name)`. When the name can be null: `.when_some(name, \|q, name\| q.connection(name))` | S: db/db/builder.rs:744 |
+| `Schema::hasTable('t')`, `Schema::hasColumn('t', 'c')` in app code (17) | `db::default_connection()?.schema().has_table("t").await?`, `.has_column("t", "c").await?` | V 11.1 (on `tx`), S: db/db/schema.rs:62, db/db/schema/inspect.rs:142 |
 
 ## 4. `db::query!` and `db::raw!` (raw SQL)
 
-| Topic | Rule | Source |
+| Topic | Rule | Proof |
 |---|---|---|
-| Shape | `db::query!("SELECT ... WHERE id = {id}")`. With a connection or transaction: `db::query!(tx, "...")` | dbm/query.rs:13 to 19 |
-| Captures | `{name}` or `{a.b.c}` only. No method calls, indexing or arithmetic: compute into a `let` first | dbm/query.rs:279 to 330 |
-| Lists | `{...ids}` binds one parameter per item. An empty list fails the query, so check first | docs/database.md#captured-bindings |
-| Row expansion | `INSERT INTO t (a, b) VALUES {...rows(a, b)}`. Fields are field paths or tuple indexes. Only in `query!`, not in `raw!` | dbm/query.rs:134, docs/database.md#bulk-row-expansion |
-| Forbidden | `?` anywhere outside quotes (also JSON `?` operators), `$1`, a capture inside quotes or comments. `#` starts a comment unless `#>` or `#-` follows | dbm/query.rs:195 to 221 |
-| Literal braces | `{{` and `}}` | dbm/query.rs:164 |
-| Run it | `select()` gives `Vec<AnyRow>`, `select_one()` gives `Option<AnyRow>`, `select_as::<T>()`, `select_one_as::<T>()`, `scalar::<T>()`, `cursor_as::<T>()`, `insert()`, `update()` and `delete()` give counts, `statement()` for DDL and `DB::statement`. There is NO `select_all` and NO `execute` | db/db/neutral/query.rs:242 to 576 |
-| Read a column | `row.try_get::<String>("name")?` | docs/database.md#running-a-select-query |
-| Map to a struct | `#[derive(db::FromRow)]`; fields map by name, extra columns are ignored, `#[db(rename = "..")]`, `#[db(json)]` | docs/database.md#mapping-rows-to-structs |
-| New id | Prefer `db::table(t).insert_get_id(values! {..}, "id")`, it works on both drivers. Raw `insert_returning_id()` needs `RETURNING id` on SQLite and must NOT have it on MySQL | db/db/query.rs:597 to 627 |
-| RETURNING | MySQL has none. Do not use `*_returning*` in code that runs on MySQL | docs/database.md#typed-and-bulk-returning-writes |
-| `DB::statement($sql, [$a, $b])` | `db::query!("INSERT ... VALUES ({route_id}, ST_GeomFromGeoJSON({geojson}), {now}, {now})").statement().await?` with `let geojson = serde_json::to_string(&line)?; let now = laravel::now();` | |
-| Raw value in a builder write | `values! { geometry: db::raw!("ST_GeomFromGeoJSON({geojson})") }`. `Raw` is an `IntoExpr` | db/db/builder/expr.rs:1573 |
-| SQL built at run time | `db::raw!(AssertSqlSafe(format!(..)))` only with app-made text, never request input | docs/queries.md#raw-expressions |
+| Shape | `db::query!("SELECT .. WHERE id = {id}")`, and `db::query!(tx, "..")` on a transaction or a connection. Nothing runs until a run method is awaited | V 11.7, V 11.8 |
+| Captures | `{name}`, `{a.b.c}`, `{pair.0}` only. No method call, index or arithmetic: compute into a `let` first. A capture borrows the variable | S: dbm/query.rs:279 to 330 |
+| The `?` of PHP | Each `?` becomes a named capture, in the PHP order: `[$routeId, json_encode($line), now(), now()]` is `{route_id}`, `{geojson}`, `{now}`, `{now}` | |
+| What binds | Integers, floats, `bool`, `&str`, `String`, `Option<T>` (`None` is NULL), `Date`, `DateTime`, `Timestamp`, `laravel::now()`, `Decimal`, `Uuid`, `serde_json::Value` and `db::Json(x)` (as JSON). A `Vec` or a slice in a plain capture binds ONE JSON value. A bound time is cut to whole seconds (`DB_TIME_PRECISION=0`) | S: db/db/neutral/value.rs:226 to 425, db/db/neutral/json.rs:47 to 126 |
+| Lists | `IN ({...ids})` binds one parameter for each item. An empty list fails the query: check first | V 11.7, docs/database.md#captured-bindings |
+| Rejected when it compiles | `?` outside quotes, `$1`, a capture inside quotes or a comment, a lone `{` or `}`. A literal brace is `{{` or `}}`, also inside quoted SQL. `--`, `/* */` and `#` start a comment (`#>` and `#-` do not) | S: dbm/query.rs:164 to 221, db/db.rs:191 to 202 |
+| Run it | `.select()` is `Vec<AnyRow>`. `.select_one()` is `Option<AnyRow>`. `.select_as::<T>()` is `Vec<T>`. `.select_one_as::<T>()` is `Option<T>`. `.scalar::<T>()` is `Option<T>` and needs one column. `.cursor_as::<T>()` is a stream. `.update()` and `.delete()` return `u64`. `.insert()` and `.statement()` return an `AnyQueryResult`: `.rows_affected()`, `.last_insert_id()?`. There is NO `execute`, NO `select_all`, NO `first` | V 11.7, S: db/db/neutral/query.rs:242 to 590, 647 to 672 |
+| Read a row | `row.try_get::<String>("name")?`, by name or by position | docs/database.md#running-a-select-query |
+| Map to a struct | `#[derive(db::FromRow)]` on a struct with named fields. A field reads the column of its name. `#[db(rename = "col")]`, `#[db(json)]`. Extra columns are ignored. A missing column is an error, also for an `Option` field | V 11.7, S: dbm/from_row.rs:31 to 95, db/db/neutral/row.rs:19 to 49 |
+| `DB::statement($sql, [..])` (6, all spatial) | `db::query!("INSERT INTO route_geometries (route_id, geometry, created_at, updated_at) VALUES ({route_id}, ST_GeomFromGeoJSON({geojson}), {now}, {now})").statement().await?;` after `let geojson = serde_json::to_string(&line)?; let now = laravel::now().timestamp();` | S: db/db/neutral/query.rs:317. MySQL only |
+| Raw SQL inside a builder | `db::raw!("..")` gives a `Raw`: a condition, a value in `values!`, a select item (`.alias("x")`), an ordering (`.asc()`, `.desc()`), a table. The same template rules, with `{...ids}` but without row expansion | S: db/db/builder/expr.rs:1423 to 1640, dbm/query.rs:134 |
+| SQL text built at run time | `db::raw!(AssertSqlSafe(format!("..")))`. A `&'static str` or a `const` needs no wrapper: `db::raw!(SQL)`. This form takes no captures. App-made text only, never request input | S: docs/queries.md#raw-expressions, dbm/query.rs:106 to 114, T: tests/database_query_builder.rs:436 |
+| A value that is SQL on one driver and a bound value on the other (the `spatialValue` test fixture) | Type it as `db::Expr`: `let geometry: db::Expr = if mysql { db::raw!("ST_GeomFromGeoJSON({json})").into() } else { db::expr(json.as_str()) };` then `values! { geometry: geometry }`. `mysql` is the driver check of section 7, or `app::testing::on_mysql()` in a test | S: expr.rs:44, 1179, 1567 |
 
 ## 5. Transactions and locks
 
-| PHP | Laravel Rust | Source |
+| PHP | Laravel Rust | Proof |
 |---|---|---|
-| `DB::transaction(function () use ($x) { ...; return $v; })` | `let v = db::transaction(async \|_\| { ...; Ok(v) }).await?;`. The closure borrows; every query on the default connection joins, with or without `tx` | docs/database.md#transactions |
-| Exception inside the closure | Return `Err`; it rolls back. A panic is not a rollback path | db/db.rs:964 |
-| `DB::transaction(fn, 3)` (unused) | `db::transaction_with_attempts(3, async \|_\| ..)`, closure must be `Clone` | db/db.rs:1014 |
-| Nested `DB::transaction` | Same call; it becomes a savepoint | docs/database.md#transactions |
-| `DB::beginTransaction(); try { ... DB::commit(); } catch { DB::rollBack(); throw; }` | Rewrite as `db::transaction(async \|_\| { ... })` with `PORT NOTE: manual transaction folded into db::transaction`. With `db::begin()`, plain queries join only inside `tx.scope(async \|tx\| ..)` | docs/database.md#managing-a-transaction-yourself |
-| `->lockForUpdate()->findOrFail($id)` in a transaction | `Model::query().lock_for_update().find_or_fail(id).await?` | db/db/builder.rs:620 |
-| `DB::afterCommit(fn)` | `db::after_commit(async move \|\| { ...; Ok(()) }).await?`; runs at once outside a transaction, as in PHP | docs/database.md#after-commit-work-from-business-logic |
-| `task::spawn` in a transaction | Fails. Await the work inside, or start it after the commit | docs/database.md#transactions |
+| `DB::transaction(function () use ($x) { ..; return $v; })` (71) | `let v = db::transaction(async \|_\| { ..; Ok(v) }).await?;`. The closure borrows its variables. Model calls, `db::table` and `db::query!` inside it join the transaction without `tx` | V 11.8 |
+| `throw` inside the closure | Return `Err(..)`, or use `?`. It rolls back and `db::transaction` returns the error | V 11.8 |
+| A nested `DB::transaction` | The same call. It is a savepoint: an inner `Err` rolls back the inner writes only | S: docs/database.md#transactions |
+| `DB::beginTransaction(); try { ..; DB::commit(); } catch (\Throwable $e) { DB::rollBack(); throw $e; }` (`TransitImports.php:64`) | `db::transaction(async \|_\| { .. }).await?` and `PORT NOTE: manual transaction folded into db::transaction` | V 11.8 |
+| The same with `$dryRun ? DB::rollBack() : DB::commit()`, or with a `catch` that does not rethrow (`ImportPromisesResearch.php:78`, `GovtCvImportService.php:60`) | `let mut tx = db::begin().await?; let result = tx.scope(async \|_\| { ..; Ok(v) }).await;` then `tx.rollback().await?` or `tx.commit().await?` where the PHP branches do. Plain queries join `tx` only inside `scope`. `scope` does not roll back on `Err` | S: docs/database.md#managing-a-transaction-yourself, db/db/neutral/transaction.rs:100 to 140, T: tests/event_transactions.rs:146 |
+| `DB::afterCommit(fn)` (1, `PromiseIndexCache::flush`) | `db::after_commit(async move \|\| { ..; Ok(()) }).await?`. It runs at once when no transaction is open, as in PHP. The closure owns what it captures | S: core/db/callbacks.rs:417, T: tests/database.rs:1882 |
+| A job or an event dispatched inside a transaction | It waits for the commit in Rust. PHP ran it at once (`after_commit` is false). DECISION: keep the Rust behavior and write one `PORT NOTE`. The nine observers are `#[listener(at_dispatch)]` and run inside the write | DECISIONS.md (Database), docs/database.md#after-commit-work-from-business-logic |
+| `task::spawn` inside a transaction | Its queries fail. Await the work inside, or start it after the commit | S: docs/database.md#transactions |
 
 ## 6. Pagination
 
-| PHP | Laravel Rust | Source |
+| PHP | Laravel Rust | Proof |
 |---|---|---|
-| `Model::query()->...->paginate(20)` | `Model::query()...paginate(20).await?` gives `Paginator<Model>`. The per-page argument is required (PHP default 15) | db/model/query.rs:223 |
-| `DB::table()->paginate(20)` | `.paginate::<Row>(20).await?` | db/pagination/query.rs:43 |
-| `paginate($n, ['*'], 'page', $page)` | `.paginate(n).page(Some(page)).await?`; `.page(..)` goes BEFORE `.await` | db/pagination/mod.rs:702 |
-| `->through(fn)` | `.map(\|m\| presenter.item(m))` | db/pagination/mod.rs:255 |
-| `->withQueryString()` / `->appends([..])` | `.with_query_string()` / `.appends([("k", v)])` | db/pagination/mod.rs:311, 333 |
-| `currentPage() lastPage() perPage() total() items()` | `current_page() last_page() per_page() total() items()`, all `u64` | db/pagination/mod.rs:265 to 281 |
-| `simplePaginate`, `cursorPaginate` (unused) | `simple_paginate`, `cursor_paginate` | docs/pagination.md#cursor-pagination |
+| `->paginate(20)` (14) | `.paginate(20).await?` gives a `Paginator<Model>`. Table: `.paginate::<Row>(20)`. The size is required (`u64`). The page comes from `?page=`. A function that returns the page is `async fn .. -> laravel::Result<Paginator<T>>` | V 11.10 |
+| `paginate($n, ['*'], 'page', $page)` (2, `$page` may be null) | `.paginate(n).page(page).await?` with `page: Option<u64>`. `None` reads the request. `.page(..)` goes BEFORE `.await` | S: db/pagination/mod.rs:702 |
+| `->through(fn)` | `.map(\|m\| presenter.item(m))`, after `.await?` | V 11.10 |
+| `->withQueryString()`, `->appends([..])` | `.with_query_string()`, `.appends([("k", v)])`, after `.await?` | V 11.10, S: db/pagination/mod.rs:333 |
+| `currentPage()`, `lastPage()`, `perPage()`, `total()`, `items()`, `getCollection()` | `current_page()`, `last_page()`, `per_page()`, `total()` (all `u64`), `items()` (a slice), `into_items()` (a `Vec`) | V 11.10, S: db/pagination/mod.rs:244 to 282 |
+| A page past the end, `?page=abc`, `?page=0` | An empty page with status 200, page 1, page 1. The same as PHP | V 11.10, S: db/pagination/mod.rs:85 |
 
-How the app sends a page out, and what to write:
+How a page leaves the server:
 
-| PHP output | Count | Rust |
+| PHP output | Sites | Rust |
 |---|---|---|
-| `Envelope::paginated($page)`: `{data, meta: {pagination: {current_page, last_page, per_page, total}}}` | most API lists | Port `Envelope::paginated` to take `&Paginator<T>`; read the four getters. The framework JSON is not used |
-| Hand-built Inertia props `['data' => items, 'current_page', 'last_page', 'total']` | `app/Http/Controllers/PlaceController.php:58` | A `#[derive(Serialize)]` struct with those fields, in that order |
-| Paginator passed raw (`Inertia::render(.., ['users' => $users])`) | `app/Http/Controllers/Admin/UsersAdminController.php:52` | `crate::support::pagination::length_aware(&page)?` below. Do NOT pass the `Paginator` itself |
+| `Envelope::paginated($page)`: `{data, meta: {pagination: {current_page, last_page, per_page, total}}}` | 10 | `Envelope::paginated(&page)` reads `page.items()` and the four getters (V 11.10 `envelope`, `core.md` for `Envelope`). The framework JSON is not used |
+| Hand-built keys: `['data' => $p->items(), 'current_page' => .., 'last_page' => .., 'total' => ..]` | `app/Http/Controllers/PlaceController.php:60`, 2 MCP tools | A `#[derive(Serialize)]` struct with the same keys in the same order, filled from the getters |
+| The paginator itself as an Inertia prop or a JSON body | `app/Http/Controllers/Admin/UsersAdminController.php:56` | `crate::support::pagination::length_aware(&page)?`. Do NOT pass the `Paginator`: its two link labels are English |
 
-`LengthAwarePaginator::toArray()` against `Paginator<T>` JSON (db/pagination/mod.rs:549 to 586, `links` at 354 to 381):
+`LengthAwarePaginator::toArray()` (php/Pagination/LengthAwarePaginator.php:113 to 223) against the JSON of `Paginator<T>` (db/pagination/mod.rs:354 to 401, 549 to 586):
 
-| Key (same order in both) | PHP | Rust | Same? |
+| Part | PHP | Rust | Same? |
 |---|---|---|---|
-| `current_page, data, first_page_url, from, last_page, last_page_url, links, next_page_url, path, per_page, prev_page_url, to, total` | yes | yes | Yes, order and types. `from` and `to` are null on an empty page in both |
-| `links[]` entry | `{url, label, page, active}`, gap `{url: null, label: "...", active: false}` | same | Yes. Window: 3 on each side, all pages when `last < 14` (mod.rs:385 to 401 matches `UrlWindow`) |
-| First and last `links[].label` | `__('pagination.previous')`, `__('pagination.next')`: `&laquo; السابق`, `التالي &raquo;` (`lang/ar/pagination.php`, locale `ar`) | hard-coded `&laquo; Previous`, `Next &raquo;` (mod.rs:358, 375) | NO |
-| URL query encoding | `Arr::query`, RFC 3986 | `percent_encoding`, unreserved kept | Yes |
-| `page` position with `withQueryString` | `array_merge` keeps `page` where the request had it | `page` always last | Differs only when the request put `page` first |
-| `path` | `request()->url()` | request origin + path | UNVERIFIED behind the proxy |
-| Page source | `request()->input('page')` (query or body) | query string only | Differs for a POST body `page` |
+| The 13 keys and their order | `current_page` to `total` | the same | Yes (V 11.10) |
+| `links[]` | `{url, label, page, active}`, gap `{url: null, label: "...", active: false}`, 3 pages on each side, every page when `last_page < 14` | the same | Yes (php/Pagination/UrlWindow.php:42) |
+| First and last `links[].label` | `&laquo; السابق`, `التالي &raquo;` (`lang/ar/pagination.php`, locale `ar`) | `&laquo; Previous`, `Next &raquo;` | NO. `length_aware` fixes it |
+| Query string of the URLs | RFC 3986, `page` last (php/Pagination/AbstractPaginator.php:191, 278) | the same, `page` last | Yes. An array parameter differs: PHP writes `a%5B0%5D=1`, Rust keeps `a%5B%5D=1` |
+| `path` | `request()->url()` | request origin and path | `http://localhost/..` in tests. UNVERIFIED behind the production proxy (V 18) |
+| Page source | `request()->input('page')`: query or body (php/Pagination/PaginationState.php:20) | the query string only | Differs for a `page` in a POST body: pass it with `.page(..)` |
+| `data` | each item's JSON | each item's JSON | `models.md`: a model date needs `eloquent::timestamp` (DECISIONS.md, wire format) |
 
-`SimplePaginator` adds `current_page_url` and drops `last_page`, `last_page_url`, `links`, `total`, the same as PHP `Paginator::toArray()`.
-
-Hand-written serializer for the `NO` row. Proposed file `rust/src/support/pagination.rs` (DECISION NEEDED: location):
+Contract of `rust/src/support/pagination.rs`. It is a shared file of DECISIONS.md: the foundation unit writes it, every other unit calls it and does not copy it. The app has no `simplePaginate`, so `length_aware` is its only caller-facing function.
 
 ```rust
 use laravel::pagination::Paginator;
@@ -192,60 +211,59 @@ pub fn length_aware<T: Serialize>(page: &Paginator<T>) -> laravel::Result<Value>
 
 ## 7. MySQL (production) and SQLite (tests)
 
-| Need | Rule | Source |
+| Need | Rule | Proof |
 |---|---|---|
-| Detect the driver | `match db::default_connection()?.driver() { Driver::MySql \| Driver::MariaDb => .., Driver::Sqlite => .., Driver::Postgres => unreachable!() }`; in a transaction `tx.driver()`. `use laravel::db::Driver;` | docs/database.md#driver-neutral-connections |
-| Upsert increment (`VALUES(col)` vs `excluded.col`) | `db::excluded("votes")`. The builder writes `as excluded` on MySQL 8.0.19+. Delete the PHP driver branch with a PORT NOTE | db/db/builder/compile.rs:627, 1326 |
-| Date of a timestamp (`strftime` vs `date()`) | `col("created_at").date()`. Delete the PHP branch with a PORT NOTE (`CompassAdminStats.php:100`) | db/db/builder/compile.rs:759 to 790 |
-| Random order | `db::random()` | compile.rs:694 |
-| Timestamps on SQLite | Bound as `2026-12-01T10:00:00...+00:00` text, not PHP's `2026-12-01 10:00:00`. Compare with bound `Timestamp` values only, never with string literals. Test fixtures must bind values too | db/db/neutral/temporal.rs:190 |
-| LIKE and case | Keep the PHP SQL. MySQL `utf8mb4_unicode_ci` ignores case and accents in `=` and `like`; SQLite `like` ignores ASCII case only and `=` is exact. The `*_fold` columns cover Arabic. `like_case_sensitive` adds `collate utf8mb4_bin` / `glob` | db/db/builder/compile.rs:544 to 563 |
-| `LIKE ? ESCAPE '!'` | `db::raw!("name LIKE {like} ESCAPE '!'")` (same SQL). `col("name").contains(q)` is equivalent but writes other SQL | `HotelDirectory.php:77` |
-| String length | MySQL `LENGTH` counts bytes, SQLite characters. The app counts in code (`mb_strlen`); keep it there | `GuideLevelService.php:27` |
-| JSON paths | `col("opt->key")` compiles per driver | docs/queries.md#json-columns |
-| Full text | `db::search` fails on SQLite. Unused | db/db/builder/expr.rs:131 |
-| `GROUP_CONCAT` | NO EQUIVALENT helper. Unused | |
-| Spatial reads | MySQL only. `ST_AsGeoJSON` returns the MySQL JSON type: decode it as `serde_json::Value` (or `#[db(json)]`), NOT `String`, which fails on MySQL | sqlx-mysql 0.9.1 types/str.rs:25 to 44, db/db/neutral/row.rs:494 |
-| Spatial writes | `ST_GeomFromGeoJSON({geojson})` in `db::query!` or a `values!` raw. Never add a geometry field to a `#[model]` or `FromRow` struct: no `Decode` exists for it | db/db/schema/blueprint.rs:397 |
-| Spatial on SQLite tests | PHP tests register `ST_AsGeoJSON` with `sqliteCreateFunction` (`tests/Feature/TransitApiTest.php:47`); code checks `driver !== sqlite` (`TransitLines.php:101`). Port the code branch as is. The test shim is DECISION NEEDED | sqlx-sqlite 0.9.1 has no function API, only `collation` and `extension` (options/mod.rs:421, 558) |
-| Raw `avg(..)` and `sum(..)` | MySQL returns DECIMAL. Decode as `i64` (whole numbers only) or `laravel::numeric::Decimal`, never `f64` (sqlx rejects DECIMAL for `f64`) | db/db/neutral/row.rs:365, sqlx-mysql types/float.rs:10 |
-| Upsert key | MySQL matches on any unique index, SQLite only on `unique_by`. Give the SQLite migration the same unique index | db/db/builder/execute.rs:733 |
+| The driver check (3 sites) | DECISION: keep each PHP branch. `=== 'sqlite'` is `db::default_connection()?.driver() == Driver::Sqlite`. `in_array(.., ['mysql', 'mariadb'], true)` is `matches!(db::default_connection()?.driver(), Driver::MySql \| Driver::MariaDb)`. The function now returns a `laravel::Result`: `fn spatial() -> laravel::Result<bool>` for `TransitLines.php:101` | DECISIONS.md (Database), S: db/db/neutral.rs:78 to 87, 203, T: tests/database_options.rs:196 |
+| `VotingService.php:282`: `VALUES(col)` or `excluded.col` in an upsert | Keep the branch and both texts: `let mysql = matches!(..);`, `let incoming = \|column: &str\| if mysql { format!("VALUES({column})") } else { format!("excluded.{column}") };`, and as the third `upsert` argument `values! { votes: db::raw!(AssertSqlSafe(format!("daily_scores.votes + {}", incoming("votes")))), score: .., updated_at: now }`. MySQL: UNVERIFIED. The builder names the new row `excluded` on MySQL too, so if CI rejects `VALUES()` the fix is `col("daily_scores.votes") + db::excluded("votes")` | DECISIONS.md, S: compile.rs:627, 1326, T: tests/database_writes.rs:89 |
+| `CompassAdminStats.php:100`: `strftime(..)` or `date(..)` | Keep the branch: `let day = if db::default_connection()?.driver() == Driver::Sqlite { db::raw!("strftime('%Y-%m-%d', created_at)") } else { db::raw!("date(created_at)") };` then, on `db::table` (a model query has no `select`), `.select((day.alias("d"), col("*").count().alias("c"))).group_by(["d"]).get::<(Date, i64)>()`. Decode `d` as `Date` on both drivers | DECISIONS.md, S: db/db/neutral/row.rs:613, db/db/neutral/temporal.rs:229 |
+| Decode types that differ on MySQL | `count(*)`: `i64`. `sum(..)` of integers is DECIMAL: decode as `i64` or `laravel::numeric::Decimal`, never `f64`. A raw `avg(..)` is DECIMAL or DOUBLE by the column type: write the builder's `.avg()`, which is `f64` on both drivers. A JSON column and `ST_AsGeoJSON(..)`: `serde_json::Value` or `#[db(json)]`, never `String`. `date(..)`: `Date`, never `String`. An unsigned column: `i64`. `(a > b) as flag`: `bool`. SQLite stores JSON and a `strftime` date as text and takes a `String` for them, so only the MySQL job shows those two errors | V 11.7, S: db/db/neutral/row.rs:348 to 395, 494, `sqlx-mysql-0.9.1/src/types/` `str.rs:25`, `float.rs:10`, `json.rs:18`, `bool.rs:22` |
+| Spatial reads (22) | MySQL only. `.select([db::raw!("ST_AsGeoJSON(geometry)").alias("geojson")]).filter(..).value::<serde_json::Value>("geojson").await?`. The value is decoded already: drop the PHP `json_decode`, with a `PORT NOTE` | S: execute.rs:225, 289, db/db/neutral/row.rs:494. MySQL: UNVERIFIED |
+| Spatial writes (12) | `ST_GeomFromGeoJSON({geojson})` in `db::query!`, or as a `db::raw!` value in `values!`. Never put a geometry field in a `#[model]` or a `FromRow` struct: nothing decodes it | section 4, `models.md` |
+| Spatial code on SQLite | DECISION: keep the PHP branches and nothing more. `TransitLines::spatial()` stays. A `try { ST_AsGeoJSON .. } catch (\Throwable)` fallback (`TransitImports.php:160`) is a `match` on the query result. There is no shim for `ST_AsGeoJSON`: `sqlx-sqlite-0.9.1` cannot register a function (`options/mod.rs:421`, `558` offer a collation and an extension only). The 13 PHP test sites that call `sqliteCreateFunction` (`tests/Feature/TransitApiTest.php:47`) are a matter for `testing.md`: without a shim such a test can pass on MySQL only | DECISIONS.md (Database) |
+| Random order | `db::random()`: `rand()` on MySQL, `random()` on SQLite | S: compile.rs:694 |
+| Timestamps on SQLite | A bound time is the text `2026-12-01T10:00:00+00:00`, not PHP's `2026-12-01 10:00:00`. Compare with bound `Timestamp` values, never with a string literal. A test fixture binds values too | V 11.3, S: db/db/neutral/temporal.rs:190 |
+| `like` and case | Keep the PHP SQL. MySQL `utf8mb4_unicode_ci` ignores case and accents in `=` and `like`. SQLite `like` ignores ASCII case only, and `=` is exact. The `*_fold` columns cover Arabic | V 11.5 (SQLite), S: compile.rs:544 to 563 |
+| `whereRaw("name LIKE ? ESCAPE '!'", [$like])` (`HotelDirectory.php:77`, `PlaceDirectory.php:115`) | The same SQL: `db::raw!("name LIKE {like} ESCAPE '!'")`. Build `like` with the PHP `str_replace` | section 4 |
+| String length | MySQL `LENGTH` counts bytes, SQLite counts characters. The app counts in PHP (`mb_strlen`, `app/Services/GuideLevelService.php:27`): keep it in code | |
+| Upsert key | MySQL matches on any unique index. SQLite matches on the `unique_by` columns only and needs a unique index on exactly those | S: execute.rs:733 |
 
 ## 8. N+1
 
-| Rule | Source |
+| Rule | Proof |
 |---|---|
-| Relationships never load lazily. Reading an unloaded relation panics: `Post::comments isn't loaded`. Every PHP `$model->relation` read in a loop needs `.with(..)` on the query or `.load(..)` / `.load_missing(..)` before the loop | docs/model-relationships.md:86, 851 |
-| Counts: `withCount` is `with_count`, read with `.count()` on the field | docs/model-relationships.md#counting-related-rows |
-| A query inside a loop in PHP stays a query inside a loop (no new behavior). Add `PERF(port): query in loop` | PORTING.md rule 3 |
-| `cursor()` cannot eager-load; `chunk_by_id` and `lazy_by_id` can | docs/models.md#chunking-and-streaming |
+| A relation never loads lazily. Reading one that is not loaded panics. Every PHP `$model->relation` read needs `.with(..)` on the query, or `.load(..)` before the read | V 11.6, docs/model-relationships.md#eager-loading |
+| `withCount('rel')` is `.with_count(M::rel)`. Read it with `model.rel.count()` | V 11.6 |
+| A query inside a loop in PHP stays a query inside a loop. Add `PERF(port): query in loop` | PORTING.md rule 3 |
+| `cursor()` cannot load relations. `chunk_by_id` and `lazy_by_id` can | S: db/model/query.rs:526, docs/models.md#chunking-and-streaming |
 
 ## 9. Gotchas that break silently
 
-1. A builder and a write future do nothing until `.await`. A missing `.await?` is only a `must_use` warning (db/db/builder.rs:159), and nobody compiles here. Check that every write line ends in `.await?`.
-2. Table-level `update` and `delete` fail at run time with `order_by`, `limit`, `offset`, joins or `having`. Filter by `col("id").is_in(subquery)` instead. Model queries wrap the subquery for you (docs/queries.md#updates).
-3. `value("geojson")` after `select(db::raw!("... as geojson"))` does not find the alias: the builder re-selects `geojson` as a column. Use `.alias("geojson")` on the raw (db/db/builder/execute.rs:256 to 297).
-4. A model query has no `select` and hydrates only model fields (docs/models.md#retrieving-models). For joined or computed columns (`Place::where(..)->join(..)->selectRaw(..)->get()`), use `db::table` and a row struct, and write the model's soft-delete filter by hand. Which columns a model query with a join selects: UNVERIFIED.
-5. `filter(None)` is skipped. `filter(Some(cond))` applies. Good for optional filters, wrong when a PHP filter used `0` or `""` as its value.
-6. Jobs and events dispatched inside a transaction wait for the commit in Rust (docs/database.md#after-commit-work-from-business-logic). PHP `config/queue.php` has `after_commit => false`. See `services.md`.
-7. `count()` is `u64`, `limit` and `offset` take `u64`, model keys are `i64`. Convert with `try_from`, not `as`, where a negative PHP value is possible.
-8. On MySQL, `upsert` counts an updated row twice (db/db/builder/execute.rs:714), the same as PHP. Do not use the count as a row count.
-9. `insert` of a `Vec<Values>` needs the same columns in every row, and big batches hit the parameter limit (32,766 on SQLite). Chunk with `.chunks(1_000)`.
-10. A `db::query!` capture borrows. `{x.y}` works, `{x.y()}` does not compile.
+1. A builder and a write do nothing until `.await`. A missing `.await?` is only a `must_use` warning (db/db/builder.rs:159): the lint job stops it, `cargo check` and the tests do not. Check that every write ends in `.await?`.
+2. A `db::table` `update` or `delete` fails at run time with `order_by`, `limit`, `offset`, a join or `having` (compile.rs:1590). Filter with `col("id").is_in(subquery)`. A model query wraps the subquery for you.
+3. `.value("geojson")` and `.pluck("geojson")` after `select([db::raw!(".. as geojson")])` do not find the alias: the builder selects a column named `geojson` and the query fails. Use `.alias("geojson")` on the raw (execute.rs:256 to 297).
+4. A model query returns only the model's fields, also with a join (db/model/query.rs:507). For a joined or computed column (`Place::where(..)->join(..)->selectRaw(..)->get()`, `GuideLeaderboard.php:65`), use `db::table`, a row struct and the soft-delete filter by hand.
+5. A `FromRow` field with no selected column of that name is a run-time error, also for an `Option` field. Select every field. When the struct is serialized, declare the fields in the PHP key order.
+6. A PHP `DB::table` row holds a date as the string `2026-12-01 10:20:30`, a DECIMAL as a string and a boolean as `1` or `0`. A Rust row holds typed values, and a `Timestamp` prints as `2026-12-01T10:20:30Z`. Where PHP printed or compared the raw value, convert by hand and write a `PORT NOTE`.
+7. `filter(None)` adds nothing. That is right for an optional filter and wrong when PHP used `0` or `""` as a value.
+8. `count()` is `u64`, `limit` and `offset` take `u64`, a model key is `i64`. Convert with `try_from`, not `as`, where a PHP value can be negative.
+9. `count`, `max`, `min`, `sum` and `avg` drop `lock_for_update()` from the SQL (execute.rs:1153, 1161). PHP `Promise::withTrashed()->lockForUpdate()->max('number')` (`PromiseModerationService.php:82`) locked the rows. `first`, `get`, `value` and `exists` keep the lock. At that site write `TODO(port): the aggregate drops the lock`. A form that keeps it: `.lock_for_update().order_by(Promise::number.desc()).value(Promise::number)`.
+10. On MySQL `upsert` counts an updated row twice (execute.rs:714), as PHP does. Do not use the result as a row count.
+11. Every row of one `insert` needs the same columns. A big batch hits the parameter limit (65,535 on MySQL, 32,766 on SQLite): insert in `.chunks(1_000)`.
 
 ## 10. Worked example
 
-`app/Services/FakeNews/FakeNewsStats.php` (115 lines): transactions, `insertOrIgnore`, `increment` with a dynamic column, `get` with columns, `keyBy`. Target `rust/src/services/fake_news/fake_news_stats.rs`. The class has no state, so it becomes module functions (PORTING.md#names). Formatted with rustfmt.
+`app/Services/FakeNews/FakeNewsStats.php` (115 lines): transactions, `insertOrIgnore`, `increment` with a run-time column, `get` with a column list, `keyBy`. Target `rust/src/services/fake_news/fake_news_stats.rs`. The class has no constructor parameter and no property, so it is a module of free functions (DECISIONS.md, structure). It passes `rustfmt --check`.
 
 ```rust
 //! The fake news game's anonymous counters: how often each claim was answered
 //! true or false, and how many rounds ended on each score.
 
-use std::collections::HashMap;
-
+use indexmap::IndexMap;
 use laravel::db::{self, col, values};
 use serde::Serialize;
 use serde_json::{Map, Value, json};
+
+use crate::support::php;
 
 pub const ROUND_SIZE: i64 = 12;
 
@@ -272,7 +290,7 @@ pub struct Snapshot {
 }
 
 pub fn claim_ids() -> laravel::Result<Vec<String>> {
-  // TODO(port): Facts::json is ported in the support unit; confirm that it returns serde_json::Value.
+  // TODO(port): read the real signature of facts::json once the support unit has landed (PORTING.md rule 1).
   let claims: Value = crate::support::facts::json("fake-news-claims")?;
 
   Ok(
@@ -326,8 +344,8 @@ pub async fn snapshot() -> laravel::Result<Snapshot> {
   let claim_ids = claim_ids()?;
   let max_score = ROUND_SIZE;
 
-  // PORT NOTE: ->keyBy() becomes a HashMap; a later duplicate key wins, as in PHP.
-  let claim_rows: HashMap<String, ClaimRow> = db::table("fake_news_claim_stats")
+  // get(['claim_id', ..]) that is only read: a table row struct (DECISIONS.md). keyBy: an IndexMap (php-to-rust.md).
+  let claim_rows: IndexMap<String, ClaimRow> = db::table("fake_news_claim_stats")
     .select(["claim_id", "true_count", "false_count"])
     .get::<ClaimRow>()
     .await?
@@ -347,7 +365,7 @@ pub async fn snapshot() -> laravel::Result<Snapshot> {
     );
   }
 
-  let score_rows: HashMap<i64, ScoreRow> = db::table("fake_news_score_stats")
+  let score_rows: IndexMap<i64, ScoreRow> = db::table("fake_news_score_stats")
     .select(["score", "runs_count"])
     .get::<ScoreRow>()
     .await?
@@ -372,8 +390,9 @@ pub async fn snapshot() -> laravel::Result<Snapshot> {
     claims,
     scores,
     total_runs,
-    // TODO(port): use the PHP round() helper from php-to-rust.md once it exists.
-    average_score: (total_runs > 0).then(|| (weighted_sum as f64 / total_runs as f64 * 100.0).round() / 100.0),
+    // TODO(port): DECISIONS.md (wire format) prints a computed float through php::num, so 6.0 goes out as 6. No file
+    // gives its signature yet.
+    average_score: (total_runs > 0).then(|| php::round(weighted_sum as f64 / total_runs as f64, 2)),
   })
 }
 
@@ -381,7 +400,7 @@ pub async fn snapshot() -> laravel::Result<Snapshot> {
 //   source:     app/Services/FakeNews/FakeNewsStats.php (115 lines)
 //   confidence: high
 //   todos:      2
-//   notes:      stateless class ported as module functions; Facts::json signature is assumed
+//   notes:      stateless class ported as module functions; facts::json and php::num signatures are assumed
 ```
 
-Row check for the example: `insert_or_ignore` takes one `Values` (db/db/builder/execute.rs:1289), unsigned columns decode into `i64` (db/db/neutral/row.rs:361), `serde_json::Map` keeps insertion order because `preserve_order` is on (`rust/Cargo.toml`).
+Row check for the example: `db::transaction(async |_| ..)` (V 11.8), `insert_or_ignore` with one `values!` row (execute.rs:705, 1289), `increment(column, 1)` with a `&str` column on the table builder (execute.rs:1372), `select([..]).get::<Row>()` (V 11.7), unsigned columns decode into `i64` on MySQL (db/db/neutral/row.rs:361), `php::round(x, 2)` (`php-to-rust.md`), `serde_json::Map` keeps insertion order because `preserve_order` is on (`rust/Cargo.toml`).

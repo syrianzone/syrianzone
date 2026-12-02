@@ -10,18 +10,18 @@ Citations: `docs/` is the docs folder of the `laravel-rust-0.1.3` crate. `fw/` i
 |---|---|---|
 | `Route::get`, `post`, `put`, `patch`, `delete`, and `->name(..)` | 228, 109, 29, 16, 42, and 315 | `routes/api.php:54` |
 | `Route::middleware(..)` and `Route::prefix(..)` groups | 37 and 26 | `routes/api.php:71` |
-| `->whereNumber`, `->whereUuid`, `->where(regex)` with `->whereIn`, `->where('x', '.*')`, `->defaults(..)` | 63, 43, 38, 5, 18 | `routes/api.php:141`, `routes/admin.php:88` |
+| `->whereNumber`, `->whereUuid`, `->where(regex)`, `->whereIn`, `->where('x', '.*')`, `->defaults(..)` | 63, 43, 38, 1, 5, 18 | `routes/api.php:141`, `routes/admin.php:88` |
 | `Route::redirect(.., 301)`, `->withoutMiddleware('web')`, closure routes | 12, 5, 33 (15 only render a component) | `routes/web.php:208`, `:68`, `:112` |
 | `'throttle:N,M'`, the same with a prefix, named limiters | 52, 7, 8 names | `routes/api.php:55`, `app/Providers/AppServiceProvider.php:104` |
-| `Envelope::make`, `Envelope::paginated`, `CachedJson::*`, `response()->json` | 180, 11, 36, 94 | `app/Http/Responses/Envelope.php` |
-| `redirect(..)`, `back()`, `response()->noContent()`, `response()->file`, `response($text, ..)` | 24, 1, 5, 2, 9 | `app/Http/Controllers/SitemapController.php:28` |
-| `abort`, `abort_if`, `abort_unless`, `throw XActionException::factory()` (10 classes) | 34, 16, 1, 156 | `app/Http/Controllers/TransitStudioController.php:30` |
-| `app(X::class)`, and controllers and services with a constructor | 401, 54 and 67 | `app/Http/Controllers/PromiseController.php:25` |
+| `Envelope::make`, `Envelope::paginated`, `CachedJson::*`, `response()->json` | 180, 11, 36, 93 | `app/Http/Responses/Envelope.php` |
+| `redirect(..)`, `back()`, `response()->noContent()`, `response()->file` | 26, 1, 5, 2 | `app/Http/Controllers/SitemapController.php:28` |
+| `abort`, `abort_if`, `abort_unless`, `throw XActionException::factory()` (10 classes) | 34, 16, 1, about 136 | `app/Http/Controllers/TransitStudioController.php:30` |
+| `app(..)`, and controllers and services with a constructor | 412, 54 and 67 | `app/Http/Controllers/PromiseController.php:25` |
 | `config('a.b')` | 140: `seo` 41, `services` 37, `filesystems` 33, `app` 9, `mcp` 6, others 14 | `app/Http/Middleware/SecurityHeaders.php:90` |
-| `$request->header`, `ip`, `cookie`, `route`, `is`, `path`, `method` | 10, 12, 3, 6, 10, 8, 4 | `app/Http/Middleware/AuditAdminWrites.php:60` |
+| `$request->query`, `header`, `ip`, `cookie`, `route`, `is`, `path`, `method` | 39, 10, 12, 3, 6, 10, 8, 4 | `app/Http/Middleware/AuditAdminWrites.php:60` |
 | `Route::view`, `Route::fallback`, `Route::resource`, route model binding, signed URLs, downloads, streams, `__()`, `trans()` | 0 | Not ported |
 
-NO EQUIVALENT in Laravel Rust 0.1.3, each with a row below: route names, regex constraints, route defaults, text after a parameter in a segment, middleware aliases and the priority list, named limiters, a renderer for a base exception class, container autowiring, a per-request container instance, `config('a.b')` by string, `lang/` files, `URL::forceScheme`.
+NO EQUIVALENT in Laravel Rust 0.1.3, each with a row below: route names (verified.md 0.1, 16), regex constraints, route defaults, text after a parameter in a segment, middleware aliases and the priority list, named limiters, a renderer for a base exception class, container autowiring, a per-request container instance, `config('a.b')` by string, `lang/` files, `URL::forceScheme`.
 
 ## 2. Shared contract (same names everywhere)
 
@@ -33,10 +33,12 @@ NO EQUIVALENT in Laravel Rust 0.1.3, each with a row below: route names, regex c
 | Middleware | `#[middleware] pub async fn handle` in `http/middleware/<file>.rs`. Signature: extracted arguments (`Auth<User>`, `Inject<T>`, `Section<T>`), then `request: Request, next: Next`, then parameters. It returns `Response` or `laravel::Result<Response>`. The macro turns the function into a struct of the same name: `<file>::handle` is a unit-struct value, `<file>::handle(a, b)` builds one with parameters (each `Clone`, owned or `'static`), and `.without_middleware::<<file>::handle>()` excludes it (laravel-rust-http-macros-0.1.3/src/middleware.rs:26, 70 to 84, docs/middleware.md#middleware-parameters). A route names it `<file>::handle` (`auth.md` 5.3) | A middleware class |
 | Named limiter | `#[middleware] pub async fn` in `http/middleware/throttle.rs`: `voting`, `promise_voting`, `public_api`, `compass_stats`, `studio_submit`, `places_geocode`, `places_submit`, `mcp` | `RateLimiter::for(..)` |
 | `constrain::handle(name, pattern)` | Section 4.2 | `->where(..)` |
+| `default_cache_control::handle` (`http/middleware/default_cache_control.rs`, DECISIONS.md) | `#[middleware] pub async fn handle(request: Request, next: Next) -> Response`. After `next.run`: when the response has no `cache-control`, `response.with_header("cache-control", "no-cache, private")` | Symfony's default header |
+| `crate::routes::names` (`routes/names.rs`, generated by a script, DECISIONS.md) | The table (method, uri, name) of the 315 PHP route names. The admin audit, the OpenAPI filter and `ModuleCapabilityRoutesTest` read it. Nobody edits it by hand | `->name(..)`, `$route->getName()` |
 | `Envelope` (`http/responses/envelope.rs`) | A struct with `impl IntoResponse`: the trait of `laravel::prelude` (http/http/into_response.rs:52), not the axum trait of the same name. `Envelope::make(data: impl Serialize)` is `{"data": ..}` with status 200. Builder methods: `.status(u16)`, `.included(impl Serialize)`, `.meta(impl Serialize)`. An empty `included` or `meta` is left out. `Envelope::paginated(&page)` is in `queries.md` | `Envelope::make($d, 201, meta: [..])` is `Envelope::make(d).status(201).meta(json!({ .. }))` |
 | `cached_json` (`http/responses/cached_json.rs`, a module) | `pub const MAX_AGE: u64 = 300;` `make(request: &Request, payload: impl Serialize, max_age: u64)`, `share(request: &Request, response: Envelope, max_age: u64)`, `revalidate(request: &Request, response: Envelope)`. All return `laravel::Result<Response>`. Plus `pub async fn etag(request: &Request, response: Response, cache_control: &str) -> laravel::Result<Response>` for the hand-written ETag of section 7: it reads the body bytes as the `api_error_shape` snippet of section 8 does, sets `ETag` and `Cache-Control`, and applies the 304 rule. PORT NOTE: PHP changed the response in place. Here the caller returns the result | `CachedJson::make`, `share`, `revalidate`, and `setEtag` plus `isNotModified` in controllers |
 | `api_error_shape` | `pub const STATUSES`, `pub fn standard(status: u16) -> (&'static str, &'static str)` (code, sentence), `handle` (section 8) | `ApiErrorShape` |
-| `DomainActionException` | The type of `php-to-rust.md` D2. The rows here use option A: fields `kind`, `message`, `context`, `status: u16`. `Display` prints the message | The base class and its 10 subclasses |
+| `crate::support::errors::DomainActionException` (`support/errors.rs`, DECISIONS.md) | One struct with a `kind`, `php-to-rust.md` D2 option A: fields `class`, `kind`, `message`, `context`, `status: u16`. The status comes from the kind. `Display` prints the message. A subclass file (`app/Exceptions/GovtCvActionException.php`) is a module of constructors that return it. No `#[derive(Status)]`: the one renderer of section 3 sets the status | The base class and its 10 subclasses |
 | `not_found_page` (`support/errors/not_found_page.rs`) | `respond(response: Response, request: &Request) -> Response`, sync. It holds the PHP `replaces` test and the `render` body, and gives the response back when the test fails (`inertia.md` 10) | `NotFoundPage` |
 
 ## 3. Wiring in `rust/src/app.rs` (coordinator file, without the auth lines of `auth.md` section 4)
@@ -58,9 +60,11 @@ NO EQUIVALENT in Laravel Rust 0.1.3, each with a row below: route names, regex c
   middleware.trust_proxies(["127.0.0.1", "10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16"]);
   middleware.remove::<TrustHosts>(); // D3
   middleware.prepend(redirect_trailing_slash::handle);
-  middleware.append((LimitBody::megabytes(64), LimitUploads::megabytes(64), Timeout::after(60.seconds()))); // Dockerfile:48, 41 (D8)
+  middleware.prepend(default_cache_control::handle); // outermost: it sees the final headers (D6)
+  middleware.append((LimitBody::megabytes(64), LimitUploads::megabytes(64), Timeout::after(60.seconds()))); // D8
   middleware.append((noindex_api_responses::handle, no_cookies_on_public_cache::handle, api_error_shape::handle));
-  // The lines of auth.md section 4 go here. Its `web.append` gets the three entries of inertia.md section 2, in this order:
+  // The other lines of auth.md section 4 go here. Its `web.append` and the one of inertia.md section 2 merge into
+  // this one call, in the PHP order of bootstrap/app.php:40:
   middleware.web(|web| {
     web.append((
       auto_login_dev_user::handle,
@@ -72,7 +76,7 @@ NO EQUIVALENT in Laravel Rust 0.1.3, each with a row below: route names, regex c
   });
 })
 .with_errors(|errors, _| {
-  // php-to-rust.md D2, option A: one type. Option B needs these two calls for each of the 10 types.
+  // DECISIONS.md: one DomainActionException type, one renderer.
   errors.dont_report::<DomainActionException>();
   errors.render(|error: &DomainActionException, request, _status| {
     if error.status == 404 && !request.expects_json() {
@@ -81,25 +85,35 @@ NO EQUIVALENT in Laravel Rust 0.1.3, each with a row below: route names, regex c
     }
     Some(Json(json!({ "message": error.to_string() })).with_status(error.status))
   });
-  // PHP shouldRenderJsonWhen. An error of an api-group route is JSON already. This covers the errors that no
-  // route renders (405, a 413 before the route runs). They are rendered after the global middleware.
+  // PHP shouldRenderJsonWhen, in the form of verified.md 6.4. An error of an api-group route is JSON already. An
+  // error that no route renders (405, a 413 before routing) is an HTML page, and the global middleware never see
+  // its body (gotcha 3). This writes the body that ApiErrorShape gave it, and keeps `Allow`.
   errors.respond(|response, _error, request| {
-    let is_api = request.resembles("api") || request.resembles("api/*");
-    if !is_api || request.current_route().is_some() {
+    let is_json = response
+      .headers()
+      .get("content-type")
+      .is_some_and(|value| value.as_bytes().starts_with(b"application/json"));
+    if is_json || !(request.resembles("api") || request.resembles("api/*")) {
       return response;
     }
-    let (code, message) = api_error_shape::standard(response.status().as_u16());
-    Json(json!({ "message": message, "code": code })).with_status(response.status())
+    let status = response.status();
+    let allow = response.headers().get("allow").and_then(|value| value.to_str().ok()).map(str::to_owned);
+    let (code, message) = api_error_shape::standard(status.as_u16());
+    let json = Json(json!({ "message": message, "code": code })).with_status(status);
+    match allow {
+      Some(allow) => json.with_header("allow", allow),
+      None => json,
+    }
   });
   errors.respond(|response, _error, request| not_found_page::respond(response, request)); // inertia.md section 10
 })
 ```
 
-Imports: `laravel::http::middleware::{LimitBody, LimitUploads, Timeout, TrustHosts}`, `laravel::prelude::*`, `serde_json::json`. Sources: fw/foundation/mod.rs:607, 637, 660. http/http/middleware/pipeline.rs:710, 769, 777, 783, 789. http/errors/mod.rs:215, 261, 299, and 364 (an error that a renderer returns is rendered in its place). Not in this block: `\Sentry\Laravel\Integration::handles` is a tracing layer in `with_logging` (`services.md`). `URL::forceScheme` and the three `prependToPriorityList` calls have no line. The scheme comes from the request, so the proxy must be trusted and `APP_URL` must be `https` (docs/urls.md#configuration).
+Imports: `laravel::http::middleware::{LimitBody, LimitUploads, Timeout, TrustHosts}`, `laravel::prelude::*`, `serde_json::json`. Sources: fw/foundation/mod.rs:607, 637, 660. http/routing/files.rs:26 to 78, http/broadcast/channels.rs:471. http/http/middleware/pipeline.rs:710, 769, 777, 783, 789. http/http/middleware/limits.rs:64, 113, 281. http/errors/mod.rs:215, 261, 299, and 364 (an error that a renderer returns is rendered in its place, then the responders run). Why `TrustHosts` goes (D3): in production it answers 400 to a host other than `APP_URL`'s (docs/middleware.md#trusting-hosts), and the container probe calls `http://localhost:8080/healthcheck` (`deploy/production/docker-compose.yml:27`). PHP never checked the host. Not in this block: `\Sentry\Laravel\Integration::handles` is a tracing layer in `with_logging` (`services.md`). `URL::forceScheme` and the three `prependToPriorityList` calls have no line. The scheme comes from the request, so the proxy must be trusted and `APP_URL` must be `https` (docs/urls.md#configuration).
 
 How `/api/v1` is made: `api_prefix` gives `/api` (http/routing/files.rs:78, 85). `v1` is a `route.prefix("/v1")` group in the route files, as in PHP. The middleware test `api/*` as a literal, so `API_PREFIX` must stay `api`.
 
-Where each route file goes. `api_public_civic::routes(route)` is called inside the `/v1` group of `api::routes`. `api_bootstrap`, `api_civic_crud` and `admin` are called at the end of `api::routes`, and they write their own `/v1` and `/v1/admin` prefix and middleware, as the PHP files do. `admin_console`, `admin_users` and `admin_civic_pages` are called at the end of `web::routes`. `ai` has no group and is registered only when `MCP_ENABLED` is true. `channels` goes to `routing.channels` (`services.md`). `console.php` is `rust/src/console/mod.rs`. Deployment: the server listens on `127.0.0.1:8000`, so set `SERVER_HOST=0.0.0.0` in the container, and start it in `rust/` or set `APP_BASE_PATH` (docs/deployment.md#running-the-server).
+Where each route file goes. `api_public_civic::routes(route)` is called inside the `/v1` group of `api::routes`. `api_bootstrap`, `api_civic_crud` and `admin` are called at the end of `api::routes`, and they write their own `/v1` and `/v1/admin` prefix and middleware, as the PHP files do. `admin_console`, `admin_users` and `admin_civic_pages` are called at the end of `web::routes`. `ai` has no group and is registered only when `MCP_ENABLED` is true. `channels` goes to `routing.channels` (`services.md`). `console.php` is `rust/src/console/schedule.rs` (DECISIONS.md). Deployment: the server listens on `127.0.0.1:8000`, so set `SERVER_HOST=0.0.0.0` in the container, and start it in `rust/` or set `APP_BASE_PATH` (docs/deployment.md#running-the-server).
 
 ## 4. Routing
 
@@ -110,15 +124,18 @@ Where each route file goes. `api_public_civic::routes(route)` is called inside t
 | `Route::get('/x', [XController::class, 'index'])` | `route.get("/x", x::index);` The same for `post`, `put`, `patch`, `delete`. `GET` also answers `HEAD` | docs/routing.md#available-router-methods |
 | `Route::prefix('v1')->middleware(['a', 'b'])->group(function () { .. })` | `route.prefix("/v1").middleware((a, b)).group(\|route\| { .. });` A tuple holds up to 6 entries and runs in order. Nest groups as PHP does | http/routing/router.rs:309, 338, http/http/middleware/pipeline.rs:650 to 655 |
 | `->middleware('x')` on one route | `.middleware(x)` after the route call. It runs after the middleware of the groups | http/routing/router.rs:593 |
-| `->name('api.v1.x')` | NO EQUIVALENT. Keep it as a comment on the route line: `// name: api.v1.x`. D2 | docs/routing.md#routes-are-identified-by-their-handlers |
-| `->whereNumber('id')`, `->whereUuid('id')` | No call. The handler takes an `i64` or a `laravel::str::Uuid`, and passes `id.to_string()` where the model key is a `String` (`models.md` M1). A value that does not parse is a 404. Rust also parses `+5`, `-5` and a UUID without hyphens, where PHP gave 404 (D9) | http/routing/params.rs:36, http/routing/params_de.rs:236 |
-| `->where('slug', '[a-z0-9-]+')`, `->where([..])`, `->whereIn('m', ['a', 'b'])` | `.middleware(constrain::handle("slug", "[a-z0-9-]+"))`, one for each parameter. `whereIn` is the pattern `"a\|b"`. A group `where` goes on the group | 4.2 |
-| `->where('any', '.*')` | No call. Write the parameter as `{*any}`. It must be the last segment | docs/routing.md#route-parameters |
+| `->name('api.v1.x')` | NO EQUIVALENT. A comment at the end of the route line: `// name: api.v1.x`. Code that read the name reads `routes::names` (section 2, D2) | verified.md 0.1, DECISIONS.md |
+| `->whereNumber('id')` | No call. The handler takes `Params<u64>`: `abc` and `-1` are a 404 (verified.md 3). `+5` parses, an accepted difference (D9). Where the model key is `i64`: `let id = i64::try_from(id).ok().or_abort(404)?;` | verified.md 3 |
+| `->whereUuid('id')` | No call. The handler takes a `laravel::str::Uuid` and passes `id.to_string()` to the `String` key (DECISIONS.md). A UUID without hyphens also parses (D9) | http/routing/params_de.rs:236, fw/str.rs:23 |
+| `->where('slug', '[a-z0-9-]+')`, `->where([..])` | `.middleware(constrain::handle("slug", "[a-z0-9-]+"))`, one for each parameter (D4). A group `where` goes on the group | 4.2 |
+| `->whereIn('m', ['a', 'b'])` (1) | No call. A `#[derive(Deserialize)]` enum with `#[serde(rename_all = "lowercase")]` and `Params<M>`: any other value is a 404 | verified.md 3 |
+| `->where('any', '.*')` | No call. Write the parameter as `{*any}`. It must be the last segment. It keeps its slashes | verified.md 3 |
 | `->defaults('module', 'sites')` | NO EQUIVALENT. Drop it. All 18 equal the prefix of their group, so `DirectorySuggestionAdminController` reads the path segment before `suggestions`: `request.path().split('/').take_while(\|s\| *s != "suggestions").last()`. PORT NOTE | `routes/admin.php:75` to `95` |
-| `Route::redirect('/a', '/b', 301)` | `route.permanent_redirect("/a", "/b");` The target may use the parameters: `"/admin/polls?edit-poll={id}"`. It answers every method, as in PHP | http/routing/router.rs:256 |
+| `Route::redirect('/a', '/b', 301)` (12, all 301) | `route.permanent_redirect("/a", "/b");` The target may use the parameters: `"/admin/polls?edit-poll={id}"`. It answers every method, as in PHP. The `Location` is relative | verified.md 2, 5 |
 | `fn () => redirect('/', 301)` on `/syriafy/{any}` | `route.get("/syriafy/{*any}", async \|\| Redirect::to("/").permanent());` | docs/routing.md#basic-routing |
 | `function () { return Inertia::render('Games/Index'); }` | `route.inertia("/games", "Games/Index");` | http/inertia/mod.rs:1054 |
 | A closure with a body | A private `async fn` in the same route file, named after the URI (`muslim_prayer_city`), registered by name | Section 5 |
+| `/healthcheck` (`routes/web.php:54`) | `async fn healthcheck() -> Response` in `web.rs`: `let config = laravel::config();` then `if config.app.storage_path("framework/draining").exists()` gives `"draining".with_status(503)`, else `"OK".into_response()`. A `&str` is `text/plain; charset=utf-8` already. The flag moves under `rust/storage` at cutover (DECISIONS.md) | core/config/app.rs:63, verified.md 14.1 |
 | `->withoutMiddleware('web')` | Put the route in `web::stateless`: no session, no cookies, no CSRF, no Inertia | http/routing/files.rs:39 |
 | `Route::fallback` (0 in PHP) | Two are needed. In `web.rs`: `route.fallback(fallback).without_middleware::<PreventRequestForgery>();` It replaces the closure of `inertia.md` section 2, because of 4.3. In `api.rs`: `route.fallback(async \|\| laravel::abort(404));` so an unknown `/api` path is a JSON 404 | http/routing/router.rs:298, docs/routing.md#fallback-routes |
 | Route model binding (0 uses) | Do not take a model as a handler argument. Keep the PHP lookup by id or slug. The framework form is `{post:slug}` with a `Post` argument, or `request.model("post")` | docs/routing.md#records-in-route-parameters |
@@ -165,14 +182,14 @@ Route order does not matter in Rust: a fixed segment beats a parameter, and a pa
 
 | Rule | Detail | Source |
 |---|---|---|
-| Body arguments | `Request`, `Valid<T>`, `ValidRequest<T>`, `Json<T>` read the body. At most one, and it is the last argument | http/routing/handler.rs:64 |
-| Other arguments | `Params<T>`, `Query<T>`, `Auth<User>`, `Authenticated<User>`, `Session`, `Inject<T>`, `Section<T>`, `Inertia`. Any order, before the body argument. At most 16 arguments in all | docs/handlers.md#handler-arguments, http/routing/handler.rs:123 |
+| Body arguments | `Request`, `Valid<T>`, `ValidRequest<T>`, `Json<T>` read the body. At most one, and it is the last argument | verified.md 0.2, 4 |
+| Other arguments | `Params<T>`, `Query<T>`, `HeaderMap`, `Auth<User>`, `Authenticated<User>`, `Session`, `Inject<T>`, `Section<T>`, `Inertia`. Any order, before the body argument. At most 16 arguments in all. `Option<Authenticated<User>>` does not compile: take `Auth<User>` | verified.md 0.3, 4, http/routing/handler.rs:123 |
 | Order to write | Route parameters, query, user or session, services (constructor properties in PHP order, then method parameters), config sections, body | Convention of this port |
 | Return type | `laravel::Result<T>` when the body uses `?` or `abort!`. `T` is `Response` when the branches differ (`.into_response()` on each), else `Json<X>`, `Envelope`, `Page`, `Redirect`, `NoContent` | docs/responses.md#status-codes-and-headers |
 | `Params` arity | One value for one parameter. A tuple lists ALL parameters of the route in URI order. A wrong count is a 500 at run time, not a compile error. A `#[derive(Deserialize)]` struct may name a subset | http/routing/params_de.rs:59, 121 |
-| Parameter types | `int $id` and model keys: `i64`. `string $slug`: `String`. `whereUuid`: `Uuid`. Read the route before you write the signature: `grep -rn "'methodName'" routes/` | http/routing/params_de.rs:236 |
+| Parameter types | `whereNumber`: `u64`. `int $id` without `whereNumber`: `i64`. `string $slug`: `String`. `whereUuid`: `Uuid`. `{x?}`: an `Option` field of a struct. Read the route before you write the signature: `grep -rn "'methodName'" routes/` | verified.md 3 |
 | Constructor property `$this->presenter` | An argument `presenter: Inject<PromisePresenter>` in each handler that uses it, when the class holds state (section 10). A private controller method that used it takes `&PromisePresenter`. A property of a class without state is dropped: `$this->votes->cast(..)` is `promise_vote_service::cast(..)` | docs/container.md#in-handlers |
-| Imports | `use laravel::prelude::*;` gives `Request`, `Response`, `Json`, `Query`, `Redirect`, `Params`, `Router`, `Session`, `Inject`, `Authenticated`, `Valid`, `StatusCode`, `IntoResponse`, `OrAbort`, `ToSpan` (for `60.seconds()`), `route!`, `redirect!`. Not in it: `serde_json::{Value, json}`, `serde::Serialize`, `laravel::config::Section`, `laravel::auth::Auth`, `laravel::http::{Created, NoContent, File, Method, Next, header, middleware}` | fw/prelude.rs:32 to 49 |
+| Imports | `use laravel::prelude::*;` gives `Request`, `Response`, `Json`, `Query`, `Redirect`, `Params`, `Router`, `Session`, `Inject`, `Authenticated`, `Valid`, `StatusCode`, `IntoResponse`, `OrAbort`, `ToSpan` (for `60.seconds()`), `route!`, `redirect!`. Not in it: `serde_json::{Value, json}`, `serde::{Deserialize, Serialize}`, `laravel::config::Section`, `laravel::auth::Auth`, `laravel::validation::ValidRequest`, `laravel::http::{Created, HeaderMap, NoContent, File, Method, Next, header, middleware}` | fw/prelude.rs:32 to 49, verified.md 4 |
 
 ## 6. Requests
 
@@ -182,17 +199,17 @@ Input (`validate`, `input`, `query`, `boolean`, `has`, `filled`, `file`) is in `
 |---|---|---|
 | `$request->header('If-None-Match')`, `$request->userAgent()`, `$request->server('HTTP_CF_IPCOUNTRY')` | `request.header("if-none-match")`, `request.header("user-agent")`, `request.header("cf-ipcountry")`. Each gives `Option<&str>` | http/http/request.rs:530 |
 | `$request->bearerToken()`, `$request->cookie('sz_theme')` | `request.bearer_token()` (`Option<&str>`), `request.cookie("sz_theme")` (`Option<String>`) | http/http/request.rs:546, 573 |
-| `$request->query('q')` | An argument `Query(q): Query<XQuery>` with a `#[laravel::query]` struct. It may stand at any place (`validation.md` 9) | docs/requests.md#query-string-input |
+| `$request->query('q')` (39) | Only optional reads: an argument `Query(q): Query<XQuery>` with a `#[laravel::query]` struct, before the body argument. A bad value falls back to its default, a bad required value is a 400. PHP validated the query: `let q: XQuery = strict_query(&request).await?;` (async, `request: Request` last), which answers 422 (DECISIONS.md, `validation.md` 9) | verified.md 0.7, 4, 10.7 |
 | `$request->ip()` | `request.ip().to_string()` (`ip()` is an `IpAddr`). It is the client address only behind a trusted proxy | http/http/request.rs:560 |
 | `$request->route('id')`, `$request->route()->parameters()` | `request.route("id")` gives `Option<&str>`. `request.route_as::<i64>("id")?`. `request.current_route().map(\|r\| r.params())` | http/routing/request.rs:66, 89, http/routing/table.rs:114 |
 | `$request->path()`, `$request->route()->uri()` | `request.path()` and `route.uri()` have a leading slash. PHP has none (`api/v1/x`). `request.path()` can also keep a trailing slash that the client sent (section 9) | http/http/request.rs:421, 429, http/routing/table.rs:79 |
 | `$request->is('api/*')`, `$request->is('api')` | `request.resembles("api/*")`, `request.resembles("api")` | http/http/request.rs:524 |
 | `$request->method()`, `$request->isMethod('GET')` | `request.method().as_str()`, `*request.method() == Method::GET` | http/http/request.rs:412 |
 | `$request->getQueryString()` | `request.uri().query()` gives `Option<&str>` | http/http/request.rs:421 |
-| `$request->expectsJson()`, `$request->wantsJson()` | `request.expects_json()`. It is also true for every route of the api group. `request.wants_json()` | http/routing/request.rs:13, http/http/request.rs:606 |
+| `$request->expectsJson()` (4) | `request.expects_json()`. It is also true for every route of the api group. `request.wants_json()` reads only `Accept` | verified.md 4 |
 | `$request->getContent()` | `request.content()` gives `Option<&Bytes>` | http/http/request.rs:725 |
-| `$request->all()` (2) | `request.parse::<serde_json::Map<String, Value>>()?`: the body fields, without files and without the query. PORT NOTE | http/validation/request.rs:174, http/validation/decoded.rs:1303 |
-| `$request->attributes->set(..)`, `SeoMeta::remember(request(), ..)` | NO EQUIVALENT on a handler's `Request`. See `inertia.md` | |
+| `$request->all()` (2) | `request.parse::<serde_json::Map<String, Value>>()?`: the body fields, without files and without the query. PORT NOTE. UNVERIFIED by a compiler (verified.md 16 says only "no untyped input"): write `TODO(port): check parse::<Map>` at the use site | http/validation/request.rs:174, http/validation/mod.rs:562, http/validation/decoded.rs:1303 |
+| `$request->attributes->set(..)` (6), `SeoMeta::remember(request(), ..)` | In a middleware: `request.extensions_mut().insert(X(..))`, read back with `request.extension::<X>()` (verified.md 12.5). A handler's `Request` is the last argument and nothing runs after it. `SeoMeta::remember`: the mechanism of `inertia.md` 6 (DECISIONS.md) | http/http/request.rs:697, 702 |
 | `request()` in a service or a route closure (15) | NO EQUIVALENT. Add a `request: &Request` parameter. PORT NOTE | |
 | `validate()` plus a header or the IP | `input: ValidRequest<T>`, then `input.request().ip()` | http/validation/mod.rs:3134 |
 
@@ -206,11 +223,13 @@ Input (`validate`, `input`, `query`, `boolean`, `has`, `filled`, `file`) is in `
 | `Envelope::make(..)`, `CachedJson::..` | Section 2 | |
 | `Envelope::make($d)->header('Cache-Control', 'public, max-age=300')` (7, `WeatherController.php:62`) | `Envelope::make(d).with_header("cache-control", "max-age=300, public")`. The trait method gives a `Response`, so the handler returns `laravel::Result<Response>` | http/http/into_response.rs:111 |
 | `$response->setEtag(sha1($response->getContent())); $response->isNotModified($request);` outside `CachedJson` (`PollController.php:249`, `PlaceController.php:201`, `HotelController.php:24`) | `cached_json::etag(&request, Json(geo).into_response(), "max-age=60, public").await`. Pass the `Cache-Control` value that PHP built, sorted as the next row says. `setPrivate()` alone is `.with_header("cache-control", "private")` | Section 2 |
-| `response()->noContent()` | `NoContent` | http/http/success.rs:44 |
+| `'"'.sha1(json_encode($payload, JSON_UNESCAPED_UNICODE \| JSON_UNESCAPED_SLASHES)).'"'` and an `If-None-Match` test by hand (`PromisesPublicApiController.php:92`, `BootstrapController.php:18`, which keeps 16 digits) | `let etag = format!("\"{}\"", hex::encode(Sha1::digest(serde_json::to_vec(&payload)?)));` with `use sha1::{Digest, Sha1};` (`php-to-rust.md` sha1 row). With these two flags the bytes match PHP's for strings and integers (`crates.md`). Keep the PHP comparison. The 304 is `StatusCode::NOT_MODIFIED.with_headers([("etag", etag.as_str()), ("cache-control", "max-age=300, public")])` | `crates.md` ETags row |
+| `response()->noContent()` | `NoContent` | verified.md 5 |
 | `response($xml, 200)->header('Content-Type', 'application/xml; charset=UTF-8')` | `xml.with_header("content-type", "application/xml; charset=UTF-8")`. A `String` alone is `text/plain; charset=utf-8` | docs/responses.md#strings-and-json |
-| `response('draining', 503)`, `response('', 304)->header(..)` | `"draining".with_status(503)`, `StatusCode::NOT_MODIFIED.with_headers([..])` | http/http/into_response.rs:78, 165 |
+| `response('draining', 503)`, `response('', 304)->header(..)`, `response()->json(null, 304, $h)` | `"draining".with_status(503)`, `StatusCode::NOT_MODIFIED.with_headers([..])` for both 304 forms | http/http/into_response.rs:78, 165 |
+| A status and headers in one value | `(StatusCode::ACCEPTED, [("x-a", "1")], Json(..))` also works. `.with_status(..)` takes a number or a `StatusCode` and gives `Response` | verified.md 5 |
 | `response()->file($path, $headers)` | `File::new(path).with_headers([..])` with `use laravel::http::File;`. A missing file is a 404. A relative path starts at the base path | http/http/file.rs:45, 48 |
-| `redirect('/x')`, `redirect($url, 301)` | `Redirect::to("/x")`, `Redirect::to(url).permanent()`. The `Location` is what you pass: a path stays relative. PHP sent an absolute URL (D9) | http/http/redirect.rs:35, 141 |
+| `redirect('/x')`, `redirect($url, 301)` | `Redirect::to("/x")`, `Redirect::to(url).permanent()`. The `Location` is what you pass: a path stays relative. PHP sent an absolute URL (D9). `.status(303)` for another status | verified.md 5 |
 | `back()->with('success', $m)` | `Redirect::back().with("success", m)`. Flash needs a session. Inertia flash is in `inertia.md` | http/session/redirect.rs:14, http/http/redirect.rs:77 |
 | `redirect()->intended(..)`, `->withCookie(..)` | `auth.md` 5.2 | |
 | `Cache-Control` values | Write the directives sorted by name, as Symfony sends them: `'public, max-age=300'` goes out as `max-age=300, public` (`tests/Feature/PrayerTest.php:213`), `'private, no-cache'` as `no-cache, private` | `vendor/symfony/http-foundation/HeaderBag.php:259` |
@@ -223,14 +242,16 @@ Do not use the `CacheHeaders` middleware for these endpoints: its tag is 32 hex 
 
 | PHP | Rust | Source |
 |---|---|---|
-| `abort(404);` | `laravel::abort!(404);` It returns from the function, which returns `laravel::Result<_>` | core/error.rs:655 |
-| `abort(403, 'msg')`, `abort(400, 'Unknown dev role: '.$role)`, `abort(422, $problem)` | `laravel::abort!(403, "msg");` `laravel::abort!(400, "Unknown dev role: {role}");` `laravel::abort!(422, problem);` A literal is a format string: write `{{` for a brace | core/error.rs:659 to 672 |
-| `abort_if($x === null, 404);`, `abort_unless($ok, 404);` | `laravel::abort_if(x.is_none(), 404)?;` `laravel::abort_unless(ok, 404)?;` They take no message | core/error.rs:738, 765 |
-| `$x = find(..) ?? abort(404);` | `let x = find(..).await?.or_abort(404)?;` | core/error.rs:875 |
+| `abort(404);` | `laravel::abort!(404);` It returns from the function, which returns `laravel::Result<_>` | verified.md 6.1 |
+| `abort(403, 'msg')`, `abort(400, 'Unknown dev role: '.$role)`, `abort(422, $problem)` | `laravel::abort!(403, "msg");` `laravel::abort!(400, "Unknown dev role: {role}");` `laravel::abort!(422, problem);` A literal is a format string: write `{{` for a brace. A `String` variable takes the last form | verified.md 6.1, core/error.rs:655 to 674 |
+| `abort_if($x === null, 404);`, `abort_unless($ok, 404);` | `laravel::abort_if(x.is_none(), 404)?;` `laravel::abort_unless(ok, 404)?;` They take no message | verified.md 6.1, core/error.rs:765 |
+| `$x = find(..) ?? abort(404);` | `let x = find(..).await?.or_abort(404)?;` `OrAbort` is for an `Option` only. At the end of a function: `return x.or_abort(404);` (clippy `needless_question_mark`) | verified.md 6.1, 16 |
+| `abort(429)` with a header, a 5xx with a message | `Err(laravel::abort(429).with_header("retry-after", "60"))`, `Err(laravel::abort_with(503, "m"))` | verified.md 6.1 |
 | `abort()` in a private method or a trait method | The function returns `laravel::Result<T>` and the caller adds `?` | |
-| `throw GovtCvActionException::notFound()` | `return Err(govt_cv_action_exception::not_found("المسؤول").into());` (`php-to-rust.md` D2). The type has no `Status` derive. The renderer of section 3 gives the status. Without it the error is a 500 | http/errors/mod.rs:352 |
+| `throw GovtCvActionException::notFound()` | `return Err(govt_cv_action_exception::not_found("المسؤول").into());` A PHP default argument is written out. The type has no `Status` derive. The renderer of section 3 gives the status. Without it the error is a 500 | verified.md 6.5, `app/Exceptions/GovtCvActionException.php:30` |
+| `catch (DirectoryActionException $e)` (11, and 6 of other subclasses), `catch (DomainActionException $e)` (3) | `Err(e) if e.downcast_ref::<DomainActionException>().is_some_and(\|d\| d.class == "DirectoryActionException") =>`. The base class matches without the `class` test | core/error.rs:238, `php-to-rust.md` D2 |
 | `$exceptions->dontReport`, `->render`, `->respond`, `shouldRenderJsonWhen` | Section 3 | docs/errors.md#customizing-the-error-handler |
-| `throw new NotFoundHttpException('m')`, `new HttpException(403, 'm')`, `new ConflictHttpException('m')` (15, `DirectorySuggestionService.php`, `PlaceEditSuggestionService.php`) | `laravel::abort!(404, "m");` `laravel::abort!(403, "m");` `laravel::abort!(409, "m");` Inside a closure that returns `laravel::Result<_>` (a transaction), the same. A 4xx shows the message, a 5xx hides it | core/error.rs:655, 716 |
+| `throw new NotFoundHttpException('m')`, `new HttpException(403, 'm')`, `new ConflictHttpException('m')` (11, `DirectorySuggestionService.php`, `PlaceEditSuggestionService.php`) | `laravel::abort!(404, "m");` `laravel::abort!(403, "m");` `laravel::abort!(409, "m");` Inside a closure that returns `laravel::Result<_>` (a transaction), the same. A message given to `abort!` or `abort_with` shows, also on a 5xx in production. Any other 5xx shows `Server Error` | verified.md 6.3 |
 | `catch (HttpExceptionInterface $e)` (`$e->getStatusCode()`, `$e->getMessage()`) | `Err(e) if e.status() != StatusCode::INTERNAL_SERVER_ERROR =>` then `e.status().as_u16()` and `e.to_string()`. It also catches error types that derive a status. `TODO(port)` when the `try` block can raise one | core/error.rs:201 |
 | `report($e)` | `laravel::report(error)` | core/error.rs:926 |
 | `catch (UpstreamUnavailable) { return response()->json([..], 502); }` | `Err(e) if e.is::<UpstreamUnavailable>() => return Ok(Json(json!({ .. })).with_status(502)),` | core/error.rs:227 |
@@ -300,7 +321,7 @@ Each file of `app/Http/Middleware` is `<file>::handle`. Read what you need from 
 | `AutoLoginDevUser`, `EndBannedSession` | web, api | `auth.md` 5.2 and section 11 |
 | `FirstPartyAdminTransport` | admin group | Two JSON 403 answers. After: `response.with_header("cache-control", "no-store, private")` |
 | `HandleInertiaRequests` | web, last | `inertia.md`. It also sets `Cache-Control: no-store, private` and `Vary: X-Inertia` on an Inertia visit |
-| `ModuleCapabilityGuard` | 16 aliases | `auth.md` 5.3 and D5 |
+| `ModuleCapabilityGuard` | 16 aliases | `auth.md` 5.3 and its D5 |
 | `NoCookiesOnPublicCache` | global | After: on an api path, when `Cache-Control` has `public` and has no `private` and no `no-store`: `response.headers_mut().remove(header::SET_COOKIE)` |
 | `NoindexApiResponses` | global | After: on an api path, when there is no `x-robots-tag` and the content type contains `json`: `response.with_header("x-robots-tag", "noindex")` |
 | `RedirectTrailingSlash` | global, first | `GET` or `HEAD`, and `request.path()` ends with `/` and is not `/`: `Redirect::to(target).permanent()` with the query kept. `request.path()` keeps the slash that the client sent (axum/routing/path_router.rs:378, http/http/request.rs:421), while routing does not see it. UNVERIFIED at run time: the test unit must check that `GET /about/` is a 301 (D7). `isStaticPublicDirectory`: keep the `is_dir` test with `tokio::fs::metadata`. `TODO(port)`: no route matcher exists for `Route::getRoutes()->match()` |
@@ -337,7 +358,7 @@ fn throttled(result: laravel::Result<Response>, message: &str) -> laravel::Resul
 }
 ```
 
-`TooManyAttempts::headers` is `#[doc(hidden)]` in 0.1.3 (cache/rate_limit.rs:155). It is fine while the version is pinned. A limiter is `#[middleware] pub async fn promise_voting(request: Request, next: Next) -> laravel::Result<Response>`. Imports: `laravel::http::{Middleware, Next, middleware}` (`Middleware` gives `.handle`), `laravel::rate_limit::{Limit, TooManyAttempts}` (docs/rate-limiting.md#choosing-a-limit-for-each-request). `mcp` keys by `sanctum::current_access_token()` first. Do not take `Auth<User>` in a limiter: `/mcp/public` has no session, and that argument is a 500 there (http/auth/guard.rs:355). Differences from PHP (D5): the limit is a token bucket, so 60 a minute is a burst of 60 and then one a second. PHP kept one counter for each client over all `throttle:N,M` routes without a prefix. Rust keeps one for each distinct limit, or for each bucket.
+`TooManyAttempts::headers` is `#[doc(hidden)]` in 0.1.3 (cache/rate_limit.rs:155). It is fine while the version is pinned. A limiter is `#[middleware] pub async fn promise_voting(request: Request, next: Next) -> laravel::Result<Response>`. Imports: `laravel::http::{Next, middleware}`, `laravel::http::middleware::Throttle`, `laravel::prelude::*`, `laravel::rate_limit::{Limit, TooManyAttempts}`, `serde_json::json`. Do not import `laravel::http::Middleware`: inside a `#[middleware]` function `.handle` works without it, and the import fails clippy (verified.md 0.17, 12.5). Calling `.handle` on a framework middleware is verified.md 12.5 (`Authenticate::via`). A rate limit by user or by a named limiter is not probed (verified.md 18): the test unit must check one 429 body and its headers. `mcp` keys by `sanctum::current_access_token()` first. Do not take `Auth<User>` in a limiter: `/mcp/public` has no session, and that argument is a 500 there (http/auth/guard.rs:355). Differences from PHP (D5): the limit is a token bucket, so 60 a minute is a burst of 60 and then one a second. PHP kept one counter for each client over all `throttle:N,M` routes without a prefix. Rust keeps one for each distinct limit, or for each bucket.
 
 ## 10. Service container and providers
 
@@ -348,11 +369,11 @@ The class rule of `PORTING.md` decides. "Holds state" means: the PHP class has a
 | Only static methods and constants (58 of the 253 classes in `app/Services` and `app/Support`) | A module (`php-to-rust.md` 12) | `x::m(..)` |
 | Instance methods, no state (127, for example `QuranBookmarks`, `PromiseRules`, `GovAppPolicy`) | A module of free functions. `$this->m()` is `m()` | `x::m(..)`. The caller drops the injected property or parameter |
 | Holds state (68, for example `PromisePresenter`, `TransitCities`) | `#[singleton] pub struct X { #[inject] dep: Arc<Dep>, .. }` with `use laravel::container::singleton;`. One `#[inject]` field for each constructor parameter that is itself a struct. No field for a module. A unit struct when no field is left. A field without `#[inject]` starts from `Default::default()`. A constructor that only stores config takes an `#[inject] x: Section<X>` field. A constructor with a body (`HalaSyriaService`, `SitemapWriter`, `ImageSitemapWriter`) is a `#[singleton] async fn` on a plain struct, which takes `Section<..>` and `Inject<..>` arguments and returns `laravel::Result<X>`. Any other return type is a compile error (rmacros/service.rs:74, 94). A property that changes later (`GovernorateIconService::$resolved`) is a `Mutex` field. PORT NOTE: it now lives for the process, not for one object | An argument `x: Inject<X>` in a handler, middleware, job or command. Elsewhere `laravel::resolve::<X>().await?` |
-| A class without state that a Pest test replaces in the container (`SafeRemoteImageFetcher`, `SquareWebpImageService`, `PromisePreview`: `tests/Feature/Agent/DirectoryToolsTest.php:279`, `tests/Feature/Seo/RecordPreviewsTest.php:203`) | A `#[singleton]` unit struct, so that the test can swap it (`testing.md` 9) | `Inject<X>`, or `laravel::resolve::<X>().await?` |
+| A class that a test swaps or mocks, also without state. DECISIONS.md lists all seven: `SquareWebpImageService`, `SafeRemoteImageFetcher`, `TransitRouteComposer`, `TransitCities`, `PromisePreview`, `CardRenderer`, `AgentContext` | A `#[singleton]` struct (a unit struct when it has no field), so that the test can `app.swap` it (`testing.md` 9) | `Inject<X>`, or `laravel::resolve::<X>().await?` |
 | An interface bound to a class (`CardRenderer` to `NodeCardRenderer`, swapped in `tests/Feature/Seo/RecordCardEndpointTest.php:54`) | A trait, and `#[singleton(as = dyn CardRenderer)]` on the struct. An async method needs the `async-trait` crate. The other two interfaces (`PreviewResolver`, `CardSource`) are never injected: `inertia.md` 6 | `Inject<dyn CardRenderer>` (docs/container.md#trait-contracts) |
 | A value built with `new` or a static factory (9 of the 68, for example `Actor`, `Preview`, `SitemapUrl`) | A plain struct. Not registered | |
-| `app(X::class)->m()` (401) | By the rows above: `x::m(..)` or `laravel::resolve::<X>().await?.m(..)` | core/container/mod.rs:234 |
-| `app()->instance(AgentContext::class, ..)` for one request | NO EQUIVALENT. A singleton is shared by all requests. Use `laravel::context::add_hidden` with a serializable id, or `request.extensions_mut()` in a middleware. `mcp.md` owns `AgentContext` | docs/context.md#hidden-values, http/http/request.rs:702 |
+| `app(X::class)->m()` (412) | By the rows above: `x::m(..)` or `laravel::resolve::<X>().await?.m(..)` | core/container/mod.rs:234 |
+| `app()->instance(AgentContext::class, ..)` for one request, `app()->bound(AgentContext::class)` (2) | NO EQUIVALENT in the container: a singleton is shared by all requests. `require_api_token` puts the request's `AgentContext` in the request extensions (DECISIONS.md). `bound` is `request.extension::<AgentContext>().is_some()`. `mcp.md` owns it. `app()->bound(S3Client::class)` (`AssetUploadController.php:26`) is `services.md` | http/http/request.rs:697, 702 |
 
 Sources: rmacros/service.rs:123, 161 (unit structs, `#[inject]` fields, `Default` for the other fields), core/container/mod.rs:141, 147 and core/config/section.rs:90 (an `#[inject]` field is an `Inject<T>`, an `Arc<T>` or a `Section<T>`), `laravel-rust-0.1.3/tests/container_discovery.rs:66` (a usage example), docs/container.md#service-functions. A service that depends on itself through other services fails at the first resolve.
 
@@ -367,7 +388,7 @@ The app needs no `ServiceProvider` type: `src/app.rs` has the same hooks, and th
 
 ## 11. Configuration
 
-One section struct for each app config file, in `rust/src/config/<file>.rs`, with `#[derive(Clone, Section)]` and `use laravel::config::Section;`. A nested key joins with `_`: `config('seo.cards.node')` is the field `cards_node`.
+One section struct for each app config file, in `rust/src/config/<file>.rs`, with `#[derive(Debug, Clone, Section)]` and `use laravel::config::Section;`. Do not derive `Default`: the derive implements it (verified.md 14.1). A nested key joins with `_`: `config('seo.cards.node')` is the field `cards_node`.
 
 | PHP | Rust | Source |
 |---|---|---|
@@ -390,7 +411,7 @@ One section struct for each app config file, in `rust/src/config/<file>.rs`, wit
 | `config/cors.php` | `#[config::section] fn cors(env: &Env) -> Cors` in `config/cors.rs` | `paths`: `api/*`, `sanctum/csrf-cookie`, `user`, `logout`, `auth/*`. `origins`: `Allowed::only(..)` with `FRONTEND_URL`, plus the two `:3000` origins when `APP_ENV` is not `production`. `credentials: true`. `max_age: Some(0.seconds().into())` (docs/routing.md#cors) |
 | `auth`, `cache`, `database`, `logging`, `mail`, `queue`, `reverb`, `scout`, `session`, `broadcasting`, `inertia`, `backup` | Framework sections, read from the environment | `services.md`, `auth.md`, `inertia.md` |
 
-A section is built at startup, before the application context exists. A default cannot call `laravel::config()` or an async function. `seo.base_url` takes its default from `resources/data/site.json`: read it with `std::fs` in a `with = fn(&Env) -> Option<String>` function (core/config/mod.rs:125). An env value that does not parse stops the start. An empty value and `null` count as unset (core/config/env.rs:207, 330). The file needs a `pub mod` line in `config/mod.rs`.
+A section is built at startup, before the application context exists. A default cannot call `laravel::config()` or an async function. `seo.base_url` takes its default from `resources/data/site.json`: read it with `std::fs` in a `with = fn(&Env) -> Option<String>` function (core/config/mod.rs:125). An env value that does not parse stops the start. An empty value and `null` count as unset (core/config/env.rs:207, 330). `modgen.py` writes the `pub mod` line: never edit `config/mod.rs` (DECISIONS.md).
 
 ## 12. Localization and URLs
 
@@ -404,42 +425,40 @@ The app has no `__()` and no `trans()` call. `lang/ar/validation.php` (447 lines
 
 ## 13. Gotchas that break silently
 
-1. A body argument that is not last gives the compile error "this function can't handle requests". Add `#[laravel::routing::debug_handler]` to find the argument (docs/handlers.md#when-a-function-cant-handle-requests).
-2. `Params<i64>` on a route with two parameters is a 500 at run time (http/routing/params_de.rs:59). Count the parameters of the whole URI, with the prefixes.
-3. A route wins over a file in `public/`. In PHP behind Nginx the file won. Do not add a wildcard route over a real public directory.
-4. Global middleware run before routing: `request.current_route()` is `None`, there is no session, and `Auth<User>` is a 500 (docs/middleware.md#ordering).
-5. An error that no route renders (405, a 413 from `Content-Length`, an unknown path without a fallback) is rendered after the global middleware. A global middleware sees an empty body with the status, not the JSON (core/errors/report.rs:169, fw/foundation/kernel.rs:38).
-6. `route.without_middleware::<T>()` removes every middleware of that type that the route has so far, and the copy of the `web` or `api` group. Call it before `.middleware(..)` when you add the same type again (http/routing/router.rs:620).
-7. Middleware order is the written order. PHP ran `auth` and `api_user` before `throttle` by priority. Where a group has `throttle` and a route in it adds `api_user` (`routes/api.php:214` to `226`), write on the route `.without_middleware::<Throttle>().middleware((resolve_api_user::handle, Throttle::per_minute(30), throttle::compass_stats))`.
-8. Two `Throttle` values with the same numbers share a counter. Do not add a bucket where PHP had no prefix.
-9. `serde_json` writes `/` and Arabic as they are. PHP wrote `\/` and `\u0627`. Parsed values are equal, but an ETag or a hash of the bytes differs between the two apps (`php-to-rust.md` 10).
-10. Symfony added `Cache-Control: no-cache, private` to every response without the header. Rust sends none (D6).
-11. `laravel::abort(404);` as a statement does nothing. Use the macro `laravel::abort!(404);` (core/error.rs:57).
-12. An error type without a status is a 500 and is reported. `?` compiles either way.
-13. A `Section`, a `#[singleton]`, a `#[middleware]` or a route file in a module that no `mod` line declares does not exist, without a warning (docs/structure.md#adding-your-own-modules).
-14. A `#[middleware]` function is not a function after expansion: it is a struct. Do not call `x::handle(request, next)` from other code. To run a framework middleware inside yours, call `Middleware::handle` on a value, as section 9 does with `Throttle`.
-15. `route.permanent_redirect` and `route.fallback` answer every method. A `Section` field of type `bool` reads `off` and `no` as `false`. PHP `(bool) env(..)` read them as `true`.
+1. A body argument that is not last, or an argument that is not an extractor, gives the compile error E0277 "this function can't handle requests" (verified.md 16). `#[laravel::routing::debug_handler]` names the argument: UNVERIFIED, so leave it out of committed code.
+2. Global middleware run before routing: `request.current_route()` is `None`, there is no session, and `Auth<User>` is a 500 (docs/middleware.md#ordering).
+3. An error that no route renders (405, a 413 from `Content-Length`, an unknown path without a fallback) is rendered after the global middleware. A global middleware sees an empty body with the status, not the JSON (core/errors/report.rs:169, fw/foundation/kernel.rs:38).
+4. `route.without_middleware::<T>()` removes every middleware of that type that the route has so far, and the copy of the `web` or `api` group. Call it before `.middleware(..)` when you add the same type again (http/routing/router.rs:620).
+5. Middleware order is the written order. PHP ran `auth` and `api_user` before `throttle` by priority. Where a group has `throttle` and a route in it adds `api_user` (`routes/api.php:214` to `226`), write on the route `.without_middleware::<Throttle>().middleware((resolve_api_user::handle, Throttle::per_minute(30), throttle::compass_stats))`.
+6. Two `Throttle` values with the same numbers share a counter. Do not add a bucket where PHP had no prefix.
+7. Symfony added `Cache-Control: no-cache, private` to every response without the header. Rust sends none, so `default_cache_control::handle` adds it (D6). An error that no route renders (gotcha 3) does not get it.
+8. `laravel::abort(404);` as a statement does nothing. Use the macro `laravel::abort!(404);` (core/error.rs:57).
+9. A `Section`, a `#[singleton]`, a `#[middleware]` or a route file in a module that no `mod` line declares does not exist, without a warning (verified.md 1). `modgen.py` writes the lines from the files on disk, so a file at the wrong path is the usual cause.
+10. A `#[middleware]` function is not a function after expansion: it is a struct. Do not call `x::handle(request, next)` from other code. To run a framework middleware inside yours, call `Middleware::handle` on a value, as section 9 does with `Throttle`.
+11. `route.permanent_redirect` and `route.fallback` answer every method. A `Section` field of type `bool` reads `off` and `no` as `false`. PHP `(bool) env(..)` read them as `true`.
 
-## 14. Decisions for the coordinator
+## 14. Decisions applied (DECISIONS.md)
 
-| Id | Decision | Options |
-|---|---|---|
-| D1 | Which classes are container services | (a) The state rule of section 10, as `PORTING.md` and `auth.md` 5.5 say, recommended. (b) Every injected class is a `#[singleton]` struct. `services.md` (`Inject<XApiClient>`, `Inject<IndexNow>`) and the `validation.md` example (`Inject<RadioUsage>`) follow (b) for classes without state. Make the appendices agree. Two more conflicts: `inertia.md` 6 gives `CardRenderer` no trait and makes `PromisePreview` a module behind an enum, but a test replaces each of them (section 10). `services.md` writes `Inject<CardRenderer>` |
-| D2 | Route names (315) | They are stored in `admin_audit_events.action`, they filter the OpenAPI spec, and `ModuleCapabilityRoutesTest` reads them. (a) Keep `// name:` comments and generate a `(method, uri)` to name table for those three users, recommended. (b) Store `METHOD uri` and drop the names |
-| D3 | `TrustHosts` | PHP never checked the host. (a) Remove it, as section 3 does. (b) `middleware.trust_hosts([..])` with the public hosts and the host that the `/healthcheck` probe sends. In production the default answers 400 to a probe by IP (docs/middleware.md#trusting-hosts) |
-| D4 | `->where()` | (a) `constrain::handle`, recommended. (b) A check at the top of each handler. Both need the `regex` crate |
-| D5 | Throttle behavior | A token bucket, and one counter for each distinct limit. Accept, or write a fixed-window limiter on `cache` by hand |
-| D6 | `Cache-Control` | (a) Write sorted directives by hand and send no default header, recommended. (b) One global middleware that adds `no-cache, private` when the header is missing |
-| D7 | Trailing slash | The port of `RedirectTrailingSlash` needs `request.path()` to keep the slash. If the CI test fails, redirect in Caddy |
-| D8 | Limits | `LimitBody` and `LimitUploads` of 64 MB match `PHP_POST_MAX_SIZE`. PHP also caps one file at 52 MB (`Dockerfile:49`): NO EQUIVALENT, the validation rules cap each file. The Rust default timeout is 30 s with a 503 (http/http/middleware/limits.rs:277). PHP-FPM stops a request at 60 s (`Dockerfile:41`), so section 3 sets `Timeout::after(60.seconds())`. Accept, or keep 30 s |
-| D9 | Accepted wire differences | A relative `Location`. `{"message":"Not Found"}` in place of `{"message":""}` on web JSON errors. Arabic and `/` not escaped in JSON. An Inertia visit to an `/api` path gets JSON, where PHP kept the redirect with errors (`bootstrap/app.php:137`). `resources/js` sends no such visit. A typed route parameter also matches `+5`, `-5` and a UUID without hyphens. API responses get `X-Frame-Options` and `X-Content-Type-Options` from the framework default |
-| D10 | New files without a PHP source | `http/middleware/throttle.rs`, `http/middleware/constrain.rs`, `config/{app,seo,security,places,mcp,services,filesystems}.rs`. `web.rs` gets `stateless`, `fallback`, `mishwar`. `cached_json.rs` gets `etag` (section 2), which has no PHP method. Each needs a unit |
-| D11 | `/healthcheck` | It reads `storage/framework/draining`. The Rust base path is `rust/`. Either `deploy.sh` writes the flag under `rust/storage`, or the handler reads the PHP path |
-| D12 | Names in `app.rs` | `auth.md` and this file name a middleware `<file>::handle`. `inertia.md` section 2 writes `auto_login_dev_user` without `::handle`. Use `<file>::handle` everywhere |
+The ids are cited in the rows above. Each one is settled unless it says "open".
+
+| Id | Decision |
+|---|---|
+| D1 | Container services: a class with a constructor parameter or a non-static property is a `#[singleton]` struct, plus the seven swapped classes of section 10. Every other class is a module of free functions. `Inject<XApiClient>`, `Inject<IndexNow>`, `Inject<RadioUsage>` in other appendices are right only if the class file passes this test |
+| D2 | Route names: a `// name: x` comment at the end of each route line, and the generated table `routes::names` for the audit, the OpenAPI filter and `ModuleCapabilityRoutesTest` |
+| D3 | `TrustHosts`: removed (section 3). Open: DECISIONS.md does not name it. The reason is the `localhost` probe |
+| D4 | `->where()`: `constrain::handle` (4.2), with the `regex` crate |
+| D5 | Throttle: accepted. A token bucket, and one counter for each distinct limit or bucket. One `PORT NOTE` |
+| D6 | `Cache-Control`: `default_cache_control::handle` adds `no-cache, private` when a response has none. A handler that set one in PHP writes the same directives, sorted (section 7) |
+| D7 | Trailing slash: `redirect_trailing_slash::handle` as in section 9. Open: `tests/Feature/Seo/TrailingSlashAndLegacyRedirectTest.php` is the acceptance test. Routing itself ignores a trailing slash (verified.md 2), so the middleware must redirect first |
+| D8 | Limits: 64 MB bodies and uploads, 60 s for a request (DECISIONS.md, `Dockerfile:41`). The 52 MB cap on one file is the validation rules' job |
+| D9 | Accepted wire differences, one `PORT NOTE` each at most: a relative `Location`, `{"message":"Not Found"}` on a web JSON 404, a JSON 422 for an Inertia visit to an `/api` path, a typed parameter that accepts `+5`, the token bucket. Also seen: `/` and Arabic unescaped in JSON, a UUID without hyphens, `X-Frame-Options` and `X-Content-Type-Options` on every response (verified.md 6.2) |
+| D10 | Files without a PHP source: `http/middleware/{throttle,constrain,default_cache_control}.rs`, `routes/names.rs`, `support/errors.rs`, `config/{app,seo,security,places,mcp,services,filesystems}.rs`. `web.rs` gets `stateless`, `fallback`, `mishwar`, `healthcheck`. `cached_json.rs` gets `etag` |
+| D11 | `/healthcheck` reads `config.app.storage_path("framework/draining")`, under `rust/storage` (4.1) |
+| D12 | A middleware is `<file>::handle` everywhere, also in `inertia.md` section 2 |
 
 ## 15. Worked example: `app/Http/Controllers/QuranBookmarkController.php` to `rust/src/http/handlers/quran_bookmark.rs`
 
-Routes: `routes/api.php:134` to `143`, in the `auth:sanctum` group, with `whereNumber` on both parameters. In `api.rs` the last one is `route.delete("/quran-bookmarks/{surah}/{ayah}", quran_bookmark::destroy).middleware(Throttle::per_minute(60)); // name: api.v1.quran-bookmarks.destroy`. Rows used: sections 2 (`Envelope`), 5, 7, 10, `auth.md` 5.1, `validation.md` 2. Formatted with the `PORTING.md` `rustfmt` command.
+Routes: `routes/api.php:134` to `143`, in the `auth:sanctum` group of `routes/api.php:92`. In `api.rs` that group is `route.middleware(Authenticate::via::<SanctumGuard>()).group(|route| { .. })` (DECISIONS.md, `auth.md` 5.3), so `Authenticated<User>` answers 401 to a guest and not 500 (verified.md 0.4). The last route is `route.delete("/quran-bookmarks/{surah}/{ayah}", quran_bookmark::destroy).middleware(Throttle::per_minute(60)); // name: api.v1.quran-bookmarks.destroy`. Rows used: sections 2 (`Envelope`), 4.1, 5, 7, 10, `auth.md` 5.1, `validation.md` (`QuranBookmarkInput` is `AccountRules::quranBookmark`). The handler shape is verified.md 3 (`ayah`). Formatted with the `PORTING.md` `rustfmt` command.
 
 ```rust
 use laravel::http::NoContent;
@@ -469,12 +488,14 @@ pub async fn store(user: Authenticated<User>, Valid(validated): Valid<QuranBookm
 }
 
 // PORT NOTE: the route parameters come first and the PHP `Request` argument is gone: nothing reads the body.
-pub async fn destroy(Params((surah, ayah)): Params<(i64, i64)>, user: Authenticated<User>) -> laravel::Result<Response> {
-  if surah < 1 || surah > 114 || ayah < 1 || ayah > 286 {
+// `whereNumber` is the `u64` type: `x` and `-1` are a 404 before the handler runs.
+pub async fn destroy(Params((surah, ayah)): Params<(u64, u64)>, user: Authenticated<User>) -> laravel::Result<Response> {
+  if !(1..=114).contains(&surah) || !(1..=286).contains(&ayah) {
     return Ok(Json(json!({ "message": "العنصر غير موجود." })).with_status(404));
   }
 
-  quran_bookmarks::remove(user.id, surah, ayah).await?;
+  // The range check above bounds both values, so the casts cannot wrap.
+  quran_bookmarks::remove(user.id, surah as i64, ayah as i64).await?;
 
   // No release of the web app reads a body here.
   Ok(NoContent.into_response())
@@ -484,7 +505,7 @@ pub async fn destroy(Params((surah, ayah)): Params<(i64, i64)>, user: Authentica
 //   source:     app/Http/Controllers/QuranBookmarkController.php (45 lines)
 //   confidence: medium
 //   todos:      0
-//   notes:      quran_bookmarks::save takes the validated struct by reference: check it against that unit. Envelope is section 2 of core.md.
+//   notes:      quran_bookmarks::save takes the validated struct by reference and remove takes i64: check both against that unit.
 ```
 
-Checks for the test unit, with a signed-in user: `DELETE /api/v1/quran-bookmarks/x/1` is 404 `{"message":"Not found.","code":"not_found"}`. `DELETE /api/v1/quran-bookmarks/115/1` is 404 with the Arabic message and the same code. A guest gets 401 `{"message":"Unauthenticated.","code":"unauthenticated"}`. `POST` answers 201 with `{"data": {..}}`.
+Checks for the test unit, with a signed-in user: `DELETE /api/v1/quran-bookmarks/x/1` and `/-1/1` are 404 `{"message":"Not found.","code":"not_found"}`. `DELETE /api/v1/quran-bookmarks/2/287` is 404 with the Arabic message and the same code (`tests/Feature/QuranBookmarkTest.php:59`). `/2/100` is 204. A guest gets 401 `{"message":"Unauthenticated.","code":"unauthenticated"}`. `POST` answers 201 with `{"data": {..}}`.

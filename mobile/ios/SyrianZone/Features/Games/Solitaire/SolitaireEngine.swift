@@ -217,18 +217,20 @@ extension Solitaire.Deal {
     return heights[0] == heights[1]
   }
 
+  /// The move that sends the next safe card up to its foundation, if there is one.
+  var safeFoundationMove: Solitaire.Move? {
+    availableMoves.first { move in
+      guard move.to.isFoundation, let run = liftable(move.from) else { return false }
+      return run.count == 1 && isFoundationSafe(run[0])
+    }
+  }
+
   /// Sends up every card that is safe to send, one at a time.
   func autoMoved() -> Self {
     var current = self
     // Each pass sends one card up, and there are 52.
     for _ in 0..<52 {
-      guard
-        let move = current.availableMoves.first(where: { move in
-          guard move.to.isFoundation, let run = current.liftable(move.from) else { return false }
-          return run.count == 1 && current.isFoundationSafe(run[0])
-        }),
-        let next = current.moving(move.from, to: move.to)
-      else { break }
+      guard let move = current.safeFoundationMove, let next = current.moving(move.from, to: move.to) else { break }
       current = next
     }
     return current
@@ -267,10 +269,11 @@ extension Solitaire {
       !isWon && !deal.canDraw && deal.availableMoves.isEmpty
     }
 
-    /// Whether some card can go up to a foundation: when the screen offers
-    /// to send them.
+    /// Whether `finish` would send a card up: when the screen offers it. A
+    /// card that can go up but is not safe to send does not count, or the
+    /// button would be there and do nothing.
     var canFinish: Bool {
-      !isWon && deal.availableMoves.contains { $0.to.isFoundation }
+      deal.safeFoundationMove != nil
     }
 
     /// Whether every deal in the game is a whole deck: false for a damaged save.

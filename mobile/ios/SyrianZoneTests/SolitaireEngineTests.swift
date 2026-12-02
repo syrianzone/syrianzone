@@ -247,6 +247,31 @@ struct SolitaireEngineTests {
   }
 
   @Test
+  func finishingIsOfferedOnlyWhenItWouldSendACardUp() {
+    // The Ace of hearts can go up, but the black foundations are not level,
+    // so it is not sent up for the player.
+    var deal = Self.board([])
+    deal.foundations[0] = [Self.card(1, .spades)]
+    deal.waste = [Self.card(1, .hearts)]
+    var game = Solitaire.Game(deal: deal)
+    #expect(deal.canMove(.waste, to: .foundation(1)))
+    #expect(deal.safeFoundationMove == nil)
+    #expect(!game.canFinish)
+    game.finish()
+    #expect(game.deal == deal)
+    #expect(game.moves == 0)
+
+    // Level again: the button is there, and it does what it says.
+    deal.foundations[2] = [Self.card(1, .clubs)]
+    game = Solitaire.Game(deal: deal)
+    #expect(deal.safeFoundationMove == Solitaire.Move(from: .waste, to: .foundation(1)))
+    #expect(game.canFinish)
+    game.finish()
+    #expect(game.deal.foundations[1].map(\.id) == ["H1"])
+    #expect(!game.canFinish)
+  }
+
+  @Test
   func theClockStopsWhenTheGameIsWon() {
     var deal = Self.board([[Self.card(13, .clubs)]])
     deal.foundations = [Self.suit(.spades), Self.suit(.hearts), Self.suit(.diamonds), Self.suit(.clubs, upTo: 12)]

@@ -1,7 +1,7 @@
 import ComposableArchitecture
 import SwiftUI
 
-/// ترانزيت — the cities with mapped public transit routes.
+/// ترانزيت: the cities with mapped public transit routes.
 @Reducer
 struct TransitFeature: Sendable {
   // MARK: - Dependencies

@@ -164,6 +164,19 @@ enum MishwarRules {
     return nil
   }
 
+  /// The longest side a picked photo is scaled to before it is sent, or nil
+  /// when the server would refuse it (`PlaceRules::photoFile`: each side at
+  /// least 200 px, at most 6000 px). Usually 2000 px, never larger than the
+  /// original. A long strip is scaled less, so its short side stays at 200 px
+  /// (201 leaves room for rounding).
+  static func uploadLongestSide(width: Int, height: Int) -> Int? {
+    let short = min(width, height)
+    let long = max(width, height)
+    guard short >= 200 else { return nil }
+    let side = min(long, max(2000, Int((Double(201 * long) / Double(short)).rounded(.up))))
+    return side <= 6000 ? side : nil
+  }
+
   /// A guide's rank by level, 1 to 10 (`RANK_NAMES` in `LevelBadge.tsx`).
   static func rankName(level: Int) -> String {
     let names = ["مبتدئ", "جوّال", "مستطلع", "مستكشف", "مرشد محلي", "مرشد خبير", "رحّالة", "رائد السياحة", "سفير السياحة", "وزير السياحة"]

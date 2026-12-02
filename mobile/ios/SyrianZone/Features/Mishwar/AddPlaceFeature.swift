@@ -43,33 +43,35 @@ struct AddPlaceFeature: Sendable {
     }
   }
 
-  /// A picked photo, made a JPEG of at most 2000 pixels, with a small
-  /// preview for the form.
+  /// A picked photo as a JPEG the server takes (usually 2000 pixels on its
+  /// long side), with a small preview for the form.
   struct Photo: Equatable, Sendable {
     let jpeg: Data
     let preview: Data
 
-    /// Nil when the file is not an image the app can read, or when it is
-    /// smaller than the 200 pixels the server needs.
+    /// Nil when the file is not an image the app can read, or when the
+    /// server would refuse its size. The size is the original's, not the
+    /// scaled copy's (`MishwarRules.uploadLongestSide`).
     init?(_ data: Data) {
       guard
-        let jpeg = Self.jpeg(data, longestSide: 2000, minimumSide: 200),
-        let preview = Self.jpeg(data, longestSide: 240, minimumSide: 0)
+        let source = CGImageSourceCreateWithData(data as CFData, nil),
+        let properties = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any],
+        let width = properties[kCGImagePropertyPixelWidth] as? Int,
+        let height = properties[kCGImagePropertyPixelHeight] as? Int,
+        let longestSide = MishwarRules.uploadLongestSide(width: width, height: height),
+        let jpeg = Self.jpeg(source, longestSide: longestSide),
+        let preview = Self.jpeg(source, longestSide: 240)
       else { return nil }
       self.jpeg = jpeg
       self.preview = preview
     }
 
-    private static func jpeg(_ data: Data, longestSide: Int, minimumSide: Int) -> Data? {
-      guard
-        let source = CGImageSourceCreateWithData(data as CFData, nil),
-        let image = CGImageSourceCreateThumbnailAtIndex(source, 0, [
-          kCGImageSourceCreateThumbnailFromImageAlways: true,
-          kCGImageSourceCreateThumbnailWithTransform: true,
-          kCGImageSourceThumbnailMaxPixelSize: longestSide
-        ] as CFDictionary),
-        min(image.width, image.height) >= minimumSide
-      else { return nil }
+    private static func jpeg(_ source: CGImageSource, longestSide: Int) -> Data? {
+      guard let image = CGImageSourceCreateThumbnailAtIndex(source, 0, [
+        kCGImageSourceCreateThumbnailFromImageAlways: true,
+        kCGImageSourceCreateThumbnailWithTransform: true,
+        kCGImageSourceThumbnailMaxPixelSize: longestSide
+      ] as CFDictionary) else { return nil }
       let output = NSMutableData()
       guard let destination = CGImageDestinationCreateWithData(output as CFMutableData, UTType.jpeg.identifier as CFString, 1, nil) else { return nil }
       CGImageDestinationAddImage(destination, image, [kCGImageDestinationLossyCompressionQuality: 0.8] as CFDictionary)

@@ -105,6 +105,18 @@ struct MishwarRulesTests {
     #expect(MishwarRules.problem(name: "مقهى", hasCategory: true, description: marked + "ب", point: PlacePoint(lat: 33.5, lng: 36.3), photoCount: 1)?.field == .description)
   }
 
+  /// The server checks the photo it gets: each side 200 to 6000 px.
+  @Test
+  func uploadSizeKeepsWhatTheServerTakes() {
+    #expect(MishwarRules.uploadLongestSide(width: 4000, height: 3000) == 2000)
+    #expect(MishwarRules.uploadLongestSide(width: 3000, height: 4000) == 2000)
+    #expect(MishwarRules.uploadLongestSide(width: 1000, height: 800) == 1000)
+    #expect(MishwarRules.uploadLongestSide(width: 4000, height: 300) == 2680)
+    #expect(MishwarRules.uploadLongestSide(width: 6000, height: 200) == 6000)
+    #expect(MishwarRules.uploadLongestSide(width: 150, height: 3000) == nil)
+    #expect(MishwarRules.uploadLongestSide(width: 7000, height: 220) == nil)
+  }
+
   @Test
   func rankNamesClamp() {
     #expect(MishwarRules.rankName(level: 0) == "مبتدئ")

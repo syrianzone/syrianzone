@@ -66,9 +66,14 @@ struct MishwarFeatureTests {
 
   @Test
   func photosBelowTheServerMinimumAreRefused() throws {
-    #expect(try AddPlaceFeature.Photo(Self.png(side: 300)) != nil)
-    #expect(try AddPlaceFeature.Photo(Self.png(side: 150)) == nil)
+    #expect(try AddPlaceFeature.Photo(Self.png(width: 300, height: 300)) != nil)
+    #expect(try AddPlaceFeature.Photo(Self.png(width: 150, height: 150)) == nil)
     #expect(AddPlaceFeature.Photo(Data("not an image".utf8)) == nil)
+    // A wide strip the server takes is kept, with its short side still 200 px or more.
+    let strip = try #require(AddPlaceFeature.Photo(Self.png(width: 4000, height: 300)))
+    let source = try #require(CGImageSourceCreateWithData(strip.jpeg as CFData, nil))
+    let properties = try #require(CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any])
+    #expect((properties[kCGImagePropertyPixelHeight] as? Int ?? 0) >= 200)
   }
 
   @Test
@@ -111,7 +116,7 @@ struct MishwarFeatureTests {
     state.name = "  مقهى النوفرة "
     state.category = .cultural
     state.description = "مقهى قديم خلف الجامع الأموي، فيه حكواتي في المساء."
-    state.photos = try [#require(AddPlaceFeature.Photo(png(side: 300)))]
+    state.photos = try [#require(AddPlaceFeature.Photo(png(width: 300, height: 300)))]
     return state
   }
 
@@ -125,18 +130,18 @@ struct MishwarFeatureTests {
     return try JSONDecoder().decode(PlaceDetail.self, from: Data(json.utf8))
   }
 
-  private static func png(side: Int) throws -> Data {
+  private static func png(width: Int, height: Int) throws -> Data {
     let context = try #require(CGContext(
       data: nil,
-      width: side,
-      height: side,
+      width: width,
+      height: height,
       bitsPerComponent: 8,
       bytesPerRow: 0,
       space: CGColorSpaceCreateDeviceRGB(),
       bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
     ))
     context.setFillColor(CGColor(red: 0.4, green: 0.5, blue: 0.3, alpha: 1))
-    context.fill(CGRect(x: 0, y: 0, width: side, height: side))
+    context.fill(CGRect(x: 0, y: 0, width: width, height: height))
     let image = try #require(context.makeImage())
     let data = NSMutableData()
     let destination = try #require(CGImageDestinationCreateWithData(data as CFMutableData, UTType.png.identifier as CFString, 1, nil))

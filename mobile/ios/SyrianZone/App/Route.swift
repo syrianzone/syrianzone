@@ -137,7 +137,11 @@ extension Route.State {
     var route = self
     switch route {
     case .promises(var state): state.loading.abandonInFlight(); route = .promises(state)
-    case .promise(var state): state.loading.abandonInFlight(); route = .promise(state)
+    case .promise(var state):
+      state.loading.abandonInFlight()
+      state.isVoting = false
+      state.report?.abandonInFlight()
+      route = .promise(state)
     case .phonebook(var state): state.loading.abandonInFlight(); route = .phonebook(state)
     case .crossings(var state): state.loading.abandonInFlight(); route = .crossings(state)
     case .crossing(var state): state.loading.abandonInFlight(); route = .crossing(state)

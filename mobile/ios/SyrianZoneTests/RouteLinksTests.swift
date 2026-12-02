@@ -8,6 +8,8 @@ import Testing
 struct RouteLinksTests {
   static let paths = [
     "promises",
+    "promises?view=charts",
+    "promises?governorate=aleppo&state=overdue",
     "promises/9",
     "phonebook",
     "crossings",
@@ -63,6 +65,11 @@ struct RouteLinksTests {
   func eachPathOpensItsScreen() throws {
     let expected: [(String, Route.State)] = [
       ("promises", .promises(PromisesFeature.State())),
+      ("promises?view=charts", .promises(PromisesFeature.State(showsCharts: true))),
+      (
+        "promises?governorate=aleppo&state=overdue",
+        .promises(PromisesFeature.State(filter: PromiseFilter(state: .overdue, governorate: "aleppo")))
+      ),
       ("promises/9", .promise(PromiseDetailFeature.State(number: 9))),
       ("phonebook", .phonebook(PhonebookFeature.State())),
       ("crossings", .crossings(CrossingsFeature.State())),
@@ -144,6 +151,12 @@ struct RouteLinksTests {
   @Test
   func compassStatisticsHaveNoNativeScreenYet() throws {
     let url = try #require(URL(string: "syrianzone://compass/stats"))
+    #expect(Route.State(url: url) == nil)
+  }
+
+  @Test
+  func theSuggestFormStaysOnTheWebsite() throws {
+    let url = try #require(URL(string: "https://syrian.zone/promises/suggest"))
     #expect(Route.State(url: url) == nil)
   }
 

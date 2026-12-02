@@ -21,8 +21,14 @@ extension Route.State {
     case "promises":
       if let number = parts.dropFirst().first.flatMap(Int.init) {
         self = .promise(PromiseDetailFeature.State(number: number))
+      } else if parts.count > 1 {
+        // `/promises/suggest`: a form the app sends people to the website for.
+        return nil
       } else {
-        self = .promises(PromisesFeature.State())
+        // The query is the website's filters. `view=charts` is the app's
+        // own: the website keeps that choice in the browser.
+        let view = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?.first { $0.name == "view" }?.value
+        self = .promises(PromisesFeature.State(filter: PromiseFilter(link: url), showsCharts: view == "charts"))
       }
     case "govapps":
       if let id = parts.dropFirst().first {
@@ -150,7 +156,7 @@ extension Route.State {
   /// The same page on the website, for sharing.
   var webURL: URL? {
     let path: String? = switch self {
-    case .promises: "/promises"
+    case .promises(let state): state.filter.path
     case .promise(let state): "/promises/\(state.number)"
     case .phonebook: "/phonebook"
     case .crossings: "/crossings"

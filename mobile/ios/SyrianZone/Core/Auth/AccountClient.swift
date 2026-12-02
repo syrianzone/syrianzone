@@ -91,7 +91,9 @@ struct AccountSession: Sendable {
     self.store = store
     client = Client(
       serverURL: URL(string: "https://syrian.zone/api")!,
-      configuration: Configuration(dateTranscoder: LenientDateTranscoder()),
+      // Compact bodies: the server caps a board by the bytes it receives,
+      // and the default pretty-printed form is about twice as large.
+      configuration: Configuration(dateTranscoder: LenientDateTranscoder(), jsonEncodingOptions: [.sortedKeys, .withoutEscapingSlashes]),
       transport: URLSessionTransport(configuration: .init(session: URLSession(configuration: .ephemeral))),
       middlewares: [BearerMiddleware(store: store)]
     )

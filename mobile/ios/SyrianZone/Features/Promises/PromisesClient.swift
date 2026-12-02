@@ -75,7 +75,8 @@ extension PromisesClient: DependencyKey {
         throw account.refused()
       case .unprocessableContent(let response):
         let refusal = try response.body.json
-        throw PromiseReportRefusal(message: refusal.message, fields: refusal.errors.additionalProperties.compactMapValues(\.first))
+        // A 422 from `abort(422, ...)` names no fields (`errors` is optional).
+        throw PromiseReportRefusal(message: refusal.message, fields: refusal.errors?.additionalProperties.compactMapValues(\.first) ?? [:])
       case .forbidden(let response):
         throw try PromiseReportRefusal(message: PromiseText.arabic(response.body.json.message, or: "لا يمكن الإرسال من حسابك الآن."))
       case .notFound(let response):

@@ -36,7 +36,7 @@ extension Components {
                     /// A detailed description of each field that failed validation.
                     ///
                     /// - Remark: Generated from `#/components/responses/ValidationException/content/json/errors`.
-                    internal var errors: Components.Responses.ValidationException.Body.JsonPayload.ErrorsPayload
+                    internal var errors: Components.Responses.ValidationException.Body.JsonPayload.ErrorsPayload?
                     /// The kind of error, by status. Switch on this, not on `message`.
                     ///
                     /// - Remark: Generated from `#/components/responses/ValidationException/content/json/code`.
@@ -55,7 +55,7 @@ extension Components {
                     ///   - code: The kind of error, by status. Switch on this, not on `message`.
                     internal init(
                         message: Swift.String,
-                        errors: Components.Responses.ValidationException.Body.JsonPayload.ErrorsPayload,
+                        errors: Components.Responses.ValidationException.Body.JsonPayload.ErrorsPayload? = nil,
                         code: Components.Responses.ValidationException.Body.JsonPayload.CodePayload
                     ) {
                         self.message = message

@@ -81,3 +81,8 @@ walk(if type == "object" and (.enum | type) == "array"
 | .paths["/v1/places"].post.requestBody.content["multipart/form-data"].schema
     |= (.properties |= with_entries(if .key == "photos" then .key = "photos[]" else . end)
       | .required |= map(if . == "photos" then "photos[]" else . end))
+
+# A 422 the server makes with abort(422, message) has no `errors` (the board's
+# size refusal, `{message, code}`). Required, the generated client throws in
+# place of the 422 case, and the message never reaches the person.
+| .components.responses.ValidationException.content["application/json"].schema.required -= ["errors"]

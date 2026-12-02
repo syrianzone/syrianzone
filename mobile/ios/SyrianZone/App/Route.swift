@@ -54,6 +54,7 @@ enum Route {
   case justice(JusticeFeature)
   case currency(CurrencyFeature)
   case document(DocumentFeature)
+  case board(BoardFeature)
 }
 
 extension Route.State: Equatable {}
@@ -87,6 +88,7 @@ extension Route.State {
     case .priorities: "priorities"
     case .justice: "justice"
     case .currency: "currency"
+    case .board: "board"
     default: nil
     }
   }
@@ -203,6 +205,7 @@ extension Route.State {
     case .houseMember, .officialAccount, .document:
       // Shown from data the list already had, or shipped with the app: nothing to load.
       break
+    case .board(var state): state.abandonInFlight(); route = .board(state)
     }
     return route
   }

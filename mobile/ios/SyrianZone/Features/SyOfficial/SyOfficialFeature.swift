@@ -109,15 +109,18 @@ struct SyOfficialView: View {
             }
             .padding(.vertical, 4)
           }
-        }
-        .chipRowSection()
-
-        Section {
-          MinistriesLink()
-          OfficialLists()
         } footer: {
           if !sections.isEmpty {
             Text("عرض \(sections.reduce(0) { $0 + $1.entries.count }) حساب رسمي")
+          }
+        }
+        .chipRowSection()
+
+        // While searching or filtering, the results come first.
+        if store.query.isEmpty, store.categoryID == nil {
+          Section {
+            MinistriesLink()
+            OfficialLists()
           }
         }
 
@@ -199,7 +202,7 @@ private struct OfficialLists: View {
   @Environment(\.openURL) private var openURL
 
   private static let lists = [
-    (title: "قائمة X", label: "قائمة الحسابات الرسمية على منصة إكس", symbol: "x.circle.fill", url: "https://x.com/i/lists/1906101934660174006"),
+    (title: "قائمة X", label: "قائمة الحسابات الرسمية على منصة إكس", symbol: "list.bullet", url: "https://x.com/i/lists/1906101934660174006"),
     (title: "تلغرام", label: "قائمة القنوات الرسمية على تلغرام", symbol: "paperplane.fill", url: "https://t.me/addlist/fKrhEy2yNeEwODQ0")
   ]
 

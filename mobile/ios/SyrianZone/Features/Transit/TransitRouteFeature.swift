@@ -17,15 +17,23 @@ struct TransitRouteFeature: Sendable {
     let cityID: String
     let routeID: String
     var nameAr: String
+    /// The route as the city's route list has it, as the website reads it. A
+    /// route the map draws no line for (one approved without a line) still
+    /// has its name, fare and stops.
+    var route: TransitRoute?
     /// The city's map: the same answer the city screen loads, so it is
     /// usually on disk already.
     var map: TransitMap?
     var loading: LoadingState = .idle
+    var mapLoading: LoadingState = .idle
+    /// The server was asked for fresh answers, not only the saved ones.
+    var forced = false
 
-    init(cityID: String, routeID: String, nameAr: String = "") {
+    init(cityID: String, routeID: String, nameAr: String = "", route: TransitRoute? = nil) {
       self.cityID = cityID
       self.routeID = routeID
-      self.nameAr = nameAr
+      self.nameAr = route?.nameAr ?? nameAr
+      self.route = route
     }
 
     var line: TransitMap.Line? {
@@ -38,6 +46,16 @@ struct TransitRouteFeature: Sendable {
       map?.stops.filter { $0.routeIDs.contains(routeID) } ?? []
     }
 
+    /// The saved answers know nothing of this route: it was published after
+    /// they were saved.
+    var lacksRoute: Bool {
+      route == nil || (map != nil && line == nil && stops.isEmpty)
+    }
+
+    var routesKey: String {
+      "transit/cities/\(cityID)/routes"
+    }
+
     var mapKey: String {
       "transit/cities/\(cityID)/map-data"
     }
@@ -48,8 +66,15 @@ struct TransitRouteFeature: Sendable {
   enum Action {
     case task
     case retryTapped
-    case loaded(TransitMapData)
+    case loaded([TransitRoute])
+    case routesFinished
+    case mapLoaded(TransitMapData)
+    case mapFailed
     case failed
+  }
+
+  private enum CancelID {
+    case load
   }
 
   // MARK: - Logic
@@ -58,18 +83,31 @@ struct TransitRouteFeature: Sendable {
     Reduce<State, Action> { state, action in
       switch action {
       case .task:
-        guard state.map == nil, state.loading != .loading else { return .none }
+        guard state.loading != .loading, state.route == nil || state.map == nil else { return .none }
         return load(&state, force: false)
 
       case .retryTapped:
         return load(&state, force: true)
 
-      case .loaded(let data):
-        state.loading = .idle
-        state.map = TransitMap(data, palette: TransitMap.palette)
-        if let line = state.line {
-          state.nameAr = line.nameAr
+      case .loaded(let routes):
+        if let route = routes.first(where: { $0.id == state.routeID }) {
+          state.route = route
+          state.nameAr = route.nameAr
+          state.loading = .idle
         }
+        return refreshIfLacking(&state)
+
+      case .routesFinished:
+        state.loading = .idle
+        return .none
+
+      case .mapLoaded(let data):
+        state.map = TransitMap(data, palette: TransitMap.palette)
+        state.mapLoading = .idle
+        return state.route == nil ? .none : refreshIfLacking(&state)
+
+      case .mapFailed:
+        state.mapLoading = .failed
         return .none
 
       case .failed:
@@ -79,15 +117,41 @@ struct TransitRouteFeature: Sendable {
     }
   }
 
+  /// A saved list or map from before the route was published would say it
+  /// does not exist for up to a day: ask the server once before saying so.
+  private func refreshIfLacking(_ state: inout State) -> Effect<Action> {
+    guard !state.forced, state.lacksRoute else { return .none }
+    return load(&state, force: true)
+  }
+
   private func load(_ state: inout State, force: Bool) -> Effect<Action> {
     state.loading = .loading
-    return .cached(state.mapKey, policy: .daily, force: force) { [apiClient, cityID = state.cityID] in
-      try await apiClient.transitMap(cityID)
-    } loaded: {
-      .loaded($0)
-    } failed: {
-      .failed
+    state.mapLoading = .loading
+    if force {
+      state.forced = true
     }
+    let cityID = state.cityID
+    return .merge(
+      // The screen settles when the list has answered: a route still missing
+      // then is not found.
+      .cached(state.routesKey, policy: .daily, force: force) { [apiClient] in
+        try await apiClient.transitRoutes(cityID)
+      } loaded: {
+        .loaded($0)
+      } failed: {
+        .failed
+      } finished: {
+        .routesFinished
+      },
+      .cached(state.mapKey, policy: .daily, force: force) { [apiClient] in
+        try await apiClient.transitMap(cityID)
+      } loaded: {
+        .mapLoaded($0)
+      } failed: {
+        .mapFailed
+      }
+    )
+    .cancellable(id: CancelID.load, cancelInFlight: true)
   }
 }
 
@@ -97,29 +161,33 @@ struct TransitRouteView: View {
   let store: StoreOf<TransitRouteFeature>
 
   var body: some View {
-    LoadingContainer(state: store.loading, isEmpty: store.line == nil, emptyTitle: "المسار غير موجود") {
+    LoadingContainer(state: store.loading, isEmpty: store.route == nil && store.loading != .idle) {
       store.send(.retryTapped)
     } content: {
-      if let line = store.line {
+      if let route = store.route {
         let stops = store.stops
         List {
-          Section {
-            TransitLinesMap(lines: [line], stops: stops, region: store.map?.region(for: line.id))
-              .frame(height: 280)
-              .listRowInsets(EdgeInsets())
+          if let line = store.line {
+            Section {
+              TransitLinesMap(lines: [line], stops: stops, region: store.map?.region(for: line.id))
+                .frame(height: 280)
+                .listRowInsets(EdgeInsets())
+            }
           }
           Section {
-            RouteHeader(line: line)
-            if let price = line.priceNew, price > 0 {
+            RouteHeader(route: route)
+            if let price = route.priceNew, price > 0 {
               LabeledContent("سعر الركوب", value: TransitMap.price(price))
             }
-            if let old = line.priceOld, old > 0 {
+            if let old = route.priceOld, old > 0 {
               LabeledContent("السعر القديم", value: TransitMap.price(old))
             }
-            LabeledContent("المواقف", value: "\(stops.count) موقف")
+            LabeledContent("المواقف", value: "\(store.map == nil ? route.stopsCount : stops.count) موقف")
           }
           Section {
-            if stops.isEmpty {
+            if store.map == nil {
+              TransitMapStatus(failed: store.mapLoading == .failed) { store.send(.retryTapped) }
+            } else if stops.isEmpty {
               Text("لا توجد مواقف مسجلة لهذا الخط").foregroundStyle(.secondary)
             }
             ForEach(Array(stops.enumerated()), id: \.element.id) { index, stop in
@@ -139,17 +207,26 @@ struct TransitRouteView: View {
           }
         }
         .refreshable { await store.send(.retryTapped).finish() }
+      } else {
+        ContentUnavailableView {
+          Label("المسار غير موجود", systemImage: "tray")
+        } description: {
+          Text("ربما حُذف هذا الخط أو تغيّر رابطه.")
+        } actions: {
+          Button("أعد المحاولة") { store.send(.retryTapped) }
+            .buttonStyle(.bordered)
+        }
       }
     }
     .navigationTitle(store.nameAr)
     .navigationBarTitleDisplayMode(.inline)
-    .freshness(store.mapKey)
+    .freshness(store.routesKey)
     .task { await store.send(.task).finish() }
   }
 }
 
 private struct RouteHeader: View {
-  let line: TransitMap.Line
+  let route: TransitRoute
 
   var body: some View {
     HStack(spacing: 12) {
@@ -157,11 +234,11 @@ private struct RouteHeader: View {
         .font(.caption)
         .foregroundStyle(.white)
         .frame(width: 32, height: 32)
-        .background(Color(hex: line.colorHex) ?? .accentColor, in: Circle())
+        .background(TransitMap.color(route.colorIndex), in: Circle())
         .accessibilityHidden(true)
       VStack(alignment: .leading, spacing: 4) {
-        Text(line.nameAr).font(.headline)
-        if let nameEn = line.nameEn.nonEmpty, nameEn != line.nameAr {
+        Text(route.nameAr).font(.headline)
+        if let nameEn = route.nameEn.nonEmpty, nameEn != route.nameAr {
           Text(nameEn).font(.subheadline).foregroundStyle(.secondary)
         }
       }
@@ -174,13 +251,15 @@ private struct RouteHeader: View {
 private struct StopRow: View {
   let number: Int
   let name: String
+  /// The badge grows with the text, so two or three digits fit at every size.
+  @ScaledMetric(relativeTo: .caption) private var badgeSize: CGFloat = 28
 
   var body: some View {
     HStack(spacing: 12) {
       Text("\(number)")
         .font(.caption.weight(.semibold).monospacedDigit())
         .foregroundStyle(Color.secondary)
-        .frame(width: 28, height: 28)
+        .frame(width: badgeSize, height: badgeSize)
         .background(Color(.tertiarySystemFill), in: Circle())
         .accessibilityLabel("الموقف \(number)")
       // A button tints `.primary`. The label colour keeps the name plain text.

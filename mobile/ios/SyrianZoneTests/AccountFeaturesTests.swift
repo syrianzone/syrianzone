@@ -77,8 +77,8 @@ struct AccountFeaturesTests {
   func aRefusedManageCallClosesTheSheetAndSignsOut() async {
     var state = MyPlacesFeature.State()
     state.$account.withLock { $0 = Self.user }
-    state.places = [Self.place]
-    state.managing = ManagePlaceFeature.State(place: Self.place)
+    state.places = [Self.place()]
+    state.managing = ManagePlaceFeature.State(place: Self.place())
     let store = TestStore(initialState: state) {
       MyPlacesFeature()
     } withDependencies: {
@@ -93,6 +93,33 @@ struct AccountFeaturesTests {
     #expect(store.state.places.isEmpty)
   }
 
+  @Test
+  func detailsTypedDuringASaveStayUnsaved() async {
+    let clock = TestClock()
+    var state = ManagePlaceFeature.State(place: Self.place())
+    state.$account.withLock { $0 = Self.user }
+    state.detail = Self.detail
+    state.name = Self.detail.name
+    state.category = .historical
+    state.description = Self.detail.description
+    let store = TestStore(initialState: state) {
+      ManagePlaceFeature()
+    } withDependencies: {
+      $0.myAccountClient.updatePlace = { _, _ in try await clock.sleep(for: .seconds(1)) }
+    }
+    store.exhaustivity = .off
+
+    await store.send(.binding(.set(\.name, "قلعة حلب الكبرى")))
+    await store.send(.saveDetailsTapped)
+    // Typed while the name is on its way: the server never gets it.
+    await store.send(.binding(.set(\.description, "وصف كُتب والحفظ جارٍ، فلم يصل إلى الخادم.")))
+    await clock.advance(by: .seconds(1))
+    await store.receive(\.detailsSaved)
+    #expect(store.state.detail?.name == "قلعة حلب الكبرى")
+    #expect(store.state.changes?.name == nil)
+    #expect(store.state.changes?.description == "وصف كُتب والحفظ جارٍ، فلم يصل إلى الخادم.")
+  }
+
   /// A 300 by 300 pixel PNG.
   private static var picture: Data {
     let format = UIGraphicsImageRendererFormat()
@@ -102,7 +129,24 @@ struct AccountFeaturesTests {
     }
   }
 
-  private static let place = MyPlace(
+  private static func place(id: Int = 12) -> MyPlace {
+    MyPlace(
+      id: id,
+      name: "قلعة حلب",
+      category: "historical",
+      description: "قلعة تاريخية في قلب مدينة حلب.",
+      lat: 36.1993,
+      lng: 37.1626,
+      thumbUrl: nil,
+      savesCount: 0,
+      url: "/mishwar/\(id)",
+      status: "rejected",
+      rejectionReason: "الصور غير واضحة",
+      createdAt: nil
+    )
+  }
+
+  private static let detail = PlaceDetail(
     id: 12,
     name: "قلعة حلب",
     category: "historical",
@@ -111,9 +155,11 @@ struct AccountFeaturesTests {
     lng: 37.1626,
     thumbUrl: nil,
     savesCount: 0,
-    url: "/mishwar/12-qalat-halab",
+    url: "/mishwar/12",
     status: "rejected",
-    rejectionReason: "الصور غير واضحة",
+    user: .init(id: 7, name: "سارة", avatarUrl: nil, level: 1, points: 0),
+    photos: [],
+    savedByMe: false,
     createdAt: nil
   )
 }

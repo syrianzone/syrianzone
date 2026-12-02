@@ -73,6 +73,8 @@ struct ManagePlaceFeature: Sendable {
     case rotated(RotatedPhoto)
     case deletePhotoTapped(Int)
     case deletePlaceTapped
+    /// The details the server accepted: the ones sent, not the fields now.
+    case detailsSaved(MyPlaceChanges)
     /// A change the server accepted; the place is back in review.
     case saved(AccountNotice.Field, String)
     case photoDeleted(Int)
@@ -131,7 +133,7 @@ struct ManagePlaceFeature: Sendable {
         state.notice = nil
         return .run { [client] send in
           try await client.updatePlace(id, changes)
-          await send(.saved(.details, "تم الحفظ وستظهر التعديلات بعد موافقة المشرفين"))
+          await send(.detailsSaved(changes))
         } catch: { error, send in
           await send(.failed(.details, error as? AccountError ?? .failed("تعذّر الحفظ.")))
         }
@@ -148,17 +150,20 @@ struct ManagePlaceFeature: Sendable {
           await send(.failed(.location, error as? AccountError ?? .failed("تعذّر تحديث الموقع.")))
         }
 
+      case .detailsSaved(let changes):
+        // Later edits compare with what the server has, so a field typed
+        // while the save was on its way stays unsaved.
+        if var detail = state.detail {
+          detail.name = changes.name ?? detail.name
+          detail.category = changes.category?.rawValue ?? detail.category
+          detail.description = changes.description ?? detail.description
+          state.detail = detail
+        }
+        return .send(.saved(.details, "تم الحفظ وستظهر التعديلات بعد موافقة المشرفين"))
+
       case .saved(let field, let text):
         state.busy = nil
         guard state.account != nil else { return .none }
-        if field == .details, let detail = state.detail {
-          // The saved values become the ones later edits compare with.
-          var saved = detail
-          saved.name = state.name.trimmingCharacters(in: .whitespacesAndNewlines)
-          saved.category = state.category?.rawValue ?? detail.category
-          saved.description = state.description.trimmingCharacters(in: .whitespacesAndNewlines)
-          state.detail = saved
-        }
         state.status = "pending"
         state.notice = AccountNotice(field: field, text: text)
         return .send(.delegate(.changed))

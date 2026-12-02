@@ -17,11 +17,23 @@ extension SharedKey where Self == FileStorageKey<BoardDocument?>.Default {
   }
 }
 
+extension SharedKey where Self == FileStorageKey<Int?>.Default {
+  /// The account the device's board belongs to; nil for a guest's board. A
+  /// board never follows the device into another account.
+  static var boardOwner: Self {
+    Self[.fileStorage(.documentsDirectory.appending(path: "board-owner.json")), default: nil]
+  }
+}
+
 /// لوح: the person's own board (the web's /board): widgets on a grid, kept
 /// on the device in the document format the website reads and writes. The
 /// widgets that show something from the server ask through here, one request
-/// a question, each through the offline cache. Signed in, the document also
-/// lives in the account, as the website keeps it: the newer copy wins.
+/// a question, each through the offline cache.
+///
+/// Signed in, the document also lives in the account, as the website keeps
+/// it: a whole document, the newer one wins. The account is read every time
+/// the board comes into view, and nothing is sent until that read answers, so
+/// a board left open never sends an old document over newer work.
 @Reducer
 struct BoardFeature: Sendable {
   // MARK: - Dependencies
@@ -31,7 +43,6 @@ struct BoardFeature: Sendable {
   @Dependency(\.location) private var location
   @Dependency(\.date.now) private var now
   @Dependency(\.uuid) private var uuid
-  @Dependency(\.continuousClock) private var clock
 
   // MARK: - State
 
@@ -39,11 +50,16 @@ struct BoardFeature: Sendable {
   struct State: Equatable {
     @Shared(.boardDocument) var stored
     @Shared(.boardPrevious) var previous
+    @Shared(.boardOwner) var owner
     @Shared(.account) var account
-    /// The account whose board has met the device's on this visit. Edits go
-    /// to the account only after that, so nothing is sent blind.
+    /// The account whose board has met the device's since the board came
+    /// into view. Edits go to the account only after that.
     var syncedAccount: Int?
-    /// Why the last save to the account failed. The board is still on the device.
+    /// The account whose board is being read now. Nothing is sent meanwhile:
+    /// the answer decides what is.
+    var reading: Int?
+    /// Why the account does not have the device's board: the last read or
+    /// save failed. The board is still on the device.
     var unsaved: String?
     /// The app's own governorate and prayer method (the Roznama's), which a
     /// prayer widget follows until its settings pin others.
@@ -67,12 +83,13 @@ struct BoardFeature: Sendable {
     }
 
     /// Requests cut off when the screen moved to another stack are asked
-    /// again when it appears there.
+    /// again when it appears there, the account's board among them.
     mutating func abandonInFlight() {
       for query in slots.keys {
         slots[query]?.loading.abandonInFlight()
       }
       locating.abandonInFlight()
+      reading = nil
       syncedAccount = nil
     }
   }
@@ -87,7 +104,12 @@ struct BoardFeature: Sendable {
   enum Action {
     /// The screen appeared, or the person signed in or out.
     case task
-    case accountBoardLoaded(BoardDocument?, account: Int)
+    /// The app came back to the front.
+    case becameActive
+    case refresh
+    /// The account's answer, and the device's board as it was when the read began.
+    case accountBoardLoaded(BoardDocument?, account: Int, local: BoardDocument?)
+    case readFailed
     case saved
     case saveFailed(String)
     /// The server no longer accepts this device's session.
@@ -98,7 +120,6 @@ struct BoardFeature: Sendable {
     /// A widget with this question is on screen.
     case widgetAppeared(BoardQuery)
     case retryTapped(BoardQuery)
-    case refresh
     case loaded(BoardQuery, BoardData)
     case loadFinished(BoardQuery)
     case failed(BoardQuery)
@@ -129,38 +150,42 @@ struct BoardFeature: Sendable {
     Reduce<State, Action> { state, action in
       switch action {
       case .task:
-        guard let account = state.account?.id else {
-          state.syncedAccount = nil
-          state.unsaved = nil
-          return .merge(.cancel(id: CancelID.read), .cancel(id: CancelID.save))
-        }
-        guard state.syncedAccount != account else { return .none }
-        return .run { [boardClient] send in
-          try await send(.accountBoardLoaded(boardClient.accountBoard(), account: account))
-        } catch: { error, send in
-          // Offline, or a board this build cannot read: the board stays on
-          // the device, and nothing is sent that could replace the account's.
-          if Self.endsSession(error) {
-            await send(.sessionEnded)
-          }
-        }
-        .cancellable(id: CancelID.read, cancelInFlight: true)
+        return read(&state)
 
-      case .accountBoardLoaded(let board, let account):
-        guard state.account?.id == account else { return .none }
+      case .becameActive:
+        return .merge(read(&state), reload(&state, force: false))
+
+      case .refresh:
+        return .merge(read(&state), reload(&state, force: true))
+
+      case .accountBoardLoaded(let board, let account, let local):
+        guard state.reading == account, state.account?.id == account else { return .none }
+        state.reading = nil
         state.syncedAccount = account
-        switch BoardSync(local: state.stored, account: board) {
-        case .nothing:
-          return .none
-        case .upload:
-          return save(state, after: .zero)
-        case .adopt(let document, let replaced):
-          state.$stored.withLock { $0 = document }
-          if let replaced {
+        state.unsaved = nil
+        state.$owner.withLock { $0 = account }
+        switch BoardSync(local: local, account: board) {
+        case .adopt(let document):
+          // What the device holds now, an edit made during the read
+          // included, waits behind the banner to be taken back.
+          if let replaced = state.stored, replaced != document {
             state.$previous.withLock { $0 = replaced }
           }
-          return .none
+          state.$stored.withLock { $0 = document }
+          return .run { [boardClient] _ in await boardClient.cancelSave() }
+        case .upload:
+          return save(&state, after: .zero)
+        case .nothing:
+          // An edit made during the read still has to reach the account.
+          return state.stored == board ? .none : save(&state, after: .zero)
         }
+
+      case .readFailed:
+        // Nothing is sent until a read succeeds: the device may hold an old board.
+        state.reading = nil
+        state.syncedAccount = nil
+        state.unsaved = "تعذّرت قراءة لوحتك من الحساب"
+        return .none
 
       case .saved:
         state.unsaved = nil
@@ -174,12 +199,11 @@ struct BoardFeature: Sendable {
         // Signed out here too, as the account screen does: a retry would
         // only be refused again.
         state.$account.withLock { $0 = nil }
-        state.syncedAccount = nil
-        state.unsaved = nil
-        return .merge(.cancel(id: CancelID.read), .cancel(id: CancelID.save))
+        return signedOut(&state)
 
       case .retrySaveTapped:
-        return save(state, after: .zero)
+        // A save that could not go because the read failed needs the read first.
+        return state.syncedAccount == state.account?.id ? save(&state, after: .zero) : read(&state)
 
       case .restoreTapped:
         guard let previous = state.previous else { return .none }
@@ -196,15 +220,6 @@ struct BoardFeature: Sendable {
 
       case .retryTapped(let query):
         return load(query, &state, force: true)
-
-      case .refresh:
-        let day = SyriaCalendar.isoDay(now)
-        let queries = Set(state.document.active.widgets.compactMap { state.query(for: $0, day: day) })
-        var effects: [Effect<Action>] = []
-        for query in queries {
-          effects.append(load(query, &state, force: true))
-        }
-        return .merge(effects)
 
       case .loaded(let query, let data):
         state.slots[query, default: Slot()].data = data
@@ -272,15 +287,56 @@ struct BoardFeature: Sendable {
     }
   }
 
-  /// One request with the latest document, and only after the account's copy
-  /// has met the device's.
-  private func save(_ state: State, after delay: Duration) -> Effect<Action> {
-    guard let document = state.stored, let account = state.account?.id, state.syncedAccount == account else { return .none }
-    return .run { [boardClient, clock] send in
-      try await clock.sleep(for: delay)
-      try await boardClient.saveAccountBoard(document)
+  // MARK: Account
+
+  /// Reads the account's board, and `BoardSync` decides which board stays.
+  /// It runs every time the board comes into view, so newer work from
+  /// another device arrives before an edit here could go over it.
+  private func read(_ state: inout State) -> Effect<Action> {
+    guard let account = state.account?.id else { return signedOut(&state) }
+    // A read already on its way keeps the copy of the device's board it began with.
+    guard state.reading != account else { return .none }
+    if let owner = state.owner, owner != account {
+      // The board on the device is another account's. It is not shown to
+      // this one, sent to it, or offered to it for restore.
+      state.$stored.withLock { $0 = nil }
+      state.$previous.withLock { $0 = nil }
+      state.$owner.withLock { $0 = account }
+    }
+    state.reading = account
+    let local = state.stored
+    return .run { [boardClient] send in
+      try await send(.accountBoardLoaded(boardClient.accountBoard(), account: account, local: local))
+    } catch: { error, send in
+      guard !(error is CancellationError) else { return }
+      await send(Self.endsSession(error) ? .sessionEnded : .readFailed)
+    }
+    .cancellable(id: CancelID.read, cancelInFlight: true)
+  }
+
+  /// Hands the device's board to the client, which sends it after `delay`
+  /// and goes on when this screen closes. Only after the account's copy has
+  /// met the device's, and not while it is being read again.
+  private func save(_ state: inout State, after delay: Duration) -> Effect<Action> {
+    guard
+      let account = state.account?.id,
+      state.syncedAccount == account,
+      state.reading == nil,
+      var document = state.stored
+    else { return .none }
+    // An edit made before the board met the account kept the seeded stamp
+    // (see `edit`). From here it is the person's board.
+    if document.updatedAt == BoardWidgets.seeded.updatedAt {
+      document.updatedAt = BoardDocument.stamp(now)
+      let stamped = document
+      state.$stored.withLock { $0 = stamped }
+    }
+    return .run { [boardClient, document] send in
+      try await boardClient.saveAccountBoard(document, account, delay)
       await send(.saved)
     } catch: { error, send in
+      // Replaced by a newer document, or dropped at sign-out.
+      guard !(error is CancellationError) else { return }
       if Self.endsSession(error) {
         await send(.sessionEnded)
       } else {
@@ -290,9 +346,37 @@ struct BoardFeature: Sendable {
     .cancellable(id: CancelID.save, cancelInFlight: true)
   }
 
+  /// Nothing more goes to the account. The board stays on the device, as on
+  /// the website: clearing it here would lose edits that had not reached the
+  /// account when a session ended.
+  private func signedOut(_ state: inout State) -> Effect<Action> {
+    state.syncedAccount = nil
+    state.reading = nil
+    state.unsaved = nil
+    return .merge(
+      .cancel(id: CancelID.read),
+      .cancel(id: CancelID.save),
+      .run { [boardClient] _ in await boardClient.cancelSave() }
+    )
+  }
+
   private static func endsSession(_ error: any Error) -> Bool {
     let error = error as? AccountError
     return error == .signedOut || error == .banned
+  }
+
+  // MARK: Widgets
+
+  /// Asks again for what the open board shows: all of it when the person
+  /// pulled, otherwise what the cache says is old.
+  private func reload(_ state: inout State, force: Bool) -> Effect<Action> {
+    let day = SyriaCalendar.isoDay(now)
+    let queries = Set(state.document.active.widgets.compactMap { state.query(for: $0, day: day) })
+    var effects: [Effect<Action>] = []
+    for query in queries where force || state.slots[query]?.loading != .loading {
+      effects.append(load(query, &state, force: force))
+    }
+    return .merge(effects)
   }
 
   /// The saved answer at once, then the server's when the saved one is old.
@@ -310,6 +394,8 @@ struct BoardFeature: Sendable {
     .cancellable(id: CancelID.load(query), cancelInFlight: true)
   }
 
+  // MARK: Edits
+
   /// One edit: stamped and stored, unless it changed nothing or would grow
   /// the document past what an account stores (a board the website could
   /// not save is not one the app should make). It reaches the account once
@@ -319,138 +405,22 @@ struct BoardFeature: Sendable {
     var document = before
     change(&document)
     guard document != before else { return .none }
-    document.updatedAt = BoardDocument.stamp(now)
+    // Signed in, a board that has not met the account's yet keeps the seeded
+    // stamp through its edits. With a stamp of now it would pass for newer
+    // than a board the person made elsewhere, and replace it.
+    let unmet = state.account != nil && state.syncedAccount != state.account?.id && before.updatedAt == BoardWidgets.seeded.updatedAt
+    if !unmet {
+      document.updatedAt = BoardDocument.stamp(now)
+    }
     state.isFull = !document.fitsAccount && document.requestBody.count > before.requestBody.count
     guard !state.isFull else { return .none }
     let edited = document
     state.$stored.withLock { $0 = edited }
-    return save(state, after: .milliseconds(1500))
+    return save(&state, after: .milliseconds(1500))
   }
 
   /// `w_3f9a1c2e`, in the shape of the website's ids.
   private func newID(_ prefix: String) -> String {
     "\(prefix)_\(uuid().uuidString.prefix(8).lowercased())"
-  }
-}
-
-// MARK: - View
-
-struct BoardView: View {
-  let store: StoreOf<BoardFeature>
-  /// The website's 76 pixel row, growing with the text size.
-  @ScaledMetric(relativeTo: .body) private var rowHeight: CGFloat = 76
-
-  #if DEBUG
-  /// scripts/screenshots.sh photographs one screenful a link, and reaches
-  /// nothing behind a tap. So its link can ask more of the board:
-  /// `board?show=66` opens it scrolled 66% of the way down, `board?edit=1`
-  /// with the editor open, `board?edit=w_clock` on that widget's settings.
-  static func screenshotOption(_ name: String) -> String? {
-    UserDefaults.standard.string(forKey: "link")
-      .flatMap { URLComponents(string: $0) }?
-      .queryItems?
-      .first { $0.name == name }?
-      .value
-  }
-
-  private static let screenshotAnchor = screenshotOption("show").flatMap { Double($0) }.map { UnitPoint(x: 0.5, y: $0 / 100) }
-  @State private var isEditing = BoardView.screenshotOption("edit") != nil
-  #else
-  @State private var isEditing = false
-  #endif
-
-  var body: some View {
-    let document = store.document
-    // Once a minute is enough for the day and the next prayer; the clock and
-    // the timer tick inside their own cards.
-    TimelineView(.everyMinute) { context in
-      ScrollView {
-        VStack(alignment: .leading, spacing: 12) {
-          if store.previous != nil {
-            VStack(alignment: .leading, spacing: 8) {
-              Text("تم استبدال هذه اللوحة بنسخة أحدث من جهاز آخر").font(.subheadline)
-              HStack(spacing: 12) {
-                Button("استعادة النسخة السابقة") { store.send(.restoreTapped) }
-                  .buttonStyle(.bordered)
-                Button("تجاهل") { store.send(.keepTapped) }
-              }
-              .controlSize(.small)
-            }
-            .padding(12)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(.orange.opacity(0.12), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-          }
-          if let unsaved = store.unsaved {
-            // Not an alarm: the device already has the board.
-            Button { store.send(.retrySaveTapped) } label: {
-              Label {
-                VStack(alignment: .leading, spacing: 2) {
-                  Text("غير محفوظ في الحساب، اضغط لإعادة المحاولة")
-                  Text(unsaved).font(.caption)
-                }
-                .multilineTextAlignment(.leading)
-              } icon: {
-                Image(systemName: "icloud.slash")
-              }
-              .font(.footnote)
-            }
-            .foregroundStyle(.secondary)
-          }
-          if store.isFull {
-            Label("بلغت اللوحة أكبر حجم يحفظه الحساب. احذف نصاً أو ويدجت لتضيف غيره.", systemImage: "exclamationmark.triangle.fill")
-              .font(.footnote)
-              .foregroundStyle(.orange)
-          }
-          if document.dashboards.count > 1 {
-            ScrollView(.horizontal) {
-              HStack(spacing: 8) {
-                ForEach(document.dashboards) { dashboard in
-                  CategoryChip(title: dashboard.name, selected: dashboard.id == document.activeId) {
-                    store.send(.dashboardSelected(dashboard.id))
-                  }
-                }
-              }
-            }
-            .scrollIndicators(.hidden)
-            .chipRowBleed(16)
-          }
-          if document.active.widgets.isEmpty {
-            ContentUnavailableView {
-              Label("اللوحة فارغة", systemImage: "rectangle.3.group")
-            } description: {
-              Text("أضف ما تريد أن تراه كل يوم: الطقس، مواقيت الصلاة، مهامك، الأخبار.")
-            } actions: {
-              Button("إضافة ويدجت", systemImage: "plus") { isEditing = true }
-                .buttonStyle(.borderedProminent)
-                .labelStyle(.titleAndIcon)
-            }
-          } else {
-            BoardGrid(sizes: document.active.widgets.map { BoardSize(w: $0.w, h: $0.h) }, rowHeight: rowHeight) {
-              ForEach(document.active.widgets) { widget in
-                BoardWidgetView(store: store, widget: widget, now: context.date)
-              }
-            }
-          }
-        }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 12)
-      }
-      #if DEBUG
-      .defaultScrollAnchor(Self.screenshotAnchor)
-      #endif
-    }
-    .refreshable { await store.send(.refresh).finish() }
-    .background(Color(.systemGroupedBackground))
-    .scrollDismissesKeyboard(.interactively)
-    .navigationTitle("لوح")
-    .toolbar {
-      ToolbarItem(placement: .primaryAction) {
-        Button("تخصيص", systemImage: "slider.horizontal.3") { isEditing = true }
-      }
-    }
-    .sheet(isPresented: $isEditing) {
-      BoardEditor(store: store)
-    }
-    .task(id: store.account?.id) { store.send(.task) }
   }
 }

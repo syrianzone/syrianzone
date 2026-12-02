@@ -101,7 +101,9 @@ struct BoardEditor: View {
   /// Where the boards live, and what signing in adds. Sign-in is only named
   /// in a build that has it.
   private var storageNote: String {
-    if store.account != nil {
+    if store.account != nil, store.unsaved != nil {
+      "لوحاتك محفوظة على هذا الجهاز، ولم تصل إلى حسابك بعد."
+    } else if store.account != nil {
       "لوحاتك محفوظة في حسابك، وتظهر على الموقع وعلى أجهزتك الأخرى."
     } else if GoogleOAuth.configured != nil {
       "لوحاتك محفوظة على هذا الجهاز. سجّل الدخول من الإعدادات لتظهر على الموقع وعلى أجهزتك الأخرى."

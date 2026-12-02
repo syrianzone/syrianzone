@@ -18,8 +18,8 @@ struct BoardSyncTests {
     let older = Self.board("2026-11-14T10:00:00.000Z", note: "هنا")
     let newer = Self.board("2026-11-14T11:00:00.000Z", note: "هناك")
 
-    // The account is newer: it replaces the device's, which is kept to take back.
-    #expect(BoardSync(local: older, account: newer) == .adopt(newer, replaced: older))
+    // The account is newer: it replaces the device's.
+    #expect(BoardSync(local: older, account: newer) == .adopt(newer))
     // The device is newer, or the two are as old as each other: the device's goes up.
     #expect(BoardSync(local: newer, account: older) == .upload)
     #expect(BoardSync(local: older, account: Self.board(older.updatedAt, note: "هناك")) == .upload)
@@ -30,7 +30,7 @@ struct BoardSyncTests {
   @Test
   func aBoardNeverEditedHereNeverReplacesTheAccounts() {
     let account = Self.board("2020-01-01T00:00:00.000Z", note: "قديمة")
-    #expect(BoardSync(local: nil, account: account) == .adopt(account, replaced: nil))
+    #expect(BoardSync(local: nil, account: account) == .adopt(account))
     #expect(BoardSync(local: nil, account: nil) == .nothing)
     // A guest's board becomes the account's first one.
     #expect(BoardSync(local: account, account: nil) == .upload)
@@ -45,5 +45,78 @@ struct BoardSyncTests {
     #expect(Self.board("2026-11-14T10:00:01Z").isNewer(than: dated))
     #expect(Self.board("2026-11-14T13:00:01+02:00").isNewer(than: dated))
     #expect(!Self.board("2026-11-14T12:00:00+03:00").isNewer(than: dated))
+  }
+}
+
+/// The pause before a save, and what happens to a save that is waiting or on
+/// its way when a newer one, a closed screen or a sign-out arrives.
+struct BoardSaverTests {
+  /// What was sent, in order.
+  actor Log {
+    private(set) var entries: [String] = []
+
+    func add(_ entry: String) {
+      entries.append(entry)
+    }
+  }
+
+  @Test
+  func theNewestDocumentReplacesOneStillWaiting() async throws {
+    let saver = BoardSaver()
+    let log = Log()
+    let first = Task { try await saver.run(after: .milliseconds(600)) { await log.add("first") } }
+    try await Task.sleep(for: .milliseconds(100))
+    try await saver.run(after: .milliseconds(20)) { await log.add("second") }
+
+    await #expect(throws: CancellationError.self) { try await first.value }
+    let sent = await log.entries
+    #expect(sent == ["second"])
+  }
+
+  @Test
+  func aSendOnItsWayFinishesBeforeTheNextStarts() async throws {
+    let saver = BoardSaver()
+    let log = Log()
+    let first = Task {
+      try await saver.run(after: .zero) {
+        await log.add("first begins")
+        try await Task.sleep(for: .milliseconds(400))
+        await log.add("first ends")
+      }
+    }
+    try await Task.sleep(for: .milliseconds(150))
+    try await saver.run(after: .zero) { await log.add("second") }
+    try await first.value
+
+    let sent = await log.entries
+    #expect(sent == ["first begins", "first ends", "second"])
+  }
+
+  @Test
+  func theSendGoesOnWhenItsCallerStops() async throws {
+    // The person left the board inside the pause.
+    let saver = BoardSaver()
+    let log = Log()
+    let screen = Task { try await saver.run(after: .milliseconds(200)) { await log.add("sent") } }
+    try await Task.sleep(for: .milliseconds(50))
+    screen.cancel()
+    try await Task.sleep(for: .milliseconds(600))
+
+    let sent = await log.entries
+    #expect(sent == ["sent"])
+  }
+
+  @Test
+  func signingOutDropsADocumentStillWaiting() async throws {
+    let saver = BoardSaver()
+    let log = Log()
+    let waiting = Task { try await saver.run(after: .milliseconds(300)) { await log.add("sent") } }
+    try await Task.sleep(for: .milliseconds(50))
+    await saver.cancel()
+
+    await #expect(throws: CancellationError.self) { try await waiting.value }
+    try await Task.sleep(for: .milliseconds(500))
+    let sent = await log.entries
+    #expect(sent.isEmpty)
   }
 }

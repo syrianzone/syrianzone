@@ -19,7 +19,12 @@ struct BoardClient: Sendable {
   var nearby: @Sendable (_ latitude: Double, _ longitude: Double, _ radiusKm: Int) async throws -> [NearbyPlace]
   /// The board in the signed-in account; nil when it has none yet.
   var accountBoard: @Sendable () async throws -> BoardDocument?
-  var saveAccountBoard: @Sendable (_ document: BoardDocument) async throws -> Void
+  /// Sends the document to `account` once `delay` has passed, unless a newer
+  /// one takes its place first (that call throws `CancellationError`). The
+  /// send goes on when the caller stops waiting: the person left the board.
+  var saveAccountBoard: @Sendable (_ document: BoardDocument, _ account: Int, _ delay: Duration) async throws -> Void
+  /// Drops a document still waiting to be sent.
+  var cancelSave: @Sendable () async -> Void
 }
 
 extension DependencyValues {
@@ -53,28 +58,37 @@ extension BoardClient: DependencyKey {
     // included (`BoardAccountTests`). The generated types name the
     // document's own fields, so a field the API spec lacks is not carried.
     accountBoard: {
-      let account = AccountSession.shared
-      try await account.renewIfNeeded()
-      switch try await account.client.v1_board_show() {
+      let session = AccountSession.shared
+      try await session.renewIfNeeded()
+      switch try await session.client.v1_board_show() {
       case .ok(let ok):
         // A document this build cannot read (a newer format) throws here,
         // and is then left alone: never adopted, never replaced.
         return try ok.body.json.data.document.map { try $0.converted(to: BoardDocument.self) }
-      case .unauthorized: throw account.refused()
+      case .unauthorized: throw session.refused()
       default: throw AccountError.failed("تعذّر تحميل اللوحة.")
       }
     },
-    saveAccountBoard: { document in
-      let account = AccountSession.shared
-      try await account.renewIfNeeded()
-      switch try await account.client.v1_board_update(body: .json(.init(document: document.converted()))) {
-      case .ok: return
-      case .unauthorized: throw account.refused()
-      case .unprocessableContent(let refusal): throw try AccountError.failed(refusal.body.json.message)
-      default: throw AccountError.failed("تعذّر حفظ لوحتك على الخادم، محفوظة على هذا الجهاز")
+    saveAccountBoard: { document, account, delay in
+      try await BoardClient.saver.run(after: delay) {
+        // The document may have waited through a sign-out: it goes to its own account only.
+        guard Shared(.account).wrappedValue?.id == account else { throw CancellationError() }
+        let session = AccountSession.shared
+        try await session.renewIfNeeded()
+        switch try await session.client.v1_board_update(body: .json(.init(document: document.converted()))) {
+        case .ok: return
+        case .unauthorized: throw session.refused()
+        case .unprocessableContent(let refusal): throw try AccountError.failed(refusal.body.json.message)
+        default: throw AccountError.failed("تعذّر حفظ لوحتك على الخادم، محفوظة على هذا الجهاز")
+        }
       }
+    },
+    cancelSave: {
+      await BoardClient.saver.cancel()
     }
   )
+
+  private static let saver = BoardSaver()
 }
 
 // MARK: - Answers

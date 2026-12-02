@@ -258,8 +258,6 @@ private struct AlignmentBars: View {
       if total > 0, let top = values.indices.max(by: { values[$0] < values[$1] }) {
         Text("توجّهك الأبرز: \(blocs[top].label) (\(CompassMath.percent(values[top], of: total))%)")
           .font(.subheadline.weight(.semibold))
-      } else {
-        Text("لم تُجب عن أسئلة التحالف الخارجي.").font(.footnote).foregroundStyle(.secondary)
       }
       ForEach(Array(blocs.enumerated()), id: \.element.id) { index, bloc in
         HStack(spacing: 8) {

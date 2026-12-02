@@ -10,22 +10,23 @@ import Testing
 struct TierListFeatureTests {
   static let now = Date(timeIntervalSince1970: 1_796_000_000)
 
-  /// Four ministers and one governor, the ministers' category the default.
-  static func board() throws -> PollBoard {
+  /// Four ministers and three governors, the ministers' category the
+  /// default. `archived` candidates and `closed` categories are turned off.
+  nonisolated static func board(archived: Set<String> = [], closed: Set<String> = []) throws -> PollBoard {
+    let roster = [("c1", "g-min"), ("c5", "g-gov"), ("c2", "g-min"), ("c9", "g-gov"), ("c3", "g-min"), ("c6", "g-gov"), ("c4", "g-min")]
+    let candidates = roster.enumerated().map { index, entry in
+      let category = entry.1 == "g-min" ? "minister" : "governor"
+      let status = archived.contains(entry.0) ? "archived" : "active"
+      return #"{"id": "\#(entry.0)", "poll_id": "p", "name": "مرشح \#(entry.0)", "category": "\#(category)", "sort": \#(index), "status": "\#(status)", "candidate_group_id": "\#(entry.1)"}"#
+    }
     let json = """
     {
       "poll": {"id": "p", "slug": "best-ministers", "title": "Best Ministers", "timezone": "Europe/Amsterdam", "is_active": true},
       "groups": [
-        {"id": "g-gov", "poll_id": "p", "name": "المحافظون", "key": "governor", "sort_order": 0, "is_default": false, "is_active": true},
-        {"id": "g-min", "poll_id": "p", "name": "الحكومة", "key": "minister", "sort_order": 1, "is_default": true, "is_active": true}
+        {"id": "g-gov", "poll_id": "p", "name": "المحافظون", "key": "governor", "sort_order": 0, "is_default": false, "is_active": \(!closed.contains("g-gov"))},
+        {"id": "g-min", "poll_id": "p", "name": "الحكومة", "key": "minister", "sort_order": 1, "is_default": true, "is_active": \(!closed.contains("g-min"))}
       ],
-      "candidates": [
-        {"id": "c1", "poll_id": "p", "name": "أ", "category": "minister", "sort": 0, "status": "active", "candidate_group_id": "g-min"},
-        {"id": "c2", "poll_id": "p", "name": "ب", "category": "minister", "sort": 1, "status": "active", "candidate_group_id": "g-min"},
-        {"id": "c3", "poll_id": "p", "name": "ت", "category": "minister", "sort": 2, "status": "active", "candidate_group_id": "g-min"},
-        {"id": "c4", "poll_id": "p", "name": "ث", "category": "minister", "sort": 3, "status": "active", "candidate_group_id": "g-min"},
-        {"id": "c9", "poll_id": "p", "name": "ي", "category": "governor", "sort": 0, "status": "active", "candidate_group_id": "g-gov"}
-      ]
+      "candidates": [\(candidates.joined(separator: ",\n"))]
     }
     """
     return try JSONDecoder().decode(PollBoard.self, from: Data(json.utf8))
@@ -103,7 +104,7 @@ struct TierListFeatureTests {
     await store.send(.groupSelected("g-gov"))
     #expect(store.state.placements.isEmpty)
     #expect(store.state.selection.isEmpty)
-    #expect(store.state.bank.map(\.id) == ["c9"])
+    #expect(store.state.bank.map(\.id) == ["c9", "c5", "c6"])
   }
 
   @Test
@@ -159,5 +160,16 @@ struct TierListFeatureTests {
     await broken.receive(\.submitFailed)
     #expect(broken.state.status == .failed("حدث خطأ أو تم التصويت اليوم."))
     #expect(broken.state.votedDay.isEmpty)
+  }
+
+  @Test
+  func theBoardListsACategoryInTheWebsitesOrder() async throws {
+    let store = try await screen()
+    // Printed by the website's TierBoard shuffle in Node: it shuffles the
+    // whole roster with the day's seed, then keeps the category. A shuffle
+    // of the ministers alone gives c2, c1, c3, c4.
+    #expect(store.state.candidates.map(\.id) == ["c3", "c2", "c1", "c4"])
+    await store.send(.groupSelected("g-gov"))
+    #expect(store.state.candidates.map(\.id) == ["c9", "c5", "c6"])
   }
 }

@@ -44,11 +44,14 @@ struct TierListFeature: Sendable {
       groups.first { $0.id == selectedGroupID }?.name
     }
 
-    /// The selected category's candidates in the day's shuffled order, as on the web.
+    /// The selected category's candidates in the day's order. The website
+    /// shuffles the whole roster with the day's seed, then keeps the
+    /// category, so this does too: a shuffle of the category alone gives
+    /// another order.
     var candidates: [PollCandidate] {
       guard let board else { return [] }
       let group = groups.first { $0.id == selectedGroupID }
-      let inGroup = board.candidates.filter { candidate in
+      return TierList.shuffled(board.candidates, seed: "\(board.poll.id)|\(voteDay)").filter { candidate in
         guard candidate.status == "active" else { return false }
         guard let group else { return true }
         if let groupID = candidate.candidateGroupId {
@@ -56,7 +59,6 @@ struct TierListFeature: Sendable {
         }
         return group.key == candidate.category
       }
-      return TierList.shuffled(inGroup, seed: "\(board.poll.id)|\(voteDay)")
     }
 
     var bank: [PollCandidate] {

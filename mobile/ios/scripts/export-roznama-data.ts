@@ -48,7 +48,10 @@ const data = {
   // web translates both from this table.
   weather: {
     codes: Object.fromEntries(weather.codes.map((c: { code: number; short: string }) => [c.code, c.short])),
-    descriptions: Object.fromEntries(weather.descriptions.map((d: { en: string; label: string }) => [d.en.toLowerCase(), d.label])),
+    // Both lists, as the web's weatherDescriptionAr reads them ("Overcast").
+    descriptions: Object.fromEntries(
+      [...weather.codes, ...weather.descriptions].map((d: { en: string; label: string }) => [d.en.trim().toLowerCase(), d.label]),
+    ),
   },
 };
 

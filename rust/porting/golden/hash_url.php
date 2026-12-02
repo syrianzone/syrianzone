@@ -71,4 +71,26 @@ foreach ($strings as $query) {
   $golden->add('parse_str', [$query], (object) $parsed);
 }
 
+// ***** parse_url: false is null, and a part that the URL does not have is not in the map *****
+
+$urls = [
+  'https://syrian.zone/places/12-abc?x=1#top', 'https://سوريا.sy/مسار عام?x=1', 'HTTPS://Example.COM/A%20b', 'example.com/path', '//cdn.x.y/p.png', 'http://a.com\\@evil.com/x',
+  'http://user:pass@host.com:8080/p?q#f', 'http://user@host', 'http://host:80', 'http://host:', 'http://host:abc', 'http://host:99999', 'http://host:65535/', 'http://host:65536/',
+  'http://:80', 'http:///path', 'http://', 'http:', 'http:/path', 'mailto:a@b.c', 'tel:+963', 'a.com:80', 'a.com:80/path', 'a.com:', ':80', ':', '', '/', '/path?x=1', '?x=1', '#frag', 'path',
+  'x://', 'x://h', 'http://[::1]:8080/p', 'http://[::1]/p', 'http://[::1', 'file:///etc/passwd', 'file:///c:/dir/f.txt', 'file://host/share', 'https://x.com/SyrianZone',
+  'https://lh3.googleusercontent.com/a/ACg8=s96-c', 'https://pub-123.r2.dev/avatars/1/a.webp?v=2', '/storage/avatars/1/a.webp', 'storage/avatars/a.webp', 'http://a.com?x=1', 'http://a.com#f',
+  'http://a.com/?', 'http://a.com/#', 'http://a.com/p?a=1?b=2#x#y', 'http://a.com/p#x?y', 'http://user:pa:ss@h/p', 'http://us@er@h/p', 'http://h/p@q', 'http://h?u=a@b', 'javascript:alert(1)',
+  'data:image/png;base64,AAAA', 'http://a.com:80:90/', 'http://a b.com/', "http://a.com/\x01x", "ht\ttp://a", "http://a\x7Fb.com/\tp?q\n#f\r", '1http://a', 'h+t-t.p://a', 'http//a.com', 'http:a.com',
+  'http:80', 'a:80', 'a:b', 'a:/b', 'a://b:c@d:1/e?f#g', '//a.com:8080', '//user@a.com/p', '///p', '//', 'http://a.com:0/', 'http://a.com:-1/', 'http://a.com:+80/', 'http://a.com: 80/',
+  'http://a.com:080/', 'x:123456', 'x:12345', 'x:12345/p', 'x:123456/p', 'x:65536', 'x:65536/p', 'http://h:1234567/', 'https://www.google.com/maps/d/viewer?mid=1AbC&ll=33.5,36.3',
+  'http://example.com:80abc/', 'http://[fe80::1%25eth0]:80/', 'HTTP://USER@HOST', 'http://host/path:80', '/a:80', '/a:b', 'a/b:80', 'a?b:80', 'www.example.com:8080/path?x=1', 'localhost:3000',
+  'localhost', 'http://localhost:8000/healthcheck', 'http://a.com:80?x', 'http://a.com:80#f', '//a.com:80?x', 'a.com:80?x', 'a.com?x:80', '/p?u=http://b.c/d', 'http://@host/', 'http://:@host/',
+  'http://user:@host/', 'http://:pass@host/', 'http://a.com/p?', 'http://a.com/p#', 'http://a.com/?#', 'file://', 'file:///', 'file:////x', 'FILE:///C:/x', 'file:///cc:/x', 'zlib:foo', 'x:/', 'x:?q',
+  'x:#f', '1:2', '1:2/3', ':/x', '://x', 'https://ar.wikipedia.org/wiki/دمشق', 'https://example.com/a?next=/b#c', 'http://[::1]:', 'http://h:65535', 'http://h: 1', "http://h:1\n",
+];
+foreach ($urls as $url) {
+  $parts = @parse_url($url);
+  $golden->add('parse_url', [$url], $parts === false ? null : (object) $parts);
+}
+
 $golden->write();

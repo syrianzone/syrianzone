@@ -338,17 +338,48 @@ pub static ROUTE_NAMES: &[(&str, &str, &str)] = &[
   ("PUT", "storage/{path}", "storage.local.upload"),
 ];
 
+/// A route pattern without the names of its parameters: `places/{place}` and `places/{id?}` are both `places/{}`.
+fn shape(uri: &str) -> String {
+  let mut out = String::with_capacity(uri.len());
+  let mut inside = false;
+  for c in uri.chars() {
+    match c {
+      '{' => {
+        inside = true;
+        out.push_str("{}");
+      }
+      '}' => inside = false,
+      _ if !inside => out.push(c),
+      _ => {}
+    }
+  }
+
+  out
+}
+
 /// PHP `$route->getName()`: the name of the route that serves `method` on `uri`, or `None` when it has no name.
 /// `uri` is the route pattern, with or without the leading slash: `name_of("GET", "/admin/users")`.
+///
+/// The names of the parameters do not count, so the Rust pattern finds the row also when it names a parameter
+/// differently. A Rust route that merges two PHP routes, or that has a PHP segment such as `{file}.webp` as one
+/// parameter, has no row of its own: pass the PHP uri of the branch that the request took.
 pub fn name_of(method: &str, uri: &str) -> Option<&'static str> {
   let uri = uri.strip_prefix('/').unwrap_or(uri);
   let uri = if uri.is_empty() { "/" } else { uri };
+  let serves = |methods: &str| methods.split('|').any(|row_method| row_method.eq_ignore_ascii_case(method));
   let start = ROUTE_NAMES.partition_point(|(_, row_uri, _)| *row_uri < uri);
-
-  ROUTE_NAMES[start..]
+  let exact = ROUTE_NAMES[start..]
     .iter()
     .take_while(|(_, row_uri, _)| *row_uri == uri)
-    .find(|(methods, _, _)| methods.split('|').any(|row_method| row_method.eq_ignore_ascii_case(method)))
+    .find(|(methods, _, _)| serves(methods));
+  let wanted = shape(uri);
+
+  exact
+    .or_else(|| {
+      ROUTE_NAMES
+        .iter()
+        .find(|(methods, row_uri, _)| serves(methods) && shape(row_uri) == wanted)
+    })
     .map(|(_, _, name)| *name)
 }
 
@@ -387,5 +418,26 @@ mod tests {
     assert_eq!(name_of("POST", "/sanctum/csrf-cookie"), None);
     assert_eq!(name_of("GET", "/no/such/route"), None);
     assert_eq!(name_of("GET", ""), None);
+  }
+
+  #[test]
+  fn a_name_is_found_when_the_rust_route_names_a_parameter_differently() {
+    // No two named rows of one method have the same shape, so a renamed parameter finds one row.
+    let mut seen = std::collections::HashSet::new();
+    for (methods, uri, name) in ROUTE_NAMES {
+      for method in methods.split('|') {
+        assert!(seen.insert((method, shape(uri))), "{method} {uri} has the shape of another named route");
+        assert_eq!(name_of(method, &shape(uri).replace("{}", "{renamed}")), Some(*name));
+      }
+    }
+
+    assert_eq!(shape("og/r/{type}/{key}.{format}"), "og/r/{}/{}.{}");
+    assert_eq!(shape("places/{place?}"), "places/{}");
+    assert_eq!(name_of("GET", "/api/v1/abroad/countries/{country}"), Some("api.v1.abroad.countries.show"));
+    assert_eq!(
+      name_of("PUT", "/api/v1/admin/compass/figures/{figure}"),
+      Some("api.v1.admin.compass.figures.update")
+    );
+    assert_eq!(name_of("GET", "/api/v1/abroad/{country}"), None);
   }
 }

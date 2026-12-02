@@ -62,5 +62,16 @@ async fn a_model_with_the_helpers_prints_what_eloquent_prints(app: Application) 
   assert_eq!(json["seen_on"], json!(null));
   assert_eq!(json["checked_at"], json!(null));
 
+  // An empty key gets a new id too: `HasUniqueIds` tests the key with `empty()`.
+  let third = create!(Measure {
+    id: "",
+    code: "m3",
+    name: "حمص",
+  })
+  .await?;
+  assert_eq!(third.id.len(), 36);
+  assert_eq!(&third.id[14..15], "7");
+  assert_eq!(Measure::find_or_fail(third.id.as_str()).await?.code, "m3");
+
   Ok(())
 }

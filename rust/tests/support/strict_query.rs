@@ -53,13 +53,31 @@ async fn a_query_string_is_read_as_php_reads_it(app: Application) {
     r#"200 {"q":null,"limit":5,"sort":null,"tags":[]}"#
   );
 
-  // Text is trimmed, an empty value is no value, a number may have a space before it, and an unknown key is ignored.
+  // Text is trimmed, a number may have a space before it, and an unknown key is ignored.
   assert_eq!(
     wire(&app.get("/api/probe/v1/strict-search?q=+x+&limit=%205&unknown[]=1").await),
     r#"200 {"q":"x","limit":5,"sort":null,"tags":[]}"#
   );
+}
+
+/// PHP validated the input after `TrimStrings` and `ConvertEmptyStringsToNull`. The rules see the same input.
+#[laravel::test]
+async fn the_rules_see_trimmed_text_and_null_for_an_empty_value(app: Application) {
+  // PHP: 'q' => 'nullable|string|max:5'. The padding does not count toward the length, and a padded choice passes.
   assert_eq!(
-    wire(&app.get("/api/probe/v1/strict-search?q=&limit=").await),
+    wire(&app.get("/api/probe/v1/strict-search?q=+++abc+++&sort=%20votes").await),
+    r#"200 {"q":"abc","limit":10,"sort":"votes","tags":[]}"#
+  );
+  assert_eq!(app.get("/api/probe/v1/strict-search?q=%C2%A0abcde%E2%80%8B").await.status().as_u16(), 200);
+
+  // An empty value is `null`. It passes an `Option` field, which is nullable, as PHP `nullable|string` does.
+  assert_eq!(
+    wire(&app.get("/api/probe/v1/strict-search?q=&sort=").await),
     r#"200 {"q":null,"limit":10,"sort":null,"tags":[]}"#
   );
+  // It fails a field that is not an `Option`, as PHP `sometimes|integer` without `nullable` does.
+  let refused = wire(&app.get("/api/probe/v1/strict-search?limit=").await);
+  assert!(refused.starts_with("422 ") && refused.contains(r#""limit":["#), "{refused}");
+  let refused = wire(&app.get("/api/probe/v1/strict-search?tags=").await);
+  assert!(refused.starts_with("422 ") && refused.contains(r#""tags":["#), "{refused}");
 }

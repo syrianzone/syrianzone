@@ -99,4 +99,18 @@ foreach ($broken as $name => $bytes) {
   ]);
 }
 
+// A JPEG cut inside its frame header: PHP reads a missing number as 0 and still answers with a size.
+$frame = strpos($jpeg, "\xFF\xC0");
+if ($frame === false) {
+  throw new RuntimeException('The GD JPEG has no baseline frame header.');
+}
+for ($cut = 1; $cut <= 10; $cut++) {
+  $bytes = substr($jpeg, 0, $frame + $cut);
+  $size = @getimagesizefromstring($bytes);
+  $golden->add('image', ['jpeg-cut-in-sof-'.$cut, base64_encode($bytes)], [
+    'size' => $size === false ? null : [$size[0], $size[1]],
+    'passes' => array_map(fn (array $constraints): bool => passes($bytes, 'file.jpg', $constraints), $bounds),
+  ]);
+}
+
 $golden->write();

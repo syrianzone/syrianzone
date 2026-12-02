@@ -101,4 +101,46 @@ foreach ($numbers as $x) {
   }
 }
 
+// ***** an integer float of 15 digits: zend_dtoa keeps the zeros of an exact tie that rounds down *****
+
+$ties = [
+  567679899262005.0, 100000000000005.0, 120000000000005.0, -100000000000005.0, 100000000000003.0, 100000000000095.0, 100000000000015.0, 999999999999995.0, 999999999999985.0,
+  100000000000025.0, 1000000000000.25, 1000000000000050.0, 123456789012305.0, 100000000000045.0, 500000000000005.0, 100000000000007.0, 100000000000050.0, 99999999999995.0,
+  100000000000205.0, 123456789000005.0, 123456789000015.0, 199999999999995.0, 100000000000000.5,
+];
+for ($i = 0; $i < 60; $i++) {
+  $ties[] = (float) (mt_rand(10000000000000, 99999999999999) * 10 + 5);
+  $ties[] = (float) (mt_rand(1000000000000, 9999999999999) * 100 + 5);
+  $ties[] = (float) (mt_rand(100000000, 999999999) * 1000000 + 5);
+}
+foreach ($ties as $x) {
+  $golden->add('float_str', [$x], (string) $x);
+  $golden->add('json_float', [$x], json_encode($x, JSON_THROW_ON_ERROR));
+}
+foreach ([1e14, 1e15, 1e16, 1e17, -0.0, 9007199254740992.0, 9.0e15, 8999999999999999.0] as $x) {
+  $golden->add('json_float', [$x], json_encode($x, JSON_THROW_ON_ERROR));
+}
+
+// ***** number_format of a value that is not finite: the float argument is the string "INF", "-INF" or "NAN" *****
+
+foreach (['INF' => INF, '-INF' => -INF, 'NAN' => NAN] as $name => $x) {
+  foreach ([[0, '.', ','], [2, '.', ','], [2, ',', '.']] as [$decimals, $point, $separator]) {
+    $golden->add('number_format', [$name, $decimals, $point, $separator], number_format($x, $decimals, $point, $separator));
+  }
+}
+
+// ***** filter_var with FILTER_VALIDATE_BOOLEAN and FILTER_VALIDATE_INT. null is the failure *****
+
+$filtered = [
+  '', ' ', '1', '0', 'true', 'false', 'TRUE', 'False', 'on', 'off', 'ON', 'Off', 'yes', 'no', 'YES', 'No', ' Yes ', "\ttrue\n", "true\r", "\x0Btrue", "\x0Ctrue", "true\0", "\u{A0}true", 'y', 'n',
+  't', 'f', '2', '-1', '01', '1.0', 'truee', 'tr ue', 'null', 'oui', '+5', '-5', ' 5 ', '05', '-0', '+0', '00', '0x1A', '0b11', '0o17', '1e3', '5.0', '5.', '12abc', 'abc', '9223372036854775807',
+  '9223372036854775808', '-9223372036854775808', '-9223372036854775809', '99999999999999999999', "5\n", "\n5", "\x0B5", "\x0C5", "5\0", '٥', '- 5', '--5', '+-5', '1 000', '1,000', '1_000', '42',
+  '-42', '+', '-', '2026',
+];
+foreach ($filtered as $s) {
+  $golden->add('filter_bool', [$s], filter_var($s, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE));
+  $int = filter_var($s, FILTER_VALIDATE_INT);
+  $golden->add('filter_int', [$s], $int === false ? null : $int);
+}
+
 $golden->write();

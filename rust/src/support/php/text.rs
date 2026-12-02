@@ -57,6 +57,24 @@ pub fn rtrim(s: &str) -> &str {
   trim_bytes(s, strips_by_default, false, true)
 }
 
+/// Whether Laravel `Str::trim` strips the character: Unicode white space, NUL, and the invisible characters of
+/// `Str::INVISIBLE_CHARACTERS`. The golden file has the whole set, found by trying every code point in PHP.
+fn str_trim_strips(c: char) -> bool {
+  matches!(
+    c,
+    '\0' | '\t'..='\r' | ' ' | '\u{85}' | '\u{A0}' | '\u{AD}' | '\u{34F}' | '\u{61C}' | '\u{115F}' | '\u{1160}' | '\u{1680}'
+      | '\u{17B4}' | '\u{17B5}' | '\u{180E}' | '\u{2000}'..='\u{200F}' | '\u{2028}' | '\u{2029}' | '\u{202F}'
+      | '\u{205F}'..='\u{2065}' | '\u{206A}'..='\u{206F}' | '\u{2800}' | '\u{3000}' | '\u{3164}' | '\u{FEFF}' | '\u{FFA0}'
+      | '\u{1D159}' | '\u{1D173}'..='\u{1D17A}' | '\u{E0020}'
+  )
+}
+
+/// Laravel `Str::trim($s)`, which the `TrimStrings` middleware applied to every input string of the PHP app: it
+/// strips U+00A0, the zero width space, the byte order mark and the other invisible characters that `trim` keeps.
+pub fn str_trim(s: &str) -> &str {
+  s.trim_matches(str_trim_strips)
+}
+
 /// The bytes of a PHP character list, with its `a..z` ranges, as `php_charmask` reads them.
 fn char_mask(chars: &str) -> [bool; 256] {
   let list = chars.as_bytes();
@@ -492,6 +510,11 @@ mod tests {
       let args = case["args"].as_array().expect("args");
       let got = match text(&case["fn"]) {
         "trim" => Value::from(trim(text(&args[0]))),
+        "str_trim" => Value::from(str_trim(text(&args[0]))),
+        "str_trim_set" => {
+          let stripped = |code: &u32| char::from_u32(*code).is_some_and(str_trim_strips);
+          Value::from((0..=0x0010_FFFF_u32).filter(stripped).collect::<Vec<u32>>())
+        }
         "ltrim" => Value::from(ltrim(text(&args[0]))),
         "rtrim" => Value::from(rtrim(text(&args[0]))),
         "trim_chars" => Value::from(trim_chars(text(&args[0]), text(&args[1]))),

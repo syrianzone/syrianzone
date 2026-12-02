@@ -14,7 +14,12 @@
 //! | `float` on a FLOAT or DOUBLE column | `36.2`, and `36` for 36.0 | `f64`, `Option<f64>` | `eloquent::float` |
 //! | `decimal:2` | `"12.50"` | `Decimal`, `Option<Decimal>` | `eloquent::decimal2` |
 //! | `array` that can hold a float | `{"n":1}` for 1.0 | `serde_json::Value`, `db::Json<T>` | `eloquent::array` |
+//! | `AsJsonMap::class` | `{}` for `[]`, `{"0":"a"}` for `["a"]` | `serde_json::Value`, `Option<serde_json::Value>` | `eloquent::json_map` |
+//! | `hashed` | hidden | `laravel::hash::PasswordHash` with `#[serde(skip)]` | none: `create!` and `update!` hash a plain text |
 //! | `boolean`, `integer`, `array` without floats | the same in both | `bool`, `i64`, `serde_json::Value` | none |
+//!
+//! No model of the app has a `decimal:N` cast. `decimal2` and `decimal_text` are here for a hand-built payload that
+//! prints a DECIMAL as text.
 //!
 //! Each function takes the field with or without `Option`: a `None` prints `null`.
 //!
@@ -70,7 +75,8 @@ pub fn new_unique_id() -> String {
 /// The `creating` hook of a `HasUuids` model: gives the key a new id when the create did not set one.
 /// `eloquent::uuid_key(draft, Self::id);`
 pub fn uuid_key<M>(draft: &mut Draft<M>, key: Column<M, String>) {
-  if draft.get(key).is_none() {
+  // `HasUniqueIds::setUniqueIds` tests the key with `empty()`, so `""` and `"0"` get a new id too.
+  if draft.get(key).is_none_or(|id| id.is_empty() || id == "0") {
     draft.set(key, new_unique_id());
   }
 }
@@ -180,6 +186,13 @@ pub fn float<T: EloquentFloat, S: Serializer>(value: &T, serializer: S) -> Resul
   value.eloquent_float().map(php::num).serialize(serializer)
 }
 
+/// A `float` cast in a hand-built payload: the JSON number of an `f64`, a `Decimal` or an `Option` of one, and
+/// `null` for `None`. `json!({ "lat": eloquent::float_value(&place.lat) })`. It is `php::num` for the types that
+/// `php::num` does not take.
+pub fn float_value(value: &impl EloquentFloat) -> serde_json::Value {
+  value.eloquent_float().map_or(serde_json::Value::Null, php::num)
+}
+
 /// The same as `float`. The name says that the field is an `Option`, which `float` takes too.
 pub fn float_opt<T: EloquentFloat, S: Serializer>(value: &T, serializer: S) -> Result<S::Ok, S::Error> {
   float(value, serializer)
@@ -257,6 +270,14 @@ pub fn array<T: Serialize, S: Serializer>(value: &T, serializer: S) -> Result<S:
   php::whole_floats_as_integers(value).serialize(serializer)
 }
 
+/// The JSON of an `AsJsonMap` cast: `JsonMap::of` on the stored array, so an empty array or a list prints as an
+/// object (`{}`, `{"0":"a"}`). A NULL column prints `null`.
+pub fn json_map<T: Serialize, S: Serializer>(value: &T, serializer: S) -> Result<S::Ok, S::Error> {
+  let value = serde_json::to_value(value).map_err(serde::ser::Error::custom)?;
+
+  crate::support::json_map::of(value).serialize(serializer)
+}
+
 #[cfg(test)]
 mod tests {
   use serde_json::Value;
@@ -317,8 +338,8 @@ mod tests {
         reviewed_at: instant(&input["reviewed_at"]),
         price: text(&input["price"]).map(|price| price.parse().expect("a decimal")),
         lat: text(&input["lat"]).map(|lat| lat.parse().expect("a decimal")),
-        // The golden score went through a FLOAT column of SQLite and PDO, which keep 15 digits.
-        score: input["score"].as_f64().map(|score| php::round(score, 14)),
+        // The golden score went through PDO, which binds a float as its text of 14 significant digits.
+        score: input["score"].as_f64().map(php::db_float),
         is_active: input["is_active"] == true,
         meta: Some(input["meta"].clone()).filter(|meta| !meta.is_null()),
         labels: Some(input["labels"].clone()).filter(|labels| !labels.is_null()),
@@ -330,7 +351,51 @@ mod tests {
       assert_eq!(Value::from(json), case["out"], "the row {}", case["args"][0]);
       checked += 1;
     }
-    assert_eq!(checked, 4);
+    assert_eq!(checked, 5);
+  }
+
+  #[test]
+  fn a_float_is_stored_with_14_significant_digits() {
+    let cases: Vec<Value> = serde_json::from_str(GOLDEN).expect("the golden file is JSON");
+    let mut checked = 0;
+    for case in cases.iter().filter(|case| case["fn"] == "db_float") {
+      let x = case["args"][0].as_f64().expect("a float");
+      assert_eq!(Some(php::db_float(x)), case["out"].as_f64(), "db_float({x:?})");
+      checked += 1;
+    }
+    assert!(checked > 12, "the golden file lost cases: {checked}");
+    assert_eq!(php::db_float(33.51380712345678), 33.513807123457);
+  }
+
+  #[test]
+  fn a_json_map_prints_an_object_and_a_float_value_prints_a_number() {
+    #[derive(Serialize)]
+    struct Links {
+      #[serde(serialize_with = "json_map")]
+      empty: Value,
+      #[serde(serialize_with = "json_map")]
+      list: Option<Value>,
+      #[serde(serialize_with = "json_map")]
+      keyed: Option<Value>,
+      #[serde(serialize_with = "json_map")]
+      missing: Option<Value>,
+    }
+
+    let links = Links {
+      empty: serde_json::json!([]),
+      list: Some(serde_json::json!(["a"])),
+      keyed: Some(serde_json::json!({ "x": "https://x.com/a" })),
+      missing: None,
+    };
+    assert_eq!(
+      serde_json::to_string(&links).expect("the struct serializes"),
+      r#"{"empty":{},"list":{"0":"a"},"keyed":{"x":"https://x.com/a"},"missing":null}"#
+    );
+
+    let lat: Option<Decimal> = Some("36.0000000".parse().expect("a decimal"));
+    assert_eq!(float_value(&lat).to_string(), "36");
+    assert_eq!(float_value(&36.25_f64).to_string(), "36.25");
+    assert_eq!(float_value(&None::<f64>), Value::Null);
   }
 
   #[test]

@@ -3,7 +3,8 @@
 //!
 //! Golden values: `tests/fixtures/golden/date.json`, written by `porting/golden/date.php`.
 
-use laravel::time::civil::{Date, DateTime, Time};
+use laravel::time::civil::{Date, DateTime};
+use laravel::time::fmt::rfc2822::DateTimeParser;
 use laravel::time::tz::{Offset, TimeZone};
 use laravel::time::{Timestamp, ZonedDateTime};
 
@@ -20,37 +21,63 @@ pub fn parse_date(text: &str) -> laravel::Result<Timestamp> {
 /// Carbon `Carbon::parse($text, $zone)`. A text without an offset is a wall clock in `zone`. A text with an offset
 /// keeps its own offset, and `zone` is not used, as in Carbon.
 ///
-/// It reads `Y-m-d`, `Y-m-d H:i`, `Y-m-d H:i:s` with an optional fraction, the same with `T`, each with an optional
-/// `Z`, `UTC`, `GMT`, `+03:00`, `+0300` or `+03` (RFC 3339, a MySQL DATETIME, what SQLite stores), and RFC 2822
-/// (`Mon, 20 Jul 2026 16:07:29 +0000`, the date of a feed). Any other text is an error: Carbon reads many more.
-/// A date that does not exist, such as February 30, is an error too, where PHP rolls it over into March.
+/// It reads a date as `Y-m-d`, `Y/m/d` or the American `m/d/Y`, with one or two digits for the month and the day.
+/// A time may follow `T` or spaces and tabs: `H:i`, `H:i:s`, with an optional fraction. Then an optional `Z`, `UTC`,
+/// `GMT`, `+03:00`, `+0300`, `+03` or `+3`. It also reads RFC 2822 (`Mon, 20 Jul 2026 16:07:29 +0000`, the date of
+/// a feed). As Carbon does, it counts a day past the end of the month into the next month (February 30 is March 2),
+/// reads `24:00` as the next day, and moves an RFC 2822 date forward to the weekday that the text names.
+///
+/// Any other text is an error, where Carbon reads many more: `tomorrow`, `1 December 2026`, `20261201`, `@1700000000`.
+/// An empty text is an error too, and Carbon gives the current time for it.
 pub fn parse_date_in(text: &str, zone: &str) -> laravel::Result<ZonedDateTime> {
   let text = trim(text);
   let Some(parts) = scan_iso(text) else {
-    return Ok(laravel::time::fmt::rfc2822::parse(text)?);
+    return rfc2822(text);
   };
 
-  let date = Date::new(parts.year, parts.month, parts.day)?;
-  let time = Time::new(parts.hour, parts.minute, parts.second, parts.nanosecond)?;
-  let zone = match parts.offset {
-    Some(seconds) => TimeZone::fixed(Offset::from_seconds(seconds)?),
+  let zone = match parts.zone {
+    Some(Zone::Offset(seconds)) => TimeZone::fixed(Offset::from_seconds(seconds)?),
+    Some(Zone::Utc) => TimeZone::UTC,
     None if zone == "UTC" => TimeZone::UTC,
     None => TimeZone::get(zone)?,
   };
+  // PHP counts on from the first of the month, which is how February 30 and 24:00 land on a real day.
+  let first = DateTime::from(Date::new(parts.year, parts.month, 1)?).to_zoned_datetime(TimeZone::UTC)?;
+  let clock = Timestamp::new(first.timestamp().as_second() + parts.seconds, parts.nanosecond)?;
 
-  Ok(DateTime::from_parts(date, time).to_zoned_datetime(zone)?)
+  Ok(clock.to_zoned_datetime(TimeZone::UTC).datetime().to_zoned_datetime(zone)?)
+}
+
+/// An RFC 2822 date. timelib moves it forward to the weekday that the text names: `Mon, 01 Dec 2026` is a Tuesday,
+/// and Carbon reads it as Monday the 7th.
+fn rfc2822(text: &str) -> laravel::Result<ZonedDateTime> {
+  let date = DateTimeParser::new().relaxed_weekday(true).parse_zoned_datetime(text)?;
+  let named = (1_i8..)
+    .zip(DAYS)
+    .find(|(_, day)| text.get(..3).is_some_and(|name| day[..3].eq_ignore_ascii_case(name)));
+  let Some((named, _)) = named else {
+    return Ok(date);
+  };
+  let ahead = i64::from((named - date.weekday().to_monday_one_offset()).rem_euclid(7));
+  let moved = Timestamp::new(date.timestamp().as_second() + ahead * 86400, date.subsec_nanosecond())?;
+
+  Ok(moved.to_zoned_datetime(date.time_zone().clone()))
+}
+
+enum Zone {
+  /// The text says `UTC`.
+  Utc,
+  /// The offset from UTC in seconds: `Z` and `GMT` are 0.
+  Offset(i32),
 }
 
 struct IsoParts {
   year: i16,
   month: i8,
-  day: i8,
-  hour: i8,
-  minute: i8,
-  second: i8,
+  /// The seconds from the start of the first day of the month to the time that the text names.
+  seconds: i64,
   nanosecond: i32,
-  /// The offset from UTC in seconds, when the text has one.
-  offset: Option<i32>,
+  zone: Option<Zone>,
 }
 
 struct Scanner<'a> {
@@ -72,71 +99,101 @@ impl Scanner<'_> {
     found
   }
 
-  /// Exactly `count` digits, as a number.
-  fn digits(&mut self, count: usize) -> Option<i32> {
-    let digits = self.bytes.get(self.at..self.at + count)?;
-    if !digits.iter().all(u8::is_ascii_digit) {
+  /// From `least` to `most` digits, as a number.
+  fn digits(&mut self, least: usize, most: usize) -> Option<i32> {
+    let count = self.bytes[self.at..].iter().take(most).take_while(|byte| byte.is_ascii_digit()).count();
+    if count < least {
       return None;
     }
+    let digits = &self.bytes[self.at..self.at + count];
     self.at += count;
 
     Some(digits.iter().fold(0, |number, digit| number * 10 + i32::from(digit - b'0')))
   }
+
+  fn spaces(&mut self) {
+    while matches!(self.peek(), Some(b' ' | b'\t')) {
+      self.at += 1;
+    }
+  }
 }
 
-/// Reads the ISO 8601 shapes. `None` means that the text has another shape.
+/// The year, the month and the day of `Y-m-d`, `Y/m/d` or `m/d/Y`.
+fn scan_date(scan: &mut Scanner<'_>) -> Option<(i32, i32, i32)> {
+  if let Some(year) = scan.digits(4, 4) {
+    if let Some(separator @ (b'-' | b'/')) = scan.peek() {
+      scan.at += 1;
+      let month = scan.digits(1, 2)?;
+      let day = scan.eat(separator).then(|| scan.digits(1, 2))??;
+
+      return Some((year, month, day));
+    }
+    scan.at = 0;
+  }
+  let month = scan.digits(1, 2)?;
+  let day = scan.eat(b'/').then(|| scan.digits(1, 2))??;
+  let year = scan.eat(b'/').then(|| scan.digits(4, 4))??;
+
+  Some((year, month, day))
+}
+
+/// Reads the shapes that `parse_date_in` names. `None` means that the text has another shape, or a number that
+/// Carbon refuses: month 13, day 32, hour 25, minute 60.
 fn scan_iso(text: &str) -> Option<IsoParts> {
   let mut scan = Scanner {
     bytes: text.as_bytes(),
     at: 0,
   };
-  let year = scan.digits(4)?;
-  let month = scan.eat(b'-').then(|| scan.digits(2))??;
-  let day = scan.eat(b'-').then(|| scan.digits(2))??;
-  let mut parts = IsoParts {
-    year: i16::try_from(year).ok()?,
-    month: i8::try_from(month).ok()?,
-    day: i8::try_from(day).ok()?,
-    hour: 0,
-    minute: 0,
-    second: 0,
-    nanosecond: 0,
-    offset: None,
-  };
-
-  // A time follows `T` or one space. A space may also come before an offset, so look ahead for the digits.
-  let has_time = matches!(scan.peek(), Some(b'T' | b't' | b' '))
-    && scan
-      .bytes
-      .get(scan.at + 1..scan.at + 3)
-      .is_some_and(|hour| hour.iter().all(u8::is_ascii_digit))
-    && scan.bytes.get(scan.at + 3) == Some(&b':');
-  if has_time {
-    scan.at += 1;
-    parts.hour = i8::try_from(scan.digits(2)?).ok()?;
-    parts.minute = i8::try_from(scan.eat(b':').then(|| scan.digits(2))??).ok()?;
-    if scan.eat(b':') {
-      parts.second = i8::try_from(scan.digits(2)?).ok()?;
-      if scan.eat(b'.') {
-        let start = scan.at;
-        while scan.peek().is_some_and(|byte| byte.is_ascii_digit()) {
-          scan.at += 1;
-        }
-        // PHP keeps microseconds: six digits, and no rounding of the rest.
-        let micros = scan.bytes[start..scan.at].iter().chain(b"000000").take(6);
-        parts.nanosecond = micros.fold(0, |number, digit| number * 10 + i32::from(digit - b'0')) * 1000;
-        if scan.at == start {
-          return None;
-        }
-      }
-    }
+  let (year, month, day) = scan_date(&mut scan)?;
+  if scan.peek().is_some_and(|byte| byte.is_ascii_digit()) || !(1..=12).contains(&month) || !(1..=31).contains(&day) {
+    return None;
   }
 
-  while scan.eat(b' ') {}
-  let rest = &text[scan.at..];
-  parts.offset = match rest {
+  // A time follows `T`, or spaces and tabs. Spaces may also come before an offset, so they count only with a time.
+  let (mut hour, mut minute, mut second, mut nanosecond) = (0, 0, 0, 0);
+  let start = scan.at;
+  let after_t = matches!(scan.peek(), Some(b'T' | b't'));
+  if after_t {
+    scan.at += 1;
+  } else {
+    scan.spaces();
+  }
+  let led = scan.at > start;
+  match scan.digits(1, 2) {
+    Some(hours) if led && scan.eat(b':') => {
+      hour = hours;
+      minute = scan.digits(1, 2)?;
+      if scan.eat(b':') {
+        second = scan.digits(1, 2)?;
+        if scan.eat(b'.') {
+          let fraction = scan.at;
+          while scan.peek().is_some_and(|byte| byte.is_ascii_digit()) {
+            scan.at += 1;
+          }
+          if scan.at == fraction {
+            return None;
+          }
+          // PHP keeps microseconds: six digits, and no rounding of the rest.
+          let micros = scan.bytes[fraction..scan.at].iter().chain(b"000000").take(6);
+          nanosecond = micros.fold(0, |number, digit| number * 10 + i32::from(digit - b'0')) * 1000;
+        }
+      }
+      if scan.peek().is_some_and(|byte| byte.is_ascii_digit()) {
+        return None;
+      }
+    }
+    _ if after_t => return None,
+    _ => scan.at = start,
+  }
+  if hour > 24 || minute > 59 || second > 60 {
+    return None;
+  }
+
+  scan.spaces();
+  let zone = match &text[scan.at..] {
     "" => None,
-    "Z" | "z" | "UTC" | "GMT" => Some(0),
+    "UTC" | "utc" => Some(Zone::Utc),
+    "Z" | "z" | "GMT" | "gmt" => Some(Zone::Offset(0)),
     _ => {
       let sign = match scan.peek()? {
         b'+' => 1,
@@ -144,17 +201,31 @@ fn scan_iso(text: &str) -> Option<IsoParts> {
         _ => return None,
       };
       scan.at += 1;
-      let hours = scan.digits(2)?;
-      scan.eat(b':');
-      let minutes = if scan.peek().is_some() { scan.digits(2)? } else { 0 };
+      let hours = scan.digits(1, 2)?;
+      let (mut minutes, mut seconds) = (0, 0);
       if scan.peek().is_some() {
+        scan.eat(b':');
+        minutes = scan.digits(2, 2)?;
+        if scan.peek().is_some() {
+          scan.eat(b':');
+          seconds = scan.digits(2, 2)?;
+        }
+      }
+      let offset = hours * 3600 + minutes * 60 + seconds;
+      if scan.peek().is_some() || minutes > 59 || offset >= 86400 {
         return None;
       }
-      Some(sign * (hours * 3600 + minutes * 60))
+      Some(Zone::Offset(sign * offset))
     }
   };
 
-  Some(parts)
+  Some(IsoParts {
+    year: i16::try_from(year).ok()?,
+    month: i8::try_from(month).ok()?,
+    seconds: i64::from(day - 1) * 86400 + i64::from(hour) * 3600 + i64::from(minute) * 60 + i64::from(second),
+    nanosecond,
+    zone,
+  })
 }
 
 // ***** format *****
@@ -375,6 +446,14 @@ mod tests {
             "local": to_iso8601_string(&parsed),
           })
         }
+        "parse_date_error" => {
+          assert!(parse_date(arg(case, 0)).is_err(), "{} must not parse", case["args"]);
+          Value::Null
+        }
+        "parse_date_format" => {
+          let parsed = parse_date_in(arg(case, 0), case["args"][1].as_str().unwrap_or("UTC")).expect("a date");
+          Value::from(date_format(&parsed, arg(case, 2)))
+        }
         "date_format" => Value::from(date_format(&in_zone(case), arg(case, 2))),
         "to_iso8601_string" => Value::from(to_iso8601_string(&in_zone(case))),
         "to_atom_string" => Value::from(to_atom_string(&in_zone(case))),
@@ -388,7 +467,7 @@ mod tests {
       checked += 1;
     }
     assert_eq!(checked, cases.len());
-    assert!(checked > 1000, "the golden file lost cases: {checked}");
+    assert!(checked > 1250, "the golden file lost cases: {checked}");
   }
 
   #[test]
@@ -407,16 +486,10 @@ mod tests {
   }
 
   #[test]
-  fn a_text_that_is_not_a_date_is_an_error() {
-    for text in [
-      "",
-      "tomorrow",
-      "2026-13-01",
-      "2026-02-30",
-      "2026-12-01T25:00:00",
-      "2026-12-01 10:20:30 +3",
-      "01/12/2026",
-    ] {
+  fn a_text_that_only_carbon_reads_is_an_error() {
+    // Carbon gives the current time for an empty text and reads the others. A caller that can meet one handles it
+    // before the call.
+    for text in ["", "tomorrow", "1 December 2026", "20261201", "@1700000000", "2026-12-01T", "10:30"] {
       assert!(parse_date(text).is_err(), "{text:?} must not parse");
     }
   }

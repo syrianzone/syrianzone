@@ -161,4 +161,25 @@ foreach ($entities as $s) {
   $golden->add('html_entity_decode', [$s], html_entity_decode($s, ENT_QUOTES | ENT_HTML5, 'UTF-8'));
 }
 
+// ***** Str::trim: what the TrimStrings middleware does to every input string *****
+
+// Every character that Str::trim strips, found by trying each code point, and some that it keeps.
+$stripped = [];
+for ($codepoint = 0; $codepoint <= 0x10FFFF; $codepoint++) {
+  if ($codepoint >= 0xD800 && $codepoint <= 0xDFFF) {
+    continue;
+  }
+  $c = mb_chr($codepoint, 'UTF-8');
+  if (Illuminate\Support\Str::trim($c.'a'.$c) === 'a') {
+    $stripped[] = $codepoint;
+  }
+}
+$golden->add('str_trim_set', [], $stripped);
+foreach ([
+  '', ' ', 'x', '  x  ', "\u{A0}x\u{A0}", "\u{200B}\u{FEFF} x y \u{200E}\u{200F}", " \t\n دمشق \r\n", "x\u{200B}y", "\0x\0", "\u{3000}x", "\u{2800}x\u{3164}", "\u{1D173}x",
+  "\u{E0020}x\u{E0020}", "\u{1F}x", "\u{2066}x", "\u{180E}x\u{180E}", '   abc   ', "\u{AD}", "  \u{200B}  ",
+] as $s) {
+  $golden->add('str_trim', [$s], Illuminate\Support\Str::trim($s));
+}
+
 $golden->write();

@@ -18,16 +18,27 @@
 //!   )]
 //!   pub avatar: UploadedFile,
 //!   // PHP: 'nullable|image|max:5120|dimensions:max_width=4800,max_height=4800'
-//!   #[validate(image, Dimensions::max(4800, 4800), label = "الأيقونة")]
+//!   #[validate(image, Dimensions::max(4800, 4800), label = "ملف الأيقونة")]
 //!   pub icon_file: Option<UploadedFile>,
+//!   // PHP: 'photos.*' => 'required|image|..|dimensions:..', with the message 'photos.*.dimensions'
+//!   #[default]
+//!   #[validate(each(image, Dimensions::max(6000, 6000).message("أبعاد الصورة غير صالحة")))]
+//!   pub photos: Vec<UploadedFile>,
 //! }
 //! ```
 //!
-//! Without `.message(..)` the error is the text of `lang/ar/validation.php`: `أبعاد :attribute غير صالحة.`
+//! Without `.message(..)` the error is the text of `lang/ar/validation.php`: `أبعاد :attribute غير صالحة.` The
+//! `label` is the name of the field in the `attributes` array of that file (`icon_file` is `ملف الأيقونة`).
 //!
 //! As PHP `getimagesize`, the rule reads the header of the file and never decodes the pixels. It knows PNG, JPEG,
-//! GIF, WebP and BMP, the formats that the `image` rule lets through. PHP also passes an SVG without a look: the
-//! app puts `image` before every `dimensions`, and `image` refuses an SVG, so no request reaches that branch.
+//! GIF, WebP and BMP, the formats that the `image` rule of Laravel Rust lets through. PHP also passes an SVG without
+//! a look: the app puts `image` before every `dimensions`, and `image` refuses an SVG, so no request reaches that
+//! branch.
+//!
+//! One difference stays. The `image` rule of Laravel PHP also accepts AVIF, HEIC and HEIF, and PHP 8.4 reads the
+//! size of an AVIF. The `image` rule of Laravel Rust refuses all three, so `image_size` never sees one. An AVIF
+//! upload that PHP validated answers 422 here: write one `PORT NOTE` on a field whose PHP rule is `image` without
+//! `mimes` (`GovAppRules` `icon_file`, `GuessWhoRules` `image_file`, `SyOfficialRules` `image_file`).
 //!
 //! Golden values: `tests/fixtures/golden/dimensions.json`, written by `porting/golden/dimensions.php`.
 
@@ -123,9 +134,12 @@ fn jpeg_size(bytes: &[u8]) -> Option<(u32, u32)> {
     let marker = *bytes.get(at)?;
     at += 1;
     match marker {
-      // A start of frame: length, precision, height, width.
+      // A start of frame: length, precision, height, width. PHP reads a number that the file does not have as 0
+      // and still answers, so a file cut here has the size 0x0 or 0xH, which passes a rule with only `max` bounds.
       0xC0..=0xC3 | 0xC5..=0xC7 | 0xC9..=0xCB | 0xCD..=0xCF => {
-        return (at + 7 <= bytes.len()).then(|| (u16_be(bytes, at + 5), u16_be(bytes, at + 3)));
+        let number = |at: usize| if at + 2 <= bytes.len() { u16_be(bytes, at) } else { 0 };
+
+        return Some((number(at + 5), number(at + 3)));
       }
       // The pixels start, or the image ends, before any frame header.
       0xD9 | 0xDA => return None,
@@ -231,7 +245,7 @@ mod tests {
       assert_eq!(serde_json::json!(passes), case["out"]["passes"], "{name} {size:?}");
       checked += 1;
     }
-    assert!(checked > 85, "the golden file lost cases: {checked}");
+    assert!(checked > 95, "the golden file lost cases: {checked}");
   }
 
   #[test]

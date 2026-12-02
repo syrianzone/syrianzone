@@ -76,4 +76,41 @@ foreach ($instants as $instant) {
   }
 }
 
+// ***** shapes that scraped and typed text has: a wrong weekday, loose spacing, one digit, a day past the month *****
+
+$loose = [
+  // timelib moves a date forward to the weekday that the text names
+  'Mon, 01 Dec 2026 10:20:30 +0000', 'Sun, 01 Dec 2026 10:20:30 +0300', 'Wed, 02 Dec 2026 10:20:30 +0000', 'Sat, 28 Feb 2026 23:00:00 -0500', 'Wed, 31 Dec 2026 23:59:59 GMT',
+  'Fri, 20 Jul 2026 16:07:29 +0000',
+  "2026-12-01\t10:20:30", '2026-12-01  10:20:30', "2026-12-01 \t 10:20:30", '2026-12-01 10:20:30 +03:00:00', '2026-12-01 10:20:30  +03:00', '2026-12-01 24:00:00', '2026-12-01 24:30:10',
+  '2026-12-31 24:00:00', '2026-12-1', '2026-1-5', '2026/12/01', '2026/2/3 4:05', '12/01/2026', '1/31/2026', '2/3/2026 10:20:30', '2026-02-30', '2026-02-29', '2026-04-31', '2026-11-31 23:59:60',
+  '2026-12-01 9:05', '2026-12-01T9:05:07', '2026-2-3 4:5:6', '2026-12-01 10:20:60', '2026-12-01 10:20:30.1234567', '2026-12-01 10:20:30 utc', '2026-12-01 10:20:30 gmt',
+  '2026-12-01T10:20:30 +03:00', '2026-12-01 10:20:30 -0530', '2026-12-01 10:20:30 +3', '2026-12-01 10:20:30 -5:30', '2026-12-01 +03:00', '2026-12-01Z', '2026-12-01 10:20:30+14:00',
+];
+foreach ($loose as $text) {
+  $golden->add('parse_date', [$text], parsed($text, null));
+  $golden->add('parse_date_in', [$text, 'Asia/Damascus'], parsed($text, 'Asia/Damascus'));
+}
+
+// Text that Carbon refuses. The Rust parser must refuse it too.
+foreach (['2026-13-01', '2026-12-32', '2026-12-01 25:00:00', '2026-12-01 10:60:00', '2026-12-01 10:20:61', '2026-12-01+03:60', 'not a date', '32/01/2026', '2026-12-01 10:20:30 +03:60'] as $text) {
+  try {
+    Carbon::parse($text);
+  } catch (Throwable) {
+    $golden->add('parse_date_error', [$text], null);
+
+    continue;
+  }
+  throw new RuntimeException('Carbon reads '.$text);
+}
+
+// The zone of a parsed date, as format('e') and format('T') print it. Carbon keeps the abbreviation that the text
+// has (`Z`, `GMT`, `EST`), and Rust keeps only its offset, so the golden set has the texts that print the same.
+foreach (['2026-12-01 10:20:30', '2026-12-01T10:20:30+03:00', '2026-12-01 10:20:30 UTC', '2026-12-01 10:20:30 utc', '2026-12-01 10:20:30 -05:30', 'Mon, 20 Jul 2026 16:07:29 +0300'] as $text) {
+  foreach ([null, 'Asia/Damascus'] as $zone) {
+    $date = $zone === null ? Carbon::parse($text) : Carbon::parse($text, $zone);
+    $golden->add('parse_date_format', [$text, $zone, 'e|T|P|Y-m-d H:i:s'], $date->format('e|T|P|Y-m-d H:i:s'));
+  }
+}
+
 $golden->write();

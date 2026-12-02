@@ -114,8 +114,8 @@ pub async fn people_simple(request: Request) -> laravel::Result<Json<SimplePagin
 // ***** the dimensions rule *****
 
 /// PHP: `'photo' => 'required|image|dimensions:min_width=8,min_height=8,max_width=16,max_height=16'` with its own
-/// message, and `'icon' => 'nullable|image|dimensions:max_width=16,max_height=16'` with the message of the language
-/// file.
+/// message, `'icon' => 'nullable|image|dimensions:max_width=16,max_height=16'` with the message of the language
+/// file, and `'photos.*' => 'image|dimensions:max_width=16,max_height=16'` with the message `photos.*.dimensions`.
 #[laravel::input]
 #[validate(anyone)]
 pub struct PhotoInput {
@@ -128,6 +128,9 @@ pub struct PhotoInput {
   pub photo: UploadedFile,
   #[validate(image, Dimensions::max(16, 16), label = "الأيقونة")]
   pub icon: Option<UploadedFile>,
+  #[serde(default)]
+  #[validate(each(image, Dimensions::max(16, 16).message("أبعاد كل صورة يجب ألا تتجاوز 16 بكسل")))]
+  pub photos: Vec<UploadedFile>,
 }
 
 pub async fn photo(Valid(input): Valid<PhotoInput>) -> Json<Value> {

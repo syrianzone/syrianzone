@@ -60,3 +60,28 @@ async fn the_dimensions_rule_reads_an_uploaded_image(app: Application) {
     r#"422 {"message":"أبعاد الأيقونة غير صالحة.","errors":{"icon":["أبعاد الأيقونة غير صالحة."]}}"#
   );
 }
+
+/// PHP: `'photos.*' => 'image|dimensions:..'` with the message `'photos.*.dimensions'`. The form is
+/// `each(image, Dimensions::max(..).message(".."))` on a `Vec<UploadedFile>`, and the error names the file.
+#[laravel::test]
+async fn the_dimensions_rule_checks_each_file_of_a_list(app: Application) {
+  app
+    .post("/api/probe/photo")
+    .attach("photo", Attachment::fake_image("photo.png", 12, 12))
+    .attach("photos[]", Attachment::fake_image("one.png", 16, 16))
+    .attach("photos[]", Attachment::fake_image("two.png", 8, 16))
+    .await
+    .assert_ok();
+
+  let message = "أبعاد كل صورة يجب ألا تتجاوز 16 بكسل";
+  let response = app
+    .post("/api/probe/photo")
+    .attach("photo", Attachment::fake_image("photo.png", 12, 12))
+    .attach("photos[]", Attachment::fake_image("one.png", 16, 16))
+    .attach("photos[]", Attachment::fake_image("wide.png", 17, 16))
+    .await;
+  assert_eq!(
+    wire(&response),
+    format!(r#"422 {{"message":"{message}","errors":{{"photos.1":["{message}"]}}}}"#)
+  );
+}

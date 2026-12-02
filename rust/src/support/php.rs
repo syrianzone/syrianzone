@@ -57,7 +57,10 @@
 //! | `Str::random($n)`, `str()->random($n)` | `laravel::str::random(n)` | letters and digits in both |
 //! | `Str::uuid()`, `Str::ulid()` | `laravel::str::uuid()`, `laravel::str::ulid()` | `.to_string()` for the text. A `HasUuids` key is version 7: `eloquent::new_unique_id()` |
 //! | `class_basename($x)` | the name as a literal | |
-//! | `preg_match`, `preg_replace`, `preg_split`, `preg_quote` | the `regex` crate, `php-to-rust.md` section 7 | no lookaround. `\d`, `\s`, `\w` are Unicode. `$` does not match before a final `\n` |
+//! | `preg_match('/^(\d+)$/', $s, $m)` | `static RE: LazyLock<Regex> = LazyLock::new(\|\| php::preg(r"/^(\d+)$/"));` then `RE.captures(&s)`, `RE.is_match(&s)` | pass the PHP literal with its delimiters and flags. By hand, `$` does not match before a final `\n` and `\d`, `\s`, `\w`, `\b` are Unicode. `php::preg` panics for a lookaround or a backreference: rewrite those by hand |
+//! | `preg_replace($p, $r, $s)` | `php::preg_replace(&RE, &s, r)` | the replacement keeps the PHP syntax (`$1`, `\1`). `Regex::replace_all` reads `$1x` as the group `1x` |
+//! | `preg_split($p, $s)`, `preg_quote($s)` | `RE.split(&s).collect::<Vec<_>>()`, `regex::escape(&s)` | |
+//! | `Str::trim($s)`, a string that the `TrimStrings` middleware trimmed | `php::str_trim(&s)` | also strips U+00A0, U+200B, U+FEFF and the other invisible characters |
 //! | `str_getcsv($line)`, `fgetcsv($handle)` | `php::str_getcsv(&line)`, `php::csv_rows(&text)` | |
 //!
 //! # HTML and URLs
@@ -74,7 +77,8 @@
 //! | `http_build_query($a)` | `php::http_build_query(&value, php::QueryEncoding::Rfc1738)` | `null` and `[]` are left out, a list is `k%5B0%5D=v` |
 //! | `Arr::query($a)` | `php::http_build_query(&value, php::QueryEncoding::Rfc3986)` | |
 //! | `parse_str($q, $out)`, `$_GET` | `crate::support::validation::strict_query::parse_query(q)` | |
-//! | `parse_url($u)`, `filter_var($u, FILTER_VALIDATE_URL)` | `url::Url::parse(&u)`, `crates.md` section 5 | `Url::parse("//x.y/p")` fails, PHP reads the host |
+//! | `parse_url($u)`, `parse_url($u, PHP_URL_HOST)` | `php::parse_url(&u)` gives `Option<php::UrlParts>`, `php::parse_url(&u).and_then(\|parts\| parts.host)` | never `url::Url::parse` for it: that crate lowercases the host, writes an Arabic host as punycode, percent-encodes the path, reads `\` as `/`, and fails without a scheme |
+//! | `filter_var($u, FILTER_VALIDATE_URL)` | `crates.md` section 5 | |
 //! | `base64_encode($b)`, `bin2hex($b)` | `STANDARD.encode(b)`, `hex::encode(b)` | `use base64::Engine; use base64::engine::general_purpose::STANDARD;` |
 //!
 //! # Hashes
@@ -100,6 +104,7 @@
 //! | `JSON_PRETTY_PRINT` | `php::JsonFlags::PRETTY_PRINT` | 4 spaces. `to_string_pretty` uses 2 |
 //! | `@json($x)` in Blade | `php::json_encode(&value, php::JsonFlags::BLADE)` | |
 //! | `json_decode($s, true)` | `serde_json::from_str::<Value>(&s).ok()` | PHP gives `null` for bad JSON |
+//! | `JsonMap::of($map)`, `(object) $map` | `crate::support::json_map::of(value)` for a `Value` | `[]` is `{}` and `["a"]` is `{"0":"a"}`. A `Map`, an `IndexMap` and a struct need no call |
 //! | a float in a `json!` map or a response struct | `php::num(x)` | `36.0` must print `36` |
 //! | `response()->json($x)`, Inertia props | `Json(x)`, `inertia::render` | parsed JSON is equal, bytes are not |
 //!
@@ -115,6 +120,9 @@
 //! | `(int) $value`, `(float) $value` on a decoded JSON value | `php::value_to_int(&v)`, `php::value_to_float(&v)` | |
 //! | `(int) $float` | `x as i64` | both truncate. Outside the integer range PHP wraps around: `php::float_to_int(x)` |
 //! | `is_numeric($s)` | `php::is_numeric(&s)`, `php::value_is_numeric(&v)` | `" 1"`, `"1 "` and `"1e5"` are numeric |
+//! | `filter_var($s, FILTER_VALIDATE_BOOLEAN)`, the same with `FILTER_NULL_ON_FAILURE` | `php::filter_bool(&s).unwrap_or(false)`, `php::filter_bool(&s)` | `" Yes "` and `ON` are true, `"2"` is `None`, and `""` is false, not `None` |
+//! | `filter_var($s, FILTER_VALIDATE_INT)` | `php::filter_int(&s)` | `None` is PHP `false`. `" 5 "` and `+5` are 5, `05`, `5.0` and `1e3` are `None` |
+//! | a float that goes into the database | `php::db_float(x)` | PDO sends a float as text with 14 significant digits: `33.51380712345678` is stored as `33.513807123457` |
 //! | `is_int`, `is_float`, `is_string`, `is_bool`, `is_array` on a decoded JSON value | `v.is_i64()`, `v.is_f64()`, `v.is_string()`, `v.is_boolean()`, `v.is_array() \|\| v.is_object()` | PHP `is_float(1.0)` is true, and JSON text `1.0` decodes as a float in both |
 //! | `is_scalar($v)` | `v.is_string() \|\| v.is_number() \|\| v.is_boolean()` | `null` is not scalar |
 //! | `round($x, $n)`, `round($x)` | `php::round(x, n)`, `php::round(x, 0)` | `(x * 100.0).round() / 100.0` gives 0.28 for 0.285, PHP gives 0.29. `f64::round` agrees with PHP only for `round($x)` of a value below 2^52 |
@@ -138,6 +146,7 @@
 //! | `array_key_exists($k, $a)` | `map.contains_key(k)` | `isset($a[$k])` is false for a `null` value: `map.get(k).is_some_and(\|v\| !v.is_null())` |
 //! | `array_keys`, `array_values`, `array_key_first`, `array_key_last` | `map.keys()`, `map.values()`, `map.keys().next()`, `map.keys().next_back()` | `array_values` on a list after a filter is a no-op in Rust |
 //! | `array_map`, `array_filter($a, $fn)`, `array_walk_recursive` | `.iter().map(f)`, `.filter(f)`, a recursive function | `array_filter($a)` without a callback keeps truthy values: `.filter(\|s\| php::truthy_str(s))` |
+//! | `array_filter`, `array_unique`, `array_diff`, `array_intersect` WITHOUT `array_values`, when the result goes to JSON | an `IndexMap<usize, T>` of the kept items under their old indexes, or a `Vec` with a `PORT NOTE` | PHP keeps the keys, so a list that lost an item before its end is a JSON object: `json_encode(array_filter(['a', '', 'b']))` is `{"0":"a","2":"b"}`. A `Vec` always prints a list |
 //! | `array_merge` on lists, on maps | `a.extend(b)`, `a.extend(b)` on an `IndexMap` or `Map` | an existing key keeps its place and takes the new value, in both |
 //! | `array_replace`, `$a + $b` | `a.extend(b)`, `for (k, v) in b { a.entry(k).or_insert(v); }` | |
 //! | `array_unique` | `let mut seen = HashSet::new(); v.retain(\|x\| seen.insert(x.clone()));` | the first of each stays, in both |
@@ -154,12 +163,12 @@
 //!
 //! | PHP | Rust | Trap |
 //! |---|---|---|
-//! | `Carbon::parse($s)`, `CarbonImmutable::parse($s, $zone)` | `php::parse_date(&s)?`, `php::parse_date_in(&s, zone)?` | RFC 3339, `Y-m-d`, `Y-m-d H:i:s` and RFC 2822 only. An offset in the text wins over `$zone` |
+//! | `Carbon::parse($s)`, `CarbonImmutable::parse($s, $zone)` | `php::parse_date(&s)?`, `php::parse_date_in(&s, zone)?` | `Y-m-d`, `Y/m/d`, `m/d/Y`, each with an optional time and offset, and RFC 2822. An offset in the text wins over `$zone`. `Carbon::parse('')` and `Carbon::parse(null)` are the current time: branch to `laravel::now()` before the call. `tomorrow` and `1 December 2026` are errors here |
 //! | `->format('Y-m-d')`, `date('o-W', $ts)` | `php::date_format(&value, "Y-m-d")` | or `value.format("%Y-%m-%d")` with the strftime form |
 //! | `->toIso8601String()`, `->toAtomString()`, `->format(DATE_ATOM)` | `php::to_iso8601_string(&value)` | `2026-12-01T10:20:30+00:00`. `Timestamp::to_string()` gives `...30Z` |
 //! | `->toDateString()`, `->toDateTimeString()`, `->toJSON()` | `php::to_date_string`, `php::to_date_time_string`, `php::to_json` | |
 //! | `->getTimestamp()`, `->timestamp`, `time()` | `value.timestamp().as_second()`, `laravel::now().timestamp().as_second()` | a `Timestamp` has `as_second()` itself |
-//! | `strtotime($s)` | `php::parse_date(&s)?.as_second()` | PHP gives `false` for a bad text |
+//! | `strtotime($s)` | `php::parse_date(&s).ok().map(\|at\| at.as_second())` | `None` is PHP `false`. Never `?`: PHP code computes with the `false` (`-strtotime($s)` is 0, `date('o-W', false)` is 1970), so write what the PHP line does with it, for example `.unwrap_or(0)` |
 //! | `microtime(true)`, `hrtime(true)` for a duration | `std::time::Instant::now()` and `.elapsed()` | |
 //! | `usleep($micro)` | `tokio::time::sleep(Duration::from_micros(micro)).await` | |
 //! | `timezone_identifiers_list()` | `laravel::time::tz::TimeZone::get(&name).is_ok()` | |
@@ -178,6 +187,7 @@ mod entity_table;
 mod hash;
 mod json;
 mod number;
+mod preg;
 mod text;
 mod url;
 mod width_table;
@@ -190,11 +200,12 @@ pub use self::date::{
 pub use self::hash::{crc32, hash_equals, hmac_sha256_hex, md5_hex, sha1_hex, sha256_hex};
 pub use self::json::{JsonFlags, json_encode};
 pub use self::number::{
-  blank, blank_str, float_str, float_to_int, is_numeric, num, number_format, round, to_float, to_int, truthy, truthy_str, value_is_numeric,
-  value_to_float, value_to_int, value_to_string, whole_floats_as_integers,
+  blank, blank_str, db_float, filter_bool, filter_int, float_str, float_to_int, is_numeric, num, number_format, round, to_float, to_int, truthy,
+  truthy_str, value_is_numeric, value_to_float, value_to_int, value_to_string, whole_floats_as_integers,
 };
+pub use self::preg::{preg, preg_pattern, preg_replace};
 pub use self::text::{
   Pad, addcslashes, e, html_entity_decode, ltrim, ltrim_chars, mb_strimwidth, mb_strrpos, mb_strwidth, mb_substr, rtrim, rtrim_chars, str_pad,
-  strip_tags, substr, trim, trim_chars, ucfirst, xml_escape,
+  str_trim, strip_tags, substr, trim, trim_chars, ucfirst, xml_escape,
 };
-pub use self::url::{QueryEncoding, http_build_query, rawurlencode, urlencode};
+pub use self::url::{QueryEncoding, UrlParts, http_build_query, parse_url, rawurlencode, urlencode};

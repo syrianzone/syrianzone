@@ -1,8 +1,9 @@
 //! A query string validated as PHP validated it. `$request->validate([..])` on a GET route answered 422 for a bad
 //! filter. `Query<T>` drops a bad optional value without a word and answers 400 for a bad required one.
 //!
-//! `strict_query` reads the query string the way PHP fills `$_GET`, runs the declared rules of the struct over it,
-//! and then decodes the struct as `Query<T>` does:
+//! `strict_query` reads the query string the way PHP fills `$_GET`, trims every string and makes an empty one `null`
+//! as the global middleware of the PHP app did (`TrimStrings`, `ConvertEmptyStringsToNull`), runs the declared rules
+//! of the struct over the result, and then decodes the struct as `Query<T>` does:
 //!
 //! ```ignore
 //! use crate::support::validation::strict_query::strict_query;
@@ -20,11 +21,18 @@
 //! the struct (`max_length`, `one_of`) then fails on it with "must be a string". A field with no rule at all still
 //! falls back, so give every filter the rules of its PHP line.
 //!
+//! An empty value (`?q=`) reaches the rules as `null`. The macro marks every `Option<T>` field nullable, so `null`
+//! passes there, and it fails every other field. So the type follows the PHP rule: `nullable|string` is
+//! `Option<String>`, and `sometimes|string` without `nullable` is a `String` with `#[default]`, which answers 422
+//! for `?q=` as PHP did.
+//!
 //! Golden values for `parse_query`: the `parse_str` records of `tests/fixtures/golden/hash_url.json`.
 
 use laravel::http::{QueryInput, Request};
 use serde::de::DeserializeOwned;
 use serde_json::{Map, Value};
+
+use crate::support::php;
 
 /// PHP `$request->validate($rules)` on a GET route, for a `#[laravel::query]` struct that carries the rules: a
 /// value that fails a rule is a 422 with the messages of the struct. A valid query decodes as `Query<T>` decodes it.
@@ -32,11 +40,26 @@ pub async fn strict_query<T>(request: &Request) -> laravel::Result<T>
 where
   T: DeserializeOwned + QueryInput + Send,
 {
-  let input = parse_query(request.uri().query().unwrap_or_default());
+  let query = parse_query(request.uri().query().unwrap_or_default());
+  let input: Map<String, Value> = query.into_iter().map(|(key, value)| (key, normalize(value))).collect();
 
   T::declared_rules().validate(&input).await?;
 
   request.query::<T>().await
+}
+
+/// What the global middleware of Laravel PHP did to the input before a rule saw it: `TrimStrings` trims every
+/// string as `Str::trim` does, and `ConvertEmptyStringsToNull` makes an empty string `null`, also inside an array.
+fn normalize(value: Value) -> Value {
+  match value {
+    Value::String(text) => match php::str_trim(&text) {
+      "" => Value::Null,
+      trimmed => Value::String(trimmed.to_owned()),
+    },
+    Value::Array(items) => Value::Array(items.into_iter().map(normalize).collect()),
+    Value::Object(map) => Value::Object(map.into_iter().map(|(key, item)| (key, normalize(item))).collect()),
+    other => other,
+  }
 }
 
 /// The most variables PHP reads from one query string (`max_input_vars`).
@@ -236,6 +259,15 @@ mod tests {
       checked += 1;
     }
     assert!(checked > 80, "the golden file lost cases: {checked}");
+  }
+
+  #[test]
+  fn the_input_is_trimmed_and_an_empty_string_is_null() {
+    let input = Value::Object(parse_query("q=+%C2%A0abc%E2%80%8B+&empty=&spaces=+++&tags[]=+a+&tags[]=&m[k]=%09v"));
+    assert_eq!(
+      normalize(input),
+      serde_json::json!({ "q": "abc", "empty": null, "spaces": null, "tags": ["a", null], "m": { "k": "v" } })
+    );
   }
 
   #[test]

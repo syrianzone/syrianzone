@@ -109,6 +109,14 @@ $rows = [
       'meta' => ['n' => 1.0, 'list' => [1, 2.5]], 'labels' => ['دمشق'], 'votes' => -2,
     ],
   ],
+  // PDO binds a float as its text, which has 14 significant digits: the row holds 33.513807123457.
+  'long float' => [
+    'now' => '2026-12-01 10:20:30',
+    'attributes' => [
+      'plain_date' => null, 'ymd_date' => null, 'starts_at' => null, 'frozen_at' => null, 'reviewed_at' => null, 'price' => null, 'lat' => null, 'score' => 33.51380712345678,
+      'is_active' => false, 'meta' => null, 'labels' => null, 'votes' => 0,
+    ],
+  ],
 ];
 foreach ($rows as $name => $row) {
   Carbon::setTestNow(Carbon::parse($row['now']));
@@ -133,5 +141,22 @@ foreach ([['12.5', 2], ['1499.905', 2], ['1499.904', 2], ['1499.895', 2], ['100'
 
 $uuid = GoldenUuid::query()->create(['name' => 'x'])->id;
 $golden->add('uuid_key', [], ['length' => strlen($uuid), 'version' => $uuid[14], 'lowercase' => $uuid === strtolower($uuid), 'matches' => preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/', $uuid) === 1]);
+
+// ***** a float that the query builder writes: PDO sends its text, so the column holds 14 significant digits *****
+
+Schema::create('golden_floats', function (Blueprint $table) {
+  $table->id();
+  $table->float('x');
+});
+foreach ([0.1 + 0.2, 33.51380712345678, 1 / 3, 2 / 3, 36.0, -3.0, 0.5, 36.2021, 123456789.123456789, 1e15 + 0.5, 1.0E+25, 1.5e-7, 5.0e-324, 100000000000005.0, -0.0, 0.0, 36.276528123456789] as $x) {
+  $id = Illuminate\Support\Facades\DB::table('golden_floats')->insertGetId(['x' => $x]);
+  $golden->add('db_float', [$x], Illuminate\Support\Facades\DB::table('golden_floats')->where('id', $id)->value('x'));
+}
+
+// ***** JsonMap::of: the JSON text, because `{}` and `[]` are the point *****
+
+foreach ([[], ['a'], ['a', 'b'], ['k' => 1], ['k' => []], ['k' => ['a', 'b']], [[]], [['x' => 1]], [0 => 'a', 2 => 'b'], ['x' => 'X', 'telegram' => 'https://t.me/x']] as $map) {
+  $golden->add('json_map', [$map], json_encode(App\Support\JsonMap::of($map), JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES));
+}
 
 $golden->write();

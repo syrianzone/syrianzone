@@ -133,6 +133,32 @@ pub fn is_numeric(s: &str) -> bool {
   numeric_prefix(s).is_some_and(|numeric| numeric.whole)
 }
 
+// ***** filter_var *****
+
+/// The whitespace that `filter_var` strips before it reads a boolean or an integer.
+const FILTER_SPACE: [char; 5] = [' ', '\t', '\n', '\r', '\u{b}'];
+
+/// PHP `filter_var($s, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE)`: `1`, `true`, `on` and `yes` are true, `0`,
+/// `false`, `off`, `no` and an empty string are false, in any case and with spaces around. `None` is PHP `null`.
+/// Without the flag PHP gives false there: `php::filter_bool(&s).unwrap_or(false)`.
+pub fn filter_bool(s: &str) -> Option<bool> {
+  match s.trim_matches(FILTER_SPACE).to_ascii_lowercase().as_str() {
+    "1" | "true" | "on" | "yes" => Some(true),
+    "0" | "false" | "off" | "no" | "" => Some(false),
+    _ => None,
+  }
+}
+
+/// PHP `filter_var($s, FILTER_VALIDATE_INT)`: a decimal integer in its plain form, with an optional sign and spaces
+/// around. `None` is PHP `false`: for `05`, `5.0`, `1e3`, `0x1A`, an empty string and a number too large.
+pub fn filter_int(s: &str) -> Option<i64> {
+  let s = s.trim_matches(FILTER_SPACE);
+  let digits = s.strip_prefix(['+', '-']).unwrap_or(s);
+  let plain = digits == "0" || (!digits.is_empty() && !digits.starts_with('0') && digits.bytes().all(|byte| byte.is_ascii_digit()));
+
+  if plain { s.parse().ok() } else { None }
+}
+
 // ***** casts of a JSON value *****
 
 /// PHP `(int) $float`: truncates toward zero. NaN and the infinities are 0, and a value outside the integer range
@@ -207,9 +233,27 @@ pub fn value_to_string(value: &Value) -> String {
 
 // ***** the text of a float *****
 
+/// The digits of a whole float that has one digit more than `count`, when that last digit is a 5 after an even
+/// digit. `zend_dtoa` rounds the exact tie down and, on this path only, keeps the zeros before it:
+/// `(string) 100000000000005.0` is `1.0000000000000E+14`, and `(string) 100000000000003.0` is `1.0E+14`.
+fn tie_digits(x: f64, count: usize) -> Option<String> {
+  let count = u32::try_from(count).ok()?;
+  if x.fract() != 0.0 || x < power_of_ten(count) || x >= power_of_ten(count + 1) {
+    return None;
+  }
+  let whole = x as u64;
+
+  (whole % 10 == 5 && (whole / 10).is_multiple_of(2)).then(|| (whole / 10).to_string())
+}
+
 /// The significant digits of a finite float other than zero, and where its decimal point is: `0.d1d2.. x 10^point`.
 /// `significant` rounds to that many digits. Without it the digits are the shortest that read back as the same float.
 fn float_digits(x: f64, significant: Option<usize>) -> (String, i32) {
+  if let Some(count) = significant
+    && let Some(digits) = tie_digits(x.abs(), count)
+  {
+    return (digits, i32::try_from(count).unwrap_or(i32::MAX) + 1);
+  }
   let text = match significant {
     Some(count) => format!("{:.*e}", count - 1, x.abs()),
     None => format!("{:e}", x.abs()),
@@ -271,6 +315,13 @@ pub fn float_str(x: f64) -> String {
   float_text(x, Some(14), 'E')
 }
 
+/// The float that a PHP float becomes on its way into the database. Laravel binds a float as text (`PDO::PARAM_STR`),
+/// and that text is `(string) $float`: 14 significant digits. `33.51380712345678` is stored as `33.513807123457`.
+/// Pass every computed float through it before a `create!`, an `update!` or a query writes it to a column.
+pub fn db_float(x: f64) -> f64 {
+  if x.is_finite() { float_str(x).parse().unwrap_or(x) } else { x }
+}
+
 /// The text of a float in `json_encode`: the shortest digits that read back as the same float
 /// (`serialize_precision = -1`), `1.0e+25` from eighteen digits before the point, and no `.0` on a whole number.
 pub(super) fn json_float(x: f64) -> String {
@@ -279,8 +330,12 @@ pub(super) fn json_float(x: f64) -> String {
 
 /// A JSON number that prints as PHP prints the float: a whole float becomes an integer, so `36.0` is `36` and not
 /// `36.0`. For a computed value in a `json!` map or a response struct. NaN and the infinities become `null`.
+///
+/// Two values print with other bytes than PHP's and parse as the same number: the negative zero (`-0.0`, PHP `-0`)
+/// and a whole float from 9e15 (`1e16`, PHP `10000000000000000`).
 pub fn num(x: f64) -> Value {
-  if x.is_finite() && x.fract() == 0.0 && x.abs() < 9.0e15 {
+  let negative_zero = x == 0.0 && x.is_sign_negative();
+  if x.is_finite() && x.fract() == 0.0 && x.abs() < 9.0e15 && !negative_zero {
     Value::from(x as i64)
   } else {
     Number::from_f64(x).map_or(Value::Null, Value::Number)
@@ -363,8 +418,9 @@ pub fn number_format(value: f64, decimals: usize, point: &str, separator: &str) 
   if value.is_nan() {
     return "nan".to_owned();
   }
+  // PHP takes the sign off first, so both infinities print the same.
   if value.is_infinite() {
-    return if value > 0.0 { "inf" } else { "-inf" }.to_owned();
+    return "inf".to_owned();
   }
   let limit = -(i64::MIN as f64);
   // PHP prints a float from 2^52 up as the integer it is, without rounding it.
@@ -409,8 +465,14 @@ mod tests {
     value.as_str().expect("a string argument")
   }
 
+  /// A float argument: a JSON number, or the string `INF`, `-INF` or `NAN`.
   fn float(value: &Value) -> f64 {
-    value.as_f64().expect("a float argument")
+    match value.as_str() {
+      Some("INF") => f64::INFINITY,
+      Some("-INF") => f64::NEG_INFINITY,
+      Some("NAN") => f64::NAN,
+      _ => value.as_f64().expect("a float argument"),
+    }
   }
 
   /// A float as the golden file holds it: a JSON number, or the string `INF`, `-INF` or `NAN`.
@@ -447,6 +509,8 @@ mod tests {
         "to_int" => Value::from(to_int(text(&args[0]))),
         "to_float" => float_value(to_float(text(&args[0]))),
         "is_numeric" => Value::from(is_numeric(text(&args[0]))),
+        "filter_bool" => Value::from(filter_bool(text(&args[0]))),
+        "filter_int" => Value::from(filter_int(text(&args[0]))),
         "truthy" => Value::from(truthy(&args[0])),
         "blank" => Value::from(blank(&args[0])),
         "value_to_int" => Value::from(value_to_int(&args[0])),
@@ -475,7 +539,7 @@ mod tests {
       checked += 1;
     }
     assert_eq!(checked, cases.len());
-    assert!(checked > 3000, "the golden file lost cases: {checked}");
+    assert!(checked > 3600, "the golden file lost cases: {checked}");
   }
 
   #[test]
@@ -484,6 +548,10 @@ mod tests {
     assert_eq!(num(-3.0).to_string(), "-3");
     assert_eq!(num(36.2).to_string(), "36.2");
     assert_eq!(num(0.0).to_string(), "0");
+    // PHP prints `-0`. serde_json prints `-0.0`, which parses as the same number.
+    assert_eq!(num(-0.0).to_string(), "-0.0");
+    assert_eq!(num(1e16).as_f64(), Some(1e16));
+    assert!(num(1e16).is_f64());
     // serde_json writes the exponent its own way. `php::json_encode` writes PHP's `1.0e+25`.
     assert_eq!(num(1e25).to_string(), "1e+25");
     assert_eq!(num(f64::NAN), Value::Null);

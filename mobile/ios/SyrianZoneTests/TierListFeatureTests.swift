@@ -76,6 +76,7 @@ struct TierListFeatureTests {
     let store = TestStore(initialState: LeaderboardFeature.State()) {
       LeaderboardFeature()
     } withDependencies: {
+      $0.date.now = Self.now
       $0.apiClient.leaderboard = { _, _ in
         if !left.value {
           try await Task.sleep(for: .seconds(60))

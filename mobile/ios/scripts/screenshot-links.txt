@@ -12,6 +12,8 @@ wild
 abroad
 sites
 transit
+transit/city/damascus
+transit/city/damascus?route=route-damascus-0923fa49-5eb3-43ae-a8d2-3feb2b8e8d0b
 tierlist
 tierlist/leaderboard
 compass

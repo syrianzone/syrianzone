@@ -36,6 +36,7 @@ struct RouteView: View {
     case .houseMember(let store): HouseMemberView(store: store)
     case .transit(let store): TransitView(store: store)
     case .transitCity(let store): TransitCityView(store: store)
+    case .transitRoute(let store): TransitRouteView(store: store)
     case .tierList(let store): TierListView(store: store)
     case .tierLeaderboard(let store): LeaderboardView(store: store)
     case .compass(let store): CompassView(store: store)

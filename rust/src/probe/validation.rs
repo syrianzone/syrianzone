@@ -9,7 +9,7 @@ use serde_json::{Value, json};
 
 use super::auth::PostPolicy;
 use super::models::{Author, Post, Sector, Status};
-use crate::models::User;
+use crate::models::user::User;
 use crate::support::validation::strict_query::strict_query;
 
 // ***** a custom rule *****

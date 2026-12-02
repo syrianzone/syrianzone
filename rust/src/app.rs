@@ -1,8 +1,8 @@
 use laravel::foundation::ApplicationBuilder;
 use laravel::{Application, inertia, model};
 
-use crate::http::middleware::{HandleInertiaRequests, example_middleware};
-use crate::models::User;
+use crate::http::middleware::handle_inertia_requests::HandleInertiaRequests;
+use crate::models::user::User;
 use crate::{probe, routes};
 
 pub fn configure() -> ApplicationBuilder {
@@ -25,7 +25,7 @@ pub fn configure() -> ApplicationBuilder {
     .with_middleware(|middleware, _| {
       middleware.append(probe::middleware::stamp_global);
       middleware.web(|web| {
-        web.append(inertia::middleware(HandleInertiaRequests)).append(example_middleware);
+        web.append(inertia::middleware(HandleInertiaRequests));
       });
     })
 }

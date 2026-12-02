@@ -2,7 +2,7 @@ use app::probe::auth::{PersonalAccessToken, issue_token};
 use laravel::model::create;
 use laravel::testing::prelude::*;
 
-use app::models::User;
+use app::models::user::User;
 
 use crate::support::{self, wire};
 

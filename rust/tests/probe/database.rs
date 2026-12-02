@@ -1,4 +1,4 @@
-use app::models::User;
+use app::models::user::User;
 use app::probe::database::probe_tags;
 use app::probe::models::{Author, Comment, Meta, Post, PostResource, PostTag, Sector, Status, Tag};
 use laravel::db::{self, col, values};

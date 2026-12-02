@@ -7,7 +7,7 @@ use laravel::time::Timestamp;
 use laravel::time::civil::{Date, DateTime};
 use serde::{Deserialize, Serialize};
 
-use crate::models::User;
+use crate::models::user::User;
 
 // ***** casts *****
 

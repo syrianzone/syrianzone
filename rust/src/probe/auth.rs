@@ -10,7 +10,7 @@ use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 
 use super::models::{Post, Status};
-use crate::models::User;
+use crate::models::user::User;
 
 // ***** session login and logout (web routes) *****
 

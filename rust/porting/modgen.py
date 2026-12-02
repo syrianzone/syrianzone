@@ -13,6 +13,7 @@ Rules:
 - A route file is declared as soon as it exists: the app boots through routes/web.rs and routes/api.rs from the first
   day, and a route file names only handlers that exist.
 - A file that is not in the manifest is hand-written (app.rs, testing.rs, the shared support files) and is always declared.
+- A manifest target that still holds the skeleton's code (no PORT STATUS trailer) is always declared too.
 - A directory is declared when something under it is declared.
 - A module with children of its own is left alone: `x.rs` next to a folder `x/`, or a mod.rs that holds more than
   `pub mod` lines (the framework probes). The tool declares it and prints its name, and does not look inside.
@@ -42,6 +43,12 @@ def manifest_waves():
   return waves
 
 
+def skeleton(path):
+  """A manifest target that still holds the app skeleton's code (no PORT STATUS trailer yet). It compiles today and
+  app.rs uses it, so it stays declared until its unit replaces it."""
+  return "PORT STATUS" not in path.read_text(encoding="utf-8")
+
+
 def hand_written(mod_rs):
   return mod_rs.is_file() and not all(GENERATED_LINE.fullmatch(line) for line in mod_rs.read_text(encoding="utf-8").splitlines())
 
@@ -60,7 +67,7 @@ def generate(directory, waves, max_wave, kept):
         names.append(child.name)
     elif child.suffix == ".rs" and child.name != "mod.rs" and not (directory == SRC and child.name in ROOT_FILES):
       wave = waves.get(child.resolve())
-      if wave is None or wave <= max_wave or directory == SRC / "routes":
+      if wave is None or wave <= max_wave or directory == SRC / "routes" or skeleton(child):
         names.append(child.stem)
   if directory != SRC:
     mod_rs = directory / "mod.rs"

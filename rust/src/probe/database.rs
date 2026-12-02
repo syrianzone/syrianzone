@@ -9,7 +9,7 @@ use serde_json::{Value, json};
 
 use super::models::{Author, Comment, Post, PostResource, PostTag, Status, Tag};
 use super::validation::UpdatePost;
-use crate::models::User;
+use crate::models::user::User;
 
 // ***** lists and pagination *****
 

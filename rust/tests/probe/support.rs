@@ -1,7 +1,7 @@
 //! Helpers shared by the test modules. A helper that no module uses fails `clippy -D warnings` with `dead_code`, so
 //! keep this file to what the tests call.
 
-use app::models::User;
+use app::models::user::User;
 use app::probe::auth::issue_token;
 use app::probe::models::{Author, Post};
 use laravel::model::create;

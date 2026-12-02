@@ -32,13 +32,13 @@ use crate::support::validation::strict_query::strict_query;
 | File | Holds | Tests |
 |---|---|---|
 | `src/support/php.rs` with `src/support/php/*.rs` | PHP-compatible helpers. `php.rs` re-exports all of them: write `php::trim`, never `php::text::trim` | unit tests in each file, against `tests/fixtures/golden/*.json` |
-| `src/support/eloquent.rs` | `serialize_with` targets for model fields, and `uuid_key` | unit tests, `tests/support/eloquent.rs` |
+| `src/support/eloquent.rs` | `serialize_with` targets for model fields, and `uuid_key` | unit tests, `tests/foundation/eloquent.rs` |
 | `src/support/json_map.rs` | `json_map::of`, the port of `App\Support\JsonMap` (written here because `eloquent::json_map` calls it) | unit tests |
-| `src/support/pagination.rs` | `LengthAwarePaginator<T>` | unit tests, `tests/support/pagination.rs` |
-| `src/support/validation/strict_query.rs` | `strict_query`, `parse_query` | unit tests, `tests/support/strict_query.rs`, `tests/probe/validation.rs` |
-| `src/support/validation/dimensions.rs` | `Dimensions`, `image_size` | unit tests, `tests/support/dimensions.rs` |
+| `src/support/pagination.rs` | `LengthAwarePaginator<T>` | unit tests, `tests/foundation/pagination.rs` |
+| `src/support/validation/strict_query.rs` | `strict_query`, `parse_query` | unit tests, `tests/foundation/strict_query.rs`, `tests/probe/validation.rs` |
+| `src/support/validation/dimensions.rs` | `Dimensions`, `image_size` | unit tests, `tests/foundation/dimensions.rs` |
 | `src/routes/names.rs` | `ROUTE_NAMES`, `name_of` (generated) | unit tests |
-| `src/probe/measures.rs`, `database/migrations/9999_01_01_000008_probe_measures.rs` | A model and handlers that use every helper. Copy forms from it | `tests/support/`, `tests/probe/mysql.rs` |
+| `src/probe/measures.rs`, `database/migrations/9999_01_01_000008_probe_measures.rs` | A model and handlers that use every helper. Copy forms from it | `tests/foundation/`, `tests/probe/mysql.rs` |
 | `porting/golden/*.php` | The scripts that wrote the golden files, each with its docker command in its first comment | |
 | `database/seeders/data/compass_figures.json`, `compass_personas.json` (repository root) | The PHP arrays of the same names as JSON, keys in the PHP order. 41 and 10 rows | written by `porting/golden/gen_compass_data.php` |
 | `rust/resources/js`, `rust/resources/data`, `rust/bootstrap/ssr/app.js` | Links to `../../resources/js`, `../../resources/data`, `../../../bootstrap/ssr/ssr.js`. The last one dangles until the frontend build runs | |
@@ -352,7 +352,7 @@ last value of a plain key wins, a space or a dot in a name is `_`. It is checked
 No validated GET endpoint of the PHP app declares an array or a nested field: the 35 rule sets are flat. The bracket
 keys matter all the same, because the PHP tests send them to flat filters.
 
-| Query | Answer (test `tests/support/strict_query.rs`) |
+| Query | Answer (test `tests/foundation/strict_query.rs`) |
 |---|---|
 | `?q[]=x`, `?q[a]=x` on a text field | 422, "The .. field must be a string." |
 | `?sort[]=votes` on a `one_of` field | 422, two messages: "must be a string" and "The selected sort is invalid." |

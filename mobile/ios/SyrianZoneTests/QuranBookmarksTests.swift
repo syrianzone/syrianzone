@@ -6,6 +6,7 @@ import Testing
 struct QuranBookmarksTests {
   let kursi = QuranBookmark(surah: 2, ayah: 255, page: 42, juz: 3)
   let kahf = QuranBookmark(surah: 18, ayah: 1, page: 293, juz: 15)
+  let yasin = QuranBookmark(surah: 36, ayah: 1, page: 440, juz: 22)
 
   @Test
   func togglingSavesThenRemoves() {
@@ -19,34 +20,79 @@ struct QuranBookmarksTests {
   }
 
   @Test
-  func aSyncAddsWhatTheAccountHasAndUploadsWhatItLacks() {
-    var bookmarks = QuranBookmarks(saved: [kursi])
-    #expect(bookmarks.missing(from: [kahf]) == [kursi])
-    bookmarks.merge(account: [kahf, kursi], confirmed: [])
-    #expect(bookmarks.saved == [kursi, kahf])
+  func aSyncUploadsOnlyWhatWasAddedHere() {
+    let bookmarks = QuranBookmarks(saved: [yasin, kursi], synced: [kursi.id])
+    #expect(bookmarks.missing(from: [kursi]) == [yasin])
+    // The account lost 2:255 since: that is a removal, not something to send.
+    #expect(bookmarks.missing(from: []) == [yasin])
+    // The account has 36:1 from somewhere else already.
+    #expect(bookmarks.missing(from: [yasin, kursi]).isEmpty)
   }
 
   @Test
-  func aRemovalTheAccountHasNotHeardOfDoesNotComeBack() {
-    var bookmarks = QuranBookmarks(saved: [kursi, kahf])
+  func aBookmarkRemovedSomewhereElseLeavesTheDevice() {
+    var bookmarks = QuranBookmarks(saved: [kursi, kahf], synced: [kursi.id, kahf.id])
+    bookmarks.merge(account: [kahf], uploaded: [], confirmed: [])
+    #expect(bookmarks == QuranBookmarks(saved: [kahf], synced: [kahf.id]))
+  }
+
+  @Test
+  func theListFollowsTheAccountsOrderUnderWhatWasAddedHere() {
+    // 36:1 was saved on the website after the last sync, 1:1 here.
+    let fatiha = QuranBookmark(surah: 1, ayah: 1, page: 1, juz: 1)
+    var bookmarks = QuranBookmarks(saved: [fatiha, kursi, kahf], synced: [kursi.id, kahf.id])
+    bookmarks.merge(account: [yasin, kursi, kahf], uploaded: [fatiha.id], confirmed: [])
+    #expect(bookmarks.saved == [fatiha, yasin, kursi, kahf])
+    #expect(bookmarks.synced == [fatiha.id, yasin.id, kursi.id, kahf.id])
+  }
+
+  @Test
+  func anUploadThatFailedIsTriedAgain() {
+    var bookmarks = QuranBookmarks(saved: [yasin])
+    bookmarks.merge(account: [], uploaded: [], confirmed: [])
+    #expect(bookmarks.saved == [yasin])
+    #expect(bookmarks.missing(from: []) == [yasin])
+  }
+
+  @Test
+  func aRemovalStaysPendingUntilASyncConfirmsIt() {
+    var bookmarks = QuranBookmarks(saved: [kursi, kahf], synced: [kursi.id, kahf.id])
     bookmarks.toggle(kursi, signedIn: true)
     #expect(bookmarks.pendingRemovals == [kursi.id])
-    // The account could not be reached: its list still has the ayah.
-    bookmarks.merge(account: [kursi, kahf], confirmed: [])
+    // A list read before the account removed it does not bring it back.
+    bookmarks.merge(account: [kursi, kahf], uploaded: [], confirmed: [])
     #expect(bookmarks.saved == [kahf])
     #expect(bookmarks.pendingRemovals == [kursi.id])
-    // The next sync removes it there too.
-    bookmarks.merge(account: [kursi, kahf], confirmed: [kursi.id])
-    #expect(bookmarks.saved == [kahf])
-    #expect(bookmarks.pendingRemovals.isEmpty)
+    bookmarks.merge(account: [kursi, kahf], uploaded: [], confirmed: [kursi.id])
+    #expect(bookmarks == QuranBookmarks(saved: [kahf], synced: [kahf.id]))
   }
 
   @Test
-  func savingAgainForgetsTheRemoval() {
-    var bookmarks = QuranBookmarks(saved: [kursi])
+  func aRemovalMadeSignedOutIsSentWhenTheAccountHadTheAyah() {
+    var bookmarks = QuranBookmarks(saved: [kursi, kahf], synced: [kursi.id])
+    bookmarks.toggle(kursi, signedIn: false)
+    bookmarks.toggle(kahf, signedIn: false)
+    #expect(bookmarks.pendingRemovals == [kursi.id])
+  }
+
+  @Test
+  func savingAgainForgetsTheRemovalAndUploads() {
+    var bookmarks = QuranBookmarks(saved: [kursi], synced: [kursi.id])
     bookmarks.toggle(kursi, signedIn: true)
     bookmarks.toggle(kursi, signedIn: true)
     #expect(bookmarks.saved == [kursi])
     #expect(bookmarks.pendingRemovals.isEmpty)
+    // The account may have removed it in between.
+    #expect(bookmarks.missing(from: []) == [kursi])
+  }
+
+  @Test
+  func aFullAnswerDoesNotDropWhatItHasNoRoomFor() {
+    // The account lists its newest 200. An older one is not a removed one.
+    let newest = (1...QuranBookmarks.accountLimit).map { QuranBookmark(surah: 2, ayah: $0, page: 2, juz: 1) }
+    var bookmarks = QuranBookmarks(saved: newest + [kahf], synced: (newest + [kahf]).map(\.id))
+    bookmarks.merge(account: newest, uploaded: [], confirmed: [])
+    #expect(bookmarks.saved == newest + [kahf])
+    #expect(bookmarks.synced.contains(kahf.id))
   }
 }

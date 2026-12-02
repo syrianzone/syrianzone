@@ -1,0 +1,186 @@
+@testable import SyrianZone
+import ComposableArchitecture
+import Foundation
+import Testing
+
+/// The reader's reducer where it meets the account: what a sync sends, and
+/// what it may change on the device.
+@MainActor
+@Suite(.serialized)
+struct QuranFeatureTests {
+  static let salma = AccountUser(id: 7, name: "سلمى", email: "salma@example.com")
+  static let kursi = QuranBookmark(surah: 2, ayah: 255, page: 42, juz: 3)
+  static let kahf = QuranBookmark(surah: 18, ayah: 1, page: 293, juz: 15)
+  static let yasin = QuranBookmark(surah: 36, ayah: 1, page: 440, juz: 22)
+
+  /// The account's side: what it answers a read with, and what the app asked
+  /// it to save and to remove. A read waits for its answer, so a test can
+  /// act while it is on its way.
+  final class Account: Sendable {
+    actor Answers {
+      private var waiting: [CheckedContinuation<[QuranBookmark], Never>] = []
+      private var ready: [[QuranBookmark]] = []
+
+      func next() async -> [QuranBookmark] {
+        if !ready.isEmpty {
+          return ready.removeFirst()
+        }
+        return await withCheckedContinuation { waiting.append($0) }
+      }
+
+      func give(_ answer: [QuranBookmark]) {
+        if waiting.isEmpty {
+          ready.append(answer)
+        } else {
+          waiting.removeFirst().resume(returning: answer)
+        }
+      }
+    }
+
+    let answers = Answers()
+    let saves = LockIsolated<[QuranBookmark]>([])
+    let removals = LockIsolated<[AyahID]>([])
+    /// Whether a save or a removal reaches the account.
+    let isReachable = LockIsolated(true)
+
+    var client: QuranClient {
+      var client = QuranClient()
+      client.bookmarks = { [self] in
+        let list = await answers.next()
+        // As a request does when its task was cancelled meanwhile.
+        try Task.checkCancellation()
+        return list
+      }
+      client.save = { [self] bookmark in
+        guard isReachable.value else { throw URLError(.notConnectedToInternet) }
+        saves.withValue { $0.append(bookmark) }
+      }
+      client.remove = { [self] id in
+        guard isReachable.value else { throw URLError(.notConnectedToInternet) }
+        removals.withValue { $0.append(id) }
+      }
+      return client
+    }
+
+    func answer(_ list: [QuranBookmark]) async {
+      await answers.give(list)
+    }
+  }
+
+  /// A reader over what the device holds, with Salma signed in.
+  func reader(_ device: QuranBookmarks, _ account: Account) -> TestStoreOf<QuranFeature> {
+    let store: TestStoreOf<QuranFeature> = withDependencies {
+      // Storage of its own: what another suite keeps does not reach these tests.
+      $0.defaultFileStorage = .inMemory
+    } operation: {
+      Shared(.quranBookmarks).withLock { $0 = device }
+      Shared(.account).withLock { $0 = Self.salma }
+      return TestStore(initialState: QuranFeature.State()) {
+        QuranFeature()
+      } withDependencies: {
+        $0.quranClient = account.client
+      }
+    }
+    store.exhaustivity = .off
+    return store
+  }
+
+  // MARK: - What a sync sends (B)
+
+  @Test
+  func aBookmarkRemovedOnTheWebsiteIsNotSentBack() async {
+    let account = Account()
+    let store = reader(QuranBookmarks(saved: [Self.kursi, Self.kahf], synced: [Self.kursi.id, Self.kahf.id]), account)
+
+    // The website removed 2:255 since the last sync.
+    await account.answer([Self.kahf])
+    await store.send(.task)
+    await store.receive(\.bookmarksSynced)
+    await store.finish()
+
+    #expect(store.state.bookmarks.saved == [Self.kahf])
+    #expect(account.saves.value.isEmpty)
+    #expect(account.removals.value.isEmpty)
+  }
+
+  @Test
+  func onlyABookmarkAddedHereIsUploaded() async {
+    let account = Account()
+    let store = reader(QuranBookmarks(saved: [Self.yasin, Self.kursi], synced: [Self.kursi.id]), account)
+
+    await account.answer([Self.kursi])
+    await store.send(.task)
+    await store.receive(\.bookmarksSynced)
+    await store.finish()
+
+    #expect(account.saves.value == [Self.yasin])
+    #expect(store.state.bookmarks.saved == [Self.yasin, Self.kursi])
+    #expect(store.state.bookmarks.synced == [Self.yasin.id, Self.kursi.id])
+  }
+
+  @Test
+  func aBookmarkSavedByATapIsNotSentAgainAfterTheWebsiteRemovesIt() async {
+    let account = Account()
+    let store = reader(QuranBookmarks(), account)
+
+    await account.answer([])
+    await store.send(.bookmarkTapped(Self.kursi.id))
+    await store.receive(\.bookmarksSynced)
+    await store.finish()
+    #expect(account.saves.value == [Self.kursi])
+
+    // The website removes it. The next visit must not put it back.
+    await account.answer([])
+    await store.send(.task)
+    await store.receive(\.bookmarksSynced)
+    await store.finish()
+    #expect(account.saves.value == [Self.kursi])
+    #expect(store.state.bookmarks.saved.isEmpty)
+  }
+
+  // MARK: - A removal and a sync at the same time (D)
+
+  @Test
+  func aRemovalMadeDuringASyncIsNotUndoneByItsOldList() async {
+    let account = Account()
+    let store = reader(QuranBookmarks(saved: [Self.kursi], synced: [Self.kursi.id]), account)
+
+    // The sync has asked for the account's list, and the answer is on its way.
+    await store.send(.task)
+    await store.send(.bookmarkTapped(Self.kursi.id))
+    // One answer for the read the tap dropped, one for the read that replaced it.
+    await account.answer([Self.kursi])
+    await account.answer([Self.kursi])
+    await store.receive(\.bookmarksSynced)
+    await store.finish()
+
+    #expect(store.state.bookmarks.saved.isEmpty)
+    #expect(store.state.bookmarks.pendingRemovals.isEmpty)
+    #expect(account.removals.value == [Self.kursi.id])
+    #expect(account.saves.value.isEmpty)
+  }
+
+  @Test
+  func aRemovalTheAccountDidNotHearOfIsKeptAndSentAgain() async {
+    let account = Account()
+    let store = reader(QuranBookmarks(saved: [Self.kursi], synced: [Self.kursi.id]), account)
+
+    // Offline for the removal: the account keeps the ayah, and still lists it.
+    account.isReachable.setValue(false)
+    await account.answer([Self.kursi])
+    await store.send(.bookmarkTapped(Self.kursi.id))
+    await store.receive(\.bookmarksSynced)
+    await store.finish()
+    #expect(store.state.bookmarks.saved.isEmpty)
+    #expect(store.state.bookmarks.pendingRemovals == [Self.kursi.id])
+
+    account.isReachable.setValue(true)
+    await account.answer([Self.kursi])
+    await store.send(.task)
+    await store.receive(\.bookmarksSynced)
+    await store.finish()
+    #expect(store.state.bookmarks.saved.isEmpty)
+    #expect(store.state.bookmarks.pendingRemovals.isEmpty)
+    #expect(account.removals.value == [Self.kursi.id])
+  }
+}

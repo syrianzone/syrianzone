@@ -10,8 +10,9 @@ struct PlanResult: View {
     let data = store.data
     let plan = store.current
     let complexity = data.complexity(of: plan)
+    let persona = data.persona(of: plan)
     VStack(spacing: 16) {
-      if let persona = data.persona(of: plan) {
+      if let persona {
         PersonaCard(topic: persona, plan: plan, data: data)
       } else {
         IncompleteCard(remaining: store.remaining) {
@@ -51,7 +52,10 @@ struct PlanResult: View {
         }
       }
 
-      ShareSection(data: data, plan: plan)
+      // The website offers the card, the summary and the link only for a finished plan.
+      if persona != nil {
+        ShareSection(data: data, plan: plan)
+      }
     }
     .padding(.horizontal)
   }
@@ -375,12 +379,12 @@ struct HalfArc: Shape {
   }
 }
 
+/// One chosen sub-file, and, when it depends on others, whether they are
+/// chosen too, in the website's words.
 struct DependencyRow: View {
   let dependency: Priorities.Dependency
 
   var body: some View {
-/// One chosen sub-file, and, when it depends on others, whether they are
-/// chosen too, in the website's words.
     let color: Color = dependency.isFulfilled ? .green : .orange
     VStack(alignment: .leading, spacing: 8) {
       HStack(alignment: .firstTextBaseline, spacing: 8) {
@@ -404,68 +408,14 @@ struct DependencyRow: View {
               .foregroundStyle(color)
           }
         }
+        .padding(10)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(color.opacity(0.1), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
       }
     }
     .padding(12)
     .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(10)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(color.opacity(0.1), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
     .background(Color(.tertiarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
     .accessibilityElement(children: .combine)
-  }
-}
-
-/// Share the plan as the website's link, or as an image of the persona card.
-struct ShareSection: View {
-  let data: Priorities
-  let plan: PrioritiesPlan
-  @State private var image: Image?
-  @Environment(\.colorScheme) private var colorScheme
-
-  var body: some View {
-    let url = data.shareURL(for: plan)
-    VStack(spacing: 10) {
-      ShareLink(item: url, preview: SharePreview("أولوياتي لسوريا", image: image ?? Image(systemName: "list.number"))) {
-        Label("شارك رابط خطتك", systemImage: "link")
-          .font(.headline)
-          .frame(maxWidth: .infinity)
-      }
-      .buttonStyle(.borderedProminent)
-      .labelStyle(.titleAndIcon)
-      .controlSize(.large)
-      if let image {
-        ShareLink(item: image, preview: SharePreview("أولوياتي لسوريا", image: image)) {
-          Label("شارك كصورة", systemImage: "photo")
-            .font(.headline)
-            .frame(maxWidth: .infinity)
-        }
-        .buttonStyle(.bordered)
-        .labelStyle(.titleAndIcon)
-        .controlSize(.large)
-      }
-      Text("الرابط يفتح خطتك نفسها على الموقع. لا تُرسل خطتك إلى أي خادم.")
-        .font(.caption)
-        .foregroundStyle(.secondary)
-        .multilineTextAlignment(.center)
-    }
-    .task(id: plan) { render() }
-  }
-
-  @MainActor
-  private func render() {
-    guard let persona = data.persona(of: plan) else {
-      image = nil
-      return
-    }
-    let card = PersonaCard(topic: persona, plan: plan, data: data)
-      .frame(width: 380)
-      .padding(20)
-      .background(Color(.systemBackground))
-      .environment(\.layoutDirection, .rightToLeft)
-      .environment(\.colorScheme, colorScheme)
-    let renderer = ImageRenderer(content: card)
-    renderer.scale = 3
-    image = renderer.uiImage.map { Image(uiImage: $0) }
   }
 }

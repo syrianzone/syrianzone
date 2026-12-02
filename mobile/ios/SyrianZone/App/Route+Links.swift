@@ -195,7 +195,8 @@ extension Route.State {
     case .cvMovements: "/govtcvs/movements"
     case .atlas: "/atlas"
     case .fakeNews: "/games/fakenews"
-    case .priorities(let state): state.data.shareURL(for: state.current).absoluteString
+    // A finished plan shares the website's link to it. Only a finished plan has one there.
+    case .priorities(let state): state.isComplete ? state.data.shareURL(for: state.current).absoluteString : "/priorities"
     case .justice: "/justice"
     case .currency: "/currency"
     case .document(let state): "/\(state.page.rawValue)"

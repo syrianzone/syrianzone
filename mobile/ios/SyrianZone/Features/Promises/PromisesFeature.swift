@@ -1,7 +1,9 @@
 import ComposableArchitecture
 import SwiftUI
 
-/// عداد الوعود — public promises by officials, their deadlines and outcomes.
+/// عداد الوعود: public promises by officials, their deadlines and outcomes
+/// (the web's /promises). The whole list arrives in one answer, so search,
+/// filters and sorts run on the device, as the website's do.
 @Reducer
 struct PromisesFeature: Sendable {
   // MARK: - Dependencies
@@ -12,17 +14,21 @@ struct PromisesFeature: Sendable {
 
   @ObservableState
   struct State: Equatable {
-    var promises: [PromiseSummary] = []
-    var stats: PromiseStats?
+    var index: PromisesIndex?
     var loading: LoadingState = .idle
-    var query = ""
-    var stateFilter: String?
+    var filter: PromiseFilter
+    /// The promises drawn as charts instead of listed.
+    var showsCharts: Bool
 
-    var filtered: [PromiseSummary] {
-      promises.filter { promise in
-        (stateFilter == nil || promise.state == stateFilter)
-          && (promise.title.matches(query) || promise.speaker.name.matches(query))
-      }
+    /// A website link opens the list with the filters and the order it carries.
+    init(filter: PromiseFilter = PromiseFilter(), showsCharts: Bool = false) {
+      self.filter = filter
+      self.showsCharts = showsCharts
+    }
+
+    /// The promises every filter but the state keeps.
+    var base: [PromiseSummary] {
+      filter.base(index?.promises ?? [])
     }
   }
 
@@ -34,6 +40,7 @@ struct PromisesFeature: Sendable {
     case retryTapped
     case loaded(PromisesIndex)
     case failed
+    case resetTapped
   }
 
   // MARK: - Logic
@@ -46,7 +53,7 @@ struct PromisesFeature: Sendable {
         return .none
 
       case .task:
-        guard state.promises.isEmpty, state.loading != .loading else { return .none }
+        guard state.index == nil, state.loading != .loading else { return .none }
         return load(&state)
 
       case .retryTapped:
@@ -54,12 +61,16 @@ struct PromisesFeature: Sendable {
 
       case .loaded(let index):
         state.loading = .idle
-        state.promises = index.promises
-        state.stats = index.stats
+        state.index = index
         return .none
 
       case .failed:
         state.loading = .failed
+        return .none
+
+      case .resetTapped:
+        // The order is a way of reading the list, not a filter on it.
+        state.filter = PromiseFilter(sort: state.filter.sort)
         return .none
       }
     }
@@ -81,117 +92,68 @@ struct PromisesView: View {
   @Bindable var store: StoreOf<PromisesFeature>
 
   var body: some View {
-    LoadingContainer(state: store.loading, isEmpty: store.promises.isEmpty) {
+    LoadingContainer(state: store.loading, isEmpty: store.index?.promises.isEmpty ?? true, emptyTitle: "لم يُنشر أي وعد بعد") {
       store.send(.retryTapped)
     } content: {
-      List {
-        if let stats = store.stats {
-          Section { PromiseStatsView(stats: stats) }
-        }
-        Section {
-          ForEach(store.filtered, id: \.id) { promise in
-            PromiseRow(promise: promise)
-          }
-        }
+      if let index = store.index {
+        list(index)
       }
-      .searchable(text: $store.query, prompt: "ابحث في الوعود أو المسؤولين")
-      .refreshable { await store.send(.retryTapped).finish() }
     }
     .navigationTitle("عداد الوعود")
     .freshness("promises")
-    .toolbar {
-      Menu {
-        Picker("الحالة", selection: $store.stateFilter) {
-          Text("كل الوعود").tag(String?.none)
-          ForEach(PromiseState.filterable, id: \.self) { state in
-            Text(PromiseState.label(state)).tag(Optional(state))
-          }
-        }
-      } label: {
-        Label("تصفية", systemImage: "line.3.horizontal.decrease.circle")
-      }
-    }
     .task { await store.send(.task).finish() }
   }
-}
 
-private struct PromiseRow: View {
-  let promise: PromiseSummary
+  private func list(_ index: PromisesIndex) -> some View {
+    let visible = store.filter.visible(store.base, dueSoonDays: index.dueSoonDays)
+    let total = index.promises.count
+    let count = visible.count == total ? "عدد الوعود: \(total)" : "الوعود المعروضة: \(visible.count) من أصل \(total)"
+    return List {
+      Section {
+        PromiseScoreboard(stats: index.stats, filter: $store.filter)
+      }
 
-  var body: some View {
-    let content = VStack(alignment: .leading, spacing: 6) {
-      Text(promise.title).font(.body.weight(.medium))
-      Text(promise.speaker.name + (promise.speaker.title.map { " · \($0)" } ?? ""))
-        .font(.subheadline)
-        .foregroundStyle(.secondary)
-      HStack {
-        Pill(text: PromiseState.label(promise.state), color: PromiseState.color(promise.state))
-        if let deadline = promise.deadlineDate {
-          Text("الموعد: \(deadline)").font(.caption).foregroundStyle(.secondary)
+      if visible.isEmpty {
+        Section {
+          ContentUnavailableView {
+            Label("لا توجد وعود تطابق هذه التصفية", systemImage: "magnifyingglass")
+          } actions: {
+            Button("إعادة ضبط التصفية") { store.send(.resetTapped) }
+              .buttonStyle(.bordered)
+          }
+        }
+      } else if store.showsCharts {
+        PromiseChartsView(promises: visible)
+      } else {
+        Section {
+          ForEach(visible, id: \.id) { promise in
+            PromiseRow(promise: promise)
+          }
+        } header: {
+          HStack {
+            Text(count)
+            Spacer()
+            if store.filter.hasFilters {
+              Button("إعادة ضبط التصفية") { store.send(.resetTapped) }
+                .font(.footnote)
+                .textCase(nil)
+            }
+          }
         }
       }
-    }
-    .padding(.vertical, 4)
 
-    if let number = promise.number {
-      RouteLink(state: Route.State.promise(PromiseDetailFeature.State(number: number, title: promise.title))) {
-        content
+      PromiseSuggestSection()
+    }
+    .searchable(text: $store.filter.search, prompt: "ابحث بالعنوان أو اسم المسؤول")
+    .refreshable { await store.send(.retryTapped).finish() }
+    .toolbar {
+      ToolbarItemGroup(placement: .primaryAction) {
+        // The list's other view, as the website's layout buttons choose it.
+        Toggle(isOn: $store.showsCharts) {
+          Label("عرض كرسوم بيانية", systemImage: "chart.bar.xaxis")
+        }
+        PromiseFiltersMenu(filter: $store.filter, options: index.filters)
       }
-    } else {
-      content
-    }
-  }
-}
-
-private struct PromiseStatsView: View {
-  let stats: PromiseStats
-
-  var body: some View {
-    HStack {
-      stat("الكل", stats.total, .primary)
-      stat("تحقق", stats.fulfilled + stats.keptLate, .green)
-      stat("قيد التنفيذ", stats.open, .blue)
-      stat("متأخر", stats.overdue, .orange)
-      stat("لم يتحقق", stats.broken, .red)
-    }
-  }
-
-  private func stat(_ title: String, _ value: Int, _ color: Color) -> some View {
-    VStack(spacing: 2) {
-      Text("\(value)").font(.title3.bold()).foregroundStyle(color)
-      Text(title).font(.caption2).foregroundStyle(.secondary)
-    }
-    .frame(maxWidth: .infinity)
-    .accessibilityElement(children: .combine)
-  }
-}
-
-/// How the tracker names and colours a promise's public state.
-enum PromiseState {
-  static let filterable = ["in_progress", "pending", "overdue", "fulfilled", "partially_fulfilled", "postponed", "broken"]
-
-  static func label(_ state: String) -> String {
-    switch state {
-    case "fulfilled": "تحقق"
-    case "partially_fulfilled": "تحقق جزئياً"
-    case "broken": "لم يتحقق"
-    case "overdue": "متأخر"
-    case "in_progress": "قيد التنفيذ"
-    case "pending": "بانتظار التنفيذ"
-    case "postponed": "مؤجل"
-    case "retracted": "مسحوب"
-    default: state
-    }
-  }
-
-  static func color(_ state: String) -> Color {
-    switch state {
-    case "fulfilled": .green
-    case "partially_fulfilled": .teal
-    case "broken": .red
-    case "overdue": .orange
-    case "postponed": .purple
-    default: .blue
     }
   }
 }

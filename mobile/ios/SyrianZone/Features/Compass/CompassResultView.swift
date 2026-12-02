@@ -289,51 +289,93 @@ private struct AlignmentBars: View {
 
 /// The square the website draws: centralised (physical right) and
 /// decentralised, civil liberty (top) and authoritarian (bottom), with the
-/// person's point once both axes have an answer.
+/// person's point once both axes have an answer. At accessibility text sizes
+/// the pole labels do not fit inside the square, so they move under it.
 private struct PoliticalPlane: View {
   let x: Double?
   let y: Double?
+  @Environment(\.dynamicTypeSize) private var typeSize
+
+  private static let poles = (top: "تحرّرية/مدنية", bottom: "سلطوية", left: "لامركزي/فدرالي", right: "مركزي/وحدوي")
 
   var body: some View {
     let point = CompassMath.planePoint(centralFederal: x, authLib: y)
-    GeometryReader { proxy in
-      let size = proxy.size.width
-      ZStack {
-        RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color(.tertiarySystemFill))
-        Path { path in
-          path.move(to: CGPoint(x: size / 2, y: 0))
-          path.addLine(to: CGPoint(x: size / 2, y: size))
-          path.move(to: CGPoint(x: 0, y: size / 2))
-          path.addLine(to: CGPoint(x: size, y: size / 2))
+    let inside = !typeSize.isAccessibilitySize
+    VStack(spacing: 8) {
+      GeometryReader { proxy in
+        let size = proxy.size.width
+        ZStack {
+          RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color(.tertiarySystemFill))
+          Path { path in
+            path.move(to: CGPoint(x: size / 2, y: 0))
+            path.addLine(to: CGPoint(x: size / 2, y: size))
+            path.move(to: CGPoint(x: 0, y: size / 2))
+            path.addLine(to: CGPoint(x: size, y: size / 2))
+          }
+          .stroke(Color(.separator))
+          if let point {
+            Circle()
+              .fill(Color.accentColor)
+              .frame(width: 16, height: 16)
+              .overlay(Circle().stroke(.white, lineWidth: 2))
+              .overlay(alignment: .top) {
+                // Sits just above the dot at any text size.
+                Text("أنت").font(.caption2.bold()).foregroundStyle(.tint).fixedSize()
+                  .alignmentGuide(.top) { $0[.bottom] + 2 }
+              }
+              .position(x: min(max(point.x * size, 8), size - 8), y: min(max(point.y * size, 8), size - 8))
+          }
         }
-        .stroke(Color(.separator))
-        if let point {
-          Circle()
-            .fill(Color.accentColor)
-            .frame(width: 16, height: 16)
-            .overlay(Circle().stroke(.white, lineWidth: 2))
-            .overlay {
-              Text("أنت").font(.caption2.bold()).foregroundStyle(.tint).fixedSize().offset(y: -18)
-            }
-            .position(x: min(max(point.x * size, 8), size - 8), y: min(max(point.y * size, 8), size - 8))
+        .overlay(alignment: .top) {
+          if inside {
+            edgeLabel(Self.poles.top)
+          }
+        }
+        .overlay(alignment: .bottom) {
+          if inside {
+            edgeLabel(Self.poles.bottom)
+          }
+        }
+        .overlay(alignment: .leading) {
+          if inside {
+            edgeLabel(Self.poles.left)
+          }
+        }
+        .overlay(alignment: .trailing) {
+          if inside {
+            edgeLabel(Self.poles.right)
+          }
         }
       }
-      .overlay(alignment: .top) { edgeLabel("تحرّرية/مدنية") }
-      .overlay(alignment: .bottom) { edgeLabel("سلطوية") }
-      .overlay(alignment: .leading) { edgeLabel("لامركزي/فدرالي") }
-      .overlay(alignment: .trailing) { edgeLabel("مركزي/وحدوي") }
+      .aspectRatio(1, contentMode: .fit)
+      // A square as wide as the row would fill an iPad screen.
+      .frame(maxWidth: 320)
+      .environment(\.layoutDirection, .leftToRight)
+      if !inside {
+        VStack(alignment: .leading, spacing: 2) {
+          Text("أعلى: \(Self.poles.top)")
+          Text("أسفل: \(Self.poles.bottom)")
+          Text("يمين: \(Self.poles.right)")
+          Text("يسار: \(Self.poles.left)")
+        }
+        .font(.caption2)
+        .foregroundStyle(.secondary)
+        .frame(maxWidth: .infinity, alignment: .leading)
+      }
     }
-    .aspectRatio(1, contentMode: .fit)
-    // A square as wide as the row would fill an iPad screen.
-    .frame(maxWidth: 320)
     .frame(maxWidth: .infinity)
-    .environment(\.layoutDirection, .leftToRight)
     .padding(.vertical, 8)
     .accessibilityElement(children: .ignore)
     .accessibilityLabel("موقعك على الساحة السياسية")
-    .accessibilityValue(point == nil
-      ? "بلا إجابة"
-      : "المحور الأفقي \(Int(((x ?? 0) * 100).rounded()))%، المحور العمودي \(Int(((y ?? 0) * 100).rounded()))%")
+    .accessibilityValue(spokenPosition)
+  }
+
+  /// Names the pole each axis leans to, as the axis bars do.
+  private var spokenPosition: String {
+    guard let x, let y else { return "بلا إجابة" }
+    let horizontal = "\(Int((abs(x) * 100).rounded()))% نحو \(x >= 0 ? Self.poles.left : Self.poles.right)"
+    let vertical = "\(Int((abs(y) * 100).rounded()))% نحو \(y >= 0 ? Self.poles.top : Self.poles.bottom)"
+    return "\(horizontal)، \(vertical)"
   }
 
   private func edgeLabel(_ text: String) -> some View {

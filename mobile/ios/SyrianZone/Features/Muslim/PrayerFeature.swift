@@ -114,7 +114,7 @@ struct PrayerFeature: Sendable {
   }
 
   private enum CancelID {
-    case load, tick
+    case load, locate, tick
   }
 
   // MARK: - Logic
@@ -148,9 +148,11 @@ struct PrayerFeature: Sendable {
       case .governorateSelected(let governorate):
         state.city = nil
         state.point = nil
+        state.locating = false
         state.locationError = nil
         state.$storedGovernorate.withLock { $0 = governorate }
-        return loadIfStale(&state)
+        // A fix still on its way must not replace this choice.
+        return .merge(.cancel(id: CancelID.locate), loadIfStale(&state))
 
       case .locateTapped:
         guard !state.locating else { return .none }
@@ -163,6 +165,7 @@ struct PrayerFeature: Sendable {
         } catch: { error, send in
           await send(.locationFailed((error as? LocalizedError)?.errorDescription ?? LocationError.unavailable.errorDescription ?? ""))
         }
+        .cancellable(id: CancelID.locate, cancelInFlight: true)
 
       case .located(let latitude, let longitude):
         state.locating = false

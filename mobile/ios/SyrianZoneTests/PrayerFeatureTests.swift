@@ -62,4 +62,27 @@ struct PrayerFeatureTests {
     #expect(store.state.prayer?.governorate == "damascus")
     #expect(store.state.loading == .idle)
   }
+
+  @Test
+  func aFixThatArrivesAfterAGovernorateWasPickedIsDropped() async {
+    let (gate, open) = AsyncStream<Void>.makeStream()
+    let store = page { _ in
+      for await _ in gate {
+        return CLLocationCoordinate2D(latitude: 52.52, longitude: 13.4)
+      }
+      throw CancellationError()
+    }
+    await store.send(.locateTapped)
+    #expect(store.state.locating)
+    await store.send(.governorateSelected(.homs))
+    await store.receive(\.loaded)
+    // The fix comes now, too late.
+    open.yield()
+    await store.finish()
+
+    #expect(store.state.point == nil)
+    #expect(!store.state.locating)
+    #expect(store.state.governorate == .homs)
+    #expect(store.state.prayer?.governorate == "homs")
+  }
 }

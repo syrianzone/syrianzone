@@ -83,7 +83,8 @@ enum TransitLogic {
     return Array(found.sorted { $0.nameAr < $1.nameAr }.prefix(searchLimit))
   }
 
-  /// The served stops within `radius` metres of a point, the nearest first.
+  /// The stops within `radius` metres of a point, the nearest first. Like
+  /// the website, this keeps a stop that no route serves.
   static func nearby<Stop: TransitPlacedStop>(
     _ stops: [Stop],
     latitude: Double,
@@ -91,7 +92,6 @@ enum TransitLogic {
     radius: Double = nearbyRadius
   ) -> [TransitNearby<Stop>] {
     stops.compactMap { stop in
-      guard !stop.routeIDs.isEmpty else { return nil }
       let distance = metres(latitude, longitude, stop.latitude, stop.longitude)
       return distance <= radius ? TransitNearby(stop: stop, metres: Int(distance.rounded())) : nil
     }

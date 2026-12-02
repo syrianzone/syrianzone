@@ -4,12 +4,16 @@ import SwiftUI
 /// مشوار — places people found worth the trip (the web's /mishwar): a paged
 /// list the server filters by governorate, category and search and sorts by
 /// newest or most saved, twenty places a page. A governorate hub
-/// (`/mishwar/hama[/food]`) is this list with its governorate chosen.
+/// (`/mishwar/hama[/food]`) is this list with its governorate chosen, and a
+/// guide's contributions (`/mishwar?guide=7`) the list of their places.
+/// Typed coordinates offer a jump to that point on the map, as the
+/// website's search does.
 @Reducer
 struct PlacesFeature: Sendable {
   // MARK: - Dependencies
 
   @Dependency(\.apiClient) private var apiClient
+  @Dependency(\.mishwarClient) private var mishwarClient
   @Dependency(\.continuousClock) private var clock
 
   // MARK: - State
@@ -17,6 +21,9 @@ struct PlacesFeature: Sendable {
   @ObservableState
   struct State: Equatable {
     var query: PlacesQuery
+    /// The guide whose places these are; empty until known when a link
+    /// carries only the id.
+    var guideName = ""
     var searchText = ""
     var places: [PlaceSummary] = []
     var hasLoaded = false
@@ -29,13 +36,20 @@ struct PlacesFeature: Sendable {
     /// rows scrolled in meanwhile.
     var refreshing = false
 
-    init(category: PlaceCategory? = nil, governorate: SyrianGovernorate? = nil) {
-      query = PlacesQuery(category: category, governorate: governorate)
+    init(category: PlaceCategory? = nil, governorate: SyrianGovernorate? = nil, guide: Int? = nil, guideName: String = "") {
+      query = PlacesQuery(category: category, governorate: governorate, guide: guide)
+      self.guideName = guideName
     }
 
     /// The first page of each filter is kept for offline use.
     var cacheKey: String {
       "places?governorate=\(query.governorate?.rawValue ?? "")&category=\(query.category?.rawValue ?? "")&sort=\(query.sort.rawValue)"
+        + (query.guide.map { "&guide=\($0)" } ?? "")
+    }
+
+    /// A typed position: the list stays unfiltered and offers the map.
+    var typedPoint: PlacePoint? {
+      MishwarRules.coordinates(in: searchText)
     }
 
     var hasMore: Bool {
@@ -52,6 +66,8 @@ struct PlacesFeature: Sendable {
     case categorySelected(PlaceCategory?)
     case governorateSelected(SyrianGovernorate?)
     case sortSelected(PlaceSort)
+    case guideCleared
+    case guideNamed(String)
     case reachedEnd
     case refreshFinished
     case loaded(PlacesPage)
@@ -72,7 +88,7 @@ struct PlacesFeature: Sendable {
     Reduce<State, Action> { state, action in
       switch action {
       case .binding(\.searchText):
-        let search = state.searchText.trimmingCharacters(in: .whitespacesAndNewlines)
+        let search = state.typedPoint == nil ? state.searchText.trimmingCharacters(in: .whitespacesAndNewlines) : ""
         guard search != state.query.search else { return .none }
         state.query.search = search
         return reload(&state, debounce: true)
@@ -82,7 +98,16 @@ struct PlacesFeature: Sendable {
 
       case .task:
         guard !state.hasLoaded, state.loading != .loading else { return .none }
-        return reload(&state, debounce: false)
+        let load = reload(&state, debounce: false)
+        // A `?guide=` link carries only the id. The website looks the name
+        // up in the same ranking.
+        guard let id = state.query.guide, state.guideName.isEmpty else { return load }
+        return .merge(load, .run { [mishwarClient] send in
+          let guides = try await mishwarClient.guides(.submissions)
+          await send(.guideNamed(guides.first { $0.userId == id }?.name ?? "مرشد"))
+        } catch: { _, send in
+          await send(.guideNamed("مرشد"))
+        })
 
       case .retryTapped:
         return reload(&state, debounce: false, force: true)
@@ -101,6 +126,15 @@ struct PlacesFeature: Sendable {
         guard sort != state.query.sort else { return .none }
         state.query.sort = sort
         return reload(&state, debounce: false)
+
+      case .guideCleared:
+        state.query.guide = nil
+        state.guideName = ""
+        return reload(&state, debounce: false)
+
+      case .guideNamed(let name):
+        state.guideName = name
+        return .none
 
       case .reachedEnd:
         guard state.hasMore, !state.loadingMore, !state.refreshing, state.loading != .loading else { return .none }
@@ -227,7 +261,30 @@ struct PlacesView: View {
       store.send(.retryTapped)
     } content: {
       List {
-        if store.query.governorate == nil, store.query.search.isEmpty {
+        if let point = store.typedPoint {
+          Section {
+            RouteLink(state: Route.State.mishwarMap(MishwarMapFeature.State(focus: .point(point)))) {
+              LabeledContent {
+                Text(String(format: "%.5f, %.5f", point.lat, point.lng))
+                  .monospacedDigit()
+                  .environment(\.layoutDirection, .leftToRight)
+              } label: {
+                Label("الانتقال إلى النقطة", systemImage: "mappin.and.ellipse")
+              }
+            }
+          }
+        } else if store.query.guide != nil {
+          Section {
+            HStack {
+              Label("الأماكن التي نشرها هذا المرشد", systemImage: "person.fill")
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+              Spacer()
+              Button("كل الأماكن") { store.send(.guideCleared) }
+                .font(.subheadline)
+            }
+          }
+        } else if store.query.governorate == nil, store.query.search.isEmpty {
           Section {
             MishwarShortcuts()
           }
@@ -325,18 +382,28 @@ struct PlacesView: View {
     }
     .searchable(text: $store.searchText, placement: .navigationBarDrawer(displayMode: .always), prompt: "ابحث عن مكان")
     .refreshable { await store.send(.retryTapped).finish() }
-    .navigationTitle(store.query.governorate.map { "مشوار \($0.nameAr)" } ?? "مشوار")
+    .navigationTitle(title)
     .freshness(store.query.search.isEmpty ? store.cacheKey : nil)
     .task { await store.send(.task).finish() }
   }
 }
 
-/// The rest of Mishwar: the map (with hotels), what's near, the photo wall
-/// and the guides who added the places.
+extension PlacesView {
+  fileprivate var title: String {
+    if store.query.guide != nil {
+      return "مساهمات \(store.guideName.isEmpty ? "المرشد" : store.guideName)"
+    }
+    return store.query.governorate.map { "مشوار \($0.nameAr)" } ?? "مشوار"
+  }
+}
+
+/// The rest of Mishwar: adding a place, the map (with hotels), what's near,
+/// the photo wall and the guides who added the places.
 private struct MishwarShortcuts: View {
   var body: some View {
     ScrollView(.horizontal, showsIndicators: false) {
       HStack(spacing: 10) {
+        shortcut("أضف مكاناً", "plus", .teal, .addPlace(AddPlaceFeature.State()))
         shortcut("الخريطة", "map.fill", .blue, .mishwarMap(MishwarMapFeature.State()))
         shortcut("بالقرب مني", "location.fill", .green, .nearbyPlaces(NearbyPlacesFeature.State()))
         shortcut("الصور", "photo.on.rectangle.angled", .purple, .placePhotos(PlacePhotosFeature.State()))

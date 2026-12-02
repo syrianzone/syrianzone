@@ -20,6 +20,11 @@ govtcvs/movements
 syofficial
 roznama
 mishwar
+mishwar?place=89
+mishwar?guide=28
+mishwar?gov=hama
+mishwar?view=grid
+mishwar?add_lat=33.5138&add_lng=36.2765
 syrian-contributors
 atlas
 fakenews

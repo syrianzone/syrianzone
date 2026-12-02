@@ -64,7 +64,6 @@ struct APIClient: Sendable {
   var placePins: @Sendable () async throws -> [PlacePin]
   var nearbyPlaces: @Sendable (_ latitude: Double, _ longitude: Double) async throws -> [NearbyPlace]
   var placePhotos: @Sendable (_ page: Int) async throws -> PlacePhotosPage
-  var guides: @Sendable () async throws -> [Guide]
   var atlas: @Sendable () async throws -> Atlas
   var atlasEnvironment: @Sendable () async throws -> AtlasEnvironment
   var priorities: @Sendable () async throws -> Priorities
@@ -226,6 +225,7 @@ extension APIClient: DependencyKey {
           category: query.category,
           q: Optional(query.search).nonEmpty,
           sort: query.sort,
+          userId: query.guide,
           governorate: query.governorate.flatMap { .init(rawValue: $0.rawValue) },
           page: query.page
         )).ok.body.json
@@ -290,9 +290,6 @@ extension APIClient: DependencyKey {
       },
       placePhotos: { page in
         try await client.v1_places_photos(query: .init(page: page)).ok.body.json
-      },
-      guides: {
-        try await client.v1_guides_index().ok.body.json.data
       },
       atlas: {
         try await client.v1_atlas_index().ok.body.json.data

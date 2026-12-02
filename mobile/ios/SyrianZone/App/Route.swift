@@ -41,6 +41,7 @@ enum Route {
   case guides(GuidesFeature)
   case hotels(HotelsFeature)
   case hotel(HotelDetailFeature)
+  case addPlace(AddPlaceFeature)
   case abroad(AbroadFeature)
   case abroadCountry(AbroadCountryFeature)
   case sites(SitesFeature)
@@ -106,7 +107,7 @@ extension Route.State {
     case .tierLeaderboard: "tierlist"
     case .cv: "govtcvs"
     case .officialAccount: "syofficial"
-    case .place, .mishwarMap, .nearbyPlaces, .placePhotos, .guides, .hotels, .hotel: "mishwar"
+    case .place, .mishwarMap, .nearbyPlaces, .placePhotos, .guides, .hotels, .hotel, .addPlace: "mishwar"
     case .abroadCountry: "abroad"
     case .site: "sites"
     case .contributor: "contributors"
@@ -182,6 +183,12 @@ extension Route.State {
     case .guides(var state): state.loading.abandonInFlight(); route = .guides(state)
     case .hotels(var state): state.loading.abandonInFlight(); route = .hotels(state)
     case .hotel(var state): state.loading.abandonInFlight(); route = .hotel(state)
+    case .addPlace(var state):
+      // NOTE: a send cut off here may still have reached the server; the
+      // person may then send the place twice.
+      state.locating = false
+      state.sending = false
+      route = .addPlace(state)
     case .abroad(var state): state.loading.abandonInFlight(); route = .abroad(state)
     case .abroadCountry(var state): state.loading.abandonInFlight(); route = .abroadCountry(state)
     case .sites(var state): state.loading.abandonInFlight(); route = .sites(state)

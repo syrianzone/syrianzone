@@ -1,0 +1,146 @@
+@testable import SyrianZone
+import ComposableArchitecture
+import Foundation
+import ImageIO
+import Testing
+import UniformTypeIdentifiers
+
+/// The two Mishwar forms against a fake client: what they refuse before a
+/// request, what they send, and how a refused session ends. Serialized:
+/// one test signs the shared account in and out.
+@MainActor
+@Suite(.serialized)
+struct MishwarFeatureTests {
+  private static let damascus = PlacePoint(lat: 33.5138, lng: 36.2765)
+
+  @Test
+  func addPlaceRefusesAnIncompleteForm() async {
+    let store = TestStore(initialState: AddPlaceFeature.State(point: Self.damascus)) {
+      AddPlaceFeature()
+    }
+    await store.send(.sendTapped) {
+      $0.problem = FormProblem(field: .name, message: "أدخل اسم المكان (160 حرفاً كحد أقصى)")
+    }
+  }
+
+  @Test
+  func addPlaceSendsTheTrimmedForm() async throws {
+    let store = try TestStore(initialState: Self.filledForm()) {
+      AddPlaceFeature()
+    } withDependencies: {
+      $0.mishwarClient.submit = { place in
+        #expect(place.name == "مقهى النوفرة")
+        #expect(place.category == .cultural)
+        #expect(place.point == PlacePoint(lat: 33.5138, lng: 36.2765))
+        #expect(place.photos.count == 1)
+      }
+    }
+    await store.send(.sendTapped) {
+      $0.sending = true
+    }
+    await store.receive(\.sent) {
+      $0.sending = false
+      $0.sent = true
+    }
+  }
+
+  @Test
+  func refusedSessionForgetsTheAccount() async throws {
+    var state = try Self.filledForm()
+    state.$account.withLock { $0 = AccountUser(id: 1, name: "زائر", email: "visitor@example.com") }
+    let store = TestStore(initialState: state) {
+      AddPlaceFeature()
+    } withDependencies: {
+      $0.mishwarClient.submit = { _ in throw AccountError.signedOut }
+    }
+    await store.send(.sendTapped) {
+      $0.sending = true
+    }
+    await store.receive(\.failed) {
+      $0.sending = false
+      $0.error = AccountError.signedOut.errorDescription
+      $0.$account.withLock { $0 = nil }
+    }
+  }
+
+  @Test
+  func photosBelowTheServerMinimumAreRefused() throws {
+    #expect(try AddPlaceFeature.Photo(Self.png(side: 300)) != nil)
+    #expect(try AddPlaceFeature.Photo(Self.png(side: 150)) == nil)
+    #expect(AddPlaceFeature.Photo(Data("not an image".utf8)) == nil)
+  }
+
+  @Test
+  func suggestedEditStopsOnUnreadableCoordinates() async throws {
+    var state = try PlaceFeedbackFeature.State(kind: .edit, place: Self.place())
+    state.coordinates = "33.5"
+    let store = TestStore(initialState: state) {
+      PlaceFeedbackFeature()
+    }
+    await store.send(.sendTapped) {
+      $0.coordinatesError = MishwarRules.coordinatesFormatHint
+    }
+  }
+
+  @Test
+  func suggestedEditSendsWhatIsFilled() async throws {
+    var state = try PlaceFeedbackFeature.State(kind: .edit, place: Self.place())
+    state.coordinates = " "
+    state.note = "  "
+    let store = TestStore(initialState: state) {
+      PlaceFeedbackFeature()
+    } withDependencies: {
+      $0.mishwarClient.suggestEdit = { id, edit in
+        #expect(id == 89)
+        #expect(edit == PlaceEdit(name: "معلولا", category: .historical, description: "بلدة قديمة في القلمون"))
+        return "شكراً لمساهمتك"
+      }
+    }
+    await store.send(.sendTapped) {
+      $0.sending = true
+    }
+    await store.receive(\.sent) {
+      $0.sending = false
+      $0.thanks = "شكراً لمساهمتك"
+    }
+  }
+
+  private static func filledForm() throws -> AddPlaceFeature.State {
+    var state = AddPlaceFeature.State(point: damascus)
+    state.name = "  مقهى النوفرة "
+    state.category = .cultural
+    state.description = "مقهى قديم خلف الجامع الأموي، فيه حكواتي في المساء."
+    state.photos = try [#require(AddPlaceFeature.Photo(png(side: 300)))]
+    return state
+  }
+
+  private static func place() throws -> PlaceDetail {
+    let json = """
+    {"id": 89, "name": "معلولا", "category": "historical", "description": "بلدة قديمة في القلمون",
+     "lat": 33.786251, "lng": 36.4850774, "thumb_url": null, "saves_count": 3, "url": "/mishwar/89",
+     "status": "approved", "user": {"id": 28, "name": "maj", "avatar_url": null, "level": 5, "points": 420},
+     "photos": [], "saved_by_me": false}
+    """
+    return try JSONDecoder().decode(PlaceDetail.self, from: Data(json.utf8))
+  }
+
+  private static func png(side: Int) throws -> Data {
+    let context = try #require(CGContext(
+      data: nil,
+      width: side,
+      height: side,
+      bitsPerComponent: 8,
+      bytesPerRow: 0,
+      space: CGColorSpaceCreateDeviceRGB(),
+      bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+    ))
+    context.setFillColor(CGColor(red: 0.4, green: 0.5, blue: 0.3, alpha: 1))
+    context.fill(CGRect(x: 0, y: 0, width: side, height: side))
+    let image = try #require(context.makeImage())
+    let data = NSMutableData()
+    let destination = try #require(CGImageDestinationCreateWithData(data as CFMutableData, UTType.png.identifier as CFString, 1, nil))
+    CGImageDestinationAddImage(destination, image, nil)
+    #expect(CGImageDestinationFinalize(destination))
+    return data as Data
+  }
+}

@@ -52,6 +52,7 @@ struct RouteView: View {
     case .guides(let store): GuidesView(store: store)
     case .hotels(let store): HotelsView(store: store)
     case .hotel(let store): HotelDetailView(store: store)
+    case .addPlace(let store): AddPlaceView(store: store)
     case .abroad(let store): AbroadView(store: store)
     case .abroadCountry(let store): AbroadCountryView(store: store)
     case .sites(let store): SitesView(store: store)

@@ -90,8 +90,11 @@ extension Route.State {
       self = .syOfficial(SyOfficialFeature.State(query: query))
     case "mishwar":
       // `/mishwar/{id}-{slug}` is a place and `/mishwar` the list; a hub
-      // (`/mishwar/{governorate}[/{category}]`) is the list filtered.
+      // (`/mishwar/{governorate}[/{category}]`) is the list filtered. The
+      // map page's query names a place, a guide, the photo wall, the form
+      // at a point, or a governorate to frame.
       let next = parts.dropFirst().first
+      let target = next == nil ? MishwarLinkTarget(query: URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems ?? []) : nil
       if let id = next.flatMap({ Int($0.prefix { $0.isNumber }) }) {
         self = .place(PlaceDetailFeature.State(id: id))
       } else if let next {
@@ -99,7 +102,16 @@ extension Route.State {
         let category = parts.dropFirst(2).first.flatMap(PlaceCategory.init(rawValue:))
         self = .places(PlacesFeature.State(category: category, governorate: governorate))
       } else {
-        self = .places(PlacesFeature.State())
+        switch target {
+        case .place(let id): self = .place(PlaceDetailFeature.State(id: id))
+        case .adding(let point): self = .addPlace(AddPlaceFeature.State(point: point))
+        case .guide(let id): self = .places(PlacesFeature.State(guide: id))
+        case .photos: self = .placePhotos(PlacePhotosFeature.State())
+        case .governorate(let id):
+          // An unknown governorate shows the whole map, as on the website.
+          self = .mishwarMap(MishwarMapFeature.State(focus: SyrianGovernorate(rawValue: id).map { .governorate($0) }))
+        case nil: self = .places(PlacesFeature.State())
+        }
       }
     case "abroad":
       if let slug = parts.dropFirst().first {
@@ -178,8 +190,20 @@ extension Route.State {
     // The server's canonical link carries the slug; the id alone also resolves.
     case .place(let state): state.detail?.url ?? "/mishwar/\(state.id)"
     case .places(let state):
-      state.query.governorate.map { "/mishwar/\($0.rawValue)" + (state.query.category.map { "/\($0.rawValue)" } ?? "") } ?? "/mishwar"
-    case .mishwarMap, .nearbyPlaces, .placePhotos, .guides, .hotels, .hotel: "/mishwar"
+      if let guide = state.query.guide {
+        "/mishwar?guide=\(guide)"
+      } else {
+        state.query.governorate.map { "/mishwar/\($0.rawValue)" + (state.query.category.map { "/\($0.rawValue)" } ?? "") } ?? "/mishwar"
+      }
+    case .mishwarMap(let state):
+      switch state.focus {
+      case .governorate(let governorate): "/mishwar?gov=\(governorate.rawValue)"
+      case .place(let id, _): "/mishwar?place=\(id)"
+      case .point, nil: "/mishwar"
+      }
+    case .placePhotos: "/mishwar?view=grid"
+    case .addPlace(let state): state.point.map { "/mishwar?add_lat=\($0.lat)&add_lng=\($0.lng)" } ?? "/mishwar"
+    case .nearbyPlaces, .guides, .hotels, .hotel: "/mishwar"
     case .abroad: "/abroad"
     case .abroadCountry(let state): state.isGlobal ? "/abroad" : "/abroad/\(state.slug)"
     case .sites: "/sites"

@@ -5,7 +5,8 @@ import SwiftUI
 
 /// Every place and hotel on one map, as the website's Mishwar map shows
 /// them: filter to places or hotels and by category, tap a pin for a card
-/// that opens its page.
+/// that opens its page. A link can frame a governorate (`?gov=hama`), a
+/// typed point, or one place with its card open.
 @Reducer
 struct MishwarMapFeature: Sendable {
   // MARK: - Dependencies
@@ -23,6 +24,15 @@ struct MishwarMapFeature: Sendable {
     var selection: Selection?
     var loading: LoadingState = .idle
     var hasLoaded = false
+    /// Where the camera opens; Syria as a whole when nil.
+    let focus: MapFocus?
+
+    init(focus: MapFocus? = nil) {
+      self.focus = focus
+      if case .place(let id, _) = focus {
+        selection = .place(id)
+      }
+    }
 
     var visiblePlaces: [PlacePin] {
       guard layer != .hotels else { return [] }
@@ -31,6 +41,29 @@ struct MishwarMapFeature: Sendable {
 
     var visibleHotels: [HotelPin] {
       layer == .places || category != nil ? [] : hotels
+    }
+  }
+
+  enum MapFocus: Equatable, Sendable {
+    case governorate(SyrianGovernorate)
+    /// A typed position, marked on the map.
+    case point(PlacePoint)
+    case place(Int, PlacePoint)
+
+    var region: MKCoordinateRegion? {
+      switch self {
+      case .governorate(let governorate):
+        // NOTE: the website frames the governorate's outline. The app has
+        // only its centre, so it shows about 150 km around it.
+        GovernorateFacts.all.first { $0.governorate == governorate }.map {
+          MKCoordinateRegion(center: $0.center, span: MKCoordinateSpan(latitudeDelta: 1.4, longitudeDelta: 1.4))
+        }
+      case .point(let point), .place(_, let point):
+        MKCoordinateRegion(
+          center: CLLocationCoordinate2D(latitude: point.lat, longitude: point.lng),
+          span: MKCoordinateSpan(latitudeDelta: 0.02, longitudeDelta: 0.02)
+        )
+      }
     }
   }
 
@@ -118,7 +151,12 @@ struct MishwarMapFeature: Sendable {
 
 struct MishwarMapView: View {
   @Bindable var store: StoreOf<MishwarMapFeature>
-  @State private var position: MapCameraPosition = .region(.syria)
+  @State private var position: MapCameraPosition
+
+  init(store: StoreOf<MishwarMapFeature>) {
+    _store = Bindable(store)
+    _position = State(initialValue: .region(store.focus?.region ?? .syria))
+  }
 
   var body: some View {
     LoadingContainer(state: store.loading, isEmpty: !store.hasLoaded) {
@@ -139,6 +177,10 @@ struct MishwarMapView: View {
               .tint(.indigo)
               .tag(MishwarMapFeature.Selection.hotel(pin.properties.id))
           }
+        }
+        if case .point(let point) = store.focus {
+          Marker("النقطة", systemImage: "scope", coordinate: CLLocationCoordinate2D(latitude: point.lat, longitude: point.lng))
+            .tint(.gray)
         }
       }
       .mapStyle(.standard(pointsOfInterest: .excludingAll))

@@ -132,6 +132,8 @@ struct PlacesQuery: Equatable, Sendable {
   var category: PlaceCategory?
   /// A governorate hub (`/mishwar/hama`): places whose pin falls in it.
   var governorate: SyrianGovernorate?
+  /// One guide's places (`/mishwar?guide=7`), by user id.
+  var guide: Int?
   var search = ""
   var sort: PlaceSort = .newest
   var page = 1

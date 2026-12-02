@@ -51,30 +51,50 @@ struct BoardClockWidget: View {
 struct BoardNotesWidget: View {
   let store: StoreOf<BoardFeature>
   let widget: BoardWidget
+  /// What is in the editor. The document holds the same text, unless the
+  /// last change was refused.
+  @State private var draft = ""
 
   private static let length = 4000
 
   var body: some View {
-    let text = widget.c["text"]?.string ?? ""
+    let stored = widget.c["text"]?.string ?? ""
     BoardTile(title: "ملاحظات", systemImage: "note.text", scrolls: false) {
-      TextEditor(text: Binding(
-        get: { text },
-        set: { store.send(.widgetConfigured(widget.i, ["text": .string($0.clipped(toUTF16: Self.length))])) }
-      ))
-      .font(.subheadline)
-      .scrollContentBackground(.hidden)
-      .padding(.horizontal, 8)
-      .overlay(alignment: .topLeading) {
-        if text.isEmpty {
-          Text("اكتب ملاحظاتك هنا")
-            .font(.subheadline)
-            .foregroundStyle(.tertiary)
-            .padding(.horizontal, 12)
-            .padding(.top, 8)
-            .allowsHitTesting(false)
+      TextEditor(text: $draft)
+        .font(.subheadline)
+        .scrollContentBackground(.hidden)
+        .padding(.horizontal, 8)
+        .overlay(alignment: .topLeading) {
+          if draft.isEmpty {
+            Text("اكتب ملاحظاتك هنا")
+              .font(.subheadline)
+              .foregroundStyle(.tertiary)
+              .padding(.horizontal, 12)
+              .padding(.top, 8)
+              .allowsHitTesting(false)
+          }
         }
+        .accessibilityLabel("ملاحظات")
+    }
+    // The account's board, or a restore, can change the text under the editor.
+    .onChange(of: stored, initial: true) { _, text in
+      if text != draft {
+        draft = text
       }
-      .accessibilityLabel("ملاحظات")
+    }
+    .onChange(of: draft) { old, new in
+      guard new != stored else { return }
+      // Text that would pass the limit is refused whole. Cutting it would
+      // delete the end of the note that was already there.
+      if new.utf16.count > Self.length, new.utf16.count > old.utf16.count {
+        draft = old
+        return
+      }
+      store.send(.widgetConfigured(widget.i, ["text": .string(new)]))
+      // The board is at the size an account stores: the text was not taken.
+      if store.isFull {
+        draft = old
+      }
     }
   }
 }

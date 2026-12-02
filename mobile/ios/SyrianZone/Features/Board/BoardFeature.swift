@@ -420,6 +420,12 @@ struct BoardFeature: Sendable {
     guard !state.isFull else { return .none }
     let edited = document
     state.$stored.withLock { $0 = edited }
+    // Signed in, the board is this account's from its first edit, read or
+    // no read. Without an owner it would go to the next account that signs
+    // in, as a guest's board does.
+    if let account = state.account?.id, state.owner != account {
+      state.$owner.withLock { $0 = account }
+    }
     return save(&state, after: .milliseconds(1500))
   }
 

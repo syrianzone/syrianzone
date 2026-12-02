@@ -331,6 +331,34 @@ struct BoardFeatureTests {
     #expect(store.state.owner == 7)
   }
 
+  @Test
+  func editsMadeWhileTheFirstReadFailedNeverReachAnotherAccount() async {
+    let account = Account()
+    let store = screen(account)
+
+    await store.send(.task)
+    await account.fail()
+    await store.receive(\.readFailed)
+    await store.send(.widgetConfigured("w_notes", ["text": .string("خاص")]))
+    // The board is this account's from its first edit, read or no read.
+    #expect(store.state.owner == 7)
+
+    // The person signs out, and another signs in on the same phone.
+    Shared(.account).withLock { $0 = nil }
+    await store.send(.task)
+    Shared(.account).withLock { $0 = AccountUser(id: 9, name: "هدى", email: "huda@example.com") }
+    await store.send(.task)
+    await account.answer(nil)
+    await store.receive(\.accountBoardLoaded)
+    await store.finish()
+
+    let sent = await account.saves.sent
+    #expect(sent.isEmpty)
+    #expect(store.state.stored == nil)
+    #expect(store.state.previous == nil)
+    #expect(store.state.owner == 9)
+  }
+
   // MARK: - A board left open
 
   @Test

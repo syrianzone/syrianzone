@@ -62,7 +62,12 @@ struct PlaceDetailFeature: Sendable {
     Reduce<State, Action> { state, action in
       switch action {
       case .task:
-        guard state.detail == nil, state.loading != .loading else { return .none }
+        // After a move to another stack, the nearby request may have ended
+        // with the old screen.
+        if let detail = state.detail {
+          return state.nearby.isEmpty ? loadNearby(detail) : .none
+        }
+        guard state.loading != .loading else { return .none }
         return load(&state)
 
       case .retryTapped:

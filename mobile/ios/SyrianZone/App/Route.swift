@@ -158,7 +158,14 @@ extension Route.State {
     case .cvs(var state): state.loading.abandonInFlight(); route = .cvs(state)
     case .cv(var state): state.loading.abandonInFlight(); route = .cv(state)
     case .syOfficial(var state): state.loading.abandonInFlight(); route = .syOfficial(state)
-    case .place(var state): state.loading.abandonInFlight(); route = .place(state)
+    case .place(var state):
+      state.loading.abandonInFlight()
+      // A report or edit cut off by the move may still have arrived.
+      if state.feedback?.sending == true {
+        state.feedback?.sending = false
+        state.feedback?.error = "انقطع الإرسال قبل أن يصل رد الموقع، وربما وصل. تحقّق قبل أن ترسل مرة أخرى."
+      }
+      route = .place(state)
     case .places(var state):
       state.loading.abandonInFlight()
       state.loadingMore = false

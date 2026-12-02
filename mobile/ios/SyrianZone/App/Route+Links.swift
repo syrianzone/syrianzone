@@ -68,8 +68,7 @@ extension Route.State {
       if parts.count >= 3, parts[1] == "s" {
         self = .compass(CompassFeature.State(sharedID: parts[2]))
       } else if parts.dropFirst().first == "stats" {
-        // The statistics page has no native screen yet: its links open the website.
-        return nil
+        self = .compassStats(CompassStatsFeature.State())
       } else {
         self = .compass(CompassFeature.State())
       }
@@ -170,6 +169,7 @@ extension Route.State {
     case .tierList: "/tierlist"
     case .tierLeaderboard: "/tierlist/leaderboard"
     case .compass(let state): state.sharedID.map { "/compass/s/\($0)" } ?? "/compass"
+    case .compassStats: "/compass/stats"
     case .cvs: "/govtcvs"
     case .cv(let state): "/govtcvs/\(state.slug)"
     case .syOfficial(let state): state.query.isEmpty ? "/syofficial" : "/syofficial?q=\(state.query.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? "")"

@@ -33,6 +33,7 @@ struct RouteLinksTests {
     "polls/best-ministers/leaderboard",
     "compass",
     "compass/s/abc123",
+    "compass/stats",
     "govtcvs",
     "govtcvs/movements",
     "govtcvs/some-official",
@@ -88,6 +89,7 @@ struct RouteLinksTests {
       ("polls/best-ministers/leaderboard", .tierLeaderboard(LeaderboardFeature.State())),
       ("compass", .compass(CompassFeature.State())),
       ("compass/s/abc123", .compass(CompassFeature.State(sharedID: "abc123"))),
+      ("compass/stats", .compassStats(CompassStatsFeature.State())),
       ("govtcvs", .cvs(CVsFeature.State())),
       ("govtcvs/movements", .cvMovements(CVMovementsFeature.State())),
       ("govtcvs/some-official", .cv(CVDetailFeature.State(slug: "some-official"))),
@@ -139,12 +141,12 @@ struct RouteLinksTests {
     #expect(Route.State(url: url) == nil)
   }
 
-  /// Until the app has the screen, the link must reach the website's page,
-  /// not the quiz that owns the rest of `/compass`.
+  /// The statistics open their own screen, not the quiz that owns the rest
+  /// of `/compass`.
   @Test
-  func compassStatisticsHaveNoNativeScreenYet() throws {
+  func compassStatisticsOpenTheirOwnScreen() throws {
     let url = try #require(URL(string: "syrianzone://compass/stats"))
-    #expect(Route.State(url: url) == nil)
+    #expect(Route.State(url: url) == .compassStats(CompassStatsFeature.State()))
   }
 
   @Test

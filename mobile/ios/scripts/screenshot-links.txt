@@ -15,6 +15,7 @@ transit
 tierlist
 tierlist/leaderboard
 compass
+compass/stats
 govtcvs
 govtcvs/movements
 syofficial

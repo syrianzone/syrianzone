@@ -44,6 +44,9 @@ private struct CompassIntroView: View {
             .font(.title3.weight(.semibold))
         }
         .padding(.vertical, 6)
+        NavigationLink(state: Route.State.compassStats(CompassStatsFeature.State())) {
+          Label("إحصاءات عامة", systemImage: "chart.bar.fill")
+        }
         // The website's only link to /alignment, which has no native screen.
         Link(destination: Site.url("/alignment")!) {
           Label("صمّم بوصلتك", systemImage: "pencil.and.ruler")

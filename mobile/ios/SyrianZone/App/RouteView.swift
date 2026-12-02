@@ -39,6 +39,7 @@ struct RouteView: View {
     case .tierList(let store): TierListView(store: store)
     case .tierLeaderboard(let store): LeaderboardView(store: store)
     case .compass(let store): CompassView(store: store)
+    case .compassStats(let store): CompassStatsView(store: store)
     case .cvs(let store): CVsView(store: store)
     case .cv(let store): CVDetailView(store: store)
     case .syOfficial(let store): SyOfficialView(store: store)

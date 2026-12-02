@@ -28,6 +28,7 @@ enum Route {
   case tierList(TierListFeature)
   case tierLeaderboard(LeaderboardFeature)
   case compass(CompassFeature)
+  case compassStats(CompassStatsFeature)
   case cvs(CVsFeature)
   case cv(CVDetailFeature)
   case syOfficial(SyOfficialFeature)
@@ -104,6 +105,7 @@ extension Route.State {
     case .houseMember: "house"
     case .transitCity: "transit"
     case .tierLeaderboard: "tierlist"
+    case .compassStats: "compass"
     case .cv: "govtcvs"
     case .officialAccount: "syofficial"
     case .place, .mishwarMap, .nearbyPlaces, .placePhotos, .guides, .hotels, .hotel: "mishwar"
@@ -172,6 +174,7 @@ extension Route.State {
       state.shareBusy = false
       state.accountBusy = false
       route = .compass(state)
+    case .compassStats(var state): state.loading.abandonInFlight(); route = .compassStats(state)
     case .mishwarMap(var state): state.loading.abandonInFlight(); route = .mishwarMap(state)
     case .nearbyPlaces(var state):
       if state.status == .locating || state.status == .loading {

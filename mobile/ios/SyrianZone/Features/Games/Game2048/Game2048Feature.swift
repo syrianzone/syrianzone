@@ -55,16 +55,14 @@ struct Game2048Feature: Sendable {
 
   var body: some ReducerOf<Self> {
     Reduce<State, Action> { state, action in
+      // Another open copy of this screen (a second tab or window) may have
+      // played on since this one last looked. A lost game has no save, and
+      // stays on screen until a new one starts.
+      if state.run == nil || state.saved != state.run?.save {
+        takeSaved(&state)
+      }
       switch action {
       case .task:
-        guard state.run == nil else { return .none }
-        state.bestAtStart = state.best
-        // A new game is saved too, so the same board is there on the next visit.
-        if let run = state.saved.flatMap({ Game2048.Run($0) }) {
-          state.run = run
-        } else {
-          commit(newRun(), &state)
-        }
         return .none
 
       case .moved(let direction):
@@ -96,6 +94,18 @@ struct Game2048Feature: Sendable {
         commit(newRun(), &state)
         return .none
       }
+    }
+  }
+
+  /// Goes on with the saved game, or starts a new one when no save can be
+  /// played. A new game is saved too, so the same board is there on the next
+  /// visit.
+  private func takeSaved(_ state: inout State) {
+    state.bestAtStart = state.best
+    if let run = state.saved.flatMap({ Game2048.Run($0) }) {
+      state.run = run
+    } else {
+      commit(newRun(), &state)
     }
   }
 

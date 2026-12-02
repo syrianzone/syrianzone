@@ -61,16 +61,11 @@ struct SolitaireFeature: Sendable {
 
   var body: some ReducerOf<Self> {
     Reduce<State, Action> { state, action in
+      // Another open copy of this screen (a second tab or window) may have
+      // played on since this one last looked.
+      takeSaved(&state)
       switch action {
       case .task:
-        if state.game == nil {
-          // A save that is not one whole deck is damaged: deal again.
-          if let saved = state.saved, saved.isWhole {
-            state.game = saved
-          } else {
-            deal(&state)
-          }
-        }
         // The clock runs while the screen shows: leaving the screen ends this.
         return .run { [clock] send in
           while true {
@@ -113,6 +108,29 @@ struct SolitaireFeature: Sendable {
         deal(&state)
       }
       return .none
+    }
+  }
+
+  /// Goes on with the saved game when it is not the one in memory: the first
+  /// time the screen shows, and after another open copy of the screen played
+  /// on. The same deal with a later clock counts too, so the clock never
+  /// goes back.
+  private func takeSaved(_ state: inout State) {
+    guard let saved = state.saved else {
+      if state.game == nil {
+        deal(&state)
+      }
+      return
+    }
+    if let game = state.game, saved.deal == game.deal, saved.elapsed <= game.elapsed {
+      return
+    }
+    // A save that is not one whole deck is damaged: deal again.
+    if saved.isWhole {
+      state.game = saved
+      state.isNewBest = false
+    } else if state.game == nil {
+      deal(&state)
     }
   }
 

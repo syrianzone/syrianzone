@@ -17,8 +17,9 @@ struct CompassStatsFeature: Sendable {
   struct State: Equatable {
     var data: CompassStatistics?
     var loading = LoadingState.idle
-    /// `all` or a quiz length, as the website's filter names them.
-    var scope = "all"
+    /// `all` or a quiz length, as the website's filter names them. Not
+    /// `scope`: the store has a method of that name.
+    var length = "all"
     /// The axis (or `align`) whose statements the question picker lists.
     var group = "auth_lib"
     var question = "auth_lib#0"
@@ -27,7 +28,17 @@ struct CompassStatsFeature: Sendable {
   struct QuestionGroup: Identifiable {
     let id: String
     let name: String
-    let questions: [(key: String, text: String)]
+    let questions: [Statement]
+  }
+
+  struct Statement: Hashable {
+    let key: String
+    let text: String
+
+    /// The website's picker cuts a statement at 70 characters.
+    var short: String {
+      text.count > 70 ? String(text.prefix(70)) + "…" : text
+    }
   }
 
   /// Every statement of every length, grouped as the website's picker groups them.
@@ -37,12 +48,17 @@ struct CompassStatsFeature: Sendable {
       QuestionGroup(
         id: axis.id,
         name: axis.name,
-        questions: (data.questions[axis.id] ?? []).enumerated().map { (CompassEngine.axisKey(axis.id, $0.offset), $0.element.text) }
+        questions: (data.questions[axis.id] ?? []).enumerated().map { Statement(key: CompassEngine.axisKey(axis.id, $0.offset), text: $0.element.text) }
       )
-    } + [QuestionGroup(id: "align", name: "التحالف الخارجي", questions: data.align.enumerated().map { (CompassEngine.alignKey($0.offset), $0.element.text) })]
+    } + [QuestionGroup(id: "align", name: "التحالف الخارجي", questions: data.align.enumerated().map { Statement(key: CompassEngine.alignKey($0.offset), text: $0.element.text) })]
   }()
 
-  static let scopes: [(id: String, label: String)] = [("all", "الكل")] + QuizVersion.allCases.map { ($0.rawValue, $0.label) }
+  /// The length filter: `all`, then each quiz length.
+  static let lengths = ["all"] + QuizVersion.allCases.map(\.rawValue)
+
+  static func label(_ length: String) -> String {
+    QuizVersion(rawValue: length)?.label ?? "الكل"
+  }
 
   // MARK: - Action
 
@@ -51,7 +67,7 @@ struct CompassStatsFeature: Sendable {
     case retryTapped
     case loaded(CompassStatistics)
     case failed
-    case scopeSelected(String)
+    case lengthSelected(String)
     case groupSelected(String)
     case questionSelected(String)
   }
@@ -77,8 +93,8 @@ struct CompassStatsFeature: Sendable {
         state.loading = .failed
         return .none
 
-      case .scopeSelected(let scope):
-        state.scope = scope
+      case .lengthSelected(let length):
+        state.length = length
         return .none
 
       case .groupSelected(let group):
@@ -136,8 +152,10 @@ struct CompassStatsView: View {
               }
             }
             Section("عرض المتوسطات حسب طول الاختبار") {
-              Picker("طول الاختبار", selection: Binding(get: { store.scope }, set: { store.send(.scopeSelected($0)) })) {
-                ForEach(CompassStatsFeature.scopes, id: \.id) { Text($0.label).tag($0.id) }
+              Picker("طول الاختبار", selection: Binding(get: { store.length }, set: { store.send(.lengthSelected($0)) })) {
+                ForEach(CompassStatsFeature.lengths, id: \.self) { length in
+                  Text(CompassStatsFeature.label(length)).tag(length)
+                }
               }
               .pickerStyle(.segmented)
               .labelsHidden()
@@ -156,20 +174,21 @@ struct CompassStatsView: View {
     .task { await store.send(.task).finish() }
   }
 
-  private var scopeLabel: String {
-    CompassStatsFeature.scopes.first { $0.id == store.scope }?.label ?? "الكل"
+  private var lengthLabel: String {
+    CompassStatsFeature.label(store.length)
   }
 
   private func spectra(_ data: CompassStatistics) -> some View {
     let counts = data.stats.bySpectrum.additionalProperties
-    let rows = counts[store.scope] ?? counts["all"] ?? []
+    let rows = counts[store.length] ?? counts["all"] ?? []
+    let names = Dictionary(data.personas.map { ($0.id, $0.name) }, uniquingKeysWith: { first, _ in first })
     let total = rows.reduce(0) { $0 + $1.count }
     let maximum = max(rows.map(\.count).max() ?? 0, 1)
     return Section {
       ForEach(rows, id: \.id) { row in
         VStack(alignment: .leading, spacing: 6) {
           HStack {
-            Text(data.personas.first { $0.id == row.id }?.name ?? row.id).font(.subheadline).lineLimit(2)
+            Text(names[row.id] ?? row.id).font(.subheadline).lineLimit(2)
             Spacer()
             Text("\(row.count)").font(.subheadline.bold().monospacedDigit())
           }
@@ -186,13 +205,13 @@ struct CompassStatsView: View {
     } header: {
       Text("توزّع الأنماط")
     } footer: {
-      Text(store.scope == "all" ? "\(total) مشاركة مصنّفة على الأنماط" : "\(total) مشاركة مصنّفة على الأنماط (النسخة \(scopeLabel))")
+      Text(store.length == "all" ? "\(total) مشاركة مصنّفة على الأنماط" : "\(total) مشاركة مصنّفة على الأنماط (النسخة \(lengthLabel))")
     }
   }
 
   private func axes(_ data: CompassStatistics) -> some View {
     let averages = data.stats.axisAverages.additionalProperties
-    let scoped = (averages[store.scope] ?? averages["all"])?.additionalProperties ?? [:]
+    let scoped = (averages[store.length] ?? averages["all"])?.additionalProperties ?? [:]
     return Section {
       ForEach(CompassEngine.shared.data.axes) { axis in
         CompassAxisBar(axis: axis, value: scoped[axis.id] ?? nil)
@@ -208,14 +227,14 @@ struct CompassStatsView: View {
     let group = CompassStatsFeature.groups.first { $0.id == store.group } ?? CompassStatsFeature.groups[0]
     let question = group.questions.first { $0.key == store.question } ?? group.questions[0]
     let scopes = data.stats.questions.additionalProperties[question.key]?.additionalProperties
-    let scoped = scopes?[store.scope] ?? scopes?["all"]
+    let scoped = scopes?[store.length] ?? scopes?["all"]
     return Section {
       Picker("المحور", selection: Binding(get: { group.id }, set: { store.send(.groupSelected($0)) })) {
         ForEach(CompassStatsFeature.groups) { Text($0.name).tag($0.id) }
       }
       Picker("السؤال", selection: Binding(get: { question.key }, set: { store.send(.questionSelected($0)) })) {
         ForEach(group.questions, id: \.key) { item in
-          Text(item.text.count > 70 ? "\(item.text.prefix(70))…" : item.text).tag(item.key)
+          Text(item.short).tag(item.key)
         }
       }
       VStack(alignment: .leading, spacing: 12) {
@@ -223,7 +242,7 @@ struct CompassStatsView: View {
         if let scoped, scoped.n >= CompassMath.minimumResponses {
           HStack(alignment: .lastTextBaseline, spacing: 16) {
             VStack(alignment: .leading, spacing: 2) {
-              Text("متوسط الإجابة (\(scopeLabel))").font(.caption).foregroundStyle(.secondary)
+              Text("متوسط الإجابة (\(lengthLabel))").font(.caption).foregroundStyle(.secondary)
               Text(CompassMath.meanAnswer(scoped.counts).map(CompassMath.signed) ?? "—")
                 .font(.system(size: 34, weight: .bold, design: .rounded).monospacedDigit())
                 .foregroundStyle(.tint)
@@ -231,7 +250,7 @@ struct CompassStatsView: View {
             }
             VStack(alignment: .leading, spacing: 2) {
               Text("عدد الإجابات: \(scoped.n)")
-              if store.scope != "all", let overall = CompassMath.meanAnswer(scopes?["all"]?.counts ?? []) {
+              if store.length != "all", let overall = CompassMath.meanAnswer(scopes?["all"]?.counts ?? []) {
                 Text("المتوسط العام: \(CompassMath.signed(overall))")
               }
             }

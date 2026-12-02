@@ -37,7 +37,8 @@ struct TransitFeatureTests {
   @Test
   @MainActor
   func theStopsNearThePersonComeFromTheMapNearestFirst() async throws {
-    let store = try TestStore(initialState: cityState()) {
+    let state = try cityState()
+    let store = TestStore(initialState: state) {
       TransitCityFeature()
     } withDependencies: {
       $0.location.current = { CLLocationCoordinate2D(latitude: 33.5138, longitude: 36.2765) }
@@ -54,7 +55,8 @@ struct TransitFeatureTests {
   @Test
   @MainActor
   func aRefusedLocationSaysWhyAndFindsNothing() async throws {
-    let store = try TestStore(initialState: cityState()) {
+    let state = try cityState()
+    let store = TestStore(initialState: state) {
       TransitCityFeature()
     } withDependencies: {
       $0.location.current = { throw LocationError.denied }
@@ -97,7 +99,8 @@ struct TransitFeatureTests {
     }
     store.exhaustivity = .off
 
-    try await store.send(.loaded(mapData()))
+    let data = try mapData()
+    await store.send(.loaded(data))
     #expect(store.state.nameAr == "خط برزة")
     #expect(store.state.line?.priceNew == 25)
     #expect(store.state.line?.colorHex == "#4a8fa8")

@@ -50,6 +50,7 @@ struct LeaderboardChartSection: View {
       lines(shown, series)
         .frame(height: 240)
         .padding(.vertical, 8)
+        .accessibilityLabel("\(title): \([metric.label, mode.label, timeframe.label].joined(separator: "، "))")
 
       ScrollView(.horizontal, showsIndicators: false) {
         HStack(spacing: 8) {
@@ -106,6 +107,10 @@ struct LeaderboardChartSection: View {
       // One line per official's record: two officials can share a name.
       LineMark(x: .value("التاريخ", plot.date), y: .value(metric.label, plot.value), series: .value("المسؤول", plot.candidateID))
         .foregroundStyle(by: .value("المسؤول", plot.name))
+        // A shape per line as well as a colour: colour alone fails colour-blind
+        // readers, and the palette repeats after ten officials.
+        .symbol(by: .value("المسؤول", plot.name))
+        .symbolSize(16)
         .interpolationMethod(.monotone)
     }
     .chartForegroundStyleScale(domain: shown.map { names[$0.candidateId] ?? $0.name }, range: shown.map { color(of: $0.candidateId) })

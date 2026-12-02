@@ -12,6 +12,7 @@ struct PlaceDetailFeature: Sendable {
   // MARK: - Dependencies
 
   @Dependency(\.apiClient) private var apiClient
+  @Dependency(\.mishwarClient) private var mishwarClient
 
   // MARK: - State
 
@@ -63,15 +64,7 @@ struct PlaceDetailFeature: Sendable {
         state.loading = .idle
         state.detail = detail
         state.name = detail.name
-        guard state.nearby.isEmpty else { return .none }
-        return Effect.cached("places/\(state.id)/nearby", policy: .hourly) { [apiClient] in
-          try await apiClient.nearbyPlaces(detail.lat, detail.lng)
-        } loaded: {
-          .nearbyLoaded($0)
-        } failed: {
-          .nearbyLoaded([])
-        }
-        .cancellable(id: CancelID.nearby, cancelInFlight: true)
+        return state.nearby.isEmpty ? loadNearby(detail) : .none
 
       case .failed:
         state.loading = .failed
@@ -102,6 +95,19 @@ struct PlaceDetailFeature: Sendable {
     } failed: {
       .failed
     }
+  }
+
+  /// The website's place page lists up to six places within 15 km; the
+  /// nearby search keeps the server's 2 km.
+  private func loadNearby(_ detail: PlaceDetail) -> Effect<Action> {
+    .cached("places/\(detail.id)/nearby?radius=15", policy: .hourly) { [mishwarClient] in
+      try await mishwarClient.nearby(PlacePoint(lat: detail.lat, lng: detail.lng), 15)
+    } loaded: {
+      .nearbyLoaded($0)
+    } failed: {
+      .nearbyLoaded([])
+    }
+    .cancellable(id: CancelID.nearby, cancelInFlight: true)
   }
 }
 

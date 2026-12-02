@@ -21,6 +21,8 @@ struct NewPlace: Equatable, Sendable {
 @DependencyClient
 struct MishwarClient: Sendable {
   var guides: @Sendable (_ sort: GuidesSort) async throws -> [Guide]
+  /// Approved places within `radiusKm` of a point, nearest first.
+  var nearby: @Sendable (_ point: PlacePoint, _ radiusKm: Double) async throws -> [NearbyPlace]
   /// Places within 250 m of a point, the person's own pending ones too, so
   /// they see a place before they add it twice.
   var duplicates: @Sendable (_ point: PlacePoint) async throws -> [NearbyPlace]
@@ -42,6 +44,9 @@ extension MishwarClient: DependencyKey {
   static let liveValue = MishwarClient(
     guides: { sort in
       try await Client.site.v1_guides_index(query: .init(sort: sort)).ok.body.json.data
+    },
+    nearby: { point, radiusKm in
+      try await Client.site.v1_places_nearby(query: .init(lat: point.lat, lng: point.lng, radiusKm: radiusKm)).ok.body.json.data
     },
     duplicates: { point in
       let account = AccountSession.shared

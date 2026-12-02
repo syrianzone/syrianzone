@@ -151,6 +151,9 @@ extension APIClient: DependencyKey {
         try await client.v1_polls_leaderboard(path: .init(slug: slug), query: .init(status: .init(rawValue: status.rawValue))).ok.body.json.data
       },
       submitBallot: { slug, ballot in
+        guard TierList.sendsBallots else {
+          throw ServerMessageError("نسخة التطوير لا ترسل التقييم، كي لا تتغيّر النتائج العامة.")
+        }
         // Each tier is a ranked list; empty tiers are left out, as on the web.
         let ranked: (TierKey) -> [(id: String, pos: Int)]? = { tier in
           let ids = ballot.tiers[tier] ?? []

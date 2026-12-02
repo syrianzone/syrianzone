@@ -1,9 +1,9 @@
 import ComposableArchitecture
 import SwiftUI
 
-/// تقييم الحكومة — rank officials of one category into six tiers and submit
+/// تقييم الحكومة: rank officials of one category into six tiers and submit
 /// the day's ballot (the web's /tierlist). One ballot a day per device, scored
-/// by the server; results are in `LeaderboardFeature`.
+/// by the server. Results are in `LeaderboardFeature`.
 @Reducer
 struct TierListFeature: Sendable {
   // MARK: - Dependencies
@@ -22,6 +22,8 @@ struct TierListFeature: Sendable {
     var selectedGroupID: String?
     /// Candidate ids per tier, in the order they were placed (their rank).
     var placements: [TierKey: [String]] = [:]
+    /// Candidates picked to move together, as on the web.
+    var selection: [String] = []
     var isSubmitting = false
     var status: Status?
 
@@ -36,6 +38,10 @@ struct TierListFeature: Sendable {
     /// Categories open to voting, in the poll's order.
     var groups: [PollGroup] {
       (board?.groups ?? []).filter(\.isActive).sorted { $0.sortOrder < $1.sortOrder }
+    }
+
+    var selectedGroupName: String? {
+      groups.first { $0.id == selectedGroupID }?.name
     }
 
     /// The selected category's candidates in the day's shuffled order, as on the web.
@@ -56,6 +62,11 @@ struct TierListFeature: Sendable {
     var bank: [PollCandidate] {
       let placed = Set(placements.values.flatMap(\.self))
       return candidates.filter { !placed.contains($0.id) }
+    }
+
+    /// The board's candidates in screen order: the tiers, best first, then the list.
+    var boardOrder: [String] {
+      TierKey.allCases.flatMap { placements[$0] ?? [] } + bank.map(\.id)
     }
 
     func candidates(in tier: TierKey) -> [PollCandidate] {
@@ -90,13 +101,18 @@ struct TierListFeature: Sendable {
     case loaded(PollBoard)
     case failed
     case groupSelected(String)
-    case place(candidateID: String, tier: TierKey?)
+    case candidateTapped(String)
+    case selectionCleared
+    /// Moves candidates to a tier, or back to the list for nil.
+    case place(candidateIDs: [String], tier: TierKey?)
     case move(candidateID: String, by: Int)
     case clearTapped
     case submitTapped
     case submitted(voteDay: String)
     case submitFailed(String)
   }
+
+  private enum CancelID { case load }
 
   // MARK: - Logic
 
@@ -109,7 +125,8 @@ struct TierListFeature: Sendable {
           refreshVoteDay(&state)
           return .none
         }
-        guard state.loading != .loading else { return .none }
+        // The view cancels its load when it goes away. Without a board, ask
+        // again, even if the state still says the cancelled load is running.
         return load(&state)
 
       case .becameActive:
@@ -134,19 +151,32 @@ struct TierListFeature: Sendable {
 
       case .groupSelected(let id):
         guard id != state.selectedGroupID else { return .none }
-        // A ballot ranks one category; switching starts over, as on the web.
+        // A ballot ranks one category: switching starts over, as on the web.
         state.selectedGroupID = id
         state.placements = [:]
+        state.selection = []
         state.status = nil
         return .none
 
-      case .place(let candidateID, let tier):
-        for key in TierKey.allCases {
-          state.placements[key]?.removeAll { $0 == candidateID }
+      case .candidateTapped(let id):
+        if let index = state.selection.firstIndex(of: id) {
+          state.selection.remove(at: index)
+        } else {
+          state.selection.append(id)
         }
-        if let tier {
-          state.placements[tier, default: []].append(candidateID)
-        }
+        return .none
+
+      case .selectionCleared:
+        state.selection = []
+        return .none
+
+      case .place(let ids, let tier):
+        // A drop can carry any text: only this board's candidates move, in
+        // the order the screen shows them.
+        let moving = state.boardOrder.filter(ids.contains)
+        guard !moving.isEmpty else { return .none }
+        state.placements = TierList.moving(moving, to: tier, in: state.placements)
+        state.selection.removeAll(where: moving.contains)
         state.status = nil
         return .none
 
@@ -164,11 +194,12 @@ struct TierListFeature: Sendable {
 
       case .clearTapped:
         state.placements = [:]
+        state.selection = []
         state.status = nil
         return .none
 
       case .submitTapped:
-        // A ballot counts for the day it's sent on, not the day the screen opened.
+        // A ballot counts for the day it is sent on, not the day the screen opened.
         refreshVoteDay(&state)
         guard state.canSubmit else { return .none }
         if state.deviceID.isEmpty {
@@ -182,7 +213,9 @@ struct TierListFeature: Sendable {
           try await apiClient.submitBallot(TierList.pollSlug, ballot)
           await send(.submitted(voteDay: voteDay))
         } catch: { error, send in
-          await send(.submitFailed((error as? ServerMessageError)?.message ?? "تعذّر إرسال التقييم. تحقّق من اتصالك ثم أعد المحاولة."))
+          // NOTE: a 422 without `errors` does not decode on this spec, so it
+          // arrives here as a client error, not as the server's message.
+          await send(.submitFailed((error as? ServerMessageError)?.message ?? "حدث خطأ أو تم التصويت اليوم."))
         }
 
       case .submitted(let voteDay):
@@ -213,12 +246,17 @@ struct TierListFeature: Sendable {
     } failed: {
       .failed
     }
+    .cancellable(id: CancelID.load, cancelInFlight: true)
   }
 }
+
+// MARK: - View
 
 struct TierListView: View {
   let store: StoreOf<TierListFeature>
   @Environment(\.scenePhase) private var scenePhase
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
+  @State private var confirmingClear = false
 
   var body: some View {
     LoadingContainer(state: store.loading, isEmpty: store.board == nil) {
@@ -252,51 +290,77 @@ struct TierListView: View {
 
         Section {
           ForEach(TierKey.allCases) { tier in
-            TierRow(tier: tier, candidates: store.state.candidates(in: tier)) { action in
-              store.send(action)
-            }
+            TierRow(tier: tier, candidates: store.state.candidates(in: tier), selection: store.selection, actions: actions)
           }
         } header: {
           HStack {
             Text("تقييمك")
             Spacer()
             if store.placedCount > 0 {
-              Button("مسح", role: .destructive) { store.send(.clearTapped) }
+              Button("مسح الاختيارات", role: .destructive) { confirmingClear = true }
                 .font(.caption)
             }
           }
         }
 
-        if !store.bank.isEmpty {
-          Section {
-            LazyVGrid(columns: [GridItem(.adaptive(minimum: 96), spacing: 12)], spacing: 16) {
-              ForEach(store.bank, id: \.id) { candidate in
-                Menu {
-                  TierMenu(candidateID: candidate.id, current: nil) { store.send($0) }
-                } label: {
-                  BankCard(candidate: candidate)
-                }
-                .tint(.primary)
-                .accessibilityHint("اختر المستوى")
-              }
-            }
-            .padding(.vertical, 8)
-          } header: {
-            Text("اختر مسؤولاً ثم المستوى المناسب")
-          }
+        Section {
+          BankGrid(candidates: store.bank, selection: store.selection, actions: actions)
+        } header: {
+          Text("المرشحون")
+        } footer: {
+          Text("انقر على المسؤولين لتحديدهم ثم اختر المستوى، أو اسحب البطاقة إلى المستوى. اضغط مطولاً على البطاقة لنقلها أو لتغيير ترتيبها.")
         }
 
         Section {
           submitArea
         }
       }
+      .safeAreaInset(edge: .bottom, spacing: 0) {
+        if !store.selection.isEmpty {
+          SelectionBar(
+            count: store.selection.count,
+            canReturn: store.selection.contains { store.state.tier(of: $0) != nil },
+            place: { place(store.selection, $0) },
+            clear: { store.send(.selectionCleared) }
+          )
+        }
+      }
     }
     .navigationTitle("تقييم الحكومة")
+    .freshness("polls/\(TierList.pollSlug)")
+    .confirmationDialog("مسح كل الاختيارات؟", isPresented: $confirmingClear, titleVisibility: .visible) {
+      Button("مسح", role: .destructive) { store.send(.clearTapped, animation: motion) }
+    } message: {
+      Text("ستعود كل البطاقات إلى قائمة المرشحين.")
+    }
+    .sensoryFeedback(.selection, trigger: store.selection)
     .task { await store.send(.task).finish() }
     .onChange(of: scenePhase) { _, phase in
       if phase == .active {
         store.send(.becameActive)
       }
+    }
+  }
+
+  private var motion: Animation? {
+    reduceMotion ? nil : .snappy(duration: 0.2)
+  }
+
+  private var actions: TierBoardActions {
+    TierBoardActions(
+      tap: { store.send(.candidateTapped($0)) },
+      place: { place($0, $1) },
+      move: { store.send(.move(candidateID: $0, by: $1), animation: motion) }
+    )
+  }
+
+  /// Moves candidates and tells VoiceOver where they went, as the web's
+  /// status region does.
+  private func place(_ ids: [String], _ tier: TierKey?) {
+    let names = store.candidates.filter { ids.contains($0.id) }.map(\.name)
+    store.send(.place(candidateIDs: ids, tier: tier), animation: motion)
+    if let announcement = TierList.moveAnnouncement(names: names, to: tier) {
+      UIAccessibility.post(notification: .announcement, argument: announcement)
     }
   }
 
@@ -329,117 +393,15 @@ struct TierListView: View {
           .foregroundStyle(.secondary)
       }
     }
+    if store.placedCount > 0 {
+      TierShareLink(
+        title: store.selectedGroupName.map { "تقييمي: \($0)" } ?? "تقييمي في المساحة السورية",
+        names: Dictionary(uniqueKeysWithValues: TierKey.allCases.map { ($0, store.state.candidates(in: $0).map(\.name)) })
+      )
+    }
     if case .failed(let message) = store.status {
       Label(message, systemImage: "exclamationmark.triangle.fill")
         .foregroundStyle(.red)
     }
-  }
-}
-
-/// One tier: its coloured label and the candidates placed in it, in rank order.
-private struct TierRow: View {
-  let tier: TierKey
-  let candidates: [PollCandidate]
-  let send: (TierListFeature.Action) -> Void
-
-  var body: some View {
-    HStack(alignment: .center, spacing: 10) {
-      VStack(spacing: 2) {
-        Text(tier.rawValue).font(.title2.bold())
-        Text(tier.arabic).font(.caption2.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.7)
-      }
-      .foregroundStyle(.white)
-      .frame(width: 70, height: 62)
-      .background(tier.color, in: RoundedRectangle(cornerRadius: 10))
-      .accessibilityElement(children: .combine)
-
-      if candidates.isEmpty {
-        Text("لا أحد بعد")
-          .font(.caption)
-          .foregroundStyle(.tertiary)
-      } else {
-        ScrollView(.horizontal, showsIndicators: false) {
-          HStack(spacing: 10) {
-            ForEach(Array(candidates.enumerated()), id: \.element.id) { index, candidate in
-              Menu {
-                TierMenu(candidateID: candidate.id, current: tier, send: send)
-                if candidates.count > 1 {
-                  Divider()
-                  if index > 0 {
-                    Button("قدّمه في الترتيب", systemImage: "arrow.right") { send(.move(candidateID: candidate.id, by: -1)) }
-                  }
-                  if index < candidates.count - 1 {
-                    Button("أخّره في الترتيب", systemImage: "arrow.left") { send(.move(candidateID: candidate.id, by: 1)) }
-                  }
-                }
-              } label: {
-                VStack(spacing: 4) {
-                  CandidateAvatar(url: candidate.imageUrl, size: 48)
-                  Text(candidate.name)
-                    .font(.caption2)
-                    .lineLimit(1)
-                    .frame(width: 64)
-                }
-                .foregroundStyle(.primary)
-              }
-              .tint(.primary)
-              .accessibilityLabel("\(candidate.name)، المستوى \(tier.arabic)")
-            }
-          }
-        }
-      }
-    }
-    .padding(.vertical, 4)
-  }
-}
-
-/// Moves a candidate to a tier, or back to the list.
-private struct TierMenu: View {
-  let candidateID: String
-  let current: TierKey?
-  let send: (TierListFeature.Action) -> Void
-
-  var body: some View {
-    ForEach(TierKey.allCases) { tier in
-      Button {
-        send(.place(candidateID: candidateID, tier: tier))
-      } label: {
-        if tier == current {
-          Label("\(tier.rawValue) · \(tier.arabic)", systemImage: "checkmark")
-        } else {
-          Text("\(tier.rawValue) · \(tier.arabic)")
-        }
-      }
-    }
-    if current != nil {
-      Divider()
-      Button("أعده إلى القائمة", systemImage: "arrow.uturn.backward", role: .destructive) {
-        send(.place(candidateID: candidateID, tier: nil))
-      }
-    }
-  }
-}
-
-private struct BankCard: View {
-  let candidate: PollCandidate
-
-  var body: some View {
-    VStack(spacing: 6) {
-      CandidateAvatar(url: candidate.imageUrl, size: 60)
-      Text(candidate.name)
-        .font(.caption.weight(.medium))
-        .multilineTextAlignment(.center)
-        .lineLimit(2, reservesSpace: true)
-      if let title = candidate.title.nonEmpty {
-        Text(title)
-          .font(.caption2)
-          .foregroundStyle(.secondary)
-          .multilineTextAlignment(.center)
-          .lineLimit(2, reservesSpace: true)
-      }
-    }
-    .foregroundStyle(.primary)
-    .frame(maxWidth: .infinity)
-    .contentShape(Rectangle())
   }
 }

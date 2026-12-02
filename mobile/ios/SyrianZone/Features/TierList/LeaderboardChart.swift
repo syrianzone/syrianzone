@@ -1,0 +1,119 @@
+import Charts
+import SwiftUI
+
+/// The web's `TimeseriesChart`: the chosen candidates' points or votes over
+/// time, as a running total or per period, by day, week, month or year.
+struct LeaderboardChartSection: View {
+  let title: String
+  /// The category's candidates, best first. Their order picks their colours.
+  let rows: [LeaderboardEntry]
+  let history: [String: [TierChart.Point]]
+  @State private var mode = TierChart.Mode.cumulative
+  @State private var metric = TierChart.Metric.score
+  @State private var timeframe = TierChart.Timeframe.day
+  /// The candidates drawn. Empty draws the top five, as the web's "الكل".
+  @State private var chosen: [String] = []
+  @State private var image: Image?
+  @Environment(\.colorScheme) private var colorScheme
+
+  /// The web chart's palette, in its order, as system colours.
+  private static let palette: [Color] = [.blue, .red, .green, .orange, .purple, .cyan, .pink, .indigo, .yellow, .mint]
+
+  private struct Plot: Identifiable {
+    let id: String
+    let name: String
+    let date: Date
+    let value: Int
+  }
+
+  var body: some View {
+    let shown = chosen.isEmpty ? Array(rows.prefix(5)) : rows.filter { chosen.contains($0.candidateId) }
+    let series = TierChart.rows(history: history, candidates: shown.map(\.candidateId), metric: metric, timeframe: timeframe, mode: mode)
+    Section {
+      Picker("طريقة العرض", selection: $mode) {
+        ForEach(TierChart.Mode.allCases, id: \.self) { Text($0.label).tag($0) }
+      }
+      .pickerStyle(.segmented)
+      Picker("القيمة المعروضة", selection: $metric) {
+        ForEach(TierChart.Metric.allCases, id: \.self) { Text($0.label).tag($0) }
+      }
+      .pickerStyle(.segmented)
+      Picker("المدى الزمني", selection: $timeframe) {
+        ForEach(TierChart.Timeframe.allCases, id: \.self) { Text($0.label).tag($0) }
+      }
+      .pickerStyle(.segmented)
+
+      lines(shown, series)
+        .frame(height: 240)
+        .padding(.vertical, 8)
+
+      ScrollView(.horizontal, showsIndicators: false) {
+        HStack(spacing: 8) {
+          CategoryChip(title: "الكل (أفضل 5)", selected: chosen.isEmpty) { chosen = [] }
+          ForEach(rows, id: \.candidateId) { row in
+            CategoryChip(title: row.name, selected: chosen.contains(row.candidateId)) { toggle(row.candidateId) }
+          }
+        }
+      }
+
+      let preview = image ?? Image(systemName: "chart.xyaxis.line")
+      ShareLink(item: preview, preview: SharePreview(title, image: preview)) {
+        Label("مشاركة صورة المخطط", systemImage: "square.and.arrow.up")
+      }
+      .disabled(image == nil)
+      .task(id: series) {
+        image = shareImage(of: card(shown, series), width: 480, colorScheme: colorScheme)
+      }
+    } header: {
+      Text(title)
+    } footer: {
+      Text("تقدم المرشحين عبر الزمن")
+    }
+  }
+
+  /// The chart as the shared image shows it, under its title and choices.
+  private func card(_ shown: [LeaderboardEntry], _ series: [TierChart.Row]) -> some View {
+    VStack(alignment: .leading, spacing: 8) {
+      Text(title).font(.headline)
+      Text([metric.label, mode.label, timeframe.label].joined(separator: " · "))
+        .font(.caption)
+        .foregroundStyle(.secondary)
+      lines(shown, series).frame(height: 260)
+      Text(verbatim: "syrian.zone/tierlist/leaderboard")
+        .font(.caption)
+        .foregroundStyle(.secondary)
+    }
+  }
+
+  private func lines(_ shown: [LeaderboardEntry], _ series: [TierChart.Row]) -> some View {
+    let plots = shown.flatMap { row in
+      series.compactMap { point in
+        TierChart.noon(point.day).map {
+          Plot(id: row.candidateId + point.day, name: row.name, date: $0, value: point.values[row.candidateId] ?? 0)
+        }
+      }
+    }
+    return Chart(plots) { plot in
+      LineMark(x: .value("التاريخ", plot.date), y: .value(metric.label, plot.value))
+        .foregroundStyle(by: .value("المسؤول", plot.name))
+        .interpolationMethod(.monotone)
+    }
+    .chartForegroundStyleScale(domain: shown.map(\.name), range: shown.map { color(of: $0.candidateId) })
+    .chartLegend(position: .bottom, alignment: .leading)
+    // Time runs left to right, as on the web chart.
+    .environment(\.layoutDirection, .leftToRight)
+  }
+
+  private func color(of id: String) -> Color {
+    let index = rows.firstIndex { $0.candidateId == id } ?? 0
+    return Self.palette[index % Self.palette.count]
+  }
+
+  private func toggle(_ id: String) {
+    if let index = chosen.firstIndex(of: id) {
+      chosen.remove(at: index)
+    } else {
+      chosen.append(id)
+    }
+  }
+}

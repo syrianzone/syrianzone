@@ -1,26 +1,7 @@
 import ComposableArchitecture
 import SwiftUI
 
-/// The six tiers, best first, as the web names and colours them
-/// (resources/js/Domain/polls/tiers.ts).
-enum TierKey: String, CaseIterable, Identifiable, Sendable {
-  case s = "S", a = "A", b = "B", c = "C", d = "D", f = "F"
-
-  var id: String {
-    rawValue
-  }
-
-  var arabic: String {
-    switch self {
-    case .s: "ممتاز"
-    case .a: "جيد جدًا"
-    case .b: "جيد"
-    case .c: "مقبول"
-    case .d: "ضعيف"
-    case .f: "سيئ"
-    }
-  }
-
+extension TierKey {
   var color: Color {
     switch self {
     case .s: Color(red: 0.882, green: 0.114, blue: 0.282) // rose-600
@@ -33,58 +14,17 @@ enum TierKey: String, CaseIterable, Identifiable, Sendable {
   }
 }
 
-enum TierList {
-  /// The poll behind the tier list (resources/data/polls.json `core_slug`).
-  static let pollSlug = "best-ministers"
-  /// A ballot ranking fewer candidates is refused (`min_selections`).
-  static let minimumSelections = 3
-
-  /// Midnight today in the poll's timezone, written the way the server writes
-  /// `voteDay` (Carbon's `toIso8601String`). It seeds the board's order and
-  /// names the day a person has voted.
-  static func voteDay(now: Date, timeZone identifier: String) -> String {
-    let timeZone = TimeZone(identifier: identifier) ?? TimeZone(identifier: "Europe/Amsterdam")!
-    var calendar = Calendar(identifier: .gregorian)
-    calendar.timeZone = timeZone
-    let formatter = ISO8601DateFormatter()
-    formatter.timeZone = timeZone
-    formatter.formatOptions = [.withInternetDateTime]
-    let string = formatter.string(from: calendar.startOfDay(for: now))
-    return string.hasSuffix("Z") ? String(string.dropLast()) + "+00:00" : string
-  }
-
-  /// The web board's deterministic shuffle (xmur3 seed + mulberry32), so a
-  /// day's board lists candidates in the same order on the web and here.
-  static func shuffled<T>(_ items: [T], seed: String) -> [T] {
-    var state = xmur3(seed)
-    func next() -> Double {
-      state &+= 0x6D2B_79F5
-      var t = (state ^ (state >> 15)) &* (1 | state)
-      t = (t &+ ((t ^ (t >> 7)) &* (61 | t))) ^ t
-      return Double(t ^ (t >> 14)) / 4_294_967_296
-    }
-    var copy = items
-    if copy.count > 1 {
-      for i in stride(from: copy.count - 1, to: 0, by: -1) {
-        let j = Int(next() * Double(i + 1))
-        copy.swapAt(i, j)
-      }
-    }
-    return copy
-  }
-
-  private static func xmur3(_ string: String) -> UInt32 {
-    let units = Array(string.utf16)
-    var h = UInt32(1_779_033_703) ^ UInt32(truncatingIfNeeded: units.count)
-    for unit in units {
-      h = (h ^ UInt32(unit)) &* 3_432_918_353
-      h = (h << 13) | (h >> 19)
-    }
-    h = (h ^ (h >> 16)) &* 2_246_822_507
-    h = (h ^ (h >> 13)) &* 3_266_489_909
-    h ^= h >> 16
-    return h
-  }
+extension TierList {
+  /// A ballot counts in the public results, so a debug build never sends
+  /// one. A flag read when the app runs, not an `#if` around the request: a
+  /// debug build (the only kind CI makes) still compiles the request.
+  static let sendsBallots: Bool = {
+    #if DEBUG
+    false
+    #else
+    true
+    #endif
+  }()
 }
 
 extension SharedKey where Self == AppStorageKey<String>.Default {
@@ -107,4 +47,19 @@ struct CandidateAvatar: View {
   var body: some View {
     RemoteImage(url: url.flatMap(URL.init(string:)), size: size, cornerRadius: size / 2, systemImage: "person.fill")
   }
+}
+
+/// A finished card as an image to share, drawn with the app's locale and
+/// direction, which `ImageRenderer` does not inherit.
+@MainActor
+func shareImage(of card: some View, width: CGFloat, colorScheme: ColorScheme) -> Image? {
+  let renderer = ImageRenderer(content: card
+    .padding(20)
+    .frame(width: width)
+    .background(Color(.systemBackground))
+    .environment(\.layoutDirection, .rightToLeft)
+    .environment(\.locale, Locale(identifier: "ar-u-nu-latn"))
+    .environment(\.colorScheme, colorScheme))
+  renderer.scale = 3
+  return renderer.uiImage.map { Image(uiImage: $0) }
 }

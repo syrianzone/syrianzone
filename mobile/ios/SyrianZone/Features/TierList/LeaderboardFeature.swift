@@ -1,9 +1,8 @@
-import Charts
 import ComposableArchitecture
 import SwiftUI
 
-/// نتائج تقييم الحكومة — the collective ranking per category (the web's
-/// /tierlist/leaderboard): daily score history, the top three, and the full list.
+/// نتائج تقييم الحكومة: the collective ranking per category (the web's
+/// /tierlist/leaderboard): the score history chart, the top three, and the full list.
 @Reducer
 struct LeaderboardFeature: Sendable {
   // MARK: - Dependencies
@@ -23,25 +22,19 @@ struct LeaderboardFeature: Sendable {
       (data?.groups ?? []).sorted { $0.sortOrder < $1.sortOrder }
     }
 
+    var selectedGroupName: String {
+      groups.first { $0.rankingKey == selectedRankingKey }?.name ?? ""
+    }
+
     var rows: [LeaderboardEntry] {
       guard let key = selectedRankingKey else { return [] }
       return (data?.rankings.additionalProperties[key] ?? []).sorted { $0.rank < $1.rank }
     }
 
-    /// The top five's running score total, day by day: the web chart's
-    /// default (تراكمي) view.
-    var history: [(name: String, points: [(date: Date, score: Int)])] {
-      guard let history = data?.history.additionalProperties else { return [] }
-      return rows.prefix(5).map { row in
-        var total = 0
-        let points = (history[row.candidateId] ?? [])
-          .compactMap { point in LeaderboardFeature.day(point.date).map { (date: $0, score: point.score) } }
-          .sorted { $0.date < $1.date }
-          .map { point -> (date: Date, score: Int) in
-            total += point.score
-            return (point.date, total)
-          }
-        return (row.name, points)
+    /// Each candidate's daily history, for the chart.
+    var history: [String: [TierChart.Point]] {
+      (data?.history.additionalProperties ?? [:]).mapValues { points in
+        points.map { TierChart.Point(date: $0.date, votes: $0.votes, score: $0.score) }
       }
     }
 
@@ -68,7 +61,9 @@ struct LeaderboardFeature: Sendable {
     Reduce<State, Action> { state, action in
       switch action {
       case .task:
-        guard state.data == nil, state.loading != .loading else { return .none }
+        // The view cancels its load when it goes away. Without data, ask
+        // again, even if the state still says the cancelled load is running.
+        guard state.data == nil else { return .none }
         return load(&state)
 
       case .retryTapped:
@@ -109,12 +104,9 @@ struct LeaderboardFeature: Sendable {
     }
     .cancellable(id: "leaderboard", cancelInFlight: true)
   }
-
-  /// History dates are `YYYY-MM-DD HH:MM:SS`.
-  fileprivate static func day(_ string: String) -> Date? {
-    try? Date(String(string.prefix(10)), strategy: .iso8601.year().month().day())
-  }
 }
+
+// MARK: - View
 
 struct LeaderboardView: View {
   let store: StoreOf<LeaderboardFeature>
@@ -142,28 +134,44 @@ struct LeaderboardView: View {
             }
             .pickerStyle(.segmented)
           }
+          NavigationLink(state: Route.State.tierList(TierListFeature.State())) {
+            Label("صوّت الآن", systemImage: "checkmark.square")
+          }
+        } header: {
+          if let ago = store.data.flatMap({ TierList.timeAgo($0.generatedAt, now: .now) }) {
+            Text("\(ago) · اسحب للأسفل لأحدث النتائج")
+          }
         } footer: {
-          Text("نتائج تصويت جماهيري لا تمثل رأياً رسمياً.")
+          Text("منصة تصويت جماهيرية ذات طابع مجتمعي. النتائج تعكس أصوات المشاركين ولا تمثل رأياً رسمياً، ولا ترتبط بأي جهة حكومية.")
         }
 
-        if store.rows.isEmpty {
+        // A failed refresh keeps the last answer on screen, so it says so.
+        if store.loading == .failed {
+          Section {
+            Label("تعذّر تحميل الترتيب", systemImage: "exclamationmark.triangle.fill")
+              .foregroundStyle(.red)
+          }
+        }
+
+        if store.groups.isEmpty {
+          Section {
+            Text("لا توجد تصنيفات منشورة حالياً.").foregroundStyle(.secondary)
+          }
+        } else if store.rows.isEmpty {
           Section {
             Text("لا توجد نتائج لهذا التصنيف بعد.").foregroundStyle(.secondary)
           }
         } else {
-          let history = store.state.history
-          if history.contains(where: { $0.points.count > 1 }) {
-            Section {
-              HistoryChart(series: history)
-            } header: {
-              Text("تقدّم الأوائل")
-            } footer: {
-              Text("مجموع النقاط التراكمي لأوّل خمسة.")
-            }
+          let name = store.selectedGroupName
+          if !store.state.history.isEmpty {
+            LeaderboardChartSection(title: "تقدم \(name)", rows: store.rows, history: store.state.history)
+              .id(store.selectedRankingKey)
           }
 
-          Section("الأوائل") {
-            Podium(rows: Array(store.rows.prefix(3)))
+          if store.rows.count >= 3 {
+            Section("أفضل 3 - \(name)") {
+              Podium(rows: Array(store.rows.prefix(3)))
+            }
           }
 
           Section {
@@ -171,7 +179,7 @@ struct LeaderboardView: View {
               LeaderboardRow(row: row, successorName: store.state.successorName(of: row))
             }
           } header: {
-            Text("الترتيب الكامل")
+            Text("قائمة \(name)")
           } footer: {
             Text("النقاط مجموع تقييمات المشاركين، والمعدّل متوسط التقييم لكل صوت.")
           }
@@ -180,39 +188,19 @@ struct LeaderboardView: View {
     }
     .navigationTitle("نتائج تقييم الحكومة")
     .navigationBarTitleDisplayMode(.inline)
+    .freshness("polls/\(TierList.pollSlug)/leaderboard/\(store.status.rawValue)")
     .refreshable { await store.send(.retryTapped).finish() }
     .task { await store.send(.task).finish() }
   }
 }
 
-private struct HistoryChart: View {
-  let series: [(name: String, points: [(date: Date, score: Int)])]
-
-  var body: some View {
-    Chart {
-      ForEach(series, id: \.name) { item in
-        ForEach(item.points, id: \.date) { point in
-          LineMark(x: .value("اليوم", point.date, unit: .day), y: .value("النقاط", point.score))
-            .foregroundStyle(by: .value("المسؤول", item.name))
-            .interpolationMethod(.monotone)
-        }
-      }
-    }
-    .chartLegend(position: .bottom, alignment: .leading)
-    // Time runs left to right, as on the web chart.
-    .environment(\.layoutDirection, .leftToRight)
-    .frame(height: 220)
-    .padding(.vertical, 8)
-    .accessibilityLabel("مجموع النقاط لأوّل خمسة مسؤولين عبر الأيام")
-  }
-}
-
+/// The top three, the first in the middle, as on the web.
 private struct Podium: View {
   let rows: [LeaderboardEntry]
 
   var body: some View {
     HStack(alignment: .bottom, spacing: 12) {
-      ForEach(rows, id: \.candidateId) { row in
+      ForEach([rows[1], rows[0], rows[2]], id: \.candidateId) { row in
         VStack(spacing: 6) {
           ZStack(alignment: .bottomTrailing) {
             CandidateAvatar(url: row.imageUrl, size: row.rank == 1 ? 72 : 58)
@@ -223,9 +211,9 @@ private struct Podium: View {
               .background(medal(row.rank), in: Circle())
           }
           Text(row.name).font(.caption.weight(.semibold)).multilineTextAlignment(.center).lineLimit(2)
-          Text(row.avg, format: .number.precision(.fractionLength(1)))
-            .font(.caption2.monospacedDigit())
-            .foregroundStyle(.secondary)
+          if let title = row.title.nonEmpty {
+            Text(title).font(.caption2).foregroundStyle(.secondary).multilineTextAlignment(.center).lineLimit(2)
+          }
         }
         .frame(maxWidth: .infinity)
         .accessibilityElement(children: .combine)
@@ -249,14 +237,14 @@ private struct LeaderboardRow: View {
 
   var body: some View {
     HStack(spacing: 12) {
-      Text("\(row.rank)")
+      Text("#\(row.rank)")
         .font(.subheadline.monospacedDigit().bold())
         .foregroundStyle(.secondary)
-        .frame(minWidth: 24)
+        .frame(minWidth: 32)
       CandidateAvatar(url: row.imageUrl, size: 40)
       VStack(alignment: .leading, spacing: 2) {
         HStack(spacing: 6) {
-          Text(row.name).font(.subheadline.weight(.medium))
+          Text(row.name).font(.subheadline.weight(.medium)).lineLimit(2)
           if row.status == "archived" {
             Pill(text: "سابق", color: .gray)
           }
@@ -272,11 +260,14 @@ private struct LeaderboardRow: View {
       VStack(alignment: .trailing, spacing: 2) {
         Text(row.avg, format: .number.precision(.fractionLength(2)))
           .font(.subheadline.monospacedDigit().bold())
-        Text("\(row.votes.formatted()) صوت · \(row.score.formatted(.number.notation(.compactName))) نقطة")
+        Text("\(TierList.compactCount(row.votes)) صوت · \(TierList.compactCount(row.score)) نقطة")
           .font(.caption2.monospacedDigit())
           .foregroundStyle(.secondary)
+          .lineLimit(1)
       }
     }
+    // A former official's row is quieter, as on the web.
+    .opacity(row.status == "archived" ? 0.7 : 1)
     .accessibilityElement(children: .combine)
   }
 
@@ -284,6 +275,9 @@ private struct LeaderboardRow: View {
     var parts: [String] = []
     if let ended = row.termEndedAt.nonEmpty {
       parts.append("حتى \(ended.prefix(10))")
+    }
+    if let reason = row.archiveReason.nonEmpty {
+      parts.append(reason)
     }
     if let successorName {
       parts.append("خلفه \(successorName)")

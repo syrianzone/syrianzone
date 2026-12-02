@@ -11,6 +11,8 @@ export const meta = {
 
 // args, written by the coordinator from `queue.py units <wave> [<set>]`:
 //   { label, wave, set?, note?, units: [{id, kind, draft, review, spec?, files?}],
+//     or in place of wave and units: waves: [{wave, label?, units}] to run several waves in order (a unit with
+//     skeleton: true replaces a file of the app skeleton and is drafted only when the waves under it are green),
 //     compile: bool, maxRounds: number, slots: {fable, opus, sonnet} }
 // `wave` is what modgen.py declares up to. `set` names a file under sets/ that limits each unit to its files in the set.
 // Each agent prints the file list of its unit with queue.py, so the list comes from the manifest, not from a prompt.
@@ -183,10 +185,10 @@ with the counts for that file (0 fixed, 0 rejected when it had no finding). Run 
 Return the structured report: one line per fixed finding, one line per rejected finding with the reason.`
 }
 
-function roundPrompt(message, waitSha) {
+function roundPrompt(message, waitSha, wave) {
   const command = waitSha
     ? `python3 ${GUIDE}/round.py --wait ${waitSha}`
-    : `python3 ${GUIDE}/round.py ${A.wave} "${message}"`
+    : `python3 ${GUIDE}/round.py ${wave} "${message}"`
   return `Run one command and report its result. Do nothing else: no fixes, no other git or gh commands, no edits.
 
 Command (run it with the Bash tool, timeout 600000 ms, from any directory):
@@ -356,36 +358,36 @@ async function draftUnit(unit, index) {
   }
 }
 
-phase('Draft')
-const work = A.units.filter(unit => unit.draft || unit.review)
-log(A.label + ': ' + work.length + ' units to draft or review, compile rounds ' + (A.compile ? 'on' : 'off'))
-const drafts = await parallel(work.map((unit, index) => () => draftUnit(unit, index)))
+function draftWave(units) {
+  const work = units.filter(unit => unit.draft || unit.review)
+  return parallel(work.map((unit, index) => () => draftUnit(unit, index)))
+}
 
-// ***** compile, test and lint rounds *****
-const byId = Object.fromEntries(A.units.map(unit => [unit.id, unit]))
-// A diagnostic can land in a unit of an earlier run (a migration, a callee). It still gets a unit-aware fixer.
-const unitOf = id => byId[id] || (/^w\d+-/.test(id) ? { id, kind: id.split('-')[1], draft: false, review: false } : null)
-const rounds = []
-let green = false
-if (A.compile) {
+async function compileWave(wave, label, units) {
+  const byId = Object.fromEntries(units.map(unit => [unit.id, unit]))
+  // A diagnostic can land in a unit of an earlier run (a migration, a callee). It still gets a unit-aware fixer.
+  const unitOf = id => byId[id] || (/^w\d+-/.test(id) ? { id, kind: id.split('-')[1], draft: false, review: false } : null)
+  const rounds = []
+  let green = false
   let stuck = 0
   let best = Infinity
   for (let n = 1; n <= (A.maxRounds || 12); n++) {
     phase('Round')
-    let r = await robust(roundPrompt('port(rust): ' + A.label + ', round ' + n), { label: 'round:' + n, phase: 'Round', schema: ROUND, effort: 'low' }, ['sonnet', 'opus', 'sonnet'])
+    const r = await robust(roundPrompt('port(rust): ' + label + ', round ' + n, null, wave), { label: 'round:w' + wave + ':' + n, phase: 'Round', schema: ROUND, effort: 'low' }, ['sonnet', 'opus', 'sonnet'])
     if (!r || r.failed) {
-      log('round ' + n + ': the round command failed' + (r && r.notes ? ': ' + r.notes.slice(0, 400) : ''))
+      log(label + ' round ' + n + ': the round command failed' + (r && r.notes ? ': ' + r.notes.slice(0, 400) : ''))
       rounds.push({ n, failed: true, notes: r ? r.notes : 'no agent result' })
       break
     }
     if (r.nothing_changed) {
-      log('round ' + n + ': nothing changed since the last round, stopping')
+      log(label + ' round ' + n + ': nothing changed since the last round, stopping')
       rounds.push({ n, nothing_changed: true })
+      // Nothing to push means the last pushed state is the result; a green last round was already caught below.
       break
     }
     const total = r.errors + r.tests_failed + r.lint_errors
     rounds.push({ n, sha: r.sha, check: r.check, test: r.test, test_mysql: r.test_mysql, lint: r.lint, errors: r.errors, tests_failed: r.tests_failed, lint_errors: r.lint_errors })
-    log('round ' + n + ' ' + (r.sha || '').slice(0, 8) + ': check ' + r.check + ' (' + r.errors + '), test ' + r.test + ' / mysql ' + r.test_mysql + ' (' + r.tests_failed + '), lint ' + r.lint + ' (' + r.lint_errors + ')')
+    log(label + ' round ' + n + ' ' + (r.sha || '').slice(0, 8) + ': check ' + r.check + ' (' + r.errors + '), test ' + r.test + ' / mysql ' + r.test_mysql + ' (' + r.tests_failed + '), lint ' + r.lint + ' (' + r.lint_errors + ')')
     if (r.check === 'pass' && r.test === 'pass' && r.test_mysql === 'pass' && r.lint === 'pass') {
       green = true
       break
@@ -400,22 +402,49 @@ if (A.compile) {
       items = r.lint_units.map(u => ({ type: 'lint', unit: unitOf(u.unit), name: u.unit, errors: u.errors, file: '/tmp/sz-port/round/lint/' + u.unit + '.txt' }))
     }
     if (!items.length) {
-      log('round ' + n + ': CI is red but the tools found no work item. Read run ' + r.run + ' by hand.')
+      log(label + ' round ' + n + ': CI is red but the tools found no work item. Read run ' + r.run + ' by hand.')
       break
     }
     stuck = total >= best ? stuck + 1 : 0
     best = Math.min(best, total)
     if (stuck >= 3) {
-      log('round ' + n + ': no progress in 3 rounds (' + total + ' items left), stopping')
+      log(label + ' round ' + n + ': no progress in 3 rounds (' + total + ' items left), stopping')
       break
     }
     phase('Fix')
     await parallel(items.map((item, index) => () => {
       const models = index % 2 === 0 ? ['fable', 'opus', 'fable'] : ['opus', 'fable', 'opus']
       const prompt = item.type === 'test' ? testFixPrompt(item) : compileFixPrompt(item)
-      return robust(prompt, { label: item.type + '-fix:' + item.name + '#' + n, phase: 'Fix', schema: COMPILE_FIXED }, item.type === 'lint' ? ['sonnet', 'opus', 'sonnet'] : models)
+      return robust(prompt, { label: item.type + '-fix:w' + wave + ':' + item.name + '#' + n, phase: 'Fix', schema: COMPILE_FIXED }, item.type === 'lint' ? ['sonnet', 'opus', 'sonnet'] : models)
     }))
+  }
+  return { green, rounds }
+}
+
+// One wave (args.wave and args.units), or several in order (args.waves). With several, the drafts of the next wave
+// start while the current wave is in its compile rounds: modgen.py declares only the waves up to the current one, so
+// the new drafts are pushed but not compiled until their own rounds.
+const PLAN = A.waves || [{ wave: A.wave, label: A.label, units: A.units }]
+const results = []
+phase('Draft')
+log(A.label + ': ' + PLAN.length + ' wave(s), compile rounds ' + (A.compile ? 'on' : 'off'))
+let pending = draftWave(PLAN[0].units)
+for (let i = 0; i < PLAN.length; i++) {
+  const step = PLAN[i]
+  const label = step.label || A.label + ', wave ' + step.wave
+  let drafts = await pending
+  // A unit that replaces a skeleton file (models/user.rs, the Inertia middleware) changes code that app.rs and the
+  // probes compile today, so it never starts before the waves under it are green.
+  if (i > 0) drafts = drafts.concat(await draftWave(step.units.filter(unit => unit.skeleton)))
+  pending = i + 1 < PLAN.length ? draftWave(PLAN[i + 1].units.filter(unit => !unit.skeleton)) : null
+  log(label + ': ' + drafts.length + ' units drafted or reviewed')
+  const compiled = A.compile ? await compileWave(step.wave, label, step.units) : { green: false, rounds: [] }
+  results.push({ wave: step.wave, green: compiled.green, rounds: compiled.rounds, drafts })
+  if (A.compile && !compiled.green) {
+    log(label + ': not green, stopping after the drafts already started')
+    if (pending) results.push({ wave: PLAN[i + 1].wave, green: false, rounds: [], drafts: await pending })
+    break
   }
 }
 
-return { label: A.label, green, rounds, drafts }
+return A.waves ? { label: A.label, results } : { label: A.label, green: results[0].green, rounds: results[0].rounds, drafts: results[0].drafts }

@@ -93,6 +93,18 @@ struct MishwarRulesTests {
     #expect(target("") == nil)
   }
 
+  /// The counter and the check count alike: harakat and emoji count as
+  /// the server counts them.
+  @Test
+  func textLengthCountsAsTheServer() {
+    #expect(MishwarRules.textLength("  مدرسة \n") == 5)
+    #expect(MishwarRules.textLength("مَدْرَسَة") == 9)
+    #expect(MishwarRules.textLength("❤️") == 2)
+    let marked = String(repeating: "بَ", count: 500)
+    #expect(marked.count == 500)
+    #expect(MishwarRules.problem(name: "مقهى", hasCategory: true, description: marked + "ب", point: PlacePoint(lat: 33.5, lng: 36.3), photoCount: 1)?.field == .description)
+  }
+
   @Test
   func rankNamesClamp() {
     #expect(MishwarRules.rankName(level: 0) == "مبتدئ")

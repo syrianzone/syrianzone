@@ -131,12 +131,18 @@ enum MishwarRules {
 
   static let coordinatesFormatHint = "أدخل الإحداثيات بصيغة: خط العرض، خط الطول (مثال: 33.51380, 36.27650)"
 
+  /// A text's length after trimming, counted as the server's `mb_strlen`
+  /// counts it: a letter with its harakat, or an emoji with its variation
+  /// selector, counts as more than one. The form's counter shows this too.
+  static func textLength(_ text: String) -> Int {
+    text.trimmingCharacters(in: .whitespacesAndNewlines).unicodeScalars.count
+  }
+
   /// The website's checks before it sends a new place (`SubmitSheet.tsx`),
-  /// with the location first because the app asks for it first. Lengths
-  /// count characters as the server's `mb_strlen` does.
+  /// with the location first because the app asks for it first.
   static func problem(name: String, hasCategory: Bool, description: String, point: PlacePoint?, photoCount: Int) -> FormProblem? {
-    let name = name.trimmingCharacters(in: .whitespacesAndNewlines).unicodeScalars.count
-    let description = description.trimmingCharacters(in: .whitespacesAndNewlines).unicodeScalars.count
+    let name = textLength(name)
+    let description = textLength(description)
     guard let point else {
       return FormProblem(field: .location, message: "قرّب الخريطة وحرّكها حتى تقع العلامة على المكان")
     }

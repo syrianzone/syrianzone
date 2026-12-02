@@ -137,7 +137,7 @@ struct AddPlaceView: View {
           .lineLimit(4...10)
           .focused($focus, equals: .description)
         problem(.description)
-        Text("\(store.description.count) / 1000")
+        Text("\(MishwarRules.textLength(store.description)) / 1000")
           .font(.caption)
           .foregroundStyle(.secondary)
           .monospacedDigit()

@@ -44,7 +44,6 @@ struct APIClient: Sendable {
   var official: @Sendable (_ slug: String) async throws -> CVDetail
   var officialAccounts: @Sendable () async throws -> OfficialAccounts
   var places: @Sendable (_ query: PlacesQuery) async throws -> PlacesPage
-  var place: @Sendable (_ id: Int) async throws -> PlaceDetail
   var prayerTimes: @Sendable (_ governorate: SyrianGovernorate, _ method: Int) async throws -> PrayerTimes
   var weather: @Sendable (_ governorate: SyrianGovernorate) async throws -> Weather
   /// Today's and upcoming events in a governorate, or in all of them for nil.
@@ -229,9 +228,6 @@ extension APIClient: DependencyKey {
           governorate: query.governorate.flatMap { .init(rawValue: $0.rawValue) },
           page: query.page
         )).ok.body.json
-      },
-      place: { id in
-        try await client.v1_places_show(path: .init(id: id)).ok.body.json.data
       },
       prayerTimes: { governorate, method in
         try await client.v1_prayerTimes_show(query: .init(

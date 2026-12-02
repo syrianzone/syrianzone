@@ -142,6 +142,67 @@ struct MishwarFeatureTests {
     }
   }
 
+  @Test
+  func signedInPlacePageLoadsThroughTheAccount() async throws {
+    let place = try Self.place()
+    let state = PlaceDetailFeature.State(id: 89)
+    state.$account.withLock { $0 = AccountUser(id: 7, name: "زائر", email: "visitor@example.com") }
+    let store = TestStore(initialState: state) {
+      PlaceDetailFeature()
+    } withDependencies: {
+      $0.date.now = Date(timeIntervalSince1970: 1_800_000_000)
+      $0.mishwarClient.place = { id, signedIn in
+        #expect(id == 89)
+        #expect(signedIn)
+        return place
+      }
+      $0.mishwarClient.nearby = { _, radiusKm in
+        #expect(radiusKm == 15)
+        return []
+      }
+    }
+    await store.send(.task) {
+      $0.loading = .loading
+    }
+    await store.receive(\.loaded) {
+      $0.loading = .idle
+      $0.detail = place
+      $0.name = "معلولا"
+    }
+    await store.receive(\.nearbyLoaded)
+  }
+
+  @Test
+  func refusedTokenReloadsThePlacePublicly() async throws {
+    let place = try Self.place()
+    let state = PlaceDetailFeature.State(id: 89)
+    state.$account.withLock { $0 = AccountUser(id: 7, name: "زائر", email: "visitor@example.com") }
+    let store = TestStore(initialState: state) {
+      PlaceDetailFeature()
+    } withDependencies: {
+      $0.date.now = Date(timeIntervalSince1970: 1_800_000_000)
+      $0.mishwarClient.place = { _, signedIn in
+        if signedIn {
+          throw AccountError.signedOut
+        }
+        return place
+      }
+      $0.mishwarClient.nearby = { _, _ in [] }
+    }
+    await store.send(.task) {
+      $0.loading = .loading
+    }
+    await store.receive(\.sessionEnded) {
+      $0.$account.withLock { $0 = nil }
+    }
+    await store.receive(\.loaded) {
+      $0.loading = .idle
+      $0.detail = place
+      $0.name = "معلولا"
+    }
+    await store.receive(\.nearbyLoaded)
+  }
+
   private static func guide() throws -> Guide {
     let json = """
     {"rank": 1, "user_id": 28, "name": "maj", "avatar_url": null, "approved_count": 25,

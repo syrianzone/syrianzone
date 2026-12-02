@@ -11,7 +11,6 @@ import UIKit
 struct PlaceDetailFeature: Sendable {
   // MARK: - Dependencies
 
-  @Dependency(\.apiClient) private var apiClient
   @Dependency(\.mishwarClient) private var mishwarClient
 
   // MARK: - State
@@ -25,10 +24,17 @@ struct PlaceDetailFeature: Sendable {
     var nearby: [NearbyPlace] = []
     var loading: LoadingState = .idle
     @Presents var feedback: PlaceFeedbackFeature.State?
+    @Shared(.account) var account
 
     init(id: Int, name: String = "") {
       self.id = id
       self.name = name
+    }
+
+    /// Signed in, the answer can hold the owner's own pending place, so it
+    /// is kept per account.
+    var cacheKey: String {
+      account.map { "places/\(id)?user=\($0.id)" } ?? "places/\(id)"
     }
   }
 
@@ -39,12 +45,14 @@ struct PlaceDetailFeature: Sendable {
     case retryTapped
     case loaded(PlaceDetail)
     case failed
+    case sessionEnded
     case nearbyLoaded([NearbyPlace])
     case feedbackTapped(PlaceFeedbackFeature.State.Kind)
     case feedback(PresentationAction<PlaceFeedbackFeature.Action>)
   }
 
   private enum CancelID {
+    case load
     case nearby
   }
 
@@ -70,6 +78,12 @@ struct PlaceDetailFeature: Sendable {
         state.loading = .failed
         return .none
 
+      case .sessionEnded:
+        // The server refused the account's token: forget the account, as
+        // AccountFeature does, and load the public page.
+        state.$account.withLock { $0 = nil }
+        return load(&state)
+
       case .nearbyLoaded(let places):
         state.nearby = Array(places.filter { $0.id != state.id }.prefix(6))
         return .none
@@ -88,13 +102,19 @@ struct PlaceDetailFeature: Sendable {
 
   private func load(_ state: inout State, force: Bool = false) -> Effect<Action> {
     state.loading = .loading
-    return .cached("places/\(state.id)", policy: .hourly, force: force) { [apiClient, id = state.id] in
-      try await apiClient.place(id)
-    } loaded: {
-      .loaded($0)
-    } failed: {
-      .failed
+    return .run { [mishwarClient, key = state.cacheKey, id = state.id, signedIn = state.account != nil] send in
+      let fetch: @Sendable () async throws -> PlaceDetail = { try await mishwarClient.place(id, signedIn) }
+      for try await detail in CachedLoad.values(key, policy: .hourly, force: force, fetch: fetch) {
+        await send(.loaded(detail))
+      }
+    } catch: { error, send in
+      if let error = error as? AccountError, error == .signedOut || error == .banned {
+        await send(.sessionEnded)
+      } else if !(error is CancellationError) {
+        await send(.failed)
+      }
     }
+    .cancellable(id: CancelID.load, cancelInFlight: true)
   }
 
   /// The website's place page lists up to six places within 15 km; the

@@ -23,6 +23,9 @@ struct MishwarClient: Sendable {
   var guides: @Sendable (_ sort: GuidesSort) async throws -> [Guide]
   /// Approved places within `radiusKm` of a point, nearest first.
   var nearby: @Sendable (_ point: PlacePoint, _ radiusKm: Double) async throws -> [NearbyPlace]
+  /// A place page. Signed in, it goes through the account, so the server
+  /// shows the owner their own pending place.
+  var place: @Sendable (_ id: Int, _ signedIn: Bool) async throws -> PlaceDetail
   /// Places within 250 m of a point, the person's own pending ones too, so
   /// they see a place before they add it twice.
   var duplicates: @Sendable (_ point: PlacePoint) async throws -> [NearbyPlace]
@@ -47,6 +50,18 @@ extension MishwarClient: DependencyKey {
     },
     nearby: { point, radiusKm in
       try await Client.site.v1_places_nearby(query: .init(lat: point.lat, lng: point.lng, radiusKm: radiusKm)).ok.body.json.data
+    },
+    place: { id, signedIn in
+      guard signedIn else {
+        return try await Client.site.v1_places_show(path: .init(id: id)).ok.body.json.data
+      }
+      let account = AccountSession.shared
+      try await account.renewIfNeeded()
+      switch try await account.client.v1_places_show(path: .init(id: id)) {
+      case .ok(let response): return try response.body.json.data
+      case .undocumented(401, _): throw account.refused()
+      default: throw ServerMessageError("تعذّر تحميل المكان.")
+      }
     },
     duplicates: { point in
       let account = AccountSession.shared

@@ -129,9 +129,9 @@ struct RouteLinksTests {
     #expect(Route.State(url: shared) != nil)
   }
 
-  @Test
-  func unknownPathHasNoNativeScreen() throws {
-    let url = try #require(URL(string: "syrianzone://no-such-section"))
+  @Test(arguments: ["no-such-section", "transit/studio", "transit/admin"])
+  func unknownPathHasNoNativeScreen(path: String) throws {
+    let url = try #require(URL(string: "syrianzone://\(path)"))
     #expect(Route.State(url: url) == nil)
   }
 

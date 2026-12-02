@@ -325,8 +325,23 @@ async fn the_framework_error_bodies_on_api_routes(app: Application) {
     .await
     .assert_header("x-frame-options", "SAMEORIGIN")
     .assert_header("x-content-type-options", "nosniff")
-    .assert_header("access-control-allow-origin", "*")
+    .assert_header_missing("access-control-allow-origin")
     .assert_header_present("x-request-id");
+
+  // PORT NOTE: the skeleton allowed any origin, so this was `*`. The ported `src/config/cors.rs` lists the origins
+  // of config/cors.php with credentials, so only a listed `Origin` gets the header, and it gets its own value back.
+  // APP_ENV is `testing` here, which adds the two :3000 origins.
+  app
+    .get("/api/probe/ping")
+    .header("origin", "http://localhost:3000")
+    .await
+    .assert_header("access-control-allow-origin", "http://localhost:3000")
+    .assert_header("access-control-allow-credentials", "true");
+  app
+    .get("/api/probe/ping")
+    .header("origin", "https://spa.example.com")
+    .await
+    .assert_header_missing("access-control-allow-origin");
 }
 
 #[laravel::test(app = support::production)]

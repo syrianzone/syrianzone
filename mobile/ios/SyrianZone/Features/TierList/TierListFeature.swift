@@ -145,6 +145,11 @@ struct TierListFeature: Sendable {
         if state.selectedGroupID == nil || !state.groups.contains(where: { $0.id == state.selectedGroupID }) {
           state.selectedGroupID = (state.groups.first(where: \.isDefault) ?? state.groups.first)?.id
         }
+        // A new board can drop an official or the chosen category. Keep only
+        // what the screen shows: the rest was counted and sent, but unseen.
+        let shown = Set(state.candidates.map(\.id))
+        state.placements = state.placements.mapValues { $0.filter(shown.contains) }.filter { !$0.value.isEmpty }
+        state.selection.removeAll { !shown.contains($0) }
         return .none
 
       case .failed:

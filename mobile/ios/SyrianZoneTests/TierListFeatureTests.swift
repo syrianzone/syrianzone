@@ -172,4 +172,20 @@ struct TierListFeatureTests {
     await store.send(.groupSelected("g-gov"))
     #expect(store.state.candidates.map(\.id) == ["c9", "c5", "c6"])
   }
+
+  @Test
+  func aNewBoardKeepsOnlyTheCardsTheScreenShows() async throws {
+    let store = try await screen()
+    await store.send(.place(candidateIDs: ["c1", "c2", "c3"], tier: .s))
+    #expect(store.state.placements == [.s: ["c3", "c2", "c1"]])
+    await store.send(.candidateTapped("c4"))
+    try await store.send(.loaded(Self.board(archived: ["c1", "c4"])))
+    #expect(store.state.placements == [.s: ["c3", "c2"]])
+    #expect(store.state.selection.isEmpty)
+    #expect(store.state.placedCount == 2)
+    // The chosen category closed: the board opens another and keeps nothing.
+    try await store.send(.loaded(Self.board(closed: ["g-min"])))
+    #expect(store.state.selectedGroupID == "g-gov")
+    #expect(store.state.placements.isEmpty)
+  }
 }

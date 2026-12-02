@@ -10,6 +10,7 @@ use serde_json::{Value, json};
 use super::auth::PostPolicy;
 use super::models::{Author, Post, Sector, Status};
 use crate::models::User;
+use crate::support::validation::strict_query::strict_query;
 
 // ***** a custom rule *****
 
@@ -261,34 +262,7 @@ pub async fn store_sector(Valid(input): Valid<StoreSector>) -> laravel::Result<C
 
 // ***** a query string validated strictly *****
 
-/// PHP validated query filters with `$request->validate()` and answered 422 for a bad one. `Query<T>` drops a bad
-/// optional value without a word. This helper runs the struct's rules over the raw query string first, so a bad
-/// value is a 422 with the struct's messages, and then decodes the struct as `Query<T>` does.
-pub async fn strict_query<T>(request: &Request) -> laravel::Result<T>
-where
-  T: serde::de::DeserializeOwned + laravel::http::QueryInput + Send,
-{
-  let pairs: Vec<(String, String)> = serde_urlencoded::from_str(request.uri().query().unwrap_or_default())?;
-  let mut input = serde_json::Map::new();
-  for (key, value) in pairs {
-    // `tags[]=a&tags[]=b` is a list. Any other key is a single value, and the last one wins.
-    match key.strip_suffix("[]") {
-      Some(list) => {
-        let entry = input.entry(list.to_owned()).or_insert_with(|| json!([]));
-        if let Some(items) = entry.as_array_mut() {
-          items.push(Value::String(value));
-        }
-      }
-      None => {
-        input.insert(key, Value::String(value));
-      }
-    }
-  }
-
-  T::declared_rules().validate(&input).await?;
-
-  request.query::<T>().await
-}
+// `strict_query` lives in `src/support/validation/strict_query.rs`. It reads the query string as PHP fills `$_GET`.
 
 #[laravel::query]
 pub struct StrictFilters {

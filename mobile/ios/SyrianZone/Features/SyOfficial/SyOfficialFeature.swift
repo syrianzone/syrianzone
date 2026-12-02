@@ -88,7 +88,12 @@ struct SyOfficialView: View {
   @Bindable var store: StoreOf<SyOfficialFeature>
 
   var body: some View {
-    LoadingContainer(state: store.loading, isEmpty: store.accounts == nil) {
+    let sections = store.sections
+    LoadingContainer(
+      state: store.loading,
+      isEmpty: store.accounts?.entities.isEmpty ?? true,
+      emptyTitle: "لا توجد حسابات رسمية بعد"
+    ) {
       store.send(.retryTapped)
     } content: {
       List {
@@ -107,7 +112,31 @@ struct SyOfficialView: View {
         }
         .chipRowSection()
 
-        ForEach(store.sections, id: \.category.id) { section in
+        Section {
+          MinistriesLink()
+          OfficialLists()
+        } footer: {
+          if !sections.isEmpty {
+            Text("عرض \(sections.reduce(0) { $0 + $1.entries.count }) حساب رسمي")
+          }
+        }
+
+        if sections.isEmpty {
+          ContentUnavailableView {
+            Label("لا توجد حسابات رسمية مطابقة", systemImage: "magnifyingglass")
+          } description: {
+            Text("جرّب تعديل كلمات البحث أو خيارات التصفية.")
+          } actions: {
+            Button("مسح التصفية") {
+              store.query = ""
+              store.categoryID = nil
+            }
+            .buttonStyle(.bordered)
+          }
+          .listRowBackground(Color.clear)
+        }
+
+        ForEach(sections, id: \.category.id) { section in
           Section("\(section.category.labelAr) (\(section.entries.count))") {
             ForEach(section.entries, id: \.id) { entity in
               RouteLink(state: Route.State.officialAccount(
@@ -115,9 +144,9 @@ struct SyOfficialView: View {
               )) {
                 ItemRow(
                   title: entity.nameAr,
-                  subtitle: entity.name == entity.nameAr ? nil : entity.name,
+                  subtitle: entity.summary,
                   detail: SocialLinks.summary(entity.socials.additionalProperties),
-                  imageURL: entity.image.flatMap(URL.init(string:)),
+                  imageURL: Site.url(entity.image),
                   systemImage: "checkmark.seal"
                 )
               }
@@ -125,17 +154,69 @@ struct SyOfficialView: View {
           }
         }
       }
-      .overlay {
-        if store.sections.isEmpty {
-          ContentUnavailableView.search(text: store.query)
-        }
-      }
     }
-    .searchable(text: $store.query, placement: .navigationBarDrawer(displayMode: .always), prompt: "ابحث عن جهة أو مسؤول")
+    .searchable(text: $store.query, placement: .navigationBarDrawer(displayMode: .always), prompt: "ابحث في الحسابات الرسمية بالاسم أو الوصف…")
     .refreshable { await store.send(.retryTapped).finish() }
     .navigationTitle("الحسابات الرسمية")
     .freshness("syofficial")
     .task { await store.send(.task).finish() }
+  }
+}
+
+/// The web's banner to the ministries directory, above the accounts.
+private struct MinistriesLink: View {
+  var body: some View {
+    if let url = Site.url("/ministries") {
+      Link(destination: url) {
+        HStack(spacing: 12) {
+          Image(systemName: "building.columns.fill")
+            .font(.title3)
+            .legibleTint()
+            .frame(width: 44, height: 44)
+            .background(.tint.opacity(0.12), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .accessibilityHidden(true)
+          VStack(alignment: .leading, spacing: 4) {
+            Text("وزارات سوريا والخط الزمني للحكومة").font(.headline)
+            Text("تصفّح التشكيل الوزاري الحالي، تسلسل الوزراء عبر أربع مراحل حكومية بين 2024 و2026، مسارات الدمج والفصل، وملف كل وزارة وحساباتها الرسمية.")
+              .font(.subheadline)
+              .foregroundStyle(.secondary)
+          }
+          Spacer(minLength: 0)
+          Image(systemName: "chevron.forward")
+            .font(.footnote.weight(.semibold))
+            .foregroundStyle(.tertiary)
+            .accessibilityHidden(true)
+        }
+        .padding(.vertical, 4)
+      }
+      .foregroundStyle(.primary)
+    }
+  }
+}
+
+/// The web's lists that follow every official account at once.
+private struct OfficialLists: View {
+  @Environment(\.openURL) private var openURL
+
+  private static let lists = [
+    (title: "قائمة X", label: "قائمة الحسابات الرسمية على منصة إكس", symbol: "x.circle.fill", url: "https://x.com/i/lists/1906101934660174006"),
+    (title: "تلغرام", label: "قائمة القنوات الرسمية على تلغرام", symbol: "paperplane.fill", url: "https://t.me/addlist/fKrhEy2yNeEwODQ0")
+  ]
+
+  var body: some View {
+    HStack(spacing: 8) {
+      ForEach(Self.lists, id: \.url) { list in
+        Button {
+          if let url = URL(string: list.url) {
+            openURL(url)
+          }
+        } label: {
+          Label(list.title, systemImage: list.symbol).frame(maxWidth: .infinity)
+        }
+        .buttonStyle(.bordered)
+        .accessibilityLabel(list.label)
+      }
+    }
   }
 }
 
@@ -165,7 +246,7 @@ struct OfficialAccountView: View {
     List {
       Section {
         HStack(spacing: 14) {
-          RemoteImage(url: account.image.flatMap(URL.init(string:)), size: 72, cornerRadius: 14, systemImage: "checkmark.seal")
+          RemoteImage(url: Site.url(account.image), size: 72, cornerRadius: 14, systemImage: "checkmark.seal")
           VStack(alignment: .leading, spacing: 4) {
             Text(account.nameAr).font(.title3.bold())
             if account.name != account.nameAr {
@@ -177,7 +258,7 @@ struct OfficialAccountView: View {
           }
         }
         .padding(.vertical, 6)
-        if let description = Optional(account.descriptionAr).nonEmpty {
+        if let description = account.summary {
           Text(description)
         }
       }

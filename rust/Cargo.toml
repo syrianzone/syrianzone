@@ -17,6 +17,8 @@ crc = "3"
 getrandom = "0.4"
 hex = "0.4"
 hmac = "0.13"
+# Intervention and GD: decode, EXIF orientation, resize, JPEG encode (porting/crates.md 3.1). Not in Cargo.lock yet.
+image = { version = "0.25", default-features = false, features = ["jpeg", "png", "webp", "gif"] }
 # An ordered map with integer or string keys, for a PHP array whose key order reaches the output.
 indexmap = { version = "2", features = ["serde"] }
 # Production runs MySQL. The test suite runs SQLite, the same as the Pest suite it replaces.

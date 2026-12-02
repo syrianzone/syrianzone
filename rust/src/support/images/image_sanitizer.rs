@@ -43,8 +43,8 @@ static MEMORY_LIMIT: AtomicI64 = AtomicI64::new(-1);
 /// Fails with `UnprocessableImage`. The work is CPU-bound: a caller runs it inside `laravel::task::spawn_blocking`
 /// (crates.md 3.1).
 pub fn load(binary: &[u8], max_edge: u32) -> laravel::Result<DynamicImage> {
-  // TODO(port): UNVERIFIED (verified.md 18): no probe compiled this file, and `image` is not in Cargo.toml yet. These
-  // calls are outside crates.md 3.1 and were read from the image-0.25.10 source only: `image::guess_format`
+  // TODO(port): UNVERIFIED (verified.md 18): no probe compiled this file. These calls are outside crates.md 3.1 and
+  // were read from the image-0.25.10 source only: `image::guess_format`
   // (io/free_functions.rs:138), `ImageReader::with_format` (io/image_reader_type.rs:101), `Limits::reserve`
   // (io/limits.rs:99), `metadata::Orientation` (metadata.rs:24). The chain `into_decoder`, `orientation`, `total_bytes`,
   // `from_decoder` is unprobed too (image_reader_type.rs:219, io/decoder.rs:53 and 66, images/dynimage.rs:243).
@@ -159,5 +159,5 @@ pub fn set_memory_limit(bytes: i64) -> i64 {
 //   source:     app/Support/Images/ImageSanitizer.php (89 lines)
 //   confidence: medium
 //   todos:      2
-//   notes:      needs `image` in Cargo.toml (crates.md 3.1 line); the image calls were read from the image-0.25.10 source, never compiled; `load` is sync and CPU-bound, takes `max_edge: u32`, returns `laravel::Result<DynamicImage>` with UnprocessableImage as the error; `set_memory_limit` is the `ini_set('memory_limit')` seam for the PlacesHardeningTest twin; an animated WebP is refused as GD refused it
+//   notes:      `image` 0.25 is in Cargo.toml with the crates.md 3.1 features; the image calls were read from the image-0.25.10 source, never compiled; `load` is sync and CPU-bound, takes `max_edge: u32`, returns `laravel::Result<DynamicImage>` with UnprocessableImage as the error; `set_memory_limit` is the `ini_set('memory_limit')` seam for the PlacesHardeningTest twin; an animated WebP is refused as GD refused it
 //   review:     10 fixed, 0 rejected

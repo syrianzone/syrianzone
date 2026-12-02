@@ -25,7 +25,7 @@ async fn page(app: &Application, base: &str, scenario: &Value) -> Value {
   let (php_path, query) = url.split_once('?').unwrap_or((url, ""));
   let uri = if query.is_empty() { base.to_owned() } else { format!("{base}?{query}") };
   let response = app
-    .get(&uri)
+    .get(uri)
     .header("x-per-page", scenario["per_page"].to_string())
     .header("x-mode", scenario["mode"].as_str().expect("a mode"))
     .await;

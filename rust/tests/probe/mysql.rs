@@ -33,19 +33,30 @@ async fn sums_and_averages(_app: Application) -> laravel::Result<()> {
     .await?;
   }
 
-  observe("model sum(i32) as i64", Measure::query().sum(Measure::votes).await);
+  observe("model sum(i32) as i64", Measure::query().sum::<i64>(Measure::votes).await);
+  observe(
+    "model sum(i32) as Decimal",
+    Measure::query()
+      .sum::<Decimal>(Measure::votes)
+      .await
+      .map(|sum| sum.map(|sum| sum.to_string())),
+  );
+  observe("model sum(Decimal) as f64", Measure::query().sum::<f64>(Measure::price).await);
   observe("model avg(i32)", Measure::query().avg(Measure::votes).await);
-  observe("model max(i32)", Measure::query().max(Measure::votes).await);
+  observe("model max(i32)", Measure::query().max::<i32>(Measure::votes).await);
   observe(
     "model sum(Decimal)",
-    Measure::query().sum(Measure::price).await.map(|sum| sum.map(|sum| sum.to_string())),
+    Measure::query()
+      .sum::<Decimal>(Measure::price)
+      .await
+      .map(|sum| sum.map(|sum| sum.to_string())),
   );
   observe("model avg(Decimal)", Measure::query().avg(Measure::price).await);
-  observe("model sum(f64)", Measure::query().sum(Measure::score).await);
+  observe("model sum(f64)", Measure::query().sum::<f64>(Measure::score).await);
   observe("model avg(f64)", Measure::query().avg(Measure::score).await);
   observe(
     "model sum of no rows",
-    Measure::query().filter(Measure::votes.gt(100)).sum(Measure::votes).await,
+    Measure::query().filter(Measure::votes.gt(100)).sum::<i64>(Measure::votes).await,
   );
 
   observe(

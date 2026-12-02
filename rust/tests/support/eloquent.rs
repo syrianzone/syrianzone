@@ -41,7 +41,7 @@ async fn a_model_with_the_helpers_prints_what_eloquent_prints(app: Application) 
   assert_eq!(serde_json::to_string(&found)?, expected);
 
   // The same on the wire, through route model binding by the string key.
-  let response = app.get(&format!("/api/probe/measures/{}", measure.id)).await;
+  let response = app.get(format!("/api/probe/measures/{}", measure.id)).await;
   response.assert_ok();
   assert_eq!(response.text(), expected);
 

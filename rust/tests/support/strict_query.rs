@@ -32,7 +32,7 @@ async fn a_query_string_is_read_as_php_reads_it(app: Application) {
     "limit=%205",
     "unknown[]=1",
   ] {
-    let answer = wire(&app.get(&format!("/api/probe/v1/strict-search?{query}")).await);
+    let answer = wire(&app.get(format!("/api/probe/v1/strict-search?{query}")).await);
     let _ = writeln!(std::io::stderr(), "OBSERVE strict_query {query} => {answer}");
   }
 }

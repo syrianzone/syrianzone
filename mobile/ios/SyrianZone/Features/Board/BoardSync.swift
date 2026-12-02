@@ -52,29 +52,59 @@ extension BoardDocument {
 /// one send at a time. It belongs to no screen, so a send goes on when the
 /// person leaves the board.
 actor BoardSaver {
-  private var task: Task<Void, Error>?
+  /// Counts the calls. One that has not begun to send gives way to a newer one.
+  private var newest = 0
+  /// The newest call, in its pause or past it.
+  private var waiting: Task<Void, Error>?
+  /// The send on its way. The next begins only when it has landed, so two
+  /// never overlap and an older document never lands after a newer one.
+  private var sending: Task<Void, Error>?
 
-  /// Runs `send` once `delay` has passed, unless a newer call takes its place
-  /// first: the replaced call throws `CancellationError`. Returns when the
-  /// send has finished. A caller that stops waiting does not stop the send.
+  /// Runs `send` once `delay` has passed and no other send is on its way,
+  /// unless a newer call arrives first: the replaced call throws
+  /// `CancellationError`. Returns when the send has finished. A caller that
+  /// stops waiting does not stop the send.
   func run(after delay: Duration, _ send: @escaping @Sendable () async throws -> Void) async throws {
-    let earlier = task
-    earlier?.cancel()
-    let task = Task {
+    newest += 1
+    let mine = newest
+    waiting?.cancel()
+    let work = Task {
       try await Task.sleep(for: delay)
-      // A send already on its way finishes first, so an older document
-      // never lands after a newer one.
-      _ = await earlier?.result
-      try Task.checkCancellation()
-      // Once it starts it is not stopped: the server may already hold it.
-      try await Task { try await send() }.value
+      try await self.begin(mine, send)
     }
-    self.task = task
+    waiting = work
+    try await work.value
+  }
+
+  /// Takes back a document that has not begun to send, and returns when one
+  /// on its way has landed: after it nothing waits and nothing is in flight.
+  func settle() async {
+    newest += 1
+    waiting?.cancel()
+    await landed()
+  }
+
+  private func begin(_ mine: Int, _ send: @escaping @Sendable () async throws -> Void) async throws {
+    await landed()
+    guard mine == newest else { throw CancellationError() }
+    // Once it starts it is not stopped: the server may already hold it.
+    let task = Task { try await send() }
+    sending = task
+    defer {
+      if sending == task {
+        sending = nil
+      }
+    }
     try await task.value
   }
 
-  /// Drops a send that is still waiting (the person signed out).
-  func cancel() {
-    task?.cancel()
+  /// Returns when no send is on its way.
+  private func landed() async {
+    while let running = sending {
+      _ = await running.result
+      if sending == running {
+        sending = nil
+      }
+    }
   }
 }

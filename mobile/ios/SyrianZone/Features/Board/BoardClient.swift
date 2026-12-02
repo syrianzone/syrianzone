@@ -84,7 +84,7 @@ extension BoardClient: DependencyKey {
       }
     },
     cancelSave: {
-      await BoardClient.saver.cancel()
+      await BoardClient.saver.settle()
     }
   )
 

@@ -112,11 +112,87 @@ struct BoardSaverTests {
     let log = Log()
     let waiting = Task { try await saver.run(after: .milliseconds(300)) { await log.add("sent") } }
     try await Task.sleep(for: .milliseconds(50))
-    await saver.cancel()
+    await saver.settle()
 
     await #expect(throws: CancellationError.self) { try await waiting.value }
     try await Task.sleep(for: .milliseconds(500))
     let sent = await log.entries
     #expect(sent.isEmpty)
+  }
+
+  @Test
+  func threeSavesWhileOneIsSendingEndWithTheNewestAndNeverOverlap() async throws {
+    let saver = BoardSaver()
+    let log = Log()
+    // A is on its way for a while.
+    let first = Task {
+      try await saver.run(after: .zero) {
+        await log.add("A begins")
+        try await Task.sleep(for: .milliseconds(700))
+        await log.add("A ends")
+      }
+    }
+    try await Task.sleep(for: .milliseconds(150))
+    // B waits out its pause, and C takes its place.
+    let second = Task { try await saver.run(after: .milliseconds(400)) { await log.add("B") } }
+    try await Task.sleep(for: .milliseconds(100))
+    try await saver.run(after: .milliseconds(20)) {
+      await log.add("C begins")
+      try await Task.sleep(for: .milliseconds(50))
+      await log.add("C ends")
+    }
+    try await first.value
+
+    await #expect(throws: CancellationError.self) { try await second.value }
+    let sent = await log.entries
+    #expect(sent == ["A begins", "A ends", "C begins", "C ends"])
+  }
+
+  @Test
+  func aDocumentPastItsPauseStillGivesWayToANewerOne() async throws {
+    let saver = BoardSaver()
+    let log = Log()
+    let first = Task {
+      try await saver.run(after: .zero) {
+        await log.add("A begins")
+        try await Task.sleep(for: .milliseconds(700))
+        await log.add("A ends")
+      }
+    }
+    try await Task.sleep(for: .milliseconds(150))
+    // B's pause ends while A is on its way, then C arrives: both wait for A.
+    let second = Task { try await saver.run(after: .milliseconds(20)) { await log.add("B") } }
+    try await Task.sleep(for: .milliseconds(150))
+    try await saver.run(after: .milliseconds(20)) { await log.add("C") }
+    try await first.value
+
+    await #expect(throws: CancellationError.self) { try await second.value }
+    let sent = await log.entries
+    #expect(sent == ["A begins", "A ends", "C"])
+  }
+
+  @Test
+  func settlingTakesBackWhatWaitsAndReturnsWhenTheSendOnItsWayHasLanded() async throws {
+    // Before the account is read again: its answer must show all that was sent.
+    let saver = BoardSaver()
+    let log = Log()
+    let first = Task {
+      try await saver.run(after: .zero) {
+        await log.add("A begins")
+        try await Task.sleep(for: .milliseconds(500))
+        await log.add("A ends")
+      }
+    }
+    try await Task.sleep(for: .milliseconds(150))
+    let second = Task { try await saver.run(after: .milliseconds(300)) { await log.add("B") } }
+    try await Task.sleep(for: .milliseconds(50))
+    await saver.settle()
+    await log.add("settled")
+    try await first.value
+
+    await #expect(throws: CancellationError.self) { try await second.value }
+    try await Task.sleep(for: .milliseconds(500))
+    let sent = await log.entries
+    #expect(sent == ["A begins", "A ends", "settled"])
   }
 }

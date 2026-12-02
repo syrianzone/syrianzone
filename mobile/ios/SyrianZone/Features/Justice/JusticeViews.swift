@@ -10,10 +10,8 @@ struct RegimeListTab: View {
 
   var body: some View {
     let hierarchy = store.data.hierarchy
-    // As on the web: a name is marked when it is exactly one of the announced
-    // detainees, and the mark is explained only when some name carries it.
     if store.anyMarked {
-      Text("الإشارة ✕ تعني أن الاسم مدرج ضمن قائمة الموقوفين.")
+      Text("الإشارة \(Text("✕").foregroundStyle(.red).bold()) تعني أن الاسم مدرج ضمن قائمة الموقوفين.")
         .font(.subheadline)
         .foregroundStyle(.secondary)
     }
@@ -48,7 +46,7 @@ struct RegimeListTab: View {
             }
           }
         }
-        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 18))
+        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
       }
     }
     if store.groups.isEmpty, !store.showsRoot {
@@ -87,15 +85,12 @@ struct MemberRow: View {
           }
         }
         Spacer(minLength: 0)
-        if member.detained {
-          Text("موقوف").font(.caption.weight(.bold)).foregroundStyle(.red)
-        }
       }
       .padding(prominent ? 16 : 10)
       .contentShape(.rect)
     }
     .buttonStyle(.plain)
-    .background(prominent ? Color(.secondarySystemGroupedBackground) : .clear, in: RoundedRectangle(cornerRadius: 20))
+    .background(prominent ? Color(.secondarySystemGroupedBackground) : .clear, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
     .accessibilityElement(children: .combine)
     .accessibilityValue(member.detained ? "موقوف" : "")
   }
@@ -118,7 +113,6 @@ struct Portrait: View {
             .frame(width: size * 0.38, height: size * 0.38)
             .background(.red, in: Circle())
             .overlay(Circle().stroke(Color(.systemBackground), lineWidth: 2))
-            .offset(x: size * 0.12, y: -size * 0.12)
             .accessibilityHidden(true)
         }
       }
@@ -129,7 +123,6 @@ struct PortraitCard: View {
   let name: String
   let role: String
   let photoURL: URL?
-  let detained: Bool
 
   var body: some View {
     VStack(spacing: 10) {
@@ -144,27 +137,16 @@ struct PortraitCard: View {
             }
           }
         }
-        .clipShape(RoundedRectangle(cornerRadius: 16))
-        .overlay(alignment: .bottomLeading) {
-          if detained {
-            Label("موقوف", systemImage: "lock.fill")
-              .font(.caption2.weight(.bold))
-              .padding(.horizontal, 8)
-              .padding(.vertical, 4)
-              .background(.red, in: Capsule())
-              .foregroundStyle(.white)
-              .padding(8)
-          }
-        }
-      VStack(spacing: 3) {
+        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+      VStack(spacing: 4) {
         Text(name).font(.subheadline.weight(.bold)).multilineTextAlignment(.center)
-        Text(role).font(.caption).foregroundStyle(.secondary).multilineTextAlignment(.center).lineLimit(3)
+        Text(role).font(.caption).foregroundStyle(.secondary).multilineTextAlignment(.center)
       }
       Spacer(minLength: 0)
     }
     .padding(10)
     .frame(maxWidth: .infinity, maxHeight: .infinity)
-    .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 20))
+    .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
     .accessibilityElement(children: .combine)
   }
 }
@@ -196,12 +178,12 @@ struct PersonSheet: View {
           if let group = person.group {
             Pill(text: group, color: .secondary)
           }
-          Label(
-            person.detained ? "مدرج ضمن قائمة الموقوفين لدى وزارة الداخلية" : "غير مدرج ضمن الموقوفين المعلن عنهم",
-            systemImage: person.detained ? "lock.fill" : "lock.open"
-          )
-          .font(.subheadline.weight(.semibold))
-          .foregroundStyle(person.detained ? .red : .secondary)
+          // The website's words for the mark. It says nothing of a name without it.
+          if person.detained {
+            Label("مدرج في قائمة الموقوفين", systemImage: "xmark.circle.fill")
+              .font(.subheadline.weight(.semibold))
+              .foregroundStyle(.red)
+          }
         }
         .padding()
         .frame(maxWidth: .infinity)
@@ -213,5 +195,6 @@ struct PersonSheet: View {
       }
     }
     .presentationDetents([.medium, .large])
+    .presentationDragIndicator(.visible)
   }
 }

@@ -1,10 +1,9 @@
 import ComposableArchitecture
-import NukeUI
 import SwiftUI
 
-/// العدالة الانتقالية — the former regime's people the Ministry of Interior
+/// العدالة الانتقالية: the former regime's people the Ministry of Interior
 /// announced as detained (how many, by rank, and the best known of them) and
-/// the regime's blacklist, each name marked when it's among the detained
+/// the regime's blacklist, each name marked when it is among the detained
 /// (the web's /justice).
 @Reducer
 struct JusticeFeature: Sendable {
@@ -106,32 +105,6 @@ extension Justice {
   }()
 }
 
-// MARK: - Ranks
-
-/// Where a rank sits, for the chart's colours: officers, then non-commissioned
-/// officers, then the rank and file.
-enum RankClass: String, CaseIterable {
-  case officers = "ضباط"
-  case nonCommissioned = "صف ضباط"
-  case enlisted = "أفراد"
-
-  init(_ rank: String) {
-    switch rank {
-    case "عماد", "لواء", "عميد", "عقيد", "مقدم", "رائد", "نقيب", "ملازم أول", "ملازم": self = .officers
-    case "عنصر": self = .enlisted
-    default: self = .nonCommissioned
-    }
-  }
-
-  var color: Color {
-    switch self {
-    case .officers: .red
-    case .nonCommissioned: .orange
-    case .enlisted: .gray
-    }
-  }
-}
-
 // MARK: - View
 
 struct JusticeView: View {
@@ -141,7 +114,17 @@ struct JusticeView: View {
 
   var body: some View {
     ScrollView {
-      VStack(alignment: .leading, spacing: 18) {
+      VStack(alignment: .leading, spacing: 16) {
+        // The website's page header.
+        VStack(alignment: .leading, spacing: 4) {
+          Text("قائمة بأبرز مجرمي نظام الأسد الموقوفين لدى وزارة الداخلية السورية ضمن حملة \"المخطط يليق بك\".")
+            .font(.subheadline)
+            .foregroundStyle(.secondary)
+          Text("محدّث حتى \(updated)")
+            .font(.caption.monospacedDigit())
+            .foregroundStyle(.secondary)
+        }
+
         Picker("العرض", selection: $store.tab) {
           Text("الموقوفون").tag(JusticeFeature.Tab.detainees)
           Text("القائمة السوداء").tag(JusticeFeature.Tab.regimeList)
@@ -165,6 +148,13 @@ struct JusticeView: View {
     .sheet(item: $person) { PersonSheet(person: $0) }
     .task { await store.send(.task).finish() }
   }
+
+  /// The website's `formatGregorianSyrianShort(meta.asOf)`, which shows the
+  /// raw text when it is not a day.
+  private var updated: String {
+    let asOf = store.data.meta.asOf
+    return SyriaCalendar.parseISODay(asOf).map { SyriaCalendar.label($0) } ?? asOf
+  }
 }
 
 // MARK: - Detainees
@@ -177,13 +167,12 @@ struct DetaineesTab: View {
   var body: some View {
     let data = store.data
     if store.query.isEmpty {
-      SummaryCard(meta: data.meta)
-      RankChart(ranks: data.ranks, rankedTotal: data.meta.rankedTotal)
+      StatsCard(meta: data.meta, ranks: data.ranks)
     }
 
     VStack(alignment: .leading, spacing: 4) {
       Text("أبرز الموقوفين").font(.title3.bold())
-      Text("\(store.individuals.count) من رموز النظام").font(.subheadline).foregroundStyle(.secondary)
+      Text("\(JusticeRules.count(data.individuals.count)) من رموز النظام").font(.subheadline).foregroundStyle(.secondary)
     }
     .padding(.top, 4)
 
@@ -192,16 +181,11 @@ struct DetaineesTab: View {
     }
     LazyVGrid(columns: columns, spacing: 12) {
       ForEach(store.individuals, id: \.name) { person in
+        let photoURL = person.photoUrl.flatMap(URL.init(string:))
         Button {
-          show(JusticeFeature.Person(
-            name: person.name,
-            role: person.role,
-            photoURL: person.photoUrl.flatMap(URL.init(string:)),
-            detained: true,
-            group: nil
-          ))
+          show(JusticeFeature.Person(name: person.name, role: person.role, photoURL: photoURL, detained: true, group: nil))
         } label: {
-          PortraitCard(name: person.name, role: person.role, photoURL: person.photoUrl.flatMap(URL.init(string:)), detained: true)
+          PortraitCard(name: person.name, role: person.role, photoURL: photoURL)
         }
         .buttonStyle(.plain)
       }
@@ -209,88 +193,43 @@ struct DetaineesTab: View {
   }
 }
 
-/// The headline: how many were announced, how many by rank, as of when, and
-/// from whom.
-struct SummaryCard: View {
+/// The website's stats card: how many were announced, how many of them hold
+/// a military rank, and the count for each rank.
+struct StatsCard: View {
   let meta: Justice.MetaPayload
-  @Environment(\.openURL) private var openURL
-
-  var body: some View {
-    let locale = Locale(identifier: "ar-u-nu-latn")
-    VStack(alignment: .leading, spacing: 12) {
-      Text("إجمالي الموقوفين").font(.subheadline.weight(.semibold)).foregroundStyle(.secondary)
-      Text(meta.totalDetainees.formatted(.number.locale(locale)))
-        .font(.system(size: 56, weight: .heavy, design: .rounded).monospacedDigit())
-        .foregroundStyle(.red.gradient)
-      Text("منهم \(meta.rankedTotal.formatted(.number.locale(locale))) من أصحاب الرتب العسكرية، أعلنت عنهم \(meta.source) ضمن حملة «المخطط يليق بك».")
-        .font(.subheadline)
-      HStack {
-        if let date = SyriaCalendar.parseISODay(meta.asOf) {
-          Label("محدّث حتى \(SyriaCalendar.label(date))", systemImage: "calendar")
-        }
-        Spacer()
-        if let url = URL(string: meta.sourceUrl) {
-          Button("@\(meta.sourceHandle)") { openURL(url) }
-            .environment(\.layoutDirection, .leftToRight)
-        }
-      }
-      .font(.caption)
-      .foregroundStyle(.secondary)
-    }
-    .padding(18)
-    .frame(maxWidth: .infinity, alignment: .leading)
-    .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 22))
-  }
-}
-
-/// The ranked detainees, highest rank first, coloured by class of rank.
-struct RankChart: View {
   let ranks: [Justice.RanksPayloadPayload]
-  let rankedTotal: Int
+  private let columns = [GridItem(.adaptive(minimum: 88), spacing: 8)]
 
   var body: some View {
     VStack(alignment: .leading, spacing: 12) {
-      Text("أصحاب الرتب العسكرية").font(.headline)
-      HStack(spacing: 12) {
-        ForEach(RankClass.allCases, id: \.self) { rankClass in
-          let total = ranks.filter { RankClass($0.nameAr) == rankClass }.map(\.count).reduce(0, +)
-          VStack(alignment: .leading, spacing: 2) {
-            Text("\(total)").font(.headline.monospacedDigit()).foregroundStyle(rankClass.color)
-            Text(rankClass.rawValue).font(.caption).foregroundStyle(.secondary)
-          }
-          .frame(maxWidth: .infinity, alignment: .leading)
-        }
+      VStack(alignment: .leading, spacing: 4) {
+        Text("إجمالي الموقوفين").font(.headline)
+        Text("منهم \(JusticeRules.count(meta.rankedTotal)) من أصحاب الرتب العسكرية")
+          .font(.subheadline)
+          .foregroundStyle(.secondary)
       }
-      // Hand-drawn bars: in Arabic, Swift Charts squeezes horizontal bars
-      // and lets the axis labels run into them.
-      let largest = max(ranks.map(\.count).max() ?? 1, 1)
-      VStack(spacing: 6) {
+      Text(JusticeRules.count(meta.totalDetainees))
+        .font(.system(size: 56, weight: .heavy, design: .rounded).monospacedDigit())
+        .foregroundStyle(.tint)
+
+      Text("أصحاب الرتب العسكرية من الموقوفين")
+        .font(.subheadline.weight(.semibold))
+        .foregroundStyle(.secondary)
+      LazyVGrid(columns: columns, spacing: 8) {
         ForEach(ranks, id: \.nameAr) { rank in
-          HStack(spacing: 10) {
-            Text(rank.nameAr)
-              .font(.caption)
-              .frame(width: 68, alignment: .leading)
-            GeometryReader { proxy in
-              Capsule()
-                .fill(Color(.tertiarySystemFill))
-                .overlay(alignment: .leading) {
-                  Capsule()
-                    .fill(RankClass(rank.nameAr).color.gradient)
-                    .frame(width: max(proxy.size.width * Double(rank.count) / Double(largest), 4))
-                }
-            }
-            .frame(height: 12)
-            Text("\(rank.count)")
-              .font(.caption.monospacedDigit())
-              .foregroundStyle(.secondary)
-              .frame(width: 40, alignment: .trailing)
+          VStack(spacing: 4) {
+            Text(JusticeRules.count(rank.count)).font(.title2.weight(.heavy).monospacedDigit())
+            Text(rank.nameAr).font(.caption).foregroundStyle(.secondary).lineLimit(1)
           }
+          .frame(maxWidth: .infinity)
+          .padding(.vertical, 12)
+          .background(Color(.tertiarySystemFill), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+          .accessibilityElement(children: .combine)
         }
       }
-      .accessibilityElement(children: .ignore)
-      .accessibilityLabel(ranks.map { "\($0.nameAr) \($0.count)" }.joined(separator: "، "))
     }
-    .padding(18)
-    .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 22))
+    .padding(20)
+    .frame(maxWidth: .infinity, alignment: .leading)
+    .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
   }
 }

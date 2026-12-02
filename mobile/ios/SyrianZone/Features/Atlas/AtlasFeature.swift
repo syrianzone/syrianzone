@@ -97,6 +97,12 @@ struct AtlasFeature: Sendable {
       return byID
     }
 
+    /// What the rainfall or climate sheet shows. Nil on a population layer.
+    var sheet: AtlasPick? {
+      guard let selected, layer.groupKey == nil else { return nil }
+      return AtlasPick(governorate: selected, layer: layer)
+    }
+
     /// The map's label for the picked governorate, worded as the website's
     /// tooltip.
     var callout: String? {
@@ -283,6 +289,19 @@ extension AtlasSource {
   }
 }
 
+/// The governorate and the layer of the rainfall or climate sheet. The
+/// sheet keeps them while it closes, after the pick is gone.
+struct AtlasPick: Equatable, Identifiable {
+  let governorate: String
+  let layer: AtlasLayer
+
+  /// One sheet for each layer: a tap on another governorate changes the
+  /// sheet's content and does not close and open it again.
+  var id: AtlasLayer {
+    layer
+  }
+}
+
 struct AtlasValue: Equatable, Identifiable {
   let facts: GovernorateFacts
   /// Nil for a climate report with no current temperature.
@@ -358,15 +377,15 @@ struct AtlasView: View {
       }
       .refreshable { await store.send(.refresh).finish() }
       .sensoryFeedback(.selection, trigger: store.selected)
-      .sheet(isPresented: Binding(
-        get: { store.selected != nil && store.layer.groupKey == nil },
+      .sheet(item: Binding(
+        get: { store.sheet },
         set: {
-          if !$0 {
+          if $0 == nil {
             store.send(.governorateTapped(nil))
           }
         }
-      )) {
-        AtlasGovernorateSheet(store: store)
+      )) { pick in
+        AtlasGovernorateSheet(store: store, pick: pick)
       }
     }
     .navigationTitle("أطلس سوريا")

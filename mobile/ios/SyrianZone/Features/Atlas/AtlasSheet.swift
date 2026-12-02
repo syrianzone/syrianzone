@@ -7,12 +7,13 @@ import SwiftUI
 /// on the map changes the governorate.
 struct AtlasGovernorateSheet: View {
   let store: StoreOf<AtlasFeature>
+  let pick: AtlasPick
 
   var body: some View {
-    let id = store.selected ?? ""
+    let id = pick.governorate
     NavigationStack {
       Group {
-        if store.layer == .rainfall {
+        if pick.layer == .rainfall {
           let years = store.state.rainfall(GovernorateFacts.all.first { $0.id == id }?.pcode ?? "")
           if years.isEmpty {
             ContentUnavailableView("لا توجد بيانات مطرية", systemImage: "cloud.rain")

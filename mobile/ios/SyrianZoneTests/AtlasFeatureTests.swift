@@ -107,10 +107,12 @@ struct AtlasFeatureTests {
     #expect(store.state.values.first?.detail == "عام 2025")
 
     await store.send(.governorateTapped("hama"))
+    #expect(store.state.sheet == AtlasPick(governorate: "hama", layer: .rainfall))
     #expect(store.state.callout == "آخر هطول: 117.25 ملم")
     #expect(store.state.path == "/atlas?layer=rainfall&governorate=hama")
     await store.send(.governorateTapped("hama"))
     #expect(store.state.selected == nil)
+    #expect(store.state.sheet == nil)
   }
 
   @Test

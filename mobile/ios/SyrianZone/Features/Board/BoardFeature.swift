@@ -237,7 +237,8 @@ struct BoardFeature: Sendable {
         guard state.locating != .loading else { return .none }
         state.locating = .loading
         return .run { [location] send in
-          let coordinate = try await location.current()
+          // Nearby places, as Mishwar's nearby search asks for them.
+          let coordinate = try await location.current(1000)
           await send(.located(BoardPosition(latitude: coordinate.latitude, longitude: coordinate.longitude)))
         } catch: { _, send in
           await send(.locationFailed)

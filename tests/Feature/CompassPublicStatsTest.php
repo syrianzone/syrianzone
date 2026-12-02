@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\CompassPersona;
 use App\Models\User;
 use Illuminate\Support\Facades\Cache;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -66,4 +67,15 @@ it('never exposes consistency or recent submissions', function () {
         ->missing('stats.avgConsistency')
         ->missing('stats.recent')
     );
+});
+
+// The website's page always named them; the app reads the api.
+it('names a disabled persona that still has counted runs in the api', function () {
+    $persona = CompassPersona::where('slug', 'tech_reform')->firstOrFail();
+    $persona->update(['enabled' => false]);
+    compassRun(['spectrum' => 'tech_reform']);
+
+    $this->getJson('/api/v1/compass/stats')->assertOk()
+        ->assertJsonPath('data.stats.bySpectrum.all.0.id', 'tech_reform')
+        ->assertJsonFragment(['id' => 'tech_reform', 'name' => $persona->name]);
 });

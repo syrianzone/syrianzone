@@ -32,7 +32,7 @@ class CompassController extends Controller
     {
         return Inertia::render('Compass/Stats', [
             'stats' => $this->publicStats(),
-            'personas' => $this->roster->personaNames(includeDisabled: true),
+            'personas' => $this->roster->personaNames(),
         ]);
     }
 

@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\ModelNotFoundException;
 
 /**
  * The compass roster: the figures runs are matched against and the personas
- * they land in. The public sees only enabled rows; the admin sees all.
+ * they land in. The quiz sees only enabled rows; the admin sees all.
  */
 class CompassRoster
 {
@@ -46,18 +46,15 @@ class CompassRoster
     }
 
     /**
-     * Each persona's slug and name, in display order; only the enabled ones
-     * unless `$includeDisabled`.
+     * Every persona's slug and name, in display order. Disabled ones too:
+     * runs counted before an admin disabled a persona still need its name.
      *
      * @return list<array{id: string, name: string}>
      */
-    public function personaNames(bool $includeDisabled): array
+    public function personaNames(): array
     {
         $names = [];
-        foreach (CompassPersona::query()
-            ->when(! $includeDisabled, fn ($q) => $q->where('enabled', true))
-            ->orderBy('sort_order')
-            ->get(['slug', 'name']) as $persona) {
+        foreach (CompassPersona::query()->orderBy('sort_order')->get(['slug', 'name']) as $persona) {
             $names[] = ['id' => (string) $persona->slug, 'name' => (string) $persona->name];
         }
 

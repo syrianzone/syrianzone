@@ -6,8 +6,10 @@ import CoreLocation
 /// the request that needs it.
 @DependencyClient
 struct LocationClient: Sendable {
-  /// Asks for permission the first time, then returns the current position.
-  var current: @Sendable () async throws -> CLLocationCoordinate2D
+  /// Asks for permission the first time, then returns the current position:
+  /// the first fix good to within `accuracy` metres. Approximate location
+  /// never gives one within a kilometre.
+  var current: @Sendable (_ accuracy: CLLocationAccuracy) async throws -> CLLocationCoordinate2D
 }
 
 enum LocationError: LocalizedError, Equatable {
@@ -24,7 +26,7 @@ enum LocationError: LocalizedError, Equatable {
 
 extension LocationClient: DependencyKey {
   static let liveValue = LocationClient(
-    current: {
+    current: { accuracy in
       // The session asks for when-in-use permission and keeps it while it lives.
       let session = CLServiceSession(authorization: .whenInUse)
       defer { session.invalidate() }
@@ -34,7 +36,7 @@ extension LocationClient: DependencyKey {
             if update.authorizationDenied || update.authorizationDeniedGlobally || update.authorizationRestricted {
               throw LocationError.denied
             }
-            if let location = update.location, location.horizontalAccuracy >= 0, location.horizontalAccuracy < 1000 {
+            if let location = update.location, location.horizontalAccuracy >= 0, location.horizontalAccuracy < accuracy {
               return location.coordinate
             }
           }

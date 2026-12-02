@@ -60,6 +60,7 @@ struct AppSection: Equatable, Identifiable, Sendable {
     "govtcvs": { .cvs(CVsFeature.State()) },
     "syofficial": { .syOfficial(SyOfficialFeature.State()) },
     "roznama": { .roznama(RoznamaFeature.State()) },
+    "muslim": { .muslim(PrayerFeature.State()) },
     "mishwar": { .places(PlacesFeature.State()) },
     "abroad": { .abroad(AbroadFeature.State()) },
     "sites": { .sites(SitesFeature.State()) },

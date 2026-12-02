@@ -45,7 +45,7 @@ struct NearbyPlacesFeature: Sendable {
         guard state.status != .locating, state.status != .loading else { return .none }
         state.status = .locating
         return .run { [location] send in
-          let coordinate = try await location.current()
+          let coordinate = try await location.current(1000)
           await send(.located(latitude: coordinate.latitude, longitude: coordinate.longitude))
         } catch: { error, send in
           await send(.failed((error as? LocalizedError)?.errorDescription ?? LocationError.unavailable.errorDescription ?? ""))

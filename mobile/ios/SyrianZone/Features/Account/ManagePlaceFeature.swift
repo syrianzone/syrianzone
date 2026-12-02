@@ -201,8 +201,11 @@ struct ManagePlaceFeature: Sendable {
         return .send(.delegate(.changed))
 
       case .deletePhotoTapped(let photoID):
+        // The position its menu is labelled with, so a VoiceOver user knows which photo goes.
+        let position = (state.photos.firstIndex { $0.id == photoID } ?? 0) + 1
+        let count = state.photos.count
         state.confirmation = ConfirmationDialogState {
-          TextState("حذف هذه الصورة؟")
+          TextState("حذف الصورة \(position) من \(count)؟")
         } actions: {
           ButtonState(role: .destructive, action: .deletePhoto(photoID)) { TextState("حذف") }
           ButtonState(role: .cancel) { TextState("إلغاء") }
@@ -359,7 +362,7 @@ struct ManagePlaceView: View {
   private var photos: some View {
     Section {
       LazyVGrid(columns: [GridItem(.adaptive(minimum: 96), spacing: 8)], spacing: 8) {
-        ForEach(store.photos, id: \.id) { photo in
+        ForEach(Array(store.photos.enumerated()), id: \.element.id) { index, photo in
           RemoteImage(url: URL(string: photo.thumbUrl), size: 96)
             .overlay(alignment: .bottomTrailing) {
               if store.busy == .photo(photo.id) {
@@ -379,7 +382,7 @@ struct ManagePlaceView: View {
                     .frame(width: 44, height: 44)
                 }
                 .disabled(store.busy != nil)
-                .accessibilityLabel("خيارات الصورة")
+                .accessibilityLabel("خيارات الصورة \(index + 1) من \(store.photos.count)")
               }
             }
         }

@@ -21,7 +21,9 @@ struct CrossingsFeature: Sendable {
     /// The slug of the pin whose card the map shows.
     var selection: String?
     /// `/crossings?c=17`, the website's link to a crossing on its map: the
-    /// number, kept until the server's list has arrived.
+    /// number, kept until the person chooses a pin or searches. Each list
+    /// that arrives is searched for it, so a saved copy without the row, or
+    /// a refresh that failed, does not lose the link.
     var linkedNumber: Int?
 
     init(linkedNumber: Int? = nil) {
@@ -45,7 +47,6 @@ struct CrossingsFeature: Sendable {
     case retryTapped
     case loaded(CrossingsIndex)
     case failed
-    case refreshFinished
   }
 
   // MARK: - Logic
@@ -57,6 +58,12 @@ struct CrossingsFeature: Sendable {
       case .binding(\.query):
         // The search may have taken its pin off the map.
         state.selection = nil
+        state.linkedNumber = nil
+        return .none
+
+      case .binding(\.selection):
+        // The person chose a pin or closed the card: the link has done its job.
+        state.linkedNumber = nil
         return .none
 
       case .binding:
@@ -84,10 +91,6 @@ struct CrossingsFeature: Sendable {
       case .failed:
         state.loading = .failed
         return .none
-
-      case .refreshFinished:
-        state.linkedNumber = nil
-        return .none
       }
     }
   }
@@ -100,8 +103,6 @@ struct CrossingsFeature: Sendable {
       .loaded($0)
     } failed: {
       .failed
-    } finished: {
-      .refreshFinished
     }
   }
 }

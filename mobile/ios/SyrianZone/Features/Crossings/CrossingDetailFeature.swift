@@ -18,18 +18,24 @@ struct CrossingDetailFeature: Sendable {
     var crossing: Crossing?
     var source: CrossingsSource?
     var loading = LoadingState.idle
+    /// The server has not answered for this page yet. It stays true when a
+    /// request is abandoned, so the page asks again.
+    var awaitsServer: Bool
 
-    /// From the list, which hands over the record and its source. A saved
-    /// item has the record alone, as it was on the day it was saved.
+    /// From the list, which hands over the record and its source: nothing
+    /// to ask. A saved item has the record alone, as it was on the day it
+    /// was saved, so its page asks the server.
     init(crossing: Crossing, source: CrossingsSource? = nil) {
       slug = crossing.slug
       self.crossing = crossing
       self.source = source
+      awaitsServer = source == nil
     }
 
     /// From a link, `/crossings/{slug}`.
     init(slug: String) {
       self.slug = slug
+      awaitsServer = true
     }
   }
 
@@ -40,6 +46,7 @@ struct CrossingDetailFeature: Sendable {
     case retryTapped
     case loaded(CrossingPage)
     case failed
+    case refreshFinished
   }
 
   // MARK: - Logic
@@ -49,7 +56,7 @@ struct CrossingDetailFeature: Sendable {
       switch action {
       case .task:
         // The list's copy is complete. A link or a saved item asks the server.
-        guard state.source == nil, state.loading != .loading else { return .none }
+        guard state.awaitsServer, state.loading != .loading else { return .none }
         if state.crossing == nil {
           let known = stored(state.slug)
           state.crossing = known.0
@@ -68,6 +75,10 @@ struct CrossingDetailFeature: Sendable {
 
       case .failed:
         state.loading = .failed
+        return .none
+
+      case .refreshFinished:
+        state.awaitsServer = false
         return .none
       }
     }
@@ -98,6 +109,8 @@ struct CrossingDetailFeature: Sendable {
       .loaded($0)
     } failed: {
       .failed
+    } finished: {
+      .refreshFinished
     }
   }
 }
@@ -183,6 +196,11 @@ private struct CrossingDetailList: View {
           Button {
             MapsHandoff.open(coordinate, name: crossing.nameAr)
           } label: {
+            Label("فتح في الخرائط", systemImage: "map.fill")
+          }
+        } else if let url = crossing.mapsUrl.flatMap(URL.init(string:)) {
+          // A crossing with no coordinates can still have the editors' link.
+          Link(destination: url) {
             Label("فتح في الخرائط", systemImage: "map.fill")
           }
         }

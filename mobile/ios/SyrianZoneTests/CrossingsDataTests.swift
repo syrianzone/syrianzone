@@ -1,4 +1,5 @@
 @testable import SyrianZone
+import ComposableArchitecture
 import Foundation
 import Testing
 
@@ -14,7 +15,8 @@ struct CrossingsDataTests {
     operationType: String? = "مسافرين وتجاري",
     windows: [WorkWindow] = [WorkWindow(start: "09:00", end: "17:00")],
     openingSoon: Bool = false,
-    override: Crossing.OverridePayload? = nil
+    override: Crossing.OverridePayload? = nil,
+    sortOrder: Int = 17
   ) -> Crossing {
     Crossing(
       slug: slug,
@@ -23,7 +25,7 @@ struct CrossingsDataTests {
       _type: "crossing",
       status: status,
       phone: phone,
-      sortOrder: 17,
+      sortOrder: sortOrder,
       direction: direction,
       operationType: operationType,
       windows: windows,
@@ -148,5 +150,66 @@ struct CrossingsDataTests {
     let groups = list.byDirection
     #expect(groups.map(\.title) == ["المنافذ الشمالية", "المنافذ الغربية", "المنافذ الشرقية", "المنافذ الجنوبية", "المرافئ البحرية", "منافذ أخرى"])
     #expect(groups.map { $0.crossings.map(\.slug) } == [["c3", "c6"], ["c5"], ["c4"], ["c1"], ["c0"], ["c2", "c7"]])
+  }
+
+  // MARK: - What the device saved, and the two reducers
+
+  private var source: CrossingsSource {
+    CrossingsSource(source: "الهيئة العامة للمنافذ", sourceUrl: "https://example.org", asOf: "2026-11-30")
+  }
+
+  @Test
+  func aListThatTheBuildBeforeSavedStillReads() throws {
+    let list = [crossing(), crossing(slug: "bab-al-hawa", sortOrder: 1)]
+    let old = try JSONDecoder().decode(CrossingsIndex.self, from: JSONEncoder().encode(list))
+    #expect(old == CrossingsIndex(data: list, source: nil))
+
+    let index = CrossingsIndex(data: list, source: source)
+    #expect(try JSONDecoder().decode(CrossingsIndex.self, from: JSONEncoder().encode(index)) == index)
+  }
+
+  @Test
+  func aLinkedCrossingIsLookedForInEachListUntilThePersonChoosesAPin() {
+    let reducer = CrossingsFeature()
+    var state = CrossingsFeature.State(linkedNumber: 17)
+
+    // The saved copy has no such row, and the refresh after it failed.
+    _ = reducer.reduce(into: &state, action: .loaded(CrossingsIndex(data: [crossing(slug: "bab-al-hawa", sortOrder: 1)], source: nil)))
+    #expect(state.selection == nil)
+    #expect(state.linkedNumber == 17)
+
+    // A later list has it.
+    _ = reducer.reduce(into: &state, action: .loaded(CrossingsIndex(data: [crossing()], source: source)))
+    #expect(state.selection == "nassib")
+
+    // The person chooses another pin: the next list leaves that choice alone.
+    _ = reducer.reduce(into: &state, action: .binding(.set(\.selection, "bab-al-hawa")))
+    #expect(state.linkedNumber == nil)
+    _ = reducer.reduce(into: &state, action: .loaded(CrossingsIndex(data: [crossing()], source: source)))
+    #expect(state.selection == "bab-al-hawa")
+  }
+
+  @Test
+  func aCrossingPageAsksUntilTheServerHasAnswered() {
+    // The list hands over a complete record. A link and a saved item do not.
+    #expect(!CrossingDetailFeature.State(crossing: crossing(), source: source).awaitsServer)
+    #expect(CrossingDetailFeature.State(crossing: crossing()).awaitsServer)
+
+    // A link took the saved list's source, then its request was abandoned
+    // (the window changed width). The page must still ask.
+    var state = CrossingDetailFeature.State(slug: "nassib")
+    state.crossing = crossing()
+    state.source = source
+    state.loading = .loading
+    guard case .crossing(let abandoned) = Route.State.crossing(state).abandoningInFlightWork() else {
+      Issue.record("a crossing page stays a crossing page")
+      return
+    }
+    #expect(abandoned.awaitsServer)
+    #expect(abandoned.loading != .loading)
+
+    // The request ran to its end: nothing more to ask.
+    _ = CrossingDetailFeature().reduce(into: &state, action: .refreshFinished)
+    #expect(!state.awaitsServer)
   }
 }

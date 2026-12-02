@@ -2,3 +2,4 @@
 pub mod arabic;
 #[allow(clippy::module_inception)]
 pub mod preview;
+pub mod preview_resolver;

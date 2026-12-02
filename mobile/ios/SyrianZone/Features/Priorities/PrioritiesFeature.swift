@@ -33,7 +33,7 @@ struct PrioritiesFeature: Sendable {
     var notice: String?
 
     init(sharedState: String? = nil) {
-      if let sharedState, let plan = PrioritiesPlan(shareState: sharedState, data: data) {
+      if let sharedState, let plan = PrioritiesPlan(shareState: sharedState, known: data.known) {
         sharedPlan = plan
         tab = .result
       }
@@ -157,56 +157,6 @@ struct PrioritiesFeature: Sendable {
 
 // MARK: - Plan
 
-/// A person's plan: points per file and the chosen sub-files, in the order
-/// they were chosen. Saved on the device.
-struct PrioritiesPlan: Codable, Equatable, Sendable {
-  var points: [String: Int] = [:]
-  var subFiles: [String] = []
-
-  var total: Int {
-    points.values.reduce(0, +)
-  }
-
-  func points(_ topic: String) -> Int {
-    points[topic] ?? 0
-  }
-
-  /// The website's share payload: base64 of `id:points,…|subId,…` in UTF-8
-  /// (`Pages/Priorities/shareState.ts`).
-  func shareState(order: [String]) -> String {
-    let pointsPart = order.map { "\($0):\(points($0))" }.joined(separator: ",")
-    return Data("\(pointsPart)|\(subFiles.joined(separator: ","))".utf8).base64EncodedString()
-  }
-
-  /// Reads a share payload as the web does: known ids only, points clamped so
-  /// their running total never exceeds the budget, sub-files de-duplicated and
-  /// capped. Nil for anything that isn't base64 of UTF-8 text.
-  init?(shareState raw: String, data: Priorities) {
-    // Old links put raw base64 in the query, so a `+` can arrive as a space.
-    var base64 = raw.trimmingCharacters(in: .whitespaces).replacingOccurrences(of: " ", with: "+")
-    base64 += String(repeating: "=", count: (4 - base64.count % 4) % 4)
-    guard let bytes = Data(base64Encoded: base64), let text = String(data: bytes, encoding: .utf8) else { return nil }
-    let parts = text.split(separator: "|", omittingEmptySubsequences: false).map(String.init)
-    let topics = Set(data.topics.map(\.id))
-    let subFiles = Set(data.topics.flatMap { $0.subFiles.map(\.id) })
-    var total = 0
-    for item in (parts.first ?? "").split(separator: ",") {
-      let pair = item.split(separator: ":").map(String.init)
-      guard pair.count == 2, topics.contains(pair[0]), points[pair[0]] == nil, let value = Int(pair[1]) else { continue }
-      let clamped = min(max(value, 0), data.budget - total)
-      points[pair[0]] = clamped
-      total += clamped
-    }
-    var chosen: [String] = []
-    for id in (parts.count > 1 ? parts[1] : "").split(separator: ",").map(String.init) where subFiles.contains(id) && !chosen.contains(id) {
-      chosen.append(id)
-    }
-    self.subFiles = Array(chosen.prefix(data.maxSubFiles))
-  }
-
-  init() {}
-}
-
 extension SharedKey where Self == FileStorageKey<PrioritiesPlan>.Default {
   static var prioritiesPlan: Self {
     Self[.fileStorage(.documentsDirectory.appending(path: "priorities-plan.json")), default: PrioritiesPlan()]
@@ -255,8 +205,12 @@ extension Priorities {
     }
   }
 
-  /// How tangled a plan is: a base, plus each chosen sub-file, plus each
-  /// chosen one that depends on others, capped at 100; with its level.
+  /// What a share link can name.
+  var known: PrioritiesKnown {
+    PrioritiesKnown(topics: topics.map(\.id), subFiles: topics.flatMap { $0.subFiles.map(\.id) }, budget: budget, maxSubFiles: maxSubFiles)
+  }
+
+  /// How tangled a plan is (`PrioritiesRules.complexity`), with its level.
   struct Complexity: Equatable, Sendable {
     let value: Int
     let label: String
@@ -266,38 +220,50 @@ extension Priorities {
 
   func complexity(of plan: PrioritiesPlan) -> Complexity {
     guard !plan.subFiles.isEmpty else {
-      return Complexity(value: complexity.base, label: complexity.empty.label, explanation: complexity.empty.explanation, dependencies: [])
+    let ruled = Set(dependencies.map(\.subFile).filter { subFile($0) != nil })
+    let value = PrioritiesRules.complexity(
+      chosen: plan.subFiles,
+      ruled: ruled,
+      base: complexity.base,
+      perSubFile: complexity.perSubFile,
+      perDependency: complexity.perDependency
+    )
+      return Complexity(value: value, label: complexity.empty.label, explanation: complexity.empty.explanation, dependencies: [])
     }
-    var value = complexity.base + plan.subFiles.count * complexity.perSubFile
-    var dependencies: [Dependency] = []
-    for id in plan.subFiles {
-      guard let subFile = subFile(id), let topic = topic(containing: id) else { continue }
-      if let rule = self.dependencies.first(where: { $0.subFile == id }) {
-        value += complexity.perDependency
-        let missing = rule.requires.filter { !plan.subFiles.contains($0) }.compactMap(self.subFile)
-        dependencies.append(Dependency(subFile: subFile, topic: topic, warning: rule.warning, missing: missing))
-      } else {
-        dependencies.append(Dependency(subFile: subFile, topic: topic, warning: nil, missing: []))
-      }
+    let chosen: [Dependency] = plan.subFiles.compactMap { id in
+      guard let subFile = subFile(id), let topic = topic(containing: id) else { return nil }
+      let rule = dependencies.first { $0.subFile == id }
+      let missing = rule?.requires.filter { !plan.subFiles.contains($0) }.compactMap(self.subFile) ?? []
+      return Dependency(subFile: subFile, topic: topic, warning: rule?.warning, missing: missing)
     }
-    value = min(value, 100)
-    let level = complexity.levels.sorted { $0.min > $1.min }.first { value >= $0.min }
-    return Complexity(value: value, label: level?.label ?? "", explanation: level?.explanation ?? "", dependencies: dependencies)
+    let level = PrioritiesRules.level(of: value, mins: complexity.levels.map(\.min)).map { complexity.levels[$0] }
+    return Complexity(value: value, label: level?.label ?? "", explanation: level?.explanation ?? "", dependencies: chosen)
   }
 
-  /// The persona of a finished plan: the file it gives the most points.
+  /// The persona of a finished plan: the file it gives the most points, the
+  /// first one on a tie.
   func persona(of plan: PrioritiesPlan) -> Topic? {
-    guard plan.total >= budget else { return nil }
-    return topics.max { plan.points($0.id) < plan.points($1.id) }
+    plan.persona(topics, budget: budget, by: \.id)
+  }
+
+  /// The three files with the most points, as the share card and the summary list them.
+  func topThree(of plan: PrioritiesPlan) -> [Topic] {
+    Array(plan.ranked(topics, by: \.id).prefix(3))
+  }
+
+  /// The text the website copies for a finished plan.
+  func summary(of plan: PrioritiesPlan) -> String {
+    PrioritiesRules.summary(
+      persona: persona(of: plan)?.persona.title ?? "",
+      top: topThree(of: plan).map { (emoji: $0.emoji, name: $0.name, points: plan.points($0.id)) },
+      subFiles: plan.subFiles.compactMap { subFile($0)?.name },
+      complexity: complexity(of: plan).label
+    )
   }
 
   /// The website's link for a plan.
   func shareURL(for plan: PrioritiesPlan) -> URL {
-    var components = URLComponents(string: "https://syrian.zone/priorities")!
-    components.queryItems = [URLQueryItem(name: "state", value: plan.shareState(order: topics.map(\.id)))]
-    // A `+` in the base64 must not read as a space.
-    components.percentEncodedQuery = components.percentEncodedQuery?.replacingOccurrences(of: "+", with: "%2B")
-    return components.url!
+    plan.shareURL(order: topics.map(\.id))
   }
 }
 

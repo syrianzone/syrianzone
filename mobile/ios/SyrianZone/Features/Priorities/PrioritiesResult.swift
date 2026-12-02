@@ -155,7 +155,8 @@ struct RadarChart: View {
 
   var body: some View {
     let topics = data.topics
-    let scale = Double(max(topics.map { max(plan.points($0.id), comparison.points.additionalProperties[$0.id] ?? 0) }.max() ?? 0, 40))
+    // The website's radar axis runs to 45, or further when a value does.
+    let scale = Double(max(topics.map { max(plan.points($0.id), comparison.points.additionalProperties[$0.id] ?? 0) }.max() ?? 0, 45))
     GeometryReader { proxy in
       let size = min(proxy.size.width, proxy.size.height)
       let center = CGPoint(x: proxy.size.width / 2, y: proxy.size.height / 2)
@@ -324,7 +325,7 @@ struct ComplexityGauge: View {
   let complexity: Priorities.Complexity
 
   var body: some View {
-    let color: Color = complexity.value >= 70 ? .red : complexity.value >= 35 ? .orange : .green
+    let color: Color = complexity.dependencies.isEmpty ? .secondary : complexity.value >= 70 ? .red : complexity.value >= 35 ? .orange : .green
     VStack(spacing: 10) {
       ZStack(alignment: .bottom) {
         HalfArc()

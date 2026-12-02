@@ -27,20 +27,8 @@ struct SyOfficialFeature: Sendable {
       (accounts?.categories ?? []).sorted { $0.orderColumn < $1.orderColumn }
     }
 
-    var sections: [(category: OfficialAccounts.CategoriesPayloadPayload, entities: [OfficialAccount])] {
-      guard let accounts else { return [] }
-      let matching = accounts.entities.filter { entity in
-        (categoryID == nil || entity.category == categoryID)
-          && [entity.nameAr, entity.name, entity.descriptionAr, entity.description].joined(separator: " ").matches(query)
-      }
-      let byCategory = Dictionary(grouping: matching, by: \.category)
-      return categories.compactMap { category in
-        byCategory[category.id].map { (category, $0) }
-      }
-    }
-
-    func label(ofCategory id: String) -> String? {
-      categories.first { $0.id == id }?.labelAr
+    var sections: [(category: OfficialAccounts.CategoriesPayloadPayload, entries: [OfficialAccount])] {
+      OfficialDirectory.grouped(accounts?.entities ?? [], in: categories, id: \.id, categoryID: categoryID, query: query)
     }
   }
 
@@ -94,6 +82,8 @@ struct SyOfficialFeature: Sendable {
   }
 }
 
+extension OfficialAccount: OfficialDirectoryEntry {}
+
 struct SyOfficialView: View {
   @Bindable var store: StoreOf<SyOfficialFeature>
 
@@ -118,8 +108,8 @@ struct SyOfficialView: View {
         .chipRowSection()
 
         ForEach(store.sections, id: \.category.id) { section in
-          Section("\(section.category.labelAr) (\(section.entities.count))") {
-            ForEach(section.entities, id: \.id) { entity in
+          Section("\(section.category.labelAr) (\(section.entries.count))") {
+            ForEach(section.entries, id: \.id) { entity in
               RouteLink(state: Route.State.officialAccount(
                 OfficialAccountFeature.State(account: entity, categoryLabel: section.category.labelAr)
               )) {

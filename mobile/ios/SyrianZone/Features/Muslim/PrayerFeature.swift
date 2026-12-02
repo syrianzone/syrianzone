@@ -213,15 +213,21 @@ struct PrayerFeature: Sendable {
       state.loadedKey = nil
     }
     state.loading = .loading
-    return Effect.cached(key, policy: .weekly, force: force) { [apiClient, prayerClient] in
-      if let point {
-        return try await prayerClient.timings(point.latitude, point.longitude, method)
+    guard let point else {
+      return Effect.cached(key, policy: .weekly, force: force) { [apiClient] in
+        try await apiClient.prayerTimes(governorate, method)
+      } loaded: {
+        .loaded($0, key: key)
+      } failed: {
+        .failed
       }
-      return try await apiClient.prayerTimes(governorate, method)
-    } loaded: {
-      .loaded($0, key: key)
-    } failed: {
-      .failed
+      .cancellable(id: CancelID.load, cancelInFlight: true)
+    }
+    // Not through the saved answers: the page says the position isn't kept.
+    return .run { [prayerClient] send in
+      try await send(.loaded(prayerClient.timings(point.latitude, point.longitude, method), key: key))
+    } catch: { _, send in
+      await send(.failed)
     }
     .cancellable(id: CancelID.load, cancelInFlight: true)
   }

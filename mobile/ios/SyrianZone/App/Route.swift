@@ -192,17 +192,13 @@ extension Route.State {
     case .abroadCountry(var state): state.loading.abandonInFlight(); route = .abroadCountry(state)
     case .sites(var state): state.loading.abandonInFlight(); route = .sites(state)
     case .site(var state): state.loading.abandonInFlight(); route = .site(state)
-    case .contributors(var state):
-      state.loading.abandonInFlight()
-      state.loadingMore = false
-      route = .contributors(state)
-    case .contributor(var state): state.loading.abandonInFlight(); route = .contributor(state)
+    case .contributors(var state): state.loading.abandonInFlight(); route = .contributors(state)
     case .cvMovements(var state): state.loading.abandonInFlight(); route = .cvMovements(state)
     case .atlas(var state): state.loading.abandonInFlight(); route = .atlas(state)
     case .fakeNews, .priorities, .justice, .currency:
       // Their only request (refreshed content) is asked again when they appear.
       break
-    case .houseMember, .officialAccount, .document:
+    case .houseMember, .officialAccount, .contributor, .document:
       // Shown from data the list already had, or shipped with the app: nothing to load.
       break
     case .board(var state): state.abandonInFlight(); route = .board(state)

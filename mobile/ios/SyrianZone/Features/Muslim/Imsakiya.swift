@@ -61,6 +61,11 @@ struct Imsakiya: Decodable, Sendable {
     return day > meta.expectedEndDate ? .after : .during
   }
 
+  /// A governorate's row for a Damascus day; nil outside the month.
+  func row(on day: String, in governorate: String) -> Day? {
+    governorates[governorate]?.first { $0.date == day }
+  }
+
   /// The time from `now` to the expected start, midnight in Damascus, as the
   /// website's countdown splits it; zeros once the month has begun.
   func countdown(from now: Date) -> (days: Int, hours: Int, minutes: Int, seconds: Int) {

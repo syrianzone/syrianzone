@@ -117,18 +117,27 @@ private struct NextPrayerLabel: View {
   }
 }
 
-/// The hub's Ramadan line, named after the table the day calls for.
+/// The hub's Ramadan line, named after the table the day calls for. In
+/// Ramadan it carries today's fast for the governorate.
 private struct RamadanLabel: View {
   let store: StoreOf<PrayerFeature>
 
   var body: some View {
+    let today = store.now.map(SyriaCalendar.isoDay) ?? ""
+    let table = Imsakiya.current(on: today)
     HStack(spacing: 12) {
       VStack(alignment: .leading, spacing: 2) {
-        Text(Imsakiya.current(on: store.now.map(SyriaCalendar.isoDay) ?? "")?.title ?? "إمساكية رمضان")
+        Text(table?.title ?? "إمساكية رمضان")
           .font(.headline)
-        Text("مواعيد الإمساك والفجر والإفطار لجميع المحافظات السورية")
-          .font(.subheadline)
-          .foregroundStyle(.secondary)
+        Group {
+          if let row = table?.row(on: today, in: store.governorate.rawValue) {
+            Text(verbatim: "\(row.hijriDay) رمضان في \(store.governorate.nameAr) · الإمساك \(row.imsak) · الفجر \(row.fajr) · الإفطار \(row.maghrib)")
+          } else {
+            Text("مواعيد الإمساك والفجر والإفطار لجميع المحافظات السورية")
+          }
+        }
+        .font(.subheadline)
+        .foregroundStyle(.secondary)
       }
       Spacer()
       Image(systemName: "chevron.forward")

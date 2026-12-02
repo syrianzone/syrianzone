@@ -64,4 +64,15 @@ struct ImsakiyaTests {
       #expect(days.map(\.hijriDay) == Array(1...table.meta.daysCount), "\(governorate)")
     }
   }
+
+  @Test(.enabled(if: Bundle.main.url(forResource: "imsakiya", withExtension: "json") != nil))
+  func aDayInsideTheBundledMonthHasItsRow() throws {
+    let table = try #require(Imsakiya.all.last)
+    let second = try #require(table.governorates["damascus"]?.dropFirst().first)
+    #expect(second.hijriDay == 2)
+    #expect(table.row(on: second.date, in: "damascus") == second)
+    // A day outside the month, and a place the table does not have.
+    #expect(table.row(on: "2000-01-01", in: "damascus") == nil)
+    #expect(table.row(on: second.date, in: "atlantis") == nil)
+  }
 }

@@ -210,7 +210,7 @@ struct CompassAxisBar: View {
       HStack {
         Text(axis.mirrored ? axis.right : axis.left).lineLimit(1)
         Spacer()
-        Text(value.map(CompassMath.signed) ?? "—")
+        Text(value.map(CompassMath.signed) ?? "غير متاح")
           .font(.caption.monospacedDigit())
           .foregroundStyle(.tint)
         Spacer()

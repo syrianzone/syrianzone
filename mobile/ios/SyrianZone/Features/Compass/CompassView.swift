@@ -166,7 +166,7 @@ private struct SavedRunRow: View {
     HStack {
       Image(systemName: CompassSymbols.spectrum(spectrum?.icon)).foregroundStyle(.tint).frame(width: 28).accessibilityHidden(true)
       VStack(alignment: .leading, spacing: 2) {
-        Text(spectrum?.name ?? "—").font(.body.weight(.medium)).lineLimit(2)
+        Text(spectrum?.name ?? "نتيجة بلا طيف").font(.body.weight(.medium)).lineLimit(2)
         Text(details.compactMap(\.self).joined(separator: " · ")).font(.caption).foregroundStyle(.secondary).lineLimit(1)
       }
       Spacer()
@@ -286,12 +286,13 @@ extension QuizVersion {
     }
   }
 
-  /// The website's estimate of the time each length takes.
+  /// The website's estimate of the time each length takes, worded so it
+  /// reads right to left (the website writes "~3 دقائق").
   var duration: String {
     switch self {
-    case .short: "~3 دقائق"
-    case .standard: "~7 دقائق"
-    case .full: "~15 دقيقة"
+    case .short: "نحو 3 دقائق"
+    case .standard: "نحو 7 دقائق"
+    case .full: "نحو 15 دقيقة"
     }
   }
 

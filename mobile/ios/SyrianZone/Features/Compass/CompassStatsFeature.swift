@@ -247,7 +247,7 @@ struct CompassStatsView: View {
           HStack(alignment: .lastTextBaseline, spacing: 16) {
             VStack(alignment: .leading, spacing: 2) {
               Text("متوسط الإجابة (\(lengthLabel))").font(.caption).foregroundStyle(.secondary)
-              Text(CompassMath.meanAnswer(scoped.counts).map(CompassMath.signed) ?? "—")
+              Text(CompassMath.meanAnswer(scoped.counts).map(CompassMath.signed) ?? "غير متاح")
                 .font(.system(size: 34, weight: .bold, design: .rounded).monospacedDigit())
                 .foregroundStyle(.tint)
                 .environment(\.layoutDirection, .leftToRight)

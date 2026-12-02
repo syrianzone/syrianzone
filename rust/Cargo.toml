@@ -39,6 +39,8 @@ subtle = "2"
 thiserror = "2"
 tokio = { version = "1", features = ["fs", "io-util", "macros"] }
 tracing = "0.1"
+# Lossy WebP through libwebp (SquareWebpImageService). `image` writes only lossless WebP (porting/crates.md 3.1).
+webp = { version = "0.3", default-features = false }
 
 # Line tables keep panic and backtrace locations while making builds faster and binaries smaller.
 [profile.dev]

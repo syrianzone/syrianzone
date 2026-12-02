@@ -134,9 +134,8 @@ impl SquareWebpImageService {
     }
 
     // TODO(port): UNVERIFIED: no probe compiled the `image` and `webp` calls of this file. Cargo.toml has `image` and
-    // still needs `webp = { version = "0.3", default-features = false }` (crates.md line 67). The forms match the
-    // crate sources: `into_rgba8`, `crop_imm` and `resize_exact` (image-0.25.10 images/dynimage.rs:418, 508, 892),
-    // `from_rgba` and `encode_simple` (webp-0.3.1 encoder.rs:50, 67).
+    // `webp` (crates.md line 67). The forms match the crate sources: `into_rgba8`, `crop_imm` and `resize_exact`
+    // (image-0.25.10 images/dynimage.rs:418, 508, 892), `from_rgba` and `encode_simple` (webp-0.3.1 encoder.rs:50, 67).
     // TODO(port): which files decode is not compared with GD (CMYK JPEG, 16-bit PNG). The default `Limits` of
     // `ImageReader::decode` (512 MiB) also refuse here, where PHP had no memory limit. MAX_PIXELS keeps a bitmap at
     // 192 MB or less.
@@ -219,5 +218,5 @@ fn image_type(bytes: &[u8]) -> Option<i64> {
 //   source:     app/Services/Directories/SquareWebpImageService.php (166 lines)
 //   confidence: medium
 //   todos:      5
-//   notes:      needs `webp = { version = "0.3", default-features = false }` in Cargo.toml (crates.md line 67), `image` is there. `#[singleton] pub struct SquareWebpImageService;` as verified.md TokenGuard, taken as Inject<SquareWebpImageService>. store_square_webp(&UploadedFile, &str, &str) -> Result<String> and store_square_webp_from_bytes(Vec<u8>, &str, &str) -> Result<Option<String>> are async. SIZE is u32, QUALITY f32, MAX_PIXELS u64. A failed disk write is ignored as in PHP. disk.url gives another string than PHP (encoded segments, request origin, Err without a public URL). The image and webp calls, laravel::task::spawn_blocking with `??`, disk.url, config.filesystems.disks and the invalid! list form were never compiled.
+//   notes:      Cargo.toml has `image` and `webp = { version = "0.3", default-features = false }` (crates.md line 67). `#[singleton] pub struct SquareWebpImageService;` as verified.md TokenGuard, taken as Inject<SquareWebpImageService>. store_square_webp(&UploadedFile, &str, &str) -> Result<String> and store_square_webp_from_bytes(Vec<u8>, &str, &str) -> Result<Option<String>> are async. SIZE is u32, QUALITY f32, MAX_PIXELS u64. A failed disk write is ignored as in PHP. disk.url gives another string than PHP (encoded segments, request origin, Err without a public URL). The image and webp calls, laravel::task::spawn_blocking with `??`, disk.url, config.filesystems.disks and the invalid! list form were never compiled.
 //   review:     8 fixed, 1 rejected

@@ -1,12 +1,10 @@
-use laravel::model::{Faker, IntoCreate, create, factory, model};
+use laravel::db::Builder;
+use laravel::model::{Faker, HasMany, IntoCreate, create, factory, model};
 use laravel::time::Timestamp;
 
+use crate::models::official_entity::OfficialEntity;
 use crate::support::eloquent;
 
-// TODO(port): OfficialEntity is a wave 3 model (w3-models-root-1) and this file compiles in wave 1, where
-// crate::models::official_entity is not declared. So the relation `entities` and `entities_order` are commented out
-// below. Restore both when that module exists, with `use laravel::db::Builder;`, `HasMany` in the laravel::model
-// import, and `use crate::models::official_entity::OfficialEntity;`.
 #[model(table = "official_categories")]
 pub struct OfficialCategory {
   pub id: String,
@@ -21,19 +19,18 @@ pub struct OfficialCategory {
   pub created_at: Option<Timestamp>,
   #[serde(serialize_with = "eloquent::timestamp_opt")]
   pub updated_at: Option<Timestamp>,
-  //
-  // #[has_many(foreign_key = "category_id")]
-  // pub entities: HasMany<OfficialEntity>,
+
+  #[has_many(foreign_key = "category_id")]
+  pub entities: HasMany<OfficialEntity>,
 }
 
-// Commented out with `entities` until wave 3, see the note above the struct.
-// impl OfficialCategory {
-//   // PORT NOTE: a relation definition takes no order. Every load and every query of `entities` applies this
-//   // (models.md section 3): `.with(OfficialCategory::entities.query(OfficialCategory::entities_order))`.
-//   pub fn entities_order(query: Builder<OfficialEntity>) -> Builder<OfficialEntity> {
-//     query.order_by(OfficialEntity::order_column)
-//   }
-// }
+impl OfficialCategory {
+  // PORT NOTE: a relation definition takes no order. Every load and every query of `entities` applies this
+  // (models.md section 3): `.with(OfficialCategory::entities.query(OfficialCategory::entities_order))`.
+  pub fn entities_order(query: Builder<OfficialEntity>) -> Builder<OfficialEntity> {
+    query.order_by(OfficialEntity::order_column)
+  }
+}
 
 #[factory(OfficialCategory)]
 pub struct OfficialCategoryFactory;
@@ -61,6 +58,6 @@ impl OfficialCategoryFactory {
 // PORT STATUS
 //   source:     app/Models/OfficialCategory.php (36 lines), database/factories/OfficialCategoryFactory.php (28 lines)
 //   confidence: medium
-//   todos:      2
-//   notes:      the relation entities (OfficialEntity, category_id) and entities_order are commented out until wave 3 declares crate::models::official_entity (w3-models-root-1), restore them then; entities is ordered through entities_order (no PHP caller reads the relation today); the factory forms fake.words(2), fake.number and *fake.pick with an Option list are from models.md section 9, not verified.md; a factory id has three words, PHP gave 2 or 3; the timestamps print through support/eloquent.rs.
+//   todos:      1
+//   notes:      the relation entities (OfficialEntity, category_id) and entities_order were restored in wave 3 (w3-models-root-2) with crate::models::official_entity of the same cycle; entities is ordered through entities_order (no PHP caller reads the relation today); the factory forms fake.words(2), fake.number and *fake.pick with an Option list are from models.md section 9, not verified.md; a factory id has three words, PHP gave 2 or 3; the timestamps print through support/eloquent.rs.
 //   review:     4 fixed, 2 rejected

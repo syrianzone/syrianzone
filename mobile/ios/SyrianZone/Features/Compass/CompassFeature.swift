@@ -230,17 +230,16 @@ struct CompassFeature: Sendable {
         return withdraw(tokens: removed.compactMap(\.statsToken), from: &state)
 
       case .deleteAllTapped:
+        let message = state.account == nil
+          ? "ستُحذف نتائجك المحفوظة على هذا الجهاز، ولا يمكن التراجع عن ذلك. ستُسحب أي نتيجة شاركتها في الإحصاءات المجهولة."
+          : "ستُحذف نتائجك المحلية والمحفوظة في حسابك، ولا يمكن التراجع عن ذلك. ستُسحب أي نتيجة شاركتها في الإحصاءات المجهولة."
         state.alert = AlertState {
           TextState("حذف تقدّمك ونتائجك؟")
         } actions: {
           ButtonState(role: .destructive, action: .confirmDeleteAll) { TextState("حذف") }
           ButtonState(role: .cancel) { TextState("إلغاء") }
         } message: {
-          TextState(
-            state.account == nil
-              ? "ستُحذف نتائجك المحفوظة على هذا الجهاز، ولا يمكن التراجع عن ذلك. ستُسحب أي نتيجة شاركتها في الإحصاءات المجهولة."
-              : "ستُحذف نتائجك المحلية والمحفوظة في حسابك، ولا يمكن التراجع عن ذلك. ستُسحب أي نتيجة شاركتها في الإحصاءات المجهولة."
-          )
+          TextState(message)
         }
         return .none
 

@@ -6,7 +6,7 @@ use laravel::session::StartSession;
 
 use super::auth::{self, TokenGuard};
 use super::middleware::{StampVersion, require_header, stamp_group, stamp_region};
-use super::{database, http, inertia, services, validation};
+use super::{database, http, inertia, measures, services, validation};
 
 /// Mounted in `src/routes/api.rs` under `/probe`, so every URI here starts with `/api/probe`.
 pub fn api(route: &mut Router) {
@@ -31,6 +31,14 @@ pub fn api(route: &mut Router) {
   route.post("/posts/{post}/announce", services::announce);
   route.post("/upload", validation::upload);
   route.get("/sectors/{sector}", http::show_sector);
+
+  // The shared support files: `src/support`.
+  route.get("/measures/{measure}", measures::show_measure);
+  route.get("/numbers", measures::numbers);
+  route.get("/people", measures::people);
+  route.get("/people/simple", measures::people_simple);
+  route.post("/photo", measures::photo);
+  route.post("/raw-body", measures::raw_body);
 
   // PHP `statefulApi()`: API routes that also read the browser session. The api group has no session, so the group
   // adds the two middleware that make one. `Auth<User>` then answers `None` for a guest and not a 500.

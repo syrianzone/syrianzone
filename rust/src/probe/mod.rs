@@ -8,6 +8,7 @@ pub mod database;
 pub mod errors;
 pub mod http;
 pub mod inertia;
+pub mod measures;
 pub mod middleware;
 pub mod models;
 pub mod routes;

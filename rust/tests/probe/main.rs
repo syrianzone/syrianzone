@@ -9,5 +9,6 @@ mod database;
 mod helpers;
 mod http_core;
 mod inertia;
+mod mysql;
 mod services;
 mod validation;

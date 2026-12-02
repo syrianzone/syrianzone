@@ -146,6 +146,9 @@ extension Route.State {
     case "house":
       if parts.count >= 3, parts[1] == "members" {
         self = .houseMember(HouseMemberFeature.State(memberNumber: parts[2]))
+      } else if url.fragment(percentEncoded: false) == "historical-archive" {
+        // On the website, a part of the list's page that this fragment opens.
+        self = .houseArchive(HouseArchiveFeature.State())
       } else {
         self = .house(HouseFeature.State())
       }
@@ -175,6 +178,7 @@ extension Route.State {
     case .governorate(let state): "/governorates/\(state.id)"
     case .house: "/house"
     case .houseMember(let state): state.memberNumber.map { "/house/members/\($0)" } ?? "/house"
+    case .houseArchive: "/house#historical-archive"
     case .transit: "/transit"
     case .transitCity(let state): "/transit/city/\(state.cityID)"
     case .tierList: "/tierlist"

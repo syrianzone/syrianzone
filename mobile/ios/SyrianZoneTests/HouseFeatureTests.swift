@@ -63,10 +63,44 @@ struct HouseFeatureTests {
   }
 
   @Test
+  func anotherListDropsTheLastListsOwnFiltersAndRows() async throws {
+    let now = Date(timeIntervalSince1970: 1_796_000_000)
+    let candidates = HouseArchive.parse("Name,Sex,Place,النتيجة\nب,أنثى,حلب,فائز\nأ,ذكر,حمص,خاسر\n", year: 2026)
+    let saved = try JSONEncoder().encode(candidates)
+    var state = HouseArchiveFeature.State()
+    state.filters = HouseArchive.Filters(sex: "أنثى", appeal: "appealed")
+    let store = TestStore(initialState: state) {
+      HouseArchiveFeature()
+    } withDependencies: {
+      $0.date = .constant(now)
+      $0.responseCache.load = { key in key == "house/archive/candidates" ? ResponseCache.Entry(data: saved, savedAt: now) : nil }
+      $0.houseArchiveClient.sheet = { _ in "" }
+    }
+    store.exhaustivity = .off
+
+    await store.send(.modeSelected(.candidates))
+    #expect(store.state.filters == HouseArchive.Filters(sex: "أنثى"))
+    #expect(store.state.loading == .loading)
+    await store.receive(\.loaded)
+    #expect(store.state.rows.map(\.name) == ["أ", "ب"])
+    #expect(store.state.loading == .idle)
+
+    await store.send(.binding(.set(\.ascending, false)))
+    #expect(store.state.rows.map(\.name) == ["ب", "أ"])
+  }
+
+  @Test
   func aMemberPageMovedWhileLoadingAsksAgainInsteadOfSpinning() {
     var member = HouseMemberFeature.State(memberNumber: "73")
     member.loading = .loading
     #expect(Route.State.houseMember(member).abandoningInFlightWork() == .houseMember(HouseMemberFeature.State(memberNumber: "73")))
+  }
+
+  @Test
+  func anArchiveMovedWhileLoadingAsksAgainInsteadOfSpinning() {
+    var archive = HouseArchiveFeature.State()
+    archive.loading = .loading
+    #expect(Route.State.houseArchive(archive).abandoningInFlightWork() == .houseArchive(HouseArchiveFeature.State()))
   }
 
   /// The shape the build before this one saved: the whole record.

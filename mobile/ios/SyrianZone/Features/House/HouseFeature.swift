@@ -115,6 +115,16 @@ struct HouseView: View {
               Label("المصدر: مركز عمران، المخطط التفاعلي لمجلس الشعب السوري 2026", systemImage: "link")
             }
             .font(.footnote)
+            RouteLink(state: .houseArchive(HouseArchiveFeature.State())) {
+              Label {
+                VStack(alignment: .leading, spacing: 2) {
+                  Text("البيانات التاريخية")
+                  Text("الهيئات الناخبة، المرشحون، الفائزون، الثلث الرئاسي").font(.caption).foregroundStyle(.secondary)
+                }
+              } icon: {
+                Image(systemName: "archivebox").legibleTint()
+              }
+            }
           }
           Section {
             HouseHemicycle(members: store.members, year: year, dimension: $store.dimension, selected: store.filters[store.dimension]) {

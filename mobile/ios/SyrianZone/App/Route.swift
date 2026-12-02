@@ -94,7 +94,6 @@ extension Route.State {
     case .justice: "justice"
     case .currency: "currency"
     case .board: "board"
-    case .syId: "syid"
     case .syId(let state): state.page == .identity ? "syid" : nil
     default: nil
     }

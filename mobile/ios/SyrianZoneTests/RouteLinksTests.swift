@@ -133,7 +133,7 @@ struct RouteLinksTests {
       ("privacy", .document(DocumentFeature.State(page: .privacy))),
       ("terms", .document(DocumentFeature.State(page: .terms))),
       ("stats", .document(DocumentFeature.State(page: .stats))),
-      ("board", .board(BoardFeature.State()))
+      ("board", .board(BoardFeature.State())),
       ("syid", .syId(SyIdFeature.State())),
       ("syid#fonts", .syId(SyIdFeature.State(anchor: "fonts"))),
       ("syid/logo", .syId(SyIdFeature.State(page: .logo))),

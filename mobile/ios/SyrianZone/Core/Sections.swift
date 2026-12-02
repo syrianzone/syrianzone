@@ -70,7 +70,7 @@ struct AppSection: Equatable, Identifiable, Sendable {
     "priorities": { .priorities(PrioritiesFeature.State()) },
     "justice": { .justice(JusticeFeature.State()) },
     "currency": { .currency(CurrencyFeature.State()) },
-    "board": { .board(BoardFeature.State()) }
+    "board": { .board(BoardFeature.State()) },
     "syid": { .syId(SyIdFeature.State()) }
   ]
 

@@ -223,7 +223,6 @@ extension Route.State {
     case .currency: "/currency"
     case .document(let state): "/\(state.page.rawValue)"
     case .board: "/board"
-    case .syId: "/syid"
     case .syId(let state): state.page == .identity ? "/syid" : "/syid/\(state.page.rawValue)"
     }
     return path.flatMap(Site.url)

@@ -10,7 +10,7 @@ export const meta = {
 }
 
 // args, written by the coordinator from `queue.py units <wave> [<set>]`:
-//   { label, wave, set?, units: [{id, kind, draft, review, spec?, files?}],
+//   { label, wave, set?, note?, units: [{id, kind, draft, review, spec?, files?}],
 //     compile: bool, maxRounds: number, slots: {fable, opus, sonnet} }
 // `wave` is what modgen.py declares up to. `set` names a file under sets/ that limits each unit to its files in the set.
 // Each agent prints the file list of its unit with queue.py, so the list comes from the manifest, not from a prompt.
@@ -75,6 +75,8 @@ const READING = {
   foundation: { guide: ['the files named in the unit spec'], cookbook: 'the sections named in the unit spec' },
 }
 
+const NOTE = A.note ? `\nNOTE FROM THE COORDINATOR (it overrides the general instructions where they disagree)\n${A.note}\n` : ''
+
 const fileList = unit => unit.spec
   ? unit.files.map(f => '  ' + ROOT + '/' + f).join('\n')
   : 'Print the files of the unit (PHP source, its lines, the Rust target, the state of the target) with this command, and use exactly that list:\n  python3 ' + GUIDE + '/queue.py unit ' + unit.id + (A.set ? ' ' + A.set : '')
@@ -133,7 +135,7 @@ ${reading(unit)}
 
 YOUR UNIT: ${unit.id} (${unit.kind})
 ${body}
-
+${NOTE}
 HOW TO WORK
 1. Read every PHP source file of the unit in full. List every symbol of this app that they use: classes, static and instance methods, model columns and relations, config keys, route names, constants, helper functions.
 2. For each symbol, find its Rust counterpart. The file placement rule of PORTING.md gives the target path. If that file exists under ${ROOT}/rust/src, read it and use its real names, signatures, async and Result. If it does not exist yet, use the mechanical name and write TODO(port): calls <rust path>, not ported yet. Never invent a signature for a file that exists.
@@ -154,7 +156,7 @@ ${reading(unit)}
 
 THE UNIT: ${unit.id} (${unit.kind})
 ${unit.spec ? 'It has no PHP source. Its specification:\n' + unit.spec + '\nFiles:\n' : ''}${fileList(unit)}
-
+${NOTE}
 YOUR LENS: ${lens}
 
 Read each PHP file and its Rust file side by side, line by line. Report only what you can show with evidence: the PHP line against the Rust line, or the line of verified.md, of a ported file, or of the framework source that contradicts the Rust code. A use of a Laravel Rust API that is in neither verified.md nor the framework docs or source is a finding. A place where the code is uncertain and has no TODO(port) is a finding. A dishonest trailer is a finding.
@@ -171,7 +173,7 @@ ${reading(unit)}
 
 THE UNIT: ${unit.id} (${unit.kind})
 ${unit.spec ? 'It has no PHP source. Its specification:\n' + unit.spec + '\nFiles:\n' : ''}${fileList(unit)}
-
+${NOTE}
 FINDINGS (JSON, reviewer 1 looked at logic parity, reviewer 2 at Laravel Rust correctness)
 ${JSON.stringify(findings, null, 1)}
 

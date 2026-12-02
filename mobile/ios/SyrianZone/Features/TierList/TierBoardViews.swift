@@ -226,32 +226,37 @@ struct SelectionBar: View {
 /// only when the person shares it. It lists names: the portraits load over
 /// the network and `ImageRenderer` draws only what is already on screen.
 struct TierShareLink: View {
-  let title: String
+  /// The category ranked, if any.
+  let group: String?
   /// Candidate names per tier, in rank order.
   let names: [TierKey: [String]]
   @Environment(\.colorScheme) private var colorScheme
 
   var body: some View {
     ShareLink(
-      item: ShareCard { [title, names, colorScheme] in
-        sharePNG(of: Self.card(title: title, names: names), width: 390, colorScheme: colorScheme)
+      item: ShareCard { [group, names, colorScheme] in
+        sharePNG(of: Self.card(group: group, names: names), width: 390, colorScheme: colorScheme)
       },
-      preview: SharePreview(title, image: Image(systemName: "list.number"))
+      preview: SharePreview(group.map { "تقييمي: \($0)" } ?? "تقييمي في المساحة السورية", image: Image(systemName: "list.number"))
     ) {
       Label("مشاركة / حفظ كصورة", systemImage: "square.and.arrow.up")
     }
   }
 
-  private static func card(title: String, names: [TierKey: [String]]) -> some View {
+  /// The website's image text: its heading, and each tier's letter over
+  /// its meaning.
+  private static func card(group: String?, names: [TierKey: [String]]) -> some View {
     VStack(alignment: .leading, spacing: 8) {
-      Text(title).font(.headline)
+      Text(group.map { "تقييم: \($0)" } ?? "قائمة التقييم").font(.headline)
       ForEach(TierKey.allCases) { tier in
         HStack(alignment: .top, spacing: 8) {
-          Text(tier.rawValue)
-            .font(.headline)
-            .foregroundStyle(.white)
-            .frame(width: 36, height: 36)
-            .background(tier.color, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+          VStack(spacing: 2) {
+            Text(tier.rawValue).font(.headline)
+            Text(tier.arabic).font(.caption2.weight(.semibold))
+          }
+          .foregroundStyle(.white)
+          .frame(minWidth: 64, minHeight: 44)
+          .background(tier.color, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
           Text((names[tier] ?? []).joined(separator: "، "))
             .font(.subheadline)
             .frame(maxWidth: .infinity, minHeight: 36, alignment: .leading)

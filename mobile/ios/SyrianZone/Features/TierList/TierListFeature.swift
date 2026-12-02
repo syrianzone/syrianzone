@@ -405,7 +405,7 @@ struct TierListView: View {
     }
     if store.placedCount > 0 {
       TierShareLink(
-        title: store.selectedGroupName.map { "تقييمي: \($0)" } ?? "تقييمي في المساحة السورية",
+        group: store.selectedGroupName,
         names: Dictionary(uniqueKeysWithValues: TierKey.allCases.map { ($0, store.state.candidates(in: $0).map(\.name)) })
       )
     }

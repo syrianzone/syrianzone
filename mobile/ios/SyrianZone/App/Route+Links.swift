@@ -55,9 +55,17 @@ extension Route.State {
         self = .wildlife(WildlifeFeature.State())
       }
     case "transit":
-      // `/transit/city/{id}` is a city; the route and map pages fall back to it.
+      // `/transit/city/{id}` is a city and `?route={id}` one of its routes. The
+      // website redirects its old `/route/{id}` and `/map` pages to these.
       if parts.count >= 3, parts[1] == "city" {
-        self = .transitCity(TransitCityFeature.State(cityID: parts[2], nameAr: ""))
+        let routeID: String? = parts.count >= 5 && parts[3] == "route"
+          ? parts[4]
+          : URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?.first { $0.name == "route" }?.value
+        if let routeID = routeID.nonEmpty {
+          self = .transitRoute(TransitRouteFeature.State(cityID: parts[2], routeID: routeID))
+        } else {
+          self = .transitCity(TransitCityFeature.State(cityID: parts[2], nameAr: ""))
+        }
       } else {
         self = .transit(TransitFeature.State())
       }
@@ -211,6 +219,7 @@ extension Route.State {
     case .houseMember: nil
     case .transit: "/transit"
     case .transitCity(let state): "/transit/city/\(state.cityID)"
+    case .transitRoute(let state): "/transit/city/\(state.cityID)?route=\(state.routeID)"
     case .tierList: "/tierlist"
     case .tierLeaderboard: "/tierlist/leaderboard"
     case .compass(let state): state.sharedID.map { "/compass/s/\($0)" } ?? "/compass"

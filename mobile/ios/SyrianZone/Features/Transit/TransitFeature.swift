@@ -16,15 +16,21 @@ struct TransitFeature: Sendable {
     var loading: LoadingState = .idle
     var query = ""
 
-    /// Cities that have routes come first; otherwise the API's order is kept.
-    var filtered: [TransitCity] {
-      let matching = cities.filter { $0.nameAr.matches(query) || $0.nameEn.matches(query) }
-      return matching.filter(\.isReady) + matching.filter { !$0.isReady }
+    /// The website's landing order: active cities, the most routes first.
+    var landing: [TransitCity] {
+      TransitLogic.landing(cities)
     }
 
-    /// Arabic names by city id, so a city screen can title the other cities its routes include.
-    var cityNames: [String: String] {
-      Dictionary(cities.map { ($0.id, $0.nameAr) }, uniquingKeysWith: { first, _ in first })
+    var filtered: [TransitCity] {
+      landing.filter { $0.nameAr.matches(query) || $0.nameEn.matches(query) }
+    }
+
+    var readyCount: Int {
+      landing.count(where: \.isReady)
+    }
+
+    var routeCount: Int {
+      landing.reduce(0) { $0 + $1.routeCount }
     }
   }
 
@@ -78,21 +84,71 @@ struct TransitFeature: Sendable {
   }
 }
 
+// MARK: - View
+
 struct TransitView: View {
   @Bindable var store: StoreOf<TransitFeature>
 
   var body: some View {
-    LoadingContainer(state: store.loading, isEmpty: store.cities.isEmpty) {
+    LoadingContainer(state: store.loading, isEmpty: store.landing.isEmpty) {
       store.send(.retryTapped)
     } content: {
-      let cityNames = store.cityNames
-      List(store.filtered, id: \.id) { city in
-        RouteLink(
-          state: Route.State.transitCity(
-            TransitCityFeature.State(cityID: city.id, nameAr: city.nameAr, cityNames: cityNames)
-          )
-        ) {
-          TransitCityRow(city: city)
+      let filtered = store.filtered
+      List {
+        if store.query.isEmpty {
+          Section {
+            VStack(alignment: .leading, spacing: 12) {
+              Text("دليل وخرائط تفاعلية لشبكات وخطوط المواصلات العامة والسرافيس في المدن السورية، يجمعها المجتمع ويحدّثها، ومتاحة للجميع مجاناً.")
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+              HStack(spacing: 24) {
+                Stat(value: store.readyCount, label: "مدن جاهزة")
+                Stat(value: store.routeCount, label: "خط سيرفيس")
+              }
+            }
+            .padding(.vertical, 4)
+          }
+        }
+        if !filtered.isEmpty {
+          Section {
+            ForEach(filtered, id: \.id) { city in
+              if city.isReady {
+                RouteLink(state: Route.State.transitCity(TransitCityFeature.State(cityID: city.id, nameAr: city.nameAr))) {
+                  TransitCityRow(city: city)
+                }
+              } else {
+                // The website shows a city without routes but does not open it.
+                TransitCityRow(city: city)
+              }
+            }
+          } header: {
+            Text("المدن المتاحة")
+          } footer: {
+            if store.query.isEmpty {
+              Text("\(store.readyCount) من \(store.landing.count) مدينة فيها خطوط")
+            }
+          }
+        }
+        if store.query.isEmpty {
+          Section {
+            Link(destination: Site.baseURL.appending(path: "transit/studio")) {
+              Label {
+                VStack(alignment: .leading, spacing: 4) {
+                  Text("ساهم بإضافة خط").font(.body.weight(.medium))
+                  Text("تعرف على مسار سيرفيس غير مسجّل؟ ارسمه على الخريطة")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                }
+              } icon: {
+                Image(systemName: "plus.circle.fill")
+              }
+            }
+          }
+        }
+      }
+      .overlay {
+        if filtered.isEmpty, !store.query.isEmpty {
+          ContentUnavailableView.search(text: store.query)
         }
       }
       .searchable(text: $store.query, prompt: "ابحث عن مدينة")
@@ -101,6 +157,23 @@ struct TransitView: View {
     .navigationTitle("ترانزيت")
     .freshness("transit/cities")
     .task { await store.send(.task).finish() }
+  }
+}
+
+private struct Stat: View {
+  let value: Int
+  let label: String
+
+  var body: some View {
+    HStack(spacing: 8) {
+      Text("\(value)")
+        .font(.system(.title2, design: .rounded, weight: .bold))
+        .monospacedDigit()
+      Text(label)
+        .font(.caption)
+        .foregroundStyle(.secondary)
+    }
+    .accessibilityElement(children: .combine)
   }
 }
 
@@ -113,31 +186,12 @@ private struct TransitCityRow: View {
       Text(city.nameEn)
         .font(.subheadline)
         .foregroundStyle(.secondary)
-      HStack(spacing: 8) {
-        Text(city.routeCount > 0 ? "\(city.routeCount) خط" : "لا توجد خطوط بعد")
-          .font(.caption)
-          .foregroundStyle(.secondary)
-        if city.status != "active" {
-          Pill(text: city.statusLabel, color: .orange)
-        }
-      }
+      Text(city.routeCount > 0 ? "\(city.routeCount) خط" : "قريباً")
+        .font(.caption)
+        .foregroundStyle(.secondary)
     }
     .padding(.vertical, 2)
+    .opacity(city.isReady ? 1 : 0.55)
     .accessibilityElement(children: .combine)
-  }
-}
-
-extension TransitCity {
-  /// Matches the website: a city is ready when it's active and has at least one route.
-  fileprivate var isReady: Bool {
-    status == "active" && routeCount > 0
-  }
-
-  fileprivate var statusLabel: String {
-    switch status {
-    case "active": "متاحة"
-    case "coming_soon": "قريباً"
-    default: status
-    }
   }
 }

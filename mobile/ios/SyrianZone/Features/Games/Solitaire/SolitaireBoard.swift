@@ -48,6 +48,9 @@ struct SolitaireBoard: View {
       large: layout.card.width < 80,
       mark: isPicked ? .picked : isHintTarget ? .target : nil
     )
+    // Under the drag gesture, not over it: the drag is then measured from
+    // where the card lay, not from the card as it moves.
+    .offset(isDragged ? drag?.translation ?? .zero : .zero)
     .onTapGesture { tap(placement) }
     .gesture(placement.source.map { dragGesture($0, from: placement.frame, layout) })
     .accessibilityValue(placement.source.map { pileName($0) } ?? "")
@@ -56,7 +59,6 @@ struct SolitaireBoard: View {
     .accessibilityHidden(placement.source == nil)
     // A card that cannot move lets the tap through to the slot under it.
     .allowsHitTesting(placement.source != nil)
-    .offset(isDragged ? drag?.translation ?? .zero : .zero)
     .position(x: placement.frame.midX, y: placement.frame.midY)
     .zIndex(Double(placement.order) + (isDragged ? 100 : 0))
   }

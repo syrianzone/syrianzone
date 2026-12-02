@@ -107,13 +107,17 @@ struct MushafPageView: View {
 
   private func turn(_ title: String, systemImage: String, by step: Int) -> some View {
     let target = Mushaf.page(page, offsetBy: step)
-    return Button(title, systemImage: systemImage) {
+    return Button {
       if let target {
         store.send(.pageChanged(target))
       }
+    } label: {
+      // The frame is in the label, so all of it takes the tap.
+      Image(systemName: systemImage)
+        .frame(minWidth: 44, minHeight: 44)
+        .contentShape(.rect)
     }
-    .labelStyle(.iconOnly)
-    .frame(minWidth: 44, minHeight: 44)
+    .accessibilityLabel(title)
     .disabled(target == nil)
   }
 

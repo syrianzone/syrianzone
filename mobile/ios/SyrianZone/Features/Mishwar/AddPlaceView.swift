@@ -15,7 +15,8 @@ struct AddPlaceView: View {
 
   init(store: StoreOf<AddPlaceFeature>) {
     _store = Bindable(store)
-    _position = State(initialValue: store.cameraTarget.map { .region(Self.region($0)) } ?? .region(.syria))
+    // The chosen pin first: a view built again after a move keeps it.
+    _position = State(initialValue: (store.point ?? store.cameraTarget).map { .region(Self.region($0)) } ?? .region(.syria))
   }
 
   var body: some View {

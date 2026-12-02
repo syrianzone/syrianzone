@@ -36,6 +36,8 @@ struct PrayerFeature: Sendable {
     var prayer: PrayerTimes?
     /// What `prayer` answers.
     var loaded: Request?
+    /// The last request made: on its way, answered or failed.
+    var asked: Request?
     var loading = LoadingState.idle
     /// The clock the screen counts down on: nil until it appears, then moved
     /// once a second.
@@ -166,8 +168,9 @@ struct PrayerFeature: Sendable {
       case .tick:
         state.now = now
         // Midnight passed in Damascus, or the governorate or the method was
-        // changed on another screen.
-        return state.loading == .idle ? loadIfStale(&state) : .none
+        // changed on another screen. A request on its way or failed is not
+        // made again every second, but it does not hold up another one.
+        return state.asked == state.request(on: now) ? .none : load(&state)
 
       case .retryTapped:
         return load(&state, force: true)
@@ -237,6 +240,7 @@ struct PrayerFeature: Sendable {
     let point = state.point
     let method = state.method
     let request = state.request(on: now)
+    state.asked = request
     if state.loaded != request {
       // Another day's or place's timings must not stand under this one's name.
       state.prayer = nil

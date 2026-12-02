@@ -160,4 +160,35 @@ struct PrayerFeatureTests {
     #expect(store.state.next?.key == "Isha")
     #expect(store.state.next?.date == isha)
   }
+
+  @Test
+  func aFailedRefreshDoesNotHoldUpTheNextDaysTimes() async throws {
+    let online = LockIsolated(true)
+    let asks = LockIsolated(0)
+    // 13:00 on 2 December in Damascus.
+    let store = try page(now: Self.instant("2026-12-02T10:00:00Z"), point: {
+      asks.withValue { $0 += 1 }
+      guard online.value else { throw URLError(.notConnectedToInternet) }
+      return Self.newYork()
+    })
+    await store.send(.located(latitude: 40.71, longitude: -74.01))
+    await store.receive(\.loaded)
+
+    online.setValue(false)
+    await store.send(.retryTapped)
+    await store.receive(\.failed)
+    // The request that failed is not made again every second.
+    await store.send(.tick)
+    #expect(asks.value == 2)
+    #expect(store.state.loading == .failed)
+
+    // Midnight passes in Damascus, and the connection is back.
+    online.setValue(true)
+    store.dependencies.date.now = try Self.instant("2026-12-02T21:30:00Z")
+    await store.send(.tick)
+    await store.receive(\.loaded)
+    #expect(asks.value == 3)
+    #expect(store.state.loaded?.day == "2026-12-03")
+    #expect(store.state.loading == .idle)
+  }
 }

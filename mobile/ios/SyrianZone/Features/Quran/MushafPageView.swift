@@ -68,6 +68,7 @@ struct MushafPageView: View {
                   .font(QuranFont.font(store.textSize))
                   .lineSpacing(8 * CGFloat(store.textSize) / 100)
                   .multilineTextAlignment(.center)
+                  .accessibilityValue(savedNote(in: part))
                   .id(AyahID(surah: part.surah, ayah: part.ayahs.lowerBound))
               }
             }
@@ -130,21 +131,33 @@ struct MushafPageView: View {
     proxy.scrollTo(AyahID(surah: part.surah, ayah: part.ayahs.lowerBound), anchor: place)
   }
 
+  /// What VoiceOver says after a surah's text: which of its ayahs are saved.
+  private func savedNote(in part: Mushaf.Part) -> String {
+    let saved = part.ayahs.filter { store.bookmarks.contains(AyahID(surah: part.surah, ayah: $0)) }
+    return saved.isEmpty ? "" : "آيات محفوظة: " + saved.map { "\($0)" }.joined(separator: "، ")
+  }
+
   private static let scheme = "ayah:"
 
   /// The surah's ayahs on this page as one running text, each closed by its
   /// number in the mushaf's own digits, as the web's reader keeps them. A
-  /// saved ayah's number is in the accent colour.
+  /// saved ayah's number is underlined, and in the accent colour.
   private func text(of part: Mushaf.Part) -> AttributedString {
     var text = AttributedString()
     for number in part.ayahs {
       let id = AyahID(surah: part.surah, ayah: number)
       var ayah = AttributedString(mushaf.surahs[part.surah - 1].ayahs[number - 1].text)
       ayah.swiftUI.foregroundColor = .primary
+      let isSaved = store.bookmarks.contains(id)
+      var mark = AttributedString(Mushaf.mark(number))
+      mark.swiftUI.foregroundColor = isSaved ? Color.accentColor : .secondary
+      // Not by colour alone. Under the number only: a line under the text
+      // would cross the marks below its letters.
+      if isSaved {
+        mark.swiftUI.underlineStyle = .single
+      }
       // A no-break space keeps the mark on the line of the ayah's last word.
-      var mark = AttributedString("\u{00A0}" + Mushaf.mark(number))
-      mark.swiftUI.foregroundColor = store.bookmarks.contains(id) ? Color.accentColor : .secondary
-      ayah += mark
+      ayah += AttributedString("\u{00A0}") + mark
       ayah.link = URL(string: "\(Self.scheme)\(id.surah):\(id.ayah)")
       if store.selection == id {
         ayah.swiftUI.backgroundColor = Color.accentColor.opacity(0.18)

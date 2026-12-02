@@ -621,7 +621,7 @@ impl SiteSetting {
         let navbar_top_count = php::value_to_int(coalesce(&[&stored["navbarTopCount"], &defaults["navbarTopCount"]]).unwrap_or(&Value::Null));
 
         Ok::<_, laravel::Error>(json!({
-          "navbarTopCount": std::cmp::max(1, std::cmp::min(10, navbar_top_count)),
+          "navbarTopCount": navbar_top_count.clamp(1, 10),
           "useSeparateNavbarOrder": bool_of(&[&stored["useSeparateNavbarOrder"]], false),
           "navbarOrder": stored_navbar_order,
           "groups": defaults["groups"],

@@ -77,7 +77,7 @@ pub fn card(path: &str) -> laravel::Result<Option<String>> {
 pub fn card_paths() -> laravel::Result<IndexMap<String, String>> {
   let mut paths = IndexMap::new();
   for (path, page) in pages()? {
-    paths.insert(path.clone(), php::value_to_string(offset(*page, "card")?));
+    paths.insert(path.clone(), php::value_to_string(offset(page, "card")?));
   }
 
   Ok(paths)

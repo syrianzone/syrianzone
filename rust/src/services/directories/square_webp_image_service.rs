@@ -111,7 +111,7 @@ impl SquareWebpImageService {
       return Ok(None);
     };
 
-    Ok(laravel::task::spawn_blocking(move || Self::encode_square_webp_bytes(&contents)).await??)
+    laravel::task::spawn_blocking(move || Self::encode_square_webp_bytes(&contents)).await?
   }
 
   /// PORT NOTE: no `&self`, so that `spawn_blocking` can run it. The `function_exists` guard is dropped: the crates

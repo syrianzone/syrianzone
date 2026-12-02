@@ -143,6 +143,7 @@ extension Route.State {
       }
     case "roznama": self = .roznama(RoznamaFeature.State())
     case "board": self = .board(BoardFeature.State())
+    case "alignment": self = .alignment(AlignmentFeature.State())
     case "phonebook": self = .phonebook(PhonebookFeature.State())
     // Member pages need the whole record, so their links open the list.
     case "house": self = .house(HouseFeature.State())
@@ -200,6 +201,7 @@ extension Route.State {
     case .currency: "/currency"
     case .document(let state): "/\(state.page.rawValue)"
     case .board: "/board"
+    case .alignment: "/alignment"
     }
     return path.flatMap(Site.url)
   }

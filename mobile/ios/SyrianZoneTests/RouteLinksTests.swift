@@ -58,7 +58,8 @@ struct RouteLinksTests {
     "privacy",
     "terms",
     "stats",
-    "board"
+    "board",
+    "alignment"
   ]
 
   /// Which screen each path opens. A new path adds a row here too.
@@ -119,7 +120,8 @@ struct RouteLinksTests {
       ("privacy", .document(DocumentFeature.State(page: .privacy))),
       ("terms", .document(DocumentFeature.State(page: .terms))),
       ("stats", .document(DocumentFeature.State(page: .stats))),
-      ("board", .board(BoardFeature.State()))
+      ("board", .board(BoardFeature.State())),
+      ("alignment", .alignment(AlignmentFeature.State()))
     ]
     #expect(expected.map(\.0).sorted() == Self.paths.sorted())
     for (path, state) in expected {

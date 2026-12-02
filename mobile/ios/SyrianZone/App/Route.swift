@@ -55,6 +55,7 @@ enum Route {
   case currency(CurrencyFeature)
   case document(DocumentFeature)
   case board(BoardFeature)
+  case alignment(AlignmentFeature)
 }
 
 extension Route.State: Equatable {}
@@ -113,6 +114,8 @@ extension Route.State {
     case .site: "sites"
     case .contributor: "contributors"
     case .cvMovements: "govtcvs"
+    // The website links to it from the compass page only.
+    case .alignment: "compass"
     default: nil
     }
   }
@@ -206,6 +209,9 @@ extension Route.State {
       // Shown from data the list already had, or shipped with the app: nothing to load.
       break
     case .board(var state): state.abandonInFlight(); route = .board(state)
+    case .alignment:
+      // Kept on the device: nothing to load.
+      break
     }
     return route
   }

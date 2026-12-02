@@ -142,6 +142,7 @@ extension Route.State {
         self = .crossings(CrossingsFeature.State(linkedNumber: number))
       }
     case "roznama": self = .roznama(RoznamaFeature.State())
+    case "board": self = .board(BoardFeature.State())
     case "phonebook": self = .phonebook(PhonebookFeature.State())
     // Member pages need the whole record, so their links open the list.
     case "house": self = .house(HouseFeature.State())
@@ -198,6 +199,7 @@ extension Route.State {
     case .justice: "/justice"
     case .currency: "/currency"
     case .document(let state): "/\(state.page.rawValue)"
+    case .board: "/board"
     }
     return path.flatMap(Site.url)
   }

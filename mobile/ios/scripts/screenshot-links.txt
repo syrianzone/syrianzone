@@ -33,3 +33,9 @@ about
 privacy
 terms
 stats
+board
+board?show=33
+board?show=66
+board?show=100
+board?edit=1
+board?edit=w_clock

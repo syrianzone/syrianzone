@@ -6,14 +6,16 @@
 //   quran.json              the Quran text (Hafs), ayah by ayah, with pages
 //   transit-palette.json    the route colours a city's map draws (`colorIndex`)
 //   governorates.json       the governorates: names, pcodes, centres, aliases
+//   atlas-outlines.json     the governorate outlines the web's atlas map draws
 //   fakenews.json           هل تميّزها؟: the claims, categories, rank tiers and tips
 //   priorities.json         أولويات سوريا, as GET /v1/priorities serves it (refreshed weekly)
 //   justice.json            العدالة الانتقالية, as GET /v1/justice serves it (refreshed weekly)
 // Run through scripts/generate.sh (needs Bun).
 //
 // Sources: resources/data/{abroad-vocabulary,currency,syid,transit,governorates}.json,
-// resources/data/imsakiya/*.json and public/quran-data/mushaf-unified.json
-// (the text the web's reader draws, with its page numbers).
+// resources/data/imsakiya/*.json, public/quran-data/mushaf-unified.json
+// (the text the web's reader draws, with its page numbers) and
+// public/assets/population/syr_admin1_opt.geojson (the atlas map).
 
 import { readdir } from 'node:fs/promises';
 import vocabulary from '../../../resources/data/abroad-vocabulary.json';
@@ -58,6 +60,30 @@ await write(
     aliases: g.aliases,
   })),
 );
+
+// The atlas map: each governorate's polygons (rings of [longitude, latitude],
+// the first ring the outside, the rest holes) and a point inside it, from the
+// file the web's atlas draws, in the order the atlas lists governorates. No
+// indentation: the file is almost all coordinates.
+{
+  type Geometry = { type: 'Polygon' | 'MultiPolygon'; coordinates: number[][][] | number[][][][] };
+  const map = (await Bun.file(new URL('../../../public/assets/population/syr_admin1_opt.geojson', import.meta.url)).json()) as {
+    features: { properties: { ADM1_PCODE: string; center_lon: number; center_lat: number }; geometry: Geometry }[];
+  };
+  const outlines = governorates
+    .toSorted((a, b) => a.sort_order - b.sort_order)
+    .map((g) => {
+      const feature = map.features.find((f) => f.properties.ADM1_PCODE === g.pcode);
+      if (!feature) throw new Error(`atlas map: no outline for ${g.pcode}`);
+      const { geometry, properties } = feature;
+      return {
+        id: g.id,
+        center: [properties.center_lon, properties.center_lat],
+        polygons: geometry.type === 'Polygon' ? [geometry.coordinates] : geometry.coordinates,
+      };
+    });
+  await Bun.write(new URL('atlas-outlines.json', resources), JSON.stringify(outlines) + '\n');
+}
 
 // The API's own shape (snake_case keys), so the app decodes the bundled copy
 // and the endpoint's answer into the same generated type.

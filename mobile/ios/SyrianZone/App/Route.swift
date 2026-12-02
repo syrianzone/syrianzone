@@ -53,6 +53,9 @@ enum Route {
   case priorities(PrioritiesFeature)
   case justice(JusticeFeature)
   case currency(CurrencyFeature)
+  case account(AccountFeature)
+  case myPlaces(MyPlacesFeature)
+  case savedPlaces(SavedPlacesFeature)
 }
 
 extension Route.State: Equatable {}
@@ -192,6 +195,15 @@ extension Route.State {
     case .contributor(var state): state.loading.abandonInFlight(); route = .contributor(state)
     case .cvMovements(var state): state.loading.abandonInFlight(); route = .cvMovements(state)
     case .atlas(var state): state.loading.abandonInFlight(); route = .atlas(state)
+    case .account(var state): state.abandonInFlight(); route = .account(state)
+    case .myPlaces(var state):
+      state.loading.abandonInFlight()
+      state.resubmitting = nil
+      route = .myPlaces(state)
+    case .savedPlaces(var state):
+      state.loading.abandonInFlight()
+      state.loadingMore = false
+      route = .savedPlaces(state)
     case .fakeNews, .priorities, .justice, .currency:
       // Their only request (refreshed content) is asked again when they appear.
       break

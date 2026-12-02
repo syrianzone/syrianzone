@@ -51,7 +51,10 @@ struct RouteLinksTests {
     "priorities",
     "justice",
     "currency",
-    "house"
+    "house",
+    "dashboard",
+    "dashboard?tab=contributions",
+    "dashboard?tab=saved"
   ]
 
   /// Which screen each path opens. A new path adds a row here too.
@@ -102,7 +105,10 @@ struct RouteLinksTests {
       ("priorities", .priorities(PrioritiesFeature.State())),
       ("justice", .justice(JusticeFeature.State())),
       ("currency", .currency(CurrencyFeature.State())),
-      ("house", .house(HouseFeature.State()))
+      ("house", .house(HouseFeature.State())),
+      ("dashboard", .account(AccountFeature.State())),
+      ("dashboard?tab=contributions", .myPlaces(MyPlacesFeature.State())),
+      ("dashboard?tab=saved", .savedPlaces(SavedPlacesFeature.State()))
     ]
     #expect(expected.map(\.0).sorted() == Self.paths.sorted())
     for (path, state) in expected {

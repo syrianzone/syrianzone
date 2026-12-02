@@ -132,6 +132,13 @@ extension Route.State {
         let number = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?.first { $0.name == "c" }?.value.flatMap(Int.init)
         self = .crossings(CrossingsFeature.State(linkedNumber: number))
       }
+    case "dashboard":
+      // The website's account page keeps its tabs in `?tab=`.
+      switch URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?.first(where: { $0.name == "tab" })?.value {
+      case "contributions", "submissions": self = .myPlaces(MyPlacesFeature.State())
+      case "saved": self = .savedPlaces(SavedPlacesFeature.State())
+      default: self = .account(AccountFeature.State())
+      }
     case "roznama": self = .roznama(RoznamaFeature.State())
     case "phonebook": self = .phonebook(PhonebookFeature.State())
     // Member pages need the whole record, so their links open the list.
@@ -184,6 +191,9 @@ extension Route.State {
     case .priorities(let state): state.data.shareURL(for: state.current).absoluteString
     case .justice: "/justice"
     case .currency: "/currency"
+    case .account: "/dashboard"
+    case .myPlaces: "/dashboard?tab=contributions"
+    case .savedPlaces: "/dashboard?tab=saved"
     }
     return path.flatMap(Site.url)
   }

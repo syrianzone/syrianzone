@@ -186,13 +186,17 @@ extension SharedKey where Self == AppStorageKey<AppAccent>.Default {
 
 struct SettingsView: View {
   @Bindable var store: StoreOf<SettingsFeature>
+  @Environment(\.openURL) private var openURL
 
   var body: some View {
     NavigationStack {
       Form {
         // Builds without a Google client (no Local.xcconfig) have no sign-in.
         if GoogleOAuth.configured != nil {
-          AccountSection(store: store.scope(state: \.account, action: \.account))
+          AccountSection(store: store.scope(state: \.account, action: \.account)) {
+            openURL(URL(string: "syrianzone://dashboard")!)
+            store.send(.doneTapped)
+          }
         }
 
         Section("المظهر") {

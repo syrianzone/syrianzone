@@ -1,15 +1,16 @@
-import AuthenticationServices
 import ComposableArchitecture
-import SwiftUI
+import Foundation
 
 /// The account: sign in with Google, see who's signed in, keep Mishwar saves
-/// in step with the website, sign out here or everywhere. Signing in is
-/// optional; every section works without it.
+/// in step with the website, sign out here or everywhere. Signed in, the
+/// account page (`/dashboard`) also changes the name and the picture and
+/// deletes the account. Signing in is optional; every section works without it.
 @Reducer
 struct AccountFeature: Sendable {
   // MARK: - Dependencies
 
   @Dependency(\.accountClient) private var accountClient
+  @Dependency(\.myAccountClient) private var myAccountClient
 
   // MARK: - State
 
@@ -23,7 +24,23 @@ struct AccountFeature: Sendable {
     var syncing = false
     var lastSync: SyncResult?
     var error: String?
+    /// The name field on the account page.
+    var name = ""
+    var savingName = false
+    var uploadingAvatar = false
+    var deleting = false
+    var notice: AccountNotice?
     @Presents var confirmation: ConfirmationDialogState<Action.Confirmation>?
+
+    /// Forgets requests a moved screen can no longer answer.
+    mutating func abandonInFlight() {
+      pendingRequest = nil
+      busy = false
+      syncing = false
+      savingName = false
+      uploadingAvatar = false
+      deleting = false
+    }
   }
 
   struct SyncResult: Equatable, Sendable {
@@ -34,7 +51,8 @@ struct AccountFeature: Sendable {
 
   // MARK: - Action
 
-  enum Action {
+  enum Action: BindableAction {
+    case binding(BindingAction<State>)
     case task
     case signInTapped
     case authorized(URL)
@@ -46,21 +64,35 @@ struct AccountFeature: Sendable {
     case syncTapped
     case synced(SyncResult)
     case failed(AccountError)
+    case saveNameTapped
+    case renamed(AccountUser)
+    case avatarPicked(Data)
+    case avatarUploaded(URL?)
+    case deleteAccountTapped
+    case profileFailed(AccountNotice.Field, AccountError)
     case confirmation(PresentationAction<Confirmation>)
 
     enum Confirmation: Equatable {
       case thisDevice
       case allDevices
+      case deleteAccount
     }
   }
 
   // MARK: - Logic
 
   var body: some ReducerOf<Self> {
+    BindingReducer()
     Reduce<State, Action> { state, action in
       switch action {
+      case .binding:
+        return .none
+
       case .task:
-        guard state.user != nil else { return .none }
+        guard let user = state.user else { return .none }
+        if state.name.isEmpty {
+          state.name = user.name
+        }
         // Keep the token fresh and the name and picture current; a refused
         // token signs out quietly.
         return .run { [accountClient] send in
@@ -98,14 +130,77 @@ struct AccountFeature: Sendable {
 
       case .signedIn(let user):
         state.busy = false
+        state.name = user.name
         state.$user.withLock { $0 = user }
         // The first sign-in merges this device's saves with the account's.
         return sync(&state)
 
       case .userLoaded(let user):
         // Only refreshes an account still signed in.
-        guard state.user != nil else { return .none }
+        guard let current = state.user else { return .none }
+        if state.name == current.name {
+          state.name = user.name
+        }
         state.$user.withLock { $0 = user }
+        return .none
+
+      case .saveNameTapped:
+        let name = state.name.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let user = state.user, !name.isEmpty, name != user.name, !state.savingName else { return .none }
+        state.savingName = true
+        state.notice = nil
+        return .run { [myAccountClient] send in
+          try await send(.renamed(myAccountClient.rename(name)))
+        } catch: { error, send in
+          await send(.profileFailed(.name, error as? AccountError ?? .failed("تعذر تحديث الحساب.")))
+        }
+
+      case .renamed(let user):
+        state.savingName = false
+        // An answer for an account that signed out meanwhile is dropped.
+        guard state.user != nil else { return .none }
+        state.name = user.name
+        state.$user.withLock { $0 = user }
+        state.notice = AccountNotice(field: .name, text: "تم تحديث معلومات الحساب بنجاح.")
+        return .none
+
+      case .avatarPicked(let data):
+        guard state.user != nil, !state.uploadingAvatar else { return .none }
+        state.uploadingAvatar = true
+        state.notice = nil
+        return .run { [myAccountClient] send in
+          guard let jpeg = await UploadImage.jpeg(data, minSide: 64) else {
+            throw AccountError.failed("أبعاد الصورة يجب أن تكون بين 64x64 و 6000x6000 بكسل")
+          }
+          try await send(.avatarUploaded(myAccountClient.uploadAvatar(jpeg)))
+        } catch: { error, send in
+          await send(.profileFailed(.avatar, error as? AccountError ?? .failed("تعذر رفع الصورة")))
+        }
+
+      case .avatarUploaded(let url):
+        state.uploadingAvatar = false
+        guard state.user != nil else { return .none }
+        state.$user.withLock { $0?.avatarURL = url }
+        state.notice = AccountNotice(field: .avatar, text: "تم تحديث الصورة الشخصية")
+        return .none
+
+      case .deleteAccountTapped:
+        state.confirmation = ConfirmationDialogState {
+          TextState("حذف الحساب نهائياً؟")
+        } actions: {
+          ButtonState(role: .destructive, action: .deleteAccount) { TextState("حذف الحساب") }
+          ButtonState(role: .cancel) { TextState("إلغاء") }
+        } message: {
+          TextState("سيتم تعطيل حسابك وإزالة صورتك الشخصية وتسجيل خروجك فوراً. يمكنك استعادته بتسجيل الدخول خلال 30 يوماً، وبعدها تُمحى بياناتك الشخصية نهائياً.")
+        }
+        return .none
+
+      case .profileFailed(let field, let error):
+        state.savingName = false
+        state.uploadingAvatar = false
+        state.deleting = false
+        guard error != .signedOut, error != .banned else { return .send(.failed(error)) }
+        state.notice = AccountNotice(field: field, text: error.errorDescription ?? "", failed: true)
         return .none
 
       case .syncTapped:
@@ -128,6 +223,19 @@ struct AccountFeature: Sendable {
         }
         return .none
 
+      case .confirmation(.presented(.deleteAccount)):
+        guard state.user != nil, !state.deleting else { return .none }
+        state.deleting = true
+        state.notice = nil
+        return .run { [myAccountClient, accountClient] send in
+          try await myAccountClient.deleteAccount()
+          // The server ended every session; this forgets the token here.
+          await accountClient.signOut(false)
+          await send(.signedOut)
+        } catch: { error, send in
+          await send(.profileFailed(.account, error as? AccountError ?? .failed("تعذر حذف الحساب حالياً.")))
+        }
+
       case .confirmation(.presented(let choice)):
         state.busy = true
         return .run { [accountClient] send in
@@ -137,8 +245,11 @@ struct AccountFeature: Sendable {
 
       case .signedOut:
         state.busy = false
+        state.deleting = false
         state.lastSync = nil
         state.error = nil
+        state.notice = nil
+        state.name = ""
         state.$user.withLock { $0 = nil }
         return .none
 
@@ -190,90 +301,5 @@ struct AccountFeature: Sendable {
     } catch: { error, send in
       await send(.failed(error as? AccountError ?? .failed("تعذّرت المزامنة. ستُعاد المحاولة لاحقاً.")))
     }
-  }
-}
-
-// MARK: - View
-
-/// The account section of Settings; hidden by the caller when the build has
-/// no Google client.
-struct AccountSection: View {
-  @Bindable var store: StoreOf<AccountFeature>
-  @Environment(\.webAuthenticationSession) private var webAuthenticationSession
-
-  var body: some View {
-    Section {
-      if let user = store.user {
-        HStack(spacing: 12) {
-          RemoteImage(url: user.avatarURL, size: 48, cornerRadius: 24, systemImage: "person.fill")
-          VStack(alignment: .leading, spacing: 2) {
-            Text(user.name).font(.headline)
-            Text(user.email).font(.subheadline).foregroundStyle(.secondary)
-          }
-        }
-        .accessibilityElement(children: .combine)
-
-        Button {
-          store.send(.syncTapped)
-        } label: {
-          HStack {
-            Label("مزامنة محفوظات مشوار", systemImage: "arrow.triangle.2.circlepath")
-            Spacer()
-            if store.syncing {
-              ProgressView()
-            }
-          }
-        }
-        .disabled(store.syncing)
-
-        Button("تسجيل الخروج", systemImage: "rectangle.portrait.and.arrow.right", role: .destructive) {
-          store.send(.signOutTapped)
-        }
-        .disabled(store.busy)
-      } else {
-        Button {
-          store.send(.signInTapped)
-        } label: {
-          HStack {
-            Label("تسجيل الدخول بحساب Google", systemImage: "person.crop.circle.badge.plus")
-            Spacer()
-            if store.busy || store.pendingRequest != nil {
-              ProgressView()
-            }
-          }
-        }
-        .disabled(store.busy || store.pendingRequest != nil)
-      }
-    } header: {
-      Text("الحساب")
-    } footer: {
-      VStack(alignment: .leading, spacing: 4) {
-        if let error = store.error {
-          Text(error).foregroundStyle(.red)
-        }
-        if let sync = store.lastSync {
-          Text("\(sync.total) مكاناً محفوظاً · أُضيف \(sync.added) إلى هذا الجهاز ورُفع \(sync.uploaded) إلى حسابك.")
-        } else if store.user == nil {
-          Text("اختياري: يحفظ أماكن مشوار في حسابك لتجدها على الموقع وعلى أجهزتك الأخرى.")
-        }
-      }
-    }
-    .task { await store.send(.task).finish() }
-    .task(id: store.pendingRequest) {
-      guard let request = store.pendingRequest, let google = GoogleOAuth.configured else { return }
-      do {
-        let callback = try await webAuthenticationSession.authenticate(
-          using: request.url,
-          callback: .customScheme(google.callbackScheme),
-          preferredBrowserSession: .ephemeral,
-          additionalHeaderFields: [:]
-        )
-        store.send(.authorized(callback))
-      } catch {
-        let cancelled = (error as? ASWebAuthenticationSessionError)?.code == .canceledLogin
-        store.send(.authorizationFailed(cancelled: cancelled || error is CancellationError))
-      }
-    }
-    .confirmationDialog($store.scope(state: \.confirmation, action: \.confirmation))
   }
 }

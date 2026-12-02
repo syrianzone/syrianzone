@@ -409,7 +409,7 @@ pub fn for_module(module: &str) -> Vec<&'static str> {
 }
 
 pub fn is_known(permission: &str) -> bool {
-  all().iter().any(|known| *known == permission)
+  all().contains(&permission)
 }
 
 /// The Arabic label for a capability, or the raw id when unknown.

@@ -111,6 +111,45 @@ struct MishwarFeatureTests {
     }
   }
 
+  @Test
+  func anOlderGuidesAnswerNeverReplacesTheChosenSort() async throws {
+    let guide = try Self.guide()
+    var state = GuidesFeature.State()
+    state.guides = [guide]
+    let store = TestStore(initialState: state) {
+      GuidesFeature()
+    } withDependencies: {
+      $0.date.now = Date(timeIntervalSince1970: 1_800_000_000)
+      $0.mishwarClient.guides = { sort in
+        // The saves ranking never answers: only its cancellation ends the test.
+        if sort == .saves {
+          try await Task.never()
+        }
+        return [guide]
+      }
+    }
+    await store.send(.sortSelected(.saves)) {
+      $0.sort = .saves
+      $0.guides = []
+      $0.loading = .loading
+    }
+    await store.send(.sortSelected(.points)) {
+      $0.sort = .points
+    }
+    await store.receive(\.loaded) {
+      $0.loading = .idle
+      $0.guides = [guide]
+    }
+  }
+
+  private static func guide() throws -> Guide {
+    let json = """
+    {"rank": 1, "user_id": 28, "name": "maj", "avatar_url": null, "approved_count": 25,
+     "saves_total": 40, "recent_count": 3, "points": 420, "level": 5}
+    """
+    return try JSONDecoder().decode(Guide.self, from: Data(json.utf8))
+  }
+
   private static func filledForm() throws -> AddPlaceFeature.State {
     var state = AddPlaceFeature.State(point: damascus)
     state.name = "  مقهى النوفرة "

@@ -33,6 +33,10 @@ struct GuidesFeature: Sendable {
     case failed
   }
 
+  private enum CancelID {
+    case load
+  }
+
   // MARK: - Logic
 
   var body: some ReducerOf<Self> {
@@ -48,6 +52,8 @@ struct GuidesFeature: Sendable {
       case .sortSelected(let sort):
         guard sort != state.sort else { return .none }
         state.sort = sort
+        // Another ranking's rows never stand under this chip.
+        state.guides = []
         return load(&state, force: false)
 
       case .loaded(let guides):
@@ -71,6 +77,8 @@ struct GuidesFeature: Sendable {
     } failed: {
       .failed
     }
+    // A newer sort or a refresh drops the answer still on its way.
+    .cancellable(id: CancelID.load, cancelInFlight: true)
   }
 }
 

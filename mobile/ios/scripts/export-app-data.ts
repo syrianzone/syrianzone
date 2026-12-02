@@ -126,8 +126,8 @@ await write('imsakiya.json', years);
 // page, parts] with parts [line, text, …]: one row per ayah, after a title
 // row and (except at-Tawbah) a basmala row. Rows end with the ayah's number in
 // ﴿…﴾ (one, 13:37, lacks it, so rows are counted rather than marks read).
-// Kashida runs (ـــ) only justify the printed lines, so they go, except one
-// that carries a superscript alef (ـٰ).
+// Kashida runs (ـــ) only justify the printed lines, so they go. A run that a
+// mark or a small letter stands on (ـٰ ـٔ ـۧ ـۥ ـۨ) is its seat: one tatweel stays.
 const mushaf = (await Bun.file(new URL('../../../public/quran-data/mushaf-unified.json', import.meta.url)).json()) as [
   number, number, number, [number, string, number, number][],
 ][][];
@@ -138,17 +138,23 @@ const rows = mushaf.flat();
 const surahs = SURAH_NAMES_AR.slice(1).map((name, index) => {
   const own = rows.filter((row) => row[0] === index).sort((a, b) => a[1] - b[1]);
   const first = own.findIndex((row) => row[3].some((part) => part[1].includes('﴿')));
-  const ayahs = own.slice(first).map(([, , page, parts]): [string, number] => [
-    parts
+  const ayahs = own.slice(first).map(([, row, page, parts]): [string, number] => {
+    const source = parts
       .map((part) => part[1])
       .join(' ')
       .replace(/﴿[٠-٩]+﴾/g, '')
-      .replace(/ـ+(?=\u0670)/g, 'ـ')
-      .replace(/ـ+(?!\u0670)/g, '')
       .replace(/\s+/g, ' ')
-      .trim(),
-    page,
-  ]);
+      .trim();
+    const text = source.replace(/ـ+(?=([\p{M}\p{Lm}]?))/gu, (_run, rider: string) => (rider ? 'ـ' : ''));
+    // The same rule said a second way, so no edit of the line above can lose
+    // a letter, a mark or a seat unseen: a tatweel goes only where another
+    // tatweel or a base letter follows it.
+    const kept = [...source].filter((ch, i, all) => ch !== 'ـ' || !/^[ـ\p{Lo}]$/u.test(all[i + 1] ?? ''));
+    if (text !== kept.join('')) {
+      throw new Error(`surah ${index + 1}, ayah ${row - 1}: the export changed more than its kashida`);
+    }
+    return [text, page];
+  });
   if (ayahs.length !== SURAH_AYAH_COUNTS[index + 1]) {
     throw new Error(`surah ${index + 1}: ${ayahs.length} ayahs, expected ${SURAH_AYAH_COUNTS[index + 1]}`);
   }

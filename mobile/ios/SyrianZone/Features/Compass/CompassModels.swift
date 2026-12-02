@@ -18,6 +18,8 @@ struct CompassRun: Codable, Equatable, Identifiable, Sendable {
   var createdAt: Date
   /// Set while the run is shared anonymously; withdraws it from the statistics.
   var statsToken: String?
+  /// The run's id on the account once it is saved there.
+  var accountID: Int?
 }
 
 extension SharedKey where Self == FileStorageKey<CompassProgress?>.Default {

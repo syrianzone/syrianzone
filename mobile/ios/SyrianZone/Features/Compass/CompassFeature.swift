@@ -28,6 +28,8 @@ struct CompassFeature: Sendable {
       case result(CompassRun)
       /// A run someone shared (`/compass/s/<id>`): shown, never stored.
       case shared(SharedCompassRun)
+      /// A run kept on the account and not on this device: shown only.
+      case account(CompassAccountRun)
     }
 
     var phase: Phase = .intro
@@ -42,12 +44,16 @@ struct CompassFeature: Sendable {
     var statsBusy = false
     var shareBusy = false
     var shareURL: URL?
+    /// The results kept on the signed-in account, newest first.
+    var accountRuns: [CompassAccountRun] = []
+    var accountBusy = false
     var message: String?
     @Presents var alert: AlertState<Action.Alert>?
 
     @Shared(.compassProgress) var progress
     @Shared(.compassRuns) var runs
     @Shared(.compassPendingWithdrawals) var pendingWithdrawals
+    @Shared(.account) var account
 
     init(sharedID: String? = nil) {
       self.sharedID = sharedID
@@ -95,6 +101,14 @@ struct CompassFeature: Sendable {
     case runSelected(CompassRun.ID)
     case deleteRunTapped(CompassRun.ID)
     case deleteAllTapped
+    case accountRunsLoaded([CompassAccountRun])
+    case accountRunSelected(CompassAccountRun.ID)
+    case deleteAccountRunTapped(CompassAccountRun.ID)
+    case accountRunDeleted(CompassAccountRun.ID)
+    case saveToAccountTapped
+    case savedToAccount(runID: CompassRun.ID, accountID: Int)
+    case removeFromAccountTapped
+    case accountFailed(AccountError)
     case backToIntroTapped
     case statsToggled(Bool)
     case statsShared(runID: CompassRun.ID, token: String)
@@ -110,6 +124,7 @@ struct CompassFeature: Sendable {
     enum Alert: Equatable {
       case confirmDeleteAll
       case confirmDeleteRun(CompassRun.ID)
+      case confirmDeleteAccountRun(CompassAccountRun.ID)
     }
   }
 
@@ -125,7 +140,8 @@ struct CompassFeature: Sendable {
           } catch: { _, _ in
             // Keep the bundled spectra; the quiz works offline.
           },
-          retryWithdrawals(state)
+          retryWithdrawals(state),
+          loadAccountRuns(state)
         ]
         if let id = state.sharedID, case .intro = state.phase {
           state.loadingShared = true
@@ -220,7 +236,11 @@ struct CompassFeature: Sendable {
           ButtonState(role: .destructive, action: .confirmDeleteAll) { TextState("حذف") }
           ButtonState(role: .cancel) { TextState("إلغاء") }
         } message: {
-          TextState("ستُحذف نتائجك المحفوظة على هذا الجهاز، ولا يمكن التراجع عن ذلك. ستُسحب أي نتيجة شاركتها في الإحصاءات المجهولة.")
+          TextState(
+            state.account == nil
+              ? "ستُحذف نتائجك المحفوظة على هذا الجهاز، ولا يمكن التراجع عن ذلك. ستُسحب أي نتيجة شاركتها في الإحصاءات المجهولة."
+              : "ستُحذف نتائجك المحلية والمحفوظة في حسابك، ولا يمكن التراجع عن ذلك. ستُسحب أي نتيجة شاركتها في الإحصاءات المجهولة."
+          )
         }
         return .none
 
@@ -229,7 +249,12 @@ struct CompassFeature: Sendable {
         state.$runs.withLock { $0 = [] }
         state.$progress.withLock { $0 = nil }
         state.phase = .intro
-        return withdraw(tokens: removed.compactMap(\.statsToken), from: &state)
+        return .merge(withdraw(tokens: removed.compactMap(\.statsToken), from: &state), deleteAccountRuns(state))
+
+      case .accountRunsLoaded, .accountRunSelected, .deleteAccountRunTapped, .accountRunDeleted,
+           .saveToAccountTapped, .savedToAccount, .removeFromAccountTapped, .accountFailed,
+           .alert(.presented(.confirmDeleteAccountRun)):
+        return reduceAccount(&state, action)
 
       case .alert:
         return .none
@@ -356,7 +381,7 @@ struct CompassFeature: Sendable {
     }
   }
 
-  private func update(_ state: inout State, run id: CompassRun.ID, _ change: (inout CompassRun) -> Void) {
+  func update(_ state: inout State, run id: CompassRun.ID, _ change: (inout CompassRun) -> Void) {
     state.$runs.withLock { runs in
       if let index = runs.firstIndex(where: { $0.id == id }) {
         change(&runs[index])

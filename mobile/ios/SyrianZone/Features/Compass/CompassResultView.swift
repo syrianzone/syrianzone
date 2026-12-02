@@ -7,8 +7,9 @@ struct CompassResultView: View {
   let store: StoreOf<CompassFeature>
   let version: QuizVersion
   let answers: AnswerMap
-  /// The stored run; nil for a run someone else shared.
+  /// The stored run; nil for a run someone shared or one kept on the account only.
   let run: CompassRun?
+  var backTitle = "خُض الاختبار بنفسك"
   @State private var cardImage: Image?
   @Environment(\.colorScheme) private var colorScheme
 
@@ -65,6 +66,7 @@ struct CompassResultView: View {
           }
           .disabled(store.statsBusy)
         }
+        accountControls(run)
       }
 
       Section("مشاركة النتيجة") {
@@ -82,7 +84,7 @@ struct CompassResultView: View {
 
       Section {
         if run == nil {
-          Button("خُض الاختبار بنفسك", systemImage: "arrow.uturn.backward") { store.send(.backToIntroTapped) }
+          Button(backTitle, systemImage: "arrow.uturn.backward") { store.send(.backToIntroTapped) }
         } else {
           Button("إعادة", systemImage: "arrow.counterclockwise") { store.send(.backToIntroTapped) }
         }
@@ -110,6 +112,39 @@ struct CompassResultView: View {
         }
       }
       .disabled(store.shareBusy)
+    }
+  }
+
+  /// Signed in: save the run on the account or take it off. Signed out, in a
+  /// build that can sign in: say where, since sign-in lives in Settings.
+  @ViewBuilder
+  private func accountControls(_ run: CompassRun) -> some View {
+    if store.account != nil {
+      Section {
+        Button(role: run.accountID == nil ? nil : .destructive) {
+          store.send(run.accountID == nil ? .saveToAccountTapped : .removeFromAccountTapped)
+        } label: {
+          HStack {
+            if run.accountID == nil {
+              Label("احفظ النتيجة في حسابي", systemImage: "square.and.arrow.down")
+            } else {
+              Label("إزالة النتيجة من حسابي", systemImage: "trash")
+            }
+            if store.accountBusy {
+              Spacer()
+              ProgressView()
+            }
+          }
+        }
+        .disabled(store.accountBusy)
+      } footer: {
+        Text(run.accountID == nil ? "احفظها لمتابعتها ومراجعتها لاحقاً من حسابك." : "محفوظة في حسابك. اختر الإزالة لحذفها.")
+      }
+    } else if GoogleOAuth.configured != nil {
+      Section {
+        Label("سجّل الدخول من الإعدادات لتحفظ نتيجتك في حسابك.", systemImage: "person.crop.circle")
+          .foregroundStyle(.secondary)
+      }
     }
   }
 

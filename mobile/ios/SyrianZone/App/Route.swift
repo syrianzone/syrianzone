@@ -168,6 +168,9 @@ extension Route.State {
       route = .roznama(state)
     case .compass(var state):
       state.loadingShared = false
+      state.statsBusy = false
+      state.shareBusy = false
+      state.accountBusy = false
       route = .compass(state)
     case .mishwarMap(var state): state.loading.abandonInFlight(); route = .mishwarMap(state)
     case .nearbyPlaces(var state):

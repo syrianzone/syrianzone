@@ -19,6 +19,8 @@ struct CompassView: View {
         CompassResultView(store: store, version: run.version, answers: run.answers, run: run)
       case .shared(let run):
         CompassResultView(store: store, version: run.version, answers: run.answers, run: nil)
+      case .account(let run):
+        CompassResultView(store: store, version: run.version, answers: run.answers, run: nil, backTitle: "رجوع")
       }
     }
     .navigationTitle("بوصلة سوريا")
@@ -91,9 +93,22 @@ private struct CompassIntroView: View {
         }
       }
 
-      if !store.runs.isEmpty {
+      if !store.runs.isEmpty || !store.accountRuns.isEmpty {
+        // As on the website: the account's rows first, then the ones only on this device.
+        let onAccount = Set(store.accountRuns.map(\.id))
         Section {
-          ForEach(store.runs) { run in
+          ForEach(store.accountRuns) { run in
+            Button {
+              store.send(.accountRunSelected(run.id))
+            } label: {
+              SavedRunRow(spectrum: spectrum(run.spectrum), version: run.version, date: run.createdAt, topScore: run.topScore, onAccount: true)
+            }
+            .foregroundStyle(.primary)
+            .swipeActions {
+              Button("حذف", systemImage: "trash", role: .destructive) { store.send(.deleteAccountRunTapped(run.id)) }
+            }
+          }
+          ForEach(store.runs.filter { $0.accountID.map { !onAccount.contains($0) } ?? true }) { run in
             let outcome = CompassOutcome(version: run.version, answers: run.answers, spectra: store.spectra, figures: store.figures)
             Button {
               store.send(.runSelected(run.id))
@@ -109,7 +124,7 @@ private struct CompassIntroView: View {
           Text("نتائجي")
         } footer: {
           VStack(alignment: .leading, spacing: 8) {
-            Text("نتائجك المحفوظة على هذا الجهاز.")
+            Text(store.account == nil ? "نتائجك المحفوظة على هذا الجهاز." : "نتائجك المحفوظة في حسابك وعلى هذا الجهاز.")
             Button("احذف تقدّمي ونتائجي", role: .destructive) { store.send(.deleteAllTapped) }
           }
           .font(.footnote)
@@ -120,6 +135,11 @@ private struct CompassIntroView: View {
         Section { Text(message).foregroundStyle(.red) }
       }
     }
+  }
+
+  /// A spectrum by id: the server's, or the bundled one when it has gone.
+  private func spectrum(_ id: String?) -> CompassData.Spectrum? {
+    store.spectra.first { $0.id == id } ?? CompassEngine.shared.data.spectra.first { $0.id == id }
   }
 }
 

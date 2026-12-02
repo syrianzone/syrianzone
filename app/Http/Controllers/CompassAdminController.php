@@ -40,7 +40,7 @@ class CompassAdminController extends Controller
     {
         return inertia('Admin/Compass/Index', [
             'stats' => $this->adminStats->summary(),
-            'personas' => $this->roster->personaNames(includeDisabled: true),
+            'personas' => $this->roster->personaNames(),
             'canManageFigures' => (bool) $request->user()?->hasPermission(PermissionCatalogue::COMPASS_FIGURES),
             'canManagePersonas' => (bool) $request->user()?->hasPermission(PermissionCatalogue::COMPASS_PERSONAS),
         ]);

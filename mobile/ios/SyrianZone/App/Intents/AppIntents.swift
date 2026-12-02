@@ -83,12 +83,12 @@ struct CrossingQuery: EntityStringQuery {
 
   static func crossings() async throws -> [Crossing] {
     // AppIntents has its own `Dependency`; this is the app's.
-    @Dependencies.Dependency(\.apiClient) var apiClient
+    @Dependencies.Dependency(\.crossingsClient) var client
     var latest: [Crossing] = []
     // Hours rarely change and the status is worked out here, so an hour-old
     // list answers without a request.
-    for try await value in CachedLoad.values("crossings", policy: .hourly, fetch: { try await apiClient.crossings() }) {
-      latest = value
+    for try await value in CachedLoad.values(CrossingsFeature.cacheKey, policy: .hourly, fetch: { try await client.index() }) {
+      latest = value.data
     }
     return latest
   }
@@ -115,7 +115,7 @@ struct CrossingStatusIntent: AppIntent {
     guard let record = try await CrossingQuery.crossings().first(where: { $0.slug == crossing.id }) else {
       throw IntentFailure("لم يُعثر على هذا المنفذ.")
     }
-    let state = record.liveStatus(at: Date()).label
+    let state = record.status(atMinute: SyriaCalendar.minute(Date())).label
     let hours = record.hoursAr.nonEmpty.map { "، ساعات العمل: \($0)" } ?? ""
     let answer = "\(record.nameAr) \(state)\(hours)."
     return .result(value: answer, dialog: IntentDialog(stringLiteral: answer))

@@ -71,7 +71,7 @@ struct AtlasPopulationSections: View {
               .foregroundStyle(picked ? Color.accentColor : .secondary)
             Text(item.name).foregroundStyle(.primary).lineLimit(2)
             Spacer()
-            Text(AtlasNumber.grouped(Int(item.value)))
+            Text(item.value.map { AtlasNumber.grouped(Int($0)) } ?? "")
               .font(.callout.monospacedDigit())
               .foregroundStyle(.secondary)
               .lineLimit(1)
@@ -173,7 +173,7 @@ struct AtlasRainfallSection: View {
         Button {
           store.send(.governorateTapped(item.id))
         } label: {
-          AtlasRow(item: item, value: "\(AtlasNumber.fixed(item.value, 1)) ملم")
+          AtlasRow(item: item, value: item.value.map { "\(AtlasNumber.fixed($0, 1)) ملم" } ?? "")
         }
       }
     } header: {
@@ -196,7 +196,7 @@ struct AtlasEnvironmentSections: View {
           Button {
             store.send(.governorateTapped(item.id))
           } label: {
-            AtlasRow(item: item, value: "\(AtlasNumber.plain(item.value))°")
+            AtlasRow(item: item, value: item.value.map { "\(AtlasNumber.plain($0))°" } ?? "")
           }
         }
       } header: {

@@ -81,20 +81,21 @@ private struct AtlasClimateDetail: View {
     let drought = city.droughtRisk
     List {
       Section {
-        VStack(alignment: .leading, spacing: 4) {
-          if let temperature = now.temperatureCelsius {
+        // A failed hourly fetch leaves the current reading empty.
+        if let temperature = now.temperatureCelsius {
+          VStack(alignment: .leading, spacing: 4) {
             Text("\(AtlasNumber.plain(temperature))°C")
               .font(.system(size: 44, weight: .bold, design: .rounded).monospacedDigit())
+            if let feelsLike = now.feelsLikeCelsius {
+              // The isolate keeps "6.8°C" in order after Arabic text.
+              Text("المحسوسة \u{2066}\(AtlasNumber.plain(feelsLike))°C\u{2069}").font(.subheadline).foregroundStyle(.secondary)
+            }
+            if let description = now.weatherDescription {
+              Text(AtlasFeature.weather(description))
+            }
           }
-          if let feelsLike = now.feelsLikeCelsius {
-            // The isolate keeps "6.8°C" in order after Arabic text.
-            Text("المحسوسة \u{2066}\(AtlasNumber.plain(feelsLike))°C\u{2069}").font(.subheadline).foregroundStyle(.secondary)
-          }
-          if let description = now.weatherDescription {
-            Text(AtlasFeature.weather(description))
-          }
+          .accessibilityElement(children: .combine)
         }
-        .accessibilityElement(children: .combine)
         InfoRow("الإحداثيات", "\(AtlasNumber.fixed(city.coordinates.latitude, 2))°N, \(AtlasNumber.fixed(city.coordinates.longitude, 2))°E")
         InfoRow("السكان", city.population.map(AtlasNumber.grouped))
       }

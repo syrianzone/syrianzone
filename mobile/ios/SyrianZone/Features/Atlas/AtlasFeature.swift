@@ -71,15 +71,18 @@ struct AtlasFeature: Sendable {
     var values: [AtlasValue] {
       let figures = figures
       let cities = cities
+      // A climate report can lack the current reading (the hourly fetch
+      // failed) and still have the drought, trends and history.
+      let listed = layer == .environmental ? Set(cities.keys) : Set(figures.keys)
       let isCity = layer.groupKey != nil && source?.isGovernorateLevel == false
       return AtlasShape.all.compactMap { shape in
-        guard let value = figures[shape.id], let facts = GovernorateFacts.all.first(where: { $0.id == shape.id }) else { return nil }
+        guard listed.contains(shape.id), let facts = GovernorateFacts.all.first(where: { $0.id == shape.id }) else { return nil }
         let detail: String? = switch layer {
         case .rainfall: rainfall(facts.pcode).last.map { "عام \($0.year)" }
         case .environmental: cities[shape.id].flatMap(Self.climateDetail)
         case .population, .idp, .returnees: nil
         }
-        return AtlasValue(facts: facts, value: value, detail: detail, isCity: isCity)
+        return AtlasValue(facts: facts, value: figures[shape.id], detail: detail, isCity: isCity)
       }
     }
 
@@ -105,7 +108,8 @@ struct AtlasFeature: Sendable {
       case .rainfall:
         return value.map { "آخر هطول: \(AtlasNumber.plain($0)) ملم" } ?? "لا توجد بيانات مطرية"
       case .environmental:
-        return value.map { "\(AtlasNumber.plain($0))°" } ?? "لا توجد بيانات بيئية"
+        guard let city = cities[selected] else { return "لا توجد بيانات بيئية" }
+        return value.map { "\(AtlasNumber.plain($0))°" } ?? Self.climateDetail(city) ?? "لا توجد قراءة حالية"
       }
     }
 
@@ -281,7 +285,8 @@ extension AtlasSource {
 
 struct AtlasValue: Equatable, Identifiable {
   let facts: GovernorateFacts
-  let value: Double
+  /// Nil for a climate report with no current temperature.
+  let value: Double?
   let detail: String?
   /// The figure is for the governorate's main city, not the governorate.
   var isCity = false

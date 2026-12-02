@@ -27,6 +27,29 @@ struct AtlasFeatureTests {
     ])
   )
 
+  private static func city(_ temperature: Double?) -> AtlasCity {
+    AtlasCity(
+      coordinates: .init(latitude: 33.5, longitude: 36.3),
+      currentConditions: .init(temperatureCelsius: temperature),
+      dailyForecastSummary: .init(),
+      climateTrends: .init(),
+      airQuality: .init(),
+      droughtRisk: .init(droughtRisk: "High"),
+      historicalSummary: .init()
+    )
+  }
+
+  /// Homs's current fetch failed: the report still has its drought risk.
+  private static let environment = AtlasEnvironment(
+    metadata: .init(country: "Syria", reportDate: "2026-12-02", dataSources: ["Open-Meteo"], citiesAnalyzed: 2),
+    cities: .init(additionalProperties: ["Damascus": city(8.8), "Homs": city(nil)]),
+    countryLevel: .init(
+      worldBankClimateData: .init(status: "ok"),
+      climateContext: .init(classification: "Mostly semi-arid to arid", mainClimateChallenges: [], keyWaterBasins: [])
+    ),
+    summary: .init(totalCitiesAnalyzed: 2, dataCollectionDate: "2026-12-02", keyFindings: [], recommendations: [])
+  )
+
   @Test
   func eachLayerOpensOnTheWebsitesDataset() async {
     let store = TestStore(initialState: AtlasFeature.State()) { AtlasFeature() }
@@ -88,6 +111,20 @@ struct AtlasFeatureTests {
     #expect(store.state.path == "/atlas?layer=rainfall&governorate=hama")
     await store.send(.governorateTapped("hama"))
     #expect(store.state.selected == nil)
+  }
+
+  @Test
+  func aClimateReportWithoutACurrentReadingStaysInTheList() async {
+    let store = TestStore(initialState: AtlasFeature.State(layer: .environmental)) { AtlasFeature() }
+    store.exhaustivity = .off
+
+    await store.send(.environmentLoaded(Self.environment))
+    #expect(store.state.values.map(\.id) == ["damascus", "homs"])
+    #expect(store.state.values.map(\.value) == [8.8, nil])
+    await store.send(.governorateTapped("homs"))
+    #expect(store.state.callout == "خطر الجفاف: مرتفع")
+    await store.send(.governorateTapped("aleppo"))
+    #expect(store.state.callout == "لا توجد بيانات بيئية")
   }
 
   @Test

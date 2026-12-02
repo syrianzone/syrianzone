@@ -254,7 +254,8 @@ struct AtlasFeature: Sendable {
     return .merge(
       // Published datasets: they change with an import, not by the hour.
       .cached(Self.atlasKey, policy: .weekly, force: force, fetch: apiClient.atlas) { .loaded($0) } failed: { .failed },
-      .cached(Self.environmentKey, policy: .daily, force: force, fetch: apiClient.atlasEnvironment) { .environmentLoaded($0) } failed: { .binding(.set(\.environment, nil)) }
+      // The server refreshes the climate report every hour.
+      .cached(Self.environmentKey, policy: .hourly, force: force, fetch: apiClient.atlasEnvironment) { .environmentLoaded($0) } failed: { .binding(.set(\.environment, nil)) }
     )
   }
 }
@@ -364,7 +365,8 @@ struct AtlasView: View {
       }
     }
     .navigationTitle("أطلس سوريا")
-    .freshness(AtlasFeature.atlasKey)
+    // The climate report ages by the hour, the datasets by the import.
+    .freshness(store.layer == .environmental ? AtlasFeature.environmentKey : AtlasFeature.atlasKey)
     .task { await store.send(.task).finish() }
   }
 }

@@ -26,6 +26,8 @@ struct AccountFeature: Sendable {
     var error: String?
     /// The name field on the account page.
     var name = ""
+    /// The account the name field was filled for.
+    var nameAccountID: Int?
     var savingName = false
     var uploadingAvatar = false
     var deleting = false
@@ -67,7 +69,7 @@ struct AccountFeature: Sendable {
     case saveNameTapped
     case renamed(AccountUser)
     case avatarPicked(Data)
-    case avatarUploaded(URL?)
+    case avatarUploaded(URL?, accountID: Int)
     case deleteAccountTapped
     case profileFailed(AccountNotice.Field, AccountError)
     case confirmation(PresentationAction<Confirmation>)
@@ -90,8 +92,10 @@ struct AccountFeature: Sendable {
 
       case .task:
         guard let user = state.user else { return .none }
-        if state.name.isEmpty {
+        // Another account signed in, in another window say: refill the field.
+        if state.nameAccountID != user.id {
           state.name = user.name
+          state.nameAccountID = user.id
         }
         // Keep the token fresh and the name and picture current; a refused
         // token signs out quietly.
@@ -131,6 +135,7 @@ struct AccountFeature: Sendable {
       case .signedIn(let user):
         state.busy = false
         state.name = user.name
+        state.nameAccountID = user.id
         state.$user.withLock { $0 = user }
         // The first sign-in merges this device's saves with the account's.
         return sync(&state)
@@ -138,15 +143,23 @@ struct AccountFeature: Sendable {
       case .userLoaded(let user):
         // Only refreshes an account still signed in.
         guard let current = state.user else { return .none }
-        if state.name == current.name {
+        if state.nameAccountID != user.id || state.name == current.name {
           state.name = user.name
+          state.nameAccountID = user.id
         }
         state.$user.withLock { $0 = user }
         return .none
 
       case .saveNameTapped:
         let name = state.name.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard let user = state.user, !name.isEmpty, name != user.name, !state.savingName else { return .none }
+        // A field filled for another account never renames this one.
+        guard
+          let user = state.user,
+          state.nameAccountID == user.id,
+          !name.isEmpty,
+          name != user.name,
+          !state.savingName
+        else { return .none }
         state.savingName = true
         state.notice = nil
         return .run { [myAccountClient] send in
@@ -157,29 +170,30 @@ struct AccountFeature: Sendable {
 
       case .renamed(let user):
         state.savingName = false
-        // An answer for an account that signed out meanwhile is dropped.
-        guard state.user != nil else { return .none }
+        // An answer for an account that signed out, or that another account
+        // replaced, is dropped.
+        guard state.user?.id == user.id else { return .none }
         state.name = user.name
         state.$user.withLock { $0 = user }
         state.notice = AccountNotice(field: .name, text: "تم تحديث معلومات الحساب بنجاح.")
         return .none
 
       case .avatarPicked(let data):
-        guard state.user != nil, !state.uploadingAvatar else { return .none }
+        guard let user = state.user, !state.uploadingAvatar else { return .none }
         state.uploadingAvatar = true
         state.notice = nil
-        return .run { [myAccountClient] send in
+        return .run { [myAccountClient, id = user.id] send in
           guard let jpeg = await UploadImage.jpeg(data, minSide: 64) else {
             throw AccountError.failed("أبعاد الصورة يجب أن تكون بين 64x64 و 6000x6000 بكسل")
           }
-          try await send(.avatarUploaded(myAccountClient.uploadAvatar(jpeg)))
+          try await send(.avatarUploaded(myAccountClient.uploadAvatar(jpeg), accountID: id))
         } catch: { error, send in
           await send(.profileFailed(.avatar, error as? AccountError ?? .failed("تعذر رفع الصورة")))
         }
 
-      case .avatarUploaded(let url):
+      case .avatarUploaded(let url, let accountID):
         state.uploadingAvatar = false
-        guard state.user != nil else { return .none }
+        guard state.user?.id == accountID else { return .none }
         state.$user.withLock { $0?.avatarURL = url }
         state.notice = AccountNotice(field: .avatar, text: "تم تحديث الصورة الشخصية")
         return .none
@@ -250,6 +264,7 @@ struct AccountFeature: Sendable {
         state.error = nil
         state.notice = nil
         state.name = ""
+        state.nameAccountID = nil
         state.$user.withLock { $0 = nil }
         return .none
 

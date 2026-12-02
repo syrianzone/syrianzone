@@ -16,6 +16,8 @@ struct MyPlacesFeature: Sendable {
   struct State: Equatable {
     @Shared(.account) var account
     var places: [MyPlace] = []
+    /// The account the list was loaded for.
+    var loadedFor: Int?
     /// More than the newest page exists on the server.
     var hasMore = false
     var loading = LoadingState.idle
@@ -36,7 +38,7 @@ struct MyPlacesFeature: Sendable {
   enum Action {
     case task
     case retryTapped
-    case loaded(MyPlacesPage)
+    case loaded(MyPlacesPage, accountID: Int)
     case failed(AccountError)
     case resubmitTapped(Int)
     case resubmitted(Int)
@@ -53,15 +55,23 @@ struct MyPlacesFeature: Sendable {
     Reduce<State, Action> { state, action in
       switch action {
       case .task:
+        // Another account signed in since the list loaded: forget its list.
+        if state.loadedFor != state.account?.id {
+          state.places = []
+          state.hasMore = false
+          state.notice = nil
+          state.loadedFor = nil
+        }
         guard state.places.isEmpty else { return .none }
         return load(&state)
 
       case .retryTapped:
         return load(&state)
 
-      case .loaded(let page):
-        // An answer for an account that signed out meanwhile is dropped.
-        guard state.account != nil else { return .none }
+      case .loaded(let page, let accountID):
+        // An answer for an account that signed out, or was replaced, is dropped.
+        guard state.account?.id == accountID else { return .none }
+        state.loadedFor = accountID
         state.loading = .idle
         state.places = page.data
         state.hasMore = page.meta.pagination.lastPage > 1
@@ -122,10 +132,10 @@ struct MyPlacesFeature: Sendable {
   }
 
   private func load(_ state: inout State) -> Effect<Action> {
-    guard state.account != nil else { return .none }
+    guard let account = state.account else { return .none }
     state.loading = .loading
-    return .run { [client] send in
-      try await send(.loaded(client.myPlaces()))
+    return .run { [client, id = account.id] send in
+      try await send(.loaded(client.myPlaces(), accountID: id))
     } catch: { error, send in
       await send(.failed(error as? AccountError ?? .failed("تعذّر تحميل القائمة.")))
     }
@@ -180,7 +190,7 @@ struct MyPlacesView: View {
     }
     .navigationTitle("أماكن مشوار المقترحة")
     .navigationBarTitleDisplayMode(.inline)
-    .task { await store.send(.task).finish() }
+    .task(id: store.account?.id) { await store.send(.task).finish() }
     .sheet(item: $store.scope(state: \.managing, action: \.managing)) { store in
       ManagePlaceView(store: store)
     }

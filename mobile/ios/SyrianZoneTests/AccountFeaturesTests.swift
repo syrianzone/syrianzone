@@ -11,6 +11,7 @@ import UIKit
 @Suite(.serialized)
 struct AccountFeaturesTests {
   private static let user = AccountUser(id: 7, name: "سارة", email: "sara@example.com", avatarURL: nil)
+  private static let otherUser = AccountUser(id: 8, name: "ليلى", email: "layla@example.com", avatarURL: nil)
 
   @Test
   func aRefusedTokenShowsTheSignedOutStateNotARetry() async {
@@ -70,7 +71,7 @@ struct AccountFeaturesTests {
 
     // Exhaustive: neither answer may bring the account back or change the page.
     await store.send(.renamed(Self.user))
-    await store.send(.avatarUploaded(URL(string: "https://syrian.zone/avatar.jpg")))
+    await store.send(.avatarUploaded(URL(string: "https://syrian.zone/avatar.jpg"), accountID: Self.user.id))
   }
 
   @Test
@@ -118,6 +119,46 @@ struct AccountFeaturesTests {
     #expect(store.state.detail?.name == "قلعة حلب الكبرى")
     #expect(store.state.changes?.name == nil)
     #expect(store.state.changes?.description == "وصف كُتب والحفظ جارٍ، فلم يصل إلى الخادم.")
+  }
+
+  @Test
+  func anotherAccountReplacesThePreviousAccountsPlaces() async {
+    var state = MyPlacesFeature.State()
+    state.$account.withLock { $0 = Self.user }
+    state.places = [Self.place()]
+    state.loadedFor = Self.user.id
+    // Another window signs out and signs in with another account.
+    state.$account.withLock { $0 = Self.otherUser }
+    let theirs = Self.place(id: 30)
+    let store = TestStore(initialState: state) {
+      MyPlacesFeature()
+    } withDependencies: {
+      $0.myAccountClient.myPlaces = {
+        MyPlacesPage(data: [theirs], meta: .init(pagination: .init(currentPage: 1, lastPage: 1, perPage: 20, total: 1)))
+      }
+    }
+    store.exhaustivity = .off
+
+    await store.send(.task)
+    await store.receive(\.loaded)
+    #expect(store.state.places.map(\.id) == [30])
+    #expect(store.state.loadedFor == Self.otherUser.id)
+  }
+
+  @Test
+  func theNameFieldFollowsTheAccountNowSignedIn() async {
+    var state = AccountFeature.State()
+    state.name = Self.user.name
+    state.nameAccountID = Self.user.id
+    state.$user.withLock { $0 = Self.otherUser }
+    let store = TestStore(initialState: state) { AccountFeature() }
+
+    // Exhaustive: the field filled for the last account cannot rename this one.
+    await store.send(.saveNameTapped)
+    await store.send(.userLoaded(Self.otherUser)) {
+      $0.name = Self.otherUser.name
+      $0.nameAccountID = Self.otherUser.id
+    }
   }
 
   /// A 300 by 300 pixel PNG.

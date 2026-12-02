@@ -15,6 +15,8 @@ struct SavedPlacesFeature: Sendable {
   struct State: Equatable {
     @Shared(.account) var account
     var places: [SavedPlace] = []
+    /// The account the list was loaded for.
+    var loadedFor: Int?
     var page = 0
     var lastPage = 1
     var loading = LoadingState.idle
@@ -27,7 +29,7 @@ struct SavedPlacesFeature: Sendable {
     case task
     case retryTapped
     case loadMoreTapped
-    case loaded(SavedPlacesPage)
+    case loaded(SavedPlacesPage, accountID: Int)
     case failed(AccountError)
   }
 
@@ -39,6 +41,13 @@ struct SavedPlacesFeature: Sendable {
     Reduce<State, Action> { state, action in
       switch action {
       case .task:
+        // Another account signed in since the list loaded: forget its list.
+        if state.loadedFor != state.account?.id {
+          state.places = []
+          state.page = 0
+          state.lastPage = 1
+          state.loadedFor = nil
+        }
         guard state.places.isEmpty else { return .none }
         state.loading = .loading
         return load(page: 1, &state)
@@ -53,9 +62,10 @@ struct SavedPlacesFeature: Sendable {
         state.loadingMore = true
         return load(page: state.page + 1, &state)
 
-      case .loaded(let page):
-        // An answer for an account that signed out meanwhile is dropped.
-        guard state.account != nil else { return .none }
+      case .loaded(let page, let accountID):
+        // An answer for an account that signed out, or was replaced, is dropped.
+        guard state.account?.id == accountID else { return .none }
+        state.loadedFor = accountID
         let pagination = page.meta.pagination
         state.places = pagination.currentPage == 1 ? page.data : state.places + page.data
         state.page = pagination.currentPage
@@ -78,12 +88,12 @@ struct SavedPlacesFeature: Sendable {
   }
 
   private func load(page: Int, _ state: inout State) -> Effect<Action> {
-    guard state.account != nil else {
+    guard let account = state.account else {
       state.loading = .idle
       return .none
     }
-    return .run { [client] send in
-      try await send(.loaded(client.savedPlaces(page)))
+    return .run { [client, id = account.id] send in
+      try await send(.loaded(client.savedPlaces(page), accountID: id))
     } catch: { error, send in
       await send(.failed(error as? AccountError ?? .failed("تعذّر تحميل المحفوظات.")))
     }
@@ -145,6 +155,6 @@ struct SavedPlacesView: View {
     }
     .navigationTitle("الأماكن المحفوظة")
     .navigationBarTitleDisplayMode(.inline)
-    .task { await store.send(.task).finish() }
+    .task(id: store.account?.id) { await store.send(.task).finish() }
   }
 }

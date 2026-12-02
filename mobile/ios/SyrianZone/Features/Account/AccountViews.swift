@@ -162,7 +162,8 @@ struct AccountView: View {
           }
         }
         .scrollDismissesKeyboard(.interactively)
-        .task { await store.send(.task).finish() }
+        // Runs again when another account signs in, so the page never shows the last one.
+        .task(id: user.id) { await store.send(.task).finish() }
         .confirmationDialog($store.scope(state: \.confirmation, action: \.confirmation))
         .onChange(of: avatarItem) { _, item in
           guard let item else { return }

@@ -310,6 +310,7 @@ struct CompassFeature: Sendable {
         let run: (QuizVersion, AnswerMap)? = switch state.phase {
         case .result(let run): (run.version, run.answers)
         case .shared(let run): (run.version, run.answers)
+        case .account(let run): (run.version, run.answers)
         default: nil
         }
         guard let (version, answers) = run else { return .none }

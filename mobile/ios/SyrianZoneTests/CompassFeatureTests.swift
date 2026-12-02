@@ -132,4 +132,20 @@ struct CompassFeatureTests {
     await store.send(.accountRunsLoaded([accountRun]))
     #expect(store.state.accountRuns.isEmpty)
   }
+
+  @Test
+  func anAccountResultMakesAShareLink() async {
+    var state = CompassFeature.State()
+    state.phase = .account(accountRun)
+    let store = TestStore(initialState: state) {
+      CompassFeature()
+    } withDependencies: {
+      $0.apiClient.shareCompass = { _, _ in "abc" }
+    }
+    store.exhaustivity = .off
+
+    await store.send(.shareTapped)
+    await store.receive(\.shareCreated)
+    #expect(store.state.shareURL == Site.url("/compass/s/abc"))
+  }
 }

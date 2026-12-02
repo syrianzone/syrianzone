@@ -147,7 +147,7 @@ struct TransitLogicTests {
   }
 
   @Test
-  func theNearbyStopsAreTheServedOnesInTheRadiusNearestFirst() {
+  func theNearbyStopsAreEveryStopInTheRadiusNearestFirst() {
     // Umayyad Square, and a stop the server answered 671 m away from it.
     let stops = [
       Stop(nameAr: "B", latitude: 33.5168),
@@ -156,8 +156,9 @@ struct TransitLogicTests {
       Stop(nameAr: "A", latitude: 33.5148)
     ]
     let nearby = TransitLogic.nearby(stops, latitude: 33.5138, longitude: 36.2765)
-    #expect(nearby.map(\.stop.nameAr) == ["A", "B"])
-    #expect(nearby.map(\.metres) == [111, 334])
-    #expect(TransitLogic.nearby(stops, latitude: 33.5138, longitude: 36.2765, radius: 800).map(\.stop.nameAr) == ["A", "B", "C"])
+    // D has no route. The website lists it all the same.
+    #expect(nearby.map(\.stop.nameAr) == ["D", "A", "B"])
+    #expect(nearby.map(\.metres) == [56, 111, 334])
+    #expect(TransitLogic.nearby(stops, latitude: 33.5138, longitude: 36.2765, radius: 800).map(\.stop.nameAr) == ["D", "A", "B", "C"])
   }
 }

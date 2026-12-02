@@ -139,6 +139,7 @@ extension Route.State {
     case .promise(var state): state.loading.abandonInFlight(); route = .promise(state)
     case .phonebook(var state): state.loading.abandonInFlight(); route = .phonebook(state)
     case .crossings(var state): state.loading.abandonInFlight(); route = .crossings(state)
+    case .crossing(var state): state.loading.abandonInFlight(); route = .crossing(state)
     case .govApps(var state): state.loading.abandonInFlight(); route = .govApps(state)
     case .govApp(var state): state.loading.abandonInFlight(); route = .govApp(state)
     case .wildlife(var state): state.loading.abandonInFlight(); route = .wildlife(state)
@@ -194,7 +195,7 @@ extension Route.State {
     case .fakeNews, .priorities, .justice, .currency:
       // Their only request (refreshed content) is asked again when they appear.
       break
-    case .crossing, .houseMember, .officialAccount:
+    case .houseMember, .officialAccount:
       // Shown from data the list already had: nothing to load.
       break
     }
@@ -223,7 +224,7 @@ extension Route.State {
     case .transitCity(let state):
       SavedItem(kind: .transitCity(id: state.cityID), title: state.nameAr.isEmpty ? state.cityID : state.nameAr, subtitle: "ترانزيت")
     case .crossing(let state):
-      SavedItem(kind: .crossing(state.crossing), title: state.crossing.nameAr, subtitle: "المنافذ الحدودية")
+      state.crossing.map { SavedItem(kind: .crossing($0), title: $0.nameAr, subtitle: "المنافذ الحدودية") }
     case .houseMember(let state):
       SavedItem(kind: .houseMember(state.member), title: state.member.nameAr, subtitle: "مجلس الشعب")
     case .cv(let state):

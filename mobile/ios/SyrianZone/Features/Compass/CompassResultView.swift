@@ -9,29 +9,25 @@ struct CompassResultView: View {
   let answers: AnswerMap
   /// The stored run; nil for a run someone else shared.
   let run: CompassRun?
+  @State private var cardImage: Image?
+  @Environment(\.colorScheme) private var colorScheme
+
+  private var outcome: CompassOutcome {
+    CompassOutcome(version: version, answers: answers, spectra: store.spectra, figures: store.figures)
+  }
 
   var body: some View {
-    let outcome = CompassOutcome(version: version, answers: answers, spectra: store.spectra, figures: store.figures)
+    let outcome = outcome
+    // NOTE: the website hides the closest figure's name (`COMPASS_FLAGS.
+    // showCharacterNames` is false), so this screen does not show it either.
     List {
       Section {
         SpectrumCard(spectrum: outcome.spectrum)
       }
 
-      if !store.figures.isEmpty, let top = outcome.topFigure {
-        Section("أقرب شخصية إليك") {
-          if outcome.hasStrongMatch {
-            LabeledContent(top.figure.name, value: "\(Int((top.score * 100).rounded()))%")
-          } else {
-            Text("لا توجد شخصية قريبة بدرجة كافية (أقوى توافق \(Int((top.score * 100).rounded()))%). إجاباتك قد تكون متضاربة أو خارج التجمعات المعروفة.")
-              .font(.footnote)
-              .foregroundStyle(.secondary)
-          }
-        }
-      }
-
       Section("موقعك على المحاور") {
         ForEach(CompassEngine.shared.data.axes) { axis in
-          AxisBar(axis: axis, value: outcome.scores.axes[axis.id] ?? nil)
+          CompassAxisBar(axis: axis, value: outcome.scores.axes[axis.id] ?? nil)
         }
       }
 
@@ -40,26 +36,19 @@ struct CompassResultView: View {
       }
 
       Section {
-        PoliticalPlane(
-          x: outcome.scores.axes["central_federal"] ?? nil,
-          y: outcome.scores.axes["auth_lib"] ?? nil
-        )
+        PoliticalPlane(x: outcome.scores.axes["central_federal"] ?? nil, y: outcome.scores.axes["auth_lib"] ?? nil)
       } header: {
         Text("موقعك على الساحة")
       } footer: {
-        Text("مركزي/لامركزي × سلطوية/حرية مدنية.")
+        Text("مركزي/فدرالي × سلطوية/حرية.")
       }
 
       Section("إحصاءات") {
-        LabeledContent("درجة الاتساق", value: "\(Int((outcome.consistency * 100).rounded()))%")
+        LabeledContent("درجة الاتساق", value: "\(CompassMath.percent(outcome.consistency, of: 1))%")
         LabeledContent("الأسئلة المُجابة", value: "\(outcome.answered) / \(outcome.total)")
         if let strongest = outcome.strongestAxis {
-          LabeledContent("أقوى محور", value: strongest.axis.name)
+          LabeledContent("أقوى محور", value: "\(strongest.axis.name) (\(strongest.value > 0 ? strongest.axis.right : strongest.axis.left))")
         }
-      }
-
-      Section {
-        shareControls
       }
 
       if let run {
@@ -67,7 +56,9 @@ struct CompassResultView: View {
           Toggle(isOn: Binding(get: { run.statsToken != nil }, set: { store.send(.statsToggled($0)) })) {
             VStack(alignment: .leading, spacing: 2) {
               Text("شارك نتيجتي في الإحصاءات المجهولة")
-              Text("بلا حساب ولا اسم. يمكنك سحبها في أي وقت.")
+              Text(run.statsToken == nil
+                ? "بلا حساب ولا اسم. يمكنك سحبها في أي وقت."
+                : "نتيجتك مشتركة مجهولة الهوية (بلا حساب ولا اسم). أطفئ المشاركة لسحبها.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
             }
@@ -76,16 +67,28 @@ struct CompassResultView: View {
         }
       }
 
+      Section("مشاركة النتيجة") {
+        if let cardImage {
+          ShareLink(item: cardImage, preview: SharePreview("نتيجتي في بوصلة سوريا", image: cardImage)) {
+            Label("مشاركة صورة النتيجة", systemImage: "photo")
+          }
+        }
+        shareControls
+      }
+
       if let message = store.message {
         Section { Text(message).foregroundStyle(.red) }
       }
 
       Section {
-        Button(run == nil ? "خُض الاختبار بنفسك" : "عودة", systemImage: "arrow.uturn.backward") {
-          store.send(.backToIntroTapped)
+        if run == nil {
+          Button("خُض الاختبار بنفسك", systemImage: "arrow.uturn.backward") { store.send(.backToIntroTapped) }
+        } else {
+          Button("إعادة", systemImage: "arrow.counterclockwise") { store.send(.backToIntroTapped) }
         }
       }
     }
+    .task(id: CardKey(answers: answers, spectrum: outcome.spectrum?.id)) { renderCard() }
   }
 
   @ViewBuilder
@@ -99,14 +102,34 @@ struct CompassResultView: View {
         store.send(.shareTapped)
       } label: {
         HStack {
-          Label("مشاركة النتيجة", systemImage: "link")
+          Label("إنشاء رابط للنتيجة", systemImage: "link")
           if store.shareBusy {
-            Spacer(); ProgressView()
+            Spacer()
+            ProgressView()
           }
         }
       }
       .disabled(store.shareBusy)
     }
+  }
+
+  private struct CardKey: Equatable {
+    let answers: AnswerMap
+    let spectrum: String?
+  }
+
+  @MainActor
+  private func renderCard() {
+    let outcome = outcome
+    let card = CompassShareCard(spectrum: outcome.spectrum, axes: outcome.scores.axes)
+      .frame(width: 380)
+      .padding(24)
+      .background(Color(.systemBackground))
+      .environment(\.layoutDirection, .rightToLeft)
+      .environment(\.colorScheme, colorScheme)
+    let renderer = ImageRenderer(content: card)
+    renderer.scale = 3
+    cardImage = renderer.uiImage.map { Image(uiImage: $0) }
   }
 }
 
@@ -114,21 +137,21 @@ private struct SpectrumCard: View {
   let spectrum: CompassData.Spectrum?
 
   var body: some View {
-    VStack(alignment: .leading, spacing: 10) {
+    VStack(alignment: .leading, spacing: 8) {
       Text("طيفك السياسي").font(.caption).foregroundStyle(.secondary)
       if let spectrum {
         Label(spectrum.name, systemImage: CompassSymbols.spectrum(spectrum.icon))
           .font(.title2.bold())
           .foregroundStyle(.tint)
         Text(spectrum.short)
+        Text("لمحة تاريخية").font(.caption.weight(.medium)).foregroundStyle(.secondary).padding(.top, 4)
+        Text(spectrum.factoid).font(.footnote).foregroundStyle(.secondary)
         if !spectrum.stances.isEmpty {
-          Text("مواقفك الأساسية").font(.caption.weight(.medium)).foregroundStyle(.secondary)
+          Text("مواقفك الأساسية").font(.caption.weight(.medium)).foregroundStyle(.secondary).padding(.top, 4)
           ForEach(spectrum.stances, id: \.self) { stance in
             Label(stance, systemImage: "checkmark").font(.subheadline)
           }
         }
-        Text("لمحة تاريخية").font(.caption.weight(.medium)).foregroundStyle(.secondary)
-        Text(spectrum.factoid).font(.footnote).foregroundStyle(.secondary)
       } else {
         Text("أجب عن مزيد من العبارات لتظهر نتيجتك.").foregroundStyle(.secondary)
       }
@@ -137,42 +160,36 @@ private struct SpectrumCard: View {
   }
 }
 
-/// One axis as the web draws it: the pole labels at each physical end, the
-/// value in the middle, and a fill from the centre toward the person's side.
-/// Physical sides follow the web (`AXIS_MIRRORED`), so the block is laid out
-/// left-to-right inside the RTL app.
-private struct AxisBar: View {
+/// One axis as the website draws it: the pole labels at each physical end,
+/// the value in the middle, and a fill from the centre toward the person's
+/// side. The physical sides follow the website (`AXIS_MIRRORED`), so the
+/// block is laid out left to right inside the right-to-left app.
+struct CompassAxisBar: View {
   let axis: CompassData.Axis
   let value: Double?
 
   var body: some View {
-    let rightLabel = axis.mirrored ? axis.left : axis.right
-    let leftLabel = axis.mirrored ? axis.right : axis.left
-    let v = value ?? 0
-    let fraction = min(abs(v), 1) / 2
-    let fillOnLeft = (v >= 0) == axis.mirrored
-
+    let fill = CompassMath.axisFill(value ?? 0, mirrored: axis.mirrored)
     VStack(spacing: 6) {
       HStack {
-        Text(leftLabel).lineLimit(1)
+        Text(axis.mirrored ? axis.right : axis.left).lineLimit(1)
         Spacer()
-        Text(value.map { String(format: "%+.2f", $0) } ?? "—")
+        Text(value.map(CompassMath.signed) ?? "—")
           .font(.caption.monospacedDigit())
           .foregroundStyle(.tint)
-          .environment(\.layoutDirection, .leftToRight)
         Spacer()
-        Text(rightLabel).lineLimit(1)
+        Text(axis.mirrored ? axis.left : axis.right).lineLimit(1)
       }
       .font(.caption.weight(.medium))
       GeometryReader { proxy in
         let width = proxy.size.width
         ZStack(alignment: .leading) {
           Capsule().fill(Color(.tertiarySystemFill))
-          if value != nil, fraction > 0 {
+          if value != nil, fill.width > 0 {
             Capsule()
               .fill(Color.accentColor)
-              .frame(width: width * fraction)
-              .offset(x: fillOnLeft ? width / 2 - width * fraction : width / 2)
+              .frame(width: width * fill.width)
+              .offset(x: width * fill.start)
           }
           Rectangle().fill(Color(.separator)).frame(width: 1).offset(x: width / 2)
         }
@@ -204,7 +221,7 @@ private struct AlignmentBars: View {
     let maximum = max(values.max() ?? 0, 1)
     VStack(alignment: .leading, spacing: 10) {
       if total > 0, let top = values.indices.max(by: { values[$0] < values[$1] }) {
-        Text("توجّهك الأبرز: \(blocs[top].label) (\(Int((values[top] / total * 100).rounded()))%)")
+        Text("توجّهك الأبرز: \(blocs[top].label) (\(CompassMath.percent(values[top], of: total))%)")
           .font(.subheadline.weight(.semibold))
       } else {
         Text("لم تُجب عن أسئلة التحالف الخارجي.").font(.footnote).foregroundStyle(.secondary)
@@ -223,60 +240,69 @@ private struct AlignmentBars: View {
             }
           }
           .frame(height: 8)
+          Text("\(CompassMath.percent(values[index], of: total))%")
+            .font(.caption.bold().monospacedDigit())
+            .frame(minWidth: 36, alignment: .trailing)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(bloc.label)
-        .accessibilityValue(total > 0 ? "\(Int((values[index] / total * 100).rounded()))%" : "صفر")
+        .accessibilityValue("\(CompassMath.percent(values[index], of: total))%")
       }
     }
     .padding(.vertical, 4)
   }
 }
 
-/// The square the web draws: centralised (physical right) ↔ decentralised,
-/// civil liberty (top) ↔ authoritarian (bottom), with the person's point.
+/// The square the website draws: centralised (physical right) and
+/// decentralised, civil liberty (top) and authoritarian (bottom), with the
+/// person's point once both axes have an answer.
 private struct PoliticalPlane: View {
   let x: Double?
   let y: Double?
 
   var body: some View {
-    VStack(spacing: 4) {
-      Text("تحرّرية/مدنية").font(.caption2).foregroundStyle(.secondary)
-      HStack(spacing: 4) {
-        Text("لامركزي").font(.caption2).foregroundStyle(.secondary)
-        GeometryReader { proxy in
-          let size = proxy.size.width
-          ZStack {
-            RoundedRectangle(cornerRadius: 8).fill(Color(.tertiarySystemFill))
-            Path { path in
-              path.move(to: CGPoint(x: size / 2, y: 0)); path.addLine(to: CGPoint(x: size / 2, y: size))
-              path.move(to: CGPoint(x: 0, y: size / 2)); path.addLine(to: CGPoint(x: size, y: size / 2))
-            }
-            .stroke(Color(.separator))
-            if x != nil || y != nil {
-              // As the web's CompassCanvas: left = (1 − x) / 2, so federal (+1)
-              // sits on the physical left and centralised on the right;
-              // top = 1 − (y + 1) / 2, civil liberty (+1) at the top.
-              let px = CGFloat(1 - (x ?? 0)) / 2 * size
-              let py = CGFloat(1 - ((y ?? 0) + 1) / 2) * size
-              Circle().fill(Color.accentColor).frame(width: 16, height: 16)
-                .overlay(Circle().stroke(.white, lineWidth: 2))
-                .position(x: min(max(px, 8), size - 8), y: min(max(py, 8), size - 8))
-            }
-          }
+    let point = CompassMath.planePoint(centralFederal: x, authLib: y)
+    GeometryReader { proxy in
+      let size = proxy.size.width
+      ZStack {
+        RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color(.tertiarySystemFill))
+        Path { path in
+          path.move(to: CGPoint(x: size / 2, y: 0))
+          path.addLine(to: CGPoint(x: size / 2, y: size))
+          path.move(to: CGPoint(x: 0, y: size / 2))
+          path.addLine(to: CGPoint(x: size, y: size / 2))
         }
-        .aspectRatio(1, contentMode: .fit)
-        Text("مركزي").font(.caption2).foregroundStyle(.secondary)
+        .stroke(Color(.separator))
+        if let point {
+          Circle()
+            .fill(Color.accentColor)
+            .frame(width: 16, height: 16)
+            .overlay(Circle().stroke(.white, lineWidth: 2))
+            .overlay {
+              Text("أنت").font(.caption2.bold()).foregroundStyle(.tint).fixedSize().offset(y: -18)
+            }
+            .position(x: min(max(point.x * size, 8), size - 8), y: min(max(point.y * size, 8), size - 8))
+        }
       }
-      // A square as wide as the row would fill an iPad screen.
-      .frame(maxWidth: 360)
-      .frame(maxWidth: .infinity)
-      Text("سلطوية").font(.caption2).foregroundStyle(.secondary)
+      .overlay(alignment: .top) { edgeLabel("تحرّرية/مدنية") }
+      .overlay(alignment: .bottom) { edgeLabel("سلطوية") }
+      .overlay(alignment: .leading) { edgeLabel("لامركزي/فدرالي") }
+      .overlay(alignment: .trailing) { edgeLabel("مركزي/وحدوي") }
     }
+    .aspectRatio(1, contentMode: .fit)
+    // A square as wide as the row would fill an iPad screen.
+    .frame(maxWidth: 320)
+    .frame(maxWidth: .infinity)
     .environment(\.layoutDirection, .leftToRight)
     .padding(.vertical, 8)
     .accessibilityElement(children: .ignore)
     .accessibilityLabel("موقعك على الساحة السياسية")
-    .accessibilityValue("المحور الأفقي \(Int(((x ?? 0) * 100).rounded()))%، المحور العمودي \(Int(((y ?? 0) * 100).rounded()))%")
+    .accessibilityValue(point == nil
+      ? "بلا إجابة"
+      : "المحور الأفقي \(Int(((x ?? 0) * 100).rounded()))%، المحور العمودي \(Int(((y ?? 0) * 100).rounded()))%")
+  }
+
+  private func edgeLabel(_ text: String) -> some View {
+    Text(text).font(.caption2).foregroundStyle(.secondary).padding(4)
   }
 }

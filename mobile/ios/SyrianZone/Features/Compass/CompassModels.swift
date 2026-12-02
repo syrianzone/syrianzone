@@ -94,7 +94,6 @@ struct CompassOutcome: Equatable {
   let consistency: Double
   let spectrum: CompassData.Spectrum?
   let topFigure: CompassEngine.FigureMatch?
-  let hasStrongMatch: Bool
   let answered: Int
   let total: Int
 
@@ -103,17 +102,17 @@ struct CompassOutcome: Equatable {
     scores = engine.scores(answers, version)
     consistency = engine.consistency(answers, version)
     spectrum = engine.matchSpectrum(scores, spectra: spectra).spectrum
-    let match = engine.matchFigures(scores, figures: figures)
-    topFigure = match.matches.first
-    hasStrongMatch = match.hasStrongMatch
+    topFigure = engine.matchFigures(scores, figures: figures).matches.first
     answered = answers.count
     total = engine.total(version)
   }
 
   /// The axis with the strongest lean, for the summary.
   var strongestAxis: (axis: CompassData.Axis, value: Double)? {
-    CompassEngine.shared.data.axes
-      .compactMap { axis in (scores.axes[axis.id] ?? nil).map { (axis, $0) } }
-      .max { abs($0.1) < abs($1.1) }
+    let engine = CompassEngine.shared
+    guard
+      let first = CompassMath.leaningAxes(scores.axes, order: engine.axisIDs).first,
+      let axis = engine.data.axes.first(where: { $0.id == first.id }) else { return nil }
+    return (axis, first.value)
   }
 }

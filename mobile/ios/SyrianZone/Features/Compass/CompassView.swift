@@ -37,34 +37,36 @@ private struct CompassIntroView: View {
     List {
       Section {
         VStack(alignment: .leading, spacing: 8) {
-          Image(systemName: "safari.fill").font(.largeTitle).foregroundStyle(.tint)
-          Text("اكتشف موقعك السياسي").font(.title2.bold())
-          Text("أجب عن عبارات في أحد عشر محوراً، من الحريات والدين إلى المركزية والعدالة الانتقالية. لا توجد إجابة صحيحة أو خاطئة، وتُحسب نتيجتك على جهازك.")
-            .foregroundStyle(.secondary)
+          Image(systemName: "safari.fill").font(.largeTitle).foregroundStyle(.tint).accessibilityHidden(true)
+          Text("اكتشف موقعك السياسي على أحد عشر محوراً، وأقرب التوجّهات والشخصيات إليك.")
+            .font(.title3.weight(.semibold))
         }
         .padding(.vertical, 6)
+        // The website's only link to /alignment, which has no native screen.
+        Link(destination: Site.url("/alignment")!) {
+          Label("صمّم بوصلتك", systemImage: "pencil.and.ruler")
+        }
       }
 
       if let progress = store.progress, !progress.answers.isEmpty {
-        Section {
-          Button {
-            store.send(.resumeTapped)
-          } label: {
-            Label("أكمل الاختبار (\(progress.answers.count) إجابة · \(progress.version.label))", systemImage: "play.circle.fill")
-          }
+        Section("لديك اختبار محفوظ (\(progress.answers.count) إجابة).") {
+          Button("تابع من حيث توقّفت", systemImage: "play.circle.fill") { store.send(.resumeTapped) }
+          Button("ابدأ من جديد", systemImage: "arrow.counterclockwise") { store.send(.startTapped) }
         }
       }
 
-      Section("طول الاختبار") {
+      Section {
         ForEach(QuizVersion.allCases) { version in
           Button {
             store.send(.versionSelected(version))
           } label: {
             HStack {
-              Image(systemName: version.systemImage).foregroundStyle(.tint).frame(width: 28)
+              Image(systemName: version.systemImage).foregroundStyle(.tint).frame(width: 28).accessibilityHidden(true)
               VStack(alignment: .leading) {
                 Text(version.label).font(.body.weight(.medium))
-                Text("\(CompassEngine.shared.total(version)) عبارة").font(.caption).foregroundStyle(.secondary)
+                Text("\(version.duration) · \(CompassEngine.shared.total(version)) سؤالاً")
+                  .font(.caption)
+                  .foregroundStyle(.secondary)
               }
               Spacer()
               if store.version == version {
@@ -75,6 +77,10 @@ private struct CompassIntroView: View {
           .foregroundStyle(.primary)
           .accessibilityAddTraits(store.version == version ? .isSelected : [])
         }
+      } header: {
+        Text("اختر طول الاختبار")
+      } footer: {
+        Text("اختبار تعليمي لا يقيس انتساباً طائفياً ولا يُصدر أحكاماً. الحساب يجري على جهازك، ويُحفظ تقدّمك محلياً.")
       }
 
       Section {
@@ -88,19 +94,25 @@ private struct CompassIntroView: View {
       if !store.runs.isEmpty {
         Section {
           ForEach(store.runs) { run in
+            let outcome = CompassOutcome(version: run.version, answers: run.answers, spectra: store.spectra, figures: store.figures)
             Button {
               store.send(.runSelected(run.id))
             } label: {
-              SavedRunRow(run: run, spectra: store.spectra, figures: store.figures)
+              SavedRunRow(spectrum: outcome.spectrum, version: run.version, date: run.createdAt, topScore: outcome.topFigure?.score)
             }
             .foregroundStyle(.primary)
+            .swipeActions {
+              Button("حذف", systemImage: "trash", role: .destructive) { store.send(.deleteRunTapped(run.id)) }
+            }
           }
-          .onDelete { store.send(.deleteRuns($0)) }
         } header: {
-          Text("نتائجك السابقة")
+          Text("نتائجي")
         } footer: {
-          Button("احذف تقدّمي ونتائجي", role: .destructive) { store.send(.deleteAllTapped) }
-            .font(.footnote)
+          VStack(alignment: .leading, spacing: 8) {
+            Text("نتائجك المحفوظة على هذا الجهاز.")
+            Button("احذف تقدّمي ونتائجي", role: .destructive) { store.send(.deleteAllTapped) }
+          }
+          .font(.footnote)
         }
       }
 
@@ -111,22 +123,33 @@ private struct CompassIntroView: View {
   }
 }
 
+/// A saved result as the website lists it: the spectrum, then the date, the
+/// quiz length and the closest match.
 private struct SavedRunRow: View {
-  let run: CompassRun
-  let spectra: [CompassData.Spectrum]
-  let figures: [CompassData.Figure]
+  let spectrum: CompassData.Spectrum?
+  let version: QuizVersion
+  let date: Date?
+  let topScore: Double?
+  var onAccount = false
 
   var body: some View {
-    let outcome = CompassOutcome(version: run.version, answers: run.answers, spectra: spectra, figures: figures)
+    let details = [
+      date?.formatted(Date.FormatStyle(date: .abbreviated, time: .shortened).locale(Locale(identifier: "ar-u-nu-latn"))),
+      version.label,
+      topScore.map { "\(Int(($0 * 100).rounded()))%" }
+    ]
     HStack {
-      Image(systemName: CompassSymbols.spectrum(outcome.spectrum?.icon)).foregroundStyle(.tint).frame(width: 28)
+      Image(systemName: CompassSymbols.spectrum(spectrum?.icon)).foregroundStyle(.tint).frame(width: 28).accessibilityHidden(true)
       VStack(alignment: .leading, spacing: 2) {
-        Text(outcome.spectrum?.name ?? "—").font(.body.weight(.medium))
-        Text("\(run.version.label) · \(run.createdAt.formatted(date: .abbreviated, time: .shortened))")
-          .font(.caption)
-          .foregroundStyle(.secondary)
+        Text(spectrum?.name ?? "—").font(.body.weight(.medium)).lineLimit(2)
+        Text(details.compactMap(\.self).joined(separator: " · ")).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+      }
+      Spacer()
+      if onAccount {
+        Pill(text: "حسابي")
       }
     }
+    .accessibilityElement(children: .combine)
   }
 }
 
@@ -135,12 +158,13 @@ private struct SavedRunRow: View {
 private struct CompassQuizView: View {
   let store: StoreOf<CompassFeature>
 
+  /// The website's order: disagreement first.
   private let options: [(value: Int, label: String)] = [
-    (2, "أوافق بشدة"),
-    (1, "أوافق"),
-    (0, "محايد"),
+    (-2, "أعارض بشدة"),
     (-1, "أعارض"),
-    (-2, "أعارض بشدة")
+    (0, "محايد"),
+    (1, "أوافق"),
+    (2, "أوافق بشدة")
   ]
 
   var body: some View {
@@ -148,21 +172,26 @@ private struct CompassQuizView: View {
     ScrollView {
       VStack(alignment: .leading, spacing: 20) {
         VStack(alignment: .leading, spacing: 6) {
+          HStack {
+            Text("\(items.count { store.answers[$0.key] != nil })/\(items.count) مُجاب")
+            Spacer()
+            Text("\(store.index + 1) من \(items.count)")
+          }
+          .font(.caption.monospacedDigit())
+          .foregroundStyle(.secondary)
           ProgressView(value: Double(store.index + 1), total: Double(max(items.count, 1)))
             .accessibilityLabel("تقدّم الاختبار")
-          Text("\(store.index + 1) من \(items.count)")
-            .font(.caption.monospacedDigit())
-            .foregroundStyle(.secondary)
         }
 
         if let item = store.currentItem {
+          let answered = store.answers[item.key] != nil
           Pill(text: item.label)
           Text(item.text)
             .font(.title3.weight(.semibold))
             .fixedSize(horizontal: false, vertical: true)
             .id(item.key)
 
-          VStack(spacing: 10) {
+          VStack(spacing: 8) {
             ForEach(options, id: \.value) { option in
               let selected = store.answers[item.key] == option.value
               Button {
@@ -177,26 +206,35 @@ private struct CompassQuizView: View {
                 }
                 .padding()
                 .frame(maxWidth: .infinity)
-                .background(selected ? Color.accentColor.opacity(0.15) : Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 12))
+                .background(
+                  selected ? Color.accentColor.opacity(0.15) : Color(.secondarySystemBackground),
+                  in: RoundedRectangle(cornerRadius: 12, style: .continuous)
+                )
               }
               .foregroundStyle(.primary)
               .accessibilityAddTraits(selected ? .isSelected : [])
             }
           }
-        }
+          .sensoryFeedback(.selection, trigger: store.answers[item.key])
 
-        HStack {
-          Button("السابق", systemImage: "chevron.right") { store.send(.previousTapped) }
-            .keyboardShortcut(.rightArrow, modifiers: [])
-            .disabled(store.index == 0)
-          Spacer()
-          Button(store.index == items.count - 1 ? "النتيجة" : "تخطَّ", systemImage: "chevron.left") {
-            store.send(.nextTapped)
+          HStack(spacing: 12) {
+            Button("السابق", systemImage: "chevron.backward") { store.send(.previousTapped) }
+              .labelStyle(.iconOnly)
+              .buttonStyle(.bordered)
+              .keyboardShortcut(.rightArrow, modifiers: [])
+              .disabled(store.index == 0)
+            Button {
+              store.send(.nextTapped)
+            } label: {
+              Label(store.index == items.count - 1 ? "عرض النتيجة" : "التالي", systemImage: "chevron.forward")
+                .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.borderedProminent)
+            .keyboardShortcut(.leftArrow, modifiers: [])
+            .disabled(!answered)
           }
-          .keyboardShortcut(.leftArrow, modifiers: [])
-          .labelStyle(.titleAndIcon)
+          .controlSize(.large)
         }
-        .font(.subheadline)
       }
       .padding()
       // A question and its answers read as one block, not across a wide window.
@@ -220,6 +258,15 @@ extension QuizVersion {
     case .short: "قصيرة"
     case .standard: "قياسية"
     case .full: "كاملة"
+    }
+  }
+
+  /// The website's estimate of the time each length takes.
+  var duration: String {
+    switch self {
+    case .short: "~3 دقائق"
+    case .standard: "~7 دقائق"
+    case .full: "~15 دقيقة"
     }
   }
 

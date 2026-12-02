@@ -3,10 +3,11 @@ import SwiftUI
 
 // MARK: - Feature
 
-/// بوصلة سوريا — a political-orientation quiz across eleven axes (the web's
+/// بوصلة سوريا, a political-orientation quiz across eleven axes (the web's
 /// /compass). Scoring runs on the device with the web's engine, so the same
-/// answers give the same result in both. Nothing leaves the device unless the
-/// person shares the result or opts in to the anonymous statistics.
+/// answers give the same result in both. As on the website, a finished run
+/// joins the anonymous statistics unless the person withdraws it, and leaves
+/// the device otherwise only when they share it.
 @Reducer
 struct CompassFeature: Sendable {
   // MARK: - Dependencies
@@ -92,7 +93,7 @@ struct CompassFeature: Sendable {
     case previousTapped
     case nextTapped
     case runSelected(CompassRun.ID)
-    case deleteRuns(IndexSet)
+    case deleteRunTapped(CompassRun.ID)
     case deleteAllTapped
     case backToIntroTapped
     case statsToggled(Bool)
@@ -102,12 +103,13 @@ struct CompassFeature: Sendable {
     case statsFailed(String)
     case shareTapped
     case shareCreated(URL)
-    case shareFailed
+    case shareFailed(String)
     case shareDismissed
     case alert(PresentationAction<Alert>)
 
     enum Alert: Equatable {
       case confirmDeleteAll
+      case confirmDeleteRun(CompassRun.ID)
     }
   }
 
@@ -180,6 +182,8 @@ struct CompassFeature: Sendable {
         return advance(&state)
 
       case .nextTapped:
+        // As on the website: no skipping a statement without an answer.
+        guard let item = state.currentItem, state.answers[item.key] != nil else { return .none }
         return advance(&state)
 
       case .previousTapped:
@@ -193,9 +197,20 @@ struct CompassFeature: Sendable {
         state.phase = .result(run)
         return .none
 
-      case .deleteRuns(let offsets):
-        let removed = offsets.map { state.runs[$0] }
-        state.$runs.withLock { $0.remove(atOffsets: offsets) }
+      case .deleteRunTapped(let id):
+        state.alert = AlertState {
+          TextState("حذف هذه النتيجة؟")
+        } actions: {
+          ButtonState(role: .destructive, action: .confirmDeleteRun(id)) { TextState("حذف") }
+          ButtonState(role: .cancel) { TextState("إلغاء") }
+        } message: {
+          TextState("لا يمكن التراجع عن الحذف.")
+        }
+        return .none
+
+      case .alert(.presented(.confirmDeleteRun(let id))):
+        let removed = state.runs.filter { $0.id == id }
+        state.$runs.withLock { $0.removeAll { $0.id == id } }
         return withdraw(tokens: removed.compactMap(\.statsToken), from: &state)
 
       case .deleteAllTapped:
@@ -227,21 +242,12 @@ struct CompassFeature: Sendable {
 
       case .statsToggled(let on):
         guard case .result(let run) = state.phase else { return .none }
+        if on {
+          return shareStats(run, &state)
+        }
+        guard let token = run.statsToken else { return .none }
         state.statsBusy = true
         state.message = nil
-        if on {
-          let submission = Self.submission(for: run, spectra: state.spectra, figures: state.figures)
-          return .run { [apiClient] send in
-            let token = try await apiClient.submitCompassStats(submission)
-            await send(.statsShared(runID: run.id, token: token))
-          } catch: { _, send in
-            await send(.statsFailed("تعذّر إرسال نتيجتك إلى الإحصاءات المجهولة."))
-          }
-        }
-        guard let token = run.statsToken else {
-          state.statsBusy = false
-          return .none
-        }
         return .run { [apiClient] send in
           try await apiClient.removeCompassStats(token)
           await send(.statsWithdrawn(runID: run.id))
@@ -284,8 +290,8 @@ struct CompassFeature: Sendable {
         return .run { [apiClient] send in
           let id = try await apiClient.shareCompass(version, answers)
           await send(.shareCreated(Site.url("/compass/s/\(id)")!))
-        } catch: { _, send in
-          await send(.shareFailed)
+        } catch: { error, send in
+          await send(.shareFailed((error as? ServerMessageError)?.message ?? "تعذّر إنشاء رابط المشاركة."))
         }
 
       case .shareCreated(let url):
@@ -293,9 +299,9 @@ struct CompassFeature: Sendable {
         state.shareURL = url
         return .none
 
-      case .shareFailed:
+      case .shareFailed(let message):
         state.shareBusy = false
-        state.message = "تعذّر إنشاء رابط المشاركة."
+        state.message = message
         return .none
 
       case .shareDismissed:
@@ -325,8 +331,23 @@ struct CompassFeature: Sendable {
     state.$progress.withLock { $0 = nil }
     state.shareURL = nil
     state.phase = .result(run)
-    // A run that falls off the history leaves the statistics with it.
-    return withdraw(tokens: trimmed.compactMap(\.statsToken), from: &state)
+    // A run that falls off the history leaves the statistics with it. The new
+    // one joins them by default, as on the website: its result screen can
+    // withdraw it.
+    return .merge(withdraw(tokens: trimmed.compactMap(\.statsToken), from: &state), shareStats(run, &state))
+  }
+
+  /// Sends a run to the anonymous statistics. The answer is the token that
+  /// withdraws it.
+  private func shareStats(_ run: CompassRun, _ state: inout State) -> Effect<Action> {
+    state.statsBusy = true
+    state.message = nil
+    let submission = Self.submission(for: run, spectra: state.spectra, figures: state.figures)
+    return .run { [apiClient] send in
+      try await send(.statsShared(runID: run.id, token: apiClient.submitCompassStats(submission)))
+    } catch: { error, send in
+      await send(.statsFailed((error as? ServerMessageError)?.message ?? "تعذّر إرسال نتيجتك إلى الإحصاءات المجهولة."))
+    }
   }
 
   private func saveProgress(_ state: State) {

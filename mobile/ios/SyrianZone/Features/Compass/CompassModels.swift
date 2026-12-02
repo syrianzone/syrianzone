@@ -20,6 +20,13 @@ struct CompassRun: Codable, Equatable, Identifiable, Sendable {
   var statsToken: String?
   /// The run's id on the account once it is saved there.
   var accountID: Int?
+  /// The account that holds `accountID`. Another account on this device has
+  /// not saved the run.
+  var accountOwner: Int?
+
+  func isSaved(on account: AccountUser?) -> Bool {
+    accountID != nil && account != nil && accountOwner == account?.id
+  }
 }
 
 extension SharedKey where Self == FileStorageKey<CompassProgress?>.Default {

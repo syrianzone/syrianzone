@@ -106,7 +106,7 @@ struct CompassFeature: Sendable {
     case deleteAccountRunTapped(CompassAccountRun.ID)
     case accountRunDeleted(CompassAccountRun.ID)
     case saveToAccountTapped
-    case savedToAccount(runID: CompassRun.ID, accountID: Int)
+    case savedToAccount(runID: CompassRun.ID, accountID: Int, owner: Int)
     case removeFromAccountTapped
     case accountFailed(AccountError)
     case backToIntroTapped

@@ -115,17 +115,18 @@ struct CompassResultView: View {
     }
   }
 
-  /// Signed in: save the run on the account or take it off. Signed out, in a
+  /// Signed in: save the run on this account or take it off. Signed out, in a
   /// build that can sign in: say where, since sign-in lives in Settings.
   @ViewBuilder
   private func accountControls(_ run: CompassRun) -> some View {
+    let saved = run.isSaved(on: store.account)
     if store.account != nil {
       Section {
-        Button(role: run.accountID == nil ? nil : .destructive) {
-          store.send(run.accountID == nil ? .saveToAccountTapped : .removeFromAccountTapped)
+        Button(role: !saved ? nil : .destructive) {
+          store.send(!saved ? .saveToAccountTapped : .removeFromAccountTapped)
         } label: {
           HStack {
-            if run.accountID == nil {
+            if !saved {
               Label("احفظ النتيجة في حسابي", systemImage: "square.and.arrow.down")
             } else {
               Label("إزالة النتيجة من حسابي", systemImage: "trash")
@@ -138,7 +139,7 @@ struct CompassResultView: View {
         }
         .disabled(store.accountBusy)
       } footer: {
-        Text(run.accountID == nil ? "احفظها لمتابعتها ومراجعتها لاحقاً من حسابك." : "محفوظة في حسابك. اختر الإزالة لحذفها.")
+        Text(!saved ? "احفظها لمتابعتها ومراجعتها لاحقاً من حسابك." : "محفوظة في حسابك. اختر الإزالة لحذفها.")
       }
     } else if GoogleOAuth.configured != nil {
       Section {

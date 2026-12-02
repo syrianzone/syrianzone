@@ -5,12 +5,31 @@ import Foundation
 /// saved results list and the save button under a result handle them. Every
 /// call goes through `AccountSession`: a refused token signs the compass out.
 extension CompassFeature {
+  /// The server lists at most this many saved results (`CompassRuns::HISTORY_LIMIT`).
+  static let accountHistoryLimit = 50
+
   func reduceAccount(_ state: inout State, _ action: Action) -> Effect<Action> {
     @Dependency(\.compassClient) var compassClient
     switch action {
     case .accountRunsLoaded(let runs):
       // A load that answers after a sign-out is dropped.
-      state.accountRuns = state.account == nil ? [] : runs
+      guard let account = state.account else {
+        state.accountRuns = []
+        return .none
+      }
+      state.accountRuns = runs
+      // A device run removed from the account elsewhere is no longer saved
+      // there. A full list may leave older saved runs out, so only a shorter
+      // one says so.
+      if runs.count < Self.accountHistoryLimit {
+        let ids = Set(runs.map(\.id))
+        for run in state.runs where run.isSaved(on: account) && !ids.contains(run.accountID ?? -1) {
+          update(&state, run: run.id) {
+            $0.accountID = nil
+            $0.accountOwner = nil
+          }
+        }
+      }
       return .none
 
     case .accountRunSelected(let id):
@@ -34,31 +53,37 @@ extension CompassFeature {
       return deleteAccountRun(id, &state)
 
     case .removeFromAccountTapped:
-      guard case .result(let run) = state.phase, let id = run.accountID else { return .none }
+      guard case .result(let run) = state.phase, run.isSaved(on: state.account), let id = run.accountID else { return .none }
       return deleteAccountRun(id, &state)
 
     case .accountRunDeleted(let id):
       state.accountBusy = false
       state.accountRuns.removeAll { $0.id == id }
       for run in state.runs where run.accountID == id {
-        update(&state, run: run.id) { $0.accountID = nil }
+        update(&state, run: run.id) {
+          $0.accountID = nil
+          $0.accountOwner = nil
+        }
       }
       return .none
 
     case .saveToAccountTapped:
-      guard case .result(let run) = state.phase, state.account != nil else { return .none }
+      guard case .result(let run) = state.phase, let owner = state.account?.id else { return .none }
       state.accountBusy = true
       state.message = nil
       let submission = Self.submission(for: run, spectra: state.spectra, figures: state.figures)
       return .run { [compassClient] send in
-        try await send(.savedToAccount(runID: run.id, accountID: compassClient.saveRun(submission, run.statsToken != nil)))
+        try await send(.savedToAccount(runID: run.id, accountID: compassClient.saveRun(submission, run.statsToken != nil), owner: owner))
       } catch: { error, send in
         await send(.accountFailed(Self.accountError(error, or: "تعذّر الحفظ في الحساب، بقيت نتيجتك على هذا الجهاز.")))
       }
 
-    case .savedToAccount(let runID, let accountID):
+    case .savedToAccount(let runID, let accountID, let owner):
       state.accountBusy = false
-      update(&state, run: runID) { $0.accountID = accountID }
+      update(&state, run: runID) {
+        $0.accountID = accountID
+        $0.accountOwner = owner
+      }
       return loadAccountRuns(state)
 
     case .accountFailed(let error):

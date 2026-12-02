@@ -32,8 +32,12 @@ struct TierListFeatureTests {
     return try JSONDecoder().decode(PollBoard.self, from: Data(json.utf8))
   }
 
-  /// A board screen whose ballot goes to `submit`.
-  func screen(submit: @escaping @Sendable (String, Ballot) async throws -> Void = { _, _ in }) async throws -> TestStoreOf<TierListFeature> {
+  /// A board screen whose ballot goes to `submit` and whose reloads read `poll`.
+  func screen(
+    submit: @escaping @Sendable (String, Ballot) async throws -> Void = { _, _ in },
+    poll: @escaping @Sendable (String) async throws -> PollBoard = { _ in try TierListFeatureTests.board() }
+  )
+    async throws -> TestStoreOf<TierListFeature> {
     Shared(.tierListVotedDay).withLock { $0 = "" }
     let store = TestStore(initialState: TierListFeature.State()) {
       TierListFeature()
@@ -41,6 +45,7 @@ struct TierListFeatureTests {
       $0.date.now = Self.now
       $0.uuid = .incrementing
       $0.apiClient.submitBallot = submit
+      $0.apiClient.poll = poll
     }
     store.exhaustivity = .off
     try await store.send(.loaded(Self.board()))
@@ -152,12 +157,14 @@ struct TierListFeatureTests {
     await refused.send(.place(candidateIDs: ["c1", "c2", "c3"], tier: .c))
     await refused.send(.submitTapped)
     await refused.receive(\.submitFailed)
+    await refused.receive(\.loaded)
     #expect(refused.state.status == .failed("لقد صوّتت اليوم بالفعل."))
 
     let broken = try await screen { _, _ in throw URLError(.cannotParseResponse) }
     await broken.send(.place(candidateIDs: ["c1", "c2", "c3"], tier: .c))
     await broken.send(.submitTapped)
     await broken.receive(\.submitFailed)
+    await broken.receive(\.loaded)
     #expect(broken.state.status == .failed("حدث خطأ أو تم التصويت اليوم."))
     #expect(broken.state.votedDay.isEmpty)
   }
@@ -187,5 +194,20 @@ struct TierListFeatureTests {
     try await store.send(.loaded(Self.board(closed: ["g-min"])))
     #expect(store.state.selectedGroupID == "g-gov")
     #expect(store.state.placements.isEmpty)
+  }
+
+  @Test
+  func aRefusedBallotBringsTheBoardUpToDate() async throws {
+    let store = try await screen(
+      submit: { _, _ in throw ServerMessageError("Ballot contains archived candidates.") },
+      poll: { _ in try TierListFeatureTests.board(archived: ["c1"]) }
+    )
+    await store.send(.place(candidateIDs: ["c1", "c2", "c3"], tier: .s))
+    await store.send(.submitTapped)
+    await store.receive(\.submitFailed)
+    await store.receive(\.loaded)
+    #expect(store.state.placements == [.s: ["c3", "c2"]])
+    #expect(store.state.status == .failed("Ballot contains archived candidates."))
+    #expect(store.state.loading == .idle)
   }
 }

@@ -234,7 +234,9 @@ struct TierListFeature: Sendable {
       case .submitFailed(let message):
         state.isSubmitting = false
         state.status = .failed(message)
-        return .none
+        // The saved board can be a day old, and the server refuses a ballot
+        // with an official who left since: bring the board up to date.
+        return load(&state, force: true)
       }
     }
   }
@@ -322,6 +324,7 @@ struct TierListView: View {
           submitArea
         }
       }
+      .refreshable { await store.send(.retryTapped).finish() }
       .safeAreaInset(edge: .bottom, spacing: 0) {
         if !store.selection.isEmpty {
           SelectionBar(

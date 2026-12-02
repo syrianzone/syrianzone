@@ -292,7 +292,7 @@ struct ManagePlaceView: View {
           Section {
             LabeledContent("الحالة") { Pill(placeStatus: store.status) }
           } footer: {
-            NoticeFooter(notice: store.notice, field: .place, hint: "أي تعديل غير تدوير الصور يعيد المكان إلى المراجعة.")
+            Text("أي تعديل غير تدوير الصور يعيد المكان إلى المراجعة.")
           }
           details
           photos
@@ -302,6 +302,8 @@ struct ManagePlaceView: View {
               store.send(.deletePlaceTapped)
             }
             .disabled(store.busy != nil)
+          } footer: {
+            NoticeFooter(notice: store.notice, field: .place)
           }
         }
         .scrollDismissesKeyboard(.interactively)

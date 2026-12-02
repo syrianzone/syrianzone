@@ -181,14 +181,18 @@ struct CompassStatsView: View {
   private func spectra(_ data: CompassStatistics) -> some View {
     let counts = data.stats.bySpectrum.additionalProperties
     let rows = counts[store.length] ?? counts["all"] ?? []
-    let names = Dictionary(data.personas.map { ($0.id, $0.name) }, uniquingKeysWith: { first, _ in first })
+    // The server leaves a switched-off persona's name out: the bundled name
+    // stands in, then a neutral label, never the slug.
+    let bundled: [(String, String)] = CompassEngine.shared.data.spectra.map { ($0.id, $0.name) }
+    let served: [(String, String)] = data.personas.map { ($0.id, $0.name) }
+    let names = Dictionary(bundled + served, uniquingKeysWith: { _, server in server })
     let total = rows.reduce(0) { $0 + $1.count }
     let maximum = max(rows.map(\.count).max() ?? 0, 1)
     return Section {
       ForEach(rows, id: \.id) { row in
         VStack(alignment: .leading, spacing: 6) {
           HStack {
-            Text(names[row.id] ?? row.id).font(.subheadline).lineLimit(2)
+            Text(names[row.id] ?? "نمط آخر").font(.subheadline).lineLimit(2)
             Spacer()
             Text("\(row.count)").font(.subheadline.bold().monospacedDigit())
           }

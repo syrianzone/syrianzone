@@ -179,12 +179,13 @@ private struct StopRow: View {
     HStack(spacing: 12) {
       Text("\(number)")
         .font(.caption.weight(.semibold).monospacedDigit())
-        .foregroundStyle(.secondary)
+        .foregroundStyle(Color.secondary)
         .frame(width: 28, height: 28)
         .background(Color(.tertiarySystemFill), in: Circle())
         .accessibilityLabel("الموقف \(number)")
+      // A button tints `.primary`. The label colour keeps the name plain text.
       Text(name)
-        .foregroundStyle(.primary)
+        .foregroundStyle(Color.primary)
         .lineLimit(2)
       Spacer(minLength: 8)
       Image(systemName: "arrow.triangle.turn.up.right.diamond")

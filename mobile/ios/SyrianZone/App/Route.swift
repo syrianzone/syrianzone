@@ -53,6 +53,7 @@ enum Route {
   case priorities(PrioritiesFeature)
   case justice(JusticeFeature)
   case currency(CurrencyFeature)
+  case document(DocumentFeature)
 }
 
 extension Route.State: Equatable {}
@@ -195,8 +196,8 @@ extension Route.State {
     case .fakeNews, .priorities, .justice, .currency:
       // Their only request (refreshed content) is asked again when they appear.
       break
-    case .houseMember, .officialAccount:
-      // Shown from data the list already had: nothing to load.
+    case .houseMember, .officialAccount, .document:
+      // Shown from data the list already had, or shipped with the app: nothing to load.
       break
     }
     return route

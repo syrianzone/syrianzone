@@ -12,7 +12,8 @@ struct SyIdFeature: Sendable {
   @ObservableState
   struct State: Equatable {
     var page = Page.identity
-    /// The part of the page a link opens on (`/syid#fonts`); nil for the top.
+    /// The part of the page a link opens on (`/syid#fonts`); nil for the
+    /// top, and again once the page has scrolled there.
     var anchor: String?
   }
 
@@ -25,12 +26,22 @@ struct SyIdFeature: Sendable {
 
   // MARK: - Action
 
-  enum Action {}
+  enum Action {
+    /// The page has scrolled to its anchor.
+    case anchorShown
+  }
 
   // MARK: - Logic
 
   var body: some ReducerOf<Self> {
-    EmptyReducer()
+    Reduce<State, Action> { state, action in
+      switch action {
+      case .anchorShown:
+        // Used once: coming back to the page keeps where the person was.
+        state.anchor = nil
+        return .none
+      }
+    }
   }
 }
 
@@ -41,11 +52,19 @@ struct SyIdView: View {
   private let data = SyIdData.shared
 
   var body: some View {
-    SyIdList(anchor: store.anchor) {
-      switch store.page {
-      case .identity: IdentityPage(data: data)
-      case .logo: SyIdLogoPage(data: data)
-      case .flag: SyIdFlagPage(data: data)
+    ScrollViewReader { proxy in
+      List {
+        switch store.page {
+        case .identity: IdentityPage(data: data)
+        case .logo: SyIdLogoPage(data: data)
+        case .flag: SyIdFlagPage(data: data)
+        }
+      }
+      // By `id`: on a wide window a second link changes this screen in place.
+      .task(id: store.anchor) {
+        guard let anchor = store.anchor else { return }
+        proxy.scrollTo(anchor, anchor: .top)
+        store.send(.anchorShown)
       }
     }
     .navigationTitle(title)

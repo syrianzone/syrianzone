@@ -3,27 +3,6 @@ import Nuke
 import NukeUI
 import SwiftUI
 
-// MARK: - Page
-
-/// A page of the section: a list that opens on the part a link names
-/// (`/syid#fonts`), or at the top.
-struct SyIdList<Content: View>: View {
-  let anchor: String?
-  @ViewBuilder let content: () -> Content
-
-  var body: some View {
-    ScrollViewReader { proxy in
-      List(content: content)
-        // By `id`: on a wide window a second link changes this screen in place.
-        .task(id: anchor) {
-          if let anchor {
-            proxy.scrollTo(anchor, anchor: .top)
-          }
-        }
-    }
-  }
-}
-
 // MARK: - Copying
 
 /// Copies `value` when tapped, with a haptic, and tells its label for two

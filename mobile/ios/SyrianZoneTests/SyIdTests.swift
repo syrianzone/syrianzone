@@ -1,4 +1,5 @@
 @testable import SyrianZone
+import ComposableArchitecture
 import Testing
 
 struct SyIdTests {
@@ -57,5 +58,13 @@ struct SyIdTests {
     #expect(!data.faq.isEmpty)
     #expect(data.logo.variants.count == 3)
     #expect(!data.flag.downloads.isEmpty)
+  }
+
+  /// A page scrolls to a link's anchor one time, not each time it appears.
+  @MainActor
+  @Test
+  func anAnchorIsUsedOnce() async {
+    let store = TestStore(initialState: SyIdFeature.State(anchor: "fonts")) { SyIdFeature() }
+    await store.send(.anchorShown) { $0.anchor = nil }
   }
 }

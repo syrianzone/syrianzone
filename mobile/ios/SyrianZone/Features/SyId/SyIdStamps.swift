@@ -59,10 +59,14 @@ struct SyIdStampsSection: View {
         systemImage: "arrow.up.forward.square",
         url: URL(string: "https://drive.google.com/drive/folders/1rRpQ98QKB_hnTofuN7zTVdk0YpH73CLL")
       )
+      SyIdLinkRow(title: "تصميم: ولاء (X / Twitter)", systemImage: "arrow.up.forward.square", url: URL(string: "https://x.com/walaa_akdesign"))
+      SyIdLinkRow(
+        title: "تصميم: ولاء (Instagram)",
+        systemImage: "arrow.up.forward.square",
+        url: URL(string: "https://www.instagram.com/walaa_akdesign/")
+      )
     } header: {
       Text("أيقونات المحافظات السورية")
-    } footer: {
-      Text("تصميم: ولاء ([X / Twitter](https://x.com/walaa_akdesign) • [Instagram](https://www.instagram.com/walaa_akdesign/))")
     }
   }
 }

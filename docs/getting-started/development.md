@@ -80,6 +80,8 @@ All static media assets (candidate avatars, official entity logos, GeoJSON maps,
 - `php artisan db:seed --class=StagingSeeder` — Re-seed dev database with fresh test data.
 - `php artisan geojson:upload-to-r2` — Upload master GeoJSON files to R2 bucket.
 - `php artisan tierlist:migrate-to-r2` — Migrate tierlist candidate images to R2 storage.
+- `php artisan media:upload-static` uploads the static media under `public/` to R2 (`static/...`). It needs R2 credentials.
+- `php artisan media:pull` downloads that static media into `public/media-local/` for offline work. It needs no credentials.
 
 ---
 

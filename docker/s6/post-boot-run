@@ -35,5 +35,10 @@ php artisan promises:import-research || echo "⚠️ Promises research import sk
 echo "🖼️ post-boot: share card renderer"
 php artisan og:doctor || echo "⚠️ Share cards cannot be drawn; record pages will use their section card."
 
+# Last, because no page reads these copies yet (#170): the files must be on R2
+# one release before a page points at them, and the first run uploads them all.
+echo "🗃️ post-boot: static media to R2"
+php artisan media:upload-static || echo "⚠️ Static media upload skipped or failed."
+
 echo "✅ post-boot tasks done"
 exec sleep infinity

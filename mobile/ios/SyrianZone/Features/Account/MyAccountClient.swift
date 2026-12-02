@@ -224,11 +224,11 @@ enum UploadImage {
       let properties = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any],
       let width = properties[kCGImagePropertyPixelWidth] as? Int,
       let height = properties[kCGImagePropertyPixelHeight] as? Int,
-      min(width, height) >= minSide,
+      let longSide = UploadSize.longSide(width: width, height: height, minSide: minSide),
       let image = CGImageSourceCreateThumbnailAtIndex(source, 0, [
         kCGImageSourceCreateThumbnailFromImageAlways: true,
         kCGImageSourceCreateThumbnailWithTransform: true,
-        kCGImageSourceThumbnailMaxPixelSize: min(max(width, height), 2048)
+        kCGImageSourceThumbnailMaxPixelSize: longSide
       ] as CFDictionary)
     else { return nil }
     let output = NSMutableData()

@@ -7,6 +7,8 @@
 //!
 //! PORT NOTE: a module of free functions. The PHP class has no constructor parameter and no property
 //! (DECISIONS.md, Structure), so a class that took `TransitCache $cache` calls these functions by path.
+//! PORT NOTE: `routes_key` takes `&[String]`, the type that `City::map_group` returns. A ported test that passed a
+//! literal list (`routesKey(['homs'])`) writes `routes_key(&["homs".to_owned()])`.
 
 use laravel::cache;
 
@@ -70,3 +72,4 @@ pub async fn forget_cities(city_ids: &[&str]) -> laravel::Result<()> {
 //   confidence: high
 //   todos:      0
 //   notes:      module, not a singleton: callers use transit_cache::CITIES, routes_key(&[String]), map_data_key(&str), forget_city(&str).await? and forget_cities(&[&str]).await? (PHP variadic); cache::forget takes &str and its bool is dropped
+//   review:     1 fixed, 2 rejected

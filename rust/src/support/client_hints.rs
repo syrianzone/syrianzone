@@ -11,9 +11,12 @@
 //! same values (Lib/clientHints.tsx), so SSR renders what the browser renders. The browser's own reading still wins
 //! once hydrated; a hint that is wrong (no cookie yet, a spoofed user agent) costs the old blink and nothing more.
 //!
-//! PORT NOTE: `request.header(..)` is `None` for a value that is not visible ASCII, where PHP returned the bytes.
-//! Such a value matched none of the tests below in PHP either, except `str_contains` on a user agent with a
-//! non-ASCII byte next to `Macintosh` or `Mobi`.
+//! PORT NOTE: PHP raised an `ErrorException` for a key that themes.json does not have (`theme.system`,
+//! `theme.cookie`, the `id` of a theme, `font.defaults`, `font.cookie`, `defaults.syrian`, `defaults.other`).
+//! Indexing a `Value` gives `null` there, which reads as `""` or matches nothing, and the request goes on. The file
+//! is checked in, so this path is a broken deploy in both languages (the same note as `facts.rs`).
+
+use std::borrow::Cow;
 
 use laravel::http::Request;
 use serde::Serialize;
@@ -53,14 +56,14 @@ pub fn is_syrian_ip(request: &Request) -> bool {
   // PORT NOTE: PHP `$request->server('HTTP_CF_IPCOUNTRY')` is the `CF-IPCountry` header again: there is no server
   // array here, so the third read is the same header.
   let country = [
-    request.header("cf-ipcountry"),
-    request.header("x-country-code"),
-    request.header("cf-ipcountry"),
+    header(request, "cf-ipcountry"),
+    header(request, "x-country-code"),
+    header(request, "cf-ipcountry"),
   ]
   .into_iter()
   .flatten()
   .find(|country| php::truthy_str(country))
-  .unwrap_or("");
+  .unwrap_or_default();
 
   country.to_ascii_uppercase() == "SY"
 }
@@ -71,24 +74,26 @@ pub fn is_syrian_ip(request: &Request) -> bool {
 /// says "like Mac OS X" but its `navigator.platform` is "iPhone", while an
 /// iPad in desktop mode reports "Macintosh" and "MacIntel" alike.
 pub fn is_mac(request: &Request) -> bool {
-  let platform = request.header("sec-ch-ua-platform").unwrap_or("").trim_matches(['"', ' ', '\t']);
+  let platform = header(request, "sec-ch-ua-platform").unwrap_or_default();
+  let platform = platform.trim_matches(['"', ' ', '\t']);
   if !platform.is_empty() {
     return platform.eq_ignore_ascii_case("macOS");
   }
 
-  request.header("user-agent").unwrap_or("").contains("Macintosh")
+  header(request, "user-agent").unwrap_or_default().contains("Macintosh")
 }
 
 /// A phone, the best guess the server has at a narrow viewport (Lib/useIsMobile).
 /// Chromium says so in a client hint; elsewhere "Mobi" in the user agent is
 /// the conventional test (tablets leave it out).
 pub fn is_mobile(request: &Request) -> bool {
-  let hint = php::trim(request.header("sec-ch-ua-mobile").unwrap_or(""));
+  let hint = header(request, "sec-ch-ua-mobile").unwrap_or_default();
+  let hint = php::trim(&hint);
   if !hint.is_empty() {
     return hint == "?1";
   }
 
-  request.header("user-agent").unwrap_or("").contains("Mobi")
+  header(request, "user-agent").unwrap_or_default().contains("Mobi")
 }
 
 /// The stored theme preference (`system` or a registry id).
@@ -96,6 +101,9 @@ fn theme(request: &Request, facts: &Value) -> String {
   let system = php::value_to_string(&facts["theme"]["system"]);
   // PORT NOTE: `request.cookie` is an `Option<String>`, so `is_string` is `Some`. PHP could also see an array
   // cookie (`sz_theme[]=x`), which took the same early return.
+  // TODO(port): `request.cookie` and `EncryptCookies::except` are from the framework source (http/request.rs:573,
+  // cookie/mod.rs:74), not verified.md. Under `EncryptCookies::default()` the two plain cookies fail to decrypt and
+  // read as `None`, so app.rs needs `EncryptCookies::except(["sz_theme", "sz_font"])`, as bootstrap/app.php has.
   let Some(value) = request.cookie(&php::value_to_string(&facts["theme"]["cookie"])) else {
     return system;
   };
@@ -119,7 +127,14 @@ fn font(request: &Request, facts: &Value, syrian_ip: bool) -> String {
   php::value_to_string(if syrian_ip { &defaults["syrian"] } else { &defaults["other"] })
 }
 
-// ***** PHP array idioms over a decoded file (no PHP source) *****
+// ***** PHP idioms (no PHP source) *****
+
+/// PORT NOTE: PHP `$request->header(..)` gave the bytes of the first value. `request.header(..)` is `None` for a
+/// value that is not visible ASCII, which would send the reader on to the next source where PHP answered from this
+/// one. So this reads the bytes. A sequence that is not UTF-8 becomes U+FFFD, which changes none of the tests above.
+fn header<'a>(request: &'a Request, name: &str) -> Option<Cow<'a, str>> {
+  request.headers().get(name).map(|value| String::from_utf8_lossy(value.as_bytes()))
+}
 
 /// What a PHP `foreach`, `array_map` or `array_values` visits: the items of a list, or the values of a map.
 fn values(value: &Value) -> Vec<&Value> {
@@ -138,5 +153,6 @@ fn in_array<'a>(needle: &str, mut haystack: impl Iterator<Item = &'a Value>) -> 
 // PORT STATUS
 //   source:     app/Support/ClientHints.php (125 lines)
 //   confidence: medium
-//   todos:      0
-//   notes:      from_request returns laravel::Result<ClientHints> (a Serialize struct, key syrianIp), so handle_inertia_requests writes client_hints::from_request(request)?; request.cookie is from the framework source, not verified.md; app.rs must replace EncryptCookies with EncryptCookies::except(["sz_theme", "sz_font"]) or both cookies read as None
+//   todos:      1
+//   notes:      from_request returns laravel::Result<ClientHints> (a Serialize struct, key syrianIp), so handle_inertia_requests writes client_hints::from_request(request)?; headers are read as bytes through request.headers().get(name) (HeaderMap, &str name), and request.cookie is from the framework source: neither is in verified.md; app.rs must replace EncryptCookies with EncryptCookies::except(["sz_theme", "sz_font"]) or both cookies read as None
+//   review:     3 fixed, 0 rejected

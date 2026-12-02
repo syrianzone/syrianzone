@@ -101,7 +101,7 @@ fn roster() -> laravel::Result<&'static Roster> {
     }
     // PHP `array_combine($header, array_slice($line, 0, count($header)))`, then `$raw[$key] ?? ''`: the last
     // column with that name wins, and a name that the header does not have is ''.
-    let raw = |key: &str| -> &str { header.iter().rposition(|name| name == key).map_or("", |at| line[at].as_str()) };
+    let raw = |key: &str| header.iter().rposition(|name| name == key).map_or("", |at| line[at].as_str());
     let member_number = php::trim(raw("member_number")).to_owned();
     if member_number.is_empty() {
       continue;
@@ -191,4 +191,5 @@ pub fn source_url() -> &'static str {
 //   source:     app/Support/HouseMembers.php (179 lines)
 //   confidence: medium
 //   todos:      0
-//   notes:      a row is the Serialize struct HouseMember (not a Value); all returns laravel::Result<&'static [HouseMember]>, find Option<&'static HouseMember>, same_governorate Vec<HouseMemberPeer>; the CSV is read through the link rust/database/seeders/data from config.app.base_path, so the first call must be inside the application; the roster memo lives for the process
+//   notes:      a row is the Serialize struct HouseMember (not a Value); all returns laravel::Result<&'static [HouseMember]>, find Option<&'static HouseMember>, same_governorate Vec<HouseMemberPeer>; the CSV is read through the link rust/database/seeders/data (a symlink in git, not in the list of DECISIONS.md line 102; a release image must follow it) from config.app.base_path, so the first call must be inside the application; the roster memo lives for the process; the raw closure has no return annotation on purpose (it borrows line and header, not key)
+//   review:     1 fixed, 1 rejected

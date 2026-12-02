@@ -10,6 +10,11 @@
 //! PORT NOTE: a page record is a `&'static serde_json::Value`, borrowed from the memo of `facts::json`. Every reader
 //! returns `laravel::Result`, because `data` can fail where PHP threw. PHP rebuilt the two memos each request under
 //! FPM, and Rust keeps them for the process.
+//!
+//! PORT NOTE: after a failure PHP kept the `$pages` memo at what it had (`[]`, or the rows before the bad one), so
+//! in the same request a later `get` gave null and `card`, `schema`, `type`, `parent` and `breadcrumb_label` gave
+//! their defaults, while `data()` threw again on each call. Rust keeps no partial memo: every reader returns the
+//! `Err` again on every call until the file is right.
 
 use std::sync::OnceLock;
 
@@ -72,7 +77,7 @@ pub fn card(path: &str) -> laravel::Result<Option<String>> {
 pub fn card_paths() -> laravel::Result<IndexMap<String, String>> {
   let mut paths = IndexMap::new();
   for (path, page) in pages()? {
-    paths.insert(path.clone(), php::value_to_string(&page["card"]));
+    paths.insert(path.clone(), php::value_to_string(offset(*page, "card")?));
   }
 
   Ok(paths)
@@ -127,10 +132,10 @@ fn pages() -> laravel::Result<&'static IndexMap<String, &'static Value>> {
   }
 
   // PORT NOTE: PHP set the memo to `[]` before the read, so later calls of the same request after a malformed file
-  // saw no pages. Rust returns the error each time.
+  // saw no pages. Rust returns the error each time (the file comment has the whole difference).
   let mut pages = IndexMap::new();
   for row in rows(field(Some(data()?), "pages")) {
-    pages.insert(php::value_to_string(&row["path"]), row);
+    pages.insert(php::value_to_string(offset(row, "path")?), row);
   }
 
   Ok(PAGES.get_or_init(|| pages))
@@ -156,6 +161,14 @@ fn field(array: Option<&'static Value>, key: &str) -> Option<&'static Value> {
   array.and_then(|array| array.get(key)).filter(|value| !value.is_null())
 }
 
+/// PHP `$array[$key]` with no `??`: a missing key was a warning that Laravel raised as an `ErrorException`, and a
+/// row that is not an array failed too. A JSON `null` is a key that exists.
+fn offset(array: &'static Value, key: &str) -> laravel::Result<&'static Value> {
+  array
+    .get(key)
+    .ok_or_else(|| laravel::Error::msg(format!("Undefined array key \"{key}\"")))
+}
+
 /// What a PHP `foreach` over `$value ?? []` visits: the items of a list, or the values of a map.
 fn rows(value: Option<&'static Value>) -> Vec<&'static Value> {
   match value {
@@ -169,4 +182,5 @@ fn rows(value: Option<&'static Value>) -> Vec<&'static Value> {
 //   source:     app/Support/Seo/Pages.php (181 lines)
 //   confidence: medium
 //   todos:      0
-//   notes:      every reader is sync and returns laravel::Result; a record is a &'static serde_json::Value; type is pages::r#type; sitemap_pages returns Vec<(String, f64, String)> and parent Option<(String, String)> (tuples print as JSON lists, a whole f64 priority needs php::num before it reaches JSON); the memos live for the process; the first call must be inside the application (facts::json reads config)
+//   notes:      every reader is sync and returns laravel::Result; a record is a &'static serde_json::Value; type is pages::r#type; sitemap_pages returns Vec<(String, f64, String)> and parent Option<(String, String)> (tuples print as JSON lists, a whole f64 priority needs php::num before it reaches JSON); the memos live for the process; the first call must be inside the application (facts::json reads config); a record without path (in pages) or without card (in card_paths) is an Err, as PHP threw
+//   review:     3 fixed, 0 rejected

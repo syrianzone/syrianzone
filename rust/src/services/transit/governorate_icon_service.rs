@@ -27,7 +27,8 @@ pub struct GovernorateIconService {
 }
 
 // TODO(port): a `#[singleton]` function without arguments is not in verified.md. The framework's own test has the
-// form (laravel-rust-0.1.3/tests/container_discovery.rs:57), as safe_remote_image_fetcher.rs uses it.
+// form (laravel-rust-0.1.3/tests/container_discovery.rs:57) for a unit struct, as safe_remote_image_fetcher.rs uses
+// it. A singleton that holds a `Mutex` was not compiled either (docs/container.md names a `Mutex` for shared state).
 #[singleton]
 async fn governorate_icon_service() -> laravel::Result<GovernorateIconService> {
   Ok(GovernorateIconService::default())
@@ -64,4 +65,5 @@ impl GovernorateIconService {
 //   source:     app/Services/Transit/GovernorateIconService.php (41 lines)
 //   confidence: medium
 //   todos:      1
-//   notes:      #[singleton] struct taken as Inject<GovernorateIconService>; for_city is sync and returns laravel::Result<Option<&'static Value>> (the facts row with viewBox and path); the memo is a std Mutex that is never held across an await; the zero-argument #[singleton] fn is from the framework test, not verified.md
+//   notes:      #[singleton] struct taken as Inject<GovernorateIconService>; for_city is sync and returns laravel::Result<Option<&'static Value>> (the facts row with viewBox and path); the memo is a std Mutex that is never held across an await and lives for the process (the facts are &'static, loaded once); the zero-argument #[singleton] fn is from the framework test, not verified.md, and the Mutex-holding singleton was never compiled
+//   review:     1 fixed, 2 rejected

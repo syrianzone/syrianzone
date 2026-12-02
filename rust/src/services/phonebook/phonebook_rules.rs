@@ -8,6 +8,10 @@
 //! `boolean` alone, `sometimes`) is `Sometimes<T>`: the callers pass the validated array whole to
 //! `PhonebookDirectoryService`, which must see a missing key as missing.
 //!
+//! PORT NOTE: `category_id` and `orders.*.id` have `exists` and no `string` rule in PHP, so PHP also took a JSON number
+//! there. Both keys are string columns (validation.md: type the field as the column), so a JSON number is a 422 here
+//! with the `exists` text. The ids are slugs (`emergency`), typed `string` in resources/js/Domain/phonebook/types.ts.
+//!
 //! PORT NOTE: no struct has `fills = Model`. The service takes the array, and its unit chooses how it writes.
 
 use laravel::validation::{Rule, Sometimes};
@@ -95,6 +99,7 @@ pub struct UpdateCategoryInput {
 #[validate(anyone)]
 pub struct StoreEntryInput {
   // 'nullable|string|max:128|unique:phonebook_entries,id|alpha_dash'
+  // TODO(port): `unique` on a `Sometimes<Option<String>>` field is not compiled. verified.md 10.5 has it on `Sometimes<String>`.
   #[validate(
     max_length(128).message("حقل :attribute يجب ألا يتجاوز :max حرفاً."),
     unique("phonebook_entries", "id").message("حقل :attribute مستخدم من قبل."),
@@ -137,6 +142,7 @@ pub struct StoreEntryInput {
   // 'boolean'
   #[validate(label = "واتساب", invalid = "حقل :attribute يجب أن يكون صواباً أو خطأً.")]
   pub is_whatsapp: Sometimes<bool>,
+  // TODO(port): `url` on a `Sometimes<Option<String>>` field is not compiled, here and in the two structs below. verified.md 10.1 has it on `Option<String>`.
   // PORT NOTE: PHP `url` takes every registered scheme (`ftp://`), Rust takes http and https only (verified.md 10.2).
   // 'nullable|url|max:500'
   #[validate(
@@ -208,6 +214,8 @@ pub struct UpdateEntryInput {
 #[validate(anyone)]
 pub struct ReorderCategoriesInput {
   // 'required|array|max:'.self::ORDERS_MAX
+  // TODO(port): `Rule::max_items(ORDERS_MAX)` with a constant in the attribute is not compiled, here and in
+  // `ReorderEntriesInput`. verified.md has the builtin `max_items(2)` and `Rule::one_of(ARRAY)` (10.6).
   #[validate(
     required.message("حقل :attribute مطلوب."),
     Rule::max_items(ORDERS_MAX).message("حقل :attribute يجب ألا يحتوي على أكثر من :max من العناصر."),
@@ -284,28 +292,28 @@ pub struct CategoryChangesInput {
     invalid = "حقل :attribute يجب أن يكون نصاً."
   )]
   pub id: String,
-  // 'required|string|max:255'
+  // PartialRules: 'sometimes|string|max:255'
   #[validate(
     max_length(255).message("حقل :attribute يجب ألا يتجاوز :max حرفاً."),
     label = "الاسم بالعربية",
     invalid = "حقل :attribute يجب أن يكون نصاً."
   )]
   pub label_ar: Sometimes<String>,
-  // 'required|string|max:255'
+  // PartialRules: 'sometimes|string|max:255'
   #[validate(
     max_length(255).message("حقل :attribute يجب ألا يتجاوز :max حرفاً."),
     label = "الاسم بالإنجليزية",
     invalid = "حقل :attribute يجب أن يكون نصاً."
   )]
   pub label_en: Sometimes<String>,
-  // 'nullable|string|max:64'
+  // PartialRules: 'sometimes|nullable|string|max:64'
   #[validate(
     max_length(64).message("حقل :attribute يجب ألا يتجاوز :max حرفاً."),
     label = "الأيقونة",
     invalid = "حقل :attribute يجب أن يكون نصاً."
   )]
   pub icon: Sometimes<Option<String>>,
-  // 'boolean'
+  // PartialRules: 'sometimes|boolean'
   #[validate(label = "حالة التفعيل", invalid = "حقل :attribute يجب أن يكون صواباً أو خطأً.")]
   pub is_active: Sometimes<bool>,
 }
@@ -315,7 +323,7 @@ pub struct CategoryChangesInput {
 #[laravel::input]
 #[validate(anyone)]
 pub struct EntryChangesInput {
-  // 'required|string|max:128'
+  // PartialRules: 'sometimes|string|max:128'
   #[validate(
     required.message("حقل :attribute مطلوب."),
     max_length(128).message("حقل :attribute يجب ألا يتجاوز :max حرفاً."),
@@ -323,39 +331,40 @@ pub struct EntryChangesInput {
     invalid = "حقل :attribute يجب أن يكون نصاً."
   )]
   pub id: String,
-  // 'required|exists:phonebook_categories,id'
+  // PartialRules: 'sometimes|exists:phonebook_categories,id'
+  // TODO(port): `exists` on a `Sometimes<String>` field is not compiled.
   #[validate(
     exists("phonebook_categories", "id").message("حقل :attribute المختار غير صالح."),
     label = "الفئة",
     invalid = "حقل :attribute المختار غير صالح."
   )]
   pub category_id: Sometimes<String>,
-  // 'required|string|max:255'
+  // PartialRules: 'sometimes|string|max:255'
   #[validate(
     max_length(255).message("حقل :attribute يجب ألا يتجاوز :max حرفاً."),
     label = "الاسم بالعربية",
     invalid = "حقل :attribute يجب أن يكون نصاً."
   )]
   pub name_ar: Sometimes<String>,
-  // 'nullable|string|max:255'
+  // PartialRules: 'sometimes|nullable|string|max:255'
   #[validate(
     max_length(255).message("حقل :attribute يجب ألا يتجاوز :max حرفاً."),
     label = "الاسم بالإنجليزية",
     invalid = "حقل :attribute يجب أن يكون نصاً."
   )]
   pub name_en: Sometimes<Option<String>>,
-  // 'required|string|max:64'
+  // PartialRules: 'sometimes|string|max:64'
   #[validate(
     max_length(64).message("حقل :attribute يجب ألا يتجاوز :max حرفاً."),
     label = "الرقم",
     invalid = "حقل :attribute يجب أن يكون نصاً."
   )]
   pub number: Sometimes<String>,
-  // 'boolean'
+  // PartialRules: 'sometimes|boolean'
   #[validate(label = "واتساب", invalid = "حقل :attribute يجب أن يكون صواباً أو خطأً.")]
   pub is_whatsapp: Sometimes<bool>,
   // PORT NOTE: PHP `url` takes every registered scheme (`ftp://`), Rust takes http and https only (verified.md 10.2).
-  // 'nullable|url|max:500'
+  // PartialRules: 'sometimes|nullable|url|max:500'
   #[validate(
     url.message("حقل :attribute يجب أن يكون رابطاً صالحاً."),
     max_length(500).message("حقل :attribute يجب ألا يتجاوز :max حرفاً."),
@@ -363,7 +372,7 @@ pub struct EntryChangesInput {
     invalid = "حقل :attribute يجب أن يكون رابطاً صالحاً."
   )]
   pub source_url: Sometimes<Option<String>>,
-  // 'boolean'
+  // PartialRules: 'sometimes|boolean'
   #[validate(label = "حالة التفعيل", invalid = "حقل :attribute يجب أن يكون صواباً أو خطأً.")]
   pub is_active: Sometimes<bool>,
 }
@@ -409,6 +418,7 @@ pub struct CategoryVisibilityInput {
   )]
   pub id: String,
   // 'required|boolean'
+  // TODO(port): `required` on a plain `bool` is not compiled. verified.md has `bool` only with `#[serde(default)]`.
   #[validate(
     required.message("حقل :attribute مطلوب."),
     label = "حالة التفعيل",
@@ -445,6 +455,9 @@ pub struct EntryFiltersInput {
 /// Filtering the public HTTP list: only what that endpoint reads.
 // PORT NOTE: a GET route validates this one (`PhonebookApiController::index`), so it is a query struct, read with
 // `strict_query`. In a query string missing, blank and `nullable` are one case: `Option<T>`.
+// TODO(port): `invalid = ".."` on a field of a `#[laravel::query]` struct is not compiled (verified.md 10.7 has `label`
+// and `.message` only). `?q[]=x` is a 422 either way (tests/foundation/strict_query.rs), and what is open is whether
+// it carries this text. Drop `invalid` if the macro refuses it.
 #[laravel::query]
 pub struct PublicIndexInput {
   // 'sometimes|nullable|string|max:120'
@@ -495,5 +508,6 @@ pub struct PublicSearchInput {
 // PORT STATUS
 //   source:     app/Services/Phonebook/PhonebookRules.php (212 lines)
 //   confidence: medium
-//   todos:      0
-//   notes:      15 input structs, one for each PHP method (two more for the items of orders); only PublicIndexInput is a #[laravel::query] struct (strict_query); optional keys are Sometimes<T>, so PhonebookDirectoryService and the MCP tools read .present(); not compiled: unique/exists/url on a Sometimes field, required on a bool, invalid on a query field, Rule::max_items(ORDERS_MAX) in the attribute
+//   todos:      6
+//   notes:      15 input structs, one for each PHP method (two more for the items of orders); only PublicIndexInput is a #[laravel::query] struct (strict_query); optional keys are Sometimes<T>, so PhonebookDirectoryService and the MCP tools read .present(); each TODO(port) marks a construct that no probe compiled: unique, exists and url on a Sometimes field, required on a bool, invalid on a query field, Rule::max_items(ORDERS_MAX) in the attribute; a JSON number id is a 422 (PORT NOTE at the top)
+//   review:     6 fixed, 0 rejected

@@ -4,6 +4,10 @@
 //! PORT NOTE: every function returns `laravel::Result`, because `facts::json` can fail where PHP threw. A PHP array
 //! from the file is a `&'static serde_json::Value`, borrowed from the memo of `facts`. A keyed PHP array is an
 //! `IndexMap`, which keeps the order of the file.
+//!
+//! PORT NOTE: PHP raised an `ErrorException` for an entry without a `key` (`tier_ranks`) or without a `key` or a
+//! `label` (`office_status_card_states`). Indexing a `Value` gives `null` there, and the cast makes it `""`, as the
+//! PORT NOTE at the top of support/facts.rs says. Every entry of the file has both.
 
 use indexmap::IndexMap;
 use serde_json::Value;
@@ -56,6 +60,8 @@ pub fn labels(name: &str) -> laravel::Result<IndexMap<String, String>> {
     };
     // PORT NOTE: `array_column` gives an entry without a `key` the next integer index. Every entry of the file has a
     // `key`, so the port leaves such an entry out.
+    // PORT NOTE: `array_column` kept a null `label` as null, and `label()` then fell back to the key (`??`). A null
+    // `label` is `""` here, also in `label()`. No entry of the file has a null `label`.
     let Some(key) = entry.get("key") else {
       continue;
     };
@@ -200,4 +206,5 @@ pub fn office_status_card_states() -> laravel::Result<IndexMap<String, [String; 
 //   source:     app/Services/GovtCvs/GovtCvVocabulary.php (210 lines)
 //   confidence: high
 //   todos:      0
-//   notes:      every function is sync and returns laravel::Result (facts::json can fail); list and item give &'static Value entries, keys a Vec<String>, labels and tier_ranks an IndexMap, office_status_card_states an IndexMap<String, [String; 3]>; label and item take Option<&str>; a caller with Rule::in(GovtCvVocabulary::tiers()) needs the Vec inside a rules hook or after a ?
+//   notes:      every function is sync and returns laravel::Result (facts::json can fail); list and item give &'static Value entries, keys a Vec<String>, labels and tier_ranks an IndexMap, office_status_card_states an IndexMap<String, [String; 3]>; label and item take Option<&str>; a caller with Rule::in(GovtCvVocabulary::tiers()) needs the Vec inside a rules hook or after a ?; a missing key or label and a null label give "" where PHP threw or fell back to the key (PORT NOTEs)
+//   review:     4 fixed, 0 rejected

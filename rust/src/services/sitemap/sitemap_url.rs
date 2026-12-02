@@ -30,4 +30,5 @@ impl SitemapUrl {
 //   source:     app/Services/Sitemap/SitemapUrl.php (20 lines)
 //   confidence: high
 //   todos:      0
-//   notes:      plain value struct with SitemapUrl::new(path, priority, changefreq, lastmod); lastmod is Option<Timestamp> (UTC instant), so a caller with a ZonedDateTime passes .timestamp() and a lastmod in another zone loses its offset
+//   notes:      plain value struct with SitemapUrl::new(path, priority, changefreq, lastmod); lastmod is Option<Timestamp> (UTC instant), so a caller with a ZonedDateTime passes .timestamp() and a lastmod in another zone loses its offset (the app timezone is UTC and no sitemap code changes the zone, so SitemapWriter prints +00:00 as PHP did)
+//   review:     0 fixed, 2 rejected

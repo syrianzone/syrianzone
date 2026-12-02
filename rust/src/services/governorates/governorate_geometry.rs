@@ -43,8 +43,10 @@ type Polygon = Vec<Ring>;
 
 /// PHP `array{id: string, pcode: string, area_sqkm: ?float, center_lat: float, center_lon: float, polygons: ..}`.
 ///
-/// PORT NOTE: PHP kept the decoded coordinate arrays. They are parsed to `f64` here once, in `features`. A GeoJSON
-/// position is a list of numbers, so every value the code reads is the same.
+/// PORT NOTE: PHP kept the decoded coordinate arrays. They are parsed to `f64` here once, in `features`. This
+/// assumes each position is a JSON list of at least two numbers, as in the shipped file, and then every value the
+/// code reads is the same. A malformed ring or position (a scalar, an object, a list of one) reads as an empty list
+/// or as 0.0 here, where PHP raised a warning or a `TypeError` that Laravel turned into an exception.
 #[derive(Clone, Debug)]
 struct Feature {
   id: String,
@@ -92,6 +94,13 @@ pub struct Locator {
   pub shapes: Vec<Shape>,
   pub pin: Point,
 }
+
+/// PHP `array{0: float, 1: float}`: one `[lng, lat]` corner of `latLngBounds()`. A tuple struct prints as a JSON list.
+#[derive(Clone, Copy, Debug, Serialize)]
+pub struct LngLat(
+  #[serde(serialize_with = "eloquent::float")] pub f64,
+  #[serde(serialize_with = "eloquent::float")] pub f64,
+);
 
 /// PHP `array{x: float, y: float}`: a point in `svgMap()` coordinates.
 #[derive(Clone, Copy, Debug, Serialize)]
@@ -191,9 +200,9 @@ pub fn area_sq_km(governorate_id: &str) -> laravel::Result<Option<i64>> {
 /// Lat/lng bounding box `[[minLng, minLat], [maxLng, maxLat]]` for one governorate,
 /// suitable for MapLibre `fitBounds`, or None when the governorate is unknown.
 ///
-/// PORT NOTE: serde prints a whole `f64` as `35.0` where PHP printed `35`. A caller that puts the box in a JSON body
-/// or an Inertia prop maps each value through `php::num` first, as for `facts::syria_box`.
-pub fn lat_lng_bounds(governorate_id: &str) -> laravel::Result<Option<[[f64; 2]; 2]>> {
+/// PORT NOTE: each corner is a `LngLat`, which prints a whole float as `35`, as PHP `json_encode` did, so a caller
+/// can put the box in an Inertia prop as it is.
+pub fn lat_lng_bounds(governorate_id: &str) -> laravel::Result<Option<[LngLat; 2]>> {
   for feature in features()? {
     if feature.id != governorate_id {
       continue;
@@ -228,8 +237,8 @@ pub fn lat_lng_bounds(governorate_id: &str) -> laravel::Result<Option<[[f64; 2];
     }
 
     return Ok(Some([
-      [php::round(min_lon, 6), php::round(min_lat, 6)],
-      [php::round(max_lon, 6), php::round(max_lat, 6)],
+      LngLat(php::round(min_lon, 6), php::round(min_lat, 6)),
+      LngLat(php::round(max_lon, 6), php::round(max_lat, 6)),
     ]));
   }
 
@@ -358,8 +367,18 @@ fn zoomed_bounds(governorate_id: Option<&str>, pin: &Point) -> laravel::Result<O
   let w_rounded = php::round(w, 1);
   let h_rounded = php::round(h, 1);
 
+  // PORT NOTE: `round` keeps the sign of a zero (`-0.04` gives `-0.0`). PHP `sprintf('%.1f', -0.0)` prints `0.0` and
+  // Rust `{:.1}` prints `-0.0`, so the text drops that sign. `x0` and `y0` keep it, as in PHP.
+  let unsigned_zero = |v: f64| if v == 0.0 { 0.0 } else { v };
+
   Ok(Some(ZoomedBounds {
-    view_box: format!("{x0:.1} {y0:.1} {w_rounded:.1} {h_rounded:.1}"),
+    view_box: format!(
+      "{:.1} {:.1} {:.1} {:.1}",
+      unsigned_zero(x0),
+      unsigned_zero(y0),
+      unsigned_zero(w_rounded),
+      unsigned_zero(h_rounded)
+    ),
     x0,
     y0,
     w: w_rounded,
@@ -527,10 +546,14 @@ fn build_shapes(proj: &Projection, min_dist: f64) -> laravel::Result<Vec<Shape>>
   };
 
   // Keep Damascus on top of Rif Dimashq so its smaller polygon stays clickable.
+  // PORT NOTE: PHP returned 1 for two damascus features, which is not a total order, and `sort_by` can panic on one.
+  // Two damascus features compare equal here and keep the file order. The shipped file has one, so the order is
+  // PHP's. `total_cmp` puts an area of -0.0 before 0.0 where PHP `<=>` called them equal; every area in the shipped
+  // file is positive.
   let mut features: Vec<&Feature> = features.iter().collect();
   features.sort_by(|a, b| {
     if a.id == "damascus" {
-      return Ordering::Greater;
+      return if b.id == "damascus" { Ordering::Equal } else { Ordering::Greater };
     }
     if b.id == "damascus" {
       return Ordering::Less;
@@ -842,4 +865,5 @@ fn polygon_of(value: &Value) -> Polygon {
 //   source:     app/Services/Governorates/GovernorateGeometry.php (737 lines)
 //   confidence: high
 //   todos:      0
-//   notes:      module of free fns, every fn returns laravel::Result (facts readers); svg_map returns &'static SvgMap; governorate_id_for_point takes nearest_max_degrees (callers pass 0.05); lat_lng_bounds returns [[f64; 2]; 2], callers map php::num; memos are process-wide OnceLocks
+//   notes:      module of free fns, every fn returns laravel::Result (facts readers); svg_map returns &'static SvgMap; governorate_id_for_point takes nearest_max_degrees (callers pass 0.05); lat_lng_bounds returns [LngLat; 2], a tuple struct with eloquent::float fields that serializes as [[lng, lat], [lng, lat]], so callers pass it as it is; memos are process-wide OnceLocks
+//   review:     4 fixed, 0 rejected

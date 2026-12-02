@@ -7,6 +7,7 @@ struct Game2048Board: View {
   let run: Game2048.Run
   let isRecord: Bool
   let send: (Game2048Feature.Action) -> Void
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
   /// A tile on screen: live, or eaten by the last move and sliding under the
   /// tile that ate it.
@@ -53,7 +54,7 @@ struct Game2048Board: View {
         ForEach(pieces) { piece in
           Tile2048(value: piece.value, side: cell)
             .phaseAnimator([false, true], trigger: piece.merges) { tile, popped in
-              tile.scaleEffect(popped ? 1.12 : 1)
+              tile.scaleEffect(popped && !reduceMotion ? 1.12 : 1)
             } animation: { _ in
               .easeOut(duration: 0.08)
             }

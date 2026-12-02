@@ -12,6 +12,7 @@ struct AddPlaceView: View {
   @State private var picked: [PhotosPickerItem] = []
   @FocusState private var focus: FormProblem.Field?
   @Environment(\.openWebPage) private var openWebPage
+  @Environment(\.isPresented) private var isPresented
 
   init(store: StoreOf<AddPlaceFeature>) {
     _store = Bindable(store)
@@ -36,7 +37,26 @@ struct AddPlaceView: View {
     .navigationTitle("إضافة مكان جديد")
     .navigationBarTitleDisplayMode(.inline)
     .sensoryFeedback(.success, trigger: store.sent)
+    // A filled form asks before it closes, as the website does. Only a
+    // pushed form has a back button to replace.
+    .navigationBarBackButtonHidden(guardsDraft)
+    .toolbar {
+      if guardsDraft {
+        ToolbarItem(placement: .topBarLeading) {
+          Button {
+            store.send(.backTapped)
+          } label: {
+            Label("رجوع", systemImage: "chevron.backward")
+          }
+        }
+      }
+    }
+    .confirmationDialog($store.scope(state: \.leaving, action: \.leaving))
     .task { await store.send(.task).finish() }
+  }
+
+  private var guardsDraft: Bool {
+    isPresented && store.hasContent && !store.sent && !store.sending
   }
 
   /// CI and builds without a Google client cannot sign in: they offer the

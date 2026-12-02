@@ -14,6 +14,7 @@ struct AddPlaceFeature: Sendable {
   @Dependency(\.mishwarClient) private var mishwarClient
   @Dependency(\.location) private var location
   @Dependency(\.continuousClock) private var clock
+  @Dependency(\.dismiss) private var dismiss
 
   // MARK: - State
 
@@ -39,10 +40,18 @@ struct AddPlaceFeature: Sendable {
     /// A move to another stack cut a send off (`Route.abandoningInFlightWork`).
     /// The server may have the place, so the form waits for the person to check.
     var cutOff = false
+    @Presents var leaving: ConfirmationDialogState<Action.Leaving>?
 
     init(point: PlacePoint? = nil) {
       cameraTarget = point
       self.point = point
+    }
+
+    /// The website's rule (`SubmitSheet.tsx`): once any field holds
+    /// something, leaving asks first.
+    var hasContent: Bool {
+      !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || category != nil
+        || !description.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || !photos.isEmpty
     }
   }
 
@@ -98,6 +107,12 @@ struct AddPlaceFeature: Sendable {
     case resendConfirmed
     case sent
     case failed(MishwarFailure)
+    case backTapped
+    case leaving(PresentationAction<Leaving>)
+
+    enum Leaving: Equatable {
+      case discard
+    }
   }
 
   private enum CancelID {
@@ -181,7 +196,33 @@ struct AddPlaceFeature: Sendable {
           state.$account.withLock { $0 = nil }
         }
         return .none
+
+      case .backTapped:
+        guard state.hasContent, !state.sent, !state.sending else {
+          return .run { _ in await dismiss() }
+        }
+        state.leaving = Self.leavingDialog
+        return .none
+
+      case .leaving(.presented(.discard)):
+        return .run { _ in await dismiss() }
+
+      case .leaving:
+        return .none
       }
+    }
+    .ifLet(\.$leaving, action: \.leaving)
+  }
+
+  /// The website's question before a filled form closes.
+  static var leavingDialog: ConfirmationDialogState<Action.Leaving> {
+    ConfirmationDialogState {
+      TextState("إغلاق دون إرسال؟")
+    } actions: {
+      ButtonState(role: .destructive, action: .discard) { TextState("تجاهل وإغلاق") }
+      ButtonState(role: .cancel) { TextState("متابعة") }
+    } message: {
+      TextState("سيتم تجاهل ما أدخلته.")
     }
   }
 

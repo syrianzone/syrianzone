@@ -232,6 +232,42 @@ struct MishwarFeatureTests {
     #expect(sent.value == 1)
   }
 
+  @Test
+  func leavingAFilledFormAsksFirst() async {
+    var state = AddPlaceFeature.State()
+    state.name = "مقهى"
+    let dismissed = LockIsolated(false)
+    let store = TestStore(initialState: state) {
+      AddPlaceFeature()
+    } withDependencies: {
+      $0.dismiss = DismissEffect { dismissed.setValue(true) }
+    }
+    await store.send(.backTapped) {
+      $0.leaving = AddPlaceFeature.leavingDialog
+    }
+    #expect(!dismissed.value)
+    await store.send(.leaving(.presented(.discard))) {
+      $0.leaving = nil
+    }
+    await store.finish()
+    #expect(dismissed.value)
+  }
+
+  @Test
+  func leavingAnEmptyFormDoesNotAsk() async {
+    var state = AddPlaceFeature.State(point: Self.damascus)
+    state.name = "   "
+    let dismissed = LockIsolated(false)
+    let store = TestStore(initialState: state) {
+      AddPlaceFeature()
+    } withDependencies: {
+      $0.dismiss = DismissEffect { dismissed.setValue(true) }
+    }
+    await store.send(.backTapped)
+    await store.finish()
+    #expect(dismissed.value)
+  }
+
   private static func guide() throws -> Guide {
     let json = """
     {"rank": 1, "user_id": 28, "name": "maj", "avatar_url": null, "approved_count": 25,

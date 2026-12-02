@@ -45,8 +45,10 @@ struct SyIdFlagDiagram: View {
     Canvas { context, size in
       let unit = Double(size.width) / (Self.margin.before + width + Self.margin.after)
       context.translateBy(x: Self.margin.before * unit, y: Self.margin.above * unit)
+      // Sized from the drawing, not from Dynamic Type: a number has less than
+      // two units of room, and the diagram's label says the measures aloud.
       let label = { (value: Double) -> Text in
-        Text(verbatim: "\(Int(value))").font(.caption2.monospacedDigit()).foregroundStyle(.secondary)
+        Text(verbatim: "\(Int(value))").font(.system(size: 1.5 * unit).monospacedDigit()).foregroundStyle(.secondary)
       }
 
       for (index, stripe) in flag.colors.prefix(3).enumerated() {

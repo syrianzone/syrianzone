@@ -64,6 +64,15 @@ struct SyIdView: View {
       .task(id: store.anchor) {
         guard let anchor = store.anchor else { return }
         proxy.scrollTo(anchor, anchor: .top)
+        // The list places rows it has not drawn yet by an estimate, and the
+        // stamps are one very tall row. A second jump, when the rows around
+        // the first landing are drawn, ends on the anchor.
+        do {
+          try await Task.sleep(for: .milliseconds(300))
+        } catch {
+          return
+        }
+        proxy.scrollTo(anchor, anchor: .top)
         store.send(.anchorShown)
       }
     }

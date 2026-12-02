@@ -151,6 +151,20 @@ struct AddPlaceView: View {
         if let error = store.error {
           Label(error, systemImage: "exclamationmark.triangle.fill").foregroundStyle(.red)
         }
+        if store.cutOff {
+          VStack(alignment: .leading, spacing: 8) {
+            Label(
+              "انقطع الإرسال قبل أن يصل رد الموقع، وربما وصل المكان. تحقّق من «مساهماتي» في مشوار على الموقع قبل أن ترسله مرة أخرى.",
+              systemImage: "exclamationmark.triangle.fill"
+            )
+            .foregroundStyle(.orange)
+            if let url = Site.url("/mishwar") {
+              Button("افتح مشوار في الموقع") { openWebPage(url) }
+            }
+            Button("تحقّقت، أرسله مرة أخرى") { store.send(.resendConfirmed) }
+          }
+          .buttonStyle(.bordered)
+        }
         Button {
           focus = nil
           store.send(.sendTapped)
@@ -164,7 +178,7 @@ struct AddPlaceView: View {
           .frame(maxWidth: .infinity)
         }
         .buttonStyle(.borderedProminent)
-        .disabled(store.sending)
+        .disabled(store.sending || store.cutOff)
         .listRowInsets(EdgeInsets())
         .listRowBackground(Color.clear)
       } footer: {

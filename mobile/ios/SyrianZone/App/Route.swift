@@ -191,10 +191,14 @@ extension Route.State {
     case .hotels(var state): state.loading.abandonInFlight(); route = .hotels(state)
     case .hotel(var state): state.loading.abandonInFlight(); route = .hotel(state)
     case .addPlace(var state):
-      // NOTE: a send cut off here may still have reached the server; the
-      // person may then send the place twice.
+      // The move cancels or orphans a send in flight, but the server may
+      // already have the place. The form says so and does not send it again
+      // unasked.
+      if state.sending {
+        state.sending = false
+        state.cutOff = true
+      }
       state.locating = false
-      state.sending = false
       route = .addPlace(state)
     case .abroad(var state): state.loading.abandonInFlight(); route = .abroad(state)
     case .abroadCountry(var state): state.loading.abandonInFlight(); route = .abroadCountry(state)

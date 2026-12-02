@@ -203,6 +203,35 @@ struct MishwarFeatureTests {
     await store.receive(\.nearbyLoaded)
   }
 
+  @Test
+  func aSendCutOffByAMoveWaitsForThePerson() async throws {
+    var sending = try Self.filledForm()
+    sending.sending = true
+    guard case .addPlace(let moved) = Route.State.addPlace(sending).abandoningInFlightWork() else {
+      Issue.record("the add form did not move as the add form")
+      return
+    }
+    #expect(!moved.sending)
+    #expect(moved.cutOff)
+    let sent = LockIsolated(0)
+    let store = TestStore(initialState: moved) {
+      AddPlaceFeature()
+    } withDependencies: {
+      $0.mishwarClient.submit = { _ in sent.withValue { $0 += 1 } }
+    }
+    await store.send(.sendTapped)
+    #expect(sent.value == 0)
+    await store.send(.resendConfirmed) {
+      $0.cutOff = false
+      $0.sending = true
+    }
+    await store.receive(\.sent) {
+      $0.sending = false
+      $0.sent = true
+    }
+    #expect(sent.value == 1)
+  }
+
   private static func guide() throws -> Guide {
     let json = """
     {"rank": 1, "user_id": 28, "name": "maj", "avatar_url": null, "approved_count": 25,

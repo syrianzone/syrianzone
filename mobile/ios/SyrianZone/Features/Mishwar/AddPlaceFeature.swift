@@ -36,6 +36,9 @@ struct AddPlaceFeature: Sendable {
     var sending = false
     var error: String?
     var sent = false
+    /// A move to another stack cut a send off (`Route.abandoningInFlightWork`).
+    /// The server may have the place, so the form waits for the person to check.
+    var cutOff = false
 
     init(point: PlacePoint? = nil) {
       cameraTarget = point
@@ -92,6 +95,7 @@ struct AddPlaceFeature: Sendable {
     case photosPicked([Photo], skipped: Int)
     case photoRemoved(Int)
     case sendTapped
+    case resendConfirmed
     case sent
     case failed(MishwarFailure)
   }
@@ -158,30 +162,12 @@ struct AddPlaceFeature: Sendable {
         return .none
 
       case .sendTapped:
-        guard !state.sending else { return .none }
-        state.error = nil
-        state.problem = MishwarRules.problem(
-          name: state.name,
-          hasCategory: state.category != nil,
-          description: state.description,
-          point: state.point,
-          photoCount: state.photos.count
-        )
-        guard state.problem == nil, let point = state.point, let category = state.category else { return .none }
-        state.sending = true
-        let place = NewPlace(
-          name: state.name.trimmingCharacters(in: .whitespacesAndNewlines),
-          category: category,
-          description: state.description.trimmingCharacters(in: .whitespacesAndNewlines),
-          point: point,
-          photos: state.photos.map(\.jpeg)
-        )
-        return .run { [mishwarClient] send in
-          try await mishwarClient.submit(place)
-          await send(.sent)
-        } catch: { error, send in
-          await send(.failed(MishwarFailure(error)))
-        }
+        guard !state.sending, !state.cutOff else { return .none }
+        return submit(&state)
+
+      case .resendConfirmed:
+        state.cutOff = false
+        return submit(&state)
 
       case .sent:
         state.sending = false
@@ -196,6 +182,32 @@ struct AddPlaceFeature: Sendable {
         }
         return .none
       }
+    }
+  }
+
+  private func submit(_ state: inout State) -> Effect<Action> {
+    state.error = nil
+    state.problem = MishwarRules.problem(
+      name: state.name,
+      hasCategory: state.category != nil,
+      description: state.description,
+      point: state.point,
+      photoCount: state.photos.count
+    )
+    guard state.problem == nil, let point = state.point, let category = state.category else { return .none }
+    state.sending = true
+    let place = NewPlace(
+      name: state.name.trimmingCharacters(in: .whitespacesAndNewlines),
+      category: category,
+      description: state.description.trimmingCharacters(in: .whitespacesAndNewlines),
+      point: point,
+      photos: state.photos.map(\.jpeg)
+    )
+    return .run { [mishwarClient] send in
+      try await mishwarClient.submit(place)
+      await send(.sent)
+    } catch: { error, send in
+      await send(.failed(MishwarFailure(error)))
     }
   }
 

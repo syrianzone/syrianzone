@@ -12,6 +12,9 @@ typealias SavedPlace = SavedPlacesPage.DataPayloadPayload
 typealias MyPlacePhoto = PlaceDetail.PhotosPayloadPayload
 typealias RotatedPhoto = Operations.V1_my_placePhotos_rotate.Output.Ok.Body.JsonPayload.DataPayload
 typealias MyPlaceChanges = Operations.V1_my_places_update.Input.Body.JsonPayload
+/// Loads a picked photo's data. An original kept only in iCloud downloads
+/// here, so it runs inside the upload's effect, under its spinner.
+typealias PhotoLoad = @Sendable () async throws -> Data?
 
 /// The account pages' own signed-in calls: the profile, deleting the
 /// account, the account's saves, and the places the person submitted to

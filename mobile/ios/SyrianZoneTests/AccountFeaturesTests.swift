@@ -42,7 +42,8 @@ struct AccountFeaturesTests {
     }
     store.exhaustivity = .off
 
-    await store.send(.avatarPicked(Self.picture))
+    let picture = Self.picture
+    await store.send(.avatarPicked { picture })
     await store.receive(\.profileFailed)
     #expect(store.state.uploadingAvatar == false)
     #expect(store.state.notice == AccountNotice(field: .avatar, text: "تعذر معالجة الصورة", failed: true))
@@ -57,7 +58,7 @@ struct AccountFeaturesTests {
     let store = TestStore(initialState: state) { AccountFeature() }
     store.exhaustivity = .off
 
-    await store.send(.avatarPicked(Data("not an image".utf8)))
+    await store.send(.avatarPicked { Data("not an image".utf8) })
     await store.receive(\.profileFailed)
     #expect(store.state.notice?.field == .avatar)
     #expect(store.state.notice?.failed == true)
@@ -158,6 +159,49 @@ struct AccountFeaturesTests {
     await store.send(.userLoaded(Self.otherUser)) {
       $0.name = Self.otherUser.name
       $0.nameAccountID = Self.otherUser.id
+    }
+  }
+
+  @Test
+  func aPlacePhotoThatFailsToLoadSaysSoUnderTheSpinner() async {
+    let state = ManagePlaceFeature.State(place: Self.place())
+    state.$account.withLock { $0 = Self.user }
+    let store = TestStore(initialState: state) { ManagePlaceFeature() }
+
+    // Exhaustive: busy shows at once, and the load error reaches the notice.
+    await store.send(.photoPicked { throw URLError(.notConnectedToInternet) }) {
+      $0.busy = .addingPhoto
+    }
+    await store.receive(\.failed) {
+      $0.busy = nil
+      $0.notice = AccountNotice(field: .photos, text: "تعذّر تحميل الصورة من مكتبة الصور.", failed: true)
+    }
+  }
+
+  @Test
+  func aPhotoPickedDuringAnotherChangeSaysToWait() async {
+    var state = ManagePlaceFeature.State(place: Self.place())
+    state.$account.withLock { $0 = Self.user }
+    state.busy = .details
+    let store = TestStore(initialState: state) { ManagePlaceFeature() }
+
+    await store.send(.photoPicked { Data() }) {
+      $0.notice = AccountNotice(field: .photos, text: "انتظر حتى ينتهي التعديل الجاري، ثم اختر الصورة من جديد.", failed: true)
+    }
+  }
+
+  @Test
+  func anAvatarThatFailsToLoadSaysSo() async {
+    let state = AccountFeature.State()
+    state.$user.withLock { $0 = Self.user }
+    let store = TestStore(initialState: state) { AccountFeature() }
+
+    await store.send(.avatarPicked { throw URLError(.notConnectedToInternet) }) {
+      $0.uploadingAvatar = true
+    }
+    await store.receive(\.profileFailed) {
+      $0.uploadingAvatar = false
+      $0.notice = AccountNotice(field: .avatar, text: "تعذّر تحميل الصورة من مكتبة الصور.", failed: true)
     }
   }
 

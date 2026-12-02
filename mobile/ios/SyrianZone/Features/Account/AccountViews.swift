@@ -168,11 +168,7 @@ struct AccountView: View {
         .onChange(of: avatarItem) { _, item in
           guard let item else { return }
           avatarItem = nil
-          Task {
-            if let data = try? await item.loadTransferable(type: Data.self) {
-              store.send(.avatarPicked(data))
-            }
-          }
+          store.send(.avatarPicked { try await item.loadTransferable(type: Data.self) })
         }
       } else if GoogleOAuth.configured != nil {
         Form {

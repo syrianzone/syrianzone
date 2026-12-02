@@ -68,7 +68,7 @@ struct AccountFeature: Sendable {
     case failed(AccountError)
     case saveNameTapped
     case renamed(AccountUser)
-    case avatarPicked(Data)
+    case avatarPicked(PhotoLoad)
     case avatarUploaded(URL?, accountID: Int)
     case deleteAccountTapped
     case profileFailed(AccountNotice.Field, AccountError)
@@ -178,11 +178,14 @@ struct AccountFeature: Sendable {
         state.notice = AccountNotice(field: .name, text: "تم تحديث معلومات الحساب بنجاح.")
         return .none
 
-      case .avatarPicked(let data):
+      case .avatarPicked(let load):
         guard let user = state.user, !state.uploadingAvatar else { return .none }
         state.uploadingAvatar = true
         state.notice = nil
         return .run { [myAccountClient, id = user.id] send in
+          guard let data = try? await load() else {
+            throw AccountError.failed("تعذّر تحميل الصورة من مكتبة الصور.")
+          }
           guard let jpeg = UploadImage.jpeg(data, minSide: 64) else {
             throw AccountError.failed("أبعاد الصورة يجب أن تكون بين 64x64 و 6000x6000 بكسل")
           }

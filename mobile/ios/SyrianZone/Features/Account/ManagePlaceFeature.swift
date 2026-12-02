@@ -67,7 +67,7 @@ struct ManagePlaceFeature: Sendable {
     case loadFailed(AccountError)
     case saveDetailsTapped
     case saveLocationTapped
-    case photoPicked(Data)
+    case photoPicked(PhotoLoad)
     case photoAdded(MyPlacePhoto)
     case rotateTapped(Int)
     case rotated(RotatedPhoto)
@@ -168,12 +168,19 @@ struct ManagePlaceFeature: Sendable {
         state.notice = AccountNotice(field: field, text: text)
         return .send(.delegate(.changed))
 
-      case .photoPicked(let data):
-        guard state.busy == nil, state.photos.count < 10 else { return .none }
+      case .photoPicked(let load):
+        guard state.photos.count < 10 else { return .none }
+        guard state.busy == nil else {
+          state.notice = AccountNotice(field: .photos, text: "انتظر حتى ينتهي التعديل الجاري، ثم اختر الصورة من جديد.", failed: true)
+          return .none
+        }
         let id = state.id
         state.busy = .addingPhoto
         state.notice = nil
         return .run { [client] send in
+          guard let data = try? await load() else {
+            throw AccountError.failed("تعذّر تحميل الصورة من مكتبة الصور.")
+          }
           guard let jpeg = UploadImage.jpeg(data, minSide: 200) else {
             throw AccountError.failed("الصورة أصغر من 200x200 بكسل")
           }
@@ -333,11 +340,7 @@ struct ManagePlaceView: View {
     .onChange(of: pickedPhoto) { _, item in
       guard let item else { return }
       pickedPhoto = nil
-      Task {
-        if let data = try? await item.loadTransferable(type: Data.self) {
-          store.send(.photoPicked(data))
-        }
-      }
+      store.send(.photoPicked { try await item.loadTransferable(type: Data.self) })
     }
     .confirmationDialog($store.scope(state: \.confirmation, action: \.confirmation))
     .presentationDetents([.medium, .large])

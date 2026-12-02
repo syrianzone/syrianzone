@@ -131,6 +131,8 @@ struct TransitFeatureTests {
 
     await store.send(.task)
     await store.finish()
+    // The store shows what effects sent only once they are received.
+    await store.skipReceivedActions()
     #expect(store.state.map?.stops.count == 3)
     #expect(store.state.mapLoading == .idle)
   }
@@ -151,6 +153,8 @@ struct TransitFeatureTests {
 
     await store.send(.task)
     await store.finish()
+    // The store shows what effects sent only once they are received.
+    await store.skipReceivedActions()
     #expect(store.state.routes.count == 2)
     #expect(store.state.map == nil)
     #expect(store.state.mapLoading == .failed)
@@ -174,6 +178,8 @@ struct TransitFeatureTests {
 
     await store.send(.task)
     await store.finish()
+    // The store shows what effects sent only once they are received.
+    await store.skipReceivedActions()
     #expect(store.state.nameAr == "خط بلا مسار")
     #expect(store.state.route?.priceNew == 4000)
     #expect(store.state.line == nil)
@@ -207,6 +213,8 @@ struct TransitFeatureTests {
 
     await store.send(.task)
     await store.finish()
+    // The store shows what effects sent only once they are received.
+    await store.skipReceivedActions()
     #expect(fetches.value == 1)
     #expect(store.state.route?.id == "r2")
     #expect(store.state.loading == .idle)
@@ -236,6 +244,8 @@ struct TransitFeatureTests {
 
     await store.send(.task)
     await store.finish()
+    // The store shows what effects sent only once they are received.
+    await store.skipReceivedActions()
     #expect(fetches.value == 1)
     #expect(store.state.route == nil)
     #expect(store.state.forced)

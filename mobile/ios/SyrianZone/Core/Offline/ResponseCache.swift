@@ -137,9 +137,11 @@ enum CachedLoad {
       let task = Task { [cache, date] in
         var shownCached = false
         if let entry = cache.load(key), let value = try? decoder.decode(Value.self, from: entry.data) {
+          // Before the copy: a screen that keeps its copy's age reads it
+          // when the copy arrives.
+          freshness.withLock { $0[key] = Freshness(savedAt: entry.savedAt, refreshFailed: false) }
           continuation.yield(value)
           shownCached = true
-          freshness.withLock { $0[key] = Freshness(savedAt: entry.savedAt, refreshFailed: false) }
           if !force, date.now.timeIntervalSince(entry.savedAt) < policy.maxAge {
             continuation.finish()
             return

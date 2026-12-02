@@ -64,6 +64,36 @@ struct PromiseVotesTests {
   }
 
   @Test
+  func anAnswerIsShownOnlyToTheVoterWhoGaveIt() {
+    let account = AccountUser(id: 7, name: "سلمى", email: "salma@example.com")
+    #expect(PromiseBallot.voter(nil) == "device")
+    #expect(PromiseBallot.voter(account) == "user:7")
+
+    // A guest's ballot, also one kept before the voter was recorded.
+    let guest = ballot(5, 2, at: voted)
+    #expect(PromiseBallot.mine(guest, voter: "device") == guest)
+    #expect(PromiseBallot.mine(guest, voter: "user:7") == nil)
+
+    var accounts = ballot(5, 2, at: voted)
+    accounts.voter = "user:7"
+    #expect(PromiseBallot.mine(accounts, voter: "user:7") == accounts)
+    #expect(PromiseBallot.mine(accounts, voter: "user:8") == nil)
+    #expect(PromiseBallot.mine(accounts, voter: "device") == nil)
+  }
+
+  @Test
+  func aDebugVoteChangedAfterARefreshNeverGoesBelowZero() {
+    // A debug build sends nothing. It answered yes on an empty tally, then
+    // the page was refreshed, so it shows the server's 0 and 0 again.
+    let mine = PromiseBallot(believes: true, votes: tally(1, 0), votedAt: voted)
+    #expect(PromiseBallot.after(voting: false, server: nil, shown: tally(0, 0), mine: mine) == tally(0, 1))
+    // A first answer adds to what the page shows.
+    #expect(PromiseBallot.after(voting: true, server: nil, shown: tally(4, 2), mine: nil) == tally(5, 2))
+    // The server's own tally always wins.
+    #expect(PromiseBallot.after(voting: false, server: tally(9, 9), shown: tally(4, 2), mine: mine) == tally(9, 9))
+  }
+
+  @Test
   func theShareOfYesIsAWholePercent() {
     #expect(tally(41, 135).yesPercent == 23)
     #expect(tally(1, 2).yesPercent == 33)

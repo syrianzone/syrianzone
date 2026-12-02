@@ -50,10 +50,34 @@ struct PromiseBallot: Codable, Equatable, Sendable {
   /// Nil on a ballot kept by a build that did not record the time. Its
   /// answer still counts as given. Its tally is not shown.
   var votedAt: Date?
+  /// Who answered, as the server tells voters apart: `user:<id>` for an
+  /// account, `device` for a guest. Nil on a ballot kept by a build that
+  /// did not record it, which was always a guest's.
+  var voter: String?
+
+  /// The server keeps an account's vote apart from the device's, so an
+  /// answer is shown as given only to the voter who gave it.
+  static func voter(_ account: AccountUser?) -> String {
+    account.map { "user:\($0.id)" } ?? "device"
+  }
+
+  /// `ballot` when `voter` gave it.
+  static func mine(_ ballot: PromiseBallot?, voter: String) -> PromiseBallot? {
+    ballot.flatMap { ($0.voter ?? "device") == voter ? $0 : nil }
+  }
 
   /// The tally to show: the ballot's own when the page was saved before the vote.
   static func newest(_ ballot: PromiseBallot?, server: PromiseTally, savedAt: Date?) -> PromiseTally {
     guard let ballot, let votedAt = ballot.votedAt, let savedAt, savedAt < votedAt else { return server }
     return ballot.votes
+  }
+
+  /// The tally a vote leaves: the server's answer, or, from a debug build
+  /// that sends nothing, the voter's own count moved to the new answer.
+  /// That count starts from the voter's last ballot when there is one: a
+  /// refreshed page holds the server's tally, which never had the debug
+  /// answer in it, so moving the answer out of it would go below zero.
+  static func after(voting believes: Bool, server tally: PromiseTally?, shown: PromiseTally, mine: PromiseBallot?) -> PromiseTally {
+    tally ?? (mine?.votes ?? shown).moving(to: believes, from: mine?.believes)
   }
 }

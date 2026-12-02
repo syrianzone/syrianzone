@@ -42,8 +42,11 @@ extension PromisesClient: DependencyKey {
       // Through the account's client: a signed-in vote carries the token, so
       // the server counts the account and the website's vote is the same
       // vote. Signed out it carries none and the server counts the device.
+      // A renewal the server refuses throws `AccountError.signedOut`: the
+      // vote stops there, because sent without the token it would count as
+      // a guest's beside the account's.
       let account = AccountSession.shared
-      try? await account.renewIfNeeded()
+      try await account.renewIfNeeded()
       let output = try await account.client.v1_promises_vote(
         path: .init(number: number),
         body: .json(.init(believes: believes, deviceId: deviceID))

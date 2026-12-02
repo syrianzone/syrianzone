@@ -20,6 +20,9 @@ struct PromiseDetailFeature: Sendable {
     /// Shown as the title while the full promise loads.
     var title: String
     var promise: PromiseDetail?
+    /// When the copy in `promise` was saved. Kept with it, not read from the
+    /// shared freshness, which another screen of the same promise moves.
+    var promiseSavedAt: Date?
     var loading: LoadingState = .idle
     var isVoting = false
     var voteError: String?
@@ -42,11 +45,16 @@ struct PromiseDetailFeature: Sendable {
       "promises/\(number)"
     }
 
-    /// The page's tally, or this device's own when the page predates its vote.
+    /// This voter's answer on this promise, if they gave one.
+    var mine: PromiseBallot? {
+      PromiseBallot.mine(ballots[number], voter: PromiseBallot.voter(account))
+    }
+
+    /// The page's tally, or this voter's own when the page predates the vote.
     var votes: PromiseTally? {
       promise.map { promise in
         let server = PromiseTally(yes: promise.votes.yes, no: promise.votes.no)
-        return PromiseBallot.newest(ballots[number], server: server, savedAt: freshness[cacheKey]?.savedAt)
+        return PromiseBallot.newest(mine, server: server, savedAt: promiseSavedAt)
       }
     }
   }
@@ -62,6 +70,8 @@ struct PromiseDetailFeature: Sendable {
     /// `tally` is nil from a debug build, which the server never counted.
     case voted(believes: Bool, tally: PromiseTally?)
     case voteFailed(String)
+    /// The server refused the account's token while the vote was on its way.
+    case voteSessionEnded(String)
     case reportTapped(PromiseReportKind)
     case report(PresentationAction<PromiseReportFeature.Action>)
   }
@@ -81,6 +91,8 @@ struct PromiseDetailFeature: Sendable {
       case .loaded(let promise):
         state.loading = .idle
         state.promise = promise
+        // The cache sets the freshness before it hands over a copy.
+        state.promiseSavedAt = state.freshness[state.cacheKey]?.savedAt
         state.title = promise.title
         return .none
 
@@ -89,8 +101,8 @@ struct PromiseDetailFeature: Sendable {
         return .none
 
       case .voteTapped(let believes):
-        // One answer per device. Tapping the other one changes it.
-        guard state.promise?.votingOpen == true, !state.isVoting, state.ballots[state.number]?.believes != believes else { return .none }
+        // One answer per voter. Tapping the other one changes it.
+        guard state.promise?.votingOpen == true, !state.isVoting, state.mine?.believes != believes else { return .none }
         if state.deviceID.isEmpty {
           let id = uuid().uuidString.lowercased()
           state.$deviceID.withLock { $0 = id }
@@ -101,21 +113,33 @@ struct PromiseDetailFeature: Sendable {
           let tally = try await promisesClient.vote(number, believes, deviceID)
           await send(.voted(believes: believes, tally: tally))
         } catch: { error, send in
-          await send(.voteFailed((error as? ServerMessageError)?.message ?? "تعذّر تسجيل رأيك. تحقّق من اتصالك ثم أعد المحاولة."))
+          if let ended = error as? AccountError, ended == .signedOut || ended == .banned {
+            await send(.voteSessionEnded(ended.errorDescription ?? "انتهت جلستك. سجّل الدخول من جديد."))
+          } else {
+            await send(.voteFailed((error as? ServerMessageError)?.message ?? "تعذّر تسجيل رأيك. تحقّق من اتصالك ثم أعد المحاولة."))
+          }
         }
 
       case .voted(let believes, let tally):
         state.isVoting = false
         guard let shown = state.votes else { return .none }
+        let votes = PromiseBallot.after(voting: believes, server: tally, shown: shown, mine: state.mine)
+        let ballot = PromiseBallot(believes: believes, votes: votes, votedAt: now, voter: PromiseBallot.voter(state.account))
         let number = state.number
-        let votes = tally ?? shown.moving(to: believes, from: state.ballots[number]?.believes)
-        let ballot = PromiseBallot(believes: believes, votes: votes, votedAt: now)
         state.$ballots.withLock { $0[number] = ballot }
         return .none
 
       case .voteFailed(let message):
         state.isVoting = false
         state.voteError = message
+        return .none
+
+      case .voteSessionEnded(let message):
+        // Signed out everywhere, as the report form does. The person signs
+        // in again and votes as the account, never as a guest by mistake.
+        state.isVoting = false
+        state.voteError = message
+        state.$account.withLock { $0 = nil }
         return .none
 
       case .reportTapped(let kind):
@@ -228,7 +252,7 @@ struct PromiseDetailView: View {
         PromiseVotesView(
           votes: votes,
           open: promise.votingOpen,
-          mine: store.ballots[store.number]?.believes,
+          mine: store.mine?.believes,
           isVoting: store.isVoting,
           error: store.voteError
         ) { believes in

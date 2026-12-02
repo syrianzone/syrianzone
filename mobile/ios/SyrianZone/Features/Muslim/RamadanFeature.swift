@@ -17,8 +17,9 @@ struct RamadanFeature: Sendable {
   @ObservableState
   struct State: Equatable {
     @Shared(.roznamaGovernorate) var storedGovernorate
-    /// The governorate a `/muslim/ramadan/{city}` link opened: shown instead
-    /// of the stored one until the person picks another.
+    /// The governorate a `/muslim/ramadan/{city}` link opened or the person
+    /// picked here: shown instead of the stored one, which this page never
+    /// changes, as on the website.
     var city: SyrianGovernorate?
     /// Nil until the screen appears, then moved once a second.
     var now: Date?
@@ -68,8 +69,7 @@ struct RamadanFeature: Sendable {
         return .none
 
       case .governorateSelected(let governorate):
-        state.city = nil
-        state.$storedGovernorate.withLock { $0 = governorate }
+        state.city = governorate
         return .none
       }
     }

@@ -47,7 +47,8 @@ extension MyAccountClient: DependencyKey {
   static let liveValue: MyAccountClient = {
     let account = AccountSession.shared
     let client = account.client
-    let busy = AccountError.failed("محاولات كثيرة. حاول بعد دقيقة.")
+    // Some of these routes allow 20 requests an hour, so the message names no wait.
+    let busy = AccountError.failed("محاولات كثيرة، انتظر قليلاً ثم أعد المحاولة.")
 
     return MyAccountClient(
       rename: { name in

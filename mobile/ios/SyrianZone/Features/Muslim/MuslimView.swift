@@ -66,9 +66,12 @@ struct MuslimView: View {
 /// the Hijri date and the time left.
 private struct NextPrayerLabel: View {
   let store: StoreOf<PrayerFeature>
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
   var body: some View {
     let next = store.nextPrayer
+    // At accessibility text sizes the time left goes under the name.
+    let stacked = dynamicTypeSize.isAccessibilitySize
     HStack(spacing: 12) {
       Image(systemName: "moon.stars.fill")
         .font(.title2)
@@ -81,15 +84,13 @@ private struct NextPrayerLabel: View {
         if let hijri = store.prayer?.hijriLabel ?? store.now.map(SyriaCalendar.hijriLabel) {
           Text(hijri).font(.subheadline).foregroundStyle(.secondary)
         }
+        if stacked {
+          countdown(to: next)
+        }
       }
       Spacer()
-      if let next, let now = store.now {
-        Text(PrayerSchedule.countdown(from: now, to: next.date))
-          .font(.system(.title2, design: .rounded).weight(.bold))
-          .monospacedDigit()
-          .foregroundStyle(.tint)
-      } else if store.loading == .loading {
-        ProgressView()
+      if !stacked {
+        countdown(to: next)
       }
       Image(systemName: "chevron.forward")
         .font(.footnote.weight(.semibold))
@@ -98,6 +99,18 @@ private struct NextPrayerLabel: View {
     }
     .padding(.vertical, 4)
     .accessibilityElement(children: .combine)
+  }
+
+  @ViewBuilder
+  private func countdown(to next: PrayerMoment?) -> some View {
+    if let next, let now = store.now {
+      Text(PrayerSchedule.countdown(from: now, to: next.date))
+        .font(.system(.title2, design: .rounded).weight(.bold))
+        .monospacedDigit()
+        .foregroundStyle(.tint)
+    } else if store.loading == .loading {
+      ProgressView()
+    }
   }
 }
 

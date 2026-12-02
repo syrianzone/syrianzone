@@ -73,6 +73,7 @@ struct PrayerView: View {
 /// with the time left.
 private struct PrayerTodaySection: View {
   let store: StoreOf<PrayerFeature>
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
   var body: some View {
     Section {
@@ -89,6 +90,8 @@ private struct PrayerTodaySection: View {
       .padding(.vertical, 4)
       .accessibilityElement(children: .combine)
       if let now = store.now, let next = store.next {
+        // At accessibility text sizes the time left goes under the name.
+        let stacked = dynamicTypeSize.isAccessibilitySize
         HStack(spacing: 12) {
           Image(systemName: next.systemImage)
             .font(.title2)
@@ -98,14 +101,13 @@ private struct PrayerTodaySection: View {
           VStack(alignment: .leading, spacing: 2) {
             Text(next.isPrayer ? "الصلاة القادمة" : "القادم").font(.caption).foregroundStyle(.secondary)
             Text(next.name).font(.headline)
+            if stacked {
+              remaining(from: now, to: next.date)
+            }
           }
           Spacer()
-          VStack(alignment: .trailing, spacing: 2) {
-            Text("المتبقي").font(.caption).foregroundStyle(.secondary)
-            Text(PrayerSchedule.countdown(from: now, to: next.date))
-              .font(.system(.title2, design: .rounded).weight(.bold))
-              .monospacedDigit()
-              .foregroundStyle(.tint)
+          if !stacked {
+            remaining(from: now, to: next.date)
           }
         }
         .padding(.vertical, 4)
@@ -113,6 +115,16 @@ private struct PrayerTodaySection: View {
       }
     } footer: {
       Text(store.point == nil ? "بتوقيت دمشق" : "بتوقيت موقعك")
+    }
+  }
+
+  private func remaining(from now: Date, to date: Date) -> some View {
+    VStack(alignment: .leading, spacing: 2) {
+      Text("المتبقي").font(.caption).foregroundStyle(.secondary)
+      Text(PrayerSchedule.countdown(from: now, to: date))
+        .font(.system(.title2, design: .rounded).weight(.bold))
+        .monospacedDigit()
+        .foregroundStyle(.tint)
     }
   }
 }
@@ -168,23 +180,35 @@ private struct PrayerRow: View {
   let isNext: Bool
   let isDone: Bool
   let toggle: () -> Void
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
   var body: some View {
+    // At accessibility text sizes the name, the pill and the time no longer
+    // fit on a line: one goes under the other.
+    let stacked = dynamicTypeSize.isAccessibilitySize
     HStack(spacing: 12) {
       Image(systemName: moment.systemImage)
         .legibleTint()
         .frame(width: 32)
         .accessibilityHidden(true)
-      Text(moment.name)
-        .fontWeight(isActive || isNext ? .semibold : .regular)
-        .foregroundStyle(moment.isPrayer ? .primary : .secondary)
-      if isActive {
+      VStack(alignment: .leading, spacing: 4) {
+        Text(moment.name)
+          .fontWeight(isActive || isNext ? .semibold : .regular)
+          .foregroundStyle(moment.isPrayer ? .primary : .secondary)
+        if stacked {
+          if isActive {
+            Pill(text: "الآن")
+          }
+          time
+        }
+      }
+      if isActive, !stacked {
         Pill(text: "الآن")
       }
       Spacer()
-      Text(moment.time)
-        .monospacedDigit()
-        .fontWeight(isActive || isNext ? .semibold : .regular)
+      if !stacked {
+        time
+      }
       // Sunrise keeps the tick's place, so the six times line up.
       Button(action: toggle) {
         Image(systemName: isDone ? "checkmark.circle.fill" : "circle")
@@ -204,6 +228,12 @@ private struct PrayerRow: View {
     }
     .listRowBackground(isActive ? Color.accentColor.opacity(0.15) : nil)
     .accessibilityElement(children: .combine)
+  }
+
+  private var time: some View {
+    Text(moment.time)
+      .monospacedDigit()
+      .fontWeight(isActive || isNext ? .semibold : .regular)
   }
 }
 

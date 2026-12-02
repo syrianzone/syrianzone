@@ -212,19 +212,23 @@ private struct RamadanTableSection: View {
   let table: Imsakiya
   let governorate: SyrianGovernorate
   let today: String
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
   var body: some View {
     Section {
-      HStack(spacing: 16) {
-        Text("رمضان")
-        Spacer()
-        column("الإمساك")
-        column("الفجر")
-        column("الإفطار")
+      // At accessibility text sizes each row names its own times.
+      if !dynamicTypeSize.isAccessibilitySize {
+        HStack(spacing: 16) {
+          Text("رمضان")
+          Spacer()
+          column("الإمساك")
+          column("الفجر")
+          column("الإفطار")
+        }
+        .font(.caption)
+        .foregroundStyle(.secondary)
+        .accessibilityHidden(true)
       }
-      .font(.caption)
-      .foregroundStyle(.secondary)
-      .accessibilityHidden(true)
       ForEach(table.governorates[governorate.rawValue] ?? []) { day in
         RamadanDayRow(day: day, isToday: day.date == today)
       }
@@ -249,25 +253,38 @@ private struct RamadanTableSection: View {
 private struct RamadanDayRow: View {
   let day: Imsakiya.Day
   let isToday: Bool
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
   var body: some View {
     let date = dayLabel(day.date, year: false)
+    // At accessibility text sizes three times no longer fit beside the day:
+    // they go under it with their names, free to wrap.
+    let stacked = dynamicTypeSize.isAccessibilitySize
     VStack(alignment: .leading, spacing: 4) {
       HStack(spacing: 16) {
         Text(verbatim: "\(day.hijriDay) رمضان")
           .fontWeight(.semibold)
           .lineLimit(1)
-        if isToday {
+        if isToday, !stacked {
           Pill(text: "اليوم")
         }
         Spacer(minLength: 0)
-        Group {
-          Text(day.imsak)
-          Text(day.fajr)
-          Text(day.maghrib).fontWeight(.semibold).foregroundStyle(.tint)
+        if !stacked {
+          Group {
+            Text(day.imsak)
+            Text(day.fajr)
+            Text(day.maghrib).fontWeight(.semibold).foregroundStyle(.tint)
+          }
+          .monospacedDigit()
+          .layoutPriority(1)
         }
-        .monospacedDigit()
-        .layoutPriority(1)
+      }
+      if stacked {
+        if isToday {
+          Pill(text: "اليوم")
+        }
+        Text(verbatim: "الإمساك \(day.imsak) · الفجر \(day.fajr) · الإفطار \(day.maghrib)")
+          .monospacedDigit()
       }
       Text(verbatim: "\(day.weekdayAr)، \(date) · الشروق \(day.sunrise) · الظهر \(day.dhuhr) · العصر \(day.asr) · العشاء \(day.isha)")
         .font(.caption)

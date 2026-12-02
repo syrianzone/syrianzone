@@ -282,5 +282,258 @@ extension Components {
                 case updatedAt = "updated_at"
             }
         }
+        /// - Remark: Generated from `#/components/schemas/RouteDraft`.
+        internal struct RouteDraft: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/RouteDraft/id`.
+            internal var id: Swift.Int
+            /// - Remark: Generated from `#/components/schemas/RouteDraft/user_id`.
+            internal var userId: Swift.Int?
+            /// - Remark: Generated from `#/components/schemas/RouteDraft/city_id`.
+            internal var cityId: Swift.String
+            /// - Remark: Generated from `#/components/schemas/RouteDraft/name_ar`.
+            internal var nameAr: Swift.String
+            /// - Remark: Generated from `#/components/schemas/RouteDraft/name_en`.
+            internal var nameEn: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/RouteDraft/price`.
+            internal var price: Swift.Int?
+            /// - Remark: Generated from `#/components/schemas/RouteDraft/notes`.
+            internal var notes: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/RouteDraft/geojson`.
+            internal struct GeojsonPayload: Codable, Hashable, Sendable {
+                /// - Remark: Generated from `#/components/schemas/RouteDraft/geojson/type`.
+                internal var _type: Swift.String?
+                /// - Remark: Generated from `#/components/schemas/RouteDraft/geojson/FeaturesPayload`.
+                internal struct FeaturesPayloadPayload: Codable, Hashable, Sendable {
+                    /// - Remark: Generated from `#/components/schemas/RouteDraft/geojson/FeaturesPayload/type`.
+                    internal var _type: Swift.String?
+                    /// - Remark: Generated from `#/components/schemas/RouteDraft/geojson/FeaturesPayload/geometry`.
+                    internal struct GeometryPayload: Codable, Hashable, Sendable {
+                        /// - Remark: Generated from `#/components/schemas/RouteDraft/geojson/FeaturesPayload/geometry/type`.
+                        internal var _type: Swift.String
+                        /// - Remark: Generated from `#/components/schemas/RouteDraft/geojson/FeaturesPayload/geometry/coordinates`.
+                        internal struct CoordinatesPayload: Codable, Hashable, Sendable {
+                            /// - Remark: Generated from `#/components/schemas/RouteDraft/geojson/FeaturesPayload/geometry/coordinates/value1`.
+                            internal var value1: [Swift.Double]?
+                            /// - Remark: Generated from `#/components/schemas/RouteDraft/geojson/FeaturesPayload/geometry/coordinates/value2`.
+                            internal var value2: [[Swift.Double]]?
+                            /// - Remark: Generated from `#/components/schemas/RouteDraft/geojson/FeaturesPayload/geometry/coordinates/value3`.
+                            internal var value3: [[[Swift.Double]]]?
+                            /// Creates a new `CoordinatesPayload`.
+                            ///
+                            /// - Parameters:
+                            ///   - value1:
+                            ///   - value2:
+                            ///   - value3:
+                            internal init(
+                                value1: [Swift.Double]? = nil,
+                                value2: [[Swift.Double]]? = nil,
+                                value3: [[[Swift.Double]]]? = nil
+                            ) {
+                                self.value1 = value1
+                                self.value2 = value2
+                                self.value3 = value3
+                            }
+                            internal init(from decoder: any Swift.Decoder) throws {
+                                var errors: [any Swift.Error] = []
+                                do {
+                                    self.value1 = try decoder.decodeFromSingleValueContainer()
+                                } catch {
+                                    errors.append(error)
+                                }
+                                do {
+                                    self.value2 = try decoder.decodeFromSingleValueContainer()
+                                } catch {
+                                    errors.append(error)
+                                }
+                                do {
+                                    self.value3 = try decoder.decodeFromSingleValueContainer()
+                                } catch {
+                                    errors.append(error)
+                                }
+                                try Swift.DecodingError.verifyAtLeastOneSchemaIsNotNil(
+                                    [
+                                        self.value1,
+                                        self.value2,
+                                        self.value3
+                                    ],
+                                    type: Self.self,
+                                    codingPath: decoder.codingPath,
+                                    errors: errors
+                                )
+                            }
+                            internal func encode(to encoder: any Swift.Encoder) throws {
+                                try encoder.encodeFirstNonNilValueToSingleValueContainer([
+                                    self.value1,
+                                    self.value2,
+                                    self.value3
+                                ])
+                            }
+                        }
+                        /// - Remark: Generated from `#/components/schemas/RouteDraft/geojson/FeaturesPayload/geometry/coordinates`.
+                        internal var coordinates: Components.Schemas.RouteDraft.GeojsonPayload.FeaturesPayloadPayload.GeometryPayload.CoordinatesPayload
+                        /// Creates a new `GeometryPayload`.
+                        ///
+                        /// - Parameters:
+                        ///   - _type:
+                        ///   - coordinates:
+                        internal init(
+                            _type: Swift.String,
+                            coordinates: Components.Schemas.RouteDraft.GeojsonPayload.FeaturesPayloadPayload.GeometryPayload.CoordinatesPayload
+                        ) {
+                            self._type = _type
+                            self.coordinates = coordinates
+                        }
+                        internal enum CodingKeys: String, CodingKey {
+                            case _type = "type"
+                            case coordinates
+                        }
+                    }
+                    /// - Remark: Generated from `#/components/schemas/RouteDraft/geojson/FeaturesPayload/geometry`.
+                    internal var geometry: Components.Schemas.RouteDraft.GeojsonPayload.FeaturesPayloadPayload.GeometryPayload
+                    /// Free-form JSON object: its keys are chosen by its author and are not part of this contract.
+                    ///
+                    /// - Remark: Generated from `#/components/schemas/RouteDraft/geojson/FeaturesPayload/properties`.
+                    internal struct PropertiesPayload: Codable, Hashable, Sendable {
+                        /// A container of undocumented properties.
+                        internal var additionalProperties: [String: OpenAPIRuntime.OpenAPIValueContainer]
+                        /// Creates a new `PropertiesPayload`.
+                        ///
+                        /// - Parameters:
+                        ///   - additionalProperties: A container of undocumented properties.
+                        internal init(additionalProperties: [String: OpenAPIRuntime.OpenAPIValueContainer] = .init()) {
+                            self.additionalProperties = additionalProperties
+                        }
+                        internal init(from decoder: any Swift.Decoder) throws {
+                            additionalProperties = try decoder.decodeAdditionalProperties(knownKeys: [])
+                        }
+                        internal func encode(to encoder: any Swift.Encoder) throws {
+                            try encoder.encodeAdditionalProperties(additionalProperties)
+                        }
+                    }
+                    /// Free-form JSON object: its keys are chosen by its author and are not part of this contract.
+                    ///
+                    /// - Remark: Generated from `#/components/schemas/RouteDraft/geojson/FeaturesPayload/properties`.
+                    internal var properties: Components.Schemas.RouteDraft.GeojsonPayload.FeaturesPayloadPayload.PropertiesPayload?
+                    /// Creates a new `FeaturesPayloadPayload`.
+                    ///
+                    /// - Parameters:
+                    ///   - _type:
+                    ///   - geometry:
+                    ///   - properties: Free-form JSON object: its keys are chosen by its author and are not part of this contract.
+                    internal init(
+                        _type: Swift.String? = nil,
+                        geometry: Components.Schemas.RouteDraft.GeojsonPayload.FeaturesPayloadPayload.GeometryPayload,
+                        properties: Components.Schemas.RouteDraft.GeojsonPayload.FeaturesPayloadPayload.PropertiesPayload? = nil
+                    ) {
+                        self._type = _type
+                        self.geometry = geometry
+                        self.properties = properties
+                    }
+                    internal enum CodingKeys: String, CodingKey {
+                        case _type = "type"
+                        case geometry
+                        case properties
+                    }
+                }
+                /// - Remark: Generated from `#/components/schemas/RouteDraft/geojson/features`.
+                internal typealias FeaturesPayload = [Components.Schemas.RouteDraft.GeojsonPayload.FeaturesPayloadPayload]
+                /// - Remark: Generated from `#/components/schemas/RouteDraft/geojson/features`.
+                internal var features: Components.Schemas.RouteDraft.GeojsonPayload.FeaturesPayload
+                /// Creates a new `GeojsonPayload`.
+                ///
+                /// - Parameters:
+                ///   - _type:
+                ///   - features:
+                internal init(
+                    _type: Swift.String? = nil,
+                    features: Components.Schemas.RouteDraft.GeojsonPayload.FeaturesPayload
+                ) {
+                    self._type = _type
+                    self.features = features
+                }
+                internal enum CodingKeys: String, CodingKey {
+                    case _type = "type"
+                    case features
+                }
+            }
+            /// - Remark: Generated from `#/components/schemas/RouteDraft/geojson`.
+            internal var geojson: Components.Schemas.RouteDraft.GeojsonPayload
+            /// - Remark: Generated from `#/components/schemas/RouteDraft/status`.
+            internal var status: Swift.String
+            /// - Remark: Generated from `#/components/schemas/RouteDraft/created_at`.
+            internal var createdAt: Foundation.Date?
+            /// - Remark: Generated from `#/components/schemas/RouteDraft/updated_at`.
+            internal var updatedAt: Foundation.Date?
+            /// - Remark: Generated from `#/components/schemas/RouteDraft/rejection_reason`.
+            internal var rejectionReason: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/RouteDraft/route_id`.
+            internal var routeId: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/RouteDraft/color_index`.
+            internal var colorIndex: Swift.Int?
+            /// Creates a new `RouteDraft`.
+            ///
+            /// - Parameters:
+            ///   - id:
+            ///   - userId:
+            ///   - cityId:
+            ///   - nameAr:
+            ///   - nameEn:
+            ///   - price:
+            ///   - notes:
+            ///   - geojson:
+            ///   - status:
+            ///   - createdAt:
+            ///   - updatedAt:
+            ///   - rejectionReason:
+            ///   - routeId:
+            ///   - colorIndex:
+            internal init(
+                id: Swift.Int,
+                userId: Swift.Int? = nil,
+                cityId: Swift.String,
+                nameAr: Swift.String,
+                nameEn: Swift.String? = nil,
+                price: Swift.Int? = nil,
+                notes: Swift.String? = nil,
+                geojson: Components.Schemas.RouteDraft.GeojsonPayload,
+                status: Swift.String,
+                createdAt: Foundation.Date? = nil,
+                updatedAt: Foundation.Date? = nil,
+                rejectionReason: Swift.String? = nil,
+                routeId: Swift.String? = nil,
+                colorIndex: Swift.Int? = nil
+            ) {
+                self.id = id
+                self.userId = userId
+                self.cityId = cityId
+                self.nameAr = nameAr
+                self.nameEn = nameEn
+                self.price = price
+                self.notes = notes
+                self.geojson = geojson
+                self.status = status
+                self.createdAt = createdAt
+                self.updatedAt = updatedAt
+                self.rejectionReason = rejectionReason
+                self.routeId = routeId
+                self.colorIndex = colorIndex
+            }
+            internal enum CodingKeys: String, CodingKey {
+                case id
+                case userId = "user_id"
+                case cityId = "city_id"
+                case nameAr = "name_ar"
+                case nameEn = "name_en"
+                case price
+                case notes
+                case geojson
+                case status
+                case createdAt = "created_at"
+                case updatedAt = "updated_at"
+                case rejectionReason = "rejection_reason"
+                case routeId = "route_id"
+                case colorIndex = "color_index"
+            }
+        }
     }
 }

@@ -85,6 +85,15 @@ private struct CompassIntroView: View {
         }
       }
 
+      // The website's only link to its chart maker is on the compass page.
+      if let url = Site.url("/alignment") {
+        Section {
+          Link(destination: url) {
+            Label("صمّم بوصلتك", systemImage: "pencil.and.ruler")
+          }
+        }
+      }
+
       if !store.runs.isEmpty {
         Section {
           ForEach(store.runs) { run in

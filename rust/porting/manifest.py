@@ -16,8 +16,8 @@
 # - dependencies: top-level `use` lines, fully qualified App\ and Database\ names, bare names of classes in the
 #   same namespace, and config('<name>. reads of a ported config file. Comments are stripped first. Migrations and
 #   views are in the graph too: data migrations call models and services, and app.blade.php calls Support classes.
-#   Each cycle group is ordered dependencies-first (Eades, Lin, Smyth) and every edge against that order is cut and
-#   printed.
+#   Each cycle group (strongly connected component) is one block: all its files get the same wave, the highest that
+#   any of them needs, because Rust compiles a cycle of modules only all at once. The groups are printed.
 # - wave = max(layer floor, 1 + max wave of dependencies). Floors: support, config, migrations, views 0, models 1,
 #   services and observers 2, http, mcp, console, jobs, providers 3. Seeders: one after the last model. Routes: one
 #   after everything else except migrations.
@@ -191,50 +191,21 @@ def sccs(nodes, edges):
   return found
 
 
-def break_cycles(nodes, edges, rank, label):
-  """Order each cycle group dependencies-first (Eades, Lin, Smyth), then cut every edge that points forward in that order."""
-  cuts = []
-  for comp in sorted((sorted(c) for c in sccs(nodes, edges) if len(c) > 1), key=lambda c: c[0]):
-    inside = set(comp)
-    deps = {u: {v for v in edges[u] if v in inside} for u in comp}
-    users = {u: {w for w in comp if u in deps[w]} for u in comp}
-    left, front, back = set(comp), [], []
-    while left:
-      moved = True
-      while moved:
-        moved = False
-        for u in sorted(left):
-          if u in left and not deps[u] & left:
-            front.append(u)
-            left.discard(u)
-            moved = True
-        for u in sorted(left):
-          if u in left and not users[u] & left:
-            back.insert(0, u)
-            left.discard(u)
-            moved = True
-      if left:
-        pick = min(left, key=lambda u: (-(len(users[u] & left) - len(deps[u] & left)), rank[u], u))
-        front.append(pick)
-        left.discard(pick)
-    pos = {u: i for i, u in enumerate(front + back)}
-    for u in comp:
-      for v in sorted(deps[u]):
-        if pos[v] > pos[u]:
-          edges[u].discard(v)
-          cuts.append(f"{label[u]} -> {label[v]} ({'upward layer edge' if rank[v] > rank[u] else 'same or lower layer'})")
-  return cuts
-
-
 def compute_waves(nodes, edges, floors):
+  """Every file of one cycle group gets the same wave: Rust compiles a cycle of modules only all at once."""
+  group = {}
+  for comp in sccs(nodes, edges):
+    for node in comp:
+      group[node] = tuple(sorted(comp))
   memo = {}
 
-  def wave(node):
-    if node not in memo:
-      memo[node] = max([floors[node]] + [wave(dep) + 1 for dep in edges[node]])
-    return memo[node]
+  def wave(comp):
+    if comp not in memo:
+      deps = {group[dep] for node in comp for dep in edges[node]} - {comp}
+      memo[comp] = max([floors[node] for node in comp] + [wave(dep) + 1 for dep in deps])
+    return memo[comp]
 
-  return {node: wave(node) for node in nodes}
+  return {node: wave(group[node]) for node in nodes}
 
 
 # ***** packing *****
@@ -312,12 +283,12 @@ def build():
         edges[by_target[rel]].add(by_target[dep])
   first = {t: atoms[t][0] for t in nodes}
   rank = {t: layer(first[t])[2] for t in nodes}
-  # deps.tsv keeps every edge, also the ones the cycle breaker cuts: queue.py walks it for the closure of an entry point.
+  # deps.tsv keeps every edge: queue.py walks it for the closure of an entry point.
   with open(HERE / "deps.tsv", "w", encoding="utf-8", newline="") as f:
     out = csv.writer(f, delimiter="\t", lineterminator="\n")
     out.writerow(["target", "needs"])
     out.writerows((t, d) for t in sorted(nodes) for d in sorted(edges[t]))
-  cuts = break_cycles(nodes, edges, rank, first)
+  cuts = [", ".join(first[n] for n in sorted(c)) for c in sccs(nodes, edges) if len(c) > 1]
 
   floors = {t: layer(first[t])[3] for t in nodes}
   kinds = {t: floors[t] for t in nodes}
@@ -448,7 +419,7 @@ def report(rows, rels, errors, odd, cuts, skipped):
   print(f"\nambiguous or odd mappings: {len(odd)}")
   for rel, seg, result in sorted(set(odd)):
     print(f"  {rel}: {seg} -> {result}")
-  print(f"\ncycle edges dropped: {len(cuts)}")
+  print(f"\ncycle groups, one wave each: {len(cuts)}")
   for cut in cuts:
     print(f"  {cut}")
   for e in errors:

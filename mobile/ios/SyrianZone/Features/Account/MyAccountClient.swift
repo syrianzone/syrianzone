@@ -1,8 +1,9 @@
 import ComposableArchitecture
 import Foundation
+import ImageIO
 import OpenAPIRuntime
 import SwiftUI
-import UIKit
+import UniformTypeIdentifiers
 
 typealias MyPlacesPage = Operations.V1_my_places_index.Output.Ok.Body.JsonPayload
 typealias MyPlace = MyPlacesPage.DataPayloadPayload
@@ -212,22 +213,30 @@ private func refusal(_ response: Components.Responses.ValidationException) -> Ac
 
 // MARK: - Uploads
 
-/// A picked photo made ready to upload: upright, at most 2048 points on its
-/// long side and a JPEG, well inside the server's size limits.
-///
-/// NOTE: this runs on the main actor, the one place UIKit drawing is sure to
-/// be allowed. A large photo can hold the screen for a moment.
+/// A picked photo made ready to upload: upright, at most 2048 pixels on its
+/// long side, and a JPEG. ImageIO scales it while it decodes, so a 48 MP
+/// photo is never decoded in full, and the work stays off the main actor.
 enum UploadImage {
-  @MainActor
-  static func jpeg(_ data: Data, minSide: CGFloat) -> Data? {
-    guard let image = UIImage(data: data), min(image.size.width, image.size.height) >= minSide else { return nil }
-    let scale = min(1, 2048 / max(image.size.width, image.size.height))
-    let size = CGSize(width: (image.size.width * scale).rounded(), height: (image.size.height * scale).rounded())
-    let format = UIGraphicsImageRendererFormat()
-    format.scale = 1
-    return UIGraphicsImageRenderer(size: size, format: format).jpegData(withCompressionQuality: 0.8) { _ in
-      image.draw(in: CGRect(origin: .zero, size: size))
+  /// nil when the data is no image, or its short side is under `minSide`.
+  static func jpeg(_ data: Data, minSide: Int) -> Data? {
+    guard
+      let source = CGImageSourceCreateWithData(data as CFData, nil),
+      let properties = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any],
+      let width = properties[kCGImagePropertyPixelWidth] as? Int,
+      let height = properties[kCGImagePropertyPixelHeight] as? Int,
+      min(width, height) >= minSide,
+      let image = CGImageSourceCreateThumbnailAtIndex(source, 0, [
+        kCGImageSourceCreateThumbnailFromImageAlways: true,
+        kCGImageSourceCreateThumbnailWithTransform: true,
+        kCGImageSourceThumbnailMaxPixelSize: min(max(width, height), 2048)
+      ] as CFDictionary)
+    else { return nil }
+    let output = NSMutableData()
+    guard let destination = CGImageDestinationCreateWithData(output as CFMutableData, UTType.jpeg.identifier as CFString, 1, nil) else {
+      return nil
     }
+    CGImageDestinationAddImage(destination, image, [kCGImageDestinationLossyCompressionQuality: 0.8] as CFDictionary)
+    return CGImageDestinationFinalize(destination) ? output as Data : nil
   }
 }
 

@@ -183,7 +183,7 @@ struct AccountFeature: Sendable {
         state.uploadingAvatar = true
         state.notice = nil
         return .run { [myAccountClient, id = user.id] send in
-          guard let jpeg = await UploadImage.jpeg(data, minSide: 64) else {
+          guard let jpeg = UploadImage.jpeg(data, minSide: 64) else {
             throw AccountError.failed("أبعاد الصورة يجب أن تكون بين 64x64 و 6000x6000 بكسل")
           }
           try await send(.avatarUploaded(myAccountClient.uploadAvatar(jpeg), accountID: id))

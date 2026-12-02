@@ -174,7 +174,7 @@ struct ManagePlaceFeature: Sendable {
         state.busy = .addingPhoto
         state.notice = nil
         return .run { [client] send in
-          guard let jpeg = await UploadImage.jpeg(data, minSide: 200) else {
+          guard let jpeg = UploadImage.jpeg(data, minSide: 200) else {
             throw AccountError.failed("الصورة أصغر من 200x200 بكسل")
           }
           try await send(.photoAdded(client.addPhoto(id, jpeg)))

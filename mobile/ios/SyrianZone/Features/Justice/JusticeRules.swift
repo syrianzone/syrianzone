@@ -26,6 +26,12 @@ enum JusticeRules {
     value.formatted(.number.locale(Locale(identifier: "en_US")))
   }
 
+  /// A query that normalises to nothing (spaces, harakat, tatweel) keeps
+  /// everyone, so it is no search.
+  static func isSearching(_ query: String) -> Bool {
+    !query.normalizedArabic.isEmpty
+  }
+
   /// The search keeps a person when the query is in their name or role.
   static func matches(name: String, role: String?, query: String) -> Bool {
     name.matches(query) || role?.matches(query) == true

@@ -166,7 +166,7 @@ struct DetaineesTab: View {
 
   var body: some View {
     let data = store.data
-    if store.query.isEmpty {
+    if !JusticeRules.isSearching(store.query) {
       StatsCard(meta: data.meta, ranks: data.ranks)
     }
 

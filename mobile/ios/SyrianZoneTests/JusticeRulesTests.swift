@@ -39,6 +39,14 @@ struct JusticeRulesTests {
     #expect(!JusticeRules.matches(name: "سامر المثال", role: nil, query: "فرع"))
   }
 
+  @Test func aQueryOfOnlySpacesOrMarksIsNoSearch() {
+    for blank in ["", " ", "  ", "ـ", "\u{064E}"] {
+      #expect(!JusticeRules.isSearching(blank))
+      #expect(JusticeRules.matches(name: "علي مملوك", role: nil, query: blank))
+    }
+    #expect(JusticeRules.isSearching(" مملوك "))
+  }
+
   @Test func noFilterKeepsEveryGroupWhole() {
     let kept = JusticeRules.groups(units, chosen: nil, query: "")
     #expect(kept.map(\.title) == ["الأمن", "الجيش"])

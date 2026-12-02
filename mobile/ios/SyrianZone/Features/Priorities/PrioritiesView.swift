@@ -57,7 +57,7 @@ struct PrioritiesView: View {
     .sensoryFeedback(.warning, trigger: store.limitHits)
     .toolbar {
       ToolbarItem(placement: .primaryAction) {
-        Button("البدء من جديد", systemImage: "arrow.counterclockwise") {
+        Button("إعادة تعيين كافة النقاط والخيارات", systemImage: "arrow.counterclockwise") {
           store.send(.resetTapped, animation: .snappy)
         }
         .disabled(store.sharedPlan != nil || (store.plan.total == 0 && store.plan.subFiles.isEmpty))
@@ -134,6 +134,14 @@ struct PlanEditor: View {
 
   var body: some View {
     VStack(spacing: 12) {
+      VStack(alignment: .leading, spacing: 6) {
+        Text("أثر القرارات المتداخلة ومحدودية الموارد").font(.headline)
+        Text("في مرحلة ما بعد التحرير، ليست الصعوبة في سرد الاحتياجات بل في فهم أن كل خيار تصنعه له متطلبات مسبقة وتبعات معقدة. وزع \(store.data.budget) نقطة تركيز على الملفات الكبرى، ثم حدد الملفات الفرعية الأكثر إلحاحاً لترى كيف تتداخل القرارات والضغوطات السيادية والتنموية معاً.")
+          .font(.subheadline)
+          .foregroundStyle(.secondary)
+      }
+      .frame(maxWidth: .infinity, alignment: .leading)
+      .padding(.bottom, 4)
       ForEach(store.data.topics, id: \.id) { topic in
         TopicCard(
           topic: topic,
@@ -217,7 +225,9 @@ struct TopicCard: View {
 
       if isExpanded {
         VStack(alignment: .leading, spacing: 10) {
+          Text("وصف الملف الوطني:").font(.caption.weight(.bold))
           Text(topic.desc).font(.subheadline).foregroundStyle(.secondary)
+          Text("الملفات الفرعية الأكثر إلحاحاً (اختر ما تراه أولوية تخصصية):").font(.caption.weight(.bold))
           ForEach(topic.subFiles, id: \.id) { subFile in
             SubFileRow(
               subFile: subFile,

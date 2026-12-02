@@ -108,6 +108,7 @@ struct PrioritiesFeature: Sendable {
         let allowed = max(0, min(points, state.data.budget - others))
         if allowed < points {
           state.limitHits += 1
+          state.notice = "لقد استنفدت نقاطك المتاحة. لزيادة نقاط هذا الملف، يرجى تقليل نقاط ملف آخر أولاً."
         }
         state.$plan.withLock { $0.points[topic] = allowed }
         return .none
@@ -121,7 +122,7 @@ struct PrioritiesFeature: Sendable {
           state.$plan.withLock { $0.subFiles.removeAll { $0 == id } }
         } else if state.plan.subFiles.count >= state.data.maxSubFiles {
           state.limitHits += 1
-          state.notice = "اخترت \(state.data.maxSubFiles) ملفات فرعية، وهو الحد الأقصى. ألغِ أحدها أولاً لتبقى الخطة مركّزة."
+          state.notice = "تم بلوغ الحد الأقصى! يرجى إلغاء تفعيل أحد الملفات الفرعية النشطة أولاً لضمان التركيز الوطني."
         } else {
           state.$plan.withLock { $0.subFiles.append(id) }
         }
@@ -219,7 +220,6 @@ extension Priorities {
   }
 
   func complexity(of plan: PrioritiesPlan) -> Complexity {
-    guard !plan.subFiles.isEmpty else {
     let ruled = Set(dependencies.map(\.subFile).filter { subFile($0) != nil })
     let value = PrioritiesRules.complexity(
       chosen: plan.subFiles,
@@ -228,6 +228,7 @@ extension Priorities {
       perSubFile: complexity.perSubFile,
       perDependency: complexity.perDependency
     )
+    guard !plan.subFiles.isEmpty else {
       return Complexity(value: value, label: complexity.empty.label, explanation: complexity.empty.explanation, dependencies: [])
     }
     let chosen: [Dependency] = plan.subFiles.compactMap { id in

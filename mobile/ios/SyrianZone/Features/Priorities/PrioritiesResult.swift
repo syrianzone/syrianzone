@@ -19,7 +19,7 @@ struct PlanResult: View {
         }
       }
 
-      ResultSection(title: "مقارنة مع تيارات أخرى", systemImage: "chart.dots.scatter") {
+      ResultSection(title: "مقارنة بروفايلك الخاص مع", systemImage: "chart.dots.scatter") {
         ScrollView(.horizontal, showsIndicators: false) {
           HStack(spacing: 8) {
             ForEach(data.comparisons, id: \.id) { comparison in
@@ -39,10 +39,10 @@ struct PlanResult: View {
         }
       }
 
-      ResultSection(title: "تشابك الخطة", systemImage: "point.3.connected.trianglepath.dotted") {
+      ResultSection(title: "مقياس تداخل وتعقيد رؤيتك", systemImage: "point.3.connected.trianglepath.dotted") {
         ComplexityGauge(complexity: complexity)
         if complexity.dependencies.isEmpty {
-          Text("اختر ملفات فرعية في خطتك لترى كيف تعتمد على بعضها.")
+          Text("قم باختيار \"الملفات الفرعية الأكثر إلحاحاً\" داخل المحاور لتفعيل خريطة الترابط وفك التشابك السوري.")
             .font(.subheadline)
             .foregroundStyle(.secondary)
         }
@@ -80,12 +80,13 @@ struct IncompleteCard: View {
   var body: some View {
     VStack(spacing: 10) {
       Image(systemName: "hourglass").font(.largeTitle).foregroundStyle(.orange)
-      Text("وزّع \(remaining) نقطة متبقية لتظهر شخصيتك").font(.headline).multilineTextAlignment(.center)
-      Text("الشخصية تُحسب من الملف الذي يأخذ أكبر نصيب بعد توزيع الموازنة كاملة.")
+      Text("بانتظار توزيع النقاط").font(.caption.weight(.bold)).foregroundStyle(.secondary)
+      Text("لم تحدد أولوياتك الكبرى بعد").font(.headline).multilineTextAlignment(.center)
+      Text("قم بتوزيع نقاط الاهتمام الـ 100 بالكامل واختيار ملفاتك الفرعية للحصول على تصنيفك التوافقي الدقيق ومقارنته بالاستطلاعات الوطنية.")
         .font(.subheadline)
         .foregroundStyle(.secondary)
         .multilineTextAlignment(.center)
-      Button("أكمل خطتك", action: edit).buttonStyle(.bordered)
+      Button("وزّع \(remaining) نقطة متبقية", action: edit).buttonStyle(.bordered)
     }
     .frame(maxWidth: .infinity)
     .padding(20)
@@ -199,7 +200,7 @@ struct RadarChart: View {
     .environment(\.layoutDirection, .leftToRight)
     .safeAreaInset(edge: .bottom, spacing: 8) {
       HStack(spacing: 14) {
-        legend("خطتك", Color.accentColor, dashed: false)
+        legend("نقاط موازنتك الحالية", Color.accentColor, dashed: false)
         legend(comparison.title, .secondary, dashed: true)
       }
       .font(.caption2)
@@ -378,25 +379,39 @@ struct DependencyRow: View {
   let dependency: Priorities.Dependency
 
   var body: some View {
-    HStack(alignment: .top, spacing: 10) {
-      Image(systemName: dependency.isFulfilled ? "checkmark.circle.fill" : "exclamationmark.triangle.fill")
-        .foregroundStyle(dependency.isFulfilled ? .green : .orange)
-      VStack(alignment: .leading, spacing: 4) {
+/// One chosen sub-file, and, when it depends on others, whether they are
+/// chosen too, in the website's words.
+    let color: Color = dependency.isFulfilled ? .green : .orange
+    VStack(alignment: .leading, spacing: 8) {
+      HStack(alignment: .firstTextBaseline, spacing: 8) {
         Text(dependency.subFile.name).font(.subheadline.weight(.semibold))
-        Text(dependency.topic.shortName).font(.caption).foregroundStyle(dependency.topic.color)
-        if !dependency.isFulfilled {
-          Text("ينقصه: \(dependency.missing.map(\.name).joined(separator: "، "))")
-            .font(.caption.weight(.medium))
-            .foregroundStyle(.orange)
-          if let warning = dependency.warning {
-            Text(warning).font(.caption).foregroundStyle(.secondary)
+        Spacer(minLength: 0)
+        Text(dependency.topic.shortName).font(.caption.weight(.bold)).foregroundStyle(dependency.topic.color)
+      }
+      if let warning = dependency.warning {
+        VStack(alignment: .leading, spacing: 4) {
+          Label(
+            dependency.isFulfilled ? "تكامل مثالي واستيفاء العلاقة:" : "عقبة وعلاقة حرجة غير مستوفاة:",
+            systemImage: dependency.isFulfilled ? "checkmark.circle.fill" : "exclamationmark.circle.fill"
+          )
+          .font(.caption.weight(.bold))
+          .foregroundStyle(color)
+          Text(dependency.isFulfilled ? "خيارك منسجم ومدروس، المتطلبات المتبادلة للتطبيق جاهزة تقنياً وأمنياً." : warning)
+            .font(.caption)
+          if !dependency.isFulfilled {
+            Text("يتطلب تفعيل: \(dependency.missing.map(\.name).joined(separator: "، "))")
+              .font(.caption.weight(.bold))
+              .foregroundStyle(color)
           }
         }
       }
     }
-    .padding(10)
+    .padding(12)
     .frame(maxWidth: .infinity, alignment: .leading)
-    .background(Color(.tertiarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 14))
+        .padding(10)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(color.opacity(0.1), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+    .background(Color(.tertiarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
     .accessibilityElement(children: .combine)
   }
 }

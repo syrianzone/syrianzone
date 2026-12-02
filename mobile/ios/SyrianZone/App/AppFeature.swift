@@ -158,7 +158,7 @@ struct AppFeature: Sendable {
     case openURL(URL)
     /// A website page in the web sheet, even when the app has a native screen
     /// for its path (a page's map, which the native screen doesn't draw).
-    case openWebPage(URL)
+    case openWebPage(URL, WebFeature.Style)
     /// A link from outside the app (`syrianzone://…`, another app, a widget).
     case deepLink(URL)
     case home(HomeFeature.Action)
@@ -238,8 +238,8 @@ struct AppFeature: Sendable {
       case .openURL(let url):
         return open(url, in: &state)
 
-      case .openWebPage(let url):
-        state.web = WebFeature.State(url: url, style: .webView)
+      case .openWebPage(let url, let style):
+        state.web = WebFeature.State(url: url, style: style)
         return .none
 
       case .deepLink(let url):
@@ -392,7 +392,7 @@ struct AppView: View {
     .environment(\.openSection, OpenSectionAction { id in store.send(.openSection(id)) })
     .environment(\.usesSidebar, store.usesSidebar)
     // Every `Link` and `openURL` in the app lands here instead of Safari.
-    .environment(\.openWebPage, OpenWebPageAction { url in store.send(.openWebPage(url)) })
+    .environment(\.openWebPage, OpenWebPageAction { url, style in store.send(.openWebPage(url, style)) })
     .environment(\.openURL, OpenURLAction { url in
       store.send(.openURL(url))
       return .handled
@@ -439,18 +439,19 @@ struct OpenSectionAction: Sendable {
   }
 }
 
-/// Opens a website page in the in-app web sheet, skipping native routing.
+/// Opens a website page in the in-app web sheet, skipping native routing:
+/// in the app's web view, or in Safari's, which saves a page's downloads.
 struct OpenWebPageAction: Sendable {
-  let handler: @MainActor @Sendable (URL) -> Void
+  let handler: @MainActor @Sendable (URL, WebFeature.Style) -> Void
 
   @MainActor
-  func callAsFunction(_ url: URL) {
-    handler(url)
+  func callAsFunction(_ url: URL, style: WebFeature.Style = .webView) {
+    handler(url, style)
   }
 }
 
 extension EnvironmentValues {
-  @Entry var openWebPage = OpenWebPageAction { _ in }
+  @Entry var openWebPage = OpenWebPageAction { _, _ in }
   @Entry var openSection = OpenSectionAction { _ in }
   /// The window shows the sidebar: a section opens in its sidebar tab
   /// rather than being pushed where the link is.

@@ -264,8 +264,10 @@ private struct ProvinceMapSection: View {
     Section {
       if let page = Site.url("/syid") {
         Button {
-          // Not `openURL`: that would open this screen again.
-          openWebPage(page)
+          // Not `openURL`: that would open this screen again. Safari's sheet,
+          // because the page's exports are downloads, which the app's own
+          // web view does not save.
+          openWebPage(page, style: .safariController)
         } label: {
           Label("خريطة سوريا التفاعلية (GeoJSON)", systemImage: "map")
         }
@@ -285,7 +287,7 @@ private struct ProvinceMapSection: View {
     } header: {
       Text("خريطة سوريا الرقمية")
     } footer: {
-      Text("تُعرض خريطة المحافظات السورية وتُصدَّر بصيغتي SVG وGeoJSON في صفحة الموقع.")
+      Text("تُعرض خريطة المحافظات السورية وتُصدَّر بصيغتي SVG وGeoJSON في صفحة الموقع، في قسم «خريطة سوريا الرقمية» قرب نهايتها.")
     }
   }
 }

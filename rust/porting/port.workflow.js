@@ -363,6 +363,8 @@ const drafts = await parallel(work.map((unit, index) => () => draftUnit(unit, in
 
 // ***** compile, test and lint rounds *****
 const byId = Object.fromEntries(A.units.map(unit => [unit.id, unit]))
+// A diagnostic can land in a unit of an earlier run (a migration, a callee). It still gets a unit-aware fixer.
+const unitOf = id => byId[id] || (/^w\d+-/.test(id) ? { id, kind: id.split('-')[1], draft: false, review: false } : null)
 const rounds = []
 let green = false
 if (A.compile) {
@@ -391,11 +393,11 @@ if (A.compile) {
     // One queue at a time, in the order the tools produce them: compiler errors, then test failures, then lint.
     let items = []
     if (r.check !== 'pass') {
-      items = r.units.map(u => ({ type: 'check', unit: byId[u.unit] || null, name: u.unit, errors: u.errors, file: '/tmp/sz-port/round/errors/' + u.unit + '.txt' }))
+      items = r.units.map(u => ({ type: 'check', unit: unitOf(u.unit), name: u.unit, errors: u.errors, file: '/tmp/sz-port/round/errors/' + u.unit + '.txt' }))
     } else if (r.test !== 'pass' || r.test_mysql !== 'pass') {
       items = r.test_files.map(t => ({ type: 'test', name: t.database + ':' + t.test_file, ...t }))
     } else {
-      items = r.lint_units.map(u => ({ type: 'lint', unit: byId[u.unit] || null, name: u.unit, errors: u.errors, file: '/tmp/sz-port/round/lint/' + u.unit + '.txt' }))
+      items = r.lint_units.map(u => ({ type: 'lint', unit: unitOf(u.unit), name: u.unit, errors: u.errors, file: '/tmp/sz-port/round/lint/' + u.unit + '.txt' }))
     }
     if (!items.length) {
       log('round ' + n + ': CI is red but the tools found no work item. Read run ' + r.run + ' by hand.')

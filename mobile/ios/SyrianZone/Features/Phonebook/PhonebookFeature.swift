@@ -15,23 +15,19 @@ struct PhonebookFeature: Sendable {
     var phonebook: Phonebook?
     var loading: LoadingState = .idle
     var query: String
+    var categoryID: String?
 
     /// `query` pre-fills the search, as the web's `/phonebook?q=` links do.
     init(query: String = "") {
       self.query = query
     }
 
-    /// Categories in the API's order, each with its entries matching the query.
-    var sections: [(category: PhonebookCategory, entries: [PhonebookEntry])] {
-      guard let phonebook else { return [] }
-      let entries = Dictionary(grouping: phonebook.entries.filter {
-        $0.nameAr.matches(query) || $0.nameEn.matches(query) || $0.number.contains(query)
-      }, by: \.categoryId)
-      return phonebook.categories
-        .sorted { $0.orderColumn < $1.orderColumn }
-        .compactMap { category in
-          entries[category.id].map { (category, $0) }
-        }
+    var categories: [PhonebookCategory] {
+      (phonebook?.categories ?? []).sorted { $0.orderColumn < $1.orderColumn }
+    }
+
+    var results: [PhonebookEntry] {
+      PhonebookDirectory.results(phonebook?.entries ?? [], categoryID: categoryID, query: query)
     }
   }
 
@@ -85,32 +81,77 @@ struct PhonebookFeature: Sendable {
   }
 }
 
+extension PhonebookEntry: PhonebookListing {}
+
 struct PhonebookView: View {
   @Bindable var store: StoreOf<PhonebookFeature>
 
   var body: some View {
-    LoadingContainer(state: store.loading, isEmpty: store.phonebook == nil) {
+    let results = store.results
+    LoadingContainer(
+      state: store.loading,
+      isEmpty: store.phonebook?.entries.isEmpty ?? true,
+      emptyTitle: "لا توجد أرقام في الدليل بعد"
+    ) {
       store.send(.retryTapped)
     } content: {
       List {
-        ForEach(store.sections, id: \.category.id) { section in
-          Section(section.category.labelAr) {
-            ForEach(section.entries, id: \.id) { entry in
+        Section {
+          ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 8) {
+              CategoryChip(title: "الكل", selected: store.categoryID == nil) { store.categoryID = nil }
+              ForEach(store.categories, id: \.id) { category in
+                CategoryChip(title: category.labelAr, selected: store.categoryID == category.id) {
+                  store.categoryID = store.categoryID == category.id ? nil : category.id
+                }
+              }
+            }
+            .padding(.vertical, 4)
+          }
+        }
+        .chipRowSection()
+
+        if results.isEmpty {
+          ContentUnavailableView {
+            Label("لا توجد أرقام مطابقة", systemImage: "magnifyingglass")
+          } description: {
+            Text("جرّب تعديل كلمات البحث أو خيارات التصفية.")
+          } actions: {
+            Button("مسح التصفية") {
+              store.query = ""
+              store.categoryID = nil
+            }
+            .buttonStyle(.bordered)
+          }
+          .listRowBackground(Color.clear)
+        } else {
+          Section(PhonebookDirectory.count(results.count)) {
+            ForEach(results, id: \.id) { entry in
               let saved = SavedItem(kind: .phone(entry), title: entry.nameAr, subtitle: entry.number)
               PhonebookRow(entry: entry)
                 .swipeActions(edge: .leading) {
                   SaveItemButton(item: saved).tint(.blue)
                 }
                 .contextMenu {
+                  Button("نسخ الرقم", systemImage: "doc.on.doc") {
+                    UIPasteboard.general.string = entry.number
+                  }
+                  if let source = Site.url(entry.sourceUrl) {
+                    Link(destination: source) {
+                      Label("المصدر", systemImage: "arrow.up.forward.square")
+                    }
+                  }
                   SaveItemButton(item: saved)
                 }
             }
           }
         }
+
+        PhonebookNotes()
       }
-      .searchable(text: $store.query, prompt: "ابحث عن جهة أو رقم")
-      .refreshable { await store.send(.retryTapped).finish() }
     }
+    .searchable(text: $store.query, placement: .navigationBarDrawer(displayMode: .always), prompt: "ابحث بالجهة أو القسم أو الرقم…")
+    .refreshable { await store.send(.retryTapped).finish() }
     .navigationTitle("دليل الهاتف")
     .freshness("phonebook")
     .task { await store.send(.task).finish() }
@@ -121,47 +162,108 @@ private struct PhonebookRow: View {
   let entry: PhonebookEntry
 
   var body: some View {
-    HStack {
+    HStack(spacing: 8) {
       VStack(alignment: .leading, spacing: 2) {
-        Text(entry.nameAr)
-        Text(entry.number)
-          .font(.subheadline.monospacedDigit())
-          .foregroundStyle(.secondary)
-          .environment(\.layoutDirection, .leftToRight)
+        Text(entry.nameAr).font(.body.weight(.medium)).lineLimit(3)
+        Text(entry.categoryAr).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+        Text(PhoneNumber.isolated(entry.number))
+          .font(.subheadline.monospacedDigit().weight(.semibold))
+          .lineLimit(1)
       }
-      Spacer()
-      if let url = entry.callURL {
-        Link(destination: url) {
-          Image(systemName: entry.isWhatsapp ? "message.fill" : "phone.fill")
-            .legibleTint()
-            .padding(10)
-            .background(.tint.opacity(0.18), in: Circle())
+      .accessibilityElement(children: .combine)
+      Spacer(minLength: 0)
+      ContactButton(
+        url: entry.telURL,
+        symbol: "phone.fill",
+        label: "اتصال هاتفي بـ \(entry.nameAr)",
+        color: .accentColor
+      )
+      if entry.isWhatsapp {
+        ContactButton(
+          url: entry.whatsAppURL,
+          symbol: "message.fill",
+          label: "مراسلة \(entry.nameAr) عبر واتساب",
+          color: .green
+        )
+      }
+    }
+  }
+}
+
+/// One round call or message button. Borderless, so a row with two keeps
+/// each tap its own.
+private struct ContactButton: View {
+  let url: URL?
+  let symbol: String
+  let label: String
+  let color: Color
+  @Environment(\.openURL) private var openURL
+
+  var body: some View {
+    if let url {
+      Button {
+        openURL(url)
+      } label: {
+        Image(systemName: symbol)
+          .foregroundStyle(color)
+          .frame(width: 44, height: 44)
+          .background(color.opacity(0.15), in: Circle())
+      }
+      .buttonStyle(.borderless)
+      .accessibilityLabel(label)
+    }
+  }
+}
+
+/// The web's notes on where the numbers come from, and its links to each
+/// governorate's emergency numbers.
+private struct PhonebookNotes: View {
+  @Environment(\.openURL) private var openURL
+
+  var body: some View {
+    Section {
+      ScrollView(.horizontal, showsIndicators: false) {
+        HStack(spacing: 8) {
+          ForEach(GovernorateFacts.all) { governorate in
+            CategoryChip(title: "طوارئ \(governorate.nameAr)", selected: false) {
+              if let url = Site.url("/governorates/\(governorate.id)") {
+                openURL(url)
+              }
+            }
+          }
         }
-        .accessibilityLabel(entry.isWhatsapp ? "مراسلة \(entry.nameAr) عبر واتساب" : "اتصال بـ \(entry.nameAr)")
+        .padding(.vertical, 4)
+      }
+      .chipRowSection()
+    } header: {
+      Text("أرقام الطوارئ والخدمات حسب المحافظة")
+    }
+
+    Section {
+      if let url = Site.url("/governorates") {
+        Link("دليل المحافظات السورية", destination: url)
+      }
+    } footer: {
+      VStack(alignment: .leading, spacing: 4) {
+        Text("ملاحظات حول أرقام الدليل الخدمي").bold()
+        Text("جُمع هذا الدليل ودُقّق من القرارات والبيانات الرسمية الصادرة عن الوزارات ومجالس المحافظات السورية. يرجى الملاحظة أن بعض الأرقام مخصصة للتواصل عبر قنوات المراسلة الفورية (مثل واتساب)، بينما تعمل الأرقام المختصرة وخطوط الهاتف الأرضي للاستجابة السريعة على مستوى الشبكات المحلية.")
       }
     }
   }
 }
 
 extension PhonebookEntry {
-  /// `tel:` for a phone number, `wa.me` for a WhatsApp one.
+  /// What a saved number opens from Home: WhatsApp for a WhatsApp number,
+  /// otherwise the phone app.
   var callURL: URL? {
-    let digits = number.filter { $0.isNumber || $0 == "+" }
-    return isWhatsapp ? URL(string: "https://wa.me/\(Self.whatsAppNumber(digits))") : URL(string: "tel:\(digits)")
+    isWhatsapp ? whatsAppURL : telURL
   }
 
-  /// `wa.me` takes international digits only: no `+` or `00`, and a local
-  /// Syrian mobile (`09…`, ten digits) gains the 963 code. The web's rule.
-  static func whatsAppNumber(_ digits: String) -> String {
-    var cleaned = digits
-    if cleaned.hasPrefix("00") {
-      cleaned.removeFirst(2)
-    } else if cleaned.hasPrefix("+") {
-      cleaned.removeFirst()
-    }
-    if cleaned.hasPrefix("09"), cleaned.count == 10 {
-      cleaned = "963" + cleaned.dropFirst()
-    }
-    return cleaned
+  var telURL: URL? {
+    URL(string: "tel:\(PhoneNumber.dialable(number))")
+  }
+
+  var whatsAppURL: URL? {
+    URL(string: "https://wa.me/\(PhoneNumber.whatsApp(number))")
   }
 }

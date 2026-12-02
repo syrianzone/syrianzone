@@ -96,11 +96,13 @@ private struct CompassIntroView: View {
         }
       }
 
-      if !store.runs.isEmpty || !store.accountRuns.isEmpty {
-        // As on the website: the account's rows first, then the ones only on this device.
-        let onAccount = Set(store.accountRuns.map(\.id))
+      // As on the website: the account's rows first, then the ones only on
+      // this device. Only while signed in, so a sign-out hides them at once.
+      let accountRuns = store.account == nil ? [] : store.accountRuns
+      if !store.runs.isEmpty || !accountRuns.isEmpty {
+        let onAccount = Set(accountRuns.map(\.id))
         Section {
-          ForEach(store.accountRuns) { run in
+          ForEach(accountRuns) { run in
             Button {
               store.send(.accountRunSelected(run.id))
             } label: {

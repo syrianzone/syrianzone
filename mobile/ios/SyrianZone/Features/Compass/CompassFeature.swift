@@ -134,6 +134,10 @@ struct CompassFeature: Sendable {
     Reduce<State, Action> { state, action in
       switch action {
       case .task:
+        // Another account's results never outlive its sign-out.
+        if state.account == nil {
+          state.accountRuns = []
+        }
         var effects: [Effect<Action>] = [
           .run { [apiClient] send in
             try await send(.configLoaded(apiClient.compassConfig()))

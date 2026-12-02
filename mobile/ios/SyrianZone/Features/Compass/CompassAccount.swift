@@ -9,11 +9,12 @@ extension CompassFeature {
     @Dependency(\.compassClient) var compassClient
     switch action {
     case .accountRunsLoaded(let runs):
-      state.accountRuns = runs
+      // A load that answers after a sign-out is dropped.
+      state.accountRuns = state.account == nil ? [] : runs
       return .none
 
     case .accountRunSelected(let id):
-      guard let run = state.accountRuns.first(where: { $0.id == id }) else { return .none }
+      guard state.account != nil, let run = state.accountRuns.first(where: { $0.id == id }) else { return .none }
       state.shareURL = nil
       state.phase = .account(run)
       return .none

@@ -5,6 +5,7 @@ import Testing
 
 private let now = Date(timeIntervalSince1970: 1_796_000_000)
 private let user = AccountUser(id: 7, name: "سامي", email: "sami@example.com")
+private let accountRun = CompassAccountRun(id: 3, version: .full, answers: ["auth_lib#0": 1], spectrum: nil, topScore: nil, createdAt: nil)
 
 /// The compass keeps a finished run, shares it in the anonymous statistics
 /// as the website does, and keeps it on the account when asked. The tests
@@ -109,5 +110,26 @@ struct CompassFeatureTests {
     #expect(store.state.account == nil)
     #expect(store.state.accountRuns.isEmpty)
     #expect(store.state.message == AccountError.signedOut.errorDescription)
+  }
+
+  @Test
+  func signingOutHidesTheAccountsResults() async {
+    var state = CompassFeature.State()
+    state.$account.withLock { $0 = nil }
+    state.$pendingWithdrawals.withLock { $0 = [] }
+    state.accountRuns = [accountRun]
+    let store = TestStore(initialState: state) {
+      CompassFeature()
+    } withDependencies: {
+      $0.apiClient.compassConfig = { throw URLError(.notConnectedToInternet) }
+    }
+    store.exhaustivity = .off
+
+    await store.send(.accountRunSelected(accountRun.id))
+    #expect(store.state.phase == .intro)
+    await store.send(.task).finish()
+    #expect(store.state.accountRuns.isEmpty)
+    await store.send(.accountRunsLoaded([accountRun]))
+    #expect(store.state.accountRuns.isEmpty)
   }
 }

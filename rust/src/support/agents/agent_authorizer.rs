@@ -112,3 +112,4 @@ fn token_abilities(token: &PersonalAccessToken) -> Vec<String> {
 //   confidence: high
 //   todos:      0
 //   notes:      module of free functions, all sync; token is Option<&PersonalAccessToken>, lists come back as Vec<String>, missing() takes &[&str]; no framework API used
+//   review:     0 fixed, 0 rejected

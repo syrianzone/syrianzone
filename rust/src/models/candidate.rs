@@ -3,9 +3,7 @@ use laravel::model::{BelongsTo, Changes, Draft, Faker, Hooks, IntoCreate, create
 use laravel::time::Timestamp;
 use laravel::time::civil::Date;
 
-// TODO(port): calls crate::models::candidate_group::CandidateGroup, not ported yet.
 use crate::models::candidate_group::CandidateGroup;
-// TODO(port): calls crate::models::poll::Poll, not ported yet.
 use crate::models::poll::Poll;
 use crate::support::{eloquent, php};
 
@@ -73,6 +71,9 @@ impl Hooks for Candidate {
 
   // TODO(port): `updating` and `Changes::has` are not probed (verified.md section 18, "the other hooks"). The form is
   // the framework's own (fwt/model_lifecycle.rs:37, db/model/lifecycle.rs:74 to 82 and 245).
+  // PORT NOTE: PHP runs the mutator on every assignment. This hook runs only when the column changed, and an
+  // `update!` that changes nothing runs no hook (models.md section 11, gotcha 12). So a row with an unnormalized
+  // handle (from a query update) keeps it when a save sets the same value again. PHP stored the trimmed one.
   async fn updating(&mut self, changes: &Changes<Self>) -> laravel::Result<()> {
     if changes.has(Self::x_handle) {
       self.x_handle = x_handle(self.x_handle.as_deref());
@@ -117,6 +118,6 @@ impl CandidateFactory {
 // PORT STATUS
 //   source:     app/Models/Candidate.php (70 lines), database/factories/CandidateFactory.php (23 lines)
 //   confidence: medium
-//   todos:      3
-//   notes:      HasUuids and the x_handle set mutator live in Hooks (creating, and updating with Changes::has, which no probe ran: TODO); the Builder<Self> scope and the self relation BelongsTo<Option<Candidate>> are from the framework docs and source (db/builder.rs:703, fwt/model_relations.rs:101), not verified.md; callers pass the disabled ids as &[String] through a closure in .scope(..); Poll::factory() needs the #[factory(Poll)] of models/poll.rs (PollFactory.php); the factory leaves poll loaded (trap 11).
+//   todos:      1
+//   notes:      HasUuids and the x_handle set mutator live in Hooks (creating, and updating with Changes::has, which no probe ran: TODO); the Builder<Self> scope and the self relation BelongsTo<Option<Candidate>> are from the framework docs and source (db/builder.rs:703, fwt/model_relations.rs:101), not verified.md; the scope form is models.md section 6, and `a | b` in a filter gets parentheses when another filter is ANDed (db/builder/compile.rs:402 to 419, verified.md 11.4 for the operator); the updating hook does not normalize a handle that the write leaves unchanged (PORT NOTE); callers pass the disabled ids as &[String] through a closure in .scope(..); the factory leaves poll loaded (trap 11).
 //   review:     2 fixed, 2 rejected

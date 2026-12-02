@@ -26,7 +26,9 @@ pub struct OfficialCategory {
 
 impl OfficialCategory {
   // PORT NOTE: a relation definition takes no order. Every load and every query of `entities` applies this
-  // (models.md section 3): `.with(OfficialCategory::entities.query(OfficialCategory::entities_order))`.
+  // (models.md section 3): `.with(OfficialCategory::entities.query(OfficialCategory::entities_order))`. No PHP code
+  // reads the relation: a grep of app/, routes/, tests/ and database/ for `->entities`, `::entities` and
+  // `with('entities')` finds only the service method `SyOfficialDirectoryService::entities()`.
   pub fn entities_order(query: Builder<OfficialEntity>) -> Builder<OfficialEntity> {
     query.order_by(OfficialEntity::order_column)
   }
@@ -59,5 +61,5 @@ impl OfficialCategoryFactory {
 //   source:     app/Models/OfficialCategory.php (36 lines), database/factories/OfficialCategoryFactory.php (28 lines)
 //   confidence: medium
 //   todos:      1
-//   notes:      the relation entities (OfficialEntity, category_id) and entities_order were restored in wave 3 (w3-models-root-2) with crate::models::official_entity of the same cycle; entities is ordered through entities_order (no PHP caller reads the relation today); the factory forms fake.words(2), fake.number and *fake.pick with an Option list are from models.md section 9, not verified.md; a factory id has three words, PHP gave 2 or 3; the timestamps print through support/eloquent.rs.
-//   review:     4 fixed, 2 rejected
+//   notes:      the relation entities (OfficialEntity, category_id) and entities_order were restored in wave 3 (w3-models-root-2) with crate::models::official_entity of the same cycle; entities is ordered through entities_order (no PHP caller reads the relation, grep in the PORT NOTE); the factory forms fake.words(2), fake.number and *fake.pick with an Option list are from models.md section 9, not verified.md; a factory id has three words, PHP slug(2) gave 2 or 3 (Faker Internet.php:211 to 212); the timestamps print through support/eloquent.rs.
+//   review:     1 fixed, 1 rejected

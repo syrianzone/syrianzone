@@ -37,3 +37,4 @@ pub async fn handle(request: Request, next: Next) -> Response {
 //   confidence: high
 //   todos:      0
 //   notes:      global, appended (core.md section 3); an error that no route renders (405, a 413 before routing) never passes here (core.md gotcha 3).
+//   review:     0 fixed, 0 rejected

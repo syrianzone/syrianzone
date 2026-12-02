@@ -14,6 +14,9 @@ pub struct WildlifeSpecies {
   pub slug: String,
   #[default]
   pub position: i64,
+  // PORT NOTE: a stored JSON `null` reads as `Some(Value::Null)`, where the PHP `array` cast gave null: only SQL NULL
+  // is `None` (database db/neutral/row.rs:725). `is_public` and `state` test both. A writer sets `None`, never
+  // `Some(Value::Null)`: PHP stored SQL NULL for a null array.
   #[serde(serialize_with = "eloquent::array")]
   pub record: Option<serde_json::Value>,
   #[serde(serialize_with = "eloquent::array")]
@@ -46,12 +49,12 @@ pub struct WildlifeSpecies {
 impl WildlifeSpecies {
   /// Shown on the public pages: published and not hidden.
   pub fn is_public(&self) -> bool {
-    self.record.is_some() && !self.is_hidden
+    self.record.as_ref().is_some_and(|record| !record.is_null()) && !self.is_hidden
   }
 
   /// draft (never published), published, or hidden (published, then unpublished).
   pub fn state(&self) -> &'static str {
-    if self.record.is_none() {
+    if self.record.as_ref().is_none_or(serde_json::Value::is_null) {
       "draft"
     } else if self.is_hidden {
       "hidden"
@@ -63,6 +66,7 @@ impl WildlifeSpecies {
 
 // PORT STATUS
 //   source:     app/Models/WildlifeSpecies.php (65 lines)
-//   confidence: high
+//   confidence: medium
 //   todos:      1
-//   notes:      record and draft are Option<serde_json::Value> with eloquent::array (a stored JSON null must decode as None for is_public and state, not probed); position and version are i64 on unsigned integer columns; state returns &'static str; draft_author and publisher read nullable keys with filter = User::not_trashed() (foreign_key plus filter not verified); no factory in PHP.
+//   notes:      record and draft are Option<serde_json::Value> with eloquent::array; a stored JSON null decodes as Some(Value::Null) (database db/neutral/row.rs:725), so is_public and state treat it as null, as PHP did, and a writer must set None; position and version are i64 on unsigned integer columns; state returns &'static str; draft_author and publisher read nullable keys with filter = User::not_trashed() (foreign_key plus filter on a belongs_to is not in verified.md: probe a with() of publisher with a trashed user); no factory in PHP.
+//   review:     4 fixed, 0 rejected

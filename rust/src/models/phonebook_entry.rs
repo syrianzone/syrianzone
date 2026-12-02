@@ -35,11 +35,15 @@ pub struct PhonebookEntry {
 // `search_fold::COLUMNS` for `phonebook_entries` (models/concerns/folds_search_columns.rs).
 impl Hooks for PhonebookEntry {
   async fn creating(draft: &mut Draft<Self>) -> laravel::Result<()> {
+    // TODO(port): CI has not compiled `folds_search_columns::creating` with a `Column<PhonebookEntry, Option<String>>`
+    // yet (its own TODO). Prove it: create a PhonebookEntry through the model, assert `name_ar_fold` is Some.
     folds_search_columns::creating(draft, Self::name_ar, Self::name_ar_fold);
 
     Ok(())
   }
 
+  // TODO(port): `updating` is not probed (verified.md section 18, "the other hooks"). The form is the framework's own
+  // (db/model/lifecycle.rs:74 to 82).
   async fn updating(&mut self, _changes: &Changes<Self>) -> laravel::Result<()> {
     self.name_ar_fold = folds_search_columns::fold(&self.name_ar);
 
@@ -49,6 +53,7 @@ impl Hooks for PhonebookEntry {
 
 // PORT STATUS
 //   source:     app/Models/PhonebookEntry.php (42 lines)
-//   confidence: high
-//   todos:      0
-//   notes:      String key that the caller gives; hooks fold name_ar through concerns::folds_search_columns (updating is not probed); category reads category_id; no factory in PHP; the timestamps print through support/eloquent.rs.
+//   confidence: medium
+//   todos:      2
+//   notes:      String key that the caller gives; hooks fold name_ar through concerns::folds_search_columns (creating with Column<PhonebookEntry, Option<String>> is not compiled yet, updating is not probed and is not PHP saving: no hook on a clean update); category reads category_id; no factory in PHP; the timestamps print through support/eloquent.rs.
+//   review:     2 fixed, 0 rejected

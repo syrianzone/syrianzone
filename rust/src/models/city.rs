@@ -1,9 +1,7 @@
 use laravel::model::{HasMany, model};
 use laravel::time::Timestamp;
 
-// TODO(port): calls crate::models::route::Route, not ported yet.
 use crate::models::route::Route;
-// TODO(port): calls crate::models::stop::Stop, not ported yet.
 use crate::models::stop::Stop;
 use crate::support::eloquent;
 
@@ -18,6 +16,8 @@ pub struct City {
   // `City::create` filled them through `$fillable` (tests/Feature/GovernoratesTest.php:228). Every City insert, tests
   // included, is a `db::table("cities")` insert with the spatial values (queries.md, spatial writes; the test fixture
   // `seed_city`). That insert runs no hook and no event (verified.md trap 22).
+  // TODO(port): a model read is `select cities.*` (db/model/query.rs:513), so each MySQL row carries the two geometry
+  // columns with no field. No probe read such a row on MySQL (queries.md, spatial reads: UNVERIFIED).
   pub zoom: i64,
   #[default]
   pub status: String,
@@ -68,6 +68,6 @@ impl City {
 // PORT STATUS
 //   source:     app/Models/City.php (75 lines)
 //   confidence: high
-//   todos:      3
-//   notes:      String key that the caller gives; no fields for the spatial center and bounds, so create! cannot insert a City (NOT NULL, no default): every insert, tests included, is a db::table insert with the spatial values (TODO); map_group returns Vec<String> and map_group_label Option<String> for the callers in Transit*; routes and stops read city_id; CityObserver is ported as a listener elsewhere.
-//   review:     2 fixed, 0 rejected
+//   todos:      2
+//   notes:      String key that the caller gives; no fields for the spatial center and bounds, so create! cannot insert a City (NOT NULL, no default): every insert, tests included, is a db::table insert with the spatial values (TODO); a read selects cities.* and so the two geometry columns, not probed on MySQL (TODO); map_group returns Vec<String> and map_group_label Option<String> for the callers in Transit*; routes and stops read city_id; CityObserver is ported as a listener elsewhere.
+//   review:     2 fixed, 1 rejected

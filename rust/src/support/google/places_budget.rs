@@ -41,15 +41,18 @@ async fn take(window: &str, ttl: i64, limit: i64) -> laravel::Result<bool> {
 
   // add() then increment() is atomic on every cache store: two requests
   // can never both read the same count.
-  let used = cache::increment_or_add(&key, 1, ttl.seconds()).await?;
+  cache::add(&key, 0, ttl.seconds()).await?;
+  let used = cache::increment(&key, 1).await?;
 
-  // PORT NOTE: PHP answered false when the store gave no integer back ("a store that cannot count fails closed: the
-  // quota is paid"). Here such a store is an `Err`, and the caller sends no request to Google either.
-  Ok(used <= limit)
+  // A store that cannot count fails closed: the quota is paid.
+  // PORT NOTE: `increment` gives `None` where PHP gave `false` (the `discard` store, a key that expired between the
+  // two calls). A stored value that is not an integer is an `Err` here; PHP answered false on some stores.
+  Ok(used.is_some_and(|used| used <= limit))
 }
 
 // PORT STATUS
 //   source:     app/Support/Google/PlacesBudget.php (45 lines)
 //   confidence: high
 //   todos:      0
-//   notes:      allow() is async and returns laravel::Result<bool>; cache::increment_or_add replaces add + increment (services.md 4.1, verified.md 14.2); Services budgets are i64; the test of the budget sets GOOGLE_PLACES_BUDGET_PER_MINUTE and _PER_DAY with with_envs
+//   notes:      allow() is async and returns laravel::Result<bool>; cache::add then cache::increment as in PHP (verified.md 14.2), None from increment answers false; a cache error is an Err where PHP threw, so the PoiSearch and PlaceGeocoder ports decide what an Err does; Services budgets are i64; the test of the budget sets GOOGLE_PLACES_BUDGET_PER_MINUTE and _PER_DAY with with_envs
+//   review:     3 fixed, 0 rejected

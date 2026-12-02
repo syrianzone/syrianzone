@@ -19,7 +19,9 @@ pub async fn handle(request: Request, next: Next) -> Response {
     return next.run(request).await;
   }
 
-  // PORT NOTE: `getPathInfo()` is the raw path, as `request.path()` is. Owned, because `next.run` takes the request.
+  // PORT NOTE: `getPathInfo()` is the raw path, as `request.path()` is: the path of the URI as the client sent it, not
+  // decoded (http/http/request.rs:421 to 431). Owned, because `next.run` takes the request. The test unit checks the
+  // cases of TrailingSlashAndLegacyRedirectTest.php: `//evil.com/` goes to `/evil.com`, and the query stays as sent.
   let path = request.path().to_owned();
   if path == "/" || !path.ends_with('/') {
     return next.run(request).await;
@@ -64,10 +66,18 @@ async fn is_static_public_directory(trimmed: &str, target: &str, method: &str) -
     return false;
   }
 
-  // TODO(port): `Route::getRoutes()->match(Request::create($target, $method))` has no Laravel Rust form: this global
-  // middleware runs before routing, and the route table has no public matcher. Until one exists, every directory
-  // under public/ counts as one without a route, so `/tierlist/` is not redirected, where
+  // TODO(port): `Route::getRoutes()->match(Request::create($target, $method))` is not ported. Until it is, every
+  // directory under public/ counts as one without a route, so `/tierlist/` is not redirected, where
   // tests/Feature/Seo/TrailingSlashAndLegacyRedirectTest.php expects a 301. `/syid-assets/` stays unredirected.
+  // Two sources exist, and neither is enough here yet:
+  // - `RouteTable::iter()` gives the method and uri pattern of every route (http/routing/table.rs:173), but only
+  //   `Application::routes()` reaches the table (laravel-rust-0.1.3/src/foundation/mod.rs:276). A middleware has no
+  //   `Application`, `.booted(..)` gets a `Container`, and `Context::part` is on a trait the crate does not export.
+  // - `crate::routes::names::name_of(method, uri)` matches route patterns of named routes only, and the PHP route
+  //   `tierlist` has no name (porting/golden/routes.json).
+  // A fix: a generated table of every PHP route (method, uri) from routes.json next to ROUTE_NAMES, and a match of
+  // `target` against its patterns here. Under public/ only `tierlist`, `tierlist/leaderboard` and
+  // `og/r/{type}/{key}.{format}` have a route.
   let _ = (target, method);
   true
 }
@@ -76,4 +86,5 @@ async fn is_static_public_directory(trimmed: &str, target: &str, method: &str) -
 //   source:     app/Http/Middleware/RedirectTrailingSlash.php (77 lines)
 //   confidence: medium
 //   todos:      1
-//   notes:      global, prepended (core.md section 3); the route match of is_static_public_directory is the TODO (the 'tierlist' case of the trailing slash test fails until it is done); tokio::fs::metadata, percent_decode_str and request.uri().query() are not from verified.md.
+//   notes:      global, prepended (core.md section 3); the route match of is_static_public_directory is the TODO (the 'tierlist' case of the trailing slash test fails until it is done; it needs a table of all PHP routes, named and unnamed); tokio::fs::metadata, percent_decode_str and request.uri().query() are not from verified.md.
+//   review:     3 fixed, 0 rejected

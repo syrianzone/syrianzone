@@ -26,3 +26,4 @@ pub fn address(path: &str) -> String {
 //   confidence: high
 //   todos:      0
 //   notes:      one sync free function; reads the Seo section through laravel::config() bound first (verified.md 14.1), so it needs an application context
+//   review:     0 fixed, 0 rejected

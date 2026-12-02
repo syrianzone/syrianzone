@@ -167,7 +167,9 @@ pub fn names() -> Vec<&'static str> {
 pub const ENVIRONMENTS: [&str; 2] = ["local", "staging"];
 
 /// PORT NOTE: `env('AUTO_LOGIN_DEV', false) === true` is `AppSettings::auto_login_dev`, which reads the variable the
-/// same way (src/config/app.rs).
+/// same way (src/config/app.rs). `config('app.env')` is `env.as_str()`: `APP_ENV=staging` parses to
+/// `Environment::Staging`, whose name is `staging`, and any other name is kept as written (core/config/app.rs:114,
+/// 143), so the `contains` is PHP's strict `in_array`.
 pub fn is_dev_mode() -> bool {
   let config = laravel::config();
 
@@ -187,7 +189,8 @@ pub async fn handle(auth: Auth<User>, request: Request, next: Next) -> laravel::
 
   // The impersonation route sets the dev_role cookie itself; let it run.
   // PORT NOTE: `->named('dev.impersonate')` reads the PHP route name from `routes::names` (core.md D2), so this file
-  // does not depend on the handler of `DevController::impersonate`, which is not ported yet.
+  // does not depend on the handler of `DevController::impersonate`, which is not ported yet. A group middleware sees
+  // the matched route: the group is applied inside the layer that records it (http/routing/table.rs:733 to 741, 809).
   let impersonating = request
     .current_route()
     .is_some_and(|route| names::name_of(request.method().as_str(), route.uri()) == Some("dev.impersonate"));
@@ -233,14 +236,16 @@ pub async fn ensure_dev_user(preset: &str) -> laravel::Result<User> {
   let permissions = resolve_permissions(spec.permissions);
 
   // PORT NOTE: `User::firstOrCreate` applied the SoftDeletes scope to its lookup (models.md section 7). `bcrypt` is
-  // `hash::make`, and the model stores that hash as it is (auth.md 5.8).
+  // `hash::make`, and the model stores that hash as it is (auth.md 5.8). PHP built the values array, the hash with it,
+  // before the call, so the hash is made first here too.
+  let password = laravel::hash::make("password").await?;
   let mut user = User::first_or_create(
     User::email.eq(spec.email) & User::not_trashed(),
     create!(User {
       name: spec.name,
       google_id: format!("dev-{preset}"),
       avatar_url: None::<String>,
-      password: laravel::hash::make("password").await?,
+      password,
       role: if preset == "superadmin" { "superadmin" } else { "user" },
       permissions: json!(permissions),
       ..
@@ -256,6 +261,10 @@ pub async fn ensure_dev_user(preset: &str) -> laravel::Result<User> {
     .avatar_url
     .as_deref()
     .is_some_and(|avatar_url| avatar_url.starts_with("https://github.com/identicons/"));
+  // PORT NOTE: `$user->permissions !== $permissions`. The column reads as decoded JSON (`Option<Value>`,
+  // src/models/user.rs), and `Value` equality is structural: the same strings in the same order, as PHP's `!==` on two
+  // lists. SQL NULL (`None`) and a stored JSON `null` both differ from the list, as PHP's `null` did. A stored object
+  // with keys 0, 1, 2.. also differs here, where PHP decoded it to an equal list: the sync then writes the same list.
   if user.permissions != Some(json!(permissions)) || (preset == "superadmin") != user.is_super_admin() || has_broken_identicon {
     // PORT NOTE: `forceFill([..])->save()`. The value is read before `update!` borrows the model.
     let avatar_url = if has_broken_identicon { None } else { user.avatar_url.clone() };
@@ -311,4 +320,5 @@ fn resolve_permissions(spec: &[&'static str]) -> Vec<&'static str> {
 //   source:     app/Http/Middleware/AutoLoginDevUser.php (258 lines)
 //   confidence: medium
 //   todos:      0
-//   notes:      register as auto_login_dev_user::handle in web and WhenStateful(auto_login_dev_user::handle) in api; is_dev_mode, presets, names, resolve_role, ensure_dev_user are pub for handlers::dev and HandleInertiaRequests (auth.md 5.2); the route check uses routes::names::name_of on current_route().uri(); auth.login(..).remember(true), User::first_or_create with a not_trashed() condition and an await inside create! are not from verified.md.
+//   notes:      register as auto_login_dev_user::handle in web and WhenStateful(auto_login_dev_user::handle) in api; is_dev_mode, presets, names, resolve_role, ensure_dev_user are pub for handlers::dev and HandleInertiaRequests (auth.md 5.2); the route check uses routes::names::name_of on current_route().uri(); not from verified.md: auth.login(..).remember(true), User::first_or_create with a not_trashed() condition and a create! that lists fields then `..` (models.md section 6), the update! shorthand `avatar_url,` (model-macros write.rs:131 expands it).
+//   review:     3 fixed, 1 rejected

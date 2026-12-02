@@ -45,7 +45,9 @@ pub struct Route {
 /// The pivot columns of `route_stop` that PHP read with `withPivot('order')`. `Route::stops` and `Stop::routes` name
 /// it as their second type parameter.
 // PORT NOTE: PHP printed the pivot as `pivot` with `route_id`, `stop_id` and `order`. The framework prints the
-// declared columns only, under `join` (verified.md trap 14, models.md gotcha 15).
+// declared columns only, under `join` (verified.md trap 14, models.md gotcha 15). No PHP code serializes loaded stops
+// or reads `->pivot`, and resources/js reads no `pivot.order`. PHP had no `withTimestamps()`, so the timestamps of
+// `route_stop` are not declared here either.
 #[join_row(table = "route_stop")]
 pub struct RouteStop {
   pub order: i64,
@@ -61,6 +63,10 @@ pub struct RouteStop {
 // pairs are those of `search_fold::COLUMNS` for `routes` (models/concerns/folds_search_columns.rs).
 impl Hooks for Route {
   async fn creating(draft: &mut Draft<Self>) -> laravel::Result<()> {
+    // TODO(port): CI has not compiled `Draft::get` and `Draft::set` on `Column<Route, Option<String>>` (the fold, its
+    // own TODO) or on `Column<Route, Option<i64>>` (below). By source both type-check (`Option<i64>: IntoExpr` through
+    // db/db/neutral/value.rs:399), and a setter stores the column's own type (db/model/embed.rs:49 to 58), so `get` sees
+    // an explicit `None`. Prove it: create a Route with and without `withdrawn_for_draft_id`, read both back.
     folds_search_columns::creating(draft, Self::name_ar, Self::name_ar_fold);
 
     // PHP `isDirty` on a create is "the create sets the column" (models.md section 8).
@@ -92,14 +98,16 @@ pub struct StopPoint {
   pub id: String,
   pub name_ar: String,
   // PORT NOTE: MySQL types `ST_AsGeoJSON(..)` as JSON, which a `String` does not decode (queries.md section 7). The
-  // value comes decoded, so callers drop their `json_decode`.
+  // value comes decoded, so callers drop their `json_decode`: TransitLines.php:65, TransitAdminController.php:268
+  // and 300, TransitPresenter.php:45.
   pub geojson: Option<serde_json::Value>,
 }
 
 impl Route {
   // PORT NOTE: a relation definition takes no order. Every load and every query of `stops` applies this
   // (models.md section 3): `.with(Route::stops.query(Route::stops_order))`,
-  // `route.stops().query().scope(Route::stops_order)`.
+  // `route.stops().query().scope(Route::stops_order)`, or `route.stops().query().order_by(RouteStop::order)` (models.md
+  // section 5). The PHP reads also order by hand: TransitRouteComposer.php:121 and 275, TransitAdminService.php:481.
   // TODO(port): a join row column in `order_by` of the related builder is from models.md section 5 and
   // docs/model-relationships.md (`roles.order_by(Membership::created_at.desc())`), not from verified.md.
   pub fn stops_order(query: Builder<Stop>) -> Builder<Stop> {
@@ -113,7 +121,9 @@ impl Route {
   /// is the same number from an index on route_id, without touching stops.
   // PERF(port): `selectSub` of `count(*)` over `route_stop` alone. A model query has no `select` or `add_select`
   // (queries.md section 2), so this is `with_count`, which joins `stops` as PHP `withCount('stops')` did. The count
-  // is the same, read as `route.stops.count()` and printed as `stops_count`.
+  // is the same, read as `route.stops.count()` and printed as `stops_count`. `with_count` is a method of the model's
+  // `Builder<M>` (db/model/relation.rs:650 and 689), and the framework's own test runs it over a `BelongsToMany` with
+  // a join row (laravel-rust tests/model_filters.rs:484).
   // PORT NOTE: PHP selected `routes.*` first when the query had no column list. A model query always selects
   // `routes.*`, so that branch goes.
   pub fn scope_with_stops_count(query: Builder<Self>) -> Builder<Self> {
@@ -128,6 +138,10 @@ impl Route {
   /// point separately: one query per stop.
   // PORT NOTE: MySQL only, as in PHP. SQLite has no `ST_AsGeoJSON`, and the PHP tests registered one with
   // `sqliteCreateFunction`, which sqlx cannot do (DECISIONS.md, Database).
+  // TODO(port): one `db::raw!` select item with three columns and an alias in the SQL, read into a `db::FromRow`
+  // struct, is queries.md section 2 (`selectRaw`, from dbm/query.rs:106 to 114), not verified.md: 11.7 verifies
+  // `select_as` into a struct and `.get()` of named columns, and `get` is `select_as` (db/db/builder/execute.rs:145).
+  // `ST_AsGeoJSON` into `Option<serde_json::Value>` on MySQL is UNVERIFIED (queries.md section 7).
   pub async fn stop_points(&self) -> laravel::Result<Vec<StopPoint>> {
     db::table("route_stop")
       .join("stops", col("stops.id").eq(col("route_stop.stop_id")))
@@ -142,5 +156,6 @@ impl Route {
 // PORT STATUS
 //   source:     app/Models/Route.php (115 lines)
 //   confidence: medium
-//   todos:      2
-//   notes:      String key that the caller gives; hooks fold name_ar through concerns::folds_search_columns and clear withdrawn_for_draft_id on a status change (updating and Changes::has are not probed; Draft::set with None on an Option<i64> column is not compiled yet); RouteStop is the #[join_row(table = "route_stop")] that Stop::routes also names; stops_order orders by RouteStop::order and scope_with_stops_count is with_count(Route::stops), both not in verified.md; stop_points is a db::table join with one db::raw! select item (queries.md, not verified.md) into StopPoint with geojson as Option<serde_json::Value>, MySQL only; user has filter = User::not_trashed(); Scout and toSearchableArray dropped (M6).
+//   todos:      4
+//   notes:      String key that the caller gives; hooks fold name_ar through concerns::folds_search_columns and clear withdrawn_for_draft_id on a status change (updating and Changes::has are not probed; Draft::get/set on Option<String> and Option<i64> columns are not compiled yet); RouteStop is the #[join_row(table = "route_stop")] that Stop::routes also names; stops_order orders by RouteStop::order (not in verified.md), and TransitRouteComposer.php:121, 275 and TransitAdminService.php:481 order by it; scope_with_stops_count is with_count(Route::stops) (framework test model_filters.rs:484); stop_points is a db::table join with one db::raw! select item (queries.md, not verified.md) into StopPoint with geojson as Option<serde_json::Value>, MySQL only, so TransitLines.php:65, TransitAdminController.php:268 and 300 and TransitPresenter.php:45 drop their json_decode; user has filter = User::not_trashed(); Scout and toSearchableArray dropped (M6).
+//   review:     4 fixed, 2 rejected

@@ -45,8 +45,17 @@ pub async fn handle(request: Request, next: Next) -> laravel::Result<Response> {
 /// The one place a nonce is created: `handle()` calls it before the response
 /// renders. Then `apply_headers()` adds the headers.
 ///
-/// PORT NOTE: PHP's 404 renderer called it too, because that page was built after the middleware stack had unwound.
-/// Here the 404 page leaves through `handle` (inertia.md section 10). Fallible: `random_bytes` can fail.
+/// PORT NOTE: fallible, because `random_bytes` can fail. It must run inside a request: `view::use_csp_nonce` panics
+/// outside the application, and the root view's `vite(..)` and `csp_nonce()` read the same request-local nonce
+/// (http/view/mod.rs:544, 670, http/view/jinja.rs:151).
+///
+/// TODO(port): PHP's 404 renderer called this and `applyHeaders()` too, because that page was built after the
+/// middleware stack had unwound. inertia.md section 10 drops that replay: an unknown path reaches the web fallback
+/// route (core.md 4.1), so its 404 page leaves through `handle`. Neither the fallback nor a responder that returns a
+/// page is wired or verified yet, and without the fallback an unknown path never runs the web group (core.md gotcha
+/// 3). Until NotFoundPageTest passes in CI (a `Content-Security-Policy-Report-Only` header on `GET
+/// /some-non-existent-page`, and its nonce on the inline scripts), `not_found_page::render` may have to call
+/// `begin_response()` and `apply_headers()` as PHP did. Both stay `pub` for that.
 pub fn begin_response() -> laravel::Result<()> {
   view::use_csp_nonce(random_nonce()?);
 
@@ -54,6 +63,10 @@ pub fn begin_response() -> laravel::Result<()> {
 }
 
 /// Adds the security headers to a rendered HTML response.
+///
+/// PORT NOTE: the framework's global `SecurityHeaders` runs outside the web group, so after this on the way out, and
+/// only fills a missing `X-Frame-Options` (`SAMEORIGIN`) and `X-Content-Type-Options` (`nosniff`), the values set here
+/// (http/http/middleware/security.rs:41 to 53).
 pub fn apply_headers(mut response: Response) -> laravel::Result<Response> {
   if !response.headers().contains_key("x-content-type-options") {
     response = response.with_header("x-content-type-options", "nosniff");
@@ -155,6 +168,7 @@ fn random_nonce() -> laravel::Result<String> {
 
 // PORT STATUS
 //   source:     app/Http/Middleware/SecurityHeaders.php (149 lines)
-//   confidence: high
-//   todos:      0
-//   notes:      web group, before the Inertia adapter (core.md section 3); laravel::view::{use_csp_nonce, csp_nonce} (http/view/mod.rs:544, 559), getrandom::fill and base64 STANDARD are not from verified.md; begin_response and apply_headers now return laravel::Result.
+//   confidence: medium
+//   todos:      1
+//   notes:      web group, before the Inertia adapter (core.md section 3); laravel::view::{use_csp_nonce, csp_nonce} (http/view/mod.rs:544, 559), getrandom::fill and base64 STANDARD are not from verified.md; begin_response and apply_headers return laravel::Result; the TODO is whether the unknown-path 404 page passes handle (NotFoundPageTest decides).
+//   review:     2 fixed, 1 rejected

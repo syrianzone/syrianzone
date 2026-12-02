@@ -58,7 +58,9 @@ pub async fn handle(request: Request, next: Next) -> laravel::Result<Response> {
   }
 
   // PORT NOTE: `getData(true)`. The body is a stream: read it, then build the response again. PHP also passed on a
-  // JSON object whose keys are 0, 1, 2.. (it decodes to a list): no endpoint writes such an error body.
+  // JSON object whose keys are 0, 1, 2.. (it decodes to a list): no endpoint writes such an error body. PHP's decode
+  // and `setData` also turned a nested `{}` into `[]`, and this keeps `{}`: no known error body nests an empty object.
+  // Numbers keep their form: serde_json prints `36` and `36.0` back as they came, as PHP's decode and encode did.
   let (mut parts, body) = response.into_http().into_parts();
   let bytes = laravel::axum::body::to_bytes(body, usize::MAX).await?;
   let body = match serde_json::from_slice::<Value>(&bytes) {
@@ -118,9 +120,18 @@ fn says_nothing(message: &str, status: u16) -> bool {
   }
 
   // The framework's 404 and 405 texts name a model class or the route.
-  // PORT NOTE: PHP wrote "" for a bare `abort(404)`. Laravel Rust writes the status reason ("Not Found"), which says
-  // as little. A 500 is left alone: both frameworks write "Server Error". Its query 404 is "No query results for model
-  // `Place` ..", and also "No query results." without a model, so the prefix is shorter (core.md section 8).
+  // PORT NOTE: PHP wrote "" for a bare `abort(404)` or `abort(403)`. Laravel Rust writes the status reason ("Not
+  // Found"), which says as little. A 500 is left alone: both frameworks write "Server Error". Its query 404 is "No query
+  // results for model `Place` ..", and also "No query results." without a model, so the prefix is shorter (core.md
+  // section 8).
+  // TODO(port): the reason test also replaces a message that a handler wrote on purpose when it equals the reason.
+  // Known case: MetricsController writes `Forbidden` (403) and `Unauthorized` (401), which PHP kept and this turns into
+  // `Forbidden.` and `Unauthenticated.` (MetricsAccessTest checks the status only). Text alone cannot tell the two
+  // apart, and the framework's `Handled` mark on a rendered error is not public (laravel-rust-0.1.3/src/errors.rs:59).
+  // A fix: an `errors.respond` hook in app.rs puts a mark of this module on every rendered error, and this test runs
+  // only on a marked response.
+  // PERF(port): PHP compared literals. `abort(status)` builds a framework error for each message it tests, to read the
+  // framework's own reason text (`reason()` of core/error.rs:789 is not exported).
   (status != 500 && message == laravel::abort(status).to_string())
     || (status == 404 && (message.starts_with("No query results") || message.starts_with("The route ")))
     || (status == 405 && message.contains("method is not supported for route"))
@@ -129,5 +140,6 @@ fn says_nothing(message: &str, status: u16) -> bool {
 // PORT STATUS
 //   source:     app/Http/Middleware/ApiErrorShape.php (91 lines)
 //   confidence: high
-//   todos:      0
-//   notes:      global, appended last (core.md section 3); standard() is the line-68 lookup that app.rs's errors.respond calls; body rebuild via laravel::axum::body::to_bytes and Response::from_http/into_http is from core.md section 8, not verified.md.
+//   todos:      1
+//   notes:      global, appended last (core.md section 3); standard() is the line-68 lookup that app.rs's errors.respond calls; body rebuild via laravel::axum::body::to_bytes and Response::from_http/into_http is from core.md section 8, not verified.md; the TODO is the reason-text rule against a handler that writes the reason itself (MetricsController 401 and 403).
+//   review:     4 fixed, 0 rejected

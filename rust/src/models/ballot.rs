@@ -1,9 +1,7 @@
 use laravel::model::{BelongsTo, Draft, HasMany, Hooks, model};
 use laravel::time::Timestamp;
 
-// TODO(port): calls crate::models::ballot_item::BallotItem, not ported yet.
 use crate::models::ballot_item::BallotItem;
-// TODO(port): calls crate::models::poll::Poll, not ported yet.
 use crate::models::poll::Poll;
 use crate::support::eloquent;
 
@@ -39,6 +37,6 @@ impl Hooks for Ballot {
 // PORT STATUS
 //   source:     app/Models/Ballot.php (17 lines)
 //   confidence: high
-//   todos:      2
-//   notes:      HasUuids key hook (M1); vote_day is a NOT NULL timestamp with the datetime cast, so eloquent::timestamp; items reads ballot_items.ballot_id (String).
-//   review:     0 fixed, 0 rejected
+//   todos:      0
+//   notes:      HasUuids key hook (M1); vote_day is a NOT NULL timestamp with the datetime cast, so a required Timestamp field (the form of verified.md 11.2, probe Comment) with eloquent::timestamp (support/eloquent.rs:92, 111); items reads ballot_items.ballot_id (String).
+//   review:     2 fixed, 0 rejected

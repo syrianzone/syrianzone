@@ -4,7 +4,6 @@ use laravel::time::Timestamp;
 
 use crate::models::city::City;
 use crate::models::concerns::folds_search_columns;
-// TODO(port): calls crate::models::route::{Route, RouteStop}, not ported yet (same cycle, models.md section 3).
 use crate::models::route::{Route, RouteStop};
 use crate::support::eloquent;
 
@@ -27,6 +26,8 @@ pub struct Stop {
 
   #[belongs_to]
   pub city: BelongsTo<City>,
+  // PORT NOTE: PHP printed each route's pivot as `pivot` with `stop_id`, `route_id` and `order`. The framework prints
+  // the declared columns of `RouteStop` only (`order`), under `join` (verified.md trap 14).
   #[belongs_to_many]
   pub routes: BelongsToMany<Route, RouteStop>,
 }
@@ -35,6 +36,8 @@ pub struct Stop {
 // `search_fold::COLUMNS` for `stops` (models/concerns/folds_search_columns.rs).
 impl Hooks for Stop {
   async fn creating(draft: &mut Draft<Self>) -> laravel::Result<()> {
+    // TODO(port): CI has not compiled `folds_search_columns::creating` with a `Column<Stop, Option<String>>` yet
+    // (its own TODO). Prove it: create a Stop row through the model, assert `name_ar_fold` is Some.
     folds_search_columns::creating(draft, Self::name_ar, Self::name_ar_fold);
 
     Ok(())
@@ -61,4 +64,5 @@ impl Stop {
 //   source:     app/Models/Stop.php (40 lines)
 //   confidence: medium
 //   todos:      3
-//   notes:      String key that the caller gives; hooks fold name_ar through concerns::folds_search_columns (updating is not probed); no field for the spatial geometry, so create! cannot insert a Stop (NOT NULL, no default): inserts are db::table with the spatial value and their own fold; routes needs crate::models::route::{Route, RouteStop} of the same cycle, and RouteStop must be #[join_row(table = "route_stop")] with `order`; routes_order orders by RouteStop::order (not verified); Scout and toSearchableArray dropped (M6).
+//   notes:      String key that the caller gives; hooks fold name_ar through concerns::folds_search_columns (creating with Column<Stop, Option<String>> is not compiled yet, updating is not probed and is not PHP saving: no hook on a clean update); no field for the spatial geometry, so create! cannot insert a Stop (NOT NULL, no default) and the JSON has no geometry key: inserts are db::table with the spatial value and their own fold; routes names crate::models::route::{Route, RouteStop}, RouteStop is #[join_row(table = "route_stop")] with `order` and prints as join {order}, not pivot {stop_id, route_id, order}; the relation takes no order, so every load of routes needs .query(Stop::routes_order) (no caller in the pilot yet); routes_order orders by RouteStop::order, a bare column (From<Column<M, T>> for Order, model/column.rs:588), not in verified.md; Scout and toSearchableArray dropped (M6).
+//   review:     4 fixed, 3 rejected

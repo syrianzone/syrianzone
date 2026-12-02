@@ -38,7 +38,8 @@ pub async fn today(governorate: &str, lat: f64, lon: f64, method: i64, cache_key
     config.section::<Services>().prayer_url.trim_end_matches('/'),
     php::date_format(today, "d-m-Y")
   );
-  // PHP builds the query with `http_build_query`, which prints a float as `(string) $float` does.
+  // PORT NOTE: Guzzle builds the query with `http_build_query`, which prints a float as `(string) $float` does. PHP
+  // 8.4.24 probe (precision 14): 33.513807123456789 is `33.513807123457` and 36.0 is `36`. No test asserts the sent URL.
   let response = match client::get(url)
     .query(json!({
       "latitude": php::float_str(lat),
@@ -67,6 +68,8 @@ pub async fn today(governorate: &str, lat: f64, lon: f64, method: i64, cache_key
   for prayer in PRAYERS {
     if let Some(time) = timings[prayer].as_str() {
       // Upstream sends "04:00" or "04:00 (EEST)"; clients want bare HH:MM.
+      // PORT NOTE: when byte 5 is inside a character, PHP keeps the half character, caches it, and every response is
+      // a 500 (malformed UTF-8 in the JSON) until midnight. `php::substr` leaves the half character out, so this is a 200.
       normalized.insert(prayer.to_owned(), Value::from(php::substr(time, 0, Some(5))));
     }
   }
@@ -81,7 +84,7 @@ pub async fn today(governorate: &str, lat: f64, lon: f64, method: i64, cache_key
     "longitude": php::num(lon),
     "method": method,
     "timings": normalized,
-    "hijri": hijri(body.pointer("/data/date/hijri").unwrap_or(&Value::Null)),
+    "hijri": hijri(body.pointer("/data/date/hijri").unwrap_or(&Value::Null))?,
     "timezone": zone(body.pointer("/data/meta/timezone").unwrap_or(&Value::Null)),
   });
 
@@ -93,18 +96,24 @@ pub async fn today(governorate: &str, lat: f64, lon: f64, method: i64, cache_key
 }
 
 /// `{day, month, year}`, or null.
-fn hijri(hijri: &Value) -> Value {
+fn hijri(hijri: &Value) -> laravel::Result<Value> {
   if !(hijri.is_array() || hijri.is_object()) || hijri["day"].is_null() || hijri["year"].is_null() || hijri["month"]["ar"].is_null() {
-    return Value::Null;
+    return Ok(Value::Null);
   }
 
-  // PORT NOTE: `(string)` of an array is a PHP warning, which Laravel turns into a 500. `php::value_to_string` gives
-  // the text "Array" there.
-  json!({
+  // `(string)` of an array is a PHP warning, which Laravel turns into a 500 before the payload is cached.
+  // `php::value_to_string` gives the text "Array" there, so the error is raised here.
+  for value in [&hijri["day"], &hijri["month"]["ar"], &hijri["year"]] {
+    if value.is_array() || value.is_object() {
+      return Err(laravel::Error::msg("Array to string conversion"));
+    }
+  }
+
+  Ok(json!({
     "day": php::value_to_string(&hijri["day"]),
     "month": php::value_to_string(&hijri["month"]["ar"]),
     "year": php::value_to_string(&hijri["year"]),
-  })
+  }))
 }
 
 // Upstream data, so only a zone PHP knows is passed through.
@@ -114,9 +123,16 @@ fn zone(zone: &Value) -> Option<String> {
     return None;
   }
 
-  // PORT NOTE: PHP `in_array($zone, \DateTimeZone::listIdentifiers(), true)` is exact and has no alias. jiff ignores
-  // case and can know alias names (`US/Eastern`, `GMT`, `asia/damascus`), so those pass here and were null in PHP.
-  if TimeZone::get(zone).is_ok() { Some(zone.to_owned()) } else { None }
+  // PORT NOTE: PHP `in_array($zone, \DateTimeZone::listIdentifiers(), true)` is exact: no other case, no backward
+  // link (`Asia/Calcutta`, `US/Eastern`), no `Etc/*`, no `GMT`. jiff ignores case and knows all of those, so the name
+  // must be its own primary name in the same bytes. The primary names of jiff 1.0.3 are PHP's 419 names (8.4.24,
+  // tzdata 2026.3) and 31 more: `Etc/GMT*`, and `CST6CDT`, `EST5EDT`, `MST7MDT`, `PST8PDT`, `Factory` with no slash.
+  let listed = TimeZone::get(zone).is_ok_and(|tz| tz.is_primary() && tz.iana_name() == Some(zone));
+  if listed && !zone.starts_with("Etc/") && (zone.contains('/') || zone == "UTC") {
+    Some(zone.to_owned())
+  } else {
+    None
+  }
 }
 
 // PORT NOTE: PHP `new UpstreamUnavailable('prayer-times', previous: $e)` loses `previous` (upstream_unavailable.rs).
@@ -131,4 +147,5 @@ fn upstream_unavailable() -> laravel::Error {
 //   source:     app/Services/Prayer/PrayerTimesService.php (107 lines)
 //   confidence: medium
 //   todos:      0
-//   notes:      a module of free functions (no state), today() returns the payload as a serde_json::Value and takes `today` as &ZonedDateTime; not from verified.md: client `.query(json!({..}))` (client pending.rs:338), `response.json::<Value>()` with `.unwrap_or(Null)` (services.md 5.1), `today.end_of_day()?` and `ttl.seconds()` on an i64 as a cache lifetime, `TimeZone::get(..)` (php.rs:174), `UpstreamUnavailable {..}.into()` to laravel::Error (core/error.rs:227); upstream_unavailable() is a private helper with no PHP source, for the three throw sites
+//   notes:      a module of free functions (no state), today() returns the payload as a serde_json::Value and takes `today` as &ZonedDateTime; hijri() returns laravel::Result so an array in day, month.ar or year is a 500 with nothing cached, as in PHP; not from verified.md, each read in the 0.1.3 or jiff 1.0.3 source instead: client `.query(json!({..}))` (client pending.rs:338, text_pairs at 636), `response.successful()` (client response.rs:52), `response.json::<Value>()` with `.unwrap_or(Null)` (client response.rs:112, services.md 5.1), `today.end_of_day()?` (jiff zoned.rs:1259), `ttl.seconds()` on an i64 as a cache lifetime (jiff span.rs:3808, zoned.rs:4374, cache.rs:399), `TimeZone::get(..)` (jiff tz/timezone.rs:439), `tz.is_primary()` and `tz.iana_name()` (tz/timezone.rs:765, 675), `UpstreamUnavailable {..}.into()` to laravel::Error (core/error.rs:452); zone() equals PHP's listIdentifiers for tzdata 2026 (script compare of jiff tz/db/metadata.rs with a PHP 8.4.24 probe), a newer tzdata on one side can differ by a name; upstream_unavailable() is a private helper with no PHP source, for the three throw sites; no test yet: needs client::fake() cases for the sent URL, the zone filter and the hijri 500
+//   review:     8 fixed, 0 rejected

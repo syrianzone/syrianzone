@@ -293,7 +293,8 @@ async fn requeue(urls: &[String]) -> laravel::Result<()> {
 async fn read_queue() -> laravel::Result<Vec<String>> {
   let cached = cache::get::<Value>(CACHE_KEY).await?;
   // PORT NOTE: the cache holds JSON. A PHP array is a JSON list or a JSON object, and `is_array` took both. A missing
-  // key is the `[]` default of the PHP call.
+  // key is the `[]` default of the PHP call. A row that is not JSON at all is an error, as in PHP, where the warning of
+  // a failed `unserialize` was an `ErrorException` (HandleExceptions::handleError).
   let cached: Vec<Value> = match cached {
     None => Vec::new(),
     Some(Value::Array(items)) => items,
@@ -347,4 +348,5 @@ fn array_unique(mut urls: Vec<String>) -> Vec<String> {
 //   source:     app/Services/IndexNow/IndexNow.php (319 lines)
 //   confidence: high
 //   todos:      0
-//   notes:      a module of free functions (no constructor, no state, no test mocks it); queue takes `impl IntoIterator<Item = impl AsRef<str>>` for PHP string|array, so a single path is `[path]`; flush returns `FlushResult { submitted, kept, batches }`; every cache-touching function is async and returns laravel::Result; with_lock uses `cache::lock(..)?.block(..).get(callback)` from the framework source (cache/lock.rs:178, :407), and `client::post(..).json(..)`, `client::Error::Connection`, `response.text()`, `days()` on a cache TTL and the percent_encoding byte round trip are not in verified.md
+//   notes:      a module of free functions (no constructor, no state, no test mocks it); queue takes `impl IntoIterator<Item = impl AsRef<str>>` for PHP string|array, so a caller with one path (CityObserver, PollObserver, PlacePhotoObserver) writes `[path]`; flush returns `FlushResult { submitted, kept, batches }`; every cache-touching function is async and returns laravel::Result; not in verified.md, each read in the 0.1.3 source: `cache::lock(..)?` (cache crate src/cache.rs:552), `.block(..).get(callback)` with `F: FnOnce() -> Fut` (src/cache/lock.rs:407), which takes the `async move ||` of queue that consumes `urls`, as laravel-rust tests/database.rs:1888 passes such a closure to the same bound of `db::after_commit` (core src/db/callbacks.rs:417); `cache::put(key, impl Serialize, ttl)` (src/cache.rs:399) with `QUEUE_TTL_DAYS.days()` (jiff ToSpan on i64, in the prelude); `client::post` (client crate src/http/client.rs:106), `.accept_json()`, `.json(impl Serialize)`, `.timeout(..)` (client/pending.rs:290, 375, 466), the await gives `Result<Response, client::Error>` (pending.rs:686), `client::Error::Connection(ConnectionError)` (client/error.rs:41), `response.text()` is a `Cow<str>` (client/response.rs:99); `AsciiSet::remove`, `percent_encode` (uppercase hex, as rawurlencode) and `percent_decode_str` from percent-encoding 2.3.2 of Cargo.lock
+//   review:     2 fixed, 2 rejected

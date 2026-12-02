@@ -3,7 +3,6 @@ use laravel::model::{BelongsTo, Draft, Faker, HasMany, Hooks, IntoCreate, create
 use laravel::time::Timestamp;
 
 use crate::models::candidate::Candidate;
-// TODO(port): calls crate::models::poll::Poll, not ported yet.
 use crate::models::poll::Poll;
 use crate::support::eloquent;
 
@@ -74,5 +73,6 @@ impl CandidateGroupFactory {
 // PORT STATUS
 //   source:     app/Models/CandidateGroup.php (47 lines), database/factories/CandidateGroupFactory.php (23 lines)
 //   confidence: high
-//   todos:      1
-//   notes:      HasUuids key hook (M1); isActive() is the field is_active (no function, it would clash with the column constant); scopes are Condition values, used as .filter(CandidateGroup::scope_disabled()); candidates reads candidates.candidate_group_id (Option<String>); Poll::factory() needs the #[factory(Poll)] of models/poll.rs; the factory leaves poll loaded (trap 11); fake.word() without unique() is not in verified.md.
+//   todos:      0
+//   notes:      HasUuids key hook (M1); isActive() is the field is_active (no function, it would clash with the column constant); scopes are Condition values, used as .filter(CandidateGroup::scope_disabled()); candidates reads candidates.candidate_group_id (Option<String>); the factory leaves poll loaded (trap 11); fake.word() is db/model/faker.rs:197 (models.md section 9); key takes a String through FillValue<Option<T>> for T (db/model/write.rs:118), as Candidate::title does.
+//   review:     2 fixed, 2 rejected

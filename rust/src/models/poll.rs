@@ -68,8 +68,10 @@ impl Poll {
   /// (stored before the |timezone rule existed); fall back to UTC instead
   /// of 500ing every read.
   // PORT NOTE: `in_array($tz, timezone_identifiers_list(), true)` is a lookup in the tz database of jiff
-  // (php-to-rust.md). jiff ignores case and knows link names (`US/Eastern`, `GMT`, `asia/damascus`), which PHP's exact
-  // list does not have, so such a stored name is kept here where PHP gave UTC.
+  // (support/php.rs, the form of support/php/date.rs:42). jiff ignores case and knows link names (`US/Eastern`, `GMT`,
+  // `asia/damascus`), which PHP's exact list does not have, so such a stored name is kept here where PHP gave UTC.
+  // The Rust `timezone` rule (services/polls/poll_rules.rs) runs the same lookup, so a name the rule accepts is safe
+  // here, as in PHP. An exact list would send a poll saved through the Rust rule to UTC.
   pub fn safe_timezone(&self) -> String {
     let tz = if php::truthy_str(&self.timezone) {
       self.timezone.as_str()
@@ -93,6 +95,8 @@ impl Poll {
 
   // PORT NOTE: a relation definition takes no order. Every load and every query of `groups` applies this
   // (models.md section 3): `.with(Poll::groups.query(Poll::groups_order))`, `poll.groups().scope(Poll::groups_order)`.
+  // The PHP reads that rely on the order: PollController.php:71, 116 and 204 (`groups()->get()`) and
+  // TierlistLeaderboard.php:87 (`groups()->active()->get()`).
   pub fn groups_order(query: Builder<CandidateGroup>) -> Builder<CandidateGroup> {
     query.order_by(CandidateGroup::sort_order)
   }
@@ -117,4 +121,5 @@ impl PollFactory {
 //   source:     app/Models/Poll.php (88 lines), database/factories/PollFactory.php (21 lines)
 //   confidence: high
 //   todos:      0
-//   notes:      HasUuids key hook (M1); user_id is hidden (#[serde(skip)]); user has filter = User::not_trashed(); groups is ordered through groups_order; core_slug and default_timezone return laravel::Result<String> from facts::polls(); safe_timezone checks laravel::time::tz::TimeZone::get (jiff, not verified.md); scope_id_or_slug is a Condition, used as .filter(Poll::scope_id_or_slug(&value)); the factory form is verified.md 11.9.
+//   notes:      HasUuids key hook (M1; a hooks model with a String key takes create! without id, foundation.md section 5 and tests/foundation/eloquent.rs); user_id is hidden (#[serde(skip)]); user has filter = User::not_trashed(); groups is ordered through groups_order, and PollController.php:71, 116, 204 and TierlistLeaderboard.php:87 must apply it; core_slug and default_timezone return laravel::Result<String> from facts::polls() (a missing key is "", support/facts.rs); safe_timezone checks laravel::time::tz::TimeZone::get, the CI-compiled form of support/php/date.rs:42 and the same lookup as the Rust timezone rule; scope_id_or_slug is a Condition, used as .filter(Poll::scope_id_or_slug(&value)); the factory form is verified.md 11.9.
+//   review:     1 fixed, 4 rejected

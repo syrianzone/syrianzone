@@ -25,6 +25,9 @@ pub async fn handle(request: Request, next: Next) -> Response {
     && !has_cache_control_directive(&response, "no-store")
   {
     // PORT NOTE: `removeCookie` for each cookie, then `remove('Set-Cookie')`: one removal of every `Set-Cookie` here.
+    // The group's cookie middleware write their headers on the way out, before this global one sees the response:
+    // StartSession (http/session/middleware.rs:109), PreventRequestForgery (http/session/forgery.rs:165) and the queued
+    // cookies of EncryptCookies (http/cookie/mod.rs:186).
     response.headers_mut().remove(header::SET_COOKIE);
   }
 
@@ -50,4 +53,5 @@ fn has_cache_control_directive(response: &Response, key: &str) -> bool {
 //   source:     app/Http/Middleware/NoCookiesOnPublicCache.php (42 lines)
 //   confidence: high
 //   todos:      0
-//   notes:      global, appended (core.md section 3); headers_mut and get_all come from the http crate through Response's Deref, not from verified.md.
+//   notes:      global, appended (core.md section 3); headers_mut and get_all come from the http crate through Response's Deref, not from verified.md; test unit: a public /api response to a stateful request (Referer of our pages) has no Set-Cookie.
+//   review:     0 fixed, 1 rejected

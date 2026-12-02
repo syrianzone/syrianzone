@@ -103,6 +103,7 @@ async fn a_model_serializes_in_field_order(app: Application) -> laravel::Result<
     ),
     id = post.id,
     author = author.id,
+    price = price,
   );
   assert_eq!(serde_json::to_string(&post.without_relations())?, format!("{columns}}}"));
   assert_eq!(serde_json::to_string(&Post::find_or_fail(post.id).await?)?, format!("{columns}}}"));

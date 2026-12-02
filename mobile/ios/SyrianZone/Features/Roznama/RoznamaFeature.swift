@@ -23,6 +23,10 @@ struct RoznamaFeature: Sendable {
     var prayer: PrayerTimes?
     /// The Damascus day (`2026-11-30`) the prayer times and events are for.
     var loadedDay: String?
+    /// The governorate and the method the times on screen, or on their way,
+    /// are for. The prayer page changes the shared ones too.
+    var askedGovernorate: SyrianGovernorate?
+    var askedMethod: Int?
     var prayerLoading: LoadingState = .idle
     /// Weather is a nicety: when it fails the card just doesn't show.
     var weather: Weather?
@@ -68,10 +72,16 @@ struct RoznamaFeature: Sendable {
         return .merge(loadPrayer(&state), loadWeather(state), loadEvents(&state))
 
       case .dayCheck:
-        guard let day = state.loadedDay, day != SyriaCalendar.isoDay(now) else { return .none }
-        // Yesterday's timings and Hijri date must not sit on today.
+        // Yesterday's timings must not sit on today, nor one governorate's
+        // or method's under the name another screen has since chosen.
+        let newDay = state.loadedDay.map { $0 != SyriaCalendar.isoDay(now) } ?? false
+        let newPlace = state.askedGovernorate != state.governorate
+        guard newDay || newPlace || state.askedMethod != state.prayerMethod else { return .none }
         state.prayer = nil
         state.events = nil
+        if newPlace {
+          state.weather = nil
+        }
         return .merge(loadPrayer(&state), loadWeather(state), loadEvents(&state))
 
       case .refresh:
@@ -137,6 +147,8 @@ struct RoznamaFeature: Sendable {
     state.prayerLoading = .loading
     let governorate = state.governorate
     let method = state.prayerMethod
+    state.askedGovernorate = governorate
+    state.askedMethod = method
     let key = "prayer-times/\(governorate.rawValue)/\(method)/\(SyriaCalendar.isoDay(now))"
     return Effect.cached(key, policy: .weekly, force: force) { [apiClient] in
       try await apiClient.prayerTimes(governorate, method)
@@ -205,6 +217,9 @@ struct RoznamaView: View {
     .refreshable { await store.send(.refresh).finish() }
     .navigationTitle("الروزنامة")
     .task { await store.send(.task).finish() }
+    // The prayer page writes the same two keys.
+    .onChange(of: store.governorate) { store.send(.dayCheck) }
+    .onChange(of: store.prayerMethod) { store.send(.dayCheck) }
     .onChange(of: scenePhase) { _, phase in
       if phase == .active {
         store.send(.dayCheck)

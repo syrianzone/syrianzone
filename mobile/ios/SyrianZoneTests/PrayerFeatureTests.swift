@@ -85,4 +85,39 @@ struct PrayerFeatureTests {
     #expect(store.state.governorate == .homs)
     #expect(store.state.prayer?.governorate == "homs")
   }
+
+  @Test
+  func theRoznamaLoadsAgainWhenAnotherScreenChangesTheGovernorateOrTheMethod() async {
+    Self.reset()
+    let asked = LockIsolated<[String]>([])
+    let store = TestStore(initialState: RoznamaFeature.State()) {
+      RoznamaFeature()
+    } withDependencies: {
+      $0.date.now = Self.now
+      $0.apiClient.prayerTimes = { governorate, method in
+        asked.withValue { $0.append("\(governorate.rawValue) \(method)") }
+        return Self.times(governorate, method)
+      }
+      $0.apiClient.weather = { _ in throw URLError(.timedOut) }
+      $0.apiClient.events = { _ in throw URLError(.timedOut) }
+    }
+    store.exhaustivity = .off
+
+    await store.send(.task)
+    await store.receive(\.prayerLoaded)
+    // The prayer page, on another stack, picks Hasakah.
+    Shared(.roznamaGovernorate).withLock { $0 = .hasakah }
+    await store.send(.dayCheck)
+    await store.receive(\.prayerLoaded)
+    #expect(store.state.prayer?.governorate == "hasakah")
+    // Then another method.
+    Shared(.prayerMethod).withLock { $0 = 5 }
+    await store.send(.dayCheck)
+    await store.receive(\.prayerLoaded)
+    #expect(store.state.prayer?.method == 5)
+    // Nothing changed since: nothing is asked again.
+    await store.send(.dayCheck)
+    await store.finish()
+    #expect(asked.value == ["damascus 3", "hasakah 3", "hasakah 5"])
+  }
 }

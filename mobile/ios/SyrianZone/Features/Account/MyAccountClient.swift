@@ -231,11 +231,26 @@ enum UploadImage {
         kCGImageSourceThumbnailMaxPixelSize: longSide
       ] as CFDictionary)
     else { return nil }
+    // JPEG has no transparency: paint the clear pixels of a PNG white, not black.
+    let rect = CGRect(x: 0, y: 0, width: image.width, height: image.height)
     let output = NSMutableData()
-    guard let destination = CGImageDestinationCreateWithData(output as CFMutableData, UTType.jpeg.identifier as CFString, 1, nil) else {
-      return nil
-    }
-    CGImageDestinationAddImage(destination, image, [kCGImageDestinationLossyCompressionQuality: 0.8] as CFDictionary)
+    guard
+      let context = CGContext(
+        data: nil,
+        width: image.width,
+        height: image.height,
+        bitsPerComponent: 8,
+        bytesPerRow: 0,
+        space: CGColorSpaceCreateDeviceRGB(),
+        bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue
+      ),
+      let destination = CGImageDestinationCreateWithData(output as CFMutableData, UTType.jpeg.identifier as CFString, 1, nil)
+    else { return nil }
+    context.setFillColor(CGColor(gray: 1, alpha: 1))
+    context.fill(rect)
+    context.draw(image, in: rect)
+    guard let flat = context.makeImage() else { return nil }
+    CGImageDestinationAddImage(destination, flat, [kCGImageDestinationLossyCompressionQuality: 0.8] as CFDictionary)
     return CGImageDestinationFinalize(destination) ? output as Data : nil
   }
 }

@@ -219,10 +219,7 @@ pub fn resolve_role(request: &Request) -> &'static str {
     role = request.cookie("dev_role");
   }
 
-  names()
-    .into_iter()
-    .find(|name| role.as_deref() == Some(*name))
-    .unwrap_or("superadmin")
+  names().into_iter().find(|name| role.as_deref() == Some(*name)).unwrap_or("superadmin")
 }
 
 pub async fn ensure_dev_user(preset: &str) -> laravel::Result<User> {
@@ -265,7 +262,7 @@ pub async fn ensure_dev_user(preset: &str) -> laravel::Result<User> {
     update!(user {
       permissions: json!(permissions),
       role: if preset == "superadmin" { "superadmin" } else { "user" },
-      avatar_url: avatar_url,
+      avatar_url,
     })
     .await?;
   }

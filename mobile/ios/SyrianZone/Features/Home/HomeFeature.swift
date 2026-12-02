@@ -13,12 +13,20 @@ struct HomeFeature: Sendable {
     case settings(SettingsFeature)
   }
 
+  // MARK: - Dependencies
+
+  @Dependency(\.announcementClient) private var announcementClient
+  @Dependency(\.continuousClock) private var clock
+
   // MARK: - State
 
   @ObservableState
   struct State: Equatable {
     var path = StackState<Route.State>()
     @Presents var destination: Destination.State?
+    /// The website's popup as last fetched; nil before the first answer.
+    var announcement: SiteAnnouncement?
+    @Shared(.dismissedNotices) var dismissedNotices
 
     @Shared(.siteNavigation) var navigation
     @Shared(.favoriteSectionIDs) var favoriteIDs
@@ -34,6 +42,15 @@ struct HomeFeature: Sendable {
       return (favoriteIDs ?? catalog.defaultFavoriteIDs).compactMap(catalog.section)
     }
 
+    /// The announcement, while it is on and this version isn't closed.
+    var shownAnnouncement: SiteAnnouncement? {
+      guard
+        let announcement,
+        AnnouncementRule.isShown(enabled: announcement.enabled, version: announcement.version, dismissed: dismissedNotices)
+      else { return nil }
+      return announcement
+    }
+
     /// Recently opened sections that aren't already pinned.
     var recentSections: [AppSection] {
       let catalog = catalog
@@ -47,6 +64,10 @@ struct HomeFeature: Sendable {
   enum Action {
     case path(StackActionOf<Route>)
     case destination(PresentationAction<Destination.Action>)
+    case task
+    /// The app came back to the front.
+    case becameActive
+    case announcementLoaded(SiteAnnouncement)
     case editFavoritesTapped
     case settingsTapped
     case removeFavorite(String)
@@ -55,11 +76,44 @@ struct HomeFeature: Sendable {
 
   // MARK: - Logic
 
+  private enum CancelID { case announcement, announcementNow }
+
   var body: some ReducerOf<Self> {
     Reduce<State, Action> { state, action in
       switch action {
+      case .task:
+        // Asked again once the saved copy is ten minutes old: an admin who
+        // turns the popup off or corrects its link must reach the app about
+        // as fast as the website, which takes five. Home can stay on screen
+        // for hours, so it asks again every ten minutes while it is there.
+        // The saved copy still shows at once, so the notice is there offline.
+        return .run { [announcementClient, clock] send in
+          while true {
+            await Self.loadAnnouncement(announcementClient, send: send)
+            try await clock.sleep(for: .seconds(CachePolicy.live.maxAge))
+          }
+        }
+        .cancellable(id: CancelID.announcement, cancelInFlight: true)
+
+      case .becameActive:
+        // Back from the background, the notice on screen can be hours old.
+        // The cache's age check spares the request when it is not.
+        return .run { [announcementClient] send in
+          await Self.loadAnnouncement(announcementClient, send: send)
+        }
+        .cancellable(id: CancelID.announcementNow, cancelInFlight: true)
+
+      case .announcementLoaded(let announcement):
+        state.announcement = announcement
+        return .none
+
       case .path(.push(_, let route)):
         state.$recents.recordSection(of: route)
+        return .none
+
+      case .destination(.presented(.settings(.pageTapped(let route)))):
+        state.destination = nil
+        state.path.append(route)
         return .none
 
       case .path, .destination:
@@ -88,17 +142,38 @@ struct HomeFeature: Sendable {
   }
 }
 
+extension HomeFeature {
+  /// The saved announcement, then the server's when the saved one is due.
+  fileprivate static func loadAnnouncement(_ client: AnnouncementClient, send: Send<Action>) async {
+    do {
+      for try await announcement in CachedLoad.values("announcement", policy: .live, fetch: client.current) {
+        await send(.announcementLoaded(announcement))
+      }
+    } catch {
+      // Without an answer Home shows no announcement: nothing to report.
+    }
+  }
+}
+
 extension HomeFeature.Destination.State: Equatable {}
 
 struct HomeView: View {
   @Bindable var store: StoreOf<HomeFeature>
   @Environment(\.openSection) private var openSection
+  @Environment(\.scenePhase) private var scenePhase
 
   private let columns = [GridItem(.adaptive(minimum: 84, maximum: 120), spacing: 12)]
 
   var body: some View {
     NavigationStack(path: $store.scope(state: \.path, action: \.path)) {
       List {
+        if let announcement = store.shownAnnouncement {
+          Section {
+            AnnouncementNotice(announcement: announcement)
+              .listRowInsets(EdgeInsets())
+              .listRowBackground(Color.clear)
+          }
+        }
         favoritesSection
         if !store.recentSections.isEmpty {
           Section("آخر ما زرت") {
@@ -117,6 +192,12 @@ struct HomeView: View {
         }
       }
       .readableWidth()
+      .task { await store.send(.task).finish() }
+      .onChange(of: scenePhase) { _, phase in
+        if phase == .active {
+          store.send(.becameActive)
+        }
+      }
       .navigationTitle("المساحة السورية")
       .toolbar {
         ToolbarItem(placement: .primaryAction) {

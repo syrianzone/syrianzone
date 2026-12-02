@@ -67,6 +67,9 @@ extension Route.State {
       // `/compass/s/{id}` is a shared result.
       if parts.count >= 3, parts[1] == "s" {
         self = .compass(CompassFeature.State(sharedID: parts[2]))
+      } else if parts.dropFirst().first == "stats" {
+        // The statistics page has no native screen yet: its links open the website.
+        return nil
       } else {
         self = .compass(CompassFeature.State())
       }
@@ -136,6 +139,10 @@ extension Route.State {
     case "phonebook": self = .phonebook(PhonebookFeature.State())
     // Member pages need the whole record, so their links open the list.
     case "house": self = .house(HouseFeature.State())
+    case "about": self = .document(DocumentFeature.State(page: .about))
+    case "privacy": self = .document(DocumentFeature.State(page: .privacy))
+    case "terms": self = .document(DocumentFeature.State(page: .terms))
+    case "stats": self = .document(DocumentFeature.State(page: .stats))
     default: return nil
     }
   }
@@ -184,6 +191,7 @@ extension Route.State {
     case .priorities(let state): state.data.shareURL(for: state.current).absoluteString
     case .justice: "/justice"
     case .currency: "/currency"
+    case .document(let state): "/\(state.page.rawValue)"
     }
     return path.flatMap(Site.url)
   }

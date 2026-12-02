@@ -90,9 +90,11 @@ struct LeaderboardChartSection: View {
   }
 
   private func lines(_ shown: [LeaderboardEntry], _ series: [TierChart.Row]) -> some View {
+    // Each day is plotted at noon in the device's calendar, so the axis
+    // shows the day the server counted in every time zone.
     let plots = shown.flatMap { row in
       series.compactMap { point in
-        TierChart.noon(point.day).map {
+        TierChart.noon(point.day, in: .current).map {
           Plot(id: row.candidateId + point.day, name: row.name, date: $0, value: point.values[row.candidateId] ?? 0)
         }
       }

@@ -203,11 +203,13 @@ enum TierChart {
     return rows
   }
 
-  /// Noon UTC on a `YYYY-MM-DD` day: the same calendar day in every time zone.
-  static func noon(_ day: String) -> Date? {
+  /// Noon on a `YYYY-MM-DD` day in `calendar`. Weeks are counted in UTC.
+  /// The chart plots in the device's calendar, so its axis shows the day in
+  /// every time zone: noon UTC is already the next day east of UTC+12.
+  static func noon(_ day: String, in calendar: Calendar = utc) -> Date? {
     let parts = day.split(separator: "-").compactMap { Int($0) }
     guard parts.count == 3 else { return nil }
-    return utc.date(from: DateComponents(year: parts[0], month: parts[1], day: parts[2], hour: 12))
+    return calendar.date(from: DateComponents(year: parts[0], month: parts[1], day: parts[2], hour: 12))
   }
 
   private static func period(of day: String, _ timeframe: Timeframe) -> String? {
@@ -227,7 +229,7 @@ enum TierChart {
     }
   }
 
-  private static let utc: Calendar = {
+  static let utc: Calendar = {
     var calendar = Calendar(identifier: .gregorian)
     calendar.timeZone = TimeZone(identifier: "UTC")!
     return calendar

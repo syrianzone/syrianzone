@@ -115,9 +115,17 @@ struct TierListLogicTests {
   }
 
   @Test
-  func aDayReadsTheSameInEveryTimeZone() throws {
-    let noon = try #require(TierChart.noon("2026-11-02"))
-    #expect(noon.timeIntervalSince1970 == 1_793_620_800)
+  func aDayIsPlottedOnThatDayInEveryTimeZone() throws {
+    let utcNoon = try #require(TierChart.noon("2026-11-30"))
+    #expect(utcNoon.timeIntervalSince1970 == 1_796_040_000)
+    var auckland = Calendar(identifier: .gregorian)
+    auckland.timeZone = try #require(TimeZone(identifier: "Pacific/Auckland"))
+    // Noon UTC is already the next day in Auckland: the chart plots in the
+    // device's calendar instead.
+    #expect(auckland.component(.day, from: utcNoon) == 1)
+    let plotted = try #require(TierChart.noon("2026-11-30", in: auckland))
+    #expect(auckland.component(.day, from: plotted) == 30)
+    #expect(auckland.component(.month, from: plotted) == 11)
     #expect(TierChart.noon("2026-11") == nil)
   }
 }

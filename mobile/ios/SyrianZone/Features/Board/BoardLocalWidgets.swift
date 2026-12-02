@@ -234,7 +234,7 @@ struct BoardPomodoroWidget: View {
           .labelStyle(.iconOnly)
           if left == 0 {
             // In the bar's place: a card two rows high has no room for both.
-            Text(isRest ? "انتهت الراحة" : "انتهى وقت العمل، حان وقت الراحة")
+            Text(endNote)
               .font(.caption)
               .foregroundStyle(.secondary)
               .lineLimit(1)
@@ -257,8 +257,14 @@ struct BoardPomodoroWidget: View {
       self.endsAt = nil
       left = 0
       finished += 1
+      // Spoken, as the website's notice is: the countdown itself is silent.
+      AccessibilityNotification.Announcement(endNote).post()
     }
     .sensoryFeedback(.success, trigger: finished)
+  }
+
+  private var endNote: String {
+    isRest ? "انتهت الراحة" : "انتهى وقت العمل، حان وقت الراحة"
   }
 
   private func toggle(_ total: TimeInterval) {

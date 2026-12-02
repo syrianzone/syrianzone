@@ -47,6 +47,8 @@ struct BoardEventsView: View {
   let events: TodayEvents
   /// The governorate asked for, for the note when the events are from elsewhere.
   let place: String
+  /// Wide enough for `18:30` at any text size.
+  @ScaledMetric(relativeTo: .caption) private var timeWidth: CGFloat = 48
 
   var body: some View {
     if events.events.isEmpty {
@@ -69,7 +71,7 @@ struct BoardEventsView: View {
               Text(event.eventTime.nonEmpty.map { String($0.prefix(5)) } ?? "طوال اليوم")
                 .font(.caption.weight(.semibold).monospacedDigit())
                 .foregroundStyle(.secondary)
-                .frame(width: 48)
+                .frame(width: timeWidth)
               VStack(alignment: .leading, spacing: 2) {
                 Text(event.name).font(.subheadline).lineLimit(2)
                 Label(event.isOnline ? "عبر الإنترنت" : event.address.isEmpty ? "مكان غير محدد" : event.address, systemImage: event.isOnline ? "globe" : "mappin")

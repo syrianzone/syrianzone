@@ -12,14 +12,21 @@ struct QuranBookmark: Codable, Equatable, Identifiable, Sendable {
   }
 }
 
-/// The saved ayahs on this device. It is the copy the reader shows: the
-/// account hears of each change, and catches up at the next sync when it
-/// could not be reached.
+/// The saved ayahs on this device. It is the copy the reader shows. Signed
+/// in, a sync sends the account what changed here and takes what changed
+/// there.
 struct QuranBookmarks: Codable, Equatable, Sendable {
+  /// The account answers with its newest 200 (`QuranBookmarks::LIMIT`).
+  static let accountLimit = 200
+
   /// Newest first.
   var saved: [QuranBookmark] = []
-  /// Removed here while signed in and not yet from the account, so that a
-  /// sync does not bring them back.
+  /// What the account had at the last sync and this device still has. A
+  /// saved ayah that is not here was added on this device. One that is here
+  /// and is gone from the account was removed somewhere else.
+  var synced: [AyahID] = []
+  /// Removed here and not yet from the account, so that a sync does not
+  /// bring them back. Only a sync that sent the removal takes one out.
   var pendingRemovals: [AyahID] = []
 
   func contains(_ id: AyahID) -> Bool {
@@ -29,26 +36,37 @@ struct QuranBookmarks: Codable, Equatable, Sendable {
   /// Saves the ayah, or removes it when it is saved.
   mutating func toggle(_ bookmark: QuranBookmark, signedIn: Bool) {
     pendingRemovals.removeAll { $0 == bookmark.id }
-    if contains(bookmark.id) {
-      saved.removeAll { $0.id == bookmark.id }
-      if signedIn {
-        pendingRemovals.append(bookmark.id)
-      }
-    } else {
+    guard contains(bookmark.id) else {
       saved.insert(bookmark, at: 0)
+      return
     }
+    saved.removeAll { $0.id == bookmark.id }
+    // Signed in, the account can have it from a sync that did not end.
+    if signedIn || synced.contains(bookmark.id) {
+      pendingRemovals.append(bookmark.id)
+    }
+    synced.removeAll { $0 == bookmark.id }
   }
 
-  /// What the account lacks.
+  /// What a sync uploads: saved here since the last sync, and not on the
+  /// account.
   func missing(from account: [QuranBookmark]) -> [QuranBookmark] {
-    saved.filter { bookmark in !account.contains { $0.id == bookmark.id } }
+    saved.filter { bookmark in !synced.contains(bookmark.id) && !account.contains { $0.id == bookmark.id } }
   }
 
-  /// Takes in the account's list, as it was before `confirmed` were removed
-  /// from it: adds what this device lacks and did not remove.
-  mutating func merge(account: [QuranBookmark], confirmed: [AyahID]) {
-    let new = account.filter { !contains($0.id) && !pendingRemovals.contains($0.id) }
-    saved += new
+  /// Takes in a sync: the account's list as it was read, the bookmarks the
+  /// account then took (`uploaded`) and the removals it then made
+  /// (`confirmed`). The list follows the account's order, under what was
+  /// added here.
+  mutating func merge(account: [QuranBookmark], uploaded: [AyahID], confirmed: [AyahID]) {
     pendingRemovals.removeAll(where: confirmed.contains)
+    let kept = account.filter { !confirmed.contains($0.id) && !pendingRemovals.contains($0.id) }
+    let rest = saved.filter { bookmark in !kept.contains { $0.id == bookmark.id } }
+    let added = rest.filter { !synced.contains($0.id) }
+    // An ayah the account had and no longer lists was removed somewhere
+    // else, and goes. Not so when the answer is full: it may only be older.
+    let older = account.count < Self.accountLimit ? [] : rest.filter { synced.contains($0.id) }
+    saved = added + kept + older
+    synced = added.map(\.id).filter(uploaded.contains) + (kept + older).map(\.id)
   }
 }

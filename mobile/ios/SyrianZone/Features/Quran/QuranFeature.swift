@@ -59,8 +59,9 @@ struct QuranFeature: Sendable {
   enum Action: BindableAction {
     case binding(BindingAction<State>)
     case task
-    /// The account's bookmarks, and the removals it has now made too.
-    case bookmarksSynced(account: [QuranBookmark], confirmed: [AyahID])
+    /// A sync ended: the account's list as it was read, the bookmarks it
+    /// then took and the removals it then made.
+    case bookmarksSynced(account: [QuranBookmark], uploaded: [AyahID], confirmed: [AyahID])
     /// The server refused the session: signed out, as in `AccountFeature`.
     case sessionEnded
     /// The pager came to rest on a page, or a button asked for one.
@@ -88,29 +89,10 @@ struct QuranFeature: Sendable {
         return .none
 
       case .task:
-        // Signed in: the account takes what this device saved and removed,
-        // and gives what it has. Nothing here waits for it.
-        guard state.account != nil else { return .none }
-        return .run { [quranClient, bookmarks = state.bookmarks] send in
-          let account = try await quranClient.bookmarks()
-          var confirmed: [AyahID] = []
-          for id in bookmarks.pendingRemovals where await (try? quranClient.remove(id)) != nil {
-            confirmed.append(id)
-          }
-          for bookmark in bookmarks.missing(from: account) {
-            try? await quranClient.save(bookmark)
-          }
-          await send(.bookmarksSynced(account: account, confirmed: confirmed))
-        } catch: { error, send in
-          // The device's copy stands. The next visit tries again.
-          if error as? AccountError == .signedOut {
-            await send(.sessionEnded)
-          }
-        }
-        .cancellable(id: CancelID.sync, cancelInFlight: true)
+        return sync(&state)
 
-      case .bookmarksSynced(let account, let confirmed):
-        state.$bookmarks.withLock { $0.merge(account: account, confirmed: confirmed) }
+      case .bookmarksSynced(let account, let uploaded, let confirmed):
+        state.$bookmarks.withLock { $0.merge(account: account, uploaded: uploaded, confirmed: confirmed) }
         return .none
 
       case .sessionEnded:
@@ -127,20 +109,7 @@ struct QuranFeature: Sendable {
         let bookmark = QuranBookmark(surah: id.surah, ayah: id.ayah, page: page, juz: Mushaf.shared.juz(ofPage: page))
         let signedIn = state.account != nil
         state.$bookmarks.withLock { $0.toggle(bookmark, signedIn: signedIn) }
-        guard signedIn else { return .none }
-        return .run { [quranClient, saved = state.bookmarks.contains(id)] send in
-          if saved {
-            try await quranClient.save(bookmark)
-          } else {
-            try await quranClient.remove(id)
-            await send(.bookmarksSynced(account: [], confirmed: [id]))
-          }
-        } catch: { error, send in
-          // Kept on the device. The next sync tells the account.
-          if error as? AccountError == .signedOut {
-            await send(.sessionEnded)
-          }
-        }
+        return sync(&state)
 
       case .pageChanged(let page):
         state.page = page
@@ -171,6 +140,32 @@ struct QuranFeature: Sendable {
         return .none
       }
     }
+  }
+
+  /// Signed in, sends the account what changed here and takes what changed
+  /// there. Nothing waits for it. A change made meanwhile starts it again,
+  /// so the list it answers with is never older than the device's.
+  private func sync(_ state: inout State) -> Effect<Action> {
+    guard state.account != nil else { return .none }
+    return .run { [quranClient, bookmarks = state.bookmarks] send in
+      let account = try await quranClient.bookmarks()
+      var confirmed: [AyahID] = []
+      for id in bookmarks.pendingRemovals where await (try? quranClient.remove(id)) != nil {
+        confirmed.append(id)
+      }
+      var uploaded: [AyahID] = []
+      // Oldest first, so the account lists them in this device's order.
+      for bookmark in bookmarks.missing(from: account).reversed() where await (try? quranClient.save(bookmark)) != nil {
+        uploaded.append(bookmark.id)
+      }
+      await send(.bookmarksSynced(account: account, uploaded: uploaded, confirmed: confirmed))
+    } catch: { error, send in
+      // The device's copy stands. The next visit tries again.
+      if error as? AccountError == .signedOut {
+        await send(.sessionEnded)
+      }
+    }
+    .cancellable(id: CancelID.sync, cancelInFlight: true)
   }
 }
 

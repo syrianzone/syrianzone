@@ -82,13 +82,15 @@ private struct NextPrayerLabel: View {
         Text(next.map { "صلاة \($0.name)" } ?? "مواقيت الصلاة")
           .font(.headline)
         if let hijri = store.prayer?.hijriLabel ?? store.now.map(SyriaCalendar.hijriLabel) {
-          Text(hijri).font(.subheadline).foregroundStyle(.secondary)
+          // Two lines when the countdown leaves no room for one, never cut short.
+          Text(hijri).font(.subheadline).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
         }
         if stacked {
           countdown(to: next)
         }
       }
-      Spacer()
+      // All the width the countdown leaves: a spacer beside it took half.
+      .frame(maxWidth: .infinity, alignment: .leading)
       if !stacked {
         countdown(to: next)
       }
@@ -108,6 +110,7 @@ private struct NextPrayerLabel: View {
         .font(.system(.title2, design: .rounded).weight(.bold))
         .monospacedDigit()
         .foregroundStyle(.tint)
+        .fixedSize()
     } else if store.loading == .loading {
       ProgressView()
     }

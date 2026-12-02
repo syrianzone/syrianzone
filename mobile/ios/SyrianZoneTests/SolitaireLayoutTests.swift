@@ -104,6 +104,18 @@ struct SolitaireLayoutTests {
   }
 
   @Test
+  func onlyACardLyingExactlyUnderTheNextOneIsCovered() {
+    let layout = SolitaireLayout(fitting: Self.sizes[0])
+    var deal = Solitaire.Deal()
+    deal.stock = (1...3).map { PlayingCard(rank: $0, suit: .hearts) }
+    deal.waste = (1...5).map { PlayingCard(rank: $0, suit: .clubs, faceUp: true) }
+    deal.tableau[0] = [PlayingCard(rank: 9, suit: .spades), PlayingCard(rank: 8, suit: .diamonds, faceUp: true)]
+    // The stock, then the waste with its last three fanned out, then a column.
+    let expected = [true, true, false] + [true, true, false, false, false] + [false, false]
+    #expect(layout.placements(deal).map(\.isCovered) == expected)
+  }
+
+  @Test
   func aDropLandsOnThePileItIsOver() {
     let layout = SolitaireLayout(fitting: Self.sizes[0])
     func centre(_ pile: SolitaireLayout.Pile) -> CGPoint {

@@ -25,6 +25,9 @@ struct PlayingCardView: View {
   /// read on a card the width of a phone column.
   var large = false
   var mark: Mark?
+  /// Lies exactly under another card. It draws no edge and no shadow: a pile
+  /// of them would add up to a black border.
+  var isFlat = false
 
   private var height: CGFloat {
     width * Self.ratio
@@ -46,13 +49,15 @@ struct PlayingCardView: View {
         shape.inset(by: width * 0.08).strokeBorder(.white.opacity(0.4), lineWidth: 1)
       }
       // Two cards on top of each other read as one unless the edge is drawn.
-      shape.strokeBorder(.black.opacity(0.2), lineWidth: 0.5)
+      if !isFlat {
+        shape.strokeBorder(.black.opacity(0.2), lineWidth: 0.5)
+      }
       if let mark {
         shape.strokeBorder(Color.accentColor, style: StrokeStyle(lineWidth: 3, dash: mark == .target ? [5, 3] : []))
       }
     }
     .frame(width: width, height: height)
-    .shadow(color: .black.opacity(0.25), radius: 1, y: 1)
+    .shadow(color: .black.opacity(isFlat ? 0 : 0.25), radius: 1, y: 1)
     .environment(\.layoutDirection, .leftToRight)
     .accessibilityElement(children: .ignore)
     .accessibilityLabel(isUp ? card.name : "ورقة مقلوبة")

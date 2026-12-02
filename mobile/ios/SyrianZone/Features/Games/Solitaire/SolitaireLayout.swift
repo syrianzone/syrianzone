@@ -24,6 +24,8 @@ struct SolitaireLayout: Equatable, Sendable {
     let order: Int
     /// Where the card is lifted from. Nil for a card that cannot move.
     let source: Solitaire.Source?
+    /// Lies exactly under the next card of its pile.
+    let isCovered: Bool
 
     var id: String {
       card.id
@@ -84,8 +86,14 @@ struct SolitaireLayout: Equatable, Sendable {
     func place(_ cards: [PlayingCard], on pile: Pile, source: (Int) -> Solitaire.Source?, shift: (Int) -> CGPoint = { _ in .zero }) {
       let slot = slot(pile)
       for (index, card) in cards.enumerated() {
-        let shift = shift(index)
-        placements.append(Placement(card: card, frame: slot.offsetBy(dx: shift.x, dy: shift.y), order: index, source: source(index)))
+        let offset = shift(index)
+        placements.append(Placement(
+          card: card,
+          frame: slot.offsetBy(dx: offset.x, dy: offset.y),
+          order: index,
+          source: source(index),
+          isCovered: index + 1 < cards.count && shift(index + 1) == offset
+        ))
       }
     }
 

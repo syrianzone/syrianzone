@@ -47,7 +47,8 @@ struct SolitaireBoard: View {
       width: layout.card.width,
       // Pips are too fine to read on a card the width of a phone column.
       large: layout.card.width < 80,
-      mark: isPicked ? .picked : isHintTarget ? .target : nil
+      mark: isPicked ? .picked : isHintTarget ? .target : nil,
+      isFlat: placement.isCovered
     )
     // Under the drag gesture, not over it: the drag is then measured from
     // where the card lay, not from the card as it moves.

@@ -120,6 +120,12 @@ struct BoardTodoWidget: View {
             .submitLabel(.done)
             .onSubmit { add() }
             .disabled(isFull)
+            // The field holds no more than a task may: nothing is cut on adding.
+            .onChange(of: draft) { _, text in
+              if text.utf16.count > BoardTodoItem.textLength {
+                draft = text.clipped(toUTF16: BoardTodoItem.textLength)
+              }
+            }
           Text("متبقّي \(items.filter { !$0.done }.count)")
             .font(.caption)
             .foregroundStyle(.secondary)
@@ -140,7 +146,7 @@ struct BoardTodoWidget: View {
   }
 
   private func row(_ item: BoardTodoItem) -> some View {
-    HStack(spacing: 8) {
+    HStack(spacing: 0) {
       Button {
         store.send(.widgetConfigured(widget.i, BoardTodoItem.toggling(item.id, in: widget.c)))
       } label: {
@@ -153,21 +159,24 @@ struct BoardTodoWidget: View {
           Image(systemName: item.done ? "checkmark.circle.fill" : "circle")
             .foregroundStyle(item.done ? Color.accentColor : Color.secondary)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
         .contentShape(.rect)
       }
       .buttonStyle(.plain)
       .accessibilityAddTraits(item.done ? .isSelected : [])
-      Button("حذف المهمة", systemImage: "xmark") {
+      Button {
         store.send(.widgetConfigured(widget.i, BoardTodoItem.removing(item.id, from: widget.c)))
+      } label: {
+        Label("حذف المهمة", systemImage: "xmark")
+          .labelStyle(.iconOnly)
+          .frame(width: 44, height: 44)
+          .contentShape(.rect)
       }
-      .labelStyle(.iconOnly)
       .buttonStyle(.borderless)
       .foregroundStyle(.secondary)
     }
     .font(.subheadline)
-    .padding(.horizontal, 12)
-    .frame(minHeight: 44)
+    .padding(.leading, 12)
   }
 
   private func add() {

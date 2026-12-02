@@ -131,9 +131,15 @@ struct BoardEditor: View {
           }
           Spacer()
           if definition != nil {
-            Button("إعدادات \(Self.title(widget))", systemImage: "gearshape") { configuring = widget.i }
-              .labelStyle(.iconOnly)
-              .buttonStyle(.borderless)
+            Button {
+              configuring = widget.i
+            } label: {
+              Label("إعدادات \(Self.title(widget))", systemImage: "gearshape")
+                .labelStyle(.iconOnly)
+                .frame(width: 44, height: 44)
+                .contentShape(.rect)
+            }
+            .buttonStyle(.borderless)
           }
         }
       }

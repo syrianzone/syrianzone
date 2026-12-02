@@ -47,6 +47,13 @@ struct TierListLogicTests {
     #expect(TierList.compactCount(1000) == "1.0K")
     #expect(TierList.compactCount(161_514) == "161.5K")
     #expect(TierList.compactCount(2_345_678) == "2.3M")
+    // Printed by the website's formatNumberKM in Node: toFixed rounds a tie up.
+    #expect(TierList.compactCount(1150) == "1.1K")
+    #expect(TierList.compactCount(1250) == "1.3K")
+    #expect(TierList.compactCount(1750) == "1.8K")
+    #expect(TierList.compactCount(10250) == "10.3K")
+    #expect(TierList.compactCount(1_150_000) == "1.1M")
+    #expect(TierList.compactCount(1_250_000) == "1.3M")
   }
 
   @Test

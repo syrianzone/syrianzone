@@ -93,13 +93,15 @@ enum TierList {
     return "نُقل \(who) إلى \(place)"
   }
 
-  /// A count as the leaderboard prints it (the web's `formatNumberKM`).
+  /// A count as the leaderboard prints it (the web's `formatNumberKM`). The
+  /// web's `toFixed(1)` rounds an exact tie (1250 is 1.25) up, and
+  /// `String(format:)` rounds it to even, so a tie gets one more unit first.
   static func compactCount(_ count: Int) -> String {
     if count >= 1_000_000 {
-      return String(format: "%.1fM", Double(count) / 1_000_000)
+      return String(format: "%.1fM", Double(count % 1_000_000 == 250_000 ? count + 1 : count) / 1_000_000)
     }
     if count >= 1000 {
-      return String(format: "%.1fK", Double(count) / 1000)
+      return String(format: "%.1fK", Double(count % 1000 == 250 ? count + 1 : count) / 1000)
     }
     return "\(count)"
   }

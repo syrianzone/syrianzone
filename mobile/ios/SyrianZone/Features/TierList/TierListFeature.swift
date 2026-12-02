@@ -297,31 +297,37 @@ struct TierListView: View {
           }
         }
 
-        Section {
-          ForEach(TierKey.allCases) { tier in
-            TierRow(tier: tier, candidates: store.state.candidates(in: tier), selection: store.selection, actions: actions)
+        if store.candidates.isEmpty {
+          Section {
+            ContentUnavailableView("لا يوجد مرشحون في هذا التصنيف بعد.", systemImage: "person.3")
           }
-        } header: {
-          HStack {
-            Text("تقييمك")
-            Spacer()
-            if store.placedCount > 0 {
-              Button("مسح الاختيارات", role: .destructive) { confirmingClear = true }
-                .font(.caption)
+        } else {
+          Section {
+            ForEach(TierKey.allCases) { tier in
+              TierRow(tier: tier, candidates: store.state.candidates(in: tier), selection: store.selection, actions: actions)
+            }
+          } header: {
+            HStack {
+              Text("تقييمك")
+              Spacer()
+              if store.placedCount > 0 {
+                Button("مسح الاختيارات", role: .destructive) { confirmingClear = true }
+                  .font(.caption)
+              }
             }
           }
-        }
 
-        Section {
-          BankGrid(candidates: store.bank, selection: store.selection, actions: actions)
-        } header: {
-          Text("المرشحون")
-        } footer: {
-          Text("انقر على المسؤولين لتحديدهم ثم اختر المستوى، أو اسحب البطاقة إلى المستوى. اضغط مطولاً على البطاقة لنقلها أو لتغيير ترتيبها.")
-        }
+          Section {
+            BankGrid(candidates: store.bank, selection: store.selection, actions: actions)
+          } header: {
+            Text("المرشحون")
+          } footer: {
+            Text("انقر على المسؤولين لتحديدهم ثم اختر المستوى، أو اسحب البطاقة إلى المستوى. اضغط مطولاً على البطاقة لنقلها أو لتغيير ترتيبها.")
+          }
 
-        Section {
-          submitArea
+          Section {
+            submitArea
+          }
         }
       }
       .refreshable { await store.send(.retryTapped).finish() }

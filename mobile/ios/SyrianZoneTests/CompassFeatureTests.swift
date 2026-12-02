@@ -182,4 +182,30 @@ struct CompassFeatureTests {
     await store.send(.answered(2))
     await store.send(.nextTapped)
   }
+
+  @Test
+  func leavingDuringTheStatisticsSendKeepsTheToken() async {
+    let store = TestStore(initialState: Self.lastStatement()) {
+      CompassFeature()
+    } withDependencies: {
+      $0.date = .constant(now)
+      $0.uuid = .incrementing
+      $0.apiClient.submitCompassStats = { _ in
+        try await Task.sleep(for: .milliseconds(100))
+        return "late"
+      }
+    }
+    store.exhaustivity = .off
+
+    await store.send(.answered(2))
+    let finishing = await store.send(.nextTapped)
+    // The person leaves the screen before the server answers.
+    await finishing.cancel()
+    var waited = 0
+    while store.state.runs.first?.statsToken == nil, waited < 100 {
+      waited += 1
+      try? await Task.sleep(for: .milliseconds(20))
+    }
+    #expect(store.state.runs.first?.statsToken == "late")
+  }
 }

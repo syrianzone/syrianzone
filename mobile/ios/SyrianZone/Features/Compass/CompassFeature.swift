@@ -372,13 +372,29 @@ struct CompassFeature: Sendable {
   }
 
   /// Sends a run to the anonymous statistics. The answer is the token that
-  /// withdraws it.
+  /// withdraws it. Leaving the screen cancels this effect, but the server
+  /// keeps the run all the same, so the request runs in a task of its own
+  /// and the token goes straight into the shared runs. A run deleted
+  /// meanwhile leaves its token to be withdrawn on the next visit.
   private func shareStats(_ run: CompassRun, _ state: inout State) -> Effect<Action> {
     state.statsBusy = true
     state.message = nil
     let submission = Self.submission(for: run, spectra: state.spectra, figures: state.figures)
-    return .run { [apiClient] send in
-      try await send(.statsShared(runID: run.id, token: apiClient.submitCompassStats(submission)))
+    return .run { [apiClient, runs = state.$runs, pending = state.$pendingWithdrawals] send in
+      let token = try await Task { try await apiClient.submitCompassStats(submission) }.value
+      let kept = runs.withLock { runs in
+        guard let index = runs.firstIndex(where: { $0.id == run.id }) else { return false }
+        runs[index].statsToken = token
+        return true
+      }
+      if !kept {
+        pending.withLock { pending in
+          if !pending.contains(token) {
+            pending.append(token)
+          }
+        }
+      }
+      await send(.statsShared(runID: run.id, token: token))
     } catch: { error, send in
       await send(.statsFailed((error as? ServerMessageError)?.message ?? "تعذّر إرسال نتيجتك إلى الإحصاءات المجهولة."))
     }

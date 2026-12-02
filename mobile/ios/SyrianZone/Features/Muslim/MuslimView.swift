@@ -51,7 +51,7 @@ struct MuslimView: View {
     }
     .refreshable { await store.send(.retryTapped).finish() }
     .navigationTitle("الركن الإسلامي")
-    .freshness(store.loadedKey)
+    .freshness(store.loaded?.cacheKey)
     .task { await store.send(.task).finish() }
   }
 

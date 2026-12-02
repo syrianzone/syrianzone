@@ -34,8 +34,8 @@ struct PrayerFeature: Sendable {
     var locating = false
     var locationError: String?
     var prayer: PrayerTimes?
-    /// What `prayer` answers: `key(on:)` when it was asked for.
-    var loadedKey: String?
+    /// What `prayer` answers.
+    var loaded: Request?
     var loading = LoadingState.idle
     /// The clock the screen counts down on: nil until it appears, then moved
     /// once a second.
@@ -49,11 +49,13 @@ struct PrayerFeature: Sendable {
       city ?? storedGovernorate
     }
 
-    /// Today's timings here. A governorate's are under the key the Roznama
-    /// saves them with.
-    func key(on now: Date) -> String {
-      let place = point.map { "\($0.latitude),\($0.longitude)" } ?? governorate.rawValue
-      return "prayer-times/\(place)/\(method)/\(SyriaCalendar.isoDay(now))"
+    /// What the screen should show at `now`.
+    func request(on now: Date) -> Request {
+      Request(
+        place: point.map { "\($0.latitude),\($0.longitude)" } ?? governorate.rawValue,
+        method: method,
+        day: SyriaCalendar.isoDay(now)
+      )
     }
 
     /// The clock the timings are read on: Damascus for a governorate, and for
@@ -65,10 +67,13 @@ struct PrayerFeature: Sendable {
       return calendar
     }
 
-    /// Today's timeline; empty until the timings are in.
+    /// The answer's timeline; empty until the timings are in. The times go on
+    /// the date the server answered for, read on the place's clock. For a
+    /// point west of Damascus that date is its tomorrow from Damascus's
+    /// midnight on.
     var moments: [PrayerMoment] {
-      guard let prayer, let now else { return [] }
-      return PrayerSchedule.moments(prayer.timings.additionalProperties, on: now, calendar: calendar)
+      guard let prayer, let day = loaded?.date(on: calendar) else { return [] }
+      return PrayerSchedule.moments(prayer.timings.additionalProperties, on: day, calendar: calendar)
     }
 
     /// What the countdown runs to, sunrise included.
@@ -97,6 +102,28 @@ struct PrayerFeature: Sendable {
     let longitude: Double
   }
 
+  /// What one answer is for.
+  struct Request: Equatable, Sendable {
+    /// A governorate's slug, or a point's `latitude,longitude`.
+    let place: String
+    let method: Int
+    /// `2026-12-02`, the date in Damascus when it was asked. The server
+    /// takes no date and answers for that one, wherever the point is.
+    let day: String
+
+    /// Where a governorate's answer is saved: the Roznama's own key.
+    var cacheKey: String {
+      "prayer-times/\(place)/\(method)/\(day)"
+    }
+
+    /// The start of `day` on a place's calendar.
+    func date(on calendar: Calendar) -> Date? {
+      let parts = day.split(separator: "-").compactMap { Int($0) }
+      guard parts.count == 3 else { return nil }
+      return calendar.date(from: DateComponents(year: parts[0], month: parts[1], day: parts[2]))
+    }
+  }
+
   // MARK: - Action
 
   enum Action {
@@ -109,7 +136,7 @@ struct PrayerFeature: Sendable {
     case locationFailed(String)
     case methodSelected(Int)
     case prayerToggled(String)
-    case loaded(PrayerTimes, key: String)
+    case loaded(PrayerTimes, Request)
     case failed
   }
 
@@ -187,10 +214,10 @@ struct PrayerFeature: Sendable {
         state.$log.withLock { $0.togglePrayer(key, on: SyriaCalendar.isoDay(now)) }
         return .none
 
-      case .loaded(let prayer, let key):
+      case .loaded(let prayer, let request):
         state.loading = .idle
         state.prayer = prayer
-        state.loadedKey = key
+        state.loaded = request
         return .none
 
       case .failed:
@@ -202,25 +229,25 @@ struct PrayerFeature: Sendable {
 
   /// Asks again when what's on screen answers another place, method or day.
   private func loadIfStale(_ state: inout State) -> Effect<Action> {
-    state.loadedKey == state.key(on: now) ? .none : load(&state)
+    state.loaded == state.request(on: now) ? .none : load(&state)
   }
 
   private func load(_ state: inout State, force: Bool = false) -> Effect<Action> {
     let governorate = state.governorate
     let point = state.point
     let method = state.method
-    let key = state.key(on: now)
-    if state.loadedKey != key {
+    let request = state.request(on: now)
+    if state.loaded != request {
       // Another day's or place's timings must not stand under this one's name.
       state.prayer = nil
-      state.loadedKey = nil
+      state.loaded = nil
     }
     state.loading = .loading
     guard let point else {
-      return Effect.cached(key, policy: .weekly, force: force) { [apiClient] in
+      return Effect.cached(request.cacheKey, policy: .weekly, force: force) { [apiClient] in
         try await apiClient.prayerTimes(governorate, method)
       } loaded: {
-        .loaded($0, key: key)
+        .loaded($0, request)
       } failed: {
         .failed
       }
@@ -228,7 +255,7 @@ struct PrayerFeature: Sendable {
     }
     // Not through the saved answers: the page says the position isn't kept.
     return .run { [prayerClient] send in
-      try await send(.loaded(prayerClient.timings(point.latitude, point.longitude, method), key: key))
+      try await send(.loaded(prayerClient.timings(point.latitude, point.longitude, method), request))
     } catch: { _, send in
       await send(.failed)
     }

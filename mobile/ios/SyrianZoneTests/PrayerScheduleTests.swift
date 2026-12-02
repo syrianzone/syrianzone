@@ -173,6 +173,21 @@ struct PrayerScheduleTests {
   }
 
   @Test
+  func timingsForYesterdaysDateStillGiveTodaysNeighbours() throws {
+    // Tokyo at 05:30 on the 13th, with the timings placed on the 12th.
+    var calendar = Calendar(identifier: .gregorian)
+    calendar.timeZone = try #require(TimeZone(identifier: "Asia/Tokyo"))
+    let formatter = ISO8601DateFormatter()
+    let day = try #require(formatter.date(from: "2026-11-12T03:00:00Z"))
+    let now = try #require(formatter.date(from: "2026-11-12T20:30:00Z"))
+    let moments = PrayerSchedule.moments(Self.timings, on: day, calendar: calendar)
+    #expect(moments.first?.date == formatter.date(from: "2026-11-11T20:00:00Z"))
+    #expect(PrayerSchedule.active(in: moments, at: now, calendar: calendar)?.key == "Fajr")
+    #expect(PrayerSchedule.next(in: moments, after: now, calendar: calendar)?.key == "Sunrise")
+    #expect(PrayerSchedule.next(in: moments, after: now, calendar: calendar)?.date == formatter.date(from: "2026-11-12T21:20:00Z"))
+  }
+
+  @Test
   func theCountdownIsNeverNegative() {
     let now = Self.at(13, 0)
     #expect(PrayerSchedule.countdown(from: now, to: now.addingTimeInterval(-5)) == "00:00:00")

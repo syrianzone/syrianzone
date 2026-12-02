@@ -64,7 +64,7 @@ struct PrayerView: View {
     .refreshable { await store.send(.retryTapped).finish() }
     .navigationTitle("مواقيت الصلاة")
     .navigationBarTitleDisplayMode(.inline)
-    .freshness(store.loadedKey)
+    .freshness(store.loaded?.cacheKey)
     .task { await store.send(.task).finish() }
   }
 }

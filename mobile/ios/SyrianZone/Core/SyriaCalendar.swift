@@ -144,31 +144,31 @@ enum PrayerSchedule {
     }
   }
 
-  /// The next moment after `now`; after Isha, tomorrow's Fajr (today's time
-  /// plus a day, as the web does until tomorrow's timings load).
+  /// The moments with the day before's and the day after's beside them, in
+  /// order of time. One day's timings repeat, as the web repeats them until
+  /// the next day's load. By time and not by name, because far from Syria
+  /// Isha can fall after midnight. Three days, because a point's own date is
+  /// not always the date its timings are for.
+  private static func around(_ moments: [PrayerMoment], calendar: Calendar) -> [PrayerMoment] {
+    (-1...1).flatMap { offset in
+      moments.compactMap { moment in
+        calendar.date(byAdding: .day, value: offset, to: moment.date).map {
+          PrayerMoment(key: moment.key, name: moment.name, time: moment.time, date: $0)
+        }
+      }
+    }
+    .sorted { $0.date < $1.date }
+  }
+
+  /// The next moment after `now`; after Isha, tomorrow's Fajr.
   static func next(in moments: [PrayerMoment], after now: Date, calendar: Calendar = SyriaCalendar.gregorian) -> PrayerMoment? {
-    // By time, not by name: for a point far from Syria, Isha can fall after midnight.
-    let moments = moments.sorted { $0.date < $1.date }
-    if let upcoming = moments.first(where: { $0.date > now }) {
-      return upcoming
-    }
-    guard let first = moments.first, let tomorrow = calendar.date(byAdding: .day, value: 1, to: first.date) else {
-      return nil
-    }
-    return PrayerMoment(key: first.key, name: first.name, time: first.time, date: tomorrow)
+    around(moments, calendar: calendar).first { $0.date > now }
   }
 
   /// The moment that began most recently: one starting exactly at `now` has
   /// begun, and before Fajr it is last night's Isha.
   static func active(in moments: [PrayerMoment], at now: Date, calendar: Calendar = SyriaCalendar.gregorian) -> PrayerMoment? {
-    let moments = moments.sorted { $0.date < $1.date }
-    if let begun = moments.last(where: { $0.date <= now }) {
-      return begun
-    }
-    guard let last = moments.last, let yesterday = calendar.date(byAdding: .day, value: -1, to: last.date) else {
-      return nil
-    }
-    return PrayerMoment(key: last.key, name: last.name, time: last.time, date: yesterday)
+    around(moments, calendar: calendar).last { $0.date <= now }
   }
 
   /// `02:35:10` from `now` until `date`, never negative (the web's `formatDuration`).

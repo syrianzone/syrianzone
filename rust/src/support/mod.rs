@@ -2,8 +2,10 @@
 pub mod agents;
 pub mod api_docs;
 pub mod arabic_search;
+pub mod client_hints;
 pub mod eloquent;
 pub mod facts;
+pub mod house_members;
 pub mod images;
 pub mod json_map;
 pub mod pagination;

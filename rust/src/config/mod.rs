@@ -10,4 +10,5 @@ pub mod places;
 pub mod reverb;
 pub mod sanctum;
 pub mod security;
+pub mod seo;
 pub mod services;
